@@ -783,6 +783,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             // state is asked, every frame, rather than because something
             // remembered to say it had changed.
             this.applyDerivedVisuals();
+            this.requestDrawingLines();
             this.renderViewports();
         };
         animate();
@@ -1623,6 +1624,11 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
 
         if (message.type === 'hoverFeatureResult') {
             this.handleHoverResult(message);
+            return;
+        }
+
+        if (message.type === 'drawingLines') {
+            this.addDrawingLines(message);
             return;
         }
 
@@ -2855,10 +2861,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         }
 
         // Parented like the silhouette, so they follow the member's visibility and offset.
-        const drawingLines = [
-            ...this.drawingOverlays.linesFor(mesh, key),
-            ...this.drawingOverlays.referenceOutlinesFor(vertexSource, indexSource, mesh.referenceFacePlanes, key),
-        ];
+        const drawingLines = this.drawingOverlays.referenceOutlinesFor(vertexSource, indexSource, mesh.referenceFacePlanes, key);
         const idMesh = this.memberIds ? this.memberIds.attach(key, solidMesh) : null;
         for (const line of drawingLines) {
             edgeMesh.add(line.object);
@@ -2881,6 +2884,8 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             reflection: reflectionMesh,
             cylinderSilhouette,
             drawingLines,
+            // The rest of them come once a drawing shows it (requestDrawingLines).
+            wantsDrawingLines: memberType === 'timber',
             idMesh,
         });
     }

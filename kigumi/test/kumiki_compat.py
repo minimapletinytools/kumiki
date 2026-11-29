@@ -15,7 +15,7 @@ import urllib.request
 from pathlib import Path
 
 KIGUMI = Path(__file__).resolve().parent.parent
-REQUESTS = ["get_geometry", "get_layers_tree", "get_drawings", "list_available_patterns", "shutdown"]
+REQUESTS = ["get_geometry", "get_layers_tree", "get_drawings", "get_drawing_lines", "list_available_patterns", "shutdown"]
 # A file of bare CSG examples (CSG_debug_patterns.py) has no frame for the viewer to open.
 NOT_A_FRAME = "No patterns produced a renderable Frame"
 

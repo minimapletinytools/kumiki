@@ -2,7 +2,7 @@
 //
 // Each perfect face the rough stock has no face for (ptw.*), dashed, and each centerplane, dashed
 // in its own colour -- both planes the runner sends cropped to the cut timber (perfectFaces and
-// centerplanes on a member's mesh), so a perfect face ends at a shoulder and a tenon, being the
+// centerplanes, asked for once a drawing shows the member), so a perfect face ends at a shoulder and a tenon, being the
 // timber's own, gets none. They lie inside their timber, so each is clipped to it with the member
 // id pass (member-id-buffer.js): hidden by another timber in front, never by its own faces.
 //
@@ -131,11 +131,11 @@ class DrawingOverlays {
     }
 
     /**
-     * A member's lines, from its mesh payload: [{ object, normal, option }], `option` naming the
+     * A member's lines, from what the runner sends for it: [{ object, normal, option }], `option` naming the
      * display option that shows them. Parent each `object` under the member's edges, so it
      * follows the member's visibility and offset.
      */
-    linesFor(mesh, memberKey) {
+    linesFor(sent, memberKey) {
         const THREE = this.THREE;
         const lines = [];
         const add = (plane, shared, option) => {
@@ -150,13 +150,13 @@ class DrawingOverlays {
             lines.push({ object, normal: new THREE.Vector3(...plane.normal), option, memberKey,
                 measuredAs: plane.feature ? memberKey + '|' + plane.feature : null });
         };
-        for (const face of mesh.perfectFaces || []) {
+        for (const face of sent.perfectFaces || []) {
             add(face, this.materials.perfect, 'showDrawingPerfectFaces');
         }
-        for (const centerplane of mesh.centerplanes || []) {
+        for (const centerplane of sent.centerplanes || []) {
             add(centerplane, this.materials.centerplane, 'showDrawingCenterplanes');
         }
-        for (const outline of mesh.xrayLines || []) {
+        for (const outline of sent.xrayLines || []) {
             add(outline, this.materials.xray, 'drawingXray');
         }
         return lines;
