@@ -275,7 +275,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                     : t('viewer.chrome.navHint.rightClick');
         const compact = this.formFactor === 'phone';
         this.sidebar.sheet = compact;
-        const layoutClass = compact ? `is-compact${this.compactChrome.sheet ? ' has-sheet' : ''}` : '';
+        const layoutClass = compact ? `is-compact${this.compactChrome.showsPage ? ' has-sheet' : ''}` : '';
         return html`
             <button id="to-v3d" title=${t('viewer.chrome.toV3d.title')}>${t('viewer.chrome.toV3d')}</button>
             <div id="view-layout" class=${layoutClass}>
@@ -283,7 +283,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             <div id="viewport" class=${[compact && this.pageZoomed ? 'page-zoomed' : '', this.layoutEditing ? 'layout-editing' : ''].join(' ')}>
                 ${compact ? this.compactChrome.render() : nothing}
                 ${this.layoutEditing ? this.renderLayoutEditBar() : this.renderLayoutEditButton()}
-                ${this.isInDrawing
+                ${this.isInDrawing && !compact
                     ? html`<button id="back-to-3d-btn" type="button" title=${t('viewer.selection.leaveDrawing.title')}
                         @click=${() => this.leaveDrawing()}>← ${t('viewer.drawing.backTo3d')}</button>`
                     : nothing}
@@ -1540,6 +1540,14 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
 
     onWindowMessage(event) {
         const message = event.data || {};
+        if (message.type === SHELL_UI.closeSheet) {
+            this.compactChrome.closeSheet();
+            return;
+        }
+        if (message.type === SHELL_UI.leaveDrawing) {
+            if (this.isInDrawing) this.leaveDrawing();
+            return;
+        }
         if (message.type === SHELL_UI.pageZoom && this.formFactor === 'phone') {
             this.pageZoomed = message.zoomed === true;
             this.touchGestures.cancel();
@@ -1687,6 +1695,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             this._measurementEndAsked.clear();
             if (this._layersView && typeof this._layersView.setLayersPayload === 'function') {
                 this._layersView.setLayersPayload(message.payload || {});
+                // The phone layout lists them too.
+                if (this.formFactor === 'phone') this.requestUpdate();
             }
             return;
         }
@@ -2112,9 +2122,22 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         const next = form === 'phone' ? 'phone' : 'desktop';
         if (next === this.formFactor) return;
         this.formFactor = next;
-        if (next === 'phone') this.cameraPanelCollapsed = true;
+        if (next === 'phone') {
+            this.cameraPanelCollapsed = true;
+            if (this.layoutEditing) this.exitLayoutEditing();
+        }
         this.requestUpdate();
         this.updateComplete.then(() => this.onWindowResize());
+    }
+
+    /** Whether the drawing shown can only be looked at: on a phone, its measurements and layout are not edited. */
+    get drawingIsViewOnly() {
+        return this.formFactor === 'phone' && this.isInDrawing;
+    }
+
+    /** The tree's timbers, joints and frames (layers-panel.js), for the phone layout's lists. */
+    get layers() {
+        return this._layersView ? this._layersView.contents : { timbers: [], joints: [], frames: [], drawingFrameIndex: () => -1 };
     }
 
     /** A finger on the view: the first one makes its viewport active and may become a long press. */
@@ -2143,7 +2166,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         const { clientX, clientY } = event;
         this.longPressTimer = setTimeout(() => {
             // Nothing but faces can be taken while editing a layout, so there is no feature menu.
-            if (!this.touchGestures.stillHeld() || this.layoutEditing) {
+            if (!this.touchGestures.stillHeld() || this.layoutEditing || this.drawingIsViewOnly) {
                 return;
             }
             this.touchGestures.cancel();
@@ -2281,6 +2304,9 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             typing: _isTypingTarget(event.target),
             pressed: (name) => this._pressed(event, name),
         });
+        if (this.drawingIsViewOnly && ['undo', 'redo', 'delete', 'measure'].includes(action)) {
+            return;
+        }
         if (action === 'cycleFeature') {
             // A face seen edge-on is never the best answer where it lies -- the
             // edge formed with it wins, being the more specific one -- so

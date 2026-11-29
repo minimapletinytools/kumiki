@@ -1345,6 +1345,18 @@ class KigumiLayersView extends LayersViewBase {
         this._ensureMounted();
     }
 
+    /** What the tree lists: {timbers: [{key, name}], joints: [{id, name, timberKeys}], frames, drawingFrameIndex};
+     * `frames` is empty for a file of one frame. */
+    get contents() {
+        const frames = (this._panel && this._panel._frames()) || [];
+        return {
+            timbers: this._hierarchy.timbers || [],
+            joints: this._hierarchy.joints || [],
+            frames,
+            drawingFrameIndex: (drawing) => (this._panel ? this._panel._drawingFrameIndex(drawing) : -1),
+        };
+    }
+
     /** Hand a fetched CSG tree to the panel. */
     setCsgTree(memberKey, payload) {
         if (this._panel) {

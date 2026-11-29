@@ -25,6 +25,9 @@ export const MeasuringMixin = (Base) => class extends Base {
      * something the last click happened to leave behind.
      */
     startMeasurementFromFocus() {
+        if (this.drawingIsViewOnly) {
+            return;
+        }
         if (!this.canStartMeasurement) {
             return;
         }
@@ -1128,9 +1131,9 @@ export const MeasuringMixin = (Base) => class extends Base {
     _measurementGroup(overlay, viewport, measure, options) {
         const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         overlay.appendChild(group);
-        if (options.pending) {
+        if (options.pending || this.drawingIsViewOnly) {
             // Not there yet, so not selectable: the way to change it is to pick
-            // another feature or press escape.
+            // another feature or press escape. Nor is one that is only to look at.
             return group;
         }
         const key = measurementKey(measure);

@@ -140,6 +140,8 @@ window.addEventListener('message', (event) => {
     const message = event.data;
     if (message && message.type === SHELL_UI.agentSheet) {
         document.body.classList.toggle('is-sheet-open', message.expanded === true);
+        // Left focused, the text box would open the sheet again when the page next gets focus.
+        if (message.expanded !== true && document.activeElement) document.activeElement.blur();
     } else if (message && message.type === SHELL_UI.agentDraft) {
         // A prompt to finish: put in an empty box, leaving a draft the user already has (or, with `append`, after it).
         const input = $('prompt-input');

@@ -86,7 +86,7 @@ app.whenReady().then(async () => {
         await sleep(1500);
         await shot('3-frame');
         const chrome = await js(`({ sidebar: ${shown('#view-sidebar', view)}, menuHidden: !${shown('.phone-menu')},
-            back: ${shown('.phone-back')}, menuButton: ${shown('.phone-menu-button')} })`);
+            back: ${shown('.phone-back:not(.phone-close-sheet)')}, menuButton: ${shown('.phone-menu-button')} })`);
         check('the frame fills the screen with its menu at the top left, and no sidebar', Boolean(drawn) && !chrome.sidebar
             && chrome.menuHidden && !chrome.back && chrome.menuButton, `${drawn} ${JSON.stringify(chrome)}`);
 
@@ -115,11 +115,90 @@ app.whenReady().then(async () => {
         const items = await wait(`[...(${view}?.querySelectorAll('#compact-menu .compact-menu-item') || [])].map((one) => one.dataset.item).join() || null`, 5000);
         await shot('4-frame-menu');
         await js(`${view}.querySelector('.compact-menu-item[data-item="options"]').click()`);
-        const sheet = await wait(`${shown('#view-sidebar', view)} && ${shown('#compact-sheet-close', view)} || null`, 5000);
+        const sheet = await wait(`${shown('#view-sidebar', view)} && ${shown('.phone-close-sheet')} && !${shown('.phone-menu-button')}
+            && !${shown('.phone-back:not(.phone-close-sheet)')} || null`, 5000);
+        const looks = await js(`(() => { const of = (e) => { const s = getComputedStyle(e); return [s.backgroundColor, s.borderRadius, s.height].join(); };
+            return of(document.querySelector('.phone-close-sheet')) === (() => { const back = document.querySelector('.phone-back:not(.phone-close-sheet)');
+                back.hidden = false; const said = of(back); back.hidden = true; return said; })(); })()`);
+        await sleep(300);
         await shot('5-options');
-        await js(`${view}.querySelector('#compact-sheet-close').click()`);
-        check("the frame's menu opens its options as a sheet, which closes", Boolean(items && items.includes('options')) && sheet === true
-            && await wait(`!${shown('#view-sidebar', view)} || null`, 5000) === true, items);
+        await js(`document.querySelector('.phone-close-sheet').click()`);
+        check("the frame's menu opens its options as a sheet, its close button in place of the menu button and like Back",
+            items === 'options,timbers,joints,drawings' && sheet === true && looks
+            && await wait(`!${shown('#view-sidebar', view)} && ${shown('.phone-menu-button')} && !${shown('.phone-close-sheet')} || null`, 5000) === true,
+            `${items} ${sheet} ${looks}`);
+
+        const openList = async (id) => {
+            await js(`${view}.querySelector('#compact-menu-btn').click()`);
+            await wait(`${shown('#compact-menu', view)} || null`, 5000);
+            await js(`${view}.querySelector('.compact-menu-item[data-item="${id}"]').click()`);
+            return wait(`${shown('#compact-list[data-list="' + id + '"]', view)} || null`, 5000);
+        };
+        const rows = () => js(`[...${view}.querySelectorAll('.compact-list-row')].map((one) => one.querySelector('.compact-list-label').textContent)`);
+        const tap = async (n) => { await js(`${view}.querySelectorAll('.compact-list-row')[${n}].click()`); await sleep(200); };
+        const picked = () => js(`({ rows: [...${view}.querySelectorAll('.compact-list-row.is-selected')].map((one) => one.dataset.item),
+            selected: [...${view}.querySelector('kigumi-app').selectionManager.selectedTimbers].map((key) => 'timber:' + key) })`);
+        const corner = await js(`(() => { const p = ${view}.querySelector('#gizmo-panel').getBoundingClientRect(); const v = ${view}.querySelector('#viewport').getBoundingClientRect();
+            return [v.right - p.right, v.bottom - p.bottom]; })()`);
+        check('the camera controls are at the bottom right', corner.every((gap) => gap >= 0 && gap < 20), corner.join());
+
+        await openList('timbers');
+        const timbers = await rows();
+        await tap(1);
+        const one = await picked();
+        await shot('5b-timbers');
+        await tap(1);
+        const none = await picked();
+        check('the timbers are a flat list; a tap selects one, shown there, and another lets it go',
+            timbers.length === 4 && one.rows.length === 1 && one.rows.join() === one.selected.join() && none.selected.length === 0
+            && none.rows.length === 0, JSON.stringify({ timbers, one, none }));
+        await js(`document.querySelector('.phone-close-sheet').click()`);
+
+        await openList('joints');
+        const joints = await rows();
+        await tap(0);
+        const jointTimbers = await rows();
+        await tap(0);
+        const inJoint = await picked();
+        await shot('5c-joint');
+        await tap(0);
+        await js(`${view}.querySelector('.compact-list-back').click()`);
+        await sleep(200);
+        check("a joint opens the timbers in it, and back goes to the joints", joints.length === 4 && jointTimbers.length === 2
+            && inJoint.rows.length === 1 && (await rows()).join() === joints.join(), JSON.stringify({ joints, jointTimbers, inJoint }));
+        await js(`document.querySelector('.phone-close-sheet').click()`);
+
+        await openList('drawings');
+        const drawings = await rows();
+        await tap(0);
+        const inDrawing = await wait(`${view}.querySelector('kigumi-app').isInDrawing && ${shown('.phone-back:not(.phone-close-sheet)')}
+            && ${shown('.phone-menu-button')} && ${shown('#compact-menu-btn', view)} && !${shown('#compact-list', view)} || null`, 10000);
+        await sleep(2500);
+        await shot('5d-drawing');
+        const order = await js(`document.querySelector('.phone-back:not(.phone-close-sheet)').getBoundingClientRect().right
+            <= document.querySelector('.phone-menu-button').getBoundingClientRect().left`);
+        const viewOnly = await js(`(() => { const a = ${view}.querySelector('kigumi-app'); a.enterLayoutEditing(); a.startMeasurementFromFocus();
+            return { layout: a.layoutEditing, button: Boolean(${view}.querySelector('#layout-edit-btn')), back3d: Boolean(${view}.querySelector('#back-to-3d-btn')),
+                measuring: a.measureDraft.isActive, dims: ${view}.querySelectorAll('#measurement-overlay text').length,
+                grabbable: ${view}.querySelectorAll('.dim-group').length, tree: ${shown('#view-sidebar', view)} }; })()`);
+        check('a drawing opens from its list, with Back left of the menu button', drawings.length >= 2 && inDrawing === true && order,
+            JSON.stringify({ drawings, inDrawing, order }));
+        check('a drawing can only be looked at: its dimensions show, and neither they nor its layout can be edited',
+            viewOnly.dims > 0 && viewOnly.grabbable === 0 && !viewOnly.layout && !viewOnly.button && !viewOnly.back3d && !viewOnly.measuring && !viewOnly.tree,
+            JSON.stringify(viewOnly));
+        // A timber is selected in 3D.
+        await openList('timbers');
+        await tap(0);
+        const left = await js(`!${view}.querySelector('kigumi-app').isInDrawing`);
+        const chosen = await picked();
+        await js(`${view}.querySelector('kigumi-app').selectionManager.clearTimberSelection(); document.querySelector('.phone-close-sheet').click()`);
+        check('a timber tapped in a drawing is selected back in 3D', left && chosen.selected.length === 1, JSON.stringify({ left, chosen }));
+        await openList('drawings');
+        await tap(0);
+        await wait(`${shown('.phone-back:not(.phone-close-sheet)')} || null`, 5000);
+        await js(`document.querySelector('.phone-back:not(.phone-close-sheet)').click()`);
+        check('Back leaves the drawing, and goes', await wait(`!${view}.querySelector('kigumi-app').isInDrawing
+            && !${shown('.phone-back:not(.phone-close-sheet)')} || null`, 5000) === true);
 
         const dismissed = await js(`(async () => {
             const app = ${view}.querySelector('kigumi-app');
@@ -207,20 +286,21 @@ app.whenReady().then(async () => {
         })()`, 60000);
         await debuggerApi.sendCommand('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pattern.x, y: pattern.y }] });
         await debuggerApi.sendCommand('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        const readOnly = await wait(`${shown('.phone-back')} && !document.querySelector('.phone').classList.contains('is-menu-open') || null`, 240000);
+        const readOnly = await wait(`${shown('.phone-back:not(.phone-close-sheet)')} && !document.querySelector('.phone').classList.contains('is-menu-open') || null`, 240000);
         await sleep(1500);
         await shot('7-pattern');
         check('the project menu opens a pattern, closing itself, with Back to the frame', opened === true && Boolean(pattern) && readOnly === true, pattern.label);
+        check('opening a file leaves the agent folded', !await js(`document.querySelector('.phone').classList.contains('is-agent-expanded')`));
 
         await js(`document.querySelector('.phone-menu-button').click()`);
-        check('Back stays behind the open frame browser', !await js(shown('.phone-back')));
+        check('Back stays behind the open frame browser', !await js(shown('.phone-back:not(.phone-close-sheet)')));
         await js(`document.querySelector('.phone-menu-button').click()`);
-        await js(`document.querySelector('.phone-back').click()`);
-        const backAgain = await wait(`!${shown('.phone-back')} && ${view}?.querySelector('#compact-menu-btn')?.textContent.includes('Cute') || null`, 240000);
+        await js(`document.querySelector('.phone-back:not(.phone-close-sheet)').click()`);
+        const backAgain = await wait(`!${shown('.phone-back:not(.phone-close-sheet)')} && ${view}?.querySelector('#compact-menu-btn')?.textContent.includes('Cute') || null`, 240000);
         check('Back goes to the frame', backAgain === true, backAgain === true ? '' : JSON.stringify(await js(`(() => {
             const app = ${view}?.querySelector('kigumi-app');
             return { button: ${view}?.querySelector('#compact-menu-btn')?.textContent.trim(), data: app && app.currentFrameData,
-                phase: app && app.viewState.phase, back: ${shown('.phone-back')} };
+                phase: app && app.viewState.phase, back: ${shown('.phone-back:not(.phone-close-sheet)')} };
         })()`)));
 
         await js(`(() => { const input = ${agent}.getElementById('prompt-input');

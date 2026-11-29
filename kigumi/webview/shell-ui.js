@@ -6,6 +6,12 @@ export const SHELL_UI = Object.freeze({
     form: 'shell-ui:form',
     /** Shell → viewer: let the browser handle pinches while the phone page is zoomed. */
     pageZoom: 'shell-ui:page-zoom',
+    /** Viewer → shell: { sheet, drawing }, whether a panel is open over the view and whether it shows a drawing. */
+    viewChrome: 'shell-ui:view-chrome',
+    /** Shell → viewer: close the panel open over the view. */
+    closeSheet: 'shell-ui:close-sheet',
+    /** Shell → viewer: leave the drawing, for 3D. */
+    leaveDrawing: 'shell-ui:leave-drawing',
     /** Shell → agent: { expanded } when its sheet opens or closes. */
     agentSheet: 'shell-ui:agent-sheet',
     /** Agent → shell: open the sheet (the text box was tapped). */

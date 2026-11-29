@@ -41,7 +41,7 @@
     align-items: center;
     gap: 6px;
     height: 44px;
-    max-width: calc(100% - 140px);
+    max-width: calc(100% - 170px);
     padding: 0 14px;
     border: 1px solid var(--hv-panel-border);
     border-radius: 10px;
@@ -101,19 +101,87 @@
     font: 12px 'Segoe UI', sans-serif;
 }
 
-#compact-sheet-close {
+/* A list opened from the menu: above, so that what is tapped in it is seen selected below. */
+#compact-list {
     position: absolute;
-    top: calc(var(--compact-top) + 62px);
-    right: 16px;
-    z-index: 32;
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 50%;
-    background: var(--hv-panel-border);
-    color: var(--hv-title);
-    font-size: 16px;
+    top: calc(var(--compact-top) + 52px);
+    left: 8px;
+    right: 8px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    max-height: min(52%, calc(100% - var(--compact-top) - 64px));
+    overflow: hidden;
+    border: 1px solid var(--hv-panel-border);
+    border-radius: 12px;
+    background: var(--hv-control-bg-solid);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
 }
+
+.compact-list-header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--hv-panel-border);
+    color: var(--hv-title);
+    font: 600 15px 'Segoe UI', sans-serif;
+}
+
+.compact-list-back {
+    width: 44px;
+    height: 44px;
+    margin-left: -16px;
+    border: none;
+    background: transparent;
+    color: var(--hv-title);
+    font-size: 24px;
+}
+
+.compact-list-title,
+.compact-list-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.compact-list-rows {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.compact-list-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border: none;
+    border-bottom: 1px solid var(--hv-row-border);
+    background: transparent;
+    color: var(--hv-text);
+    font: 15px 'Segoe UI', sans-serif;
+}
+
+.compact-list-row.is-selected {
+    background: var(--hv-layers-selected-bg);
+    box-shadow: inset 3px 0 0 var(--hv-accent);
+    color: var(--hv-strong);
+    font-weight: 600;
+}
+
+.compact-list-empty {
+    padding: 12px 16px;
+    color: var(--hv-dim);
+    font: 14px 'Segoe UI', sans-serif;
+}
+
 
 /* What is selected: a tap frames it. */
 #compact-selection-chip {
@@ -136,19 +204,23 @@
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
 
-/* Below the shell's buttons at the top right. */
-#view-layout.is-compact #gizmo-panel,
-#view-layout.is-compact #layout-edit-btn,
-#view-layout.is-compact #layout-edit-bar {
-    top: calc(var(--compact-top) + 56px);
+/* The camera controls open upward from the bottom right. */
+#view-layout.is-compact #gizmo-panel {
+    top: auto;
     right: 8px;
+    bottom: 8px;
+    max-height: calc(100% - var(--compact-top) - 72px);
+    overflow-y: auto;
 }
 
-#view-layout.is-compact #back-to-3d-btn {
-    top: var(--compact-top);
-    left: 8px;
-    height: 44px;
-    font-size: 15px;
+/* Out of their way. */
+#view-layout.is-compact #scale-ruler {
+    right: auto;
+    left: 12px;
+}
+#view-layout.is-compact #assembly-timeline {
+    bottom: 64px;
+    width: calc(100% - 64px);
 }
 
 /* A pinch over a magnified page belongs to the browser until it returns to normal size. */

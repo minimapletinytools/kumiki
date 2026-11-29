@@ -69,6 +69,9 @@ const GIZMO_CELL_PX = GIZMO_BUTTON_PX + 2;
 export const LayoutEditingMixin = (Base) => class extends Base {
     /** Start editing the open drawing's layout. */
     enterLayoutEditing() {
+        if (this.drawingIsViewOnly) {
+            return;
+        }
         if (!this.isInDrawing || !this.sceneStore.activeScene().layout || this.layoutEditing) {
             return;
         }
@@ -135,7 +138,7 @@ export const LayoutEditingMixin = (Base) => class extends Base {
 
     /** The button in the sheet's top right that starts editing, where the drawing has a layout. */
     renderLayoutEditButton() {
-        if (!this.isInDrawing || this._exportingDrawing || !this.sceneStore.activeScene().layout) {
+        if (!this.isInDrawing || this.drawingIsViewOnly || this._exportingDrawing || !this.sceneStore.activeScene().layout) {
             return nothing;
         }
         return html`<button type="button" id="layout-edit-btn" title=${t('viewer.layout.edit.title')}

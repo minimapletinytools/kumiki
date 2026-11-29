@@ -30,6 +30,19 @@ export function inProject(filePath, workspace) {
 }
 
 /**
+ * What the controls at the top right show over `active`, the file shown (or null): 'close' for a panel
+ * open in it, in place of the menu button; 'drawing' or 'file', where Back goes: out of the drawing it
+ * shows, or from a file outside the project; else null. `chrome` is what its view last said is open.
+ */
+export function controlFor({ active, chrome, workspace, menuOpen, agentExpanded }) {
+    if (!active || menuOpen) return null;
+    if (chrome && chrome.sheet) return 'close';
+    if (agentExpanded) return null;
+    if (chrome && chrome.drawing) return 'drawing';
+    return active.filePath && !inProject(active.filePath, workspace) ? 'file' : null;
+}
+
+/**
  * @param {object} options
  * @param {{send: Function, renderWelcome?: Function}} options.core
  * @param {(name: string, ...args: any[]) => void} options.command
@@ -49,6 +62,10 @@ export function createPhoneLayout({ core, command, frames }) {
     const back = el('button', 'phone-button phone-back');
     back.type = 'button';
     back.append(icon('arrow-left'), el('span', '', 'Back'));
+    const closeSheet = el('button', 'phone-button phone-back phone-close-sheet');
+    closeSheet.type = 'button';
+    closeSheet.setAttribute('aria-label', 'Close');
+    closeSheet.append(icon('close'));
     const menuButton = el('button', 'phone-button phone-menu-button');
     menuButton.type = 'button';
     menuButton.setAttribute('aria-label', 'Project menu');
@@ -57,7 +74,7 @@ export function createPhoneLayout({ core, command, frames }) {
     closeFile.type = 'button';
     closeFile.append(icon('close'), el('span', '', 'Close this frame'));
     menu.append(closeFile);
-    controls.append(back, menuButton);
+    controls.append(back, closeSheet, menuButton);
     root.append(main, menu, backdrop, agent, controls, status);
     document.body.append(root);
     // The projects page, drawn into the welcome area by the host (web-projects.js).
@@ -70,11 +87,19 @@ export function createPhoneLayout({ core, command, frames }) {
     let agentAsked = false;
     // The last project file shown: where Back goes from an example, pattern or shared frame.
     let lastProjectFile = null;
+    let lastWorkspace = null;
+    // What each view said is open over it, by panel id (SHELL_UI.viewChrome).
+    const chromeOf = new Map();
     let lastActiveId = null;
     let pageZoomed = false;
     let statusTimer;
 
     const activePanel = () => state.panels.find((panel) => panel.slot === 'center' && panel.id === state.activeId) || null;
+
+    const control = () => {
+        const active = activePanel();
+        return controlFor({ active, chrome: active && chromeOf.get(active.id), workspace: state.workspace || null, menuOpen, agentExpanded });
+    };
 
     function setMenuOpen(open) {
         menuOpen = open;
@@ -94,16 +119,24 @@ export function createPhoneLayout({ core, command, frames }) {
     });
     closeFile.addEventListener('click', () => {
         const active = activePanel();
+        if (active && active.filePath === lastProjectFile) lastProjectFile = null;
         if (active) core.send({ type: 'tab:close', id: active.id });
         setMenuOpen(false);
     });
     back.addEventListener('click', () => {
         const active = activePanel();
-        if (lastProjectFile) {
+        if (active && control() === 'drawing') {
+            frames.send(active.id, { type: SHELL_UI.leaveDrawing });
+        } else if (lastProjectFile) {
             command('run', 'kigumi.openFrameFromSidebar', lastProjectFile);
         } else if (active) {
             core.send({ type: 'tab:close', id: active.id });
         }
+    });
+
+    closeSheet.addEventListener('click', () => {
+        const active = activePanel();
+        if (active) frames.send(active.id, { type: SHELL_UI.closeSheet });
     });
 
     // The keyboard takes the bottom of the screen: keep the agent sheet above it.
@@ -129,8 +162,14 @@ export function createPhoneLayout({ core, command, frames }) {
         const active = activePanel();
         const hasFile = Boolean(active);
         const workspace = state.workspace || null;
+        // A file of one project is not where Back goes in another.
+        const folder = workspace && (workspace.root || workspace.path);
+        if (folder !== lastWorkspace) lastProjectFile = null;
+        lastWorkspace = folder;
+        for (const id of [...chromeOf.keys()]) {
+            if (!state.panels.some((panel) => panel.id === id)) chromeOf.delete(id);
+        }
         if (active && inProject(active.filePath, workspace)) lastProjectFile = active.filePath;
-        if (!workspace) lastProjectFile = null;
         // Opening a file from the menu closes it.
         if (hasFile && menuOpen && active.id !== lastActiveId) menuOpen = false;
         lastActiveId = active ? active.id : null;
@@ -142,9 +181,11 @@ export function createPhoneLayout({ core, command, frames }) {
         root.classList.toggle('has-file', hasFile);
         root.classList.toggle('has-agent', Boolean(agentId));
         backdrop.hidden = !(agentExpanded || (menuOpen && hasFile));
-        menuButton.hidden = !hasFile;
+        const shownControl = control();
+        closeSheet.hidden = shownControl !== 'close';
+        menuButton.hidden = !hasFile || shownControl === 'close';
         closeFile.hidden = !hasFile;
-        back.hidden = menuOpen || !hasFile || inProject(active.filePath, workspace) || !active.filePath;
+        back.hidden = shownControl !== 'drawing' && shownControl !== 'file';
         $('welcome').hidden = hasFile || home;
         if (!hasFile && core.renderWelcome) core.renderWelcome(state, { el, command });
 
@@ -174,6 +215,8 @@ export function createPhoneLayout({ core, command, frames }) {
             else { iframe.hidden = true; root.append(iframe); }
         },
         loaded(panel) {
+            // A view loaded again has nothing open.
+            chromeOf.delete(panel.id);
             frames.send(panel.id, { type: SHELL_UI.form, form: 'phone' });
             if (panel.slot === 'center') frames.send(panel.id, { type: SHELL_UI.pageZoom, zoomed: pageZoomed });
             if (panel.slot === 'right') frames.send(panel.id, { type: SHELL_UI.agentSheet, expanded: agentExpanded });
@@ -183,6 +226,11 @@ export function createPhoneLayout({ core, command, frames }) {
             return panel.slot === 'left' || panel.slot === 'right';
         },
         intercept(type, message) {
+            if (type === SHELL_UI.viewChrome) {
+                chromeOf.set(message.panelId, { sheet: message.sheet === true, drawing: message.drawing === true });
+                render(state);
+                return true;
+            }
             if (type === SHELL_UI.agentExpand) {
                 if (!agentExpanded) setAgentExpanded(true);
                 return true;
