@@ -2655,7 +2655,17 @@ def delete_measurement(
         measures.append({**measure, "kind": current.get("kind"), MEASURE_SUPPRESSED: True})
         return holder
     measures[:] = [m for m in measures if _viewer_measure_identity(m) != identity]
+    saved = _read_drawings_file(_drawings_file_path(example_path)) if example_path else []
+    if _holds_nothing(holder) and not any(entry["id"] == holder["id"] for entry in saved):
+        # Never saved, and nothing left of it to save.
+        pending[:] = [entry for entry in pending if entry is not holder]
     return holder
+
+
+def _holds_nothing(entry: DrawingWire) -> bool:
+    """Return whether a file entry is the 3D view's measurements, with none."""
+    return entry["id"] == THREE_D_MEASUREMENTS_ID and not any(
+        viewport.get("measurements") for viewport in entry.get("viewports") or [])
 
 
 def restore_measurement(
@@ -3270,13 +3280,17 @@ def _savable_drawing(drawing: DrawingWire) -> DrawingWire:
 
 
 def write_drawings_file(example_path: Path, drawings: List[DrawingWire]) -> str:
-    """Save the drawings the file is responsible for (not untouched code drawings)."""
+    """Save the drawings the file is responsible for (not untouched code drawings). With none, the file is deleted."""
     path = _drawings_file_path(example_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
     keep = [_savable_override(drawing) if drawing.get("origin") == ORIGIN_OVERRIDDEN
             else _savable_drawing(drawing)
             for drawing in drawings
             if drawing.get("origin") in (ORIGIN_OVERRIDDEN, ORIGIN_FILE)]
+    keep = [entry for entry in keep if not _holds_nothing(entry)]
+    if not keep:
+        path.unlink(missing_ok=True)
+        return str(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"writtenBy": _written_by(), "drawings": keep}, indent=2) + "\n",
                     encoding="utf-8")
     return str(path)
@@ -5910,6 +5924,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         ss.pending_drawings = []
         return state, make_success_response(request_id, command, {
             "path": written,
+            "removed": not Path(written).exists(),
             "scenes": _slot_drawings(ss),
         }), False
 

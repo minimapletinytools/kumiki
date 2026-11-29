@@ -423,6 +423,7 @@ class LayersPanel {
         chevSpan.textContent = empty ? '' : (expanded ? '▾' : '▸');
         sectionHeader.appendChild(chevSpan);
         const titleSpan = document.createElement('span');
+        titleSpan.className = 'lp-section-title';
         titleSpan.textContent = ' ' + title;
         sectionHeader.appendChild(titleSpan);
         if (typeof buildAction === 'function') {

@@ -159,9 +159,12 @@ kigumi-layers-view:has(.lp-collapsed) {
 }
 
 /* Nothing in it: greyed, with no chevron, and does not open. */
+/* Its buttons may still do something: saving that the last measurement is gone. */
 .lp-section-header.lp-section-empty {
-    opacity: 0.45;
     cursor: default;
+}
+.lp-section-empty > .lp-section-title {
+    opacity: 0.45;
 }
 .lp-section-header.lp-section-empty:hover {
     background: transparent;

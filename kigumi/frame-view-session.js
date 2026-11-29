@@ -1306,7 +1306,7 @@ class FrameViewSession {
             return;
         }
         if (result && result.path) {
-            this.log(`[drawing] Saved drawings to ${result.path}`);
+            this.log(result.removed ? `[drawing] No drawings to save: ${result.path} is gone` : `[drawing] Saved drawings to ${result.path}`);
         }
         this._postToWebview({
             type: 'scenes',

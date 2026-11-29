@@ -49,6 +49,23 @@ module.exports = {
             JSON.stringify({ rulerOff, ruler3d }));
         await capture('03a-scale-ruler-3d');
 
+        // The last 3D measurement deleted: the section is empty, and its Save is still there to press.
+        const emptied = await inShell(`(() => {
+            const view = ${viewDoc}.querySelector('kigumi-layers-view');
+            const app = ${viewDoc}.querySelector('kigumi-app');
+            const states = [true, false].map((dirty) => {
+                view.setDrawings([{ id: 'three-d-measurements', dirty, viewports: [{ id: 'main', measurements: [] }] }], null, {});
+                const save = view.querySelector('[data-action="save-measurements"]');
+                let shown = 1;
+                for (let one = save; one && one !== view; one = one.parentElement) shown *= Number(getComputedStyle(one).opacity);
+                return { enabled: !save.disabled, shown, title: Number(getComputedStyle(save.closest('.lp-section-header').querySelector('.lp-section-title')).opacity) };
+            });
+            app._layersDrawingsChanged();
+            return states;
+        })()`);
+        check('with the last 3D measurement deleted, Save can be pressed and looks it, until saved',
+            emptied[0].enabled && emptied[0].shown === 1 && emptied[0].title < 1 && !emptied[1].enabled && emptied[1].shown < 1, JSON.stringify(emptied));
+
         await runAppCommand('kigumi.openFrameFromSidebar', DRAWING_FRAME);
         const viewerApp = `${viewDoc}.querySelector("kigumi-app")`;
         const drawingId = await waitFor(() => inShell(`(() => {

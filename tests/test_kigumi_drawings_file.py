@@ -296,8 +296,7 @@ class TestSaveDrawings:
         # Writing it out would stop it following the code that asked for it.
         runner.write_drawings_file(example, [dict(_sheet("a"), origin=runner.ORIGIN_CODE)])
 
-        saved = json.loads(runner._drawings_file_path(example).read_text())
-        assert saved["drawings"] == []
+        assert not runner._drawings_file_path(example).exists()
 
     def test_origin_is_not_written_out(self, example):
         # It is worked out on the way in; storing it would let it go stale.
@@ -1596,6 +1595,46 @@ class TestTheReservedDrawingForTheThreeDView:
         held = next(d for d in runner.collect_drawings(frame, None, pending)
                     if d["id"] == runner.THREE_D_MEASUREMENTS_ID)
         assert len(held["viewports"][0]["measurements"]) == 2
+
+    def _change(self, change, frame, path, pending):
+        change(frame, path, pending, runner.THREE_D_MEASUREMENTS_ID,
+               runner.THREE_D_MEASUREMENTS_VIEWPORT, self._measure())
+        return next((d for d in runner.collect_drawings(frame, path, pending)
+                     if d["id"] == runner.THREE_D_MEASUREMENTS_ID), None)
+
+    def test_deleting_the_last_one_saved_is_unsaved_work_and_saving_it_deletes_the_file(self, tmp_path):
+        frame, path, pending = self._frame(), tmp_path / "frame.py", []
+        self._change(runner.add_measurement, frame, path, pending)
+        written = Path(runner.write_drawings_file(path, runner.collect_drawings(frame, path, pending)))
+        assert written.exists()
+
+        held = self._change(runner.delete_measurement, frame, path, pending := [])
+
+        assert held is not None and held["dirty"] is True
+        runner.write_drawings_file(path, runner.collect_drawings(frame, path, pending))
+        assert not written.exists()
+        assert runner.collect_drawings(frame, path, []) == runner.collect_drawings(frame, None, [])
+        # With no file there is still nothing to write.
+        runner.write_drawings_file(path, runner.collect_drawings(frame, path, []))
+        assert not written.exists()
+
+    def test_saving_no_3d_measurements_keeps_the_file_s_other_drawings(self, tmp_path):
+        frame, path, pending = self._frame(), tmp_path / "frame.py", []
+        self._change(runner.add_measurement, frame, path, pending)
+        pending.append({"id": "mine", "name": "mine", "origin": runner.ORIGIN_FILE, "viewports": []})
+        written = Path(runner.write_drawings_file(path, runner.collect_drawings(frame, path, pending)))
+
+        self._change(runner.delete_measurement, frame, path, pending := [])
+        runner.write_drawings_file(path, runner.collect_drawings(frame, path, pending))
+
+        assert [d["id"] for d in json.loads(written.read_text())["drawings"]] == ["mine"]
+
+    def test_deleting_the_only_one_before_it_was_saved_leaves_nothing_to_save(self, tmp_path):
+        frame, path, pending = self._frame(), tmp_path / "frame.py", []
+        self._change(runner.add_measurement, frame, path, pending)
+
+        assert self._change(runner.delete_measurement, frame, path, pending) is None
+        assert pending == []
 
     def test_any_other_unknown_drawing_is_still_refused(self):
         # Only this one id is reserved. A typo should not quietly make a drawing.
