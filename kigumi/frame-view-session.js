@@ -565,6 +565,10 @@ class FrameViewSession {
                 });
                 return;
             }
+            if (message.type === 'requestDrawingLines') {
+                void this._handleRequestDrawingLines(message);
+                return;
+            }
             if (message.type === 'requestFeatureHighlights') {
                 this._handleRequestFeatureHighlights(message).catch((err) => {
                     this.log(`[highlight] requestFeatureHighlights error: ${err.message || err}`, 'error');
@@ -1218,6 +1222,21 @@ class FrameViewSession {
         const payload = { memberKey: message.memberKey };
         const result = await this.runnerSession.slotRequest('get_csg_tree', this.slotName, payload);
         this._postToWebview({ type: 'csgTree', payload: result });
+    }
+
+    /** The lines a drawing draws over some members. Always answered: the viewer asks for the rest after. */
+    async _handleRequestDrawingLines(message) {
+        let members = {};
+        try {
+            if (this.runnerSession) {
+                const result = await this.runnerSession.slotRequest(
+                    'get_drawing_lines', this.slotName, { memberKeys: message.memberKeys });
+                members = (result && result.members) || {};
+            }
+        } catch (err) {
+            this.log(`[drawing] requestDrawingLines error: ${err.message || err}`, 'error');
+        }
+        this._postToWebview({ type: 'drawingLines', request: message.request, members });
     }
 
     /** What to light for features nobody is pointing at -- a selected measurement's ends. */

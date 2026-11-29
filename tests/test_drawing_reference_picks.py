@@ -186,7 +186,7 @@ def test_a_shoulder_crossing_a_perfect_face_of_rough_stock_has_a_line_to_draw(fr
 def test_mortise_xray_pick_is_enabled_only_from_its_authored_sides(frame):
     runner, slot = frame
     member = 'Left Side#0'
-    outline, opposite = slot.mesh_cache[member]['mesh']['xrayLines']
+    outline, opposite = runner.drawing_lines(slot, [member])[member]['xrayLines']
     normal = np.array(outline['normal'])
     assert np.allclose(opposite['normal'], -normal)
     segments = np.array(outline['positions']).reshape(-1, 2, 3)
@@ -205,3 +205,20 @@ def test_mortise_xray_pick_is_enabled_only_from_its_authored_sides(frame):
         if revealed:
             assert result['reference']['timber'] == member
             assert result['geometry']['kind'] == 'line'
+
+
+def test_drawing_lines_are_worked_out_when_asked_for_and_kept(frame):
+    runner, slot = frame
+    assert not any({"xrayLines", "perfectFaces", "centerplanes"} & set(entry["mesh"]) for entry in slot.mesh_cache.values())
+    state = runner.RunnerState(slots={"main": slot}, active_slot="main")
+
+    def ask(payload):
+        _, response, _ = runner.handle_request(state, {"id": 1, "command": "get_drawing_lines", "payload": payload})
+        return response["result"]["members"]
+
+    some = ask({"memberKeys": ["Left Side#0", "nothing of that name"]})
+    assert list(some) == ["Left Side#0"]
+    assert all(some["Left Side#0"][kind] for kind in ("xrayLines", "perfectFaces", "centerplanes"))
+    assert ask({"memberKeys": ["Left Side#0"]})["Left Side#0"] is some["Left Side#0"]
+    timbers = {key for key, entry in slot.mesh_cache.items() if entry.get("cut_timber") is not None}
+    assert set(ask({})) == timbers

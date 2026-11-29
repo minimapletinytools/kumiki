@@ -426,9 +426,6 @@ class MemberMeshWire(TypedDict, total=False):
     perfectTimberWithinVertices: List[float]
     perfectTimberWithinIndices: List[int]
     referenceFacePlanes: List[ReferenceFacePlane]
-    centerplanes: List[PlaneOutlineWire]
-    xrayLines: List[PlaneOutlineWire]
-    perfectFaces: List[PlaneOutlineWire]
     perfectBoxNoJointsVertices: List[float]
     perfectBoxNoJointsIndices: List[int]
     roughBoxNoJointsVertices: List[float]
@@ -446,6 +443,13 @@ class TriangulatedMesh(TypedDict):
 WorldTriangles = Tuple['np.ndarray', 'np.ndarray', 'np.ndarray']
 
 
+class DrawingLinesWire(TypedDict):
+    """The lines a drawing's views draw over one timber, in world space."""
+    centerplanes: List[PlaneOutlineWire]
+    xrayLines: List[PlaneOutlineWire]
+    perfectFaces: List[PlaneOutlineWire]
+
+
 class MeshCacheEntry(TypedDict, total=False):
     """Not a wire form: what a slot keeps per member between builds."""
     mesh: MemberMeshWire
@@ -457,6 +461,8 @@ class MeshCacheEntry(TypedDict, total=False):
     world_triangles: 'WorldTriangles'
     # The mesh's drawn lines (creases and open edges), world space, as (starts, runs): on first use.
     world_creases: Tuple['np.ndarray', 'np.ndarray']
+    # What a drawing draws over the timber: on first use.
+    drawing_lines: DrawingLinesWire
 
 
 class RemeshMetricWire(TypedDict, total=False):
@@ -1092,6 +1098,42 @@ def _perfect_reference_outlines(
             for outline in perfect_reference_outlines(timber, root, centerplanes)]
 
 
+def drawing_lines(slot_state: 'SlotState', member_keys: Optional[Sequence[str]] = None) -> Dict[str, DrawingLinesWire]:
+    """Return the lines drawings draw over each of `member_keys`' timbers (every timber, without), by key.
+
+    A member that isn't a timber with a CSG, or whose lines fail, is left out.
+    """
+    found: Dict[str, DrawingLinesWire] = {}
+    for key in list(slot_state.mesh_cache) if member_keys is None else member_keys:
+        entry = slot_state.mesh_cache.get(key)
+        if entry is None or entry.get("cut_timber") is None or entry.get("local_csg") is None:
+            continue
+        try:
+            if "drawing_lines" not in entry:
+                entry["drawing_lines"] = _work_out_drawing_lines(entry)
+            found[key] = entry["drawing_lines"]
+        except Exception as exc:
+            log_error(f"no drawing lines for {key}: {exc}")
+    return found
+
+
+def _work_out_drawing_lines(entry: MeshCacheEntry) -> DrawingLinesWire:
+    import numpy as np
+    from kumiki.drawings.svg import hidden_xray_lines
+
+    timber = entry["cut_timber"].timber
+    root = entry["local_csg"]
+    assert root is not None
+    mesh = entry["mesh"]
+    triangles = np.asarray(mesh["vertices"]).reshape(-1, 3)[np.asarray(mesh["indices"], dtype=int).reshape(-1, 3)]
+    return {
+        "centerplanes": _perfect_reference_outlines(timber, root, centerplanes=True),
+        "xrayLines": [PlaneOutlineWire(normal=normal.tolist(), positions=lines.ravel().tolist())
+                      for normal, lines in hidden_xray_lines(root, timber, triangles)],
+        "perfectFaces": _perfect_reference_outlines(timber, root, centerplanes=False),
+    }
+
+
 def _base_member_payload(
     *,
     name: str,
@@ -1147,9 +1189,7 @@ def _cut_timber_to_triangle_mesh_payload(
     local_csg: 'CutCSG',
     timber_key: str,
 ) -> MemberMeshWire:
-    import numpy as np
     from kumiki.drawings.reference_lines import reference_face_colors
-    from kumiki.drawings.svg import hidden_xray_lines
     from kumiki.measuring import locate_face
 
     actual = _triangulate_local_csg(cut_timber, local_csg)
@@ -1224,11 +1264,6 @@ def _cut_timber_to_triangle_mesh_payload(
             payload["hasActualGeometryDifferentFromPerfect"] = False
     else:
         payload["hasActualGeometryDifferentFromPerfect"] = False
-    payload["centerplanes"] = _perfect_reference_outlines(timber, local_csg, centerplanes=True)
-    triangles = np.asarray(vertices).reshape(-1, 3)[np.asarray(indices, dtype=int).reshape(-1, 3)]
-    payload["xrayLines"] = [PlaneOutlineWire(normal=normal.tolist(), positions=lines.ravel().tolist())
-                            for normal, lines in hidden_xray_lines(local_csg, timber, triangles)]
-    payload["perfectFaces"] = _perfect_reference_outlines(timber, local_csg, centerplanes=False)
 
     # No-joints box: the plain box cropped only by end-cut trims, for every timber shape.
     try:
@@ -4353,6 +4388,7 @@ def make_ready_event(state: RunnerState) -> ReadyEventWire:
             "create_drawing_from_selection",
             "get_drawings", "save_drawings", "add_measurement",
             "update_measurement", "delete_measurement", "restore_measurement", "feature_highlights",
+            "get_drawing_lines",
             "set_drawing_layout",
             "save_parameters",
             "load_slot", "unload_slot", "list_slots",
@@ -5922,6 +5958,13 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         return state, make_success_response(request_id, command, {
             "highlights": feature_highlights(ss, references),
         }), False
+
+    if command == "get_drawing_lines":
+        ss = _resolve_slot(state, payload)
+        member_keys = payload.get("memberKeys")
+        if member_keys is not None and not isinstance(member_keys, list):
+            raise ValueError("get_drawing_lines takes payload.memberKeys, a list")
+        return state, make_success_response(request_id, command, {"members": drawing_lines(ss, member_keys)}), False
 
     if command == "restore_measurement":
         ss = _resolve_slot(state, payload)
