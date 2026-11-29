@@ -7,6 +7,7 @@
       "label": "Site",
       "try": "Try it",
       "joints": "Joints",
+      "docs": "Docs",
       "videos": "Videos",
       "github": "GitHub"
     },
@@ -48,7 +49,7 @@
     "title": "Kumiki — Programmatic CAD for Timber Framing & Woodworking Joinery",
     "description": "Kumiki is an open-source Python library for designing timber frames and woodworking joinery in code, with parametric joints and a live 3D viewer, Kigumi, for Mac, Windows, VS Code and the web.",
     "heroTitle": "Programmatic Timber Framing and Woodworking CAD",
-    "tagline": "Kumiki is an open-source Python library for timber framing and woodworking. Designs are just programs and every joint is parametrically sized to the timbers it joins. Since everything is built from code, kumiki frames can be authored with support from AI agents.",
+    "tagline": "Kumiki is an open-source Python library for timber framing and woodworking. Designs are created as programs and are readily authored by an AI agent. Every joint is parametrically sized to the timbers it joins.",
     "downloadMac": "Download for Mac",
     "downloadWindows": "Download for Windows",
     "getKigumi": "Get Kigumi",
@@ -80,7 +81,7 @@
     "beta": "Beta",
     "features": {
       "program": {
-        "label": "Program your frames",
+        "label": "Code your frames",
         "kicker": "Python in, frame out",
         "heading": "Frame designs are parametric programs",
         "body": "Timbers and joints are defined through python functions provided by kumiki. All code is parametric: Change a dimension and every joint that depends on it updates. Author your code agentically or by hand.",
