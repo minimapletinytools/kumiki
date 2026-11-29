@@ -6,6 +6,7 @@
  * first.
  */
 
+import { TIMBER_TEXTURES } from './timber-grain.js';
 import { html } from 'lit';
 
 let t;
@@ -125,8 +126,10 @@ export class ViewerSettingsPanel {
                         .value=${String(100 - this.app.unselectedTransparencyPercent)}>
                 </label>
                 <label>
-                    <input id="timber-grain-toggle" type="checkbox" .checked=${this.app.renderTimberGrain}>
-                    ${t('viewer.options.renderTimberGrain')}
+                    ${t('viewer.options.timberTexture')}
+                    <select id="timber-texture-select" .value=${this.app.timberTexture}>
+                        ${['theme', ...Object.keys(TIMBER_TEXTURES)].map((id) => html`<option value=${id}>${t(`viewer.textures.${id}`)}</option>`)}
+                    </select>
                 </label>
                 <label>
                     ${t('viewer.options.edges.label')}
@@ -330,7 +333,11 @@ export class ViewerSettingsPanel {
                 apply: (el) => app.setEdgeMode(el.value),
                 sync: (el) => { el.value = app.edgeMode || 'noOverlay'; },
             },
-            { id: 'timber-grain-toggle', on: 'change', apply: (el) => app.setRenderTimberGrain(el.checked) },
+            {
+                id: 'timber-texture-select', on: 'change',
+                apply: (el) => app.setTimberTexture(el.value),
+                sync: (el) => { el.value = app.timberTexture; },
+            },
             { id: 'shadows-toggle', on: 'change', apply: (el) => app.setShadowsEnabled(el.checked) },
             { id: 'reflections-toggle', on: 'change', apply: (el) => app.setReflectionsEnabled(el.checked) },
             ...this.app.footprintColorIds.map((colorId) => ({

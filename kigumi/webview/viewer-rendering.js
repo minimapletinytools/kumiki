@@ -1,4 +1,5 @@
 import { showTimberGrain } from './timber-grain.js';
+import { buildEnvironment, paintedCanvas } from './theme-surfaces.js';
 import { EXTRA_ACCESSORY_COLOR, STL_PLACEMENT_STYLE } from './viewer-shared.js';
 /**
  * How the scene looks: theme and geometry mode, the center gizmo, edges, shadows, reflections, footprints, materials, the light and cylinder silhouettes.
@@ -9,6 +10,35 @@ import { EXTRA_ACCESSORY_COLOR, STL_PLACEMENT_STYLE } from './viewer-shared.js';
 import { rulerLength } from './scale-ruler.js';
 import { CameraCubeGizmo, DEFAULT_FOOTPRINT_COLOR, DEFAULT_THEME_UI, FOOTPRINT_COLOR_SWATCHES, GeometryMode, OrbitCenterGizmo, THEMES, radialFadeColor, t, vscode } from './viewer-shared.js';
 import * as KigumiPickTolerances from './pick-tolerances.js';
+
+/** Return a member's colour: the profile's one, or whichever of its palette the key picks. */
+function memberColor(profile, memberKey) {
+    if (!profile.palette) {
+        return profile.solidColor;
+    }
+    let seed = 7;
+    for (const char of memberKey) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
+    return profile.palette[((seed ^ (seed >>> 9)) >>> 0) % profile.palette.length];
+}
+
+/** Return an edge line material whose segments run on `overshoot` pixels past each end. */
+function edgeMaterial(spec, overshoot) {
+    const material = new THREE.LineMaterial(spec);
+    material.uniforms.overshoot = { value: overshoot };
+    material.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader
+            .replace('uniform float linewidth;', 'uniform float linewidth;\nuniform float overshoot;')
+            .replace('// clip space', `// lengthened along itself, by its length on screen
+                vec4 atStart = projectionMatrix * start;
+                vec4 atEnd = projectionMatrix * end;
+                float drawn = length((atEnd.xy / atEnd.w - atStart.xy / atStart.w) * resolution * 0.5);
+                vec3 extra = (end.xyz - start.xyz) * smoothstep(20.0, 70.0, drawn) * overshoot / max(drawn, 1.0);
+                start.xyz -= extra;
+                end.xyz += extra;
+                // clip space`);
+    };
+    return material;
+}
 
 export const RenderingMixin = (Base) => class extends Base {
     setTheme(id) {
@@ -23,18 +53,44 @@ export const RenderingMixin = (Base) => class extends Base {
         };
         this.applyThemeUiTokens(theme);
         if (this.scene) {
-            const tex = this._buildBackgroundTexture(theme);
-            if (this._themeBackground && this._themeBackground.isTexture) {
-                this._themeBackground.dispose();
-            }
-            this._themeBackground = tex;
+            this._rebuildBackdrop(theme);
+            this._rebuildEnvironment(theme);
             this._sheetColors = null;
             // Not applied here: the background is one of the things a mode
             // says, and applyRenderMode writes it on the frame requested below.
         }
         this.style.background = this._buildCssBg(theme);
         this.applyRenderProfilesToScene();
+        this.applyTimberTexture();
         this.requestUpdate();
+    }
+
+    _rebuildBackdrop(theme) {
+        if (this._themeBackground && this._themeBackground.isTexture) {
+            this._themeBackground.dispose();
+        }
+        this._themeBackground = this._buildBackgroundTexture(theme);
+    }
+
+    /** Make what shiny members reflect: the theme's environment, or nothing. */
+    _rebuildEnvironment(theme) {
+        if (this._themeEnvironment) {
+            this._themeEnvironment.dispose();
+        }
+        this._themeEnvironment = theme.environment ? buildEnvironment(THREE, this.renderer, theme.environment) : null;
+    }
+
+    /** Paint a theme's backdrop again at the view's new size, once it stops changing. */
+    _repaintBackdropSoon() {
+        if (!THREE || !THEMES[this.activeTheme].backdrop) {
+            return;
+        }
+        clearTimeout(this._backdropTimer);
+        this._backdropTimer = setTimeout(() => {
+            if (this.isConnected && this.scene) {
+                this._rebuildBackdrop(THEMES[this.activeTheme]);
+            }
+        }, 150);
     }
 
     setGeometryMode(mode) {
@@ -152,10 +208,27 @@ export const RenderingMixin = (Base) => class extends Base {
         for (const [cssVar, value] of Object.entries(tokenMap)) {
             this.style.setProperty(cssVar, value);
         }
+        this.style.setProperty('--hv-panel-texture', this._panelTexture(theme));
         this.dataset.theme = ui.mode || 'light';
     }
 
+    /** Return the CSS image a theme's sidebar is made of, or 'none'. */
+    _panelTexture(theme) {
+        if (!theme || !theme.panelTexture) {
+            return 'none';
+        }
+        return `url(${paintedCanvas(420, 900, theme.panelTexture).toDataURL('image/png')})`;
+    }
+
     _buildBackgroundTexture(preset) {
+        if (preset.backdrop) {
+            const size = this._getRendererResolution();
+            const tex = new THREE.CanvasTexture(paintedCanvas(Math.min(2048, size.x), Math.min(2048, size.y), preset.backdrop));
+            tex.encoding = THREE.sRGBEncoding;
+            tex.minFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+            return tex;
+        }
         const w = preset.pattern ? 256 : 2;
         const h = 256;
         const canvas = document.createElement('canvas');
@@ -370,13 +443,22 @@ export const RenderingMixin = (Base) => class extends Base {
         this.requestUpdate();
     }
 
-    setRenderTimberGrain(enabled) {
-        this.displayOptions.set('renderTimberGrain', enabled);
-        for (const bundle of this.sceneManager.bundles()) {
-            showTimberGrain(bundle.mesh.material, enabled);
-            showTimberGrain(bundle.reflection.material, enabled);
-        }
+    setTimberTexture(style) {
+        this.displayOptions.set('timberTexture', style);
+        this.applyTimberTexture();
         this.requestUpdate();
+    }
+
+    /** The texture timbers are drawn with: the one chosen, or the theme's. */
+    get shownTimberTexture() {
+        return this.timberTexture === 'theme' ? (THEMES[this.activeTheme].texture || 'none') : this.timberTexture;
+    }
+
+    applyTimberTexture() {
+        for (const bundle of this.sceneManager.bundles()) {
+            showTimberGrain(bundle.mesh.material, this.shownTimberTexture);
+            showTimberGrain(bundle.reflection.material, this.shownTimberTexture);
+        }
     }
 
     setEdgeLineThicknessPx(nextThickness) {
@@ -386,7 +468,8 @@ export const RenderingMixin = (Base) => class extends Base {
         const normalized = this.edgeLineThicknessPx;
         for (const bundle of this.sceneManager.bundles()) {
             if (bundle.edges && bundle.edges.material) {
-                bundle.edges.material.linewidth = normalized;
+                const profile = this.resolveRenderProfile(bundle.profileId);
+                bundle.edges.material.linewidth = normalized * (profile.edgeWidth || 1);
             }
         }
         this.requestUpdate();
@@ -575,10 +658,11 @@ export const RenderingMixin = (Base) => class extends Base {
     // derived from a render profile. Used both to construct new materials
     // (createMaterialSetForMemberType) and to mutate existing ones
     // (applyRenderProfileToBundle), so the two paths never drift.
-    renderProfileMaterialSpecs(profile) {
+    renderProfileMaterialSpecs(profile, memberKey = '') {
         return {
             solid: {
-                color: profile.solidColor,
+                color: memberColor(profile, memberKey),
+                envMapIntensity: profile.envMapIntensity ?? 1,
                 metalness: profile.metalness,
                 roughness: profile.roughness,
                 flatShading: true,
@@ -608,11 +692,11 @@ export const RenderingMixin = (Base) => class extends Base {
                 // and resolution must track the actual canvas size or the
                 // computed pixel width is wrong -- onWindowResize() keeps
                 // this in sync on existing materials.
-                linewidth: this.edgeLineThicknessPx,
+                linewidth: this.edgeLineThicknessPx * (profile.edgeWidth || 1),
                 resolution: this._getRendererResolution(),
             },
             reflection: {
-                color: profile.reflectionColor,
+                color: profile.palette ? memberColor(profile, memberKey) : profile.reflectionColor,
                 metalness: profile.reflectionMetalness,
                 roughness: profile.reflectionRoughness,
                 transparent: true,
@@ -660,9 +744,10 @@ export const RenderingMixin = (Base) => class extends Base {
         return this.renderer ? this.renderer.getSize(new THREE.Vector2()) : new THREE.Vector2(1, 1);
     }
 
-    createMaterialSetForMemberType(memberType, stlPlaceholder = false, extraAccessory = false) {
+    createMaterialSetForMemberType(memberType, memberKey, stlPlaceholder = false, extraAccessory = false) {
         const profileId = this.resolveRenderProfileIdForMemberType(memberType);
-        const specs = this.renderProfileMaterialSpecs(this.resolveRenderProfile(profileId));
+        const profile = this.resolveRenderProfile(profileId);
+        const specs = this.renderProfileMaterialSpecs(profile, memberKey);
         if (stlPlaceholder) specs.solid.color = STL_PLACEMENT_STYLE.placeholder;
         if (extraAccessory) specs.solid.color = EXTRA_ACCESSORY_COLOR;
         const solid = new THREE.MeshStandardMaterial(specs.solid);
@@ -671,16 +756,18 @@ export const RenderingMixin = (Base) => class extends Base {
         return {
             profileId,
             solid,
-            edge: new THREE.LineMaterial(specs.edge),
+            edge: edgeMaterial(specs.edge, profile.overshoot || 0),
             reflection: new THREE.MeshStandardMaterial(specs.reflection),
         };
     }
 
-    applyRenderProfileToBundle(bundle, profileId) {
+    applyRenderProfileToBundle(bundle, profileId, memberKey) {
         if (!bundle || !bundle.mesh || !bundle.mesh.material || !bundle.edges || !bundle.edges.material || !bundle.reflection || !bundle.reflection.material) {
             return;
         }
-        const specs = this.renderProfileMaterialSpecs(this.resolveRenderProfile(profileId));
+        const profile = this.resolveRenderProfile(profileId);
+        const specs = this.renderProfileMaterialSpecs(profile, memberKey);
+        bundle.edges.material.uniforms.overshoot.value = profile.overshoot || 0;
         if (bundle.mesh.material.userData.stlPlaceholder) specs.solid.color = STL_PLACEMENT_STYLE.placeholder;
         if (bundle.mesh.material.userData.extraAccessory) specs.solid.color = EXTRA_ACCESSORY_COLOR;
         bundle.profileId = profileId;
@@ -693,7 +780,7 @@ export const RenderingMixin = (Base) => class extends Base {
         for (const [memberKey, bundle] of this.sceneManager.entries()) {
             const metadata = this.memberMetadataByKey.get(memberKey) || { type: 'timber' };
             const profileId = this.resolveRenderProfileIdForMemberType(metadata.type);
-            this.applyRenderProfileToBundle(bundle, profileId);
+            this.applyRenderProfileToBundle(bundle, profileId, memberKey);
         }
     }
 

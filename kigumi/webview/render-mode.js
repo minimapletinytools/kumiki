@@ -43,10 +43,12 @@
  *
  * For a completely flat sheet, set viewLight to 0 and ambient to 1.
  */
-const SHEET_LIGHTS = { ambient: 0.78, sun: 0, fill: 0, viewLight: 0.32 };
+const SHEET_LIGHTS = { ambient: 0.78, sun: 0, fill: 0, viewLight: 0.32,
+    ambientColor: 0xffffff, sunColor: 0xffffff, fillColor: 0xd8e3f5 };
 
 /** How the model is lit: a sun the light dial moves, plus a cool fill. */
-const MODEL_LIGHTS = { ambient: 0.61, sun: 0.62, fill: 0.34, viewLight: 0 };
+const MODEL_LIGHTS = { ambient: 0.61, sun: 0.62, fill: 0.34, viewLight: 0,
+    ambientColor: 0xffffff, sunColor: 0xffffff, fillColor: 0xd8e3f5 };
 
 /**
  * Everything that depends on which of the two is being drawn.
@@ -57,11 +59,13 @@ const MODEL_LIGHTS = { ambient: 0.61, sun: 0.62, fill: 0.34, viewLight: 0 };
  * derived from them, so asking for shadows while on a sheet is remembered
  * and applied again on the way out.
  */
-function renderModeFor({ page, shadowsEnabled = false, reflectionsEnabled = false } = {}) {
+function renderModeFor({ page, shadowsEnabled = false, reflectionsEnabled = false, themeLights = {}, textureChosen = false } = {}) {
     const onPaper = Boolean(page);
     return {
         onPaper,
-        lights: onPaper ? { ...SHEET_LIGHTS } : { ...MODEL_LIGHTS },
+        lights: onPaper ? { ...SHEET_LIGHTS } : { ...MODEL_LIGHTS, ...themeLights },
+        // A theme's own texture is the model's; one the reader chose shows on a sheet too.
+        textureStrength: onPaper && !textureChosen ? 0 : 1,
         // A ground plane in an elevation is a grey band across the sheet.
         // It is there to catch the sun, and on paper there is no sun.
         shadowCatcherVisible: !onPaper && Boolean(shadowsEnabled),
@@ -79,6 +83,9 @@ function renderModeFor({ page, shadowsEnabled = false, reflectionsEnabled = fals
         // repaint the gradient over every neighbour and nothing would
         // float. The page paints the paper there instead.
         useThemeBackground: !onPaper,
+        // A sheet has no surroundings to reflect, and metal with nothing to reflect is black.
+        useThemeEnvironment: !onPaper,
+        metals: !onPaper,
         // A viewport on a sheet draws on nothing: clearing colour would
         // erase the paper and any neighbour it overlaps, which is exactly
         // what floating means.

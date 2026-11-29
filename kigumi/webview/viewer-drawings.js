@@ -361,11 +361,13 @@ export const DrawingsMixin = (Base) => class extends Base {
             for (const [key, bundle] of this.sceneManager.entries()) {
                 if (!bundle.mesh.visible) continue;
                 visible.push(key);
+                const { linearColors } = this.resolveRenderProfile(bundle.profileId);
+                const shown = (color) => '#' + (linearColors ? color.clone().convertLinearToSRGB() : color).getHexString();
                 appearances[key] = {
-                    edge: '#' + bundle.edges.material.color.getHexString(),
+                    edge: shown(bundle.edges.material.color),
                     width: bundle.edges.material.linewidth,
                     edgeOpacity: bundle.edges.visible ? bundle.edges.material.opacity : 0,
-                    surface: '#' + bundle.mesh.material.color.getHexString(),
+                    surface: shown(bundle.mesh.material.color),
                     opacity: bundle.mesh.material.opacity,
                 };
                 if (bundle.idMesh && !bundle.idMesh.visible) ghosts.push(key);

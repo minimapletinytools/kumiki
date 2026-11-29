@@ -3,6 +3,7 @@
  * payload it was opened with, its translator, and small helpers. Loaded first, by viewer-app.js.
  */
 
+import { GALLERY_PROFILES, GALLERY_THEMES } from './theme-gallery.js';
 import * as KigumiCameraControls from './camera-controls.js';
 import * as KigumiDisplayOptions from './display-options-store.js';
 import * as KigumiDrawingPanel from './drawing-panel.js';
@@ -347,6 +348,7 @@ export const {
 } = SelectionVisuals;
 
 export const RENDER_PROFILES = Object.freeze({
+    ...GALLERY_PROFILES,
     'timber-default': Object.freeze({
         label: 'Timber Default',
         solidColor: 0xb8c4d5,
@@ -704,6 +706,7 @@ export const THEMES = Object.freeze({
             tagGeneric: '#9aa8c4',
         },
     }),
+    ...Object.fromEntries(Object.entries(GALLERY_THEMES).map(([id, theme]) => [id, createTheme(theme)])),
 });
 
 if (!SelectionStore) {
