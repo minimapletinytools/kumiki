@@ -54,15 +54,28 @@ module.exports = {
         const drawingId = await waitFor(() => inShell(`(() => {
             const app = ${viewerApp};
             const drawings = app && app.sceneStore ? app.sceneStore.drawings() : [];
-            return drawings.length && Array.from(app.sceneManager.bundles()).length ? drawings[drawings.length - 1].id : null;
+            const built = app && app._lastGeometryData ? app._lastGeometryData.meshes.length : 0;
+            return drawings.length && built && Array.from(app.sceneManager.bundles()).length === built ? drawings[drawings.length - 1].id : null;
         })()`), { timeoutMs: 90000 }).catch(() => null);
         let entered = null;
         // Every reference line drawn, not just the measured ones: this is about drawing them at all.
         await inShell(`(() => { const app = ${viewerApp};
             app.setDrawingOption('showDrawingPerfectFaces', 'on'); app.setDrawingOption('showDrawingCenterplanes', 'on'); })()`);
+        // The timbers with lines the runner sends for a drawing (a reference face's outline is the viewer's own),
+        // and those the open view is of.
+        const withLines = () => inShell(`(() => {
+            const app = ${viewerApp};
+            const timbers = [...app.sceneManager.entries()].filter(([, bundle]) => bundle.memberType === 'timber');
+            const sent = (bundle) => (bundle.drawingLines || []).some((line) => line.option !== 'highlightReferenceEdges');
+            return { drawn: timbers.map(([key]) => key).filter((key) => !app.activeSceneMembers || app.activeSceneMembers.has(key)),
+                with: timbers.filter(([, bundle]) => sent(bundle)).map(([key]) => key),
+                lines: timbers.flatMap(([, bundle]) => bundle.drawingLines).length };
+        })()`);
+        const linesBefore = drawingId && await withLines();
         const drawn = drawingId && await (async () => {
             entered = await inShell(`(() => { try { ${viewerApp}.enterDrawing(${JSON.stringify(drawingId)}); return 'ok'; }
                 catch (error) { return String(error && error.stack || error); } })()`);
+            await inShell(`${viewerApp}.drawingLinesLoaded()`);
             return waitFor(() => inShell(`(() => {
                 const app = ${viewerApp};
                 const lines = Array.from(app.sceneManager.bundles()).flatMap((bundle) => bundle.drawingLines || []);
@@ -85,6 +98,20 @@ module.exports = {
                 : `drawing ${drawingId}; ${state}`);
         await capture('03c-drawing-dotted-lines');
         if (!drawn) return;
+
+        // Built again, as a reload does, each timber asks for its lines again; once each.
+        const linesAfter = await withLines();
+        await inShell(`(async () => {
+            const app = ${viewerApp};
+            await app.updateMeshScene(app._lastGeometryData, app.activeRefreshToken, null);
+            await app.drawingLinesLoaded();
+        })()`);
+        const linesAgain = await withLines();
+        check('a timber gets its drawing lines when a drawing shows it, and again when it is rebuilt',
+            linesBefore.with.length === 0 && linesAfter.with.length > 0
+                && JSON.stringify(linesAfter.with) === JSON.stringify(linesAfter.drawn)
+                && JSON.stringify(linesAgain) === JSON.stringify(linesAfter),
+            JSON.stringify({ linesBefore, linesAfter, linesAgain }));
 
         const xray = await inShell(`(() => {
             const app = ${viewerApp};

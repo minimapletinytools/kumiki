@@ -14,6 +14,9 @@ const EXPORT_LONG_SIDE_PX = 3000;
 /** The drawing options that take 'off', 'measured' or 'on' rather than on or off. */
 const LINE_OPTIONS = ['showDrawingPerfectFaces', 'showDrawingCenterplanes'];
 
+// How many members' drawing lines are asked for at a time.
+const DRAWING_LINES_AT_ONCE = 8;
+
 export const DrawingsMixin = (Base) => class extends Base {
     /** The members this scene is about, or null when it is about all of them. */
     get activeSceneMembers() {
@@ -395,6 +398,7 @@ export const DrawingsMixin = (Base) => class extends Base {
             return;
         }
         try {
+            await this.drawingLinesLoaded();
             const dataUrl = await this.renderDrawingPng();
             vscode.postMessage({ type: 'exportDrawingPng', fileName: drawingFileName(scene.name || scene.id), dataUrl });
         } catch (error) {
@@ -425,6 +429,64 @@ export const DrawingsMixin = (Base) => class extends Base {
             open: this.isInDrawing ? (active.name || active.id) : '3d',
             drawings: drawings.map((drawing) => ({ id: drawing.id, name: drawing.name || drawing.id, origin: drawing.origin, unsaved: drawing.dirty })),
         };
+    }
+
+    /** The members the open drawing shows whose lines have not been asked for. */
+    _membersWantingDrawingLines() {
+        const shown = this.isInDrawing ? this.activeSceneMembers : new Set();
+        return [...this.sceneManager.entries()]
+            .filter(([key, bundle]) => bundle.wantsDrawingLines && (shown === null || shown.has(key)))
+            .map(([key]) => key);
+    }
+
+    /**
+     * Ask for the lines the open drawing draws over its members, some members at a time so that
+     * picking is answered in between. Every frame; asks nothing while an answer is awaited.
+     */
+    requestDrawingLines() {
+        if (!vscode || !this.isInDrawing || this._drawingLinesAsked) {
+            return;
+        }
+        const memberKeys = this._membersWantingDrawingLines().slice(0, DRAWING_LINES_AT_ONCE);
+        if (memberKeys.length === 0) {
+            return;
+        }
+        const request = (this._drawingLinesRequest || 0) + 1;
+        this._drawingLinesRequest = request;
+        const bundles = new Map(memberKeys.map((key) => [key, this.sceneManager.get(key)]));
+        this._drawingLinesAsked = { request, bundles };
+        for (const bundle of bundles.values()) {
+            bundle.wantsDrawingLines = false;
+        }
+        vscode.postMessage({ type: 'requestDrawingLines', request, memberKeys });
+    }
+
+    /** Add the lines asked for to their members, but for a member rebuilt since: it asks again. */
+    addDrawingLines({ request, members }) {
+        const asked = this._drawingLinesAsked;
+        if (!asked || asked.request !== request) {
+            return;
+        }
+        this._drawingLinesAsked = null;
+        for (const [key, sent] of Object.entries(members)) {
+            const bundle = asked.bundles.get(key);
+            if (!bundle || this.sceneManager.get(key) !== bundle) {
+                continue;
+            }
+            for (const line of this.drawingOverlays.linesFor(sent, key)) {
+                bundle.drawingLines.push(line);
+                bundle.edges.add(line.object);
+            }
+        }
+        this.requestUpdate();
+    }
+
+    /** Resolves once the open drawing has all its lines. */
+    async drawingLinesLoaded() {
+        while (this.isConnected && (this._drawingLinesAsked || this._membersWantingDrawingLines().length > 0)) {
+            this.requestDrawingLines();
+            await new Promise((resolve) => setTimeout(resolve, 50));
+        }
     }
 
     /** Enter a drawing by id, from the layers panel. */

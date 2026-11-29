@@ -31,6 +31,7 @@ const TO_EXTENSION = Object.freeze([
     'requestCSGTree',
     'requestDebugDrawing',
     'requestDrawingFromSelection',
+    'requestDrawingLines',
     'requestDrawings',
     'requestExportFiles',
     'requestExportMember',
