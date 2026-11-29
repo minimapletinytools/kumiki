@@ -369,32 +369,26 @@ def _to_3d(frame: PlaneFrame, point: Tuple[float, float]) -> np.ndarray:
 def cross_section_outline(cross_section: CrossSection) -> List[Tuple[np.ndarray, np.ndarray]]:
     """Return the cross-section's outer boundary as 3D segments (seams between its pieces removed)."""
     frame, region = cross_section
-    edges = [(polygon[i], polygon[(i + 1) % len(polygon)]) for polygon in region for i in range(len(polygon))]
+    edges = np.array([(*polygon[i], *polygon[(i + 1) % len(polygon)])
+                      for polygon in region for i in range(len(polygon))], dtype=float).reshape(-1, 4)
+    starts, ends = edges[:, :2], edges[:, 2:]
+    runs = ends - starts
+    lengths_sq = (runs ** 2).sum(axis=1)
     outline: List[Tuple[np.ndarray, np.ndarray]] = []
-    for index, (start, end) in enumerate(edges):
-        dx, dy = end[0] - start[0], end[1] - start[1]
-        length_sq = dx * dx + dy * dy
+    for start, run, length_sq in zip(starts, runs, lengths_sq):
         if length_sq < SLIVER_AREA:
             continue
+        # A seam: another piece's edge along this one, running the other way.
+        across = np.array([run[1], -run[0]]) / math.sqrt(length_sq)
+        off = np.maximum(np.abs((starts - start) @ across), np.abs((ends - start) @ across))
+        seams = np.flatnonzero((runs @ run < 0) & (off <= COINCIDENT))
         kept = [(0.0, 1.0)]
-        for other_index, (other_start, other_end) in enumerate(edges):
-            if other_index == index:
-                continue
-            # A seam: another piece's edge along this one, running the other way.
-            ox, oy = other_end[0] - other_start[0], other_end[1] - other_start[1]
-            if ox * dx + oy * dy >= 0:
-                continue
-            off = [((p[0] - start[0]) * dy - (p[1] - start[1]) * dx) / math.sqrt(length_sq)
-                   for p in (other_start, other_end)]
-            if max(abs(off[0]), abs(off[1])) > COINCIDENT:
-                continue
-            along = sorted(((p[0] - start[0]) * dx + (p[1] - start[1]) * dy) / length_sq
-                           for p in (other_start, other_end))
+        for seam in seams:
+            along = sorted(float((end - start) @ run / length_sq) for end in (starts[seam], ends[seam]))
             kept = [piece for low, high in kept for piece in
                     ((low, min(high, along[0])), (max(low, along[1]), high)) if piece[1] - piece[0] > 1e-9]
         for low, high in kept:
-            point = lambda t: (start[0] + dx * t, start[1] + dy * t)
-            outline.append((_to_3d(frame, point(low)), _to_3d(frame, point(high))))
+            outline.append((_to_3d(frame, start + run * low), _to_3d(frame, start + run * high)))
     return outline
 
 

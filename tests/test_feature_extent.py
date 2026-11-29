@@ -163,3 +163,17 @@ def test_an_edge_cut_away_but_for_where_it_crosses_a_cut_wall_is_not_there(sawho
 def test_an_edge_partly_on_a_flush_cut_wall_is_only_where_the_solid_is(sawhorse_leg):
     # The outer face's edge on the top is the neck (3.22"), not the leg's whole width (5.61").
     assert _top_edge_length(sawhorse_leg, "rptw.front") == pytest.approx(3.22, abs=0.01)
+
+
+def test_an_outline_drops_the_seams_between_pieces():
+    import numpy as np
+    from kumiki.csg.cross_sections import PlaneFrame, cross_section_outline
+
+    frame = PlaneFrame.with_axes(np.zeros(3), *np.eye(3))
+    # A unit square with a half-height one against its right side, wound the same way.
+    region = [[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)], [(1.0, 0.0), (2.0, 0.0), (2.0, 0.5), (1.0, 0.5)]]
+    outline = cross_section_outline((frame, region))
+    assert sum(float(np.linalg.norm(end - start)) for start, end in outline) == pytest.approx(5.0 + 1.0)
+    assert [(start.tolist(), end.tolist()) for start, end in outline if start[0] == end[0] == 1.0] == [
+        ([1.0, 0.5, 0.0], [1.0, 1.0, 0.0])]
+    assert cross_section_outline((frame, [])) == []
