@@ -5,7 +5,7 @@ import { MemberListPanel } from './member-list-panel.js';
 import { SelectionPanel } from './selection-panel.js';
 import { ViewSidebar, useSidebarRuntime } from './view-sidebar.js';
 import { EXPORT_FORMATS, EXPORT_FORMAT_PROP, ViewerKiwariPanel, ViewerSettingsPanel, ViewerToolsPanel, usePanelRuntime } from './viewer-panels.js';
-import { prepareTimberGrain, showTimberGrain } from './timber-grain.js';
+import { prepareTimberGrain, setTimberTextureStrength, showTimberGrain } from './timber-grain.js';
 import { ASSEMBLY_PREVIEW_ENABLED, AssemblyTimeline, CameraController, CsgTreeView, DEFAULT_AXIS_ORBIT_SPEED, DEFAULT_FOOTPRINT_COLOR, DisplayOptionsStore, FEATURE_FLAGS, FEATURE_TYPE_NOUNS, FOOTPRINT_COLOR_IDS, GeometryMode, INITIAL_PAYLOAD, KigumiTags, MAX_TILT_RADIANS, PAINT_WAIT_FALLBACK_MS, PAPER_COLOR, PointerDrag, RENDER_PROFILES, SELECTION_ECHO_OPACITY, SceneManager, SceneStore, SelectionStore, THEMES, TILT_ORBIT_SPEED, ViewerPhase, ViewerViewport, _isTypingTarget, accumulateBounds, actionForButton, boundsFromAccumulator, choosePickAction, createBoundsAccumulator, createInitialViewState, firstLoadCameraPlan, lineWidthScale, normalizeViewerOptions, resolvePointers, t, vscode } from './viewer-shared.js';
 import { PickingMixin } from './viewer-picking.js';
 import { isKey } from './key-match.js';
@@ -482,6 +482,10 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         if (this.cameraCube) {
             this.cameraCube.dispose();
             this.cameraCube = null;
+        }
+        if (this._themeEnvironment) {
+            this._themeEnvironment.dispose();
+            this._themeEnvironment = null;
         }
         if (this.shadowCatcher) {
             this.scene.remove(this.shadowCatcher);
@@ -1046,8 +1050,14 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             page: this.sceneStore.activeScene().page,
             shadowsEnabled: this.shadowsEnabled,
             reflectionsEnabled: this.reflectionsEnabled,
+            themeLights: THEMES[this.activeTheme].lights,
+            textureChosen: this.timberTexture !== 'theme',
         });
+        setTimberTextureStrength(mode.textureStrength);
         if (this.ambient) {
+            this.ambient.color.setHex(mode.lights.ambientColor);
+            this.sun.color.setHex(mode.lights.sunColor);
+            this.fill.color.setHex(mode.lights.fillColor);
             this.ambient.intensity = mode.lights.ambient;
             this.sun.intensity = mode.lights.sun;
             this.fill.intensity = mode.lights.fill;
@@ -1065,6 +1075,9 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             this.scene.background = mode.useThemeBackground
                 ? (this._themeBackground || null)
                 : null;
+            this.scene.environment = mode.useThemeEnvironment && this._themeEnvironment
+                ? this._themeEnvironment.texture
+                : null;
         }
         // Whether a reflection shows takes two answers -- the mode's, and
         // whether the member itself is hidden -- so it is written here, where
@@ -1072,6 +1085,9 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         // that each had to remember the mode. The loop costs what
         // updateCylinderSilhouettes already costs, which the frame pays anyway.
         for (const [memberKey, bundle] of this.sceneManager.entries()) {
+            if (bundle.mesh) {
+                bundle.mesh.material.metalness = mode.metals ? this.resolveRenderProfile(bundle.profileId).metalness : 0;
+            }
             if (bundle.reflection) {
                 bundle.reflection.visible =
                     mode.reflectionsVisible && !this.isMemberHidden(memberKey);
@@ -1328,8 +1344,8 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
                 this.setUnitPrecision(ui[`${system}Precision`], system);
             }
         }
-        if (typeof ui.renderTimberGrain === 'boolean') {
-            this.setRenderTimberGrain(ui.renderTimberGrain);
+        if (typeof ui.timberTexture === 'string') {
+            this.setTimberTexture(ui.timberTexture);
         }
         if (typeof ui.shadowsEnabled === 'boolean') {
             this.setShadowsEnabled(ui.shadowsEnabled);
@@ -2324,6 +2340,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         }
         this.syncCameraProjection();
         this.renderer.setSize(width, height, false);
+        this._repaintBackdropSoon();
         if (this.cameraCube) {
             this.cameraCube.resize();
         }
@@ -2779,12 +2796,12 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         geometry.computeBoundingSphere();
         indexedGeometry.dispose();
 
-        const materialSet = this.createMaterialSetForMemberType(memberType, mesh.stlPlacement?.needed, Boolean(mesh.extraAccessory));
+        const materialSet = this.createMaterialSetForMemberType(memberType, key, mesh.stlPlacement?.needed, Boolean(mesh.extraAccessory));
 
         if (memberType === 'timber' && mesh.timberToWorld && !mesh.stlPlacement?.needed) {
             for (const material of [materialSet.solid, materialSet.reflection]) {
                 prepareTimberGrain(material, mesh.timberToWorld, key);
-                showTimberGrain(material, this.renderTimberGrain);
+                showTimberGrain(material, this.shownTimberTexture);
             }
         }
         const solidMesh = new THREE.Mesh(geometry, materialSet.solid);

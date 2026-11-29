@@ -30,21 +30,22 @@ module.exports = {
         const grain = await inShell(`(() => {
             const doc = ${viewDoc};
             const app = doc.querySelector('kigumi-app');
-            const toggle = doc.getElementById('timber-grain-toggle');
-            const before = app.renderTimberGrain;
-            toggle.click();
+            const select = doc.getElementById('timber-texture-select');
+            const choose = (style) => { select.value = style; select.dispatchEvent(new Event('change')); };
+            const before = app.timberTexture;
+            choose('rings');
             const saved = app.collectViewerSettingsPayload();
             const bundles = [...app.sceneManager.bundles()];
             const materialsMatch = bundles.every(bundle =>
                 Boolean(bundle.mesh.material.defines.TIMBER_GRAIN) === (bundle.memberType === 'timber'));
-            toggle.click();
+            choose('none');
             app.applyPersistedViewerSettings(saved);
-            const restored = app.renderTimberGrain;
-            app.setRenderTimberGrain(before);
-            return { before, materialsMatch, restored, saved: saved.ui.renderTimberGrain };
+            const restored = app.timberTexture;
+            app.setTimberTexture(before);
+            return { before, materialsMatch, restored, saved: saved.ui.timberTexture };
         })()`);
-        check('timber grain toggles on the wood and survives saving and restoring options',
-            !grain.before && grain.materialsMatch && grain.saved && grain.restored, JSON.stringify(grain));
+        check('a timber texture is drawn on the wood and survives saving and restoring options',
+            grain.before === 'theme' && grain.materialsMatch && grain.saved === 'rings' && grain.restored === 'rings', JSON.stringify(grain));
 
         // The mouse controls hint can be turned off, and back on.
         const hint = () => inShell(`(() => {

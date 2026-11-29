@@ -1,3 +1,4 @@
+import { TIMBER_TEXTURES } from './timber-grain.js';
 import * as KigumiUnits from './units.js';
 
 // The display settings a viewer carries: how the frame is drawn, rather
@@ -76,7 +77,8 @@ function optionSpecs(themeIds) {
         edgeMode: { value: 'noOverlay', normalize: oneOf(EDGE_MODES, 'noOverlay') },
         edgeLineVisibilityPercent: { value: 100, normalize: percent(0, 100, 5, 100) },
         edgeLineThicknessPx: { value: 1.5, normalize: range(0.5, 6, 1.5) },
-        renderTimberGrain: { value: false, normalize: bool },
+        // The texture timbers are drawn with: the theme's own, or one of timber-grain.js.
+        timberTexture: { value: 'theme', normalize: oneOf(['theme', ...Object.keys(TIMBER_TEXTURES)], 'theme') },
         shadowsEnabled: { value: false, normalize: bool },
         reflectionsEnabled: { value: true, normalize: bool },
         footprintColor: { value: 'orange', normalize: oneOf(FOOTPRINT_COLORS, 'orange') },
