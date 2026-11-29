@@ -561,6 +561,7 @@ export const THEMES = Object.freeze({
         gradientTop: '#ffffff',
         gradientBottom: '#efe9df',
         timberProfileId: 'timber-workshop',
+        texture: 'workshop',
         accessoryProfileId: 'accessory-steel',
         ui: {
             bgTop: '#ffffff',

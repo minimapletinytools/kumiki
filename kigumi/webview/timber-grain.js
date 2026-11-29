@@ -1,6 +1,6 @@
 // The textures a timber can be drawn with, each numbered as the shader's TIMBER_GRAIN.
 export const TIMBER_TEXTURES = Object.freeze({
-    none: 0, rings: 1, hinoki: 2, sugi: 3, walnut: 4, yakisugi: 5, woodcut: 6, hatch: 7, clay: 8, brushed: 9,
+    none: 0, rings: 1, hinoki: 2, sugi: 3, walnut: 4, yakisugi: 5, woodcut: 6, hatch: 7, clay: 8, brushed: 9, workshop: 10,
 });
 
 // How strongly every timber's texture shows, 0 to 1.
@@ -25,6 +25,31 @@ float grainNoise(vec3 x) {
 }
 // How much detail of wavelength 1 in v survives at this zoom, 1 to 0.
 float grainDetail(float v) { return 1.0 - smoothstep(0.25, 0.8, fwidth(v)); }
+#if TIMBER_GRAIN == 10
+// How many times to enlarge a pattern at this zoom (a power of two), and how far to blend to the next.
+vec2 grainZoomed(float pixel) {
+    float level = clamp(log2(max(pixel, 1e-4)), 0.0, 3.0);
+    return vec2(exp2(floor(level)), smoothstep(0.0, 1.0, fract(level)));
+}
+// Marks 0 to 1, spaced out by scale (doubling it keeps every other one): dots, and lines along z.
+float grainDots(vec2 at, float scale) {
+    vec2 cell = at / (10.0 * scale);
+    cell = vec2(cell.x + cell.y, cell.x - cell.y) * 0.70711;
+    float d = length(fract(cell + 0.5) - 0.5);
+    float soft = max(fwidth(cell.x) + fwidth(cell.y), 0.02);
+    return 1.0 - smoothstep(0.2 - soft * 0.5, 0.2 + soft * 0.5, d);
+}
+float grainWave(float across, float along, float scale) {
+    float phase = (across + 2.2 * sin(along / 26.0)) / (8.0 * scale);
+    float line = abs(fract(phase) - 0.5) * 2.0;
+    float soft = max(fwidth(phase), 0.05);
+    return smoothstep(0.72 - soft, 0.72 + soft, line);
+}
+// Cardboard's mottle and flecks, about -0.5 to 0.5.
+float grainBoard(vec3 at) {
+    return 0.6 * grainNoise(at * 0.45) + 0.4 * grainNoise(at * 0.12) - 0.5;
+}
+#endif
 `;
 
 // Each multiplies diffuseColor. p is in millimetres, timber-local: z along the length.
@@ -115,6 +140,20 @@ const SURFACES = `
 #elif TIMBER_GRAIN == 9
     float streak = grainNoise(vec3(p.xy * 2.2, z * 0.006)) * grainDetail(p.x * 2.2 + p.y * 2.2) + 0.5 * grainNoise(vec3(p.xy * 0.3, z * 0.002));
     tint = vec3(0.84 + 0.22 * streak);
+#elif TIMBER_GRAIN == 10
+    // A diagram of grain on cardboard: dots on end faces, the same wavy lines along every other face.
+    vec3 facing = abs(grainNormal);
+    bool endFace = facing.z > 0.6;
+    float across = facing.x > facing.y ? p.y : p.x;
+    float pixel = max(length(dFdx(p)), length(dFdy(p)));
+    vec2 figure = grainZoomed(pixel * 0.7);
+    float near = endFace ? grainDots(p.xy, figure.x) : grainWave(across, p.z, figure.x);
+    float far = endFace ? grainDots(p.xy, figure.x * 2.0) : grainWave(across, p.z, figure.x * 2.0);
+    float mark = mix(near, far, figure.y) * (1.0 - smoothstep(12.0, 30.0, pixel));
+    vec2 card = grainZoomed(pixel);
+    float board = mix(grainBoard(p / card.x), grainBoard(p / (card.x * 2.0)), card.y);
+    tint = mix(vec3(1.0), vec3(0.80, 0.74, 0.68), (endFace ? 0.34 : 0.22) * mark);
+    tint *= 1.0 + 0.05 * board;
 #endif
     diffuseColor.rgb *= mix(vec3(1.0), tint, grainStrength);
 #endif
@@ -154,12 +193,13 @@ export function prepareTimberGrain(material, timberToWorld, memberKey) {
     material.onBeforeCompile = shader => {
         if (!material.defines.TIMBER_GRAIN) return;
         shader.uniforms.worldToTimber = { value: worldToTimber };
-        shader.vertexShader = 'uniform mat4 worldToTimber;\nvarying vec3 grainPosition;\n' + shader.vertexShader;
+        shader.vertexShader = 'uniform mat4 worldToTimber;\nvarying vec3 grainPosition;\nvarying vec3 grainNormal;\n' + shader.vertexShader;
         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
-            '#include <begin_vertex>\ngrainPosition = (worldToTimber * vec4(position, 1.0)).xyz;');
+            '#include <begin_vertex>\ngrainPosition = (worldToTimber * vec4(position, 1.0)).xyz;'
+            + '\ngrainNormal = mat3(worldToTimber) * normal;');
         shader.uniforms.grainOffset = { value: phaseOffset };
         shader.uniforms.grainStrength = strength;
-        shader.fragmentShader = 'uniform float grainOffset;\nuniform float grainStrength;\nvarying vec3 grainPosition;\n'
+        shader.fragmentShader = 'uniform float grainOffset;\nuniform float grainStrength;\nvarying vec3 grainPosition;\nvarying vec3 grainNormal;\n'
             + NOISE + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader
             .replace('#include <color_fragment>', `#include <color_fragment>\n${SURFACES}`)

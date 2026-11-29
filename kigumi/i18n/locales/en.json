@@ -111,6 +111,7 @@
   "viewer.textures.hatch": "pencil hatching",
   "viewer.textures.clay": "clay",
   "viewer.textures.brushed": "brushed",
+  "viewer.textures.workshop": "workshop",
   "viewer.refresh.changesDetected": "changes detected",
   "viewer.refresh": "refresh",
   "viewer.refresh.title": "Rebuild the frame from the source file",
