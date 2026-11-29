@@ -209,6 +209,7 @@ describe('status rows', () => {
     const rows = tree.filter((row) => row.type === 'openProjectAction');
     expect(rows[0].action).toEqual({ command: 'kigumi.openProject', arguments: [] });
     expect(rows.slice(1).map((row) => row.label)).toEqual(['Project 1', 'Project 2', 'Project 3', 'Project 4', 'Project 5']);
+    expect(rows.map((row) => Boolean(row.nested))).toEqual([false, true, true, true, true, true]);
     expect(rows[1].action).toEqual({ command: 'kigumi.openRecentProject', arguments: ['p1'] });
     expect(tree.some((row) => row.type === 'kumikiWebsiteAction')).toBe(true);
   });

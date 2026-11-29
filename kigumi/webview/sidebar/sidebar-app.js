@@ -344,7 +344,7 @@ class KigumiSidebar extends LitElement {
                             ${node.description ? html`<span class="ks-description">${node.description}</span>` : nothing}
                         </span>`;
                     return node.action
-                        ? html`<button class="ks-status-row ks-status-action" title=${node.tooltip || node.label}
+                        ? html`<button class="ks-status-row ks-status-action ${node.nested ? 'is-nested' : ''}" title=${node.tooltip || node.label}
                             @click=${() => post({ type: 'sidebarRun', key: node.key })}>${body}</button>`
                         : html`<div class="ks-status-row" title=${node.tooltip || node.label}>${body}</div>`;
                 })}

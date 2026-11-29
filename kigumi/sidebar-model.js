@@ -576,7 +576,7 @@ class SidebarModel {
         });
     }
 
-    // With no project open: Open Project and the recent ones, where the host has them.
+    // With no project open: Open Project and, nested under it, the recent ones, where the host has them.
     _openProjectNodes() {
         const { projects } = getHost();
         if (!projects || typeof projects.open !== 'function') return [];
@@ -596,6 +596,7 @@ class SidebarModel {
                 label: project.label,
                 description: project.description || t('sidebar.recentProject.desc'),
                 icon: 'history',
+                nested: true,
                 action: open('kigumi.openRecentProject', project.id),
             })),
         ];
