@@ -282,6 +282,7 @@ app.whenReady().then(async () => {
                 }
             };
             worker.addEventListener('message', listen);
+            setTimeout(() => resolve('ERROR no answer in 90 s'), 90000);
             worker.postMessage({ type: 'test:agentTool', id, name: ${JSON.stringify(name)}, input: ${JSON.stringify(input)} });
         })`);
         const listedPanels = JSON.parse(await tool('describe_panel'));
@@ -428,6 +429,20 @@ app.whenReady().then(async () => {
         check('Delete warns, waits for the name to be typed, then removes the project from the browser',
             lockedUntilTyped === true && await wait("window.kigumiWeb.listProjects().length === 0", 10000) === true,
             JSON.stringify(await js('window.kigumiWeb.listProjects()')));
+
+        // With no project open, the agent's open_project makes the default one, and opens the same one after.
+        const nameShown = () => js(`document.querySelector('#status-workspace')?.textContent`);
+        const madeDefault = await tool('open_project', { default: true });
+        const defaultOpened = await wait(`document.querySelector('#status-workspace')?.textContent === 'Default Project'`, 30000) === true;
+        const listedOnce = await wait('window.kigumiWeb.listProjects().length === 1', 15000) === true;
+        const whileOpen = await tool('open_project', { default: true });
+        await tool('close_project');
+        await wait("!!document.querySelector('.web-project')", 30000);
+        const openedAgain = await tool('open_project', { default: true });
+        check('with none open, open_project makes the default project, and opens it again after',
+            madeDefault.startsWith('Opened the default project') && defaultOpened && listedOnce && whileOpen.startsWith('ERROR') && openedAgain.startsWith('Opened')
+                && await nameShown() === 'Default Project' && await js('window.kigumiWeb.listProjects().length') === 1,
+            JSON.stringify({ madeDefault, defaultOpened, listedOnce, whileOpen, openedAgain, named: await nameShown() }));
 
         check('no content security policy violations', violations.length === 0, violations.slice(0, 2).join(' | '));
         check('no errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));

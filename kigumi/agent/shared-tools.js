@@ -34,7 +34,7 @@ function createSharedTools({ run, root }) {
             name: 'shared_frames',
             description: 'Frames opened from share links: read-only copies of someone\'s frame, in the Shared '
                 + 'section of the explorer. With no id, lists them; with an id, reads that frame\'s code. To '
-                + 'change one, copy it into the project with copy_shared_to_project.',
+                + 'change or fix one, copy it into the project with copy_shared_to_project.',
             shape: {
                 id: sharedId.optional(),
                 offset: z.number().int().min(1).optional().describe('The first line to read (1-based).'),
@@ -71,12 +71,12 @@ function createSharedTools({ run, root }) {
         {
             name: 'copy_shared_to_project',
             description: 'Copy a shared frame into the open project, as a new file that can be changed, and '
-                + 'open it in a view.',
+                + 'open it in a view. With no project open, call open_project with default: true first.',
             shape: { id: sharedId },
             effect: 'edit',
             run: async ({ id }) => {
                 await find(id);
-                if (!root()) throw new Error('No project is open: open or make one first.');
+                if (!root()) throw new Error('No project is open: open_project with default: true opens the user\'s default one to copy it into.');
                 const copied = await run('kigumi.copyPublishToProject', id);
                 if (!copied) throw new Error('The shared frame couldn\'t be copied.');
                 return text(`Copied to ${path.relative(root(), copied)}.`);

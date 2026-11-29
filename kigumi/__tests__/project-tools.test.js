@@ -11,6 +11,7 @@ function projects() {
         recent: () => ['/p/barn'],
         open: (folder) => calls.push(['open', folder]),
         create: (folder) => calls.push(['create', folder]),
+        openDefault: async () => { calls.push(['default']); return '/data/Default Project'; },
         close: () => calls.push(['close']),
     };
 }
@@ -32,6 +33,18 @@ test('opening, making and closing a project ask first, and wait for the switch',
     await tools.new_project.run({ folder: '/p/coop' });
     await tools.close_project.run({});
     expect(host.calls).toEqual([['open', '/p/barn'], ['create', '/p/coop'], ['close']]);
+});
+
+test('with none open, the default project opens by itself; with one open, it is refused', async () => {
+    const open = (host) => createProjectTools(host).find((one) => one.name === 'open_project');
+    const none = { ...projects(), current: () => null };
+    expect(textOf(await open(none).run({ default: true }))).toContain('/data/Default Project');
+    expect(none.calls).toEqual([['default']]);
+    const one = projects();
+    await expect(open(one).run({ default: true })).rejects.toThrow('/p/shed is open already');
+    await expect(open(none).run({ default: true, folder: '/p/barn' })).rejects.toThrow('not both');
+    await expect(open(none).run({})).rejects.toThrow('Give the folder');
+    expect(one.calls).toEqual([]);
 });
 
 test('a refused folder is the tool\'s error', async () => {

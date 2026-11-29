@@ -14,6 +14,7 @@ const text = (value) => [{ type: 'text', text: typeof value === 'string' ? value
  * @param {() => string[]} projects.recent  recently opened project folders, newest first
  * @param {(folder: string) => Promise<void>} projects.open  open an existing folder (throws if it isn't one)
  * @param {(folder: string) => Promise<void>} projects.create  make a new project folder, open it and set it up
+ * @param {() => Promise<string>} projects.openDefault  open the default project, making it if need be; resolves what to call it
  * @param {() => Promise<void>} projects.close  close the project, leaving none open
  * @param {boolean} [projects.byName]  projects are named, not folders (the browser, which keeps them itself)
  */
@@ -30,10 +31,22 @@ function createProjectTools(projects) {
         {
             name: 'open_project',
             description: 'Open an existing project folder in Kigumi, in place of the one open: its tabs and '
-                + 'views close. Only when the user asks to switch projects.',
-            shape: { folder: folder('The project folder.') },
+                + 'views close. Only when the user asks to switch projects. But with no project open, when what the user '
+                + 'asked for needs one (such as fixing a shared frame), give default: true to open their default project, '
+                + 'made the first time, without asking them for one; tell them you did.',
+            shape: {
+                folder: folder('The project folder.').optional(),
+                default: z.boolean().optional().describe('Open the user\'s default project instead of a folder. Only with no project open.'),
+            },
             effect: 'edit',
-            run: async ({ folder: target }) => {
+            run: async ({ folder: target, default: openDefault = false }) => {
+                if (openDefault) {
+                    if (target) throw new Error('Give a folder or default, not both.');
+                    if (projects.current()) throw new Error(`${projects.current()} is open already: work in it. The default project is for when none is.`);
+                    const opened = await projects.openDefault();
+                    return text(`Opened the default project, ${opened}. File paths are now relative to it.`);
+                }
+                if (!target) throw new Error('Give the folder to open, or default: true.');
                 await projects.open(target);
                 return text(`Opened ${target}. File paths are now relative to it.`);
             },

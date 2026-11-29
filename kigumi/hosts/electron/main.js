@@ -290,6 +290,9 @@ function closeWorkspaceFolder() {
     return switchProject(null);
 }
 
+/** The project an agent works in when none is open and the user named none: a folder of the app's data. */
+const DEFAULT_PROJECT = 'Default Project';
+
 /** What the agent's project tools (agent/project-tools.js) do here. */
 function agentProjects() {
     const expand = (folder) => (folder.startsWith('~') ? path.join(os.homedir(), folder.slice(1)) : folder);
@@ -308,6 +311,13 @@ function agentProjects() {
             const target = expand(folder);
             checkNewProjectFolder(target);
             done(await createProject(target), `making ${target}`);
+        },
+        openDefault: async () => {
+            const target = path.join(app.getPath('userData'), DEFAULT_PROJECT);
+            // Not set up (the first time, or the last try failed): set up now.
+            const ready = fs.existsSync(path.join(target, '.kigumi', 'kigumi.yaml'));
+            done(await (ready ? switchProject(target) : createProject(target)), 'opening the default project');
+            return target;
         },
         close: async () => {
             if (!workspaceFolder) throw new Error('No project is open.');

@@ -20,16 +20,23 @@ function failureKind({ mismatch, agentEdited, builtWithFit }) {
     return builtWithFit === 'older' ? 'outdated' : 'broken';
 }
 
-/** What is asked of an agent: { text } to show, and { full } to send. */
-function failurePrompt({ kind, file, details, builtWith = null, installed = null }) {
+/**
+ * What is asked of an agent: { text } to show, and { full } to send. `shared` is { id, title } for a shared
+ * frame, which is fixed in a copy; `projectOpen`, whether there is a project to copy it into.
+ */
+function failurePrompt({ kind, file, details, builtWith = null, installed = null, shared = null, projectOpen = true }) {
+    const what = shared ? `The shared frame "${shared.title}"` : file;
     const text = kind === 'outdated'
-        ? `${file} was written with an older version of kumiki${builtWith ? ` (${builtWith})` : ''} and fails to load. Please update it${installed ? ` to kumiki ${installed}` : ''}.`
-        : `${file} fails to load. Please debug it.`;
+        ? `${what} was written with an older version of kumiki${builtWith ? ` (${builtWith})` : ''} and fails to load. Please update it${installed ? ` to kumiki ${installed}` : ''}.`
+        : `${what} fails to load. Please debug it.`;
+    const copying = shared ? `This is a shared frame (id ${shared.id}, ${file}): it is read-only and cannot be fixed where it is. `
+        + `${projectOpen ? 'Copy it into the open project' : 'No project is open: open the default project (open_project with default: true), then copy it in'} `
+        + 'with copy_shared_to_project, fix the copy, and tell the user where it is.\n\n' : '';
     const help = kind === 'outdated'
         ? 'Check the current API rather than guessing: kumiki may have renamed, moved or removed what the file uses. Keep the design as it is.\n\n' : '';
     const error = `${details.type ? `${details.type}: ` : ''}${details.message}`;
     const traceback = details.traceback ? `\n\n${details.traceback.slice(-MAX_TRACEBACK_CHARS)}` : '';
-    return { text, full: `${text}\n\n${help}The error:\n\n${error}${traceback}` };
+    return { text, full: `${text}\n\n${copying}${help}The error:\n\n${error}${traceback}` };
 }
 
 module.exports = { failureKind, failurePrompt, MAX_TRACEBACK_CHARS };

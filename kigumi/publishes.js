@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { realPath } = require('./read-only');
 
 const LINK_BASE = 'https://kumiki.build/p/#';
 const ID = /^[A-Za-z0-9]{22}$/;
@@ -140,7 +141,7 @@ function createPublishes({ backendUrl, libraryRoot, getConfig, updateConfig,
 
         /** The publish a path is part of, or null: its files are read-only. */
         idForPath(filePath) {
-            const relative = path.relative(publishesDir, path.resolve(filePath));
+            const relative = path.relative(realPath(publishesDir), realPath(filePath));
             if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) return null;
             const id = relative.split(path.sep)[0];
             return ID.test(id) ? id : null;

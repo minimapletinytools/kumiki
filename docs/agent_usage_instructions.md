@@ -7,7 +7,7 @@ Before designing, read `.kigumi/docs/concepts.md`. If the folder has no `.venv/`
 
 ### Projects
 
-A project is one folder: its frame files, a `.venv` with kumiki, and `.kigumi/`. Kigumi has one open at a time. In the Kigumi app, `list_projects`, `new_project`, `open_project` and `close_project` manage them; use them only when the user asks, since switching closes the open project's tabs and views. Without those tools, ask the user to use File > New Project… or Open Project….
+A project is one folder: its frame files, a `.venv` with kumiki, and `.kigumi/`. Kigumi has one open at a time. In the Kigumi app, `list_projects`, `new_project`, `open_project` and `close_project` manage them; use them only when the user asks, since switching closes the open project's tabs and views. The exception is when no project is open and the request needs one (making a frame, or fixing a shared one): then call `open_project` with `default: true`, which opens the user's default project, making it the first time, and tell them you did. Shared frames (opened from a link) are read-only: to change or fix one, copy it into the project with `copy_shared_to_project` and work on the copy. Without those tools, ask the user to use File > New Project… or Open Project….
 
 ### Nudging the user to update kumiki
 

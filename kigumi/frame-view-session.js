@@ -150,6 +150,8 @@ class FrameViewSession {
         this.onSelection = options.onSelection || null;
         // Updates the project's kumiki; resolves true if it did.
         this.updateKumiki = options.updateKumiki || (async () => false);
+        // The shared frame this shows, { id, title, kumikiVersion }, or null.
+        this.sharedFrame = options.sharedFrame || (() => null);
         // Why the frame last failed to load (frame-failure.js), or null once it loads.
         this._failure = null;
         this.lastDirtyRefreshVersion = null;
@@ -1634,14 +1636,15 @@ class FrameViewSession {
     _noteFailure(details, error) {
         const mismatch = (error && error.kumikiMismatch) || null;
         const location = parseTracebackLocation(details.traceback, { prefer: this.filePath });
-        const builtWith = frameVersion(this.projectRoot, this.filePath);
+        const shared = this.sharedFrame(this.filePath);
+        const builtWith = shared ? shared.kumikiVersion || null : frameVersion(this.projectRoot, this.filePath);
         const kind = failureKind({
             mismatch,
             agentEdited: [this.filePath, location && location.filePath].filter(Boolean).some(isAgentsEdit),
             builtWithFit: builtWith ? kumikiFit(builtWith) : 'fits',
         });
         this._failure = kind ? { kind, details, mismatch, builtWith: mismatch ? mismatch.installed : builtWith } : null;
-        return kind ? { kind, canAsk: kind !== 'agent' && !isReadOnly(this.filePath) } : null;
+        return kind ? { kind, canAsk: kind !== 'agent' && (shared !== null || !isReadOnly(this.filePath)) } : null;
     }
 
     /** Ask an agent to fix the frame that failed. A kumiki too old for Kigumi is updated first, which may be all it needs. */
@@ -1665,6 +1668,8 @@ class FrameViewSession {
             details: failure.details,
             builtWith: failure.builtWith,
             installed: (this.runnerSession && this.runnerSession.kumikiVersion) || null,
+            shared: this.sharedFrame(this.filePath),
+            projectOpen: host.workspaceRoots().length > 0,
         });
         host.promptAgent({ text, full, draft: full });
     }

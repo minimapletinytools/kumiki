@@ -32,6 +32,7 @@ const { findPatternLine } = require('./pattern-source-utils');
 const { createPublishes, parsePublishLink, checkSharing } = require('./publishes');
 const { createLibrary } = require('./library');
 const { addReadOnlyRoot } = require('./read-only');
+const { setFrameVersion } = require('./frame-versions');
 const { getKigumiVersion, isOlderVersion } = require('./python-env');
 const { createTranslator } = require('./i18n');
 
@@ -1100,6 +1101,12 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
         return entryPath;
     }
 
+    /** The shared frame `filePath` is of, as listed, or null. */
+    function sharedFrameAt(filePath) {
+        const id = publishes ? publishes.idForPath(filePath) : null;
+        return id ? publishes.list().find((one) => one.id === id) || { id, title: path.basename(filePath) } : null;
+    }
+
     /** A shared frame copied into the open project, where it can be changed. */
     async function copyPublishToProject(id) {
         const workspaceRoot = getWorkspaceRoot();
@@ -1117,10 +1124,13 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
         const { duplicateFrameToWorkspace } = require('./pattern-source-utils');
         const copied = await duplicateFrameToWorkspace(entryPath, workspaceRoot);
         const entry = publishes.list().find((one) => one.id === id);
+        // What the copy was written for, until it loads with another.
+        if (entry) setFrameVersion(workspaceRoot, copied, entry.kumikiVersion);
         host.showMessage('info', t('message.copiedPublishToProject', { title: entry ? entry.title : path.basename(entryPath),
             path: path.relative(workspaceRoot, copied) }));
         await sidebarModel.refreshWorkspace();
-        await openFileInViewer(copied);
+        // A copy that fails to load is still a copy, perhaps made to be fixed: its view says what is wrong.
+        await openFileInViewer(copied).catch((error) => outputChannel.appendLine(`[share] The copy failed to load: ${error.message}`, 'warn'));
         return copied;
     }
 
@@ -1324,6 +1334,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
             },
             { slotName: 'main', sessionType: 'main', openInSplitView, autoRefreshOnFileChange, onSelection: recordSelection,
                 updateKumiki: runProjectHeaderUpdateAction,
+                sharedFrame: sharedFrameAt,
                 // A pattern view borrowing this runner keeps it: it becomes a standalone runner.
                 handOnRunner: (runner) => {
                     const borrowed = [...patternSessions.values()].some((one) => !one.isDisposed && one.runnerSession === runner);

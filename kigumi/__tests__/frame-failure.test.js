@@ -41,6 +41,15 @@ test('the prompt says what failed, and for an outdated frame that it is, with th
     expect(outdated.text).toMatch(/older version of kumiki \(0\.8\.1\).*update it to kumiki 0\.9\.11/);
 });
 
+test('for a shared frame, the prompt says to fix a copy, and to open the default project for it when none is open', () => {
+    const details = { type: 'NameError', message: 'brace', traceback: null };
+    const of = (projectOpen) => failurePrompt({ kind: 'broken', file: 'shed.py', details, shared: { id: 'abc', title: 'Little shed' }, projectOpen });
+    expect(of(true).text).toBe('The shared frame "Little shed" fails to load. Please debug it.');
+    expect(of(true).full).toMatch(/id abc.*read-only[^]*open project with copy_shared_to_project/);
+    expect(of(true).full).not.toContain('default');
+    expect(of(false).full).toMatch(/No project is open: open the default project \(open_project with default: true\), then copy it in with copy_shared_to_project/);
+});
+
 test("a frame's version is kept by its path in the project; one outside it has none", () => {
     const frame = path.join(root, 'sheds', 'a.py');
     expect(frameVersion(root, frame)).toBeNull();

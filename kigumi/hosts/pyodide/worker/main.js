@@ -438,6 +438,9 @@ async function start() {
         throw new Error('The project did not open.');
     }
 
+    /** The project an agent works in when none is open and the user named none. */
+    const DEFAULT_PROJECT = 'Default Project';
+
     /** The agent's project tools here: projects by name, kept in this browser. */
     function agentProjects() {
         const done = (switched, what) => {
@@ -458,6 +461,16 @@ async function start() {
             },
             create: async (name) => {
                 done(await switchProject(checkProject({ id: crypto.randomUUID(), name: String(name) }), { starter: true }), `making ${name}`);
+            },
+            openDefault: async () => {
+                const found = named(DEFAULT_PROJECT);
+                if (found) {
+                    post({ type: 'web:requestOpen', id: found.id });
+                    await projectOpened(found.id);
+                } else {
+                    done(await switchProject(checkProject({ id: crypto.randomUUID(), name: DEFAULT_PROJECT }), { starter: true }), 'making the default project');
+                }
+                return DEFAULT_PROJECT;
             },
             close: async () => {
                 if (!project) throw new Error('No project is open.');

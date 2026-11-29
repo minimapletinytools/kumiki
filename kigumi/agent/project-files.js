@@ -62,7 +62,7 @@ function realPath(file) {
 function createProjectFiles({ root, readOnly = () => [], searchTimeoutMs = SEARCH_TIMEOUT_MS }) {
     function base() {
         const folder = root();
-        if (!folder) throw new Error('No project is open, so there is nowhere to write or read project files. Tell the user they need to open or create a project to make or edit frames (open_project, new_project).');
+        if (!folder) throw new Error('No project is open, so there is nowhere to write or read project files. To make or edit a frame for the user, open their default project (open_project with default: true), or make one they ask for (new_project).');
         return fs.realpathSync(folder);
     }
 

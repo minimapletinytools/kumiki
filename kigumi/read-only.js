@@ -1,5 +1,6 @@
 /** Folders whose files Kigumi shows but never writes (shared frames): the editor opens them read-only. */
 
+const fs = require('fs');
 const path = require('path');
 
 /** By folder: what the editor's read-only bar says, and how to make a copy that can be changed. */
@@ -17,9 +18,18 @@ function addReadOnlyRoot(dir, options = {}) {
     return { dispose: () => roots.delete(resolved) };
 }
 
+/** `target` with links followed, or as it is where it doesn't exist. */
+function realPath(target) {
+    try {
+        return fs.realpathSync(target);
+    } catch (_error) {
+        return path.resolve(target);
+    }
+}
+
 function rootOf(filePath) {
-    const resolved = path.resolve(filePath);
-    return [...roots.keys()].find((root) => resolved.startsWith(root + path.sep)) || null;
+    const resolved = realPath(filePath);
+    return [...roots.keys()].find((root) => resolved.startsWith(realPath(root) + path.sep)) || null;
 }
 
 function isReadOnly(filePath) {
@@ -32,4 +42,4 @@ function readOnlyInfo(filePath) {
     return root === null ? null : roots.get(root);
 }
 
-module.exports = { addReadOnlyRoot, isReadOnly, readOnlyInfo };
+module.exports = { realPath, addReadOnlyRoot, isReadOnly, readOnlyInfo };
