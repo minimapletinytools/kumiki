@@ -147,7 +147,7 @@ const index = shell
     .replace('<head>', '<head>\n    <base href="webview/shell/">')
     .replace('</head>', `    ${ANALYTICS}\n</head>`)
     .replace('<link rel="stylesheet" href="shell.css">', '<link rel="stylesheet" href="shell.css">\n    <link rel="stylesheet" href="../../page/web.css">\n    <link rel="icon" type="image/png" href="../../page/favicon.png">')
-    .replace('<script type="module" src="shell.js">', ['zip.js', 'web-projects.js', 'loading.js', 'transport.js']
+    .replace('<script type="module" src="shell.js">', ['zip.js', 'web-projects.js', 'loading.js', 'transport.js', 'open-in-desktop.js']
         .map((name) => `<script src="../../page/${name}"></script>`).join('\n    ') + '\n    <script type="module" src="shell.js">');
 if (index === shell || !index.includes('page/transport.js')) throw new Error('shell.html changed: update build.mjs');
 fs.writeFileSync(path.join(DIST, 'index.html'), index);

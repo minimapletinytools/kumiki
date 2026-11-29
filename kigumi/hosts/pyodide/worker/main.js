@@ -205,13 +205,20 @@ async function start() {
             return undefined;
         }
     }
+    /** The id of the shared frame in the active tab (its view or its source), or null. */
+    function sharedShown() {
+        const panel = connection && connection.activePanel;
+        if (!panel || !panel.filePath || !kigumiApp) return null;
+        const shared = kigumiApp.commands['kigumi.listShared']().find((one) => one.file === panel.filePath);
+        return shared ? shared.id : null;
+    }
     connection = new ShellConnection({
         transport: { send: post, onMessage: (callback) => { receive = callback; } },
         pages,
         status: () => ({
             // `path` is what the status bar shows; `root`, where its files are.
             workspace: project ? { name: project.name, path: project.name, root: project.dir } : null,
-            web: { projectId: project ? project.id : null },
+            web: { projectId: project ? project.id : null, sharedId: sharedShown() },
             status: shown,
             progress,
             version: `${packageJson.version} · browser`,

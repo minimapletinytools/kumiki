@@ -1,5 +1,6 @@
 ---
-// Where a shared frame's link lands (kumiki.build/p/#<id>): what it is, and where to open it.
+// Where a shared frame's link lands (kumiki.build/p/#<id>). It goes on to Kigumi in the browser; where
+// that isn't offered, the page says what the frame is, and opens it in the app.
 // The id is after the #, so it never reaches the server, and one static page serves every link.
 import Layout from '../layouts/Layout.astro';
 
@@ -8,13 +9,18 @@ const tryKigumi = import.meta.env.PUBLIC_KIGUMI_TRY === 'true';
 const backend = 'https://kigumi-backend.kigumi-backend.workers.dev';
 ---
 <Layout title="Shared frame — Kigumi" description="A timber frame shared from Kigumi." canonicalPath="/p/">
-  <article class="shared" data-backend={backend} data-try={tryKigumi ? `${base}/try/` : ''}>
+  {tryKigumi && (
+    <script is:inline define:vars={{ tryUrl: `${base}/try/` }}>
+      const shared = /^#([A-Za-z0-9]{22})$/.exec(location.hash);
+      if (shared) location.replace(`${tryUrl}#publish=${shared[1]}`);
+    </script>
+  )}
+  <article class="shared" data-backend={backend}>
     <p class="kicker">Shared frame</p>
     <h1 id="shared-title">Opening a shared frame…</h1>
     <p id="shared-detail" class="detail"></p>
     <div id="shared-actions" class="actions" hidden>
-      {tryKigumi && <a id="open-browser" class="btn btn-primary" href="#">Open in the browser</a>}
-      <a id="open-app" class="btn btn-secondary" href="#">Open in the Kigumi app</a>
+      <a id="open-app" class="btn btn-primary" href="#">Open in the Kigumi app</a>
     </div>
     <p class="note">
       Don't have the app? <a href={`${base}/install`}>Install Kigumi</a>. A shared frame opens read-only; copy it to a project to change it.
@@ -34,8 +40,6 @@ const backend = 'https://kigumi-backend.kigumi-backend.workers.dev';
         return;
       }
       const id = match[1];
-      const browser = document.getElementById('open-browser') as HTMLAnchorElement | null;
-      if (browser && page.dataset.try) browser.href = `${page.dataset.try}#publish=${id}`;
       (document.getElementById('open-app') as HTMLAnchorElement).href = `kigumi://publish/${id}`;
       try {
         const response = await fetch(`${page.dataset.backend}/publishes/${id}`);

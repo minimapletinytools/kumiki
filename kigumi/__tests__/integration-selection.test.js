@@ -13,7 +13,7 @@ describe('which integration suites a change runs', () => {
     test('a slow suite runs when its feature changes', () => {
         expect(extra(['kigumi/webview/viewer-drawings.js'])).toEqual(['app:drawings']);
         expect(extra(['kumiki/drawings/svg.py'])).toEqual(['app:drawings']);
-        expect(extra(['kigumi/hosts/pyodide/worker/main.js'])).toEqual(['web:browser', 'web:phone']);
+        expect(extra(['kigumi/hosts/pyodide/worker/main.js'])).toEqual(['web:browser', 'web:phone', 'web:share']);
     });
 
     test('a suite runs when its own test changes, and every suite of a host when its harness does', () => {

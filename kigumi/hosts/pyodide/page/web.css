@@ -112,6 +112,71 @@ body[data-layout="phone"] .web-agent-hint {
     cursor: pointer;
 }
 
+/* Open in desktop (open-in-desktop.js), at the right of the tabs. */
+.web-open-desktop {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.web-open-desktop[hidden],
+.web-open-desktop [hidden] {
+    display: none;
+}
+
+.web-open-desktop-button {
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: var(--ka-accent);
+    color: var(--ka-accent-fg);
+    text-decoration: none;
+}
+
+.web-open-desktop-button:hover {
+    background-image: linear-gradient(color-mix(in srgb, currentColor 11%, transparent) 0 0);
+}
+
+.web-open-desktop-button:focus-visible {
+    outline: 2px solid var(--ka-focus);
+    outline-offset: 1px;
+}
+
+.web-open-desktop-install {
+    color: var(--ka-accent);
+}
+
+.web-open-desktop-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ka-muted);
+}
+
+.web-open-desktop-dismiss .codicon {
+    font-size: 12px;
+}
+
+/* Phones and tablets have no Kigumi app. */
+@media (pointer: coarse) {
+    .web-open-desktop {
+        display: none;
+    }
+}
+
+body[data-layout="phone"] .web-open-desktop {
+    display: none;
+}
+
 /* Over a tab another tab has taken Kigumi from (transport.js). */
 .web-taken-over {
     position: fixed;

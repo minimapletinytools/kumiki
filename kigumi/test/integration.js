@@ -77,6 +77,8 @@ const SUITES = [
     { name: 'web:phone', seconds: 28, covers: 'phone layout', paths: [
         'kigumi/hosts/pyodide/**', 'kigumi/webview/shell/phone*', 'kigumi/webview/viewer-compact.js',
         'kigumi/webview/touch-navigation.js'] },
+    { name: 'web:share', seconds: 40, covers: 'share links', paths: [
+        'kigumi/hosts/pyodide/**', 'kigumi/publishes.js'] },
     { name: 'web:mcp', covers: 'browser MCP', needs: 'a kigumi-backend checkout (KIGUMI_BACKEND_DIR)' },
 ];
 
