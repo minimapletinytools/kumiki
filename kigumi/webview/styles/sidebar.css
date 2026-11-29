@@ -82,10 +82,10 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    padding: 8px;
+    padding: 4px 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
 }
 .vsb-page.is-fill {
     padding: 0;

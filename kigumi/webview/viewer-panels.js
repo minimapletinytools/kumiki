@@ -635,7 +635,10 @@ export class ViewerKiwariPanel {
         // An optional parameter can be nothing at all, which is a real answer
         // and not a missing one, so it gets a switch rather than an empty box.
         const on = KigumiKiwariValues.isEnabled(state, parameter);
-        const rowClass = ['kiwari-row', changed ? 'kiwari-row-changed' : '', on ? '' : 'kiwari-row-off']
+        // A point's axes need the whole line; its kind says which they are.
+        const wide = on && Boolean(KigumiKiwariValues.axesOf(parameter));
+        const kind = t(`viewer.kiwari.kind.${parameter.kind}`);
+        const rowClass = ['kiwari-row', changed ? 'kiwari-row-changed' : '', on ? '' : 'kiwari-row-off', wide ? 'kiwari-row-wide' : '']
             .filter(Boolean).join(' ');
         return html`
             <div class=${rowClass}>
@@ -649,8 +652,8 @@ export class ViewerKiwariPanel {
                             title=${on ? t('viewer.kiwari.optional.on') : t('viewer.kiwari.optional.off')}
                             @change=${(event) => this.app.setKiwariEnabled(parameter.section, parameter.key, event.target.checked)}>`
                         : ''}
-                    <label class="kiwari-key" for=${parameter.optional ? `${inputId}-on` : inputId}>${parameter.key}</label>
-                    <span class="kiwari-kind">${t(`viewer.kiwari.kind.${parameter.kind}`)}</span>
+                    <label class="kiwari-key" for=${parameter.optional ? `${inputId}-on` : inputId} title=${kind}>${parameter.key}</label>
+                    ${wide ? html`<span class="kiwari-kind">${kind}</span>` : ''}
                     ${changed
                         ? html`<span class="kiwari-changed-dot" title=${t('viewer.kiwari.changedFromDefault')}>●</span>`
                         : ''}

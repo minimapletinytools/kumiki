@@ -93,7 +93,7 @@ function uiTokens({ mode = 'light', surface, control, border, text, title, dim, 
         controlBg: rgba(control, 0.7), controlBgStrong: rgba(control, 0.94),
         controlBgSolid: `rgb(${control})`, controlBgSolidHover: `rgb(${control})`,
         panelHeaderBg: rgba(surface, 0.7), tableHeadBg: rgba(surface, 0.96),
-        rowBorder: border, rowIndex: dim, inputBg: rgba(control, 0.85),
+        rowBorder: rgba(accentRgb, 0.28), rowIndex: dim, inputBg: rgba(control, 0.85),
         layersBg: rgba(surface, 0.6), layersCollapsedBg: rgba(surface, 0.6), layersHeaderBg: rgba(surface, 0.45),
         chipBg: rgba(control, 0.92), tagMember: accent, tagGeneric: dim,
         ...errors,
@@ -130,6 +130,9 @@ const STUDIO = {
     lamps: [{ at: [0, 0, 9], size: [9, 9], brightness: 3.5 }, { at: [-9, -5, 4], size: [3, 10], brightness: 4 }, { at: [9, -4, 3], size: [2, 8], brightness: 2.5 }],
 };
 
+// Lit paper: the shoji theme's view and sidebar.
+const WASHI = [linear('#f6ead2', '#ecd9b6'), glow(0.6, 0.36, 0.85, '255, 252, 240'), mottle('255, 255, 250', 0.35, 46), mottle('170, 130, 70', 0.06, 120), fibers('255, 255, 252', 700, 56, 0.34), fibers('150, 115, 65', 150, 44, 0.1), grain(0.03)];
+
 export const GALLERY_THEMES = {
     // Paper
     drafting: theme('drafting', {
@@ -156,10 +159,10 @@ export const GALLERY_THEMES = {
     // Wood
     shoji: theme('shoji', {
         top: '#fff9ea', bottom: '#f0dfc0', timber: 'timber-hinoki', accessory: 'accessory-brass', texture: 'hinoki',
-        backdrop: [linear('#f6ead2', '#ecd9b6'), glow(0.6, 0.36, 0.85, '255, 252, 240'), mottle('255, 255, 250', 0.35, 46), mottle('170, 130, 70', 0.06, 120), fibers('255, 255, 252', 700, 56, 0.34), fibers('150, 115, 65', 150, 44, 0.1), grain(0.03)],
+        backdrop: WASHI,
         lights: { ambient: 0.76, sun: 0.56, fill: 0.3, sunColor: 0xfff2d8, fillColor: 0xfff6e6 },
-        ui: { surface: '240, 219, 182', control: '255, 248, 232', border: '#b98e5c', text: '#46331f', title: '#5e3d1d', dim: '#80684a', accent: '#b0783c', accentRgb: '176, 120, 60', alpha: 1 },
-        panelTexture: [wood('#f1ddb6', '#cfa870', 0.85, 0.8), grain(0.03)],
+        ui: { surface: '250, 239, 214', control: '255, 250, 238', border: '#b98e5c', text: '#46331f', title: '#5e3d1d', dim: '#80684a', accent: '#b0783c', accentRgb: '176, 120, 60', alpha: 1 },
+        panelTexture: WASHI,
     }),
     hinokiBoard: theme('hinokiBoard', {
         top: '#ecd4a6', bottom: '#dfc08a', timber: 'timber-keyaki', accessory: 'accessory-brass', texture: 'walnut',
