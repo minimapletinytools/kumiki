@@ -127,7 +127,8 @@
     }
 
     /**
-     * The text to copy. `selection` is {sourceFile?, frameName?, members: [...], feature?}, or
+     * The text to copy. `selection` is {sourceFile?, frameName?, members: [...], feature?, more?} (`more`,
+     * the names of members beyond those), or
      * {sourceFile?, frameName?, item, detailed} for a row of the layers tree: its fully qualified
      * name alone, or with `detailed`, everything itemLines says about it.
      *
@@ -148,6 +149,9 @@
         } else {
             for (const member of selection.members || []) {
                 lines.push(...memberLines(member));
+            }
+            if (selection.more && selection.more.length) {
+                lines.push(`- And ${selection.more.length} more: ${selection.more.join(', ')}`);
             }
         }
         return lines.join('\n') + '\n';

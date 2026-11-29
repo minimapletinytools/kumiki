@@ -72,6 +72,8 @@ function optionSpecs(themeIds) {
         highlightReferenceEdges: { value: true, normalize: bool },
         // A scale ruler at the bottom right of the 3D view and drawings (scale-ruler.js).
         showScaleRuler: { value: false, normalize: bool },
+        // A button beside what is selected, to prompt the agent about it (viewer-prompt-here.js).
+        promptHere: { value: true, normalize: bool },
         // Light a selected feature's parent (the CSG node it is on) as well as the feature.
         showFeatureParent: { value: false, normalize: bool },
         edgeMode: { value: 'noOverlay', normalize: oneOf(EDGE_MODES, 'noOverlay') },

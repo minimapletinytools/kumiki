@@ -5,7 +5,7 @@
 const path = require('path');
 const { requestWebviewRoundTrip } = require('./webview-request');
 const { resolveLocale, loadCatalog, createTranslator } = require('./i18n');
-const { getHost } = require('./host');
+const { getHost, promptsOffered } = require('./host');
 const { KEYBINDINGS_SETTING, resolveKeybindings } = require('./keybindings');
 const { webviewDir, buildWebviewPage } = require('./webview-html');
 
@@ -160,6 +160,7 @@ function getWebviewContent(surface, frameData, geometryData, profiling, uiState 
             // The host runs Kigumi's MCP server (the standalone app): the options show it.
             agentAvailable: getHost().agentPanel === true,
             agentEnabled: getHost().getConfig('agent.enabled', false) === true,
+            promptsOffered: promptsOffered(getHost()),
             i18n: { locale, strings: loadCatalog(locale) },
             keybindings: viewerKeybindings(),
         },

@@ -26,6 +26,7 @@ import { RenderingMixin } from './viewer-rendering.js';
 import { AssemblyMixin } from './viewer-assembly.js';
 import { DrawingsMixin } from './viewer-drawings.js';
 import { LayoutEditingMixin } from './viewer-layout-editing.js';
+import { PromptHereMixin } from './viewer-prompt-here.js';
 import * as KigumiContextMenu from './context-menu.js';
 import * as KigumiDrawingOverlays from './drawing-overlays.js';
 import * as KigumiKiwariValues from './kiwari-values.js';
@@ -51,7 +52,7 @@ import './layers-panel.js';
 usePanelRuntime({ t, KigumiUnits: KigumiUnits, KigumiKiwariValues: KigumiKiwariValues });
 useSidebarRuntime({ html, t });
 
-class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(RenderingMixin(CameraMixin(SelectionVisualsMixin(MenusMixin(MeasuringMixin(PickingMixin(LitElement))))))))) {
+class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(AssemblyMixin(RenderingMixin(CameraMixin(SelectionVisualsMixin(MenusMixin(MeasuringMixin(PickingMixin(LitElement)))))))))) {
     constructor() {
         super();
         // Members on screen, and the only thing that knows what draws them.
@@ -236,6 +237,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         this.onWindowMouseUp = this.onWindowMouseUp.bind(this);
         this.onWindowMouseMove = this.onWindowMouseMove.bind(this);
         this.onWindowResize = this.onWindowResize.bind(this);
+        this.notePromptHereClick = this.notePromptHereClick.bind(this);
         this.onGizmoPointerMove = this.onGizmoPointerMove.bind(this);
         this.onGizmoPointerUp = this.onGizmoPointerUp.bind(this);
         this.onLightDialPointerMove = this.onLightDialPointerMove.bind(this);
@@ -452,6 +454,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         window.removeEventListener('mousemove', this.onWindowMouseMove);
         window.removeEventListener('mousedown', this.onWindowContextMenuDismiss);
         window.removeEventListener('resize', this.onWindowResize);
+        window.removeEventListener('pointerdown', this.notePromptHereClick, true);
         if (this._viewportObserver) {
             this._viewportObserver.disconnect();
         }
@@ -688,6 +691,8 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         window.addEventListener('pointermove', this.onLightDialPointerMove);
         window.addEventListener('pointerup', this.onLightDialPointerUp);
         window.addEventListener('resize', this.onWindowResize);
+        // Captured, so a press on a dimension is seen too.
+        window.addEventListener('pointerdown', this.notePromptHereClick, true);
         window.addEventListener('keydown', this.onWindowKeyDown);
         window.addEventListener('keyup', this.onWindowKeyUp);
         window.addEventListener('blur', this.onWindowBlur);
@@ -785,6 +790,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             this.applyDerivedVisuals();
             this.requestDrawingLines();
             this.renderViewports();
+            this.updatePromptHere();
         };
         animate();
     }
@@ -1320,6 +1326,7 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
         }
         if (typeof ui.showDrawingGhosts === 'boolean') this.setDrawingGhostsVisible(ui.showDrawingGhosts);
         if (typeof ui.showFeatureParent === 'boolean') this.setShowFeatureParent(ui.showFeatureParent);
+        if (typeof ui.promptHere === 'boolean') this.setPromptHereEnabled(ui.promptHere);
         if (typeof ui.showScaleRuler === 'boolean') this.setScaleRulerEnabled(ui.showScaleRuler);
         if (typeof ui.showCenterGizmo === 'boolean') {
             this.setCenterGizmoEnabled(ui.showCenterGizmo);
@@ -1720,6 +1727,13 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             return;
         }
 
+        if (message.type === 'agentState') {
+            this.agentEnabledSetting = message.enabled === true;
+            this.promptsOfferedSetting = message.prompts === true;
+            this.requestUpdate();
+            return;
+        }
+
         if (message.type === 'csgTree') {
             const payload = message.payload || {};
             if (payload.tree) {
@@ -1922,6 +1936,9 @@ class KigumiViewerApp extends LayoutEditingMixin(DrawingsMixin(AssemblyMixin(Ren
             // Whether the host has the agent panel, and whether it is turned on (agent.enabled).
             agentEnabled: this.agentEnabledSetting === undefined
                 ? INITIAL_PAYLOAD.agentEnabled === true : this.agentEnabledSetting,
+            // Whether a prompt made in the view goes anywhere: the agent panel, or an agent over MCP.
+            promptsOffered: this.promptsOfferedSetting === undefined
+                ? INITIAL_PAYLOAD.promptsOffered === true : this.promptsOfferedSetting,
         };
     }
 

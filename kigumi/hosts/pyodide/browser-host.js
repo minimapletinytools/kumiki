@@ -22,7 +22,7 @@ const { createShellHostServices } = require('../../app-shell/host-services');
  * @param {object} [options.projects]  opening a project (host.js `projects`)
  */
 function createBrowserHost({ connection, workspaceFolder, settings, locale = 'en', runCommand, setStatus, setProgress, editors,
-    showLog = null, log = () => {}, agentPanel = false, mcp = null, closeProject = null, projects = null, publishing = null }) {
+    showLog = null, log = () => {}, agentPanel = false, mcp = null, closeProject = null, projects = null, publishing = null, promptAgent = null }) {
     return {
         locale,
         // The keys as written for the browser's system (keybindings.js).
@@ -30,6 +30,7 @@ function createBrowserHost({ connection, workspaceFolder, settings, locale = 'en
         ...createShellHostServices({ connection, settings, workspaceFolder, documents: editors, setProgress, log }),
         showsFileBrowser: true,
         agentPanel,
+        ...(promptAgent ? { promptAgent } : {}),
         // Kigumi's MCP server, which the views' options turn on and copy the setup of.
         ...(mcp ? { mcp } : {}),
         // Project status's Close Project: back to the projects page.

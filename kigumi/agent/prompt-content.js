@@ -76,14 +76,21 @@ async function withMentions(text, { files, describe }) {
     return attached.length ? `${text}\n\n${attached.join('\n\n')}` : text;
 }
 
+/** A request made of a selection: `about` is what was selected, in words (webview/selection-copy.js). */
+function promptAbout(text, about) {
+    return `The user wants you to do the following:\n\n${text}\n\n`
+        + `They have the following selected as context for the request:\n\n${about}`;
+}
+
 /**
  * A request's log entries: a note of what is in view (and whether the user switched since `previous`, the last
  * note's focus), then the user's message (mentions attached,
  * then images, or a note for a model that can't see them). The message's `shown` is what the panel shows.
  */
-async function promptEntries({ text, images = [], files, describe, modelSeesImages, previous = null }) {
+async function promptEntries({ text, images = [], about = null, files, describe, modelSeesImages, previous = null }) {
     const note = contextNote(await describe().catch(() => null), { root: files.root(), previous });
-    const full = await withMentions(text, { files, describe });
+    const mentioned = await withMentions(text, { files, describe });
+    const full = about ? promptAbout(mentioned, about) : mentioned;
     const shown = { text, images: images.length };
     let content = full;
     if (images.length && !modelSeesImages) {
@@ -95,4 +102,4 @@ async function promptEntries({ text, images = [], files, describe, modelSeesImag
     return [...(note ? [note] : []), { role: 'user', content, shown }];
 }
 
-module.exports = { contextNote, lastFocus, withMentions, promptEntries };
+module.exports = { promptAbout, contextNote, lastFocus, withMentions, promptEntries };

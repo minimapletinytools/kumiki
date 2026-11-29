@@ -37,6 +37,7 @@ const menus = new Menus({
     historyList: $('history-list'), alwaysAllowed: $('always-allowed'), startupToggle: $('setting-startup'), outputLimit: $('setting-output-limit'),
     retention: $('setting-retention'), usage: $('conversation-usage'), clearButton: $('clear-conversations'),
     mcpSettings: $('mcp-settings'), mcpToggle: $('setting-mcp'), mcpDetails: $('mcp-details'),
+    mcpPrompts: $('mcp-prompts'), mcpPromptsToggle: $('setting-mcp-prompts'), mcpPromptsNote: $('mcp-prompts-note'),
     agentToggle: $('setting-agent-enabled'), agentSettings: $('agent-settings'),
     keyInput: $('setting-openrouter-key'), keyNote: $('setting-openrouter-key-note'), banner: $('bypass-banner'),
     permissionSelect: $('permission-select'),
@@ -140,9 +141,10 @@ window.addEventListener('message', (event) => {
     if (message && message.type === SHELL_UI.agentSheet) {
         document.body.classList.toggle('is-sheet-open', message.expanded === true);
     } else if (message && message.type === SHELL_UI.agentDraft) {
-        // A prompt to finish: put in an empty box, leaving a draft the user already has.
+        // A prompt to finish: put in an empty box, leaving a draft the user already has (or, with `append`, after it).
         const input = $('prompt-input');
         if (!input.value.trim()) input.value = message.text;
+        else if (message.append) input.value = `${input.value.trimEnd()}\n${message.text}`;
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
     } else if (message && typeof message.type === 'string') {

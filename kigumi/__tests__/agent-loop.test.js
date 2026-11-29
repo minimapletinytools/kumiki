@@ -716,7 +716,7 @@ describe('the agent session', () => {
             type: 'agent:state', models: MODELS.map(({ id, label }) => ({ id, label })), model: 'claude-sonnet-5', via: 'openrouter',
             account: { configured: false },
             // The key is set from the panel, which only learns that there is one.
-            settings: { 'agent.enabled': false, 'mcp.enabled': false, 'agent.conversationRetentionDays': 30,
+            settings: { 'agent.enabled': false, 'mcp.enabled': false, 'mcp.prompts': false, 'agent.conversationRetentionDays': 30,
                 'agent.permissionMode': 'auto', 'agent.alwaysAllow': [], 'agent.showOnStartup': true, 'agent.planMode': false,
                 'agent.maxOutputTokens': 32000, 'agent.openrouterApiKey': true },
             conversationBytes: null,
@@ -895,11 +895,16 @@ describe('the agent session', () => {
         agent.handle({ type: 'agent:prompt', text: 'third' });
         const third = posted.filter((message) => message.type === 'agent:queued')[1];
         agent.handle({ type: 'agent:unqueue', id: third.id });
+        agent.askAbout('fourth', 'Timber "post"');
         release();
         await first;
         await new Promise((resolve) => setTimeout(resolve, 50));
 
-        expect(prompts).toEqual(['first', 'second']);
+        // What was selected for a request goes with it, but is not shown.
+        expect(prompts.slice(0, 2)).toEqual(['first', 'second']);
+        expect(prompts).toHaveLength(3);
+        expect(prompts[2]).toMatch(/^The user wants you to do the following:\n\nfourth\n\n[^]*Timber "post"$/);
+        expect(posted).toContainEqual({ type: 'agent:userMessage', text: 'fourth', images: 0 });
         expect(posted).toContainEqual({ type: 'agent:userMessage', text: 'second', images: 0 });
         expect(posted).toContainEqual({ type: 'agent:dequeued', id: third.id });
     });

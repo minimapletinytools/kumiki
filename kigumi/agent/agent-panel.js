@@ -75,13 +75,29 @@ function createAgentPanel({ connection, pageUrl, settings, makeHost, prepare, co
         refreshModels(models);
     }
 
+    /** Show the panel, opening it if it isn't. */
+    function show() {
+        if (connection.findPanel((panel) => panel.type === 'agent')) connection.setSideShown('right', true);
+        else toggle();
+    }
+
     return {
         enabled,
         toggle,
-        /** Show the panel, opening it if it isn't. */
-        show() {
-            if (connection.findPanel((panel) => panel.type === 'agent')) connection.setSideShown('right', true);
-            else toggle();
+        show,
+        /** Show the panel and ask `text` about `context`; with no way to ask, `text` is left in its box, to go with what is selected. */
+        async prompt({ text, context }) {
+            show();
+            const asked = session;
+            if (!asked) return;
+            await asked.whenReady;
+            if (session !== asked) return;
+            if (enabled() && asked.canAsk()) {
+                asked.askAbout(text, context);
+                return;
+            }
+            const surface = connection.findPanel((panel) => panel.type === 'agent');
+            if (surface) void surface.postMessage({ type: 'shell-ui:agent-draft', text: `${text} @selection`, append: true });
         },
         /** Show the settings again after one changed elsewhere (agent.enabled from the menu). */
         refresh() {

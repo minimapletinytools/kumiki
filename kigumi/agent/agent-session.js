@@ -36,6 +36,8 @@ const CONVERSATION_RETENTION = { fallback: 30, valid: (value) => [0, 7, 30, 90].
 const PANEL_SETTINGS = {
     'agent.enabled': { fallback: false, valid: (value) => typeof value === 'boolean' },
     'mcp.enabled': { fallback: false, valid: (value) => typeof value === 'boolean' },
+    // Prompts made in the views go to the agent connected over MCP (agent/prompt-queue.js).
+    'mcp.prompts': { fallback: false, valid: (value) => typeof value === 'boolean' },
     'agent.conversationRetentionDays': CONVERSATION_RETENTION,
     'agent.permissionMode': { fallback: 'auto', valid: (value) => PERMISSION_MODES.includes(value) },
     'agent.alwaysAllow': { fallback: [], valid: (value) => Array.isArray(value) && value.every((name) => typeof name === 'string') },
@@ -67,6 +69,7 @@ const HANDLERS = {
             if (latest) this.openConversation(latest.id);
         }
         this.restored = true;
+        this._becomeReady();
         if (this.busy) this.postRaw({ type: 'agent:busy', busy: true });
     },
     'agent:prompt'({ text, images }) {
@@ -184,6 +187,8 @@ class AgentSession {
             knownFile: (input) => this._knownFile(input),
             post: (message) => this.post(message),
         });
+        // Settled once the panel has loaded and shows its conversation.
+        this.whenReady = new Promise((resolve) => { this._becomeReady = resolve; });
         this.conversations = conversations;
         this.setting = setting;
         this.setSetting = setSetting;
@@ -359,14 +364,25 @@ class AgentSession {
     }
 
     /** A request from the panel: run now, or after the turn running, in the order asked. */
-    ask(text, images = []) {
+    ask(text, images = [], about = null) {
         if (!this.busy) {
-            void this.prompt(text, images);
+            void this.prompt(text, images, about);
             return;
         }
         const id = this.nextQueued++;
-        this.queue.push({ id, text, images });
+        this.queue.push({ id, text, images, about });
         this.postRaw({ type: 'agent:queued', id, text });
+    }
+
+    /** Whether there is a way to send a request: signed in, or with a key. */
+    canAsk() {
+        return Boolean(this.route());
+    }
+
+    /** A request made elsewhere than the panel's box, about `about` (what is selected): shown in the panel too. */
+    askAbout(text, about) {
+        if (!this.busy) this.postRaw({ type: 'agent:userMessage', text, images: 0 });
+        this.ask(text, [], about);
     }
 
     /** What the user is charged for `costUsd` of model use: through the account, with its markup. */
@@ -376,10 +392,10 @@ class AgentSession {
         return typeof markup === 'number' ? costUsd * markup : costUsd;
     }
 
-    /** Run `text` as a turn of the current conversation (agent/turn.js), then the next request queued. */
-    async prompt(text, images = []) {
+    /** Run `text` (about `about`, if given) as a turn of the current conversation (agent/turn.js), then the next request queued. */
+    async prompt(text, images = [], about = null) {
         if (this.busy) {
-            this.ask(text, images);
+            this.ask(text, images, about);
             return;
         }
         const route = this.route();
@@ -398,7 +414,7 @@ class AgentSession {
         this.post({ type: 'agent:busy', busy: true });
         try {
             await runPanelTurn({
-                conversation, text, images, host: this.host, tools: this.tools, profile: this.model,
+                conversation, text, images, about, host: this.host, tools: this.tools, profile: this.model,
                 createModel: () => this.createModel(route, { fetch: route.via === 'backend' ? this.account.fetchWithToken : undefined }),
                 settings: { maxOutputTokens: this.panelSetting('agent.maxOutputTokens'), planMode: this.panelSetting('agent.planMode') },
                 askPermission: (toolName, input) => this.permissions.ask(toolName, input),
@@ -419,7 +435,7 @@ class AgentSession {
             if (next) {
                 this.postRaw({ type: 'agent:dequeued', id: next.id });
                 this.postRaw({ type: 'agent:userMessage', text: next.text, images: next.images.length });
-                void this.prompt(next.text, next.images);
+                void this.prompt(next.text, next.images, next.about);
             }
         }
     }

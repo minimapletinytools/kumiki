@@ -28,6 +28,7 @@ function describeFailure(error) {
  * @param {object} options.conversation  agent/conversation.js
  * @param {string} options.text
  * @param {object[]} options.images      [{mediaType, data}]
+ * @param {string|null} [options.about]  what the user selected for the request, in words
  * @param {object} options.host          agent/agent.js
  * @param {object[]} options.tools
  * @param {object} options.profile       the model's row (agent/models.js)
@@ -40,7 +41,7 @@ function describeFailure(error) {
  * @param {(costUsd: number|undefined) => number|undefined} options.charged  what the user pays for a cost
  * @param {(line: string) => void} options.log
  */
-async function runPanelTurn({ conversation, text, images, host, tools, profile, createModel, settings, askPermission,
+async function runPanelTurn({ conversation, text, images, about = null, host, tools, profile, createModel, settings, askPermission,
     describe, abortSignal, post, charged, log }) {
     conversation.turn += 1;
     const { checkpoints } = conversation;
@@ -58,7 +59,7 @@ async function runPanelTurn({ conversation, text, images, host, tools, profile, 
             files: host.files.root() ? host.files : null,
             system: instructions(host, { planMode: settings.planMode }),
             log: conversation.log,
-            prompt: await promptEntries({ text, images, files: host.files, describe, modelSeesImages: profile.images,
+            prompt: await promptEntries({ text, images, about, files: host.files, describe, modelSeesImages: profile.images,
                 previous: lastFocus(conversation.log) }),
             abortSignal,
             askPermission,

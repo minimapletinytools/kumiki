@@ -79,3 +79,72 @@
     opacity: 0.55;
     cursor: default;
 }
+
+/* The prompt-here button and its box (prompt-here.js): placed by their transforms. */
+#prompt-here-btn,
+#prompt-here-box {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    background: var(--hv-control-bg-solid);
+    color: var(--hv-text);
+    border: 1px solid var(--hv-control-border-strong);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+#prompt-here-btn[hidden],
+#prompt-here-box[hidden] {
+    display: none;
+}
+#prompt-here-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+#prompt-here-btn:hover,
+#prompt-here-btn:focus-visible {
+    border-color: var(--hv-accent);
+    background: var(--hv-control-bg-solid-hover);
+}
+#prompt-here-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+    width: min(280px, calc(100% - 12px));
+    box-sizing: border-box;
+    padding: 7px;
+    border-radius: 8px;
+    font: 12px 'Segoe UI', sans-serif;
+}
+.prompt-here-label {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--hv-dim);
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#prompt-here-box textarea {
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid var(--hv-control-border-strong);
+    border-radius: 4px;
+    background: var(--hv-input-bg);
+    color: var(--hv-text);
+    font: inherit;
+    resize: vertical;
+}
+#prompt-here-box button {
+    align-self: end;
+    padding: 3px 9px;
+    border: 1px solid var(--hv-accent);
+    border-radius: 4px;
+    background: var(--hv-control-bg-solid);
+    color: var(--hv-strong);
+    font: 600 11px 'Segoe UI', sans-serif;
+    cursor: pointer;
+}

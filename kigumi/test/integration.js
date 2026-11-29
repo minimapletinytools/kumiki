@@ -56,6 +56,7 @@ const SUITES = [
     { name: 'app:recent-folders', seconds: 1, covers: 'recent projects', paths: SHELL },
     { name: 'app:switch-project', seconds: 15, covers: 'switch project', paths: [...SHELL, 'kigumi/project-root.js'] },
     { name: 'app:agent', seconds: 15, covers: 'agent panel', paths: ['kigumi/agent/**', 'kigumi/webview/agent/**'] },
+    { name: 'app:prompt-here', seconds: 15, covers: 'agent panel', paths: ['kigumi/webview/*prompt-here.js', 'kigumi/agent/prompt-queue.js'] },
     { name: 'app:settings', seconds: 1, covers: 'settings', paths: SHELL },
     { name: 'app:keyboard-shortcuts', seconds: 9, covers: 'keyboard shortcuts', paths: [...SHELL, 'kigumi/keybindings.js'] },
     { name: 'app:crash-recovery', seconds: 5, covers: 'crash recovery', paths: [...SHELL, 'kigumi/runner-session.js'] },

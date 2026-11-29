@@ -54,12 +54,20 @@
  *   openRecent?: (id: string) => Promise<any>}} [projects]  opening a project when none is open: the host's own
  *   way to choose one, and its recent ones (the standalone app's folders, the browser's projects)
  * @property {boolean} [agentPanel]  the host has Kigumi's agent panel, turned on by `agent.enabled`
+ * @property {(request: {text: string, context: string}) => void} [promptAgent]  show the agent panel and ask it `text`,
+ *   about `context` (what is selected, in words)
  * @property {boolean} [showsFileBrowser]  the explorer lists the workspace's files ("All files"); off where the host has its own
  * @property {(options: {source?: string}) => void} [showLog]  show Kigumi's log, or one view's (`source`, its file name);
  *   where there is none, views show the log channel
  * @property {() => Array<object>} [listPanels]  the host's own panels, for agents (agent/panel-directory.js)
  * @property {(id: string) => Promise<object|null>} [describePanel]
  */
+
+/** Whether a prompt made in a view goes anywhere: to the built-in agent, or to the one connected over MCP. */
+function promptsOffered(host) {
+    const on = (key) => host.getConfig(key, false) === true;
+    return host.agentPanel === true && (on('agent.enabled') || (on('mcp.enabled') && on('mcp.prompts')));
+}
 
 let currentHost = null;
 
@@ -75,4 +83,4 @@ function getHost() {
     return currentHost;
 }
 
-module.exports = { setHost, getHost };
+module.exports = { promptsOffered, setHost, getHost };

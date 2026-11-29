@@ -23,7 +23,8 @@ function sameToken(given, expected) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-function buildServer(tools, version) {
+/** `signal` aborts when the client goes away before it is answered. */
+function buildServer(tools, version, signal) {
     const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
     const server = new McpServer({ name: 'kigumi', version }, { instructions: MCP_INSTRUCTIONS });
     for (const tool of tools) {
@@ -32,7 +33,7 @@ function buildServer(tools, version) {
             { description: tool.description, inputSchema: tool.shape, annotations: { readOnlyHint: tool.effect === 'read', destructiveHint: tool.effect === 'edit' } },
             async (args) => {
                 try {
-                    return { content: await tool.run(args || {}) };
+                    return { content: await tool.run(args || {}, { signal }) };
                 } catch (error) {
                     return { isError: true, content: [{ type: 'text', text: String((error && error.message) || error) }] };
                 }
@@ -97,9 +98,11 @@ function startMcpHttpServer({ tools, token, port = 0, version = '0.0.0', log = (
         try {
             const body = await readBody(request);
             clients.saw(body, request.headers['user-agent'] || '');
-            const server = buildServer(tools, version);
+            const gone = new AbortController();
+            const server = buildServer(tools, version, gone.signal);
             const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
             response.on('close', () => {
+                gone.abort();
                 void transport.close();
                 void server.close();
             });
@@ -122,7 +125,11 @@ function startMcpHttpServer({ tools, token, port = 0, version = '0.0.0', log = (
                 url: `http://127.0.0.1:${actual}${PATH}`,
                 port: actual,
                 clients: () => clients.recent(),
-                close: () => new Promise((done) => httpServer.close(() => done())),
+                close: () => new Promise((done) => {
+                    httpServer.close(() => done());
+                    // A call still waiting (wait_for_prompt) would hold it open.
+                    httpServer.closeAllConnections();
+                }),
             });
         });
     });

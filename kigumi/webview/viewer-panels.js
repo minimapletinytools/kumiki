@@ -93,6 +93,11 @@ export class ViewerSettingsPanel {
                     <input id="navigation-hint-toggle" type="checkbox" .checked=${this.app.showNavigationHint}>
                     ${t('viewer.options.navigationHint')}
                 </label>
+                ${this.app.panelFlags.agentAvailable ? html`
+                <label>
+                    <input id="prompt-here-toggle" type="checkbox" .checked=${this.app.promptHere}>
+                    ${t('viewer.options.promptHere')}
+                </label>` : ''}
                 <label>
                     <input id="debug-toggle" type="checkbox" .checked=${this.app.debugEnabled}>
                     ${t('viewer.options.debugInfo')}
@@ -338,6 +343,7 @@ export class ViewerSettingsPanel {
                 apply: (el) => app.setTimberTexture(el.value),
                 sync: (el) => { el.value = app.timberTexture; },
             },
+            { id: 'prompt-here-toggle', on: 'change', apply: (el) => app.setPromptHereEnabled(el.checked) },
             { id: 'shadows-toggle', on: 'change', apply: (el) => app.setShadowsEnabled(el.checked) },
             { id: 'reflections-toggle', on: 'change', apply: (el) => app.setReflectionsEnabled(el.checked) },
             ...this.app.footprintColorIds.map((colorId) => ({

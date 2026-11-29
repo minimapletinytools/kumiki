@@ -27,7 +27,7 @@ const {
     getWorkspaceKumikiVersionInfo,
 } = require('./project-initializer');
 const { configureToolchain, UV_VERSION } = require('./python-toolchain');
-const { getHost } = require('./host');
+const { getHost, promptsOffered } = require('./host');
 const { findPatternLine } = require('./pattern-source-utils');
 const { createPublishes, parsePublishLink, checkSharing } = require('./publishes');
 const { createLibrary } = require('./library');
@@ -163,6 +163,11 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
         if (affects('viewer.assemblyPreview') || affects('app.keybindings')) {
             for (const session of allSessions()) {
                 session.reloadPage();
+            }
+        }
+        if (affects('agent.enabled') || affects('mcp.enabled') || affects('mcp.prompts')) {
+            for (const session of allSessions()) {
+                session.postAgentState({ enabled: host.getConfig('agent.enabled', false) === true, prompts: promptsOffered(host) });
             }
         }
         if (affects('viewer.logRetentionDays')) {

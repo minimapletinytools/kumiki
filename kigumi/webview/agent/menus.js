@@ -51,6 +51,7 @@ export class Menus {
         startupToggle.addEventListener('change', () => setSetting('agent.showOnStartup', startupToggle.checked));
         outputLimit.addEventListener('change', () => setSetting('agent.maxOutputTokens', Number(outputLimit.value)));
         retention.addEventListener('change', () => setSetting('agent.conversationRetentionDays', Number(retention.value)));
+        this.mcpPromptsToggle.addEventListener('change', () => setSetting('mcp.prompts', this.mcpPromptsToggle.checked));
         mcpToggle.addEventListener('change', () => setSetting('mcp.enabled', mcpToggle.checked));
         agentToggle.addEventListener('change', () => setSetting('agent.enabled', agentToggle.checked));
         clearButton.addEventListener('click', () => {
@@ -90,6 +91,8 @@ export class Menus {
         document.body.classList.toggle('agent-off', !this.agentOn);
         this.agentToggle.checked = this.agentOn;
         this.mcpToggle.checked = settings['mcp.enabled'] === true;
+        this.mcpPromptsToggle.checked = settings['mcp.prompts'] === true;
+        this.showMcpPrompts();
         this.agentSettings.hidden = !this.agentOn;
         if (!this.agentOn) this.closeHistory();
         this.showRow();
@@ -127,9 +130,24 @@ export class Menus {
         }));
     }
 
+    /** Whether prompts made in the views go to the agent over MCP, and whether it is listening. */
+    showMcpPrompts() {
+        const state = this.mcpState;
+        const prompts = state && state.enabled ? state.prompts : null;
+        this.mcpPrompts.hidden = !prompts;
+        if (!prompts) return;
+        this.mcpPromptsNote.hidden = !this.mcpPromptsToggle.checked;
+        this.mcpPromptsNote.textContent = [
+            t(prompts.listening ? 'agent.mcp.prompts.listening' : 'agent.mcp.prompts.notListening'),
+            prompts.waiting ? t('agent.mcp.prompts.waiting', { count: prompts.waiting }) : '',
+        ].filter(Boolean).join(' ');
+    }
+
     /** The MCP server, where the host runs one: whether it serves, the setups to copy, who is connected. */
     showMcp(state, { signedIn = true } = {}) {
         this.mcpSettings.hidden = !state;
+        this.mcpState = state;
+        this.showMcpPrompts();
         if (!state) return;
         this.mcpDetails.hidden = !state.enabled;
         if (!state.enabled) return this.mcpDetails.replaceChildren();

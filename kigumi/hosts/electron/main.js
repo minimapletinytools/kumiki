@@ -31,6 +31,7 @@ const { createModelList } = require('../../agent/models');
 const { SecureStorage } = require('./secure-storage');
 const { createProjectContext } = require('../../agent/project-context');
 const { mcpTools } = require('../../agent/agent');
+const { createPromptQueue, waitForPromptTool } = require('../../agent/prompt-queue');
 const { createMcpService } = require('../../agent/mcp-service');
 const { RELEASES_URL, createUpdateChecker, downloadUrl } = require('./update-check');
 const { unprivilegedNamespacesAllowed } = require('./linux-sandbox');
@@ -60,6 +61,7 @@ const APP_DEFAULTS = {
     'agent.showOnStartup': true,
     // Kigumi's tools for any agent, over MCP on this machine only. See agent/mcp-http.js.
     'mcp.enabled': false,
+    'mcp.prompts': false,
     'mcp.port': 7345,
     'mcp.token': '',
     // Look for a newer Kigumi release on start and once a day; prereleases only when asked.
@@ -346,6 +348,7 @@ function openProject() {
         showLog: openLogTab,
         mcp: mcpControls,
         closeProject: () => closeWorkspaceFolder(),
+        promptAgent,
         // Project status's Open Project and recent folders, with none open.
         publishing: { backendUrl: backendConfig(process.env).backendUrl },
         projects: {
@@ -533,6 +536,22 @@ function refreshAgentPanel() {
 
 // Kigumi's MCP server (agent/mcp-service.js), made once the window is.
 let mcp = null;
+
+// What is prompted in the views while prompts go to the agent connected over MCP.
+const promptQueue = createPromptQueue();
+const promptsToMcp = () => settings.get('mcp.enabled', false) === true && settings.get('mcp.prompts', false) === true;
+
+/** Send a prompt made in a view where prompts go: to the agent over MCP, or the panel's. */
+function promptAgent(request) {
+    if (!promptsToMcp()) {
+        if (agentPanel) void agentPanel.prompt(request);
+        return;
+    }
+    const { listening } = promptQueue.state();
+    promptQueue.push(request);
+    setStatus('info', listening ? 'Sent to your agent.'
+        : 'Kept for your agent, which is not listening. Tell it: "Listen to Kigumi for prompts."');
+}
 
 // What the host offers the views about MCP (host.js, `mcp`), before and after the server is made.
 const mcpControls = {
@@ -914,7 +933,8 @@ async function start() {
     });
     mcp = createMcpService({
         settings,
-        tools: () => mcpTools(agentHost()),
+        tools: () => [...mcpTools(agentHost()), waitForPromptTool(promptQueue, { enabled: promptsToMcp })],
+        prompts: promptQueue,
         ready: () => Boolean(kigumiApp),
         version: packageJson.version,
         log,

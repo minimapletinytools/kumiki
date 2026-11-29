@@ -12,12 +12,13 @@ const { MCP_CLIENTS, mcpSetupText } = require('./mcp-setup');
  * @param {{ get: (key: string, fallback: any) => any, set: (key: string, value: any) => void }} options.settings
  * @param {() => Array} options.tools  the tools to serve (agent/agent.js sharedTools), asked for when it starts
  * @param {() => boolean} [options.ready]  whether the tools can be served yet
+ * @param {ReturnType<typeof import('./prompt-queue').createPromptQueue>} [options.prompts]  what the views' prompts wait in
  * @param {string} options.version
  * @param {(line: string) => void} options.log
  * @param {(level: string, message: string) => void} options.setStatus
  * @param {(text: string) => void} options.copyText  to the user's clipboard
  */
-function createMcpService({ settings, tools, ready = () => true, version, log, setStatus, copyText }) {
+function createMcpService({ settings, tools, ready = () => true, prompts = null, version, log, setStatus, copyText }) {
     let server = null;
     let error = null;
     const listeners = new Set();
@@ -30,6 +31,7 @@ function createMcpService({ settings, tools, ready = () => true, version, log, s
             url: server ? server.url : null,
             error,
             clients: server ? server.clients() : [],
+            prompts: prompts ? prompts.state() : null,
             setups: MCP_CLIENTS.map(({ id, label }) => ({ id, label })),
         };
     }
@@ -38,6 +40,8 @@ function createMcpService({ settings, tools, ready = () => true, version, log, s
         const now = state();
         for (const listener of [...listeners]) listener(now);
     }
+
+    if (prompts) prompts.onChange(notify);
 
     /** Start or stop the server to match the settings. */
     async function sync() {

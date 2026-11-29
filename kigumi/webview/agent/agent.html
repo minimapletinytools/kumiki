@@ -35,6 +35,10 @@
                     <div class="settings-hint-block" data-i18n="agent.mcp.intro">Let your own agent (Claude Code, Codex, Cursor…) see your frames, rebuild them and read their errors.</div>
                     <label><input id="setting-mcp" type="checkbox"> <span data-i18n="agent.mcp.enable">Enable MCP server</span></label>
                     <div id="mcp-details" class="mcp-details"></div>
+                    <div id="mcp-prompts" hidden>
+                        <label><input id="setting-mcp-prompts" type="checkbox"> <span data-i18n="agent.mcp.prompts">Send prompts made in the view to this agent</span></label>
+                        <div id="mcp-prompts-note" class="settings-hint-block"></div>
+                    </div>
                 </div>
                 <div class="settings-group">
                     <div class="settings-heading" data-i18n="agent.settings.builtIn">Built-in agent</div>

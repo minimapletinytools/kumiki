@@ -39,7 +39,7 @@ function onPath(command) {
  * @param {(level: string, text: string) => void} options.setStatus
  * @param {(title: string|null) => void} options.setProgress
  */
-function createElectronHost({ window, connection, settings, workspaceFolder, locale, log, runCommand, setStatus, setProgress, openEditor = null, documents, showLog = null, mcp = null, closeProject = null, projects = null, publishing = null }) {
+function createElectronHost({ window, connection, settings, workspaceFolder, locale, log, runCommand, setStatus, setProgress, openEditor = null, documents, showLog = null, mcp = null, closeProject = null, projects = null, publishing = null, promptAgent = null }) {
     function openExternalEditor(filePath, line = 1) {
         const template = settings.get('app.editorCommand', '');
         if (template) {
@@ -74,6 +74,7 @@ function createElectronHost({ window, connection, settings, workspaceFolder, loc
 
         // The agent panel can be turned on (agent.enabled); the views' options offer it.
         agentPanel: true,
+        ...(promptAgent ? { promptAgent } : {}),
 
         // Project status's Close Project, as File > Close Project.
         ...(closeProject ? { closeProject } : {}),

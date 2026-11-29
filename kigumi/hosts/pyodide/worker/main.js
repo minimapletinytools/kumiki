@@ -252,6 +252,7 @@ async function start() {
         setHost(createBrowserHost({
             connection, workspaceFolder: project ? project.dir : null, settings, locale: locale(), runCommand, setStatus, setProgress,
             editors, showLog: openLog, log, mcp: mcp.controls, closeProject: () => switchProject(null), agentPanel: true,
+            promptAgent: (request) => agentPanel && agentPanel.prompt(request),
             publishing: { backendUrl: browserBackend.backendUrl },
             projects: {
                 open: () => pickProject(),

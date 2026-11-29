@@ -190,6 +190,11 @@ class FrameViewSession {
     }
 
     // Post a message to the webview if the panel is still live.
+    /** Tell the view whether the agent panel is on, and whether a prompt made in the view goes anywhere. */
+    postAgentState({ enabled, prompts }) {
+        this._postToWebview({ type: 'agentState', enabled, prompts });
+    }
+
     _postToWebview(message) {
         if (this.panel && !this.isDisposed) {
             this.panel.postMessage(message);
@@ -452,6 +457,15 @@ class FrameViewSession {
             if (message.type === 'openLogLocation') {
                 if (typeof message.filePath === 'string' && Number.isInteger(message.lineNumber)) {
                     void this.openTracebackLocation({ filePath: message.filePath, lineNumber: message.lineNumber });
+                }
+                return;
+            }
+            if (message.type === 'promptAgent') {
+                const host = getHost();
+                const text = typeof message.text === 'string' ? message.text.trim() : '';
+                if (text && typeof host.promptAgent === 'function') {
+                    const sourceFile = path.relative(this.projectRoot, this.filePath) || path.basename(this.filePath);
+                    host.promptAgent({ text, context: describeSelection({ ...(message.selection || {}), sourceFile }) });
                 }
                 return;
             }
