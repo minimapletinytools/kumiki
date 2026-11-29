@@ -20,6 +20,8 @@ export const SHELL_UI = Object.freeze({
     agentCollapse: 'shell-ui:agent-collapse',
     /** Explorer → shell → agent: { text } to start a prompt with; the shell opens the agent's sheet. */
     agentDraft: 'shell-ui:agent-draft',
+    /** Core → agent: open its sheet, where it is one (something was asked from elsewhere). */
+    agentOpen: 'shell-ui:agent-open',
     /** Explorer → shell: close the project menu (a row was chosen). */
     closeMenu: 'shell-ui:close-menu',
 });

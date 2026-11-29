@@ -5,8 +5,8 @@ const words = (content) => content[0].text;
 
 test('prompts wait, in order, until the agent asks, and are given once', async () => {
     const queue = createPromptQueue();
-    queue.push({ text: 'taller', context: 'post A' });
-    queue.push({ text: 'wider', context: 'post B' });
+    queue.push({ text: 'taller', full: 'taller: post A' });
+    queue.push({ text: 'wider', full: 'wider: post B' });
     expect(queue.state()).toEqual({ waiting: 2, listening: false });
     expect((await queue.take(0)).map(({ text }) => text)).toEqual(['taller', 'wider']);
     expect(await queue.take(0)).toEqual([]);
@@ -16,7 +16,7 @@ test('prompts wait, in order, until the agent asks, and are given once', async (
 test('a call waiting is answered by the next prompt; only one of several takes it', async () => {
     const queue = createPromptQueue();
     const [first, second] = [queue.take(5000), queue.take(60)];
-    queue.push({ text: 'taller', context: 'post A' });
+    queue.push({ text: 'taller', full: 'taller: post A' });
     expect(await first).toHaveLength(1);
     expect(await second).toEqual([]);
 });
@@ -27,7 +27,7 @@ test('a client that went away takes nothing: the prompt waits for the next call'
     const waiting = queue.take(5000, gone.signal);
     gone.abort();
     expect(await waiting).toEqual([]);
-    queue.push({ text: 'taller', context: 'post A' });
+    queue.push({ text: 'taller', full: 'taller: post A' });
     expect(queue.state().waiting).toBe(1);
 });
 
@@ -36,7 +36,7 @@ test('the tool gives the prompt with what was selected, says when there is none,
     let on = true;
     const tool = waitForPromptTool(queue, { enabled: () => on });
     expect(words(await tool.run({ wait_seconds: 0 }))).toMatch(/No prompt yet/);
-    queue.push({ text: 'taller', context: 'Timber "post A"' });
+    queue.push({ text: 'taller', full: 'taller: Timber "post A"' });
     const said = words(await tool.run({}));
     expect(said).toContain('taller');
     expect(said).toContain('Timber "post A"');
@@ -58,7 +58,7 @@ test('over HTTP: a hung-up wait loses no prompt, and a waiting call does not hol
     hangUp.abort();
     expect(await dropped).toBe('dropped');
     await new Promise((resolve) => setTimeout(resolve, 50));
-    queue.push({ text: 'taller', context: 'post A' });
+    queue.push({ text: 'taller', full: 'taller: post A' });
     expect(queue.state().waiting).toBe(1);
     expect(await (await call()).text()).toContain('taller');
 

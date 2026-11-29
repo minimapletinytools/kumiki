@@ -374,6 +374,7 @@ class FrameSummaryWire(TypedDict, total=False):
     accessories: List[Dict[str, str]]
     kiwari: Optional[List[KiwariSectionWire]]
     tools: List[ToolWire]
+    kumikiVersion: Optional[str]
 
 
 class CylinderAxisWire(TypedDict):
@@ -5906,6 +5907,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         frame_payload = serialize_frame(ss.frame)
         frame_payload["kiwari"] = _serialize_kiwari_for_slot(ss)
         frame_payload["tools"] = _serialize_tools(ss.frame)
+        frame_payload["kumikiVersion"] = _written_by()["kumiki"]
         return state, make_success_response(request_id, command, frame_payload), False
 
     if command == "get_drawings":

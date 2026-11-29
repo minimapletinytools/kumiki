@@ -9,6 +9,12 @@ const { requestWebviewRoundTrip } = require('./webview-request');
 const { applyFeatureFlagsToLayersPayload } = require('./webview/feature-flags');
 const { createTranslator } = require('./i18n');
 const { describeSelection } = require('./webview/selection-copy');
+const { promptAbout } = require('./agent/prompt-content');
+const { isAgentsEdit } = require('./agent/agent-edits');
+const { failureKind, failurePrompt } = require('./frame-failure');
+const { frameVersion, setFrameVersion } = require('./frame-versions');
+const { kumikiFit } = require('./python-env');
+const { isReadOnly } = require('./read-only');
 const { extractRunnerErrorDetails, parseTracebackLocation, describeTracebackLocation, deriveViewerErrorMessage } = require('./runner-errors');
 const { exportDirectory, exportFormats, exportMember, installCadqueryOcp, pushCadqueryStatus } = require('./export-requests');
 
@@ -142,6 +148,10 @@ class FrameViewSession {
         this.autoRefreshOnFileChange = options.autoRefreshOnFileChange === true;
         // (session, { view, drawing, selection }) on each settled selection in the view.
         this.onSelection = options.onSelection || null;
+        // Updates the project's kumiki; resolves true if it did.
+        this.updateKumiki = options.updateKumiki || (async () => false);
+        // Why the frame last failed to load (frame-failure.js), or null once it loads.
+        this._failure = null;
         this.lastDirtyRefreshVersion = null;
         this.lastRefreshReason = null;
         this.lastRefreshAt = null;
@@ -343,7 +353,9 @@ class FrameViewSession {
                 ? deriveViewerErrorMessage(startDetails)
                 : 'Failed to start Python runner. See the log for details.';
             this.pushViewerErrorStateWithLink(errorMessage, `Kigumi Python Runner Error: ${startError && startError.message ? startError.message : 'unknown'}`,
-                startDetails.traceback);
+                startDetails.traceback, this._noteFailure(startDetails, startError));
+            // The file fixed, it is tried again.
+            if (!this.isDisposed && this.runnerSession) this._startWatcher();
             throw startError;
         }
         this.profiler.markTiming(initTiming, 'initialize.runner.end');
@@ -357,6 +369,15 @@ class FrameViewSession {
         }
 
         this.profiler.markTiming(initTiming, 'initialize.watcher.start');
+        this._startWatcher();
+        this.profiler.markTiming(initTiming, 'initialize.watcher.end');
+
+        this.profiler.markTiming(initTiming, 'initialize.end');
+
+        this.log(`Session initialized for ${this.filePath} (slot=${this.slotName}, type=${this.sessionType})`, 'debug');
+    }
+
+    _startWatcher() {
         this.fileWatcher = new FileWatcher(
             this.filePath,
             this.runnerSession.projectRoot,
@@ -364,11 +385,6 @@ class FrameViewSession {
             (message) => this.log(`[watcher] ${message}`, 'debug')
         );
         this.fileWatcher.start({ enabled: this.autoRefreshOnFileChange });
-        this.profiler.markTiming(initTiming, 'initialize.watcher.end');
-
-        this.profiler.markTiming(initTiming, 'initialize.end');
-
-        this.log(`Session initialized for ${this.filePath} (slot=${this.slotName}, type=${this.sessionType})`, 'debug');
     }
 
     _setupWebviewMessageHandler() {
@@ -465,8 +481,15 @@ class FrameViewSession {
                 const text = typeof message.text === 'string' ? message.text.trim() : '';
                 if (text && typeof host.promptAgent === 'function') {
                     const sourceFile = path.relative(this.projectRoot, this.filePath) || path.basename(this.filePath);
-                    host.promptAgent({ text, context: describeSelection({ ...(message.selection || {}), sourceFile }) });
+                    const selected = describeSelection({ ...(message.selection || {}), sourceFile });
+                    host.promptAgent({ text, full: promptAbout(text, selected), draft: `${text} @selection` });
                 }
+                return;
+            }
+            if (message.type === 'askAgentToFix') {
+                this._handleAskAgentToFix().catch((err) => {
+                    this.log(`[agent] askAgentToFix error: ${err.message || err}`, 'error');
+                });
                 return;
             }
             if (message.type === 'copySelectionForAI') {
@@ -1054,6 +1077,8 @@ class FrameViewSession {
                 keepLoading: false,
             }, this.refreshOptions, this.viewerSettings);
             this.setSourceHasPendingChanges(false);
+            this._failure = null;
+            this._noteFrameVersion(frameData && frameData.kumikiVersion);
             // Cache payloads for panel re-open (pattern sessions)
             this._lastFrameData = frameData;
             this._lastGeometryData = geometryData;
@@ -1596,7 +1621,55 @@ class FrameViewSession {
         });
     }
 
-    pushViewerErrorState(details) {
+    /** Keep the version of kumiki this frame is known to load with. */
+    _noteFrameVersion(version) {
+        try {
+            setFrameVersion(this.projectRoot, this.filePath, version);
+        } catch (error) {
+            this.log(`[frame] Could not record the kumiki version: ${error.message || error}`, 'warn');
+        }
+    }
+
+    /** Keep why the frame failed, and return what its error screen says about it, or null. */
+    _noteFailure(details, error) {
+        const mismatch = (error && error.kumikiMismatch) || null;
+        const location = parseTracebackLocation(details.traceback, { prefer: this.filePath });
+        const builtWith = frameVersion(this.projectRoot, this.filePath);
+        const kind = failureKind({
+            mismatch,
+            agentEdited: [this.filePath, location && location.filePath].filter(Boolean).some(isAgentsEdit),
+            builtWithFit: builtWith ? kumikiFit(builtWith) : 'fits',
+        });
+        this._failure = kind ? { kind, details, mismatch, builtWith: mismatch ? mismatch.installed : builtWith } : null;
+        return kind ? { kind, canAsk: kind !== 'agent' && !isReadOnly(this.filePath) } : null;
+    }
+
+    /** Ask an agent to fix the frame that failed. A kumiki too old for Kigumi is updated first, which may be all it needs. */
+    async _handleAskAgentToFix() {
+        const host = getHost();
+        let failure = this._failure;
+        if (!failure || failure.kind === 'agent' || typeof host.promptAgent !== 'function') {
+            return;
+        }
+        if (failure.mismatch) {
+            // What the frame was written with: once kumiki is updated nothing else says so.
+            this._noteFrameVersion(failure.mismatch.installed);
+            if (!await this.updateKumiki()) return;
+            await this.refresh('kumiki updated').catch(() => {});
+            if (!this._failure || this._failure.mismatch) return;
+            failure = { ...this._failure, kind: 'outdated' };
+        }
+        const { text, full } = failurePrompt({
+            kind: failure.kind,
+            file: path.relative(this.projectRoot, this.filePath) || path.basename(this.filePath),
+            details: failure.details,
+            builtWith: failure.builtWith,
+            installed: (this.runnerSession && this.runnerSession.kumikiVersion) || null,
+        });
+        host.promptAgent({ text, full, draft: full });
+    }
+
+    pushViewerErrorState(details, failure = null) {
         if (!this.panel) {
             return;
         }
@@ -1613,13 +1686,14 @@ class FrameViewSession {
                 error: details && typeof details.message === 'string' ? details.message : null,
                 // For the overlay's "go to error".
                 errorLocation: parseTracebackLocation(details && details.traceback, { prefer: this.filePath }),
+                failure,
             },
         }).catch((postError) => {
             this.log(`[webview] Failed to post error state: ${postError.message || postError}`, 'warn');
         });
     }
 
-    pushViewerErrorStateWithLink(displayMessage, fullError, traceback = null) {
+    pushViewerErrorStateWithLink(displayMessage, fullError, traceback = null, failure = null) {
         if (!this.panel) {
             return;
         }
@@ -1634,6 +1708,7 @@ class FrameViewSession {
                 refreshToken,
                 error: fullError,
                 errorLocation: parseTracebackLocation(traceback, { prefer: this.filePath }),
+                failure,
             },
         }).catch((postError) => {
             this.log(`[webview] Failed to post error state with link: ${postError.message || postError}`, 'warn');
@@ -1655,7 +1730,7 @@ class FrameViewSession {
         const details = extractRunnerErrorDetails(error);
         const errorTypePart = details.type ? `${details.type}: ` : '';
         this.log(`[error] ${contextLabel} -> ${errorTypePart}${details.message}`);
-        this.pushViewerErrorState(details);
+        this.pushViewerErrorState(details, this._noteFailure(details, error));
 
         if (details.traceback) {
             // One entry, whose frames the Log tab opens at their lines, and in the session log an

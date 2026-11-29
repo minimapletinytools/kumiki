@@ -54,8 +54,8 @@
  *   openRecent?: (id: string) => Promise<any>}} [projects]  opening a project when none is open: the host's own
  *   way to choose one, and its recent ones (the standalone app's folders, the browser's projects)
  * @property {boolean} [agentPanel]  the host has Kigumi's agent panel, turned on by `agent.enabled`
- * @property {(request: {text: string, context: string}) => void} [promptAgent]  show the agent panel and ask it `text`,
- *   about `context` (what is selected, in words)
+ * @property {(request: {text: string, full: string, draft: string}) => void} [promptAgent]  show the agent panel and ask it
+ *   `full`, shown as `text`; `draft` is left in its box when there is no way to ask
  * @property {boolean} [showsFileBrowser]  the explorer lists the workspace's files ("All files"); off where the host has its own
  * @property {(options: {source?: string}) => void} [showLog]  show Kigumi's log, or one view's (`source`, its file name);
  *   where there is none, views show the log channel

@@ -85,19 +85,20 @@ function createAgentPanel({ connection, pageUrl, settings, makeHost, prepare, co
         enabled,
         toggle,
         show,
-        /** Show the panel and ask `text` about `context`; with no way to ask, `text` is left in its box, to go with what is selected. */
-        async prompt({ text, context }) {
+        /** Show the panel and ask `full`, shown as `text`; with no way to ask, `draft` is left in its box, and signing in offered. */
+        async prompt({ text, full, draft }) {
             show();
             const asked = session;
             if (!asked) return;
             await asked.whenReady;
             if (session !== asked) return;
-            if (enabled() && asked.canAsk()) {
-                asked.askAbout(text, context);
-                return;
-            }
             const surface = connection.findPanel((panel) => panel.type === 'agent');
-            if (surface) void surface.postMessage({ type: 'shell-ui:agent-draft', text: `${text} @selection`, append: true });
+            if (enabled() && asked.canAsk()) {
+                asked.askFor(text, full);
+                if (surface) void surface.postMessage({ type: 'shell-ui:agent-open' });
+            } else if (surface) {
+                void surface.postMessage({ type: 'shell-ui:agent-draft', text: draft, append: true, signIn: enabled() });
+            }
         },
         /** Show the settings again after one changed elsewhere (agent.enabled from the menu). */
         refresh() {

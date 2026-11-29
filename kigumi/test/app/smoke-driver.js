@@ -13,7 +13,7 @@ const { createContext } = require('./helpers');
 // In order; each starts from the reset layout, so none depends on another.
 const SCENARIOS = [
     'stl-placement', 'explorer', 'new-files', 'viewer', 'shared', 'sidebar', 'drawings', 'layout-edit', 'mcp', 'parameters', 'quick-pick',
-    'tabs-and-editors', 'go-to-file', 'layout', 'recent-folders', 'projects', 'switch-project', 'agent', 'prompt-here', 'log', 'settings', 'keyboard-shortcuts', 'crash-recovery',
+    'tabs-and-editors', 'go-to-file', 'layout', 'recent-folders', 'projects', 'switch-project', 'agent', 'prompt-here', 'load-error', 'log', 'settings', 'keyboard-shortcuts', 'crash-recovery',
 ].map((name) => require(`./scenarios/${name}`));
 
 module.exports = async function smoke(app) {
@@ -41,7 +41,7 @@ module.exports = async function smoke(app) {
     await Promise.race([ctx.reset().catch(() => null), new Promise((resolve) => setTimeout(resolve, 60000))]);
     // Leaving out the frame the log scenario breaks on purpose.
     const errors = app.logEntries()
-        .filter((entry) => !/_log_scenario_broken_frame|brace is not defined/.test(`${entry.source} ${entry.text}`))
+        .filter((entry) => !/_log_scenario_broken_frame|_load_error_frame|(brace|girt|threshold) is not defined/.test(`${entry.source} ${entry.text}`))
         .filter((entry) => entry.level === 'error' || /uncaught/i.test(entry.text))
         .map((entry) => entry.text);
     check('no errors in the log', errors.length === 0, errors.slice(0, 3).join(' / '));

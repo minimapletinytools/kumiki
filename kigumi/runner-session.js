@@ -62,7 +62,8 @@ class PythonRunnerSession {
 
 
     isAlive() {
-        return this.process && !this.process.killed && this.process.exitCode === null;
+        // One that could not load its file is on its way out, though its process has yet to exit.
+        return this.process && !this.failed && !this.process.killed && this.process.exitCode === null;
     }
 
     getConfiguredPythonFromProjectYaml() {
@@ -262,6 +263,7 @@ class PythonRunnerSession {
                 '-c', 'import kumiki; print(kumiki.__version__)',
             ]);
             kumikiVersion = stdout.trim();
+            this.kumikiVersion = kumikiVersion;
         } catch (error) {
             this.channel.appendLine(`[env] Could not read kumiki version: ${error.message}`, 'warn');
             return;
@@ -282,10 +284,10 @@ class PythonRunnerSession {
         const advice = kumikiNewer
             ? `Please upgrade the Kigumi extension to a version compatible with kumiki ${kumikiVersion}.`
             : `Please upgrade kumiki: run \`pip install -U kumiki\` in your project's virtual environment.`;
-        throw new Error(
+        throw Object.assign(new Error(
             `kumiki version mismatch: kigumi ${kigummiVersion} requires kumiki ${kigummiMajor}.${kigummiMinor}.x, ` +
             `but found kumiki ${kumikiVersion}. ${advice}`
-        );
+        ), { kumikiMismatch: { installed: kumikiVersion, newer: kumikiNewer } });
     }
 
     /** Upgrade kumiki within kigumi's major.minor when it is older than this kigumi needs. */
@@ -295,11 +297,12 @@ class PythonRunnerSession {
         try {
             await pipInstall(this.projectRoot, pythonCmd, ['--upgrade', spec]);
         } catch (error) {
-            throw new Error(
+            throw Object.assign(new Error(
                 `kigumi ${kigumiVersion} needs kumiki ${minimum} or newer, but found ${installed} and could not upgrade it: ${error.message}. ` +
                 `Run \`pip install -U "${spec}"\` in your project's virtual environment.`
-            );
+            ), { kumikiMismatch: { installed, newer: false } });
         }
+        this.kumikiVersion = null;
     }
 
     start() {
@@ -308,6 +311,7 @@ class PythonRunnerSession {
         }
 
         this.startResolved = false;
+        this.failed = false;
         this.startPromise = (async () => {
             await this.ensurePythonEnvironment();
 
@@ -393,6 +397,7 @@ class PythonRunnerSession {
             const error = this.createRunnerError(message.error, 'Runner fatal error');
             this.channel.appendLine(`Runner fatal error: ${this.extractErrorMessage(message.error)}`, 'error');
             this.startResolved = true;
+            this.failed = true;
             rejectStart(error);
             return;
         }
@@ -497,7 +502,7 @@ class PythonRunnerSession {
             this.channel.appendLine(`Runner shutdown request failed: ${error.message}`, 'warn');
         }
 
-        if (this.process && this.isAlive()) {
+        if (this.process && !this.process.killed && this.process.exitCode === null) {
             this.process.kill();
         }
 

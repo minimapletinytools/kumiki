@@ -1586,6 +1586,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                     refreshToken: uiState.refreshToken,
                     error: uiState.error,
                     errorLocation: uiState.errorLocation,
+                    failure: uiState.failure,
                 });
                 return;
             }
@@ -3063,6 +3064,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             refreshToken,
             error,
             errorLocation,
+            // Why it may have failed (frame-failure.js): { kind, canAsk }, or null.
+            failure: next.failure && typeof next.failure.kind === 'string' ? next.failure : null,
             sourceHasPendingChanges,
             keepLoading: Boolean(next.keepLoading),
         };
@@ -3087,7 +3090,15 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
     /** An error's buttons: to where it went wrong, if known, and to the log (the app's Log tab, or VS Code's Output). */
     renderErrorActions() {
         const location = this.viewState.errorLocation;
-        return html`<div class="error-actions">
+        const failure = this.viewState.failure;
+        const said = failure && ['agent', 'outdated', 'broken'].includes(failure.kind) ? failure.kind : null;
+        const asks = said && failure.canAsk && this.panelFlags.promptsOffered;
+        return html`${said ? html`<div class="error-context">
+            <span id="error-context-text">${t(`viewer.error.${said}`)}</span>
+            ${asks ? html`<button id="ask-agent-btn" type="button"
+                @click=${() => vscode && vscode.postMessage({ type: 'askAgentToFix' })}>${t(`viewer.error.${said}.ask`)}</button>` : ''}
+        </div>` : ''}
+        <div class="error-actions">
             ${this.formFactor === 'phone' ? html`<button type="button" aria-label=${t('viewer.compact.close')}
                 @click=${() => { this.errorDismissed = true; this.requestUpdate(); }}>×</button>` : nothing}
             ${location ? html`<button id="go-to-error-btn" type="button"
@@ -3212,7 +3223,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.setKiwariFromFrame(frameData);
 
         if (uiState.keepLoading) {
-            this.setViewPhase(uiState.phase, uiState.loadingText, { refreshToken, error: uiState.error, errorLocation: uiState.errorLocation });
+            this.setViewPhase(uiState.phase, uiState.loadingText, { refreshToken, error: uiState.error, errorLocation: uiState.errorLocation, failure: uiState.failure });
             this.selectionPanel.updateInfo(frameData);
             this.updateDebug(geometryData, profiling);
             return;

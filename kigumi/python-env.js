@@ -49,6 +49,15 @@ function isOlderVersion(a, b) {
     return false;
 }
 
+/** How kumiki `version` compares with those `kigumiVersion` works with: 'older', 'newer' or 'fits'. A local dev build takes any. */
+function kumikiFit(version, kigumiVersion = getKigumiVersion(), minimum = getKumikiMinimumVersion()) {
+    if (isLocalDevKigumiVersion(kigumiVersion)) return 'fits';
+    if (isOlderVersion(version, minimum)) return 'older';
+    const [major, minor] = version.split('.').map(Number);
+    const [ourMajor, ourMinor] = kigumiVersion.split('.').map(Number);
+    return major > ourMajor || (major === ourMajor && minor > ourMinor) ? 'newer' : 'fits';
+}
+
 // A local dev build of kigumi, which install.sh stamps 999.0.0. It matches no released kumiki.
 function isLocalDevKigumiVersion(kigumiVersion) {
     const [major, minor] = kigumiVersion.split('.').map(Number);
@@ -123,6 +132,7 @@ module.exports = {
     getKigumiVersion,
     getKumikiMinimumVersion,
     isOlderVersion,
+    kumikiFit,
     isLocalDevKigumiVersion,
     kumikiCompatiblePipSpec,
     getVenvPythonCandidates,

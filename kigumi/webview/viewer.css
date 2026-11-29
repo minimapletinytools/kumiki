@@ -93,11 +93,20 @@
 #loading-text {
     pointer-events: none;
 }
+.error-context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    max-width: 560px;
+    color: var(--hv-text);
+}
 .error-actions {
     display: flex;
     gap: 8px;
 }
-#loading-overlay .error-actions button {
+#loading-overlay :is(.error-actions, .error-context) button {
     pointer-events: all;
     cursor: pointer;
     padding: 8px 16px;
@@ -110,10 +119,10 @@
     text-transform: lowercase;
     transition: background 0.2s ease;
 }
-#loading-overlay .error-actions button:hover {
+#loading-overlay :is(.error-actions, .error-context) button:hover {
     background: var(--hv-error-hover);
 }
-#loading-overlay .error-actions button:active {
+#loading-overlay :is(.error-actions, .error-context) button:active {
     background: var(--hv-error-active);
 }
 #loading-overlay.visible {

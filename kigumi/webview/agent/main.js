@@ -149,6 +149,12 @@ window.addEventListener('message', (event) => {
         else if (message.append) input.value = `${input.value.trimEnd()}\n${message.text}`;
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
+        if (message.signIn && document.body.classList.contains('needs-sign-in')) {
+            openSheet();
+            $('prompt-sign-in').hidden = false;
+        }
+    } else if (message && message.type === SHELL_UI.agentOpen) {
+        openSheet();
     } else if (message && typeof message.type === 'string') {
         handle(message);
     }

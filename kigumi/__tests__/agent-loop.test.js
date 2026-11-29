@@ -10,7 +10,7 @@ const { MODELS, HARNESS, findModel, harnessOf, createModelList, routeModel } = r
 const SUMMARISE_AT_TOKENS = HARNESS.summariseAt;
 const { createFileTools } = require('../agent/file-tools');
 const { createProjectFiles } = require('../agent/project-files');
-const { contextNote, lastFocus, withMentions, promptEntries } = require('../agent/prompt-content');
+const { contextNote, lastFocus, promptAbout, withMentions, promptEntries } = require('../agent/prompt-content');
 const { AgentSession, RETRY_PROMPT, describeFailure, describeBuild } = require('../agent/agent-session');
 const { viewHost } = require('../agent/agent');
 const { z } = require('zod');
@@ -895,7 +895,7 @@ describe('the agent session', () => {
         agent.handle({ type: 'agent:prompt', text: 'third' });
         const third = posted.filter((message) => message.type === 'agent:queued')[1];
         agent.handle({ type: 'agent:unqueue', id: third.id });
-        agent.askAbout('fourth', 'Timber "post"');
+        agent.askFor('fourth', promptAbout('fourth', 'Timber "post"'));
         release();
         await first;
         await new Promise((resolve) => setTimeout(resolve, 50));

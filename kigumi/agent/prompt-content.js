@@ -85,12 +85,12 @@ function promptAbout(text, about) {
 /**
  * A request's log entries: a note of what is in view (and whether the user switched since `previous`, the last
  * note's focus), then the user's message (mentions attached,
- * then images, or a note for a model that can't see them). The message's `shown` is what the panel shows.
+ * then images, or a note for a model that can't see them). The message's `shown` is what the panel shows; `full`, if
+ * given, is sent in place of `text`.
  */
-async function promptEntries({ text, images = [], about = null, files, describe, modelSeesImages, previous = null }) {
+async function promptEntries({ text, images = [], full: sent = null, files, describe, modelSeesImages, previous = null }) {
     const note = contextNote(await describe().catch(() => null), { root: files.root(), previous });
-    const mentioned = await withMentions(text, { files, describe });
-    const full = about ? promptAbout(mentioned, about) : mentioned;
+    const full = await withMentions(sent || text, { files, describe });
     const shown = { text, images: images.length };
     let content = full;
     if (images.length && !modelSeesImages) {

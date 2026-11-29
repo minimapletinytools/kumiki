@@ -364,13 +364,13 @@ class AgentSession {
     }
 
     /** A request from the panel: run now, or after the turn running, in the order asked. */
-    ask(text, images = [], about = null) {
+    ask(text, images = [], full = null) {
         if (!this.busy) {
-            void this.prompt(text, images, about);
+            void this.prompt(text, images, full);
             return;
         }
         const id = this.nextQueued++;
-        this.queue.push({ id, text, images, about });
+        this.queue.push({ id, text, images, full });
         this.postRaw({ type: 'agent:queued', id, text });
     }
 
@@ -379,10 +379,10 @@ class AgentSession {
         return Boolean(this.route());
     }
 
-    /** A request made elsewhere than the panel's box, about `about` (what is selected): shown in the panel too. */
-    askAbout(text, about) {
+    /** A request made elsewhere than the panel's box: `text` is shown in the panel, `full` is sent. */
+    askFor(text, full) {
         if (!this.busy) this.postRaw({ type: 'agent:userMessage', text, images: 0 });
-        this.ask(text, [], about);
+        this.ask(text, [], full);
     }
 
     /** What the user is charged for `costUsd` of model use: through the account, with its markup. */
@@ -392,10 +392,10 @@ class AgentSession {
         return typeof markup === 'number' ? costUsd * markup : costUsd;
     }
 
-    /** Run `text` (about `about`, if given) as a turn of the current conversation (agent/turn.js), then the next request queued. */
-    async prompt(text, images = [], about = null) {
+    /** Run `text` (sending `full` in its place, if given) as a turn of the current conversation (agent/turn.js), then the next request queued. */
+    async prompt(text, images = [], full = null) {
         if (this.busy) {
-            this.ask(text, images, about);
+            this.ask(text, images, full);
             return;
         }
         const route = this.route();
@@ -414,7 +414,7 @@ class AgentSession {
         this.post({ type: 'agent:busy', busy: true });
         try {
             await runPanelTurn({
-                conversation, text, images, about, host: this.host, tools: this.tools, profile: this.model,
+                conversation, text, images, full, host: this.host, tools: this.tools, profile: this.model,
                 createModel: () => this.createModel(route, { fetch: route.via === 'backend' ? this.account.fetchWithToken : undefined }),
                 settings: { maxOutputTokens: this.panelSetting('agent.maxOutputTokens'), planMode: this.panelSetting('agent.planMode') },
                 askPermission: (toolName, input) => this.permissions.ask(toolName, input),
@@ -435,7 +435,7 @@ class AgentSession {
             if (next) {
                 this.postRaw({ type: 'agent:dequeued', id: next.id });
                 this.postRaw({ type: 'agent:userMessage', text: next.text, images: next.images.length });
-                void this.prompt(next.text, next.images, next.about);
+                void this.prompt(next.text, next.images, next.full);
             }
         }
     }

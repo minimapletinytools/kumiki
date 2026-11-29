@@ -4,7 +4,6 @@
  */
 
 const { z } = require('zod');
-const { promptAbout } = require('./prompt-content');
 
 /** The most prompts kept; past that the oldest go. */
 const MAX_WAITING = 20;
@@ -21,9 +20,9 @@ function createPromptQueue({ now = () => Date.now() } = {}) {
     const notify = () => { for (const listener of [...listeners]) listener(); };
 
     return {
-        /** Add a prompt: what the user wrote, and what they had selected, in words. */
-        push({ text, context }) {
-            prompts = [...prompts, { text, context }].slice(-MAX_WAITING);
+        /** Add a prompt: `full`, what the agent is told. */
+        push({ text, full }) {
+            prompts = [...prompts, { text, full }].slice(-MAX_WAITING);
             const [waiter] = waiters;
             if (waiter) waiter();
             notify();
@@ -86,7 +85,7 @@ function waitForPromptTool(queue, { enabled }) {
             }
             const taken = await queue.take(seconds * 1000, signal);
             return say(taken.length
-                ? taken.map(({ text, context }) => promptAbout(text, context)).join('\n\n---\n\n')
+                ? taken.map(({ text, full }) => full || text).join('\n\n---\n\n')
                 : 'No prompt yet. Call wait_for_prompt again to keep listening.');
         },
     };

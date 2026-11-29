@@ -915,20 +915,21 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
         }
     }
 
+    /** Update the project's kumiki; resolves true if it did. */
     async function runProjectHeaderUpdateAction() {
         if (!canInstallPackages) {
             await host.showMessage('info', 'Kumiki is bundled with this version of Kigumi. Reload the site to use its latest release.');
-            return;
+            return false;
         }
         const activeFilePath = getActivePythonFilePath();
         const workspaceRoot = getWorkspaceRoot();
         if (!workspaceRoot && !activeFilePath) {
             host.showMessage('error', t('message.openWorkspaceOrPythonFileFirst'));
-            return;
+            return false;
         }
         if (isInitializationInProgress()) {
             host.showMessage('info', t('message.updateAlreadyInProgress'));
-            return;
+            return false;
         }
 
         const rootHint = workspaceRoot || path.dirname(activeFilePath);
@@ -939,6 +940,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 const ver = result && result.kumikiVersion ? ` to ${result.kumikiVersion}` : '';
                 host.showMessage('info', t('message.kumikiUpdated', { ver }));
             });
+            return true;
         } catch (error) {
             if (error && error.code === 'INITIALIZATION_IN_PROGRESS') {
                 host.showMessage('info', t('message.updateAlreadyInProgress'));
@@ -946,6 +948,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 outputChannel.show(true);
                 host.showMessage('error', t('message.updateKumikiFailed', { error: error.message || error }));
             }
+            return false;
         } finally {
             await sidebarModel.refresh(true);
         }
@@ -1320,6 +1323,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 }
             },
             { slotName: 'main', sessionType: 'main', openInSplitView, autoRefreshOnFileChange, onSelection: recordSelection,
+                updateKumiki: runProjectHeaderUpdateAction,
                 // A pattern view borrowing this runner keeps it: it becomes a standalone runner.
                 handOnRunner: (runner) => {
                     const borrowed = [...patternSessions.values()].some((one) => !one.isDisposed && one.runnerSession === runner);

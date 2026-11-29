@@ -22,6 +22,7 @@ const { viewFrames, checkFrameTool, describeTool, describeFrameTool, drawingsToo
 const { kumikiApiTool } = require('./kumiki-api');
 const { kumikiSourceTool } = require('./kumiki-source-tool');
 const { createSharedTools } = require('./shared-tools');
+const { notingEdits } = require('./agent-edits');
 const { todoTool, withBuildCheck, withCheckpoints } = require('./session-tools');
 const { PLAN_MODE_NOTE } = require('./permissions');
 
@@ -57,7 +58,7 @@ function filesystemTools(host) {
         ...createFileTools({ files: host.files }),
         ...(host.files.deleteFile && host.files.rename
             ? createFileManagementTools({ files: host.files }) : []),
-    ];
+    ].map((tool) => notingEdits(tool, host.files));
 }
 
 /** Return MCP tools: the shared ones, and file access when the client cannot access the project directly. */
