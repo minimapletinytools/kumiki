@@ -17,15 +17,17 @@ const s = strings(lang).home;
 const featureImages = [
   { id: 'program', image: 'feature_code.png', second: 'oscarshed.png' },
   { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'double_sawhorse_xray.png' },
-  { id: 'joinery', image: 'half_blind_cross_lap_joint_xray.png', second: 'mortise_tenon_brace_joint.png' },
+  { id: 'joinery', page: '/joints', image: 'half_blind_cross_lap_joint_xray.png', second: 'mortise_tenon_brace_joint.png' },
   { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', beta: true },
   { id: 'assembly', image: 'feature_assembly.png', second: 'feature_assembly_2.png', beta: true },
 ];
-const features = featureImages.map(({ id, image, second, beta }) => {
+const features = featureImages.map(({ id, page, image, second, beta }) => {
   const words = s.features[id as keyof typeof s.features];
   return {
     id,
     ...words,
+    href: page ? localePath(lang, page) : undefined,
+    link: 'link' in words ? words.link : undefined,
     status: beta ? s.beta : undefined,
     image: `${base}/photos/${image}`,
     second: second ? `${base}/photos/${second}` : undefined,
@@ -119,6 +121,7 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
                 <ul class="panel-points">
                   {feature.points.map((point) => <li>{point}</li>)}
                 </ul>
+                {feature.href && <p class="panel-link"><a href={feature.href}>{feature.link}</a></p>}
               </div>
               <div class="panel-media">
                 <img class="plate" src={feature.image} alt={feature.imageAlt} loading="lazy" decoding="async" />
@@ -415,6 +418,7 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
   }
   .panel-heading { font-family: var(--serif); font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 700; line-height: 1.2; }
   .panel-body { margin-top: 1rem; color: var(--ink-soft); }
+  .panel-link { margin: 1rem 0 0; }
   .panel-points { list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .panel-points li {
     padding: 0.6rem 0 0.6rem 1.4rem;
