@@ -30,6 +30,7 @@ const WEBVIEW_ASSETS = [
     ['__STYLES_MEMBERS_LOG_CSS_URI__', 'styles/members-log.css'],
     ['__STYLES_LAYERS_CSS_URI__', 'styles/layers.css'],
     ['__STYLES_COMPACT_CSS_URI__', 'styles/compact.css'],
+    ['__STYLES_BUTTONS_CSS_URI__', 'styles/buttons.css'],
     ['__THREE_JS_URI__', 'vendor/three.min.js'],
     ['__REFLECTOR_JS_URI__', 'vendor/Reflector.js'],
     ['__LINE_SEGMENTS_GEOMETRY_JS_URI__', 'vendor/LineSegmentsGeometry.js'],

@@ -28,6 +28,7 @@ function sidebarOptions(host) {
 const SIDEBAR_ASSETS = [
     ['__CODICON_CSS_URI__', 'vendor/codicon.css'],
     ['__SIDEBAR_CSS_URI__', 'sidebar/sidebar.css'],
+    ['__STYLES_BUTTONS_CSS_URI__', 'styles/buttons.css'],
     ['__LIT_JS_URI__', 'vendor/lit.min.js'],
     ['__SIDEBAR_APP_JS_URI__', 'sidebar/sidebar-app.js'],
 ];

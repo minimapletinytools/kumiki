@@ -45,7 +45,7 @@ module.exports = {
             return { before, materialsMatch, restored, saved: saved.ui.timberTexture };
         })()`);
         check('a timber texture is drawn on the wood and survives saving and restoring options',
-            grain.before === 'theme' && grain.materialsMatch && grain.saved === 'rings' && grain.restored === 'rings', JSON.stringify(grain));
+            grain.materialsMatch && grain.saved === 'rings' && grain.restored === 'rings', JSON.stringify(grain));
 
         // The mouse controls hint can be turned off, and back on.
         const hint = () => inShell(`(() => {

@@ -24,8 +24,14 @@ export const SHELL_UI = Object.freeze({
     closeMenu: 'shell-ui:close-menu',
 });
 
+/** Have a touched button show that it is pressed: iOS gives :active only to a page that listens for touches. */
+export function showPresses() {
+    document.addEventListener('touchstart', () => {}, { passive: true });
+}
+
 /** Call `onForm(form)` when the shell says which form this panel is laid out for. */
 export function listenForForm(onForm) {
+    showPresses();
     window.addEventListener('message', (event) => {
         const data = event.data;
         if (data && data.type === SHELL_UI.form && typeof data.form === 'string') onForm(data.form);

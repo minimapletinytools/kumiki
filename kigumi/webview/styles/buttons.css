@@ -1,0 +1,38 @@
+/* How every button shows that it can be pressed, and that it is: tinted under the pointer, then darker
+   and pushed in. Loaded last by every page. The tint is of the button's own text colour, laid over
+   whatever it is drawn on, so it needs no colours from a theme. */
+
+:where(button, [role="button"]) {
+    cursor: pointer;
+}
+
+:where(button:disabled, [role="button"][aria-disabled="true"]) {
+    cursor: default;
+}
+
+/* A finger does not hover: a tap would leave the tint behind. */
+@media (hover: hover) {
+    :is(button, [role="button"]):hover:not(:disabled, [aria-disabled="true"], .color-swatch) {
+        background-image: linear-gradient(color-mix(in srgb, currentColor 11%, transparent) 0 0) !important;
+    }
+
+    .color-swatch:hover {
+        scale: 1.12;
+    }
+}
+
+:is(button, [role="button"]):active:not(:disabled, [aria-disabled="true"], .color-swatch) {
+    background-image: linear-gradient(color-mix(in srgb, currentColor 26%, transparent) 0 0) !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+    /* Not `transform`, which places some of them. */
+    translate: 0 1px;
+}
+
+.color-swatch:active {
+    scale: 0.88;
+}
+
+:is(button, [role="button"]):focus-visible {
+    outline: 2px solid var(--hv-accent, var(--ka-focus, Highlight));
+    outline-offset: 1px;
+}

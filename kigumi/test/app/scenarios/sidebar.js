@@ -3,8 +3,29 @@
 
 module.exports = {
     name: 'sidebar',
-    async run({ check, inShell, waitFor, sleep, capture, panels, openFrame, viewDoc, showTab, shownPage, FRAME }) {
+    async run({ check, inShell, waitFor, sleep, capture, window, panels, openFrame, viewDoc, showTab, shownPage, FRAME }) {
         await openFrame(FRAME);
+        // With a real mouse: a button changes under the pointer, and again when pressed.
+        const looks = async (selector) => {
+            const at = await waitFor(() => inShell(`(() => { const doc = ${viewDoc}; const one = doc.querySelector('${selector}');
+                if (!one) return null;
+                const box = one.getBoundingClientRect(); const frame = doc.defaultView.frameElement.getBoundingClientRect();
+                return box.width ? { x: Math.round(frame.left + box.left + box.width / 2), y: Math.round(frame.top + box.top + box.height / 2) } : null; })()`),
+            { timeoutMs: 20000 });
+            const look = async (...events) => {
+                for (const event of events) window().webContents.sendInputEvent(event);
+                await sleep(120);
+                return inShell(`(() => { const s = getComputedStyle(${viewDoc}.querySelector('${selector}')); return [s.backgroundImage, s.boxShadow, s.translate].join(); })()`);
+            };
+            const away = { type: 'mouseMove', x: 2, y: 2 };
+            const rest = await look(away);
+            const hovered = await look({ type: 'mouseMove', ...at });
+            const pressed = await look({ type: 'mouseDown', ...at, button: 'left', clickCount: 1 });
+            await look(away, { type: 'mouseUp', x: 2, y: 2, button: 'left', clickCount: 1 });
+            return new Set([rest, hovered, pressed]).size;
+        };
+        const responded = [await looks('#focus-btn'), await looks('.vsb-collapse')];
+        check('a button shows being hovered, and being pressed', responded.every((count) => count === 3), responded.join());
         check('the view\'s sidebar opens on its tree', await shownPage() === 'tree', await shownPage());
         // With nothing selected the selection pane is small and the layers tree has the rail: the
         // pane once filled it and hid the tree.

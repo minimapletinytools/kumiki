@@ -6,7 +6,7 @@
 // agent each lay themselves out for it. A panel asks the layout for things with `shell-ui:` messages
 // (panel-frames.js intercept).
 
-import { SHELL_UI } from '../shell-ui.js';
+import { SHELL_UI, showPresses } from '../shell-ui.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -49,6 +49,7 @@ export function controlFor({ active, chrome, workspace, menuOpen, agentExpanded 
  * @param {object} options.frames  panel-frames.js
  */
 export function createPhoneLayout({ core, command, frames }) {
+    showPresses();
     const root = el('div', 'phone');
     root.id = 'phone';
     const main = el('div', 'phone-main');
