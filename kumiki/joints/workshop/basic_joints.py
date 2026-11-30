@@ -581,6 +581,7 @@ cut_basic_かなわつぎ = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_j
 # Mortise and Tenon Joint Wrappers
 # ============================================================================
 
+@deprecated("use cut_basic_mortise_and_tenon_joint instead")
 def cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
     tenon_timber: TimberLike, mortise_timber: TimberLike, tenon_end: TimberEnd,
     use_peg: bool = False,
@@ -594,7 +595,8 @@ def cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
     assert error is None, error
     return cut_basic_mortise_and_tenon_joint(arrangement, use_peg=use_peg)
 
-
+# TODO just make cut_basic_wedged_half_dovetail_mortise_and_tenon_jointn
+@deprecated("old signature")
 def cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
     tenon_timber: TimberLike,
     mortise_timber: TimberLike,

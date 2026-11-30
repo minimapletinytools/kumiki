@@ -127,7 +127,11 @@ We have our own inhouse CSG representation. Follow these best practices.
 
 Function naming rules:
 - all joint functions are prefixed with cut_*
-- TODO arrangement invariant naming rules
+
+Postfix to indicate assumptions on the arrangement.
+- _on_face_aligned_timbers
+- _on_plane_aligned_timbers
+- etc..
 
 Argument rules:
 - the retun type of all cut_ functions should be `Joint`
@@ -140,6 +144,12 @@ Variable naming rules:
 - Omit the {timber_name} postfix only if there is exactly ONE timber in the current scope
 
 Use nested functions to create local variable scopes where helpful (especially to keep naming simple).
+
+#### Basic Joint
+
+Most joints in kumiki has a "basic" variant which "default" away as many of the parameters based on the size of the input timbers. See existing basic joints as an example.
+
+Not every variant needs a "basic" variant. For example, there are many timber alignment variants of cut_mortise_and_tenon_joint but only one basic variant that works for all alignments
 
 ### The Joint/Timber Feature tree (TODO rewrite this section so it's not vibe coded and less wordy...)
 
@@ -266,30 +276,23 @@ CSGs should never make small accomodations for floating epsilon type errors. We 
 
 Patterns are simple examples demonstrating joints or other deconstruted concepts in Kumiki. They are intended to be used as a reference source.
 
+a pattern is a function marked with `@pattern`, directly above it. It takes
+nothing, or `(k: Kiwari)` if it declares a kiwari of things the user may
+adjust, and returns a `Joint`, `Frame` or `CutCSG`:
+
+```python
+@pattern("butt_joints/plain_butt_joint",
+          kiwari=kiwari(angle=kiwari.angle(degrees(90), minimum=degrees(30))))
+def plain_butt_joint(k: Optional[Kiwari] = None) -> Frame:
+    ...
+```
+
 - pattern should always use canonical arrangement in example_shavings.py when possible. 
 - each joint should have at least one pattern
-- if a joint has multiple patterns, they should all be in a subfolder named after the joint
-- a pattern is a function marked with `@pattern`, directly above it. It takes
-  nothing, or `(k: Kiwari)` if it declares a kiwari of things the user may
-  adjust, and returns a `Joint`, `Frame` or `CutCSG`:
+- if a joint has multiple variants, they should all be in a subfolder named after the joint sans-variant
+- if a joint has multiple patterns, they should all be in a subfolder named after the joint sans-variant
 
-  ```python
-  @pattern("butt_joints/plain_butt_joint",
-           kiwari=kiwari(angle=kiwari.angle(degrees(90), minimum=degrees(30))))
-  def plain_butt_joint(k: Optional[Kiwari] = None) -> Frame:
-      ...
-  ```
-
-  Use the variant and Kiwari rules below. See docs/patternbook.md.
-
-### Basic joint recipes
-
-Use a basic cutter to derive useful dimensions from the timbers, retaining only
-placement and joint-style choices that cannot be inferred. Do not add a basic
-for every alignment helper: add one only if it simplifies the general basic.
-Custom-shape cutters and cutters already fully sized from their inputs do not
-need naming-only wrappers. Validate defaults with unequal sizes and angled
-arrangements, not only the canonical equal-size example.
+Patterns should include measurement labels when they match with the joint function arguments. Formulas in the labels are also ok! So a label might be "tenon_width" or it might be something like "arrangement.timber1.size[0]/2 + offset"
 
 ### Joint pattern organization
 
