@@ -12,16 +12,18 @@ module.exports = {
                 const box = one.getBoundingClientRect(); const frame = doc.defaultView.frameElement.getBoundingClientRect();
                 return box.width ? { x: Math.round(frame.left + box.left + box.width / 2), y: Math.round(frame.top + box.top + box.height / 2) } : null; })()`),
             { timeoutMs: 20000 });
-            const look = async (...events) => {
+            const style = () => inShell(`(() => { const s = getComputedStyle(${viewDoc}.querySelector('${selector}')); return [s.backgroundImage, s.boxShadow, s.translate].join(); })()`);
+            // The look once it differs from `before`, or as it is after a while: a slow machine is late to restyle.
+            const look = async (before, ...events) => {
                 for (const event of events) window().webContents.sendInputEvent(event);
-                await sleep(120);
-                return inShell(`(() => { const s = getComputedStyle(${viewDoc}.querySelector('${selector}')); return [s.backgroundImage, s.boxShadow, s.translate].join(); })()`);
+                return waitFor(async () => { const now = await style(); return now !== before ? now : null; }, { timeoutMs: 2000 })
+                    .catch(() => style());
             };
             const away = { type: 'mouseMove', x: 2, y: 2 };
-            const rest = await look(away);
-            const hovered = await look({ type: 'mouseMove', ...at });
-            const pressed = await look({ type: 'mouseDown', ...at, button: 'left', clickCount: 1 });
-            await look(away, { type: 'mouseUp', x: 2, y: 2, button: 'left', clickCount: 1 });
+            const rest = await look(null, away);
+            const hovered = await look(rest, { type: 'mouseMove', ...at });
+            const pressed = await look(hovered, { type: 'mouseDown', ...at, button: 'left', clickCount: 1 });
+            await look(pressed, away, { type: 'mouseUp', x: 2, y: 2, button: 'left', clickCount: 1 });
             return new Set([rest, hovered, pressed]).size;
         };
         const responded = [await looks('#focus-btn'), await looks('.vsb-collapse')];

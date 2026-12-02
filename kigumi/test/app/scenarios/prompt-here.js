@@ -57,8 +57,10 @@ module.exports = {
 
         // Turned a little, it stays at its corner.
         await inShell(`(() => { const a = ${app}; a.cameraController.cx += 0.02; a.updateCamera(); })()`);
-        await sleep(100);
-        const turned = await button();
+        const turned = await waitFor(async () => {
+            const now = await button();
+            return now && (now.left !== onFeature.left || now.top !== onFeature.top) ? now : null;
+        }, { timeoutMs: 3000 }).catch(() => button());
         check('it follows what is selected as the view moves', turned && turned.corner === onFeature.corner
             && (turned.left !== onFeature.left || turned.top !== onFeature.top), JSON.stringify({ onFeature, turned }));
 
