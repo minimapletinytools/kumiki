@@ -153,7 +153,7 @@ Joint parameters are always set relative to one of the features on one of the ti
 
 If the user does not specify which joint, use the following (or one of its variants) as defaults:
 
-- for butt joints use cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers
+- for butt joints use cut_basic_mortise_and_tenon_joint
 - for corner joints use cut_basic_plain_miter_joint or cut_plain_corner_lap_joint_on_plane_aligned_timbers
 - for splice joint use cut_basic_plain_splice_lap_joint_on_aligned_timbers
 - for cross joints use cut_basic_plain_cross_lap_joint_on_face_aligned_timbers

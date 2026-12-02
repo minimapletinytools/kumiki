@@ -79,12 +79,7 @@ class TestButtFamilyFreedoms:
 
     def test_mortise_and_tenon_with_pegs(self):
         arrangement = create_canonical_example_butt_joint_timbers()
-        joint = cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-            tenon_timber=arrangement.butt_timber,
-            mortise_timber=arrangement.receiving_timber,
-            tenon_end=arrangement.butt_timber_end,
-            use_peg=True,
-        )
+        joint = cut_basic_mortise_and_tenon_joint(arrangement, use_peg=True)
 
         # M&T cuttings are keyed by ticket path; tenon backs out along -Y.
         assert_authored_translation(joint.cuttings["butt_timber"].assembly_freedom, (0, -1, 0))
@@ -100,12 +95,7 @@ class TestButtFamilyFreedoms:
 
     def test_mortise_and_tenon_without_pegs_has_no_suborder(self):
         arrangement = create_canonical_example_butt_joint_timbers()
-        joint = cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-            tenon_timber=arrangement.butt_timber,
-            mortise_timber=arrangement.receiving_timber,
-            tenon_end=arrangement.butt_timber_end,
-            use_peg=False,
-        )
+        joint = cut_basic_mortise_and_tenon_joint(arrangement, use_peg=False)
 
         assert joint.cuttings["butt_timber"].assembly_ordering == Ordering(0, 0)
 

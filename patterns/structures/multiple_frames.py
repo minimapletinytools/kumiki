@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.0
+# Last checked on kumiki 0.9.11
 """Purpose
 -------
 Show several named frames together as a small yard, with a timber pavilion and three supporting
@@ -267,10 +267,10 @@ def pavilion(k: Optional[Kiwari] = None) -> Frame:
 
     joints = []
     for spanning, bottom_post, top_post in beams:
-        joints.append(cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-            spanning, bottom_post, TimberEnd.BOTTOM, use_peg=True))
-        joints.append(cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-            spanning, top_post, TimberEnd.TOP, use_peg=True))
+        joints.append(cut_basic_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(spanning, bottom_post, TimberEnd.BOTTOM), use_peg=True))
+        joints.append(cut_basic_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(spanning, top_post, TimberEnd.TOP), use_peg=True))
 
     # King posts carry the ridge above the two end cross beams.
     ridge_height = side_beam_height + k.length("roof_rise")
@@ -286,10 +286,10 @@ def pavilion(k: Optional[Kiwari] = None) -> Frame:
             cross_beam, ridge, location_on_timber1=cross_beam.length / 2,
             location_on_timber2=y + m(1.8), size=create_v2(mm(100), mm(100)),
             orientation_width_vector=create_v3(1, 0, 0), ticket=f"roof/{end_name}_king_post")
-        joints.append(cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-            king, cross_beam, TimberEnd.BOTTOM))
-        joints.append(cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-            king, ridge, TimberEnd.TOP))
+        joints.append(cut_basic_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(king, cross_beam, TimberEnd.BOTTOM)))
+        joints.append(cut_basic_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(king, ridge, TimberEnd.TOP)))
 
     rafter_size = create_v2(mm(75), mm(120))
     overhang = mm(300)

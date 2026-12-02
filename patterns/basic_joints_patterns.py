@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.8
+# Last checked on kumiki 0.9.11
 """
 Example usage of basic joint construction functions
 Uses canonical timber configurations from construction.py
@@ -41,7 +41,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers,
     cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers_with_stubby_tenons,
     cut_basic_plain_splice_lap_joint_on_aligned_timbers,
-    cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers,
+    cut_basic_mortise_and_tenon_joint,
     cut_basic_lapped_gooseneck_joint_on_aligned_timbers,
     cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers,
     cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers,
@@ -288,12 +288,7 @@ def example_basic_mortise_and_tenon_joint(k: Optional[Kiwari]=None, *, position=
     arrangement = create_canonical_example_butt_joint_timbers(
         position, timber_config=_maybe_round_timber_config(use_round_timber)
     )
-    joint = cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(
-        tenon_timber=arrangement.butt_timber,
-        mortise_timber=arrangement.receiving_timber,
-        tenon_end=arrangement.butt_timber_end,
-        use_peg=use_peg,
-    )
+    joint = cut_basic_mortise_and_tenon_joint(arrangement, use_peg=use_peg)
 
     return joint
 
