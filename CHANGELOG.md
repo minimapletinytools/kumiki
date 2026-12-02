@@ -9,6 +9,37 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
+
+### kumiki
+
+#### Changed
+- Finding an outline's seams is faster.
+
+#### Deprecated
+- `cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers`: use `cut_basic_mortise_and_tenon_joint`.
+  - Migration: `cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(tenon, mortise, end, use_peg=...)` becomes `cut_basic_mortise_and_tenon_joint(ButtJointTimberArrangement(tenon, mortise, end), use_peg=...)`.
+- `cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers`.
+
+### kigumi
+
+#### Added
+- Stylized themes (paper, wood, toy, chrome and others) with their own backdrops, lighting and timber textures. The timber grain checkbox becomes a choice of texture.
+- Prompt here: a button beside the selection that asks the agent about it. In the desktop app the prompt can go to an agent connected over MCP instead.
+- A frame that fails to load says why it may have (last edited by an agent, written for an older kumiki, or broken) and offers to ask the agent to fix it.
+- Agent: `open_project` can open a default project, made the first time, for when none is open. A broken shared frame can be fixed in a copy.
+- Share links open in the browser version, which offers to open them in the desktop app.
+- Phone: lists of timbers, joints and drawings from the frame's menu.
+
+#### Changed
+- Frames load faster: a drawing's lines are worked out when a drawing shows the timber.
+- The options and kiwari panels are plain lines rather than pills and cards.
+- Every button shows being hovered and pressed.
+- The Workshop theme's timbers have a faint diagram of their grain.
+
+#### Fixed
+- Save could not be pressed after deleting the last 3D measurement.
+
 ## [kumiki 0.9.11 / kigumi 0.9.14] - 2026-11-27
 
 ### kumiki
