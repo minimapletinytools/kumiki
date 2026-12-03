@@ -699,7 +699,8 @@ export const MeasuringMixin = (Base) => class extends Base {
                 if (along === null) {
                     return;
                 }
-                this._draggingMeasurement = { viewportId, measureKey, offset: 0, along };
+                // Kept where it was set off from its features (a code lane, say): only `along` moves.
+                this._draggingMeasurement = { viewportId, measureKey, offset: was === null ? 0 : was, along };
                 this.renderMeasurements();
                 return;
             }
@@ -727,7 +728,7 @@ export const MeasuringMixin = (Base) => class extends Base {
             // it drew at the old place for the round trip -- a flicker on every drag.
             this._settleMeasurementDrag(dragged);
             const placement = typeof dragged.along === 'number'
-                ? { offset: 0, along: dragged.along }
+                ? { offset: dragged.offset, along: dragged.along }
                 : { offset: dragged.offset };
             this._writeMeasurementPlacement(viewportId, measureKey, placement, wasPlacement);
         };

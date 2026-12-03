@@ -372,6 +372,60 @@ module.exports = {
             Math.abs(angleDrag.nearest - 16) < 1 && angleDrag.written.length === 1
             && Math.abs(angleDrag.written[0].offset * angleDrag.perWorld - 16) < 1, JSON.stringify(angleDrag));
 
+        // A dimension that slides, set off from its features (as code places one in a lane), stays set
+        // off while it is slid: it once dropped to its features at the first move, and saved them there.
+        const slideDrag = await inShell(`(() => {
+            const app = ${viewerApp};
+            const view = app.viewports.find((one) => one.spec.camera && one.spec.camera.look);
+            if (!view) return { error: 'no aimed view' };
+            const axes = app.viewportAxes(view);
+            const from = view.spec.camera.target || [0, 0, 0];
+            const to = from.map((part, axis) => part + axes.right[axis] * 0.2);
+            const measure = { measureId: 'slide-drag', label: 'slide-drag {value}', a: { at: from }, b: { at: to },
+                plane: { at: from, normal: axes.look }, settled: { value: { unit: 'length', value: 0.2 } },
+                slide: [...axes.up], placement: { offset: 0 } };
+            view.spec.measurements = [...(view.spec.measurements || []), measure];
+            const written = [];
+            const write = app._writeMeasurementPlacement;
+            app._writeMeasurementPlacement = (...args) => written.push(args[2]);
+            const mine = () => Array.from(app.querySelectorAll('.dim-group'))
+                .find((one) => one._dimensionRun && one.textContent.includes('slide-drag'));
+            const line = () => {
+                const element = mine().querySelector('.dim-line');
+                return { x: (+element.getAttribute('x1') + +element.getAttribute('x2')) / 2,
+                    y: (+element.getAttribute('y1') + +element.getAttribute('y2')) / 2, element };
+            };
+            try {
+                app.renderMeasurements();
+                if (!mine()) return { error: 'not drawn' };
+                const offset = 40 / mine()._dimensionRun.perWorld;
+                measure.placement = { offset };
+                app.renderMeasurements();
+                const before = line();
+                const slide = mine()._dimensionRun.slide;
+                const rect = app.querySelector('#viewport').getBoundingClientRect();
+                const at = (pixels) => ({ clientX: rect.left + before.x + slide.x * pixels,
+                    clientY: rect.top + before.y + slide.y * pixels, bubbles: true });
+                const viewer = app.ownerDocument.defaultView;
+                const Pointer = viewer.PointerEvent;
+                before.element.dispatchEvent(new Pointer('pointerdown', at(0)));
+                viewer.dispatchEvent(new Pointer('pointermove', at(20)));
+                const after = line();
+                viewer.dispatchEvent(new Pointer('pointerup', at(20)));
+                return { moved: Math.hypot(after.x - before.x, after.y - before.y), written, offset };
+            } finally {
+                app._writeMeasurementPlacement = write;
+                view.spec.measurements = view.spec.measurements.filter((one) => one !== measure);
+                app._draggingMeasurement = null;
+                app.renderMeasurements();
+            }
+        })()`);
+        check('a dimension set off from its features is slid from where it is drawn, not from its features',
+            Math.abs(slideDrag.moved - 20) < 1.5, JSON.stringify(slideDrag));
+        check('and keeps being set off once slid', slideDrag.written.length === 1
+            && Math.abs(slideDrag.written[0].offset - slideDrag.offset) < 1e-9 && typeof slideDrag.written[0].along === 'number',
+            JSON.stringify(slideDrag));
+
         // A trackpad scroll that orbits has no release, so a locked view springs back once it stops.
         const tiltStart = await inShell(`(() => {
             const app = ${viewerApp};
