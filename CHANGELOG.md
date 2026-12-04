@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
+- The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.
+
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 
 ### kumiki

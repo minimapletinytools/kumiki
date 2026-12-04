@@ -453,3 +453,68 @@ def cut_practice_straight_angled_end_cut_decoration(
         cuttings={timber.ticket.path: cutting},
         ticket=JointTicket(joint_type="straight_angled_end_cut_decoration"),
     )
+
+
+def cut_practice_circular_arc_cutout_decoration(
+    timber: BlockLike,
+    cut_face: TimberLongFace,
+    position_from_bottom: Numeric,
+    arc_length: Numeric,
+    arc_height: Numeric,
+) -> Joint:
+    """
+    Cut a circular arc into `cut_face`, centered `position_from_bottom` along the timber,
+    running through the timber perpendicular to `cut_face` and its length.
+
+    ______________________________
+             .----------.     ↕arc_height
+    ________/            \\________  ←cut_face
+            |←arc_length→|
+    """
+    assert safe_compare(arc_length, 0, Comparison.GT), "arc_length must be positive"
+    assert safe_compare(arc_height, 0, Comparison.GT), "arc_height must be positive"
+
+    cut_face_val = cut_face.to.face()
+    depth = timber.get_size_in_face_normal_axis(cut_face_val)
+    assert safe_compare(arc_height, depth, Comparison.LT), (
+        f"arc_height ({arc_height}) must be less than the timber's depth from {cut_face_val.name} ({depth})"
+    )
+    half_length = arc_length / scalar(2)
+    assert safe_compare(position_from_bottom - half_length, 0, Comparison.GE), (
+        f"the arc must start on the timber: position_from_bottom ({position_from_bottom}) < arc_length/2 ({half_length})"
+    )
+    assert safe_compare(position_from_bottom + half_length, timber.length, Comparison.LE), (
+        f"the arc must end on the timber: position_from_bottom + arc_length/2 exceeds length ({timber.length})"
+    )
+
+    length_direction = timber.get_face_direction_global(TimberFace.TOP)
+    cut_direction = timber.get_face_direction_global(cut_face_val)
+    arc_middle = (
+        get_center_point_on_face_global(TimberFace.BOTTOM, timber)
+        + length_direction * position_from_bottom
+        + cut_direction * (depth / scalar(2))
+    )
+
+    radius = (half_length * half_length + arc_height * arc_height) / (scalar(2) * arc_height)
+    center = arc_middle + cut_direction * (radius - arc_height)
+
+    axis_face = cut_face_val.rotate_about(TimberFace.TOP)
+    cylinder = Cylinder(
+        axis_direction=timber.get_face_direction_global(axis_face),
+        radius=radius,
+        position=center,
+        start_distance=-timber.get_half_rough_size_in_face_normal_axis(axis_face.get_opposite_face()),
+        end_distance=timber.get_half_rough_size_in_face_normal_axis(axis_face),
+        label=CutCSGLabel("circular_arc_cutout"),
+    )
+
+    negative_csg = adopt_csg(None, timber.transform, cylinder)
+    cutting = Cutting(
+        timber=timber,
+        negative_csg=negative_csg,
+        label=CutCSGLabel("circular_arc_cutout_decoration"),
+    )
+    return Joint(
+        cuttings={timber.ticket.path: cutting},
+        ticket=JointTicket(joint_type="circular_arc_cutout_decoration"),
+    )
