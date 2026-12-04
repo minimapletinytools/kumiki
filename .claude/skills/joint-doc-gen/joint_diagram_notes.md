@@ -44,3 +44,11 @@ mortise and tenon, Tongue and groove, Rounded end, Rafter tail scallop.
 
 Multiple cross lap, Mitered and keyed lap, Roundover, Free housing, Carved end profile, Straight
 angled end cut.
+
+## Joints page renders
+
+From the joints page review (2026-12-03, PR #274), for `tools/render_joint_catalog.py`:
+
+- Every joint gets a taken-apart view. When disassembly moves nothing (butts, miters), pull the timber that ends at the joint a little way off along its length (`separate=True`), so it's clear there's no joinery inside.
+- Nothing a joint adds (a wedge, a peg) may be hidden behind a timber. Turn the camera or flip a timber until it shows. **Wedged half-dovetail** reverses the mortise timber; **Angled butt** is viewed from the back right.
+- **Tongue-and-fork corner**: the corner sits in the middle of both views, with the pieces moving off evenly around it (`centered=True`).
