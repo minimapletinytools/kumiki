@@ -1,0 +1,46 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Joint diagram notes
+
+What each joint's diagram needs, taken from review. Read before regenerating a joint, and add to
+it after each review round. The general rules are in the skill's angles and measurement sections.
+
+From the first review (2026-11-22, PR #256). All of these notes were applied in that PR; keep them
+true when regenerating.
+
+## Assembled view only, no measurements
+
+- **Face-aligned butt joint** (`cut_plain_butt_joint_on_face_aligned_timbers`)
+- **Angled butt joint** (`cut_plain_butt_joint`)
+- **Butt splice** (`cut_plain_butt_splice_joint_on_aligned_timbers`)
+- **Angled miter** (`cut_plain_miter_joint`): no end cut view.
+- **Right-angle miter** (`cut_plain_miter_joint_on_face_aligned_timbers`): no end cut view.
+
+## Per joint
+
+- **Stopped mortise and tenon** (`cut_mortise_and_tenon_joint`): don't show `mortise_depth - tenon_length` or the tenon type in the tip clearance view. No peg.
+- **Kanawa-tsugi scarf** (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`): a third view of timber 1 alone, showing its other end, so `joint_center_relative_to_timber1_end` can be labelled.
+- **Three-way mitered tenon** (`cut_practice_simplified_rice_dumping_joint`): turn the rail tenon 90° about its length so it's clear what `timber_2_tenon_distance_from_outer_face` measures to. Label both post tenons `tenon_size`.
+- **Box corner** (`cut_uniform_finger_corner_joint`): label one finger `finger_width/finger_count` with "(provide one or the other)" underneath.
+- **Tapered finger splice** (`cut_uniform_finger_splice_joint`): the same finger label, placed on the finger's center rather than reached by witness lines.
+- **Splice lap** (`cut_plain_splice_lap_joint_on_aligned_timbers`): turn the mating lap 90° so it looks like it fits the first. Measure `lap_depth` at the shoulder, not the tip.
+- **Splined opposing double butt** (`cut_splined_opposing_double_butt_joint_on_face_aligned_timbers`): put the slot depth on the cut surface, where its edge shows.
+- **Drop-in housed butt** (`cut_dropin_housed_butt_joint_on_face_aligned_timbers`): measure `receiving_timber_shoulder_inset` from the bottom, where the edge shows and ends at the shoulder cut.
+- **Tusked through tenon** (`cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers`): measure the tusk's small width right where it is, without witness lines.
+- **Angled rectangular tenon** (`cut_mortise_and_tenon_joint`): tenon size dimensions on visible edges, checked with a screenshot. Turn the first view so the tenon looks like it fits its mortise.
+- **Angled round tenon** (`cut_round_mortise_and_tenon_joint`): turn the first view so the tenon looks like it fits its mortise.
+- **Through dovetail corner** (`cut_dovetail_corner_joint`): no dimensions on the through socket.
+- **Half-blind dovetail corner** (`cut_dovetail_corner_joint`): no distances dimension; the depth goes on the end surface.
+- **Sliding dovetail** (`cut_practice_sliding_dovetail_joint_on_orthogonal_boards`): the housing dimension goes on the board's surface.
+- **Free sliding dovetail** and **Free tapered dovetail** (`cut_free_dovetail_joint`): turn the socket's plan view so the dovetail shape shows. No forward or backward length dimensions.
+- **Board in a grooved frame** (`cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers`): board thickness on the surface.
+
+## Kept as drawn
+
+Tongue-and-fork corner, Drop-in dovetail, Lapped gooseneck splice, Cross lap, Cross-lap housing,
+Corner lap, Splined joint with stub tenons, Wedged half-dovetail, Tongue-and-fork butt, Corner
+mortise and tenon, Tongue and groove, Rounded end, Rafter tail scallop.
+
+## Not drawn
+
+Multiple cross lap, Mitered and keyed lap, Roundover, Free housing, Carved end profile, Straight
+angled end cut.

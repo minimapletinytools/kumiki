@@ -2,6 +2,7 @@
 name: joint-doc-gen
 description: generate joint docs for the website, update patterns, and update docstrings
 ---
+<!-- 🧑🧑🧑🧑🤖🤖 -->
 
 Joint documentation is provided in 3 places
 
@@ -19,17 +20,19 @@ Please first review `.github/instructions/authoring.instructions.md` which has g
 
 # Generating joint pages for the website
 
-The website contains 1 page with a grid of each joint and variant. The grid shows a picture of the complete joint in an exploded view. Clicking into each joint shows the following:
+The website contains 1 page with a grid of each joint and variant (`website/src/views/Joints.astro`). The grid shows a picture of the complete joint in an exploded view. Clicking into each joint shows the following:
 
 - the complete joint unexploded
 - the complete joint exploded
-- a split diagram showing each member in the joint with labels on its featurs matching the joint function arguments
+- a split diagram showing each member in the joint with labels on its features matching the joint function arguments
 - a description of the joint
 - the joint signature
 - a link to the joint API doc for that joint
 - a link to the source code in github
 
-Not every single joint function and variant needs to be documented. Better a few quality ones that many bad ones.
+Today the page is only a grid of the joint diagrams; the clicked-into view, the renders and the tags below still need to be built.
+
+Not every single joint function and variant needs to be documented. Better a few quality ones than many bad ones.
 
 Joints on this page are loosely tagged by the following so that they can be easily filtered by the user.
 
@@ -42,17 +45,32 @@ Joints on this page are loosely tagged by the following so that they can be easi
 The joint diagrams are a key resource to help the user understand how to author each joint to their needs. The process for making one is as follows:
 
 - make a list of joints and pick one to work on
-- check for notes in the joint_diagram_notes.txt file
-- review the joint API, it's patterns, and how it's actualy used in a frame.
+- check for notes in [joint_diagram_notes.md](joint_diagram_notes.md)
+- review the joint API, its patterns, and how it's actually used in a frame.
 - take a screenshot of the joint patterns and analyze it
-- using the standard pattern constructors, render the joint and add measurements to it
-- generate screenshots of the joint with mesaurements using standard angles 
-- save your joint diagram helper functions somewhere in the .claude folder for future use and reference, but don't be afraid to rewrite these in general
+- using the standard pattern constructors, render the joint and add measurements to it: take argument values from the joint's basic pattern (`patterns/basic_joints_patterns.py`) and timbers from `create_canonical_example_*_timbers` (`kumiki/example_shavings.py`), so every joint uses the same timber sizes
+- generate screenshots of the joint with measurements using standard angles
+- the diagram helpers live in `tools/`: `render_joint_docs.py` has the shared presets, panels and dimension drawing, and `joint_doc_patterns.py` draws the rest of the catalog (`CATALOG`). Extend them, and don't be afraid to rewrite them. Run with `python -m tools.render_joint_docs`; the SVGs go to `docs/assets/joint-drawings/`.
 
-### standard joint diagaram angles guidance
+### standard joint diagram angles guidance
 
-TODO please author this for me agent. The current screenshots are pretty good in general, but sometimes the angle flips are a little confusing and unclear and some joints could show more angles.
+- **Presets.** Every view uses one of the presets defined at the top of `tools/render_joint_docs.py` (`FRONT_LEFT`, `BACK_RIGHT`, `PLAN`, `SIDE`, `TENON_END`) and `tools/joint_doc_patterns.py` (`FRONT_RIGHT`, `BELOW`, `END`). Add a preset there rather than a one-off direction.
+- **One frame of reference per joint.** Pick the assembled view first: `FRONT_LEFT` by default, `PLAN` for joints in one plane (miters, corner laps), `SIDE` for long splices. Draw each member as it sits in the assembly, from the same side, turned only as far as needed to show its cut. Don't flip a member's view just because another preset shows more of it.
+- **Members look like they fit.** Show a mating part turned the way it goes into its partner: a tenon facing its mortise, a mating lap rolled to meet the first lap. A reader should see the parts slide together.
+- **Show the shape.** Use an orthographic preset when the profile is the point: `PLAN` for a dovetail socket, turned so the flare shows; `END` for tail layouts and scarf profiles. Use an isometric preset when depth matters.
+- **Measure visible edges.** Turn the view so each dimensioned edge is in sight, and put the dimension on the cut surface where that edge is: not on a hidden edge, not at the tip when the shoulder is meant, and not reached by long witness lines. If no turn shows the edge, add a view, e.g. the whole timber to reach its far end.
+- **Add views; don't crowd them.** One view per idea: the assembled joint, then one per member with arguments to show. Simple joints (butt, butt splice, miter) get only the assembled view and no measurements.
+- **Check with a screenshot.** Render, look, and fix flips and hidden anchors before moving on.
+
+### measurement rules
+
+- Measure anything that has a 1-1 correspondence with a function argument.
+- Some arguments won't; in that case put a formula in the label instead (e.g. `overlap × cut_ratio`).
+- Better missing a parameter than an incorrectly labeled one.
+- Labels are just the argument name; don't say what kind of measurement it is.
+- Use X-ray rendering for hidden cuts (mortises, sockets), not for the rest.
+- The witness lines reaching to measurement anchors must look distinct from the timber's lines.
 
 ## gathering feedback
 
-after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. The comment blob can get copied to clipboard. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements for that joint's diagram and update the ongoing version controlled list of notes that you will refer to when regenerating joint pages in the future.
+after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements for that joint's diagram and update the ongoing version controlled list of notes ([joint_diagram_notes.md](joint_diagram_notes.md)) that you will refer to when regenerating joint pages in the future.
