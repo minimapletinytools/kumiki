@@ -20,7 +20,8 @@ This example creates a sawhorse with:
 - Two horizontal beams (feet) on a 3.5ft x 2ft footprint
 - Two vertical posts connecting the beams
 - A horizontal stretcher between the posts
-- A top plate spanning across the posts
+- A top plate spanning across the posts, its ends cut at 75 degrees
+- An arch cut under each foot
 
 All joints are mortise and tenon with pegs.
 """
@@ -49,6 +50,11 @@ tenon_length = inches(3)
 mortise_depth = tenon_length + inches(0.25)
 peg_diameter = inches(scalar(5, 8))
 peg_distance_from_shoulder = inches(1)
+
+# Decorative cuts
+foot_arch_length = inches(16)
+foot_arch_height = inches(scalar(3, 2))
+plate_end_angle = degrees(75)  # between each end cut and the plate's bottom face
 
 
 def create_sawhorse() -> Frame:
@@ -258,6 +264,40 @@ def create_sawhorse() -> Frame:
     )
     
     # ============================================================================
+    # Decorative cuts
+    # ============================================================================
+    # Arches under the feet
+    left_foot_arch = cut_practice_circular_arc_cutout_decoration(
+        timber=left_beam,
+        cut_face=TimberLongFace.FRONT,  # FRONT faces down
+        position_from_bottom=beam_length / 2,
+        arc_length=foot_arch_length,
+        arc_height=foot_arch_height,
+    )
+    right_foot_arch = cut_practice_circular_arc_cutout_decoration(
+        timber=right_beam,
+        cut_face=TimberLongFace.FRONT,
+        position_from_bottom=beam_length / 2,
+        arc_length=foot_arch_length,
+        arc_height=foot_arch_height,
+    )
+
+    # Angled plate ends: the top keeps its full length, the bottom is shorter
+    plate_end_cut_angle = degrees(90) - plate_end_angle
+    plate_end_cut_position = plate_size[1] / 2 * tan(plate_end_cut_angle)
+    plate_end_cuts = [
+        cut_practice_straight_angled_end_cut_decoration(
+            timber=plate,
+            front_face=TimberFace.RIGHT,
+            position_from_end=plate_end_cut_position,
+            angle=plate_end_cut_angle,
+            angle_towards_face=TimberFace.BACK,  # BACK faces down
+            timber_end=plate_end,
+        )
+        for plate_end in (TimberEnd.BOTTOM, TimberEnd.TOP)
+    ]
+
+    # ============================================================================
     # Create Frame from joints using the new from_joints constructor
     # ============================================================================
     # The from_joints method automatically:
@@ -271,7 +311,10 @@ def create_sawhorse() -> Frame:
         left_post_stretcher_joint,
         right_post_stretcher_joint,
         left_post_plate_joint,
-        right_post_plate_joint
+        right_post_plate_joint,
+        left_foot_arch,
+        right_foot_arch,
+        *plate_end_cuts,
     ]
     
     return Frame.from_joints(all_joints, name="Sawhorse")

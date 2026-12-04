@@ -792,7 +792,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "ef6b56545be71be0912c2f96199da72ca8ca1a8c857409b2c18e99d916b6b03c",
+      "sha256": "1618f206423a0c4b07c5d9ced3efb5b8e4ab99206ddde7f6d202da0a03a3aaa5",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -4028,6 +4028,7 @@
           "rafter_tail_scallop",
           "path_extrusion_corner_end",
           "straight_angled_end_cut",
+          "circular_arc_cutout",
           "rounded_end"
         ],
         "patterns": [
@@ -4088,6 +4089,17 @@
           },
           {
             "names": {
+              "en": "Arched cutout",
+              "ja": "\u5186\u5f27\u306e\u5233\u308a"
+            },
+            "path": "decorative/circular_arc_cutout",
+            "pattern_type": "frame",
+            "tags": [
+              "main"
+            ]
+          },
+          {
+            "names": {
               "en": "Rounded end",
               "ja": "\u4e38\u304f\u7d0d\u3081\u305f\u6728\u53e3"
             },
@@ -4098,7 +4110,7 @@
         ]
       },
       "relative_path": "decorative/decorative_joints_patterns.py",
-      "sha256": "f27dac4fcaa2861f90914ed951a3099875abf6871eaa782bf6fbc94d65771b15",
+      "sha256": "0dba5d1231bcff3d5e72cf506481f8d2c07bf384a18a59f422a320564f6563d6",
       "title": {
         "en": "Decorative cuts",
         "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
@@ -5940,7 +5952,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 520,
+          "lineno": 567,
           "name": "dovetailed_sawhorse"
         }
       ],
@@ -5949,7 +5961,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/dovetailed_sawhorse.py",
-      "sha256": "30e769b100ec3042548866253443c1eac22e9f91aa9dcc71d412c32e6e15861c",
+      "sha256": "2bad42ef7d46ef26d99ab8da4fd384a63558ddbbbb68c158fd6f6ab5feb55454",
       "title": {
         "en": "Dovetailed sawhorse",
         "ja": "\u87fb\u3067\u7d44\u3093\u3060\u99ac"
@@ -5962,7 +5974,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 281,
+          "lineno": 324,
           "name": "example"
         }
       ],
@@ -5971,7 +5983,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/horsey_example.py",
-      "sha256": "5d834182af095d2d4be0acccc503186c2961eb8e21f9dc7a4b709c78562b024a",
+      "sha256": "2b94e3e4b312a93a224cdb4bae4e83d78a7d14924cfd3ccc5fad65ef8521375d",
       "title": {
         "en": "Sawhorse",
         "ja": "\u99ac\uff08\u4f5c\u696d\u53f0\uff09"
@@ -6074,7 +6086,7 @@
       "multiple_frames": true,
       "patternbook": null,
       "relative_path": "structures/multiple_frames.py",
-      "sha256": "98ecd46f1a93444ee11c48ed1c7804128f8082a6d77155a8ccd6d4724410b993",
+      "sha256": "d266ad8ebe6dd2242a9390b8285c7cb9bd5090d8c1155cd7270ef11f4948f5f0",
       "title": {
         "en": "Several frames",
         "ja": "\u8907\u6570\u306e\u67b6\u69cb"
@@ -6087,7 +6099,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 50,
+          "lineno": 52,
           "name": "my_cute_frame"
         }
       ],
@@ -6096,7 +6108,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/my_cute_frame.py",
-      "sha256": "0e75c637d56f1ea3e27975497fd19fc358648d38ab228985db6b6b0f35c0e42c",
+      "sha256": "ec48c32dbe86af15e10995b5098ded255b6ea25b3d6e0384bc26f1cdabd4a7b3",
       "title": {
         "en": "My cute frame",
         "ja": "\u304b\u308f\u3044\u3044\u67b6\u69cb"
@@ -6170,7 +6182,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-11-22T19:17:47.286379+00:00",
+  "generated_at": "2026-12-04T01:21:33.176319+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

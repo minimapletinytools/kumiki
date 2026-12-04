@@ -10,6 +10,7 @@ from kumiki.joints.workshop.decorative import (
     cut_practice_rafter_tail_scallop_corner_end_decoration,
     cut_practice_rounded_end_decoration,
     cut_practice_straight_angled_end_cut_decoration,
+    cut_practice_circular_arc_cutout_decoration,
 )
 from kumiki.ticket import TimberTicket
 from kumiki.rule import scalar, Transform, Matrix, degrees
@@ -183,6 +184,45 @@ class TestRafterTailScallopDecoration:
         assert not cutting.negative_csg.contains_point(far_flat_region)
         front_half_at_end = Matrix([0.0, 2.0, float(LENGTH)])
         assert not cutting.negative_csg.contains_point(front_half_at_end)
+
+
+class TestCircularArcCutoutDecoration:
+    """Tests for cut_practice_circular_arc_cutout_decoration."""
+
+    def test_arc_is_cut_into_the_face_at_the_given_position(self):
+        # BACK face is y=-3; the arc spans z=4..8, 1 deep at z=6.
+        timber = _make_timber()
+        joint = cut_practice_circular_arc_cutout_decoration(
+            timber,
+            cut_face=TimberLongFace.BACK,
+            position_from_bottom=scalar(6),
+            arc_length=scalar(4),
+            arc_height=scalar(1),
+        )
+        assert joint.ticket.joint_type == "circular_arc_cutout_decoration"
+        assert joint.is_decorative()
+        cut = joint.cuttings["timber"].negative_csg
+        assert isinstance(cut, Cylinder)
+        assert cut.radius == pytest.approx(2.5)
+
+        assert cut.contains_point(Matrix([0.0, -2.1, 6.0]))
+        assert not cut.contains_point(Matrix([0.0, -1.9, 6.0]))
+        assert cut.contains_point(Matrix([1.9, -2.9, 4.1]))
+        assert not cut.contains_point(Matrix([0.0, -2.9, 3.9]))
+        assert not cut.contains_point(Matrix([0.0, -2.9, 8.1]))
+
+        result = Difference(base=timber.get_perfect_timber_within_csg_local(), subtract=[cut])
+        assert triangulate_cutcsg(result).mesh.is_watertight
+
+    def test_arc_too_deep_raises(self):
+        with pytest.raises(AssertionError):
+            cut_practice_circular_arc_cutout_decoration(
+                _make_timber(), TimberLongFace.BACK, scalar(6), scalar(4), HEIGHT)
+
+    def test_arc_off_the_end_raises(self):
+        with pytest.raises(AssertionError):
+            cut_practice_circular_arc_cutout_decoration(
+                _make_timber(), TimberLongFace.BACK, scalar(1), scalar(4), scalar(1))
 
 
 class TestRoundedEndDecoration:

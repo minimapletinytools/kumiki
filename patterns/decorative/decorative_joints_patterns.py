@@ -137,6 +137,29 @@ def example_straight_angled_end_cut_decoration(k: Optional[Kiwari] = None) -> Jo
     )
 
 
+EXAMPLE_CIRCULAR_ARC_CUTOUT_DECORATION_OPTIONS = kiwari(
+    length=kiwari.length(inches(24)),
+    height=kiwari.length(inches(2)),
+)
+
+
+@pattern('decorative/circular_arc_cutout', name={"en": "Arched cutout", "ja": "円弧の刳り"}, tags=["main"], kiwari=EXAMPLE_CIRCULAR_ARC_CUTOUT_DECORATION_OPTIONS)
+def example_circular_arc_cutout_decoration(k: Optional[Kiwari] = None) -> Joint:
+    """A single timber with an arch cut into the middle of its underside."""
+    k = EXAMPLE_CIRCULAR_ARC_CUTOUT_DECORATION_OPTIONS.resolve(k)
+    timber = Timber(
+        length=feet(4),
+        size=Matrix([inches(4), inches(6)]),
+        transform=Transform.identity(),
+        ticket=TimberTicket(path="timber"),
+    )
+    return cut_practice_circular_arc_cutout_decoration(
+        timber=timber,
+        cut_face=TimberLongFace.BACK,
+        position_from_bottom=feet(2),
+        arc_length=k.length("length"),
+        arc_height=k.length("height"),
+    )
 
 
 ROUNDED_END = kiwari(radius=kiwari.length(inches(5)), distance=kiwari.length(inches(5)))
