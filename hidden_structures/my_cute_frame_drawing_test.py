@@ -24,6 +24,7 @@ Run directly to print what each drawing picked; load in Kigumi to see the drawin
 """
 
 import importlib.util as importlib_util
+import warnings
 from dataclasses import replace
 from pathlib import Path as FilePath
 from typing import Optional
@@ -69,7 +70,9 @@ FIXED_TIMBER = "Left Side"
 
 def build_frame_with_drawing() -> Frame:
     """The rough cute frame with its plan and a shop drawing per distinct piece, made now."""
-    return with_auto_drawings(_load_cute_frame()(), FIXED_TIMBER).finish()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)  # this fixture tests the deprecated generator
+        return with_auto_drawings(_load_cute_frame()(), FIXED_TIMBER).finish()
 
 
 @frame

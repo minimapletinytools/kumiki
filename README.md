@@ -110,9 +110,8 @@ the agent to explain.
 
 ## Drawings (beta)
 
-Kumiki and Kigumi make drawings, plans and blueprints in three ways:
+Kumiki and Kigumi make drawings, plans and blueprints in two ways:
 
-- **Generated** from the frame using `with_auto_drawings`.
 - **Coded** one at a time in your frame file.
 - **Added manually** in Kigumi.
 

@@ -1,5 +1,7 @@
 """Generated drawings: a frame's plan and a shop drawing per distinct piece, dimensioned by auto_dimensioning.
 
+Deprecated: with_auto_drawings, with_drawings, plan_drawing and piece_drawing. Draw by hand instead.
+
 The plan is solved in the world's front and top elevations from a fixed timber's reference features
 and bottom end; each piece on its own four long faces, plus any extra views asked for, from its
 reference features and bottom end. Matching pieces (match_timbers) share one shop drawing.
@@ -13,6 +15,8 @@ costs most, then landing on what is already placed, leaving the viewport, and di
 
 from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from typing_extensions import deprecated
 
 import numpy as np
 
@@ -180,8 +184,8 @@ def solve_plan(cut_timbers: Sequence[CutTimber], fixed_path: str, dimensioned: O
     return _dimension(cut_timbers, targets, known, _plan_sheets(), solve, policy, onto_edges)
 
 
-def plan_drawing(cut_timbers: Sequence[CutTimber], fixed_path: str, name: str,
-                 dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY) -> Drawing:
+def _plan_drawing(cut_timbers: Sequence[CutTimber], fixed_path: str, name: str,
+                  dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY) -> Drawing:
     """Return the whole frame in world elevations, dimensioned by solve_plan; every timber is drawn."""
     result = solve_plan(cut_timbers, fixed_path, dimensioned, policy)
     measurements: Dict = {ELEVATION_IDS[view]: [] for view in PLAN_VIEWS}
@@ -291,8 +295,8 @@ def unknown_features(frame: Frame, drawing: Drawing) -> List[UnknownFeature]:
     return unknown
 
 
-def piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAxes] = {},
-                  policy: Policy = DEFAULT_POLICY) -> Drawing:
+def _piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAxes] = {},
+                   policy: Policy = DEFAULT_POLICY) -> Drawing:
     """Return one shop drawing for a group of matching pieces, dimensioned on its representative.
 
     `extra_views` are more views, by label, in world space; they sit under the preview, and what can
@@ -317,6 +321,20 @@ def piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAxe
                    timbers=[cut.timber], viewports=viewports, measurements=measurements)
 
 
+@deprecated("generated drawings are deprecated: draw by hand (Drawing, Measure); see \"Drawing by hand\" in agent_usage_instructions.md")
+def plan_drawing(cut_timbers: Sequence[CutTimber], fixed_path: str, name: str,
+                 dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY) -> Drawing:
+    """Return the whole frame in world elevations, dimensioned by solve_plan; every timber is drawn."""
+    return _plan_drawing(cut_timbers, fixed_path, name, dimensioned, policy)
+
+
+@deprecated("generated drawings are deprecated: draw by hand (Drawing, Measure); see \"Drawing by hand\" in agent_usage_instructions.md")
+def piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAxes] = {},
+                  policy: Policy = DEFAULT_POLICY) -> Drawing:
+    """Return one shop drawing for a group of matching pieces, dimensioned on its representative."""
+    return _piece_drawing(group, extra_views, policy)
+
+
 def _ids_by_label(viewports: Sequence[Viewport]) -> Dict[str, ViewportId]:
     """Return each labelled leaf's id in `viewports`."""
     return {viewport.label: viewport_id for viewport_id, viewport in Drawing(name="", viewports=viewports).walk()
@@ -331,6 +349,7 @@ def _count(group: SymmetricTimberGroup) -> str:
     return f" ×{1 + len(group.matches)}" + (f", {mirrored} mirrored" if mirrored else "")
 
 
+@deprecated("generated drawings are deprecated: draw by hand (Drawing, Measure); see \"Drawing by hand\" in agent_usage_instructions.md")
 def with_auto_drawings(frame: Frame, fixed_path: str, extra_views: Optional[ExtraViews] = None,
                        dimensioned: Optional[Callable[[CutTimber], bool]] = None) -> Frame:
     """Return `frame` with a finishing routine adding a generated plan and a shop drawing per distinct piece,
@@ -345,11 +364,11 @@ def with_auto_drawings(frame: Frame, fixed_path: str, extra_views: Optional[Extr
     def generate(finishing: Finishing) -> None:
         groups = match_timbers(cut_timbers)
         finishing.progress(0, 1 + len(groups), "plan")
-        plan = plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members)
+        plan = _plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members)
         finishing.add_drawing(with_placed_dimensions(plan, frame))
         for done, group in enumerate(groups, start=1):
             finishing.progress(done, 1 + len(groups), group.representative.timber.ticket.path)
-            piece = piece_drawing(group, extra_views(group.representative) if extra_views else {})
+            piece = _piece_drawing(group, extra_views(group.representative) if extra_views else {})
             finishing.add_drawing(with_placed_dimensions(piece, frame))
 
     return frame.with_finishing(generate)
@@ -434,6 +453,7 @@ class DrawingEdits:
         return [self.plan.built(), *(edit.built() for _, edit in self._pieces), *self._added]
 
 
+@deprecated("generated drawings are deprecated: draw by hand (Drawing, Measure); see \"Drawing by hand\" in agent_usage_instructions.md")
 def with_drawings(frame: Frame, edit: Callable[[DrawingEdits], None], fixed_path: str,
                   extra_views: Optional[ExtraViews] = None,
                   dimensioned: Optional[Callable[[CutTimber], bool]] = None) -> Frame:
@@ -449,11 +469,11 @@ def with_drawings(frame: Frame, edit: Callable[[DrawingEdits], None], fixed_path
     def generate(finishing: Finishing) -> None:
         groups = match_timbers(cut_timbers)
         finishing.progress(0, 2 + len(groups), "plan")
-        plan = DrawingEdit(plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members), frame)
+        plan = DrawingEdit(_plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members), frame)
         pieces = []
         for done, group in enumerate(groups, start=1):
             finishing.progress(done, 2 + len(groups), group.representative.timber.ticket.path)
-            drawing = piece_drawing(group, extra_views(group.representative) if extra_views else {})
+            drawing = _piece_drawing(group, extra_views(group.representative) if extra_views else {})
             pieces.append((group, DrawingEdit(drawing, frame)))
         finishing.progress(1 + len(groups), 2 + len(groups), "edits")
         edits = DrawingEdits(plan, pieces, frame)

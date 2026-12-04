@@ -1,4 +1,4 @@
-"""The dovetailed sawhorse's generated drawings, as the viewer gets them, including the legs' extra view."""
+"""Generated drawings of the dovetailed sawhorse (hidden_structures/sawhorse_generated_drawings_test.py), as the viewer gets them, including the legs' extra view."""
 
 import contextlib
 import importlib.util
@@ -42,7 +42,7 @@ def sawhorse():
     """Return the sawhorse's loaded viewer slot, including its generated drawings."""
     saved_modules = dict(sys.modules)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        slot = runner.load_slot_state(str(ROOT / "patterns" / "structures" / "dovetailed_sawhorse.py"))
+        slot = runner.load_slot_state(str(ROOT / "hidden_structures" / "sawhorse_generated_drawings_test.py"))
         runner._run_finishing(slot, _Context())
         state = runner.RunnerState(slots={"main": slot}, active_slot="main")
         runner.build_real_geometry(state, slot)

@@ -1,7 +1,7 @@
 # Last checked on kumiki 0.9.0
 """Purpose
 -------
-Build a splayed-leg sawhorse and generate drawings and router-template tools for its joinery.
+Build a splayed-leg sawhorse and a router-template tool for its joinery.
 
 Concepts demonstrated — overview
 -------------------------------
@@ -10,8 +10,8 @@ Furniture; sawhorse; non-square construction; compound leg angles; sizing Kiwari
 Concepts demonstrated — details
 ------------------------------
 Four splayed legs meet an edge-standing beam through tapered sliding dovetails. Kiwari controls
-leg spacing, splay, timber dimensions, and height. Generated drawings show the beam and legs; a
-separate tool exports router templates with its own parameters.
+leg spacing, splay, timber dimensions, and height. A tool exports router templates with its own
+parameters.
 Recipe notes
 ------------
 Dovetailed sawhorse: a beam on edge and four splayed legs.
@@ -20,9 +20,6 @@ Each leg is let into an arris of the beam by its whole thickness, as a sliding d
 point up, so the load wedges it tighter. Seen along the beam, a leg's outer face runs through the
 beam's top arris; unless its side splay is given, it leans just so its inner face runs through the
 bottom arris. The floor is at z=0.
-
-Drawings are generated: a plan, and a shop drawing for the beam and one for the four legs. The legs'
-also looks straight down on a leg's level top, where the dovetail is marked out.
 
 Its tool "export router templates" writes router templates to kigumi_exports/dovetailed_sawhorse/, as
 STLs in millimetres: one for a leg's socket in the beam, and one for its tail. The legs come in two
@@ -40,8 +37,6 @@ import numpy as np
 from kumiki import *
 from kumiki.csg.cross_sections import CrossSection, PlaneFrame, cross_section_polygons, face_cross_section
 from kumiki.csg.triangles import mesh_cutcsg
-from kumiki.drawings.auto_drawings import with_auto_drawings
-from kumiki.drawings.measure import ViewAxes
 
 
 SAWHORSE = kiwari(
@@ -586,11 +581,5 @@ def dovetailed_sawhorse(k: Optional[Kiwari] = None) -> Frame:
                                  "Write the router templates for each leg's socket in the beam and its tail to STLs, in mm, and show them if asked",
                                  lambda t, *, kigumi: _export_templates(beam, legs, joints, t, kigumi=kigumi),
                                  kiwari=ROUTER_TEMPLATE)])
-    return with_auto_drawings(sawhorse, fixed_path="beam", extra_views=_leg_top_view)
+    return sawhorse
 
-
-def _leg_top_view(cut: CutTimber) -> Dict[str, ViewAxes]:
-    """Return a leg's view straight down on its level top, square to the beam's top, the beam across."""
-    if not cut.timber.ticket.path.startswith("leg"):
-        return {}
-    return {"Leg top": ViewAxes(look=create_v3(0, 0, -1), right=create_v3(1, 0, 0), up=create_v3(0, 1, 0))}

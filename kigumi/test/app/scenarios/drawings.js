@@ -8,7 +8,7 @@ const { nativeImage } = require('electron');
 
 module.exports = {
     name: 'drawings',
-    async run({ check, inShell, waitFor, capture, settings, runAppCommand, openFrame, viewDoc, showTab, FRAME, DRAWING_FRAME, PARAMETER_FRAME, REPO, ARTIFACTS }) {
+    async run({ check, inShell, waitFor, capture, settings, runAppCommand, openFrame, viewDoc, showTab, FRAME, DRAWING_FRAME, GENERATED_DRAWING_FRAME, REPO, ARTIFACTS }) {
         await openFrame(FRAME);
         await showTab('options');
         const drawingsOn = await waitFor(() => inShell(`(() => {
@@ -530,7 +530,7 @@ module.exports = {
         check('leaving the drawing removes its view outline', !modelOutlined.outlined);
 
         // A refresh measures the drawings again: the sawhorse's generated dimensions move with leg_distance.
-        await openFrame(PARAMETER_FRAME);
+        await openFrame(GENERATED_DRAWING_FRAME);
         const ends = () => inShell(`(() => {
             const app = ${viewerApp};
             const drawings = app && app.sceneStore ? app.sceneStore.drawings() : [];

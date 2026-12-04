@@ -11,6 +11,8 @@ const FRAME = path.join(REPO, 'patterns', 'structures', 'my_cute_frame.py');
 const PARAMETER_FRAME = path.join(REPO, 'patterns', 'structures', 'dovetailed_sawhorse.py');
 // A frame with drawings, in rough stock: its views draw dotted perfect faces and centerlines.
 const DRAWING_FRAME = path.join(REPO, 'hidden_structures', 'my_cute_frame_drawing_test.py');
+// The sawhorse with generated drawings, which follow its parameters.
+const GENERATED_DRAWING_FRAME = path.join(REPO, 'hidden_structures', 'sawhorse_generated_drawings_test.py');
 const ARTIFACTS = process.env.KIGUMI_TEST_ARTIFACTS || null;
 
 // The settings a scenario may change, as every scenario starts with them.
@@ -49,7 +51,7 @@ function createContext(app, record) {
     const inShell = (script) => window().webContents.executeJavaScript(script);
     const ctx = {
         ...app,
-        REPO, FRAME, PARAMETER_FRAME, DRAWING_FRAME, ARTIFACTS,
+        REPO, FRAME, PARAMETER_FRAME, DRAWING_FRAME, GENERATED_DRAWING_FRAME, ARTIFACTS,
         sleep, waitFor, viewDoc, inShell,
         check: record,
         clipboard: require('electron').clipboard,
@@ -96,4 +98,4 @@ function createContext(app, record) {
     return ctx;
 }
 
-module.exports = { createContext, REPO, FRAME, PARAMETER_FRAME, DRAWING_FRAME };
+module.exports = { createContext, REPO, FRAME, PARAMETER_FRAME, DRAWING_FRAME, GENERATED_DRAWING_FRAME };

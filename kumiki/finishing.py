@@ -10,7 +10,7 @@ screen. The routine is written inside the frame function, so it uses what the bu
 
         def later(finishing: Finishing) -> None:
             for group in groups:
-                finishing.add_drawing(piece_drawing(group))
+                finishing.add_drawing(shop_drawing(group))
 
         return frame.with_finishing(later)
 
