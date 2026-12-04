@@ -32,6 +32,8 @@ The website contains 1 page with a grid of each joint and variant. The grid show
 - a link to the joint API doc for that joint
 - a link to the source code in github
 
+In a later pass, we will also generate individual guide pages highlighting each joint and explaining a little bit about what it is, where it is used, and its variants. Those per-joint guide descriptions are intended for SEO rather than human reading, so optimize them for search discovery (common English and Japanese carpentry names, structural roles, and related woodworking terms) rather than prose polish.
+
 Not every single joint function and variant needs to be documented. Better a few quality ones that many bad ones.
 
 Joints on this page are loosely tagged by the following so that they can be easily filtered by the user.

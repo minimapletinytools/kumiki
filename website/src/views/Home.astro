@@ -12,17 +12,18 @@ const browserBuild = import.meta.env.PUBLIC_KIGUMI_TRY;
 const browserUrl = browserBuild === 'true' ? `${base}/try/` : 'https://kumiki.build/try/';
 const s = strings(lang).home;
 
-// The tabs ARE the navigation: the strip selects, the panel slides. Each one says how the
-// program works rather than what it is like.
-const featureImages = [
-  { id: 'program', image: 'feature_code.png', second: 'oscarshed.png' },
-  { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'double_sawhorse_xray.png' },
-  { id: 'joinery', page: '/joints', image: 'half_blind_cross_lap_joint_xray.png', second: 'mortise_tenon_brace_joint.png' },
-  { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', beta: true },
+const featureDefs = [
+  { id: 'joinery', page: '/joints', image: 'joint_splined_opposing.webp', second: 'joint_mitered_keyed_lap.webp' },
+  { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', second: 'drawing_tenon_crosspiece.webp', beta: true },
   { id: 'assembly', image: 'feature_assembly.png', second: 'feature_assembly_2.png', beta: true },
-];
-const features = featureImages.map(({ id, page, image, second, beta }) => {
-  const words = s.features[id as keyof typeof s.features];
+  { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'kigumi_angle_measure.webp' },
+  { id: 'program', image: 'feature_code.png', second: 'oscarshed_built.png' },
+] as const;
+
+const features = featureDefs.map(({ id, image, second, ...rest }) => {
+  const words = s.features[id];
+  const page = 'page' in rest ? rest.page : undefined;
+  const beta = 'beta' in rest ? rest.beta : false;
   return {
     id,
     ...words,
@@ -30,12 +31,29 @@ const features = featureImages.map(({ id, page, image, second, beta }) => {
     link: 'link' in words ? words.link : undefined,
     status: beta ? s.beta : undefined,
     image: `${base}/photos/${image}`,
-    second: second ? `${base}/photos/${second}` : undefined,
-    secondAlt: 'secondAlt' in words ? words.secondAlt : undefined,
+    second: `${base}/photos/${second}`,
   };
 });
 
-const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/photos/${name}.png`, alt }));
+const galleryFiles = [
+  ['oscarshed_built', 'oscarshed_built.png'],
+  ['tinyhouse120_front', 'tinyhouse120_front.png'],
+  ['timber_frame_shed', 'timber_frame_shed.png'],
+  ['coffee_table', 'coffee_table.png'],
+  ['joint_splined_opposing', 'joint_splined_opposing.webp'],
+  ['joint_mitered_keyed_lap', 'joint_mitered_keyed_lap.webp'],
+  ['joint_kanawa_tsugi', 'joint_kanawa_tsugi.webp'],
+  ['joint_dropin_dovetail', 'joint_dropin_dovetail.webp'],
+  ['joint_cross_lap', 'joint_cross_lap.webp'],
+  ['round_crosslap_joint', 'round_crosslap_joint.png'],
+  ['drawing_tenon_crosspiece', 'drawing_tenon_crosspiece.webp'],
+  ['kigumi_angle_measure', 'kigumi_angle_measure.webp'],
+] as const;
+
+const gallery = galleryFiles.map(([key, file]) => ({
+  src: `${base}/photos/${file}`,
+  alt: s.gallery[key],
+}));
 ---
 <Layout
   title={s.title}
@@ -49,21 +67,25 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 >
   <div class="column">
     <section class="hero">
-      <h1>{s.heroTitle}</h1>
-      <div class="hero-preview"><KigumiSlideshow lang={lang} /></div>
-      <div class="hero-copy">
-        <p class="tagline">{s.tagline}</p>
-        <div class="cta">
-          <a class="btn btn-primary" id="download" href={appDownloads.macArm}
-             data-mac={appDownloads.macArm} data-windows={appDownloads.windows} data-other={localePath(lang, '/install')}
-             data-windows-label={s.downloadWindows} data-other-label={s.getKigumi}>
-            {s.downloadMac}
-          </a>
-          {browserBuild !== 'false' && <a class="btn browser" href={browserUrl}>{s.tryInBrowser}</a>}
+      <div class="hero-top">
+        <div class="hero-intro">
+          <h1>{s.heroTitle}</h1>
+          <p class="tagline">{s.tagline}</p>
         </div>
-        <a class="btn btn-sm quiet github" href="https://github.com/minimapletinytools/kumiki" target="_blank" rel="noreferrer">{s.github}</a>
-        <p class="also" set:html={fill(s.also, { version: kigumiVersion, ...appDownloads, marketplace })} />
+        <div class="hero-actions">
+          <div class="cta">
+            <a class="btn btn-primary" id="download" href={appDownloads.macArm}
+               data-mac={appDownloads.macArm} data-windows={appDownloads.windows} data-other={localePath(lang, '/install')}
+               data-windows-label={s.downloadWindows} data-other-label={s.getKigumi}>
+              {s.downloadMac}
+            </a>
+            {browserBuild !== 'false' && <a class="btn browser" href={browserUrl}>{s.tryInBrowser}</a>}
+            <a class="btn quiet" href="https://github.com/minimapletinytools/kumiki" target="_blank" rel="noreferrer">{s.github}</a>
+          </div>
+          <p class="also" set:html={fill(s.also, { version: kigumiVersion, ...appDownloads, marketplace })} />
+        </div>
       </div>
+      <div class="hero-preview"><KigumiSlideshow lang={lang} /></div>
       <p class="community">
         <span>{s.community}</span>
         <a class="btn btn-sm quiet" href="https://discord.gg/cQhUG7WJ8" target="_blank" rel="noreferrer">
@@ -86,52 +108,57 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 
   <section class="band" id="features">
     <div class="band-inner">
-      <h2 class="features-title">{s.featuresTitle}</h2>
-      <div class="tabs" role="tablist" aria-label={s.featuresLabel}>
-        {features.map((feature, i) => (
-          <button
-            class="tab"
-            type="button"
-            role="tab"
-            id={`tab-${feature.id}`}
-            aria-controls={`panel-${feature.id}`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-            tabindex={i === 0 ? 0 : -1}
-            data-index={i}
-          >
-            {feature.label}
-            {feature.status && <span class="status">{feature.status}</span>}
-          </button>
-        ))}
-      </div>
-      <div class="viewport" id="viewport">
-        <div class="track" id="track">
-          {features.map((feature, i) => (
-            <section
-              class="panel"
-              role="tabpanel"
-              id={`panel-${feature.id}`}
-              aria-labelledby={`tab-${feature.id}`}
-              inert={i !== 0}
-            >
-              <div class="panel-copy">
-                <p class="kicker">{feature.kicker}</p>
-                <h3 class="panel-heading">{feature.heading}</h3>
-                <p class="panel-body">{feature.body}</p>
-                <ul class="panel-points">
-                  {feature.points.map((point) => <li>{point}</li>)}
-                </ul>
-                {feature.href && <p class="panel-link"><a href={feature.href}>{feature.link}</a></p>}
-              </div>
-              <div class="panel-media">
-                <img class="plate" src={feature.image} alt={feature.imageAlt} loading="lazy" decoding="async" />
-                {feature.second && (
-                  <img class="plate plate-second" src={feature.second} alt={feature.secondAlt} loading="lazy" decoding="async" />
-                )}
-              </div>
-            </section>
+      <div class="features-head">
+        <h2 class="features-title">{s.featuresTitle}</h2>
+        <nav class="feature-jump" aria-label={s.featuresLabel}>
+          {features.map((feature) => (
+            <a href={`#${feature.id}`}>
+              {feature.label}
+              {feature.status && <span class="status">{feature.status}</span>}
+            </a>
           ))}
-        </div>
+        </nav>
+      </div>
+
+      <div class="feature-list">
+        {features.map((feature, i) => (
+          <section class:list={['feature-row', i % 2 === 1 && 'feature-row--alt']} id={feature.id}>
+            <div class="panel-copy">
+              <p class="kicker">
+                {feature.kicker}
+                {feature.status && <span class="status kicker-status">{feature.status}</span>}
+              </p>
+              <h3 class="panel-heading">{feature.heading}</h3>
+              <p class="panel-body">{feature.body}</p>
+              <ul class="panel-points">
+                {feature.points.map((point) => <li>{point}</li>)}
+              </ul>
+              {feature.href && feature.link && (
+                <p class="panel-link"><a href={feature.href}>{feature.link} →</a></p>
+              )}
+            </div>
+            <div class="panel-media">
+              <button
+                class="plate-zoom"
+                type="button"
+                data-lightbox-trigger
+                aria-label={fill(s.galleryOpen, { alt: feature.imageAlt })}
+              >
+                <img class="plate" src={feature.image} alt={feature.imageAlt} loading="lazy" decoding="async" />
+              </button>
+              {feature.second && (
+                <button
+                  class="plate-zoom plate-second"
+                  type="button"
+                  data-lightbox-trigger
+                  aria-label={fill(s.galleryOpen, { alt: feature.secondAlt })}
+                >
+                  <img class="plate" src={feature.second} alt={feature.secondAlt} loading="lazy" decoding="async" />
+                </button>
+              )}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   </section>
@@ -141,9 +168,9 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
       <h2>{s.galleryTitle}</h2>
       <p class="section-lead">{s.galleryLead}</p>
       <div class="grid">
-        {gallery.map((photo, i) => (
+        {gallery.map((photo) => (
           <figure>
-            <button class="thumb" type="button" data-index={i} aria-label={fill(s.galleryOpen, { alt: photo.alt })}>
+            <button class="thumb" type="button" data-lightbox-trigger aria-label={fill(s.galleryOpen, { alt: photo.alt })}>
               <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
             </button>
           </figure>
@@ -209,82 +236,8 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 </Layout>
 
 <script>
-  // --- the sliding feature gallery -----------------------------------------
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab'));
-  const panels = Array.from(document.querySelectorAll<HTMLElement>('.panel'));
-  const track = document.getElementById('track');
-
-  const viewport = document.getElementById('viewport');
-  let current = 0;
-
-  // All five panels stay laid out side by side -- that is what the track
-  // slides along -- so the viewport is told how tall the visible one is.
-  // Without this it would stand at the height of the tallest panel and the
-  // short ones would sit in a pool of whitespace.
-  function syncHeight() {
-    if (!viewport || !panels[current]) return;
-    viewport.style.height = `${panels[current].offsetHeight}px`;
-  }
-
-  // Measured rather than expressed as a percentage: the step is one panel plus
-  // the gutter between them, and Chrome rejects the calc() that would say so.
-  function slide() {
-    if (!track || panels.length === 0) return;
-    const step = panels.length > 1 ? panels[1].offsetLeft - panels[0].offsetLeft : 0;
-    track.style.transform = `translateX(${-current * step}px)`;
-  }
-
-  function select(index: number, focusTab = false) {
-    if (!track || tabs.length === 0) return;
-    const next = (index + tabs.length) % tabs.length;
-    current = next;
-    tabs.forEach((tab, i) => {
-      const on = i === next;
-      tab.setAttribute('aria-selected', on ? 'true' : 'false');
-      tab.tabIndex = on ? 0 : -1;
-    });
-    // inert rather than hidden: the off-screen panels must keep their place in
-    // the track, but their links and images should stay out of the tab order
-    // and off a screen reader.
-    panels.forEach((panel, i) => {
-      if (i === next) panel.removeAttribute('inert');
-      else panel.setAttribute('inert', '');
-    });
-    slide();
-    syncHeight();
-    if (focusTab) tabs[next].focus();
-    history.replaceState(null, '', `#${panels[next].id.replace('panel-', '')}`);
-  }
-
-  tabs.forEach((tab, i) => {
-    tab.addEventListener('click', () => select(i));
-    tab.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') { event.preventDefault(); select(i + 1, true); }
-      if (event.key === 'ArrowLeft') { event.preventDefault(); select(i - 1, true); }
-      if (event.key === 'Home') { event.preventDefault(); select(0, true); }
-      if (event.key === 'End') { event.preventDefault(); select(tabs.length - 1, true); }
-    });
-  });
-
-  // Deep link: /#joinery opens that panel.
-  const wanted = window.location.hash.replace('#', '');
-  if (wanted) {
-    const found = panels.findIndex((panel) => panel.id === `panel-${wanted}`);
-    if (found >= 0) select(found);
-  }
-
-  // The panel grows when its images arrive and when the column reflows, and
-  // both happen after the height above was measured.
-  function reflow() { slide(); syncHeight(); }
-  reflow();
-  window.addEventListener('resize', reflow);
-  if (typeof ResizeObserver !== 'undefined') {
-    const observer = new ResizeObserver(reflow);
-    panels.forEach((panel) => observer.observe(panel));
-  }
-
-  // --- gallery lightbox -----------------------------------------------------
-  const gallery = Array.from(document.querySelectorAll<HTMLButtonElement>('.thumb'));
+  // --- gallery & feature-plate lightbox -------------------------------------
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]'));
   const lightbox = document.getElementById('lightbox') as HTMLDivElement | null;
   const lightboxImage = document.getElementById('lightbox-image') as HTMLImageElement | null;
   const lightboxCaption = document.getElementById('lightbox-caption');
@@ -295,9 +248,9 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
   let currentIndex = 0;
 
   function show(index: number) {
-    if (!lightbox || !lightboxImage || gallery.length === 0) return;
-    currentIndex = (index + gallery.length) % gallery.length;
-    const img = gallery[currentIndex].querySelector('img');
+    if (!lightbox || !lightboxImage || triggers.length === 0) return;
+    currentIndex = (index + triggers.length) % triggers.length;
+    const img = triggers[currentIndex].querySelector('img');
     if (!img) return;
     lightboxImage.src = img.src;
     lightboxImage.alt = img.alt;
@@ -312,7 +265,7 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
     document.body.style.overflow = '';
   }
 
-  gallery.forEach((btn, i) => btn.addEventListener('click', () => show(i)));
+  triggers.forEach((btn, i) => btn.addEventListener('click', () => show(i)));
   closeBtn?.addEventListener('click', close);
   prevBtn?.addEventListener('click', () => show(currentIndex - 1));
   nextBtn?.addEventListener('click', () => show(currentIndex + 1));
@@ -344,81 +297,104 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 <style>
   /* ── Hero ── */
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "heading preview" "copy preview" "community community";
-    gap: 1.4rem 2.5rem;
-    align-items: center;
-    padding: 3rem 0 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 0.5rem 0 3.75rem;
   }
-  .hero h1 { grid-area: heading; align-self: end; font-size: clamp(2.3rem, 4.2vw, 3.15rem); text-wrap: balance; }
-  .hero-preview { grid-area: preview; min-width: 0; }
-  .hero-copy { grid-area: copy; align-self: start; }
-  .hero h1:lang(ja) { max-width: 11em; }
-  .tagline { margin: 0; font-size: 1.12rem; color: var(--ink-soft); max-width: 34rem; }
-  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-  .hero-copy .cta { flex-wrap: nowrap; gap: 0.5rem; }
-  .hero-copy .cta .btn { padding-inline: clamp(0.65rem, 1.4vw, 1.1rem); text-align: center; }
+  .hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
+    gap: 1rem 2rem;
+    align-items: end;
+  }
+  .hero-intro h1 {
+    font-size: clamp(1.95rem, 3.15vw, 2.55rem);
+    text-wrap: balance;
+  }
+  .hero-intro h1:lang(ja) { max-width: 18em; }
+  .tagline {
+    margin: 0.55rem 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 44rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
+  .hero-actions .cta { margin-top: 0; justify-content: flex-end; }
+  .hero-preview {
+    width: 100%;
+    min-width: 0;
+    box-shadow: 0 14px 38px -20px rgba(30, 31, 34, 0.28);
+    border-radius: var(--radius);
+  }
   .browser { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); }
   .browser:hover { background: var(--accent); color: white; }
   .quiet { color: var(--ink-soft); background: transparent; border-color: var(--rule); }
   .quiet:hover { color: var(--ink); background: var(--sheet); border-color: var(--rule-strong); }
-  .github { margin-top: 0.75rem; }
-  /* Span both hero columns. */
   .community {
-    grid-area: community;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin: 1rem 0 0;
-    padding-top: 1.25rem;
+    margin: 0.25rem 0 0;
+    padding-top: 1.15rem;
     border-top: 1px solid var(--rule);
     color: var(--ink-soft);
   }
   .community span { margin-right: 0.5rem; }
   .community svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .also { margin-top: 1.1rem; font-size: 0.9rem; color: var(--ink-faint); max-width: 32rem; }
+  .also { margin-top: 0.7rem; font-size: 0.86rem; color: var(--ink-faint); max-width: 28rem; }
 
-  /* ── How it works ── */
-  .features-title { margin-bottom: 1.75rem; }
-  .tabs {
+  /* ── How it works (vertical scannable sections) ── */
+  .features-head {
     display: flex;
-    gap: 0.25rem 2rem;
     flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--rule-strong);
   }
-  .tab {
-    appearance: none;
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    padding: 0.6rem 0 0.8rem;
-    font: inherit;
-    font-size: 1rem;
-    color: var(--ink-soft);
-    cursor: pointer;
+  .features-title { margin: 0; }
+  .feature-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    font-size: 0.95rem;
+  }
+  .feature-jump a {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.4rem;
+    color: var(--ink-soft);
   }
-  .tab:hover { color: var(--ink); }
-  .tab[aria-selected='true'] { color: var(--ink); font-weight: 500; border-bottom-color: var(--accent); }
+  .feature-jump a:hover { color: var(--accent); text-decoration: none; }
 
-  .viewport { overflow: hidden; transition: height 0.3s ease; }
-  .track { display: flex; align-items: flex-start; gap: 4rem; transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
-  .panel {
-    flex: 0 0 100%;
+  .feature-list { display: grid; }
+  .feature-row {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: 3.5rem;
-    padding-top: 2.75rem;
+    padding: 3.5rem 0;
     align-items: start;
+    border-top: 1px solid var(--rule-strong);
+    scroll-margin-top: 1.5rem;
   }
+  .feature-row:first-child { border-top: 0; padding-top: 2.75rem; }
+  .feature-row:last-child { padding-bottom: 0; }
+  .feature-row--alt { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .feature-row--alt .panel-media { order: -1; }
+  .kicker-status { margin-left: 0.45rem; vertical-align: middle; }
   .panel-heading { font-family: var(--serif); font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 700; line-height: 1.2; }
   .panel-body { margin-top: 1rem; color: var(--ink-soft); }
-  .panel-link { margin: 1rem 0 0; }
+  .panel-link { margin: 1.15rem 0 0; font-weight: 500; }
   .panel-points { list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .panel-points li {
     padding: 0.6rem 0 0.6rem 1.4rem;
@@ -436,7 +412,19 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
     background: var(--accent);
   }
   .panel-media { display: grid; gap: 1rem; }
-  .plate-second { width: 55%; justify-self: end; }
+  .plate-zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    text-align: left;
+  }
+  .plate-zoom .plate { transition: border-color 0.15s ease; }
+  .plate-zoom:hover .plate { border-color: var(--accent); }
+  .plate-second { width: 58%; justify-self: end; }
+  .feature-row--alt .plate-second { justify-self: start; }
 
   /* ── Gallery ── */
   .gallery { padding: 5.5rem 0 1rem; }
@@ -549,8 +537,11 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 
   /* ── Narrow screens ── */
   @media (max-width: 900px) {
-    .hero, .panel { grid-template-columns: 1fr; gap: 2rem; }
-    .hero { grid-template-areas: "heading" "preview" "copy" "community"; gap: 1.4rem; padding: 1.5rem 0 3.5rem; }
+    .hero-top, .feature-row, .feature-row--alt { grid-template-columns: 1fr; gap: 1.5rem; }
+    .hero-actions { align-items: flex-start; text-align: left; }
+    .hero-actions .cta { justify-content: flex-start; }
+    .feature-row--alt .panel-media { order: 0; }
+    .hero { padding: 1.25rem 0 3rem; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .agents-ways { grid-template-columns: 1fr; }
     .agents-ways > div, .agents-ways > div + div { padding: 1.5rem 0 0; border-left: 0; }
@@ -560,7 +551,6 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
   }
   @media (max-width: 560px) {
     .community span { flex-basis: 100%; }
-    .tabs { gap: 0 1.25rem; }
     .column, .band-inner { padding-left: 1rem; padding-right: 1rem; }
   }
 </style>
