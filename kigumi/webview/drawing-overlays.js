@@ -13,10 +13,12 @@
 // outline the runner sends for it (highlightEdgeSegments); nothing here.
 
 // The line's width, in pixels.
-const LINE_WIDTH_PX = 3;
-// A dash and the gap after it, in line widths: on screen, so the dashing looks the same at any zoom.
-const DASH = 4;
-const GAP = 2;
+const LINE_WIDTH_PX = 2;
+// A dash, round ends and all, and the gap after it, in pixels: measured on screen, so the dashing
+// looks the same at any zoom and on a line at any slant.
+const DASH_PX = 8;
+const GAP_PX = 46;
+const XRAY_WIDTH_PX = 1.4;
 const PERFECT_FACE_COLOR = 0x2f6fd0;
 const CENTERPLANE_COLOR = 0xd0582f;
 // Every reference face's outline: lighter than a reference edge's blue, to tell the two apart.
@@ -24,62 +26,54 @@ const REFERENCE_FACE_COLOR = 0x8dbde3;
 // How square to the view a plane may be and still be drawn: seen face-on, it is not.
 const FACE_ON_DOT = 1 - 1e-3;
 
-// LineMaterial's dash test, which cuts the line into rectangles.
+// LineMaterial's dash test, which cuts the line into rectangles along the line's world length.
 const SQUARE_DASH = 'if ( mod( vLineDistance + dashOffset, dashSize + gapSize ) > dashSize ) discard; // todo - FIX';
-// Dashes with round ends instead, measured in the pixels drawn both ways: along the line from
-// vLineDistance's change per pixel, across it from vUv.x's (-1 to 1 edge to edge). A width taken
-// from linewidth stretched each dash across the line wherever a drawing's sheet is zoomed.
-const dashFragment = (dash, gap) => `
-            float dashRadius = 1.0 / max( length( vec2( dFdx( vUv.x ), dFdy( vUv.x ) ) ), 1e-9 );
-            float dashPerPixel = max( length( vec2( dFdx( vLineDistance ), dFdy( vLineDistance ) ) ), 1e-9 );
-            float dashPeriod = ${(2 * (dash + gap)).toFixed(2)} * dashRadius;
-            float dashAlong = mod( ( vLineDistance + dashOffset ) / dashPerPixel + 0.5 * dashPeriod, dashPeriod ) - 0.5 * dashPeriod;
-            float dashBeyond = max( abs( dashAlong ) - ${(dash - 1).toFixed(2)} * dashRadius, 0.0 );
-            vec2 dashOffset2 = vec2( dashBeyond, vUv.x * dashRadius );
-            if ( dot( dashOffset2, dashOffset2 ) > dashRadius * dashRadius ) discard;`;
+const VERTEX_END = 'gl_Position = clip;';
+const MAIN = 'void main() {';
 
-/** A dashed LineMaterial fragment shader drawing round-ended dashes measured on screen. */
-function roundDashShader(source, dash = DASH, gap = GAP) {
-    if (!source.includes(SQUARE_DASH)) {
-        throw new Error('drawing-overlays: the line shader has no dash test to replace');
-    }
-    return source.replace(SQUARE_DASH, dashFragment(dash, gap));
-}
+// Where a vertex is along its line on screen, in the pixels `resolution` and `linewidth` count:
+// from where the object's origin lands, along the line's direction on screen taken one fixed way
+// round. Segments on one line, and a plane's front and back edges drawn over each other, so dash
+// in step; the dashes stay on the work as it pans.
+const DASH_VERTEX = `
+            vec2 dashRun = ( ndcEnd - ndcStart ) * resolution;
+            dashRun = length( dashRun ) > 0.0 ? normalize( dashRun ) : vec2( 1.0, 0.0 );
+            if ( ( abs( dashRun.x ) >= abs( dashRun.y ) ? dashRun.x : dashRun.y ) < 0.0 ) dashRun = - dashRun;
+            vec4 dashOrigin = projectionMatrix * modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );
+            vec2 dashHere = 0.5 * resolution * ( clip.xy / clip.w - dashOrigin.xy / dashOrigin.w );
+            vDashAlong = dot( dashHere, dashRun );
+            vDashRadius = 0.5 * linewidth;`;
+
+// Round-ended dashes, from that: across the line from vUv.x (-1 to 1 edge to edge).
+const dashFragment = (dashPx, gapPx) => `
+            float dashPeriod = ${(dashPx + gapPx).toFixed(2)};
+            float dashAt = mod( vDashAlong + 0.5 * dashPeriod, dashPeriod ) - 0.5 * dashPeriod;
+            float dashBeyond = max( abs( dashAt ) - max( ${(dashPx / 2).toFixed(2)} - vDashRadius, 0.0 ), 0.0 );
+            vec2 dashOff = vec2( dashBeyond, vUv.x * vDashRadius );
+            if ( dot( dashOff, dashOff ) > vDashRadius * vDashRadius ) discard;`;
+
+const DASH_VARYINGS = 'varying float vDashAlong;\n\t\tvarying float vDashRadius;\n\t\t';
 
 /**
- * Where each segment's dots start and end, as LineSegments2 reads them (instanceDistanceStart,
- * instanceDistanceEnd): a point's distance along its line from the world's origin, the line's
- * direction taken one fixed way round. So every segment on one line dots in step whatever its
- * ends or depth -- a plane's front and back edges, which a drawing's view draws on top of each
- * other, show one row of dots rather than two out of step. (computeLineDistances counted from
- * each object's first segment, adding up along the rest.)
- *
- * @param {ArrayLike<number>} positions x, y, z of each segment's start then end
- * @returns {Float32Array} start and end distance per segment
+ * A dashed LineMaterial's shaders, dashing on screen: round-ended dashes `dashPx` long with
+ * `gapPx` between, in the line's own pixels, whatever the zoom or the line's slant.
  */
-function anchoredLineDistances(positions) {
-    const count = Math.floor(positions.length / 6);
-    const distances = new Float32Array(2 * count);
-    for (let i = 0; i < count; i++) {
-        const at = 6 * i;
-        let dx = positions[at + 3] - positions[at];
-        let dy = positions[at + 4] - positions[at + 1];
-        let dz = positions[at + 5] - positions[at + 2];
-        const length = Math.hypot(dx, dy, dz);
-        if (length > 0) {
-            // One way round: the largest component positive.
-            const largest = [dx, dy, dz].reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
-            const sign = largest < 0 ? -1 : 1;
-            dx = (sign * dx) / length;
-            dy = (sign * dy) / length;
-            dz = (sign * dz) / length;
-        }
-        for (let end = 0; end < 2; end++) {
-            const p = at + 3 * end;
-            distances[2 * i + end] = positions[p] * dx + positions[p + 1] * dy + positions[p + 2] * dz;
-        }
+function screenDashShaders({ vertexShader, fragmentShader }, dashPx = DASH_PX, gapPx = GAP_PX) {
+    if (!fragmentShader.includes(SQUARE_DASH) || !vertexShader.includes(VERTEX_END)) {
+        throw new Error('drawing-overlays: the line shader has no dash test to replace');
     }
-    return distances;
+    return {
+        vertexShader: vertexShader.replace(MAIN, DASH_VARYINGS + MAIN).replace(VERTEX_END, VERTEX_END + DASH_VERTEX),
+        fragmentShader: fragmentShader.replace(MAIN, DASH_VARYINGS + MAIN).replace(SQUARE_DASH, dashFragment(dashPx, gapPx)),
+    };
+}
+
+/** Make a LineMaterial dash on screen (screenDashShaders). */
+function dashOnScreen(material, dashPx = DASH_PX, gapPx = GAP_PX) {
+    // This LineMaterial dashes only with the define set; `dashed` alone does nothing.
+    material.defines.USE_DASH = '';
+    Object.assign(material, screenDashShaders(material, dashPx, gapPx));
+    return material;
 }
 
 /**
@@ -102,26 +96,17 @@ class DrawingOverlays {
     constructor({ THREE, memberIds, resolution }) {
         this.THREE = THREE;
         this.memberIds = memberIds;
-        const dashed = (color, dash = DASH, gap = GAP) => {
-            const material = new THREE.LineMaterial({
-                color,
-                linewidth: LINE_WIDTH_PX,
-                resolution,
-                dashed: true,
-                // Inside the rough stock, so drawn through it; the id pass hides what should be.
-                depthTest: false,
-            });
-            // This LineMaterial dashes only with the define set; `dashed` alone does nothing.
-            material.defines.USE_DASH = '';
-            material.fragmentShader = roundDashShader(material.fragmentShader, dash, gap);
-            // dFdx / dFdy: built in on WebGL2, an extension on WebGL1.
-            material.extensions.derivatives = true;
-            return material;
-        };
+        const dashed = (color, linewidth = LINE_WIDTH_PX) => dashOnScreen(new THREE.LineMaterial({
+            color,
+            linewidth,
+            resolution,
+            dashed: true,
+            // Inside the rough stock, so drawn through it; the id pass hides what should be.
+            depthTest: false,
+        }));
         // What every member's lines are copied from.
         this.materials = { perfect: dashed(PERFECT_FACE_COLOR), centerplane: dashed(CENTERPLANE_COLOR) };
-        const xray = dashed(0x554b60, 6, 3);
-        xray.linewidth = 2.1;
+        const xray = dashed(0x554b60, XRAY_WIDTH_PX);
         xray.transparent = true;
         xray.depthWrite = false;
         this.materials.xray = xray;
@@ -142,9 +127,8 @@ class DrawingOverlays {
             const geometry = new THREE.LineSegmentsGeometry();
             geometry.setPositions(plane.positions);
             const object = new THREE.LineSegments2(geometry, this._memberMaterial(shared, memberKey));
-            const distances = new THREE.InstancedInterleavedBuffer(anchoredLineDistances(plane.positions), 2, 1);
-            geometry.setAttribute('instanceDistanceStart', new THREE.InterleavedBufferAttribute(distances, 1, 0));
-            geometry.setAttribute('instanceDistanceEnd', new THREE.InterleavedBufferAttribute(distances, 1, 1));
+            // The dashed shader still reads each segment's distances; dashing on screen doesn't use them.
+            object.computeLineDistances();
             object.renderOrder = option === 'drawingXray' ? 9 : 11;
             object.visible = false;
             lines.push({ object, normal: new THREE.Vector3(...plane.normal), option, memberKey,
@@ -245,6 +229,6 @@ class DrawingOverlays {
     }
 }
 
-const KigumiDrawingOverlays = { DrawingOverlays, drawnFacing, anchoredLineDistances, roundDashShader, FACE_ON_DOT };
+const KigumiDrawingOverlays = { DrawingOverlays, drawnFacing, screenDashShaders, dashOnScreen, FACE_ON_DOT };
 
-export { DrawingOverlays, drawnFacing, anchoredLineDistances, roundDashShader, REFERENCE_FACE_COLOR, FACE_ON_DOT };
+export { DrawingOverlays, drawnFacing, screenDashShaders, dashOnScreen, REFERENCE_FACE_COLOR, FACE_ON_DOT };

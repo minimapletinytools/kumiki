@@ -4,7 +4,7 @@
  * A mixin of the viewer (viewer-app.js): its methods run as the viewer's.
  */
 
-import { roundDashShader } from './drawing-overlays.js';
+import { dashOnScreen } from './drawing-overlays.js';
 import { CSG_HIGHLIGHT_EDGE_WIDTH_PX, CSG_HIGHLIGHT_POINT_SIZE_PX, CsgTreeView, DRAWING_CONTEXT_OPACITY, KigumiMeasurements, SelectionVisuals, computeSelectionVisualContext, csgFocusKey, describeCandidates, edgeSegmentPositions, heldHighlightKey, selectionVisualPolicy, vscode } from './viewer-shared.js';
 import * as KigumiFeatureStates from './feature-states.js';
 import * as KigumiHighlights from './highlights.js';
@@ -395,8 +395,8 @@ export const SelectionVisualsMixin = (Base) => class extends Base {
                 opacity: descriptor.opacity,
             });
             if (descriptor.xrayLook) {
-                material.defines.USE_DASH = '';
-                material.fragmentShader = roundDashShader(material.fragmentShader, 6, 3);
+                // Dashes six line widths long, three between.
+                dashOnScreen(material, 6 * material.linewidth, 3 * material.linewidth);
             }
             const line = new THREE.LineSegments2(geometry, material);
             line.computeLineDistances();

@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { DrawingOverlays, anchoredLineDistances, drawnFacing, roundDashShader } = require('../webview/drawing-overlays');
+const { DrawingOverlays, drawnFacing, screenDashShaders } = require('../webview/drawing-overlays');
 
 const vector = (x, y, z) => ({ x, y, z, dot: (o) => x * o.x + y * o.y + z * o.z });
 
@@ -52,49 +52,35 @@ describe('which of a drawing\'s planes are drawn', () => {
     });
 });
 
-describe('dots on one line fall in step', () => {
-    const PERIOD = 0.0048;  // a dot and a gap
-    const phase = (distance) => ((distance % PERIOD) + PERIOD) % PERIOD;
-
-    test('a front and a back edge drawn on top of each other, run either way, dot alike', () => {
-        // Along x at y = 0.3: the front edge at z = 0, the back one at z = -0.1, run the other way
-        // and starting elsewhere.
-        const [frontStart, frontEnd, backStart, backEnd] = anchoredLineDistances([
-            0.1, 0.3, 0, 0.9, 0.3, 0,
-            0.75, 0.3, -0.1, 0.2, 0.3, -0.1,
-        ]);
-        expect(frontEnd - frontStart).toBeCloseTo(0.8, 6);
-        // The same x has the same distance on both, so the same place in the pattern.
-        expect(phase(backStart)).toBeCloseTo(phase(0.75), 6);
-        expect(phase(backEnd)).toBeCloseTo(phase(0.2), 6);
-        expect(frontStart).toBeCloseTo(0.1, 6);
-    });
-
-    test('segments after the first do not inherit its length', () => {
-        const [, , secondStart] = anchoredLineDistances([
-            0, 0, 0, 0, 0, 5,
-            0, 1, 0.2, 0, 1, 0.4,
-        ]);
-        expect(secondStart).toBeCloseTo(0.2, 6);
-    });
-});
-
-describe('round dots', () => {
-    // The vendored LineMaterial's fragment shader, as its file holds it.
+describe('dashes measured on screen', () => {
+    // The vendored LineMaterial's shaders, as its file holds them.
     const vendored = fs.readFileSync(path.join(__dirname, '..', 'webview', 'vendor', 'LineMaterial.js'), 'utf8');
-    const fragment = vendored.slice(vendored.indexOf('fragmentShader: `') + 'fragmentShader: `'.length);
-    const shader = fragment.slice(0, fragment.indexOf('`'));
+    const shader = (name) => {
+        const from = vendored.slice(vendored.indexOf(`${name}: \``) + name.length + 3);
+        return from.slice(0, from.indexOf('`'));
+    };
+    const shaders = { vertexShader: shader('vertexShader'), fragmentShader: shader('fragmentShader') };
 
-    test('the square dash test is replaced by round-ended dashes as wide as the line is drawn, measured in pixels', () => {
-        const round = roundDashShader(shader);
-        expect(round).not.toContain('> dashSize ) discard');
-        expect(round).toContain('dFdx( vUv.x )');
-        expect(round).toContain('float dashPeriod = 12.00 * dashRadius;');
-        expect(round).toContain('abs( dashAlong ) - 3.00 * dashRadius');
+    test('the square dash along the world length is replaced by round dashes in pixels', () => {
+        const { vertexShader, fragmentShader } = screenDashShaders(shaders, 8, 46);
+        expect(fragmentShader).not.toContain('> dashSize ) discard');
+        expect(fragmentShader).toContain('float dashPeriod = 54.00;');
+        expect(fragmentShader).toContain('max( 4.00 - vDashRadius, 0.0 )');
+        expect(fragmentShader).not.toContain('vLineDistance + dashOffset');
+        expect(fragmentShader.indexOf('varying float vDashAlong;')).toBeLessThan(fragmentShader.indexOf('void main() {'));
+    });
+
+    test('a vertex is placed along its line on screen, from the object\'s origin, one way round', () => {
+        const { vertexShader } = screenDashShaders(shaders);
+        expect(vertexShader.indexOf('varying float vDashAlong;')).toBeLessThan(vertexShader.indexOf('void main() {'));
+        const after = vertexShader.slice(vertexShader.indexOf('gl_Position = clip;'));
+        expect(after).toContain('( ndcEnd - ndcStart ) * resolution');
+        expect(after).toContain('vDashAlong = dot( dashHere, dashRun );');
+        expect(after).toContain('if ( ( abs( dashRun.x ) >= abs( dashRun.y ) ? dashRun.x : dashRun.y ) < 0.0 ) dashRun = - dashRun;');
     });
 
     test('a shader with no dash test to replace is refused, not drawn square', () => {
-        expect(() => roundDashShader('void main() {}')).toThrow(/no dash test/);
+        expect(() => screenDashShaders({ vertexShader: 'void main() {}', fragmentShader: 'void main() {}' })).toThrow(/no dash test/);
     });
 });
 
