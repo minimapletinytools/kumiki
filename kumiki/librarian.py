@@ -305,6 +305,7 @@ _DEFAULT_SKIP_DIR_NAMES = frozenset({
     "dist", "build", ".mypy_cache", ".pytest_cache", ".ruff_cache",
     ".tox", ".nox", ".eggs", ".idea", ".vscode", ".vscode-test",
     "oldcrap", "test-fixtures", "test_fixtures",
+    ".claude",  # agents' worktrees: whole checkouts of the project
 })
 
 _DEFAULT_SKIP_PATH_SEGMENTS = (
