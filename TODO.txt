@@ -6,8 +6,6 @@ designs are made as PROGRAMS
 
 you can cocreate them with your own AI agent
 
-preview your designs in the kigumi viewer and iterate with focused edits
-
 pick the right joint for your design from dozens of fully modeled parametrics joints 
 
 generate blueprints and plans so you can build your frame
@@ -230,6 +228,23 @@ DONE-choose default themae that's nicer
 DONE-have share links open directly into the browser version of kigumi
   -when you have a shared project open in the browser version of kigumi, there is a button that says "open in desktop" that attempts to open the frame in the desktop version
 DONE-the recent project list in the filebrowser should be slightly indentend or a different shdade or something so that its clear these are sub choices of "open project"
+DONE-move cabriole table to hidden
+DONE- rename timber frame shed to learn to timber frame shed
+DONE- deprecate the auto drawing generation, remove auto drawing fromall examples
+DONE-fix multi frame in kigumi dev mode
+DONE-centerline and xray dotted lines need to be like 1.5x thinner and 3x sparse
+DONE- add some decorative cuts to the horsey_example.py  (make a worktree/PR so I can review the new joint you'l  be adding)
+  -add a new circular cutout decoration that's for the middle of the timebr and not an  end cut
+  -do a circular arc cutout from the 2 feet so that they look like little bridges
+  -do a 75 degree angle cut on each end of the top beam of the sawhores so it looks like a trapenozid
+  
+  
+- do the 3d printer thingy and add a tol example :D
+- finalize learn ot timber frame shed with kiwari and share it
+
+- maybe add kiwari to some other designs to make them more easy to customize.... and share them
+
+
 
 -website 
   DONE-Designs are just programs and every joint is parametrically sized to the timbers it joins. Since everything is built from code, kumiki frames can be authored with support from AI agents. -> Designs are created as programs and are readily authored by an AI agent. Every joint is parametrically sized to the timbers it joins. 
@@ -238,34 +253,37 @@ DONE-the recent project list in the filebrowser should be slightly indentend or 
   DONE-parmettric joinery page needs link to joints page
   
   -try and redo joint diagramsn
-    -add joint docs skill 
     -organize joints, add like joint tags at the top so you can sort
     -add front face labels and add support for face labels in generalnt
     -add shading
     -click to zoom in and show function signature, additional pictures, link to API docs page and maybe blurb about what the joint is used for 
       -you sorta alreday have the expanded view at the bottom for some of the joints already so all joints should be like that
     -delete How Kumiki compares to general-purpose CAD section
+
+
   -parametric joinery page needs way better screenshots
   -make the slide show better and get better screenshots
   -for example section should include a screenshot, maybe include a few other prompt examples including one that took several promptsh
-
   -msg youjin and steven RE website, steven for screenshots, youjin to do designs
+
+
+
+
+-can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
+  -do this after generating the next round of joint docs
 
 -make new version youtube shortt
 
   
 
 -consider share publicy versioning
-  -allow downloading older versions of kumiki (if still compatible with current version of kigumi) to view the shared frame based on its tag, is this doable? we should try to open first with the closest matching version of kumiki and only download a new version if that fails. the shared frames are not in a project and hence there is no venv, so not sure how it works right now but maybe we can allow multiple kumiki versions from these projectless frames.
+  -allow downloading older versions of kumiki (if still compatible with current version of kigumi) to view the shared frame based on the version tag that usually gets added in the comments at the top of the file, is this doable? we should try to open first with the closest matching version of kumiki and only download a new version if that fails. the shared frames are not in a project and hence there is no venv, so not sure how it works right now but maybe we can allow multiple kumiki versions from these projectless frames.
 
 
 -CONSIDER lets create a projectless project state which is basically a default project that's open if nothing else is open. It's generall discouraged to use this project and prat sof the UI still treat it as if there's no porjectw open but it allows you to quicky copy shared frames. THis way if you're viewing a shared frame and it has a bug, you can aks the agent to fix it and it will copy the frame into the projectless project. 
   -You can also right click on frames and choose "move to project" to move them to a different project (auto renames on name conflict), you need an interface to select a project in this case
 
 
-
--can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
-  -do this after generating the next round of joint docs
 -would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
   -if per drawing, then drag gizmo pops up in 3d view and you can position it there which is nice
   -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
