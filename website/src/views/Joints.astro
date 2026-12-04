@@ -6,7 +6,8 @@ import dovetailDrawing from '../../../docs/assets/joint-drawings/drop-in-dovetai
 import gooseneckDrawing from '../../../docs/assets/joint-drawings/lapped-gooseneck.svg?url';
 import scarfDrawing from '../../../docs/assets/joint-drawings/kanawa-tsugi.svg?url';
 import Layout from '../layouts/Layout.astro';
-import { type Lang, localePath, strings } from '../i18n';
+import joints from '../data/joints.json';
+import { type Lang, fill, localePath, strings } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -131,9 +132,26 @@ const categories = data.map((cat) => {
   const words = s.categories[cat.id as keyof typeof s.categories];
   return { ...cat, ...words, joints: cat.joints.map((joint, i) => ({ ...joint, name: words.joints[i] })) };
 });
-const gallery = (Object.keys(s.drawingTitles) as DrawingName[])
-  .map(name => drawing(name))
-  .sort((a, b) => a.alt.localeCompare(b.alt, lang));
+
+// The catalog: every joint's renders (tools/render_joint_catalog.py), with its tags for the filters.
+const c = s.catalog;
+const renders = import.meta.glob<string>('../../../docs/assets/joint-renders/*.svg', {
+  eager: true, query: '?url&no-inline', import: 'default',
+});
+const renderOf = (id: string, state: string) => renders[`../../../docs/assets/joint-renders/${id}-${state}.svg`];
+const cards = joints.map((joint) => ({
+  ...joint,
+  name: s.drawingTitles[joint.id as DrawingName],
+  family: joint.family as keyof typeof c.families,
+  arrangement: joint.arrangement as keyof typeof c.arrangements,
+  assembled: renderOf(joint.id, 'assembled'),
+  exploded: joint.exploded ? renderOf(joint.id, 'exploded') : undefined,
+  href: localePath(lang, `/joints/${joint.id}`),
+}));
+const arrangements = (Object.keys(c.arrangements) as (keyof typeof c.arrangements)[])
+  .filter((a) => cards.some((card) => card.arrangement === a));
+const families = (Object.keys(c.families) as (keyof typeof c.families)[])
+  .filter((f) => cards.some((card) => card.family === f));
 ---
 <Layout
   title={s.title}
@@ -158,18 +176,44 @@ const gallery = (Object.keys(s.drawingTitles) as DrawingName[])
       ))}
     </nav>
 
-    <section class="cat-section" id="drawings" aria-labelledby="drawing-gallery-title">
-      <h2 id="drawing-gallery-title">{s.galleryHeading}</h2>
-      <ul class="drawing-gallery">
-        {gallery.map(({ src, alt }) => (
-          <li>
-            <a href={src}>
-              <img src={src} alt="" loading="lazy" decoding="async" />
-              <span>{alt}</span>
+    <section class="cat-section" id="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">{c.heading}</h2>
+      <p class="section-lead">{c.lead}</p>
+      <form class="catalog-filters" aria-label={c.filtersLabel}>
+        <fieldset>
+          <legend>{c.arrangementLabel}</legend>
+          <label class="chip"><input type="radio" name="arrangement" value="" checked />{c.all}</label>
+          {arrangements.map((a) => (
+            <label class="chip"><input type="radio" name="arrangement" value={a} />{c.arrangements[a]}</label>
+          ))}
+        </fieldset>
+        <label class="family-filter">
+          <span>{c.familyLabel}</span>
+          <select name="family">
+            <option value="">{c.all}</option>
+            {families.map((f) => <option value={f}>{c.families[f]}</option>)}
+          </select>
+        </label>
+        <label class="basic-filter"><input type="checkbox" name="basic" />{c.basicOnly}</label>
+        <output class="catalog-count" data-template={c.count}>{fill(c.count, { count: String(cards.length) })}</output>
+      </form>
+      <ul class="catalog-grid">
+        {cards.map((card) => (
+          <li data-arrangement={card.arrangement} data-family={card.family} data-basic={card.basic ? 'yes' : 'no'}>
+            <a href={card.href}>
+              <span class="catalog-views">
+                <img class="view-assembled" src={card.assembled} alt="" width="800" height="600" loading="lazy" decoding="async" />
+                {card.exploded && (
+                  <img class="view-exploded" src={card.exploded} alt="" width="800" height="600" loading="lazy" decoding="async" />
+                )}
+              </span>
+              <span class="catalog-name">{card.name}</span>
+              <span class="catalog-tags">{c.families[card.family]} · {c.arrangements[card.arrangement]}</span>
             </a>
           </li>
         ))}
       </ul>
+      <p class="catalog-none" hidden>{c.none}</p>
     </section>
 
     {categories.map((cat) => (
@@ -252,6 +296,33 @@ const gallery = (Object.keys(s.drawingTitles) as DrawingName[])
   </article>
 </Layout>
 
+<script>
+  // Show only the catalog cards matching the filters, and count them.
+  const form = document.querySelector<HTMLFormElement>('.catalog-filters');
+  const cards = [...document.querySelectorAll<HTMLElement>('.catalog-grid > li')];
+  const count = document.querySelector<HTMLOutputElement>('.catalog-count');
+  const none = document.querySelector<HTMLElement>('.catalog-none');
+  function apply() {
+    if (!form) return;
+    const data = new FormData(form);
+    const arrangement = data.get('arrangement');
+    const family = data.get('family');
+    const basic = data.get('basic');
+    let shown = 0;
+    for (const card of cards) {
+      const show = (!arrangement || card.dataset.arrangement === arrangement)
+        && (!family || card.dataset.family === family)
+        && (!basic || card.dataset.basic === 'yes');
+      card.hidden = !show;
+      if (show) shown += 1;
+    }
+    if (count) count.textContent = (count.dataset.template ?? '').replace('{count}', String(shown));
+    if (none) none.hidden = shown > 0;
+  }
+  form?.addEventListener('change', apply);
+  form?.addEventListener('submit', (event) => event.preventDefault());
+</script>
+
 <style>
   .joints-page {
     padding: 2.5rem 0 2rem;
@@ -331,27 +402,74 @@ const gallery = (Object.keys(s.drawingTitles) as DrawingName[])
   }
   .dimensioned-joint { display: block; margin-top: 0.75rem; cursor: zoom-in; }
   .dimensioned-joint img { height: auto; }
-  .drawing-gallery {
+  .catalog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .catalog-filters fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .catalog-filters legend, .family-filter span {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+  .chip {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--sheet);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip:has(input:checked) { border-color: var(--accent); background: var(--accent); color: white; }
+  .chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .family-filter select {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+  }
+  .basic-filter { display: flex; gap: 0.4rem; align-items: center; font-size: 0.9rem; }
+  .catalog-count { margin-left: auto; font-size: 0.9rem; color: var(--ink-faint); }
+  .catalog-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: 1.25rem;
     margin: 1.5rem 0 0;
     padding: 0;
     list-style: none;
   }
-  .drawing-gallery a {
-    display: block;
+  .catalog-grid a {
+    display: flex;
+    flex-direction: column;
     height: 100%;
     overflow: hidden;
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius);
     background: var(--sheet);
     color: var(--ink);
-    cursor: zoom-in;
   }
-  .drawing-gallery a:hover, .drawing-gallery a:focus-visible { border-color: var(--accent); }
-  .drawing-gallery img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: white; }
-  .drawing-gallery span { display: block; padding: 0.6rem 0.85rem; border-top: 1px solid var(--rule); }
+  .catalog-grid a:hover, .catalog-grid a:focus-visible { border-color: var(--accent); text-decoration: none; }
+  .catalog-views { position: relative; display: block; aspect-ratio: 4 / 3; background: white; }
+  .catalog-views img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.2s ease; }
+  .catalog-grid a:hover .view-exploded, .catalog-grid a:focus-visible .view-exploded { opacity: 0; }
+  .catalog-name { padding: 0.6rem 0.85rem 0; font-weight: 500; }
+  .catalog-tags { padding: 0.15rem 0.85rem 0.7rem; font-size: 0.82rem; color: var(--ink-faint); }
+  .catalog-none { margin-top: 1rem; color: var(--ink-soft); }
   .cat-media {
     display: grid;
     gap: 1rem;

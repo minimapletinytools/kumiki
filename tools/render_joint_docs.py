@@ -145,7 +145,7 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
     for name, body, pose in companions:
         solids[name] = DrawingSolid(body, pose)
         appearances[name] = {**appearance, 'surface': '#d4c5a9'}
-    view = render_svg_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances,
+    view = render_svg_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances, shading=True,
                            edge_mode='xray' if xray else 'noOverlay')
     row, column = divmod(slot, 2)
     top = row * (HEIGHT + 48)

@@ -1,0 +1,94 @@
+---
+// One joint from the catalog, in each language (pages/joints/[id].astro, pages/ja/joints/[id].astro).
+import Layout from '../layouts/Layout.astro';
+import joints from '../data/joints.json';
+import { type Lang, fill, localePath, strings } from '../i18n';
+
+interface Props { lang: Lang; id: string }
+const { lang, id } = Astro.props;
+const s = strings(lang).joints;
+const c = s.catalog;
+const d = s.detail;
+const joint = joints.find((entry) => entry.id === id);
+if (!joint) throw new Error(`No joint ${id} in data/joints.json`);
+
+const renders = import.meta.glob<string>('../../../docs/assets/joint-renders/*.svg', {
+  eager: true, query: '?url&no-inline', import: 'default',
+});
+const drawings = import.meta.glob<string>('../../../docs/assets/joint-drawings/*.svg', {
+  eager: true, query: '?url&no-inline', import: 'default',
+});
+const name = s.drawingTitles[id as keyof typeof s.drawingTitles];
+const description = c.descriptions[id as keyof typeof c.descriptions];
+const family = c.families[joint.family as keyof typeof c.families];
+const arrangement = c.arrangements[joint.arrangement as keyof typeof c.arrangements];
+const views = [
+  { label: d.assembled, src: renders[`../../../docs/assets/joint-renders/${id}-assembled.svg`] },
+  ...(joint.exploded ? [{ label: d.exploded, src: renders[`../../../docs/assets/joint-renders/${id}-exploded.svg`] }] : []),
+];
+const diagram = drawings[`../../../docs/assets/joint-drawings/${id}.svg`];
+---
+<Layout
+  title={fill(d.title, { name })}
+  description={description}
+  canonicalPath={`/joints/${id}`}
+  lang={lang}
+  translated
+>
+  <article class="joint-page">
+    <a class="back" href={`${localePath(lang, '/joints')}#catalog`}>← {d.back}</a>
+    <p class="kicker">{family} · {arrangement}</p>
+    <h1>{name}</h1>
+    <p class="lead">{description}</p>
+
+    <div class={`views views-${views.length}`}>
+      {views.map((view) => (
+        <figure>
+          <img src={view.src} alt="" width="800" height="600" decoding="async" />
+          <figcaption>{view.label}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    {diagram && (
+      <section>
+        <h2>{d.diagram}</h2>
+        <a class="diagram" href={diagram}><img src={diagram} alt={name} loading="lazy" decoding="async" /></a>
+      </section>
+    )}
+
+    <section>
+      <h2>{d.signature}</h2>
+      <pre><code>{joint.signature}</code></pre>
+      {joint.basic && (
+        <p class="basic">{d.basic}: <code>{joint.basic}</code></p>
+      )}
+      <div class="links">
+        <a class="btn btn-primary" href={joint.api}>{d.api}</a>
+        <a class="btn btn-secondary" href={joint.source}>{d.source}</a>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .joint-page { padding: 2rem 0 3rem; }
+  .back { display: inline-block; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  .lead { margin-top: 1rem; font-size: 1.1rem; color: var(--ink-soft); max-width: 44rem; }
+  .views { display: grid; gap: 1rem; margin-top: 2rem; }
+  .views-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .views-1 { max-width: 40rem; }
+  figure { margin: 0; border: 1px solid var(--rule-strong); border-radius: var(--radius); overflow: hidden; background: white; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 0.5rem 0.85rem; border-top: 1px solid var(--rule); background: var(--sheet); font-size: 0.9rem; color: var(--ink-soft); }
+  section { margin-top: 2.75rem; }
+  .diagram { display: block; margin-top: 1rem; border: 1px solid var(--rule-strong); border-radius: var(--radius); overflow: hidden; cursor: zoom-in; }
+  .diagram img { display: block; width: 100%; height: auto; }
+  pre { margin-top: 1rem; padding: 1rem 1.2rem; overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule-strong); border-radius: var(--radius); font-size: 0.85rem; line-height: 1.5; }
+  .basic { margin-top: 1rem; color: var(--ink-soft); }
+  .basic code { word-break: break-all; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.5rem; }
+  @media (max-width: 700px) {
+    .views-2 { grid-template-columns: 1fr; }
+  }
+</style>
