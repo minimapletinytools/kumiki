@@ -40,7 +40,6 @@ agent/file-tools.js
 agent/checkpoints.js
 agent/permissions.js
 agent/project-files.js
-agent/prompt-content.js
 agent/search-worker.js
 agent/kumiki-source.js
 agent/kumiki-api.js
