@@ -180,8 +180,8 @@ const totalSlides = 1 + screenshots.length;
   controls.hidden = false;
 
   // --- Lazy Three.js 3D frame preview ---------------------------------------
-  interface PackedMesh { v: number[]; f: number[]; }
-  interface PackedFrame { timbers: PackedMesh[]; accessories: PackedMesh[]; }
+  interface MergedPart { v: number[]; f: number[]; e: number[]; }
+  interface PackedFrame { t: MergedPart; a: MergedPart; }
 
   const viewerRoot = root.querySelector<HTMLElement>('[data-viewer-root]');
   const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]');
@@ -242,9 +242,9 @@ const totalSlides = 1 + screenshots.length;
     const start = () => { void ensureViewer(); };
     if ('requestIdleCallback' in window) {
       (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
-        .requestIdleCallback(start, { timeout: 600 });
+        .requestIdleCallback(start, { timeout: 400 });
     } else {
-      window.setTimeout(start, 200);
+      window.setTimeout(start, 150);
     }
   }
 
@@ -261,55 +261,48 @@ const totalSlides = 1 + screenshots.length;
         ]);
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.outputColorSpace = THREE.SRGBColorSpace;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.05;
+        renderer.toneMapping = THREE.NoToneMapping;
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0xf6f6f2);
 
-        const camera = new THREE.PerspectiveCamera(36, 16 / 10, 1, 200000);
+        const camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 200000);
         camera.up.set(0, 0, 1);
 
         const controls3d = new OrbitControls(camera, canvas);
         controls3d.enableDamping = true;
-        controls3d.dampingFactor = 0.08;
+        controls3d.dampingFactor = 0.1;
         controls3d.enablePan = true;
         controls3d.screenSpacePanning = true;
         controls3d.minDistance = 150;
         controls3d.maxDistance = 40000;
 
-        // Warm studio three-point lighting suited to timber joinery.
-        scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd8d2c5, 1.35));
-        const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.25);
+        // Lightweight studio lighting for matte Lambert timber materials.
+        scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd8d2c5, 1.4));
+        const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.1);
         keyLight.position.set(5000, -7000, 9000);
         scene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0xdce8f8, 0.55);
+        const fillLight = new THREE.DirectionalLight(0xdce8f8, 0.5);
         fillLight.position.set(-6000, 5000, 4000);
         scene.add(fillLight);
 
-        const timberMat = new THREE.MeshStandardMaterial({
+        const timberMat = new THREE.MeshLambertMaterial({
           color: 0xe3cca6,
-          roughness: 0.78,
-          metalness: 0.0,
           polygonOffset: true,
           polygonOffsetFactor: 1,
           polygonOffsetUnits: 1,
         });
-        const timberXrayMat = new THREE.MeshStandardMaterial({
+        const timberXrayMat = new THREE.MeshLambertMaterial({
           color: 0xe3cca6,
-          roughness: 0.78,
-          metalness: 0.0,
           transparent: true,
-          opacity: 0.28,
+          opacity: 0.34,
           depthWrite: false,
-          side: THREE.DoubleSide,
+          side: THREE.FrontSide,
         });
-        const accMat = new THREE.MeshStandardMaterial({
+        const accMat = new THREE.MeshLambertMaterial({
           color: 0xb06d3c,
-          roughness: 0.68,
-          metalness: 0.0,
           polygonOffset: true,
           polygonOffsetFactor: 1,
           polygonOffsetUnits: 1,
@@ -317,7 +310,7 @@ const totalSlides = 1 + screenshots.length;
         const edgeMat = new THREE.LineBasicMaterial({
           color: 0x564331,
           transparent: true,
-          opacity: 0.62,
+          opacity: 0.58,
         });
         const accEdgeMat = new THREE.LineBasicMaterial({
           color: 0x3b2412,
@@ -325,33 +318,44 @@ const totalSlides = 1 + screenshots.length;
           opacity: 0.72,
         });
 
+        interface CachedFrame {
+          group: import('three').Group;
+          timberMesh: import('three').Mesh | null;
+          bounds: import('three').Box3;
+        }
+
+        const builtFrames = new Map<string, CachedFrame>();
         let currentGroup: import('three').Group | null = null;
-        let timberMeshes: import('three').Mesh[] = [];
-        let needsRender = true;
         let rafId = 0;
+        let activeUntil = 0;
+        let pointerActive = false;
         let activeLoadSeq = 0;
 
-        function requestFrame() {
-          needsRender = true;
+        function wake(ms = 800) {
+          activeUntil = Math.max(activeUntil, performance.now() + ms);
           if (!rafId) rafId = window.requestAnimationFrame(tick);
         }
 
-        function tick() {
+        function tick(now: number) {
           rafId = 0;
           if (figures[0].hidden) return;
-          const moving = controls3d.update();
-          if (moving || needsRender) {
-            renderer.render(scene, camera);
-            needsRender = false;
+          controls3d.update();
+          renderer.render(scene, camera);
+          if (pointerActive || now < activeUntil) {
+            rafId = window.requestAnimationFrame(tick);
           }
-          if (moving) rafId = window.requestAnimationFrame(tick);
         }
 
-        controls3d.addEventListener('change', requestFrame);
+        controls3d.addEventListener('change', () => wake(650));
         controls3d.addEventListener('start', () => {
+          pointerActive = true;
           setPlaying(false);
           if (orbitHint) orbitHint.classList.add('faded');
-          requestFrame();
+          wake(1000);
+        });
+        controls3d.addEventListener('end', () => {
+          pointerActive = false;
+          wake(800);
         });
 
         function resize() {
@@ -362,16 +366,7 @@ const totalSlides = 1 + screenshots.length;
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h, false);
-          requestFrame();
-        }
-
-        function disposeGroup(group: import('three').Group) {
-          group.traverse((obj) => {
-            if ('geometry' in obj && obj.geometry) {
-              (obj.geometry as import('three').BufferGeometry).dispose();
-            }
-          });
-          scene.remove(group);
+          wake(100);
         }
 
         function fitCamera(box: import('three').Box3) {
@@ -398,56 +393,75 @@ const totalSlides = 1 + screenshots.length;
           controls3d.update();
         }
 
-        async function loadFrame(id: string, url: string) {
-          const seq = ++activeLoadSeq;
-          if (loadingBadge) loadingBadge.hidden = false;
-          const data = await fetchModel(url);
-          if (seq !== activeLoadSeq) return;
-
-          if (currentGroup) disposeGroup(currentGroup);
+        function buildMerged(data: PackedFrame): CachedFrame {
           const group = new THREE.Group();
-          const nextTimbers: import('three').Mesh[] = [];
           const bounds = new THREE.Box3();
+          let timberMesh: import('three').Mesh | null = null;
 
-          const addPart = (part: PackedMesh, isAccessory: boolean) => {
+          const addPart = (part: MergedPart, isAccessory: boolean) => {
             if (!part.v.length || !part.f.length) return;
+            const posAttr = new THREE.Float32BufferAttribute(part.v, 3);
             const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.Float32BufferAttribute(part.v, 3));
+            geo.setAttribute('position', posAttr);
             geo.setIndex(part.f);
             geo.computeVertexNormals();
             geo.computeBoundingBox();
             if (geo.boundingBox) bounds.union(geo.boundingBox);
 
             const mesh = new THREE.Mesh(geo, isAccessory ? accMat : (xrayOn ? timberXrayMat : timberMat));
+            mesh.frustumCulled = false;
             group.add(mesh);
-            if (!isAccessory) nextTimbers.push(mesh);
+            if (!isAccessory) timberMesh = mesh;
 
-            const edges = new THREE.EdgesGeometry(geo, 22);
-            group.add(new THREE.LineSegments(edges, isAccessory ? accEdgeMat : edgeMat));
+            if (part.e.length) {
+              const edgeGeo = new THREE.BufferGeometry();
+              edgeGeo.setAttribute('position', posAttr);
+              edgeGeo.setIndex(part.e);
+              const lines = new THREE.LineSegments(edgeGeo, isAccessory ? accEdgeMat : edgeMat);
+              lines.frustumCulled = false;
+              group.add(lines);
+            }
           };
 
-          for (const t of data.timbers) addPart(t, false);
-          for (const a of data.accessories) addPart(a, true);
-
+          addPart(data.t, false);
+          addPart(data.a, true);
           scene.add(group);
-          currentGroup = group;
-          timberMeshes = nextTimbers;
+          return { group, timberMesh, bounds };
+        }
+
+        async function loadFrame(id: string, url: string) {
+          const seq = ++activeLoadSeq;
+          let cached = builtFrames.get(id);
+          if (!cached) {
+            if (loadingBadge) loadingBadge.hidden = false;
+            const data = await fetchModel(url);
+            if (seq !== activeLoadSeq) return;
+            cached = buildMerged(data);
+            builtFrames.set(id, cached);
+          }
+
+          if (currentGroup && currentGroup !== cached.group) currentGroup.visible = false;
+          cached.group.visible = true;
+          if (cached.timberMesh) cached.timberMesh.material = xrayOn ? timberXrayMat : timberMat;
+          currentGroup = cached.group;
           activeFrameId = id;
 
           resize();
-          if (!bounds.isEmpty()) fitCamera(bounds);
+          if (!cached.bounds.isEmpty()) fitCamera(cached.bounds);
           renderer.render(scene, camera);
           canvas.classList.add('ready');
           if (poster) poster.classList.add('hidden-poster');
           if (loadingBadge) loadingBadge.hidden = true;
-          requestFrame();
+          wake(200);
         }
 
         function setXray(on: boolean) {
           xrayOn = on;
           const mat = on ? timberXrayMat : timberMat;
-          for (const mesh of timberMeshes) mesh.material = mat;
-          requestFrame();
+          for (const cached of builtFrames.values()) {
+            if (cached.timberMesh) cached.timberMesh.material = mat;
+          }
+          wake(100);
         }
 
         if (typeof ResizeObserver !== 'undefined') {
