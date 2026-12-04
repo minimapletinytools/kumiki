@@ -58,7 +58,7 @@ const totalSlides = 1 + screenshots.length;
               </button>
             ))}
           </div>
-          <button type="button" class="pill pill-xray" data-xray-btn aria-pressed="false">
+          <button type="button" class="pill pill-xray" data-xray-btn aria-pressed="true">
             {s.xray}
           </button>
         </div>
@@ -193,7 +193,7 @@ const totalSlides = 1 + screenshots.length;
   const xrayBtn = root.querySelector<HTMLButtonElement>('[data-xray-btn]');
 
   let activeFrameId = viewerRoot?.dataset.defaultFrame ?? 'shed';
-  let xrayOn = false;
+  let xrayOn = true;
   let bootScheduled = false;
   let bootPromise: Promise<ViewerApi | null> | null = null;
   let viewerApi: ViewerApi | null = null;
