@@ -3098,6 +3098,21 @@ def _resolve_measurement(
     return resolved
 
 
+def _clearance_kwargs(payload: Dict[str, Any]) -> Dict[str, float]:
+    """The print clearance an export asks for, as the exporter's keyword: none unless positive. Raises if this
+    kumiki is too old to have it, rather than exporting without it."""
+    try:
+        clearance = float(payload.get("clearance") or 0)
+    except (TypeError, ValueError):
+        raise ValueError(f"export clearance must be a number, not {payload.get('clearance')!r}")
+    if not clearance > 0:
+        return {}
+    import importlib.util
+    if importlib.util.find_spec("kumiki.csg.print_clearance") is None:
+        raise ValueError("print clearance needs a newer kumiki: update it, or export with a clearance of 0")
+    return {"clearance": clearance}
+
+
 def _unplaceable_measurement(
     measure: MeasureWire, spans: Dict[str, Optional['MeasureSpan']], plane: Optional['VectorLike'],
 ) -> SettledWire:
@@ -6289,7 +6304,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         base_name = entry["timber"].ticket.path or entry["displayName"]
         dest = output_dir / f"{base_name}.{export_format}"
         if export_format == "stl":
-            export_cut_timber_stl(entry["cutTimber"], dest, local=True)
+            export_cut_timber_stl(entry["cutTimber"], dest, local=True, **_clearance_kwargs(payload))
         else:
             export_cut_timber_step(entry["cutTimber"], dest, local=True)
 
@@ -6337,12 +6352,18 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
             "obj": export_frame_obj,
             "step": export_frame_step,
         }
-        written = exporters[export_format](
-            ss.frame,
-            output_dir,
-            combined=include_combined,
-            include_accessories=include_accessories,
-        )
+        if export_format in {"stl", "3mf"} and (clearance := _clearance_kwargs(payload)):
+            # Clearance is for printing: STL and 3MF only.
+            print_exporter = export_frame_stl if export_format == "stl" else export_frame_3mf
+            written = print_exporter(ss.frame, output_dir, combined=include_combined,
+                                     include_accessories=include_accessories, clearance=clearance["clearance"])
+        else:
+            written = exporters[export_format](
+                ss.frame,
+                output_dir,
+                combined=include_combined,
+                include_accessories=include_accessories,
+            )
         combined_name = f"_combined.{export_format}"
         extension_glob = f"*.{export_format}"
 

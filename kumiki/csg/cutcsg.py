@@ -380,6 +380,8 @@ class FeatureProperties:
         marking_override: how to mark it on a drawing.
         purpose: what it is for (FeaturePurpose).
         datum: how much to measure from it (Datum).
+        print_clearance: a face moved back by the print clearance when the timber is exported to
+            print (print_clearance.py).
     """
 
     group: FeatureGroup = FeatureGroup.NONE
@@ -391,6 +393,7 @@ class FeatureProperties:
 
     #: Timber-local sides from which a drawing may reveal this feature through its own stock.
     xray_from_faces: frozenset[TimberFace] = frozenset()
+    print_clearance: bool = False
 
     @property
     def real(self) -> bool:

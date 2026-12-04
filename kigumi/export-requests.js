@@ -21,8 +21,15 @@ function exportDirectory(session) {
     return path.join(projectRoot, 'kigumi_exports', safeBaseName);
 }
 
+/** A request's print clearance, in metres: a positive number, else 0. */
+function clearanceOf(message) {
+    const clearance = Number(message && message.clearance);
+    return Number.isFinite(clearance) && clearance > 0 ? clearance : 0;
+}
+
 /** Exports the frame in one format; returns `{ format, writtenFiles, outputDir }`, or throws after saying so. */
-async function exportFrame(session, format, includeCombined = true, includeIndividuals = true, includeAccessories = true) {
+async function exportFrame(session, format, includeCombined = true, includeIndividuals = true, includeAccessories = true,
+    clearance = 0) {
     if (!session.runnerSession) {
         return;
     }
@@ -46,6 +53,7 @@ async function exportFrame(session, format, includeCombined = true, includeIndiv
             includeCombined: Boolean(includeCombined),
             includeIndividuals: Boolean(includeIndividuals),
             includeAccessories: Boolean(includeAccessories),
+            clearance,
         });
 
         const writtenFiles = Array.isArray(result && result.files) ? result.files : [];
@@ -108,6 +116,7 @@ async function exportFormats(session, message) {
                 includeCombined,
                 includeIndividuals,
                 includeAccessories,
+                clearanceOf(message),
             );
             if (result && Array.isArray(result.writtenFiles)) {
                 allWrittenFiles.push(...result.writtenFiles);
@@ -156,6 +165,7 @@ async function exportMember(session, message) {
             memberKey,
             format,
             outputDir,
+            clearance: clearanceOf(message),
         });
         const writtenFiles = Array.isArray(result && result.files) ? result.files : [];
         const summary = `Kigumi exported ${formatLabel} for '${memberKey}' to ${writtenFiles[0] || outputDir}`;

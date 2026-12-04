@@ -83,3 +83,4 @@ except ModuleNotFoundError as exc:
 
 from .stl import STLTimber, STLPlacement, create_stl_timber
 from .csg.meshcsg import TriangleSolid
+from .csg.print_clearance import with_print_clearance

@@ -176,6 +176,20 @@ def my_frame(k: Optional[Kiwari] = None) -> Frame:
     return Frame.from_joints(joints, additional_unjointed_timbers=None, name="my frame", kiwari=k)
 ```
 
+## Print clearance
+
+For a part to be 3D printed, mark the faces that need room to fit their mate; exports move them back.
+
+```python
+joint = with_print_clearance(joint, on=post)                                   # every face its cuts make in the post
+joint = with_print_clearance(joint, MortiseAndTenonFeatures.MORTISE_LEFT, on=post)  # just one face
+waste = with_print_clearance(waste)                                            # every face of a CSG
+export_cut_timber_stl(cut, "post.stl", clearance=mm(0.2))                      # also export_frame_stl / _3mf
+```
+
+Clearance takes material away: a cut-out shape grows, a solid one shrinks. A face blended into the body (shared with a
+shape it joins) stays put. Kigumi's export options have a print clearance field (STL and 3MF).
+
 ## Drawings
 
 drawings can be automatically generated but the results aren't so great.

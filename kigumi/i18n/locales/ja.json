@@ -75,6 +75,8 @@
   "viewer.options.export.combinedFile": "結合ファイル",
   "viewer.options.export.individualFiles": "個別ファイル",
   "viewer.options.export.includeAccessories": "付属部品を含める",
+  "viewer.options.export.printClearance": "印刷クリアランス (mm)",
+  "viewer.options.export.printClearance.title": "STLと3MFのみ：with_print_clearanceで指定した面をこの分だけ後退させ、印刷部品をはめやすくします",
   "viewer.options.export.exportButton": "エクスポート",
   "viewer.options.export.exportButton.title": "選択したすべての形式をエクスポートします",
   "viewer.options.export.installCadquery": "STEPエクスポート用にcadqueryをインストール",
