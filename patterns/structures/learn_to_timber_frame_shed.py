@@ -10,42 +10,25 @@ shop drawings by hand.
 
 Concepts demonstrated — details
 ------------------------------
-Kiwari controls footprint dimensions and counts of joists, rafter pairs, and intermediate posts.
-Rough stock is described relative to reference edges. Opposing rafters meet with tongue-and-fork
+Kiwari controls the footprint and the counts of joists, rafter pairs, and mid-wall posts. A longer
+shed gets more of each: a mid-wall post every 9', each with its own tie beam and braces. A wider one
+gets none: the roof spans the width unsupported, on longer rafters and tie beams. Rough stock is described relative to reference edges. Opposing rafters meet with tongue-and-fork
 joints at the peak, and collar members connect selected pairs; the roof differs from a
 ridge-beam-supported system. Drawings place every dimension by hand: an overview, and a shop
 drawing per distinct piece whose views follow the joints that cut it, so they keep up with the
 Kiwari counts.
 Recipe notes
 ------------
-Timber Frame Shed - Base, Floor Joists, and Mudsill Joints
+A 12' x 16' shed on mudsills: floor joists between the East and West sills, 7x7 posts with top
+plates, tie beams in wedged half dovetails, girts and door posts, knee braces, and rafter pairs.
 """
 
-__title__ = {"en": "Timber frame shed", "ja": "木組みの小屋"}
+__title__ = {"en": "Learn to timber frame shed", "ja": "木組みの小屋"}
 
 import math
 from dataclasses import replace
 
 from kumiki import *
-from kumiki.timber import Frame, CutTimber, PegShape
-from kumiki.construction import (
-    attach_face_aligned_timber,
-    create_horizontal_timber_on_footprint,
-    create_vertical_timber_on_footprint_corner,
-    create_vertical_timber_on_footprint_side,
-    create_axis_aligned_timber,
-    ButtJointTimberArrangement,
-)
-from kumiki.footprint import Footprint, FootprintLocation
-from kumiki.ticket import TimberTicket
-from kumiki.joints.workshop.shavings import SimplePegParameters
-from kumiki.joints.workshop.butt import (
-    cut_dropin_housed_butt_joint_on_face_aligned_timbers
-)
-from kumiki.joints.workshop.mixed import (
-    cut_mortise_and_tenon_joint_on_face_aligned_timbers,
-)
-from kumiki.timber import Timber, TimberLongEdge, TimberLongFace, SomeTimberFace
 
 OPPOSITE_LONG_FACE = {
     TimberLongFace.RIGHT: TimberLongFace.LEFT,
@@ -109,50 +92,28 @@ def make_timber_imperfect_opposite_edge(
     return Timber.from_perfect_timber_within(timber, rough_half_sizes=(width_halves, height_halves))
 
 # ============================================================================
-# PARAMETERS - Modify these to adjust the shed base design
+# PARAMETERS
 # ============================================================================
-
-# Footprint dimensions: 16'x12'
-# "the 12' sides are facing north/south" means:
-# - North side (Y = 16') has length 12'
-# - South side (Y = 0) has length 12'
-# - East side (X = 12') has length 16'
-# - West side (X = 0) has length 16'
+# The footprint: x runs East (the width, 12'), y runs North (the length, 16'). The South and North
+# walls are the 12' gable ends; the door is in the South wall.
 #
-# The counts below are optional: left off, each comes from its "Default:" formula,
-# from the shed's length in whole feet (length_feet).
-
-# Number of floor joists spanning between the East and West mudsills.
-# Evenly spaced along the mudsill length (base_length / (num_joists + 1) per gap),
-# leaving one spacing gap between the first/last joist and each mudsill end so the
-# joists clear the corner-post mortises there.
-# The middle 1 joist (if num_joists is odd) or 2 joists (if even) use a pegged
-# mortise-and-tenon joint; the rest use a drop-in housed butt joint.
-# Default: length_feet // 3
-
-# Number of rafter pairs (each pair = one West + one East rafter meeting at the ridge).
-# The outer 2 rafter pairs on each side keep their existing alignment:
-#   - the outermost pair stays flush with the top-plate overhang end
-#   - the 2nd pair stays aligned with the mudsill end (where the corner post /
-#     collar tie sits, the "gable bent")
-# The remaining pairs are evenly spaced between the two gable-bent pairs.
-# Must be >= 4 (2 aligned pairs on each side).
-# Default: length_feet // 2 + 1
-
-# Number of mid-wall posts on the East and West walls (in addition to the 4 corner
-# posts), evenly spaced between the corner posts. Each mid post gets its own tie beam
-# to its opposite-wall counterpart, and knee braces leaning into both of its
-# neighboring bays. 0 removes mid posts entirely (a single long bay per wall).
-# Default: length_feet // 9
+# Floor joists are evenly spaced with a gap at each end, clear of the corner-post mortises; the
+# middle one (or two) are pegged mortise and tenons, the rest drop-in housings. The two outer rafter
+# pairs at each end stay put (one flush with the plate's overhang, one over the gable bent's posts)
+# and the rest are spaced evenly between. Mid-wall posts split each long wall into equal bays.
 SHED = kiwari(
-    base_width=kiwari.length(feet(12), minimum=0, about="East-West width"),
-    base_length=kiwari.length(feet(16), minimum=0, about="North-South length"),
+    base_width=kiwari.length(feet(12), minimum=0, about=(
+        "East-West width: the roof's span. Widening it lengthens the rafters and tie beams but adds no "
+        "posts, since nothing holds the roof up mid-span; keep it near 12'")),
+    base_length=kiwari.length(feet(16), minimum=0, about=(
+        "North-South length. Lengthening it adds a mid-wall post to each long wall every 9' (with a tie "
+        "beam and braces), a floor joist every 3', and a rafter pair every 2', unless those are set")),
     num_joists=kiwari.count(
         optional=True, minimum=1, about="Floor joists between the East and West mudsills; length in feet // 3 if off"),
     num_rafter_pairs=kiwari.count(
         optional=True, minimum=4, about="Rafter pairs, at least 4; length in feet // 2 + 1 if off"),
     num_ew_mid_posts=kiwari.count(
-        optional=True, minimum=0, about="Mid-wall posts on the East and West walls; length in feet // 9 if off"),
+        optional=True, minimum=0, about="Mid-wall posts on each of the East and West walls; length in feet // 9 if off"),
 )
 
 # Mudsill size: 8" vertical height, 7" horizontal width
@@ -293,12 +254,17 @@ def top_of(timber: Timber) -> TimberFace:
 
 def tenon_end(frame: Frame, joint: Joint, timber: Timber) -> tuple:
     """`joint`'s tenon (or tongue, or lap) on `timber`: its shoulder, its tip, and whether it is at the
-    top end. A tenon without a named tip runs to the timber's end."""
+    top end. A tenon without a named tip ends at the joint's plane across the piece farthest out, which
+    a tongue can carry past the timber's own end."""
     shoulder = joint.feature(MT.SHOULDER, on=timber)
     top = _station(shoulder) > float(timber.length) / 2
     named = MT.TENON_TOP if top else MT.TENON_BOTTOM
-    tip = joint.feature(named, on=timber) if _has(joint, named, timber) else \
-        frame.cut_timber_of(timber).face(F.TOP if top else F.BOTTOM)
+    if _has(joint, named, timber):
+        return shoulder, joint.feature(named, on=timber), top
+    across = _crossing(_planes(joint, timber, [f"side.{i}" for i in range(6)]))
+    farthest = (max if top else min)(across, key=_station, default=None)
+    beyond = farthest is not None and (_station(farthest) > _station(shoulder) if top else _station(farthest) < _station(shoulder))
+    tip = farthest if beyond else frame.cut_timber_of(timber).face(F.TOP if top else F.BOTTOM)
     return shoulder, tip, top
 
 
@@ -314,7 +280,7 @@ def opening(frame: Frame, joint: Joint, timber: Timber):
     if _has(joint, MT.SHOULDER, timber):
         return None
     walls = _planes(joint, timber, [f"side.{i}" for i in range(6)])
-    across = [w for w in _crossing(walls) if -1e-4 <= _station(w) <= length + 1e-4]
+    across = _crossing(walls)
     if not across:
         return None
     # The walls crossing the piece within the other timber's reach along it: a cut's CSG can carry
@@ -397,10 +363,14 @@ def face_view(frame: Frame, label: str, timber: Timber, face: TimberFace, openin
     for joint in tenons:
         shoulder, tip, top = tenon_end(frame, joint, timber)
         ends[top] = (shoulder, tip)
-    bottom = ends[False][1] if False in ends else cut.face(F.BOTTOM)
-    top = ends[True][1] if True in ends else cut.face(F.TOP)
-    datum = ends[False][0] if False in ends else bottom
+    length = float(timber.length)
+    # An end cut away by a fork or housing ends at the cut's far wall.
+    past_bottom = [near for near, _, _ in openings if _station(near) <= 1e-4]
+    past_top = [far for _, far, _ in openings if _station(far) >= length - 1e-4]
+    bottom = ends[False][1] if False in ends else min(past_bottom, key=_station) if past_bottom else cut.face(F.BOTTOM)
+    top = ends[True][1] if True in ends else max(past_top, key=_station) if past_top else cut.face(F.TOP)
     mark = lambda handle: marks(frame, timber, handle, face)
+    datum = mark(ends[False][0])[0] if False in ends else bottom
 
     stops = [(_station(near), near) for near, _, _ in openings]
     stops += [(_station(peg), peg) for joint in pegged for peg in peg_holes(joint, timber, face)]
@@ -426,8 +396,10 @@ def face_view(frame: Frame, label: str, timber: Timber, face: TimberFace, openin
     if sizes:
         lane = 2
         for shoulder, tip in ends.values():
-            if len(mark(shoulder)) == 1 and len(mark(tip)) == 1:
-                measurements.append(Measure(mark(shoulder)[0], mark(tip)[0], placement=Beside(ABOVE)))
+            # A sloped shoulder seen edge-on is given at its long and short points, one lane each.
+            for index, at in enumerate(mark(shoulder)):
+                measurements.append(Measure(at, mark(tip)[0], placement=Beside(ABOVE, 1 + index)))
+                lane = max(lane, 2 + index)
         if True in ends:
             for target in mark(ends[True][0]):
                 measurements.append(Measure(datum, target, placement=Beside(ABOVE, lane)))
@@ -494,6 +466,15 @@ def end_section(frame: Frame, label: str, timber: Timber, joint: Joint) -> Optio
                     measurements=measurements)
 
 
+def slope_face(timber: Timber, tenons) -> TimberFace:
+    """The long face square to every sloped shoulder of `tenons`, which sees each slope edge-on."""
+    for joint in tenons:
+        _, normal = _local(joint.feature(MT.SHOULDER, on=timber))
+        if abs(normal[2]) < 0.9999:
+            return F.RIGHT if abs(normal[0]) < 1e-6 else F.FRONT
+    return F.RIGHT
+
+
 def shop_drawing(name: str, timber: Timber, views: list) -> Drawing:
     """A piece's sheet: its views stacked down the left, a preview beside them."""
     return Drawing(name=name, timbers=[timber],
@@ -519,7 +500,7 @@ def piece_drawing(frame: Frame, group: SymmetricTimberGroup) -> Drawing:
     # Every view measures from the same datum, so each is given the tenons; the first gives the sizes.
     faces = sorted(by_face, key=lambda face: -len(by_face[face]))
     if not faces and not rows_of_housings:
-        faces = [F.RIGHT]
+        faces = [slope_face(timber, tenons)]
     views = []
     for index, face in enumerate(faces):
         views.append(face_view(frame, f"{face.name.title()} face", timber, face, by_face[face] if face in by_face else [],
@@ -550,7 +531,7 @@ def overview_drawing(frame: Frame) -> Drawing:
         cut = by_path[path]
         return cut.face(cut.timber.get_closest_oriented_long_face_from_global_direction(create_v3(x, y, z)))
 
-    ground = by_path["southwest-corner-post"].face(F.BOTTOM)
+    ground = facing("South Mudsill", 0, 0, -1)
     south = Viewport(label="South", camera=View.world("front", scale=1 / 48), measurements=[
         Measure(facing("West Mudsill", -1, 0, 0), facing("East Mudsill", 1, 0, 0), placement=Beside(BELOW)),
         Measure(ground, facing("South Mudsill", 0, 0, 1), placement=Beside(LEFT)),
@@ -565,7 +546,7 @@ def overview_drawing(frame: Frame) -> Drawing:
         Measure(facing("West Mudsill", -1, 0, 0), facing("East Mudsill", 1, 0, 0), placement=Beside(BELOW)),
         Measure(facing("South Mudsill", 0, -1, 0), facing("North Mudsill", 0, 1, 0), placement=Beside(LEFT)),
     ])
-    return Drawing(name="Timber frame shed", timbers=[cut.timber for cut in frame.cut_timbers],
+    return Drawing(name="Learn to timber frame shed", timbers=[cut.timber for cut in frame.cut_timbers],
                    viewports=[covering_page(columns(rows(south, east), rows(plan, Viewport(label="Preview"))))])
 
 
@@ -575,10 +556,8 @@ def shed_drawings(frame: Frame) -> list:
 
 
 @frame
-def build_shed_frame(k: Optional[Kiwari] = None) -> Frame:
-    """
-    Build the shed floor frame including mudsills, floor joists, and mudsill joints.
-    """
+def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
+    """Build the whole shed: floor, walls and roof, with its drawings."""
     k = SHED.resolve(k)
     base_width = k.length("base_width")
     base_length = k.length("base_length")
@@ -1969,7 +1948,7 @@ def build_shed_frame(k: Optional[Kiwari] = None) -> Frame:
             + collar_joints
         ),
         additional_unjointed_timbers=[],
-        name="Timber Frame Shed Base",
+        name="Learn to timber frame shed",
         kiwari=k,
     )
 
@@ -1977,7 +1956,7 @@ def build_shed_frame(k: Optional[Kiwari] = None) -> Frame:
 
 
 if __name__ == "__main__":
-    frame = build_shed_frame()
+    frame = learn_to_timber_frame_shed()
     print(f"Successfully built frame with {len(frame.cut_timbers)} timbers and {len(frame.accessories)} accessories:")
     for ct in frame.cut_timbers:
         print(f"  - {ct.timber.ticket.path} (Length: {float(ct.timber.length):.2f}m / {float(ct.timber.length) * 39.3701 / 12:.2f} ft)")

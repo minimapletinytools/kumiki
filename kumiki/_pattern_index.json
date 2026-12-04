@@ -5952,7 +5952,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 567,
+          "lineno": 562,
           "name": "dovetailed_sawhorse"
         }
       ],
@@ -5961,7 +5961,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/dovetailed_sawhorse.py",
-      "sha256": "2bad42ef7d46ef26d99ab8da4fd384a63558ddbbbb68c158fd6f6ab5feb55454",
+      "sha256": "317ceef8759a9cb24bbdc1be6c6de2a1b379d705bbed9d883d9d0843822cced9",
       "title": {
         "en": "Dovetailed sawhorse",
         "ja": "\u87fb\u3067\u7d44\u3093\u3060\u99ac"
@@ -6014,12 +6014,12 @@
     },
     "patterns/structures/learn_to_timber_frame_shed.py": {
       "chosen_frame_kind": "function",
-      "chosen_frame_name": "build_shed_frame",
+      "chosen_frame_name": "learn_to_timber_frame_shed",
       "frames": [
         {
           "kind": "function",
-          "lineno": 180,
-          "name": "build_shed_frame"
+          "lineno": 559,
+          "name": "learn_to_timber_frame_shed"
         }
       ],
       "load_error": null,
@@ -6027,9 +6027,9 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/learn_to_timber_frame_shed.py",
-      "sha256": "336e11c53fdbc11a66f4a2f053969daef107b8cac141a8d62cb68ea49bca701d",
+      "sha256": "c0aa574b1605339e338d6a1e172720f9f5958e2e26224df2cd19db56f706c8ea",
       "title": {
-        "en": "Timber frame shed",
+        "en": "Learn to timber frame shed",
         "ja": "\u6728\u7d44\u307f\u306e\u5c0f\u5c4b"
       },
       "warnings": []
@@ -6182,7 +6182,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-04T01:21:33.176319+00:00",
+  "generated_at": "2026-12-04T01:30:03.147625+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

@@ -1,0 +1,50 @@
+"""The timber frame shed's hand-placed drawings, as the viewer gets them: every dimension drawable."""
+
+import contextlib
+import importlib.util
+import io
+import sys
+from pathlib import Path
+
+import pytest
+from tests.module_isolation import restore_modules
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_runner():
+    spec = importlib.util.spec_from_file_location("kigumi_runner_shed", ROOT / "kigumi" / "runner.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["kigumi_runner_shed"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+runner = _load_runner()
+
+
+@pytest.fixture(scope="module")
+def drawings():
+    """The shed's drawings, serialized and resolved as the viewer gets them."""
+    saved_modules = dict(sys.modules)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        slot = runner.load_slot_state(str(ROOT / "patterns" / "structures" / "learn_to_timber_frame_shed.py"))
+        state = runner.RunnerState(slots={"main": slot}, active_slot="main")
+        runner.build_real_geometry(state, slot)
+        yield runner.collect_drawings(slot.frame, None)
+    restore_modules(saved_modules)
+
+
+def test_an_overview_and_one_drawing_per_distinct_piece(drawings):
+    assert drawings[0]["name"] == "Learn to timber frame shed"
+    assert len(drawings) == 30
+
+
+def test_every_dimension_resolves_and_settles(drawings):
+    for drawing in drawings:
+        measures = [measure for viewport in drawing["viewports"] for measure in viewport.get("measurements", [])]
+        assert measures, drawing["name"]
+        for measure in measures:
+            assert not measure.get("unresolved"), (drawing["name"], measure)
+            assert measure["settled"]["reason"] is None, (drawing["name"], measure["a"], measure["b"])
