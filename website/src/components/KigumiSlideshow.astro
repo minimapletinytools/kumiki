@@ -255,10 +255,7 @@ const totalSlides = 1 + screenshots.length;
 
     bootPromise = (async () => {
       try {
-        const [THREE, { OrbitControls }] = await Promise.all([
-          import('three'),
-          import('three/examples/jsm/controls/OrbitControls.js'),
-        ]);
+        const THREE = await import('three');
 
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -270,14 +267,6 @@ const totalSlides = 1 + screenshots.length;
 
         const camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 200000);
         camera.up.set(0, 0, 1);
-
-        const controls3d = new OrbitControls(camera, canvas);
-        controls3d.enableDamping = true;
-        controls3d.dampingFactor = 0.1;
-        controls3d.enablePan = true;
-        controls3d.screenSpacePanning = true;
-        controls3d.minDistance = 150;
-        controls3d.maxDistance = 40000;
 
         // Lightweight studio lighting for matte Lambert timber materials.
         scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd8d2c5, 1.4));
@@ -327,36 +316,134 @@ const totalSlides = 1 + screenshots.length;
         const builtFrames = new Map<string, CachedFrame>();
         let currentGroup: import('three').Group | null = null;
         let rafId = 0;
-        let activeUntil = 0;
-        let pointerActive = false;
         let activeLoadSeq = 0;
 
-        function wake(ms = 800) {
-          activeUntil = Math.max(activeUntil, performance.now() + ms);
-          if (!rafId) rafId = window.requestAnimationFrame(tick);
+        // Direct 1-to-1 Kigumi-style spherical camera (no damping lag).
+        const target = new THREE.Vector3();
+        const rightVec = new THREE.Vector3();
+        const upVec = new THREE.Vector3();
+        let theta = Math.atan2(-1.05, 0.76);
+        let phi = Math.acos(0.62 / Math.hypot(0.76, -1.05, 0.62));
+        let distance = 4000;
+        let minDistance = 200;
+        let maxDistance = 40000;
+        const ORBIT_SPEED = 0.008;
+        const PHI_MIN = 0.06;
+        const PHI_MAX = Math.PI - 0.06;
+
+        function applyCamera() {
+          const sinPhi = Math.sin(phi);
+          camera.position.set(
+            target.x + distance * sinPhi * Math.cos(theta),
+            target.y + distance * sinPhi * Math.sin(theta),
+            target.z + distance * Math.cos(phi),
+          );
+          camera.lookAt(target);
         }
 
-        function tick(now: number) {
-          rafId = 0;
-          if (figures[0].hidden) return;
-          controls3d.update();
-          renderer.render(scene, camera);
-          if (pointerActive || now < activeUntil) {
-            rafId = window.requestAnimationFrame(tick);
-          }
+        function scheduleRender() {
+          if (rafId || figures[0].hidden) return;
+          rafId = window.requestAnimationFrame(() => {
+            rafId = 0;
+            if (figures[0].hidden) return;
+            applyCamera();
+            renderer.render(scene, camera);
+          });
         }
 
-        controls3d.addEventListener('change', () => wake(650));
-        controls3d.addEventListener('start', () => {
-          pointerActive = true;
+        // Pointer + touch orbit / pan / pinch-zoom.
+        const pointers = new Map<number, { x: number; y: number }>();
+        let dragMode: 'none' | 'orbit' | 'pan' | 'pinch' = 'none';
+        let lastX = 0;
+        let lastY = 0;
+        let lastPinchDist = 0;
+
+        function panByPixels(dx: number, dy: number) {
+          const h = Math.max(canvas.clientHeight, 1);
+          const scale = (2 * distance * Math.tan((camera.fov * Math.PI) / 360)) / h;
+          camera.updateMatrixWorld();
+          rightVec.setFromMatrixColumn(camera.matrixWorld, 0);
+          upVec.setFromMatrixColumn(camera.matrixWorld, 1);
+          target.addScaledVector(rightVec, -dx * scale);
+          target.addScaledVector(upVec, dy * scale);
+        }
+
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        canvas.addEventListener('pointerdown', (e) => {
           setPlaying(false);
           if (orbitHint) orbitHint.classList.add('faded');
-          wake(1000);
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (pointers.size === 1) {
+            dragMode = (e.button === 1 || e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+            lastX = e.clientX;
+            lastY = e.clientY;
+          } else if (pointers.size === 2) {
+            dragMode = 'pinch';
+            const [a, b] = Array.from(pointers.values());
+            lastPinchDist = Math.hypot(b.x - a.x, b.y - a.y);
+            lastX = (a.x + b.x) / 2;
+            lastY = (a.y + b.y) / 2;
+          }
         });
-        controls3d.addEventListener('end', () => {
-          pointerActive = false;
-          wake(800);
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!pointers.has(e.pointerId)) return;
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (dragMode === 'orbit' && pointers.size === 1) {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            theta -= dx * ORBIT_SPEED;
+            phi = Math.max(PHI_MIN, Math.min(PHI_MAX, phi - dy * ORBIT_SPEED));
+            scheduleRender();
+          } else if (dragMode === 'pan' && pointers.size === 1) {
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            panByPixels(dx, dy);
+            scheduleRender();
+          } else if (dragMode === 'pinch' && pointers.size === 2) {
+            const [a, b] = Array.from(pointers.values());
+            const dist = Math.hypot(b.x - a.x, b.y - a.y);
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2;
+            if (lastPinchDist > 1 && dist > 1) {
+              distance = Math.max(minDistance, Math.min(maxDistance, distance * (lastPinchDist / dist)));
+            }
+            panByPixels(mx - lastX, my - lastY);
+            lastPinchDist = dist;
+            lastX = mx;
+            lastY = my;
+            scheduleRender();
+          }
         });
+
+        const endPointer = (e: PointerEvent) => {
+          pointers.delete(e.pointerId);
+          if (pointers.size === 0) {
+            dragMode = 'none';
+          } else if (pointers.size === 1) {
+            const [only] = Array.from(pointers.values());
+            dragMode = 'orbit';
+            lastX = only.x;
+            lastY = only.y;
+          }
+        };
+        canvas.addEventListener('pointerup', endPointer);
+        canvas.addEventListener('pointercancel', endPointer);
+        canvas.addEventListener('lostpointercapture', endPointer);
+
+        canvas.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          setPlaying(false);
+          if (orbitHint) orbitHint.classList.add('faded');
+          const factor = Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.0018);
+          distance = Math.max(minDistance, Math.min(maxDistance, distance * factor));
+          scheduleRender();
+        }, { passive: false });
 
         function resize() {
           if (!viewerRoot) return;
@@ -366,7 +453,7 @@ const totalSlides = 1 + screenshots.length;
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           renderer.setSize(w, h, false);
-          wake(100);
+          scheduleRender();
         }
 
         function fitCamera(box: import('three').Box3) {
@@ -379,18 +466,18 @@ const totalSlides = 1 + screenshots.length;
           const aspect = Math.max(camera.aspect, 0.5);
           const fitH = radius / Math.sin(fovRad / 2);
           const fitW = radius / Math.sin(Math.atan(Math.tan(fovRad / 2) * aspect));
-          const dist = Math.max(fitH, fitW) * 1.05;
+          distance = Math.max(fitH, fitW) * 1.05;
+          minDistance = radius * 0.45;
+          maxDistance = radius * 6;
 
           // Isometric front-right 3/4 view matching Kigumi's default framing.
-          const dir = new THREE.Vector3(0.76, -1.05, 0.62).normalize();
-          camera.position.copy(center).addScaledVector(dir, dist);
-          camera.near = Math.max(dist / 200, 1);
-          camera.far = dist * 20;
+          theta = Math.atan2(-1.05, 0.76);
+          phi = Math.acos(0.62 / Math.hypot(0.76, -1.05, 0.62));
+          target.copy(center);
+          camera.near = Math.max(distance / 200, 1);
+          camera.far = distance * 20;
           camera.updateProjectionMatrix();
-          controls3d.target.copy(center);
-          controls3d.minDistance = radius * 0.45;
-          controls3d.maxDistance = radius * 6;
-          controls3d.update();
+          applyCamera();
         }
 
         function buildMerged(data: PackedFrame): CachedFrame {
@@ -452,7 +539,6 @@ const totalSlides = 1 + screenshots.length;
           canvas.classList.add('ready');
           if (poster) poster.classList.add('hidden-poster');
           if (loadingBadge) loadingBadge.hidden = true;
-          wake(200);
         }
 
         function setXray(on: boolean) {
@@ -461,7 +547,7 @@ const totalSlides = 1 + screenshots.length;
           for (const cached of builtFrames.values()) {
             if (cached.timberMesh) cached.timberMesh.material = mat;
           }
-          wake(100);
+          scheduleRender();
         }
 
         if (typeof ResizeObserver !== 'undefined') {
@@ -574,9 +660,8 @@ const totalSlides = 1 + screenshots.length;
     gap: 0.2rem;
     padding: 0.2rem;
     border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.96);
     border: 1px solid var(--rule-strong);
-    backdrop-filter: blur(6px);
     pointer-events: auto;
   }
   .pill {
@@ -600,9 +685,8 @@ const totalSlides = 1 + screenshots.length;
   }
   .pill-xray {
     pointer-events: auto;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.96);
     border-color: var(--rule-strong);
-    backdrop-filter: blur(6px);
   }
   .pill-xray[aria-pressed='true'] {
     background: var(--ink);
