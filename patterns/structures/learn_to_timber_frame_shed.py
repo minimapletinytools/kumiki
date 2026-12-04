@@ -523,36 +523,145 @@ def piece_drawing(frame: Frame, group: SymmetricTimberGroup) -> Drawing:
     return shop_drawing(name, timber, views)
 
 
+class _Members:
+    """The frame's members by path, and what the whole-frame drawings measure on them."""
+
+    def __init__(self, frame: Frame):
+        self.frame = frame
+        self.by_path = {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
+
+    def named(self, prefix: str) -> list:
+        """The timbers whose path starts with `prefix`, from south to north, then west to east."""
+        found = [cut.timber for path, cut in self.by_path.items() if path.startswith(prefix)]
+        return sorted(found, key=lambda timber: (round(_middle(timber)[1], 4), _middle(timber)[0]))
+
+    def facing(self, timber: Timber, x, y, z):
+        """`timber`'s long face toward world (x, y, z)."""
+        face = timber.get_closest_oriented_long_face_from_global_direction(create_v3(x, y, z))
+        return self.by_path[timber.ticket.path].face(face)
+
+    def end(self, timber: Timber, face: TimberFace):
+        return self.by_path[timber.ticket.path].face(face)
+
+    def centre(self, timber: Timber, x, y, z):
+        """`timber`'s centre plane square to world (x, y, z)."""
+        across_x = abs(_dot([float(v) for v in timber.get_face_direction_global(F.RIGHT)], (x, y, z))) > 0.9
+        return self.by_path[timber.ticket.path].feature(
+            "ptw.centerplane_left_right" if across_x else "ptw.centerplane_front_back")
+
+    def brace_corners(self, brace: Timber) -> tuple:
+        """A knee brace's inner corners: (the post it leans from, the corner on the post, the beam it
+        reaches, the corner on the beam). Each corner is where the brace's inner arris meets its shoulder."""
+        cut = self.by_path[brace.ticket.path]
+        ends = {}
+        for joint in self.frame.source_joints:
+            if any(c.timber is brace for c in joint.cuttings.values()):
+                other = _other(joint, brace)
+                vertical = abs(float(other.get_length_direction_global()[2])) > 0.9
+                ends["post" if vertical else "beam"] = (other, joint.feature(MT.SHOULDER, on=brace))
+        post, beam = ends["post"][0], ends["beam"][0]
+        arris = min(("rptw.front_left", "rptw.front_right", "rptw.back_left", "rptw.back_right"),
+                    key=lambda name: _to_axis(_arris_middle(cut, name), post) + _to_axis(_arris_middle(cut, name), beam))
+        return post, cut.corner(arris, ends["post"][1]), beam, cut.corner(arris, ends["beam"][1])
+
+
+def _middle(timber: Timber) -> list:
+    middle = timber.get_bottom_position_global() + timber.get_length_direction_global() * (timber.length / 2)
+    return [float(v) for v in middle]
+
+
+def _arris_middle(cut: CutTimber, name: str) -> list:
+    """The middle of a timber's arris `name`, in the world."""
+    timber = cut.timber
+    point, run = _local(cut.feature(name))
+    along = (float(timber.length) / 2 - point[2]) / run[2]
+    local = [p + r * along for p, r in zip(point, run)]
+    axes = [timber.get_face_direction_global(face) for face in (F.RIGHT, F.FRONT)] + [timber.get_length_direction_global()]
+    world = timber.get_bottom_position_global() + sum((axis * value for axis, value in zip(axes, local)), create_v3(0, 0, 0))
+    return [float(v) for v in world]
+
+
+def _to_axis(point: list, timber: Timber) -> float:
+    """How far `point` is from `timber`'s centreline."""
+    origin = [float(v) for v in timber.get_bottom_position_global()]
+    run = [float(v) for v in timber.get_length_direction_global()]
+    offset = [p - o for p, o in zip(point, origin)]
+    along = _dot(offset, run)
+    return math.sqrt(max(_dot(offset, offset) - along * along, 0.0))
+
+
 def overview_drawing(frame: Frame) -> Drawing:
-    """The shed's members seen from the south, the east and above: its overall size and heights."""
-    by_path = {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
+    """The shed seen from the south, the east and above. Posts and rafters are spaced centreline to
+    centreline, everything else from a face; a spacing that repeats is given once."""
+    m = _Members(frame)
+    south_sill, north_sill = m.named("South Mudsill")[0], m.named("North Mudsill")[0]
+    west_sill, east_sill = m.named("West Mudsill")[0], m.named("East Mudsill")[0]
+    tie_beam, east_plate = m.named("South Tie Beam")[0], m.named("East Top Plate")[0]
+    ground, sill_top = m.facing(south_sill, 0, 0, -1), m.facing(south_sill, 0, 0, 1)
+    east_posts = [m.named("southeast-corner-post")[0], *m.named("east-mid-post"), m.named("northeast-corner-post")[0]]
+    rafters = m.named("East Rafter")
+    pitch = MeasurementKind.parse("projected_angle")
 
-    def facing(path, x, y, z):
-        cut = by_path[path]
-        return cut.face(cut.timber.get_closest_oriented_long_face_from_global_direction(create_v3(x, y, z)))
-
-    ground = facing("South Mudsill", 0, 0, -1)
+    # The South wall: the gable bent, its girts and braces, and the roof's pitch.
+    gable_post, brace_on_post, gable_beam, brace_on_beam = m.brace_corners(m.named("South SW Brace")[0])
+    south_girt = m.named("South West Girt")[0]
     south = Viewport(label="South", camera=View.world("front", scale=1 / 48), measurements=[
-        Measure(facing("West Mudsill", -1, 0, 0), facing("East Mudsill", 1, 0, 0), placement=Beside(BELOW)),
-        Measure(ground, facing("South Mudsill", 0, 0, 1), placement=Beside(LEFT)),
-        Measure(ground, facing("South Tie Beam", 0, 0, 1), placement=Beside(LEFT, 2)),
+        Measure(m.centre(m.named("southwest-corner-post")[0], 1, 0, 0), m.centre(east_posts[0], 1, 0, 0), placement=Beside(BELOW)),
+        Measure(m.facing(west_sill, -1, 0, 0), m.facing(east_sill, 1, 0, 0), placement=Beside(BELOW, 2)),
+        Measure(ground, sill_top, placement=Beside(LEFT)),
+        Measure(ground, m.facing(tie_beam, 0, 0, 1), placement=Beside(LEFT, 2)),
+        Measure(sill_top, m.facing(south_girt, 0, 0, 1), placement=Beside(RIGHT)),
+        Measure(m.facing(gable_beam, 0, 0, -1), brace_on_post, placement=Beside(RIGHT, 2)),
+        Measure(m.facing(gable_post, 1, 0, 0), brace_on_beam, placement=Beside(ABOVE)),
+        Measure(m.facing(rafters[0], 0, 0, 1), m.facing(tie_beam, 0, 0, 1), kind=pitch),
     ])
+
+    # The East wall: its post bays, girts and braces, and the rafters along it.
+    wall_post, wall_brace_on_post, plate, wall_brace_on_beam = m.brace_corners(m.named("East SE Brace")[0])
+    east_girt = m.named("East Girt")[0]
     east = Viewport(label="East", camera=View.world("right", scale=1 / 48), measurements=[
-        Measure(facing("South Mudsill", 0, -1, 0), facing("North Mudsill", 0, 1, 0), placement=Beside(BELOW)),
-        Measure(by_path["East Top Plate"].face(F.BOTTOM), by_path["East Top Plate"].face(F.TOP), placement=Beside(BELOW, 2)),
-        Measure(ground, facing("East Top Plate", 0, 0, 1), placement=Beside(RIGHT)),
+        Measure(m.centre(east_posts[0], 0, 1, 0), m.centre(east_posts[1], 0, 1, 0), placement=Beside(BELOW)),
+        Measure(m.facing(south_sill, 0, -1, 0), m.facing(north_sill, 0, 1, 0), placement=Beside(BELOW, 2)),
+        Measure(ground, m.facing(east_plate, 0, 0, 1), placement=Beside(RIGHT)),
+        Measure(sill_top, m.facing(east_girt, 0, 0, 1), placement=Beside(LEFT)),
+        Measure(m.facing(plate, 0, 0, -1), wall_brace_on_post, placement=Beside(LEFT, 2)),
+        Measure(m.facing(wall_post, 0, 1, 0), wall_brace_on_beam, placement=Beside(ABOVE)),
+        # The end pair to the gable pair, then one of the evenly spaced pairs between the gables.
+        Measure(m.centre(rafters[0], 0, 1, 0), m.centre(rafters[1], 0, 1, 0), placement=Beside(ABOVE, 2)),
+        Measure(m.centre(rafters[1], 0, 1, 0), m.centre(rafters[2], 0, 1, 0), placement=Beside(ABOVE, 2)),
     ])
     plan = Viewport(label="Plan", camera=View.world("top", scale=1 / 48), measurements=[
-        Measure(facing("West Mudsill", -1, 0, 0), facing("East Mudsill", 1, 0, 0), placement=Beside(BELOW)),
-        Measure(facing("South Mudsill", 0, -1, 0), facing("North Mudsill", 0, 1, 0), placement=Beside(LEFT)),
+        Measure(m.facing(west_sill, -1, 0, 0), m.facing(east_sill, 1, 0, 0), placement=Beside(BELOW)),
+        Measure(m.facing(south_sill, 0, -1, 0), m.facing(north_sill, 0, 1, 0), placement=Beside(LEFT)),
     ])
     return Drawing(name="Learn to timber frame shed", timbers=[cut.timber for cut in frame.cut_timbers],
                    viewports=[covering_page(columns(rows(south, east), rows(plan, Viewport(label="Preview"))))])
 
 
+def floor_drawing(frame: Frame) -> Drawing:
+    """The mudsills and floor joists from above: where the first joist is, and the joists' spacing."""
+    m = _Members(frame)
+    south_sill, north_sill = m.named("South Mudsill")[0], m.named("North Mudsill")[0]
+    west_sill, east_sill = m.named("West Mudsill")[0], m.named("East Mudsill")[0]
+    joists = m.named("Floor Joist")
+    # Joists are evenly spaced, so the first gap and one spacing say where all of them are.
+    measurements = [
+        Measure(m.facing(west_sill, -1, 0, 0), m.facing(east_sill, 1, 0, 0), placement=Beside(BELOW)),
+        Measure(m.facing(south_sill, 0, -1, 0), m.facing(north_sill, 0, 1, 0), placement=Beside(LEFT, 2)),
+        Measure(m.facing(south_sill, 0, 1, 0), m.facing(joists[0], 0, -1, 0), placement=Beside(LEFT)),
+    ]
+    if len(joists) > 1:
+        measurements.append(Measure(m.facing(joists[0], 0, -1, 0), m.facing(joists[1], 0, -1, 0), placement=Beside(LEFT)))
+    timbers = [south_sill, north_sill, west_sill, east_sill, *joists]
+    plan = Viewport(label="Plan", camera=View.world("top", scale=1 / 32), measurements=measurements)
+    return Drawing(name="Mudsills and floor joists", timbers=timbers,
+                   viewports=[covering_page(columns(plan, Viewport(label="Preview")))])
+
+
 def shed_drawings(frame: Frame) -> list:
-    """The shed's drawings: an overview, then a shop drawing per distinct piece."""
-    return [overview_drawing(frame), *(piece_drawing(frame, group) for group in match_timbers(frame.cut_timbers))]
+    """The shed's drawings: the whole frame, its floor, then a shop drawing per distinct piece."""
+    return [overview_drawing(frame), floor_drawing(frame),
+            *(piece_drawing(frame, group) for group in match_timbers(frame.cut_timbers))]
 
 
 @frame
