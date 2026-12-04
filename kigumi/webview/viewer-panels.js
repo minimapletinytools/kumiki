@@ -7,7 +7,8 @@
  */
 
 import { TIMBER_TEXTURES } from './timber-grain.js';
-import { html } from 'lit';
+import { optionTooltip, showOptionTooltip, hideOptionTooltip } from './option-tooltip.js';
+import { html, nothing } from 'lit';
 
 let t;
 let KigumiUnits;
@@ -41,7 +42,11 @@ export class ViewerSettingsPanel {
             ? t('viewer.options.footprint.color.transparent')
             : t(`viewer.options.footprint.color.${colorId}`));
         return html`
-            <section id="render-controls" aria-label=${t('viewer.options.ariaLabel')}>
+            <section
+                id="render-controls"
+                aria-label=${t('viewer.options.ariaLabel')}
+                @mouseover=${showOptionTooltip}
+                @mouseleave=${hideOptionTooltip}>
                 <!-- Save belongs to the panel, not to any one section: it writes
                      every option down, and sitting at the end of the common list
                      it read as belonging to the 3D settings it sat above. -->
@@ -275,7 +280,7 @@ export class ViewerSettingsPanel {
                     <input id="export-accessories-toggle" type="checkbox" .checked=${this.app.exportAccessoriesEnabled}>
                     ${t('viewer.options.export.includeAccessories')}
                 </label>
-                <label title=${t('viewer.options.export.printClearance.title')}>
+                <label data-tooltip=${optionTooltip(t, 'viewer.options.export.printClearance') ?? nothing}>
                     ${t('viewer.options.export.printClearance')}
                     <input id="export-clearance-input" type="number" min="0" step="0.05" .value=${String(this.app.exportClearanceMm)}>
                 </label>

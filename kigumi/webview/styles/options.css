@@ -437,3 +437,21 @@ kigumi-app[data-theme="light"] {
     font-size: 10px;
     font-weight: 600;
 }
+/* An option's hover explanation (option-tooltip.js). */
+[data-tooltip] {
+    cursor: help;
+}
+.option-tooltip {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    max-width: 240px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--hv-control-border-strong);
+    background: var(--hv-control-bg-solid);
+    color: var(--hv-text);
+    font: 11px/1.35 'Segoe UI', sans-serif;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
