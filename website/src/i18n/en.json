@@ -7,7 +7,6 @@
       "label": "Site",
       "try": "Try it",
       "joints": "Joints",
-      "guides": "Guides",
       "docs": "Docs",
       "videos": "Videos",
       "github": "GitHub"
@@ -29,7 +28,6 @@
       "overview": "Overview",
       "concepts": "Concepts",
       "jointCatalog": "Joint catalog",
-      "guides": "Guides",
       "apiReference": "API reference",
       "forAgents": "For agents",
       "authoringInstructions": "Authoring instructions",
@@ -115,7 +113,6 @@
           "Patterns compose: the same brace can be used under each beam",
           "Author your design together with any AI agent"
         ],
-        "link": "Read the timber frame shed guide",
         "imageAlt": "Python source declaring mitered and keyed lap joints at a frame corner",
         "secondAlt": "Oscar's Shed built in real life from the Kumiki timber frame model"
       },
@@ -156,7 +153,6 @@
           "Generated and customized in code, where the drawing is part of the design",
           "Add a dimension by hand in Kigumi, and export sheets as PNG"
         ],
-        "link": "Read the shop drawings guide",
         "imageAlt": "A generated shop drawing sheet: front elevation, plan, side elevation and isometric",
         "secondAlt": "Dimensioned shop drawing of a crosspiece showing each face alongside a 3D view of its tenon and peg hole"
       },
@@ -199,9 +195,6 @@
     "ownAgentBody": "Claude Code, Codex and others can write frames too. Give them the <a href=\"{instructions}\">authoring instructions</a>, and turn on Kigumi’s MCP server in the app so they can build frames and see them.",
     "promptCaption": "For example",
     "prompt": "Make me a cute saw horse. It has 2 horizontal feet on a 1′×2′ footprint, with two vertical legs on top of the feet, and a horizontal beam resting on top of the 2 legs. There should also be a stretcher connecting the 2 legs in the middle. Join everything with mortise and tenon joinery with square pegs please!",
-    "guidesTitle": "Guides & workflows",
-    "guidesLead": "How Kumiki handles real timber-frame buildings, Japanese joinery, shop drawings, and CNC export.",
-    "guidesAll": "All guides",
     "faqTitle": "Questions",
     "faqs": [
       {

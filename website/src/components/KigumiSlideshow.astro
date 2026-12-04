@@ -511,13 +511,14 @@ const totalSlides = 1 + screenshots.length;
   figure { margin: 0; }
   .stage {
     position: relative;
-    aspect-ratio: 1440 / 920;
+    height: clamp(320px, 55vh, 520px);
+    width: 100%;
     background: #f6f6f2;
     overflow: hidden;
   }
-  .shot-link { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+  .shot-link { display: block; width: 100%; height: 100%; cursor: zoom-in; background: var(--sheet); }
   .shot-link:focus-visible { outline-offset: -3px; }
-  .stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .stage-3d .poster {
     position: absolute;
     inset: 0;

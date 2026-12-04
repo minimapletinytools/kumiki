@@ -11,14 +11,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const browserBuild = import.meta.env.PUBLIC_KIGUMI_TRY;
 const browserUrl = browserBuild === 'true' ? `${base}/try/` : 'https://kumiki.build/try/';
 const s = strings(lang).home;
-const guidesStrings = strings(lang).guides;
 
 const featureDefs = [
   { id: 'joinery', page: '/joints', image: 'half_blind_cross_lap_joint_xray.png', second: 'mortise_tenon_brace_joint.png' },
-  { id: 'drawings', page: '/guides/woodworking-shop-drawings', image: 'kigumi-shed-shop-drawing.webp', second: 'kigumi-crosspiece-drawing.webp', beta: true },
+  { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', second: 'kigumi-crosspiece-drawing.webp', beta: true },
   { id: 'assembly', image: 'feature_assembly.png', second: 'feature_assembly_2.png', beta: true },
   { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'double_sawhorse_xray.png' },
-  { id: 'program', page: '/guides/timber-frame-shed-cad', image: 'feature_code.png', second: 'oscarshed_built.png' },
+  { id: 'program', image: 'feature_code.png', second: 'oscarshed_built.png' },
 ] as const;
 
 const features = featureDefs.map(({ id, image, second, ...rest }) => {
@@ -36,19 +35,6 @@ const features = featureDefs.map(({ id, image, second, ...rest }) => {
   };
 });
 
-const guideSlugs = [
-  'timber-frame-shed-cad',
-  'japanese-joinery-cad',
-  'woodworking-shop-drawings',
-  'cnc-step-timber-framing',
-] as const;
-
-const guideCards = guideSlugs.map((slug) => ({
-  slug,
-  href: localePath(lang, `/guides/${slug}`),
-  ...guidesStrings.items[slug],
-}));
-
 const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/photos/${name}.png`, alt }));
 ---
 <Layout
@@ -63,21 +49,25 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 >
   <div class="column">
     <section class="hero">
-      <h1>{s.heroTitle}</h1>
-      <div class="hero-preview"><KigumiSlideshow lang={lang} /></div>
-      <div class="hero-copy">
-        <p class="tagline">{s.tagline}</p>
-        <div class="cta">
-          <a class="btn btn-primary" id="download" href={appDownloads.macArm}
-             data-mac={appDownloads.macArm} data-windows={appDownloads.windows} data-other={localePath(lang, '/install')}
-             data-windows-label={s.downloadWindows} data-other-label={s.getKigumi}>
-            {s.downloadMac}
-          </a>
-          {browserBuild !== 'false' && <a class="btn browser" href={browserUrl}>{s.tryInBrowser}</a>}
+      <div class="hero-top">
+        <div class="hero-intro">
+          <h1>{s.heroTitle}</h1>
+          <p class="tagline">{s.tagline}</p>
         </div>
-        <a class="btn btn-sm quiet github" href="https://github.com/minimapletinytools/kumiki" target="_blank" rel="noreferrer">{s.github}</a>
-        <p class="also" set:html={fill(s.also, { version: kigumiVersion, ...appDownloads, marketplace })} />
+        <div class="hero-actions">
+          <div class="cta">
+            <a class="btn btn-primary" id="download" href={appDownloads.macArm}
+               data-mac={appDownloads.macArm} data-windows={appDownloads.windows} data-other={localePath(lang, '/install')}
+               data-windows-label={s.downloadWindows} data-other-label={s.getKigumi}>
+              {s.downloadMac}
+            </a>
+            {browserBuild !== 'false' && <a class="btn browser" href={browserUrl}>{s.tryInBrowser}</a>}
+            <a class="btn quiet" href="https://github.com/minimapletinytools/kumiki" target="_blank" rel="noreferrer">{s.github}</a>
+          </div>
+          <p class="also" set:html={fill(s.also, { version: kigumiVersion, ...appDownloads, marketplace })} />
+        </div>
       </div>
+      <div class="hero-preview"><KigumiSlideshow lang={lang} /></div>
       <p class="community">
         <span>{s.community}</span>
         <a class="btn btn-sm quiet" href="https://discord.gg/cQhUG7WJ8" target="_blank" rel="noreferrer">
@@ -191,25 +181,6 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
       </figure>
     </section>
 
-    <section class="guides-strip" id="guides">
-      <div class="guides-strip-head">
-        <div>
-          <h2>{s.guidesTitle}</h2>
-          <p class="section-lead">{s.guidesLead}</p>
-        </div>
-        <a class="btn btn-sm btn-secondary" href={localePath(lang, '/guides')}>{s.guidesAll} →</a>
-      </div>
-      <div class="guides-grid">
-        {guideCards.map((card) => (
-          <a class="guide-card" href={card.href}>
-            <span class="kicker">{card.kicker}</span>
-            <h3>{card.shortTitle}</h3>
-            <p>{card.summary}</p>
-          </a>
-        ))}
-      </div>
-    </section>
-
     <section class="faq" id="faq">
       <h2>{s.faqTitle}</h2>
       <div class="faq-list">
@@ -308,40 +279,60 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 <style>
   /* ── Hero ── */
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "heading preview" "copy preview" "community community";
-    gap: 1.4rem 2.5rem;
-    align-items: center;
-    padding: 3rem 0 5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    padding: 0.5rem 0 3.75rem;
   }
-  .hero h1 { grid-area: heading; align-self: end; font-size: clamp(2.2rem, 4vw, 3.05rem); text-wrap: balance; }
-  .hero-preview { grid-area: preview; min-width: 0; }
-  .hero-copy { grid-area: copy; align-self: start; }
-  .hero h1:lang(ja) { max-width: 12em; }
-  .tagline { margin: 0; font-size: 1.12rem; color: var(--ink-soft); max-width: 34rem; }
-  .cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-  .hero-copy .cta { flex-wrap: nowrap; gap: 0.5rem; }
-  .hero-copy .cta .btn { padding-inline: clamp(0.65rem, 1.4vw, 1.1rem); text-align: center; }
+  .hero-top {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
+    gap: 1rem 2rem;
+    align-items: end;
+  }
+  .hero-intro h1 {
+    font-size: clamp(1.95rem, 3.15vw, 2.55rem);
+    text-wrap: balance;
+  }
+  .hero-intro h1:lang(ja) { max-width: 18em; }
+  .tagline {
+    margin: 0.55rem 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    max-width: 44rem;
+  }
+  .hero-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+  }
+  .cta { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.75rem; }
+  .hero-actions .cta { margin-top: 0; justify-content: flex-end; }
+  .hero-preview {
+    width: 100%;
+    min-width: 0;
+    box-shadow: 0 14px 38px -20px rgba(30, 31, 34, 0.28);
+    border-radius: var(--radius);
+  }
   .browser { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); }
   .browser:hover { background: var(--accent); color: white; }
   .quiet { color: var(--ink-soft); background: transparent; border-color: var(--rule); }
   .quiet:hover { color: var(--ink); background: var(--sheet); border-color: var(--rule-strong); }
-  .github { margin-top: 0.75rem; }
   .community {
-    grid-area: community;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin: 1rem 0 0;
-    padding-top: 1.25rem;
+    margin: 0.25rem 0 0;
+    padding-top: 1.15rem;
     border-top: 1px solid var(--rule);
     color: var(--ink-soft);
   }
   .community span { margin-right: 0.5rem; }
   .community svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  .also { margin-top: 1.1rem; font-size: 0.9rem; color: var(--ink-faint); max-width: 32rem; }
+  .also { margin-top: 0.7rem; font-size: 0.86rem; color: var(--ink-faint); max-width: 28rem; }
 
   /* ── How it works (vertical scannable sections) ── */
   .features-head {
@@ -464,37 +455,6 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
   .prompt figcaption { font-size: 0.85rem; color: var(--ink-faint); margin-bottom: 0.4rem; }
   .prompt blockquote { margin: 0; font-family: var(--serif); font-size: 1.1rem; line-height: 1.65; }
 
-  /* ── Guides strip ── */
-  .guides-strip { padding: 5.5rem 0 0; }
-  .guides-strip-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-  }
-  .guides-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-    margin-top: 2rem;
-  }
-  .guide-card {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    padding: 1.2rem 1.25rem;
-    background: var(--sheet);
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius);
-    color: var(--ink);
-    transition: border-color 0.15s ease;
-  }
-  .guide-card:hover { border-color: var(--accent); text-decoration: none; }
-  .guide-card .kicker { margin: 0; font-size: 0.82rem; }
-  .guide-card h3 { font-size: 1.02rem; }
-  .guide-card p { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.5; }
-
   /* ── FAQ ── */
   .faq { padding: 5.5rem 0 5rem; max-width: 52rem; }
   .faq-list { margin-top: 1.75rem; border-top: 1px solid var(--rule-strong); }
@@ -559,19 +519,20 @@ const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/
 
   /* ── Narrow screens ── */
   @media (max-width: 900px) {
-    .hero, .feature-row, .feature-row--alt { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-top, .feature-row, .feature-row--alt { grid-template-columns: 1fr; gap: 1.5rem; }
+    .hero-actions { align-items: flex-start; text-align: left; }
+    .hero-actions .cta { justify-content: flex-start; }
     .feature-row--alt .panel-media { order: 0; }
-    .hero { grid-template-areas: "heading" "preview" "copy" "community"; gap: 1.4rem; padding: 1.5rem 0 3.5rem; }
-    .grid, .guides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero { padding: 1.25rem 0 3rem; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .agents-ways { grid-template-columns: 1fr; }
     .agents-ways > div, .agents-ways > div + div { padding: 1.5rem 0 0; border-left: 0; }
     .agents-ways > div + div { margin-top: 1.5rem; border-top: 1px solid var(--rule); }
     .band-inner { padding: 3.5rem 1.5rem; }
-    .gallery, .agents, .guides-strip, .faq { padding-top: 3.5rem; }
+    .gallery, .agents, .faq { padding-top: 3.5rem; }
   }
   @media (max-width: 560px) {
     .community span { flex-basis: 100%; }
-    .guides-grid { grid-template-columns: 1fr; }
     .column, .band-inner { padding-left: 1rem; padding-right: 1rem; }
   }
 </style>
