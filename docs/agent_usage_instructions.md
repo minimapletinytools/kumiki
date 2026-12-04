@@ -235,6 +235,7 @@ A dimension's `placement` is `Auto()` (the default, placed clear of the work), `
 
 The best way to add drawings to to manually add them in code. Examples:
 - `patterns/structures/my_cute_frame.py` for a small frame
+- `patterns/structures/learn_to_timber_frame_shed.py` for a large one whose views follow its joints
 - `hidden_structures/cat_corner_cot.py` for a large one with helpers):
 
 #### What to draw
@@ -282,11 +283,11 @@ The best way to add drawings to to manually add them in code. Examples:
 
 ### Automatic Drawings
 
-Drawings can also be automtaically generated using `with_auto_drawings` e.g. `with_auto_drawings(frame, fixed_path="beam")` however the automatic mesauring placement is not very ergonomic yet. Not recommended except for quick looks and research purposes. Prefer building your own drawings or modifying the auto generated one. To change the generated ones, `with_drawings(frame, edit, fixed_path="beam")` calls `edit(drawings)` once they are made: `drawings.piece("post").view("Front").measure(a, b)` adds a dimension, `.remove(a, b)` takes one away, and `drawings.add(drawing)` adds a drawing of your own.
+Deprecated: `with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing` (`kumiki.drawings.auto_drawings`) generate drawings, but don't use them in new frames. Draw by hand instead.
 
 ### Deferring drawing generation and other slow work.
 
-Generating drawings can take seconds. Put that work in a finishing routine: a function inside the frame function, handed a `Finishing`. Kigumi shows the frame first, then runs the routine in the background and lists each drawing as it is added. `with_auto_drawings` already works this way.
+Generating drawings can take seconds. Put that work in a finishing routine: a function inside the frame function, handed a `Finishing`. Kigumi shows the frame first, then runs the routine in the background and lists each drawing as it is added.
 
 ```python
 @frame

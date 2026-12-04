@@ -192,43 +192,28 @@ shape it joins) stays put. Kigumi's export options have a print clearance field 
 
 ## Drawings
 
-drawings can be automatically generated but the results aren't so great.
+Draw by hand: a `Drawing` of the timbers, with `Measure`s between their features in each view.
 
 ```python
-from kumiki.drawings.auto_drawings import with_auto_drawings
+from kumiki.drawings.drawing import Drawing, shop_drawing_viewports
+from kumiki.drawings.measure import Measure, Beside, DimensionSide
 ...
-frame = Frame.from_joints(..)
-frame = with_auto_drawings(frame, fixed_path="beam")   # a plan measured from the timber "beam", and a shop drawing per distinct piece
-
-# or a shop drawing for just one timber, `post`, generated after the frame is shown
-from kumiki.drawings.auto_drawings import piece_drawing
-from kumiki.csg.symmetry import SymmetricTimberGroup
-from kumiki.finishing import Finishing
-def post_drawing(finishing: Finishing) -> None:
-    finishing.add_drawing(piece_drawing(SymmetricTimberGroup(frame.cut_timber_of(post), ())))
-frame = frame.with_finishing(post_drawing)
-
-# or the generated drawings, changed: a dimension added to the post's Front view, below the work
-from kumiki.drawings.auto_drawings import with_drawings
-def edit(drawings):
-    post_cut = drawings.piece("post").cut_timbers[0]
-    drawings.piece("post").view("Front").measure(post_cut.face(TimberFace.BOTTOM),
-                                                 joint.feature(MortiseAndTenonFeatures.SHOULDER),
-                                                 placement=Beside(DimensionSide.BELOW, lane=1))
-frame = with_drawings(frame, edit, fixed_path="beam")
-
-return frame
+post = frame.cut_timber_of(post_timber)
+shop = Drawing(name="post", timbers=[post.timber], viewports=shop_drawing_viewports(),
+               measurements={"Front": [Measure(post.face(TimberFace.BOTTOM), joint.feature(MortiseAndTenonFeatures.SHOULDER),
+                                               placement=Beside(DimensionSide.BELOW, lane=1))]})
+frame = replace(frame, drawings=[shop])
 ```
 
-To add measurements by manually, make a `Drawing` whose `measurements` are `Measure(feature_a, feature_b)`s between features found with `find_feature`, and add it from a finishing routine (`frame.with_finishing`, `Finishing.add_drawing`). Use the `kumiki_source` tool to see the following files:
+`with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing` (kumiki/drawings/auto_drawings.py) generate drawings; they are deprecated.
 
-- `kumiki/drawings/auto_drawings.py`: `with_auto_drawings`, `with_drawings`, and `plan_drawing` / `piece_drawing` to start from a generated drawing
+Slow drawing work can go in a finishing routine (`frame.with_finishing`, `Finishing.add_drawing`). Use the `kumiki_source` tool to see the following files:
+
 - `kumiki/drawings/drawing.py`: `Drawing`, `Viewport` (named by its label or `id`), `View`, `shop_drawing_viewports()`, `elevation_viewports()`
 - `kumiki/drawings/measure.py`: `Measure`, and its placements `Auto`, `Beside`, `Offset`
 - `Joint.feature`, `CutTimber.feature` / `face` / `edge` / `corner` (kumiki/timber.py), and the names in `kumiki/joints/workshop/feature_names.py`, name the features to measure between; the `describe` tool lists them for a timber
 - `kumiki/finishing.py`: `Finishing`
-- an example: `patterns/structures/dovetailed_sawhorse.py`; and "Generating drawings" in `agent_usage_instructions.md`
-- drawn by hand, no generation: `patterns/structures/my_cute_frame.py` (small), `hidden_structures/cat_corner_cot.py` (a whole frame, with helpers); and "Drawing by hand" in `agent_usage_instructions.md`
+- drawn by hand, no generation: `patterns/structures/my_cute_frame.py` (small), `patterns/structures/learn_to_timber_frame_shed.py` (a whole frame, views from its joints), `hidden_structures/cat_corner_cot.py` (a whole frame, with helpers); and "Drawing by hand" in `agent_usage_instructions.md`
 - `unknown_features(frame, drawing)` (kumiki/drawings/auto_drawings.py): what a one-piece drawing's dimensions leave unknown, from the feature solver
 
 
@@ -246,11 +231,11 @@ purpose, a short concept list, and implementation details. Public examples live 
 | [Wedged twin-tenon bench](../patterns/structures/wedged_tenon_bench.py) | Arched slab feet with two through-tenons per foot and two flush wedges per tenon | None |
 | [Double-sawhorse workbench](../patterns/structures/doublesawhorseworkbench.py) | Furniture; through/stopped tenons; cross-lapped stretcher and tool tray | None; source dimensions |
 | [Coffee table](../patterns/structures/coffee_table.py) | Furniture; several joints meeting shared legs; tusked stretchers and decorative cuts | None; source dimensions |
-| [Dovetailed sawhorse](../patterns/structures/dovetailed_sawhorse.py) | Non-square construction; splayed legs; tapered dovetails; drawings and router templates | Sizing and angles: height, timber dimensions, leg spacing and splay; separate template-tool controls |
+| [Dovetailed sawhorse](../patterns/structures/dovetailed_sawhorse.py) | Non-square construction; splayed legs; tapered dovetails; router templates | Sizing and angles: height, timber dimensions, leg spacing and splay; separate template-tool controls |
 | [Wood character](../patterns/structures/ki_kanji.py) | Small sculpture; diagonal members; splined and pegged joints; curved profiles | None; source dimensions |
 | [Cross-lapped post](../patterns/structures/multi_cross_lap_post.py) | Three boards at 60-degree plan intervals; round stock; multi-member joinery | None; source dimensions and count |
 | [Oscar's shed](../patterns/structures/oscarshed.py) | Small standard timber-frame building; **single-pitch rafters** housed in unequal-height plates | None; source dimensions and counts |
-| [Timber-frame shed](../patterns/structures/learn_to_timber_frame_shed.py) | Medium standard frame; floor joists; angled braces; **paired rafters joined at the peak** with collars | Structural counts: joists, rafter pairs, intermediate posts; sizing: footprint |
+| [Timber-frame shed](../patterns/structures/learn_to_timber_frame_shed.py) | Medium standard frame; floor joists; angled braces; **paired rafters joined at the peak** with collars; shop drawings by hand | Structural counts: joists, rafter pairs, intermediate posts; sizing: footprint |
 | [120-square-foot tiny house](../patterns/structures/tinyhouse120.py) | Medium standard frame; king posts and ridge beam; **ridge-supported rafters** with eave extensions | None; source dimensions and counts |
 | [Multiple frames: pavilion yard](../patterns/structures/multiple_frames.py) | Multiple frames in one file; roofed timber pavilion; simple building models as context | Shared model spacing/height; independent pavilion member sizes, roof rise and rafter count |
 

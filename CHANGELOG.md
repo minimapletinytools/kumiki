@@ -11,7 +11,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Deprecated
+- Generated drawings: `with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing`. Draw by hand (`Drawing`, `Measure`).
+
+#### Changed
+- The dovetailed sawhorse example no longer generates drawings.
+
 #### Added
+- The timber frame shed example has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
 - `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
 - The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.
 - Print clearance: `with_print_clearance` marks a CSG's faces, some faces by name, or a joint's cuts (`on=` a timber);
