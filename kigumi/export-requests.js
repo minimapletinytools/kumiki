@@ -27,9 +27,15 @@ function clearanceOf(message) {
     return Number.isFinite(clearance) && clearance > 0 ? clearance : 0;
 }
 
+/** A request's export scale: a positive ratio, else 1. */
+function scaleOf(message) {
+    const scale = Number(message && message.scale);
+    return Number.isFinite(scale) && scale > 0 ? scale : 1;
+}
+
 /** Exports the frame in one format; returns `{ format, writtenFiles, outputDir }`, or throws after saying so. */
 async function exportFrame(session, format, includeCombined = true, includeIndividuals = true, includeAccessories = true,
-    clearance = 0) {
+    clearance = 0, scale = 1) {
     if (!session.runnerSession) {
         return;
     }
@@ -54,6 +60,7 @@ async function exportFrame(session, format, includeCombined = true, includeIndiv
             includeIndividuals: Boolean(includeIndividuals),
             includeAccessories: Boolean(includeAccessories),
             clearance,
+            scale,
         });
 
         const writtenFiles = Array.isArray(result && result.files) ? result.files : [];
@@ -117,6 +124,7 @@ async function exportFormats(session, message) {
                 includeIndividuals,
                 includeAccessories,
                 clearanceOf(message),
+                scaleOf(message),
             );
             if (result && Array.isArray(result.writtenFiles)) {
                 allWrittenFiles.push(...result.writtenFiles);
@@ -166,6 +174,7 @@ async function exportMember(session, message) {
             format,
             outputDir,
             clearance: clearanceOf(message),
+            scale: scaleOf(message),
         });
         const writtenFiles = Array.isArray(result && result.files) ? result.files : [];
         const summary = `Kigumi exported ${formatLabel} for '${memberKey}' to ${writtenFiles[0] || outputDir}`;

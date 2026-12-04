@@ -185,10 +185,11 @@ joint = with_print_clearance(joint, on=post)                                   #
 joint = with_print_clearance(joint, MortiseAndTenonFeatures.MORTISE_LEFT, on=post)  # just one face
 waste = with_print_clearance(waste)                                            # every face of a CSG
 export_cut_timber_stl(cut, "post.stl", clearance=mm(0.2))                      # also export_frame_stl / _3mf
+export_frame_stl(frame, "out", scale=0.1, clearance=mm(0.2))                   # a 1:10 model; the clearance is not scaled
 ```
 
 Clearance takes material away: a cut-out shape grows, a solid one shrinks. A face blended into the body (shared with a
-shape it joins) stays put. Kigumi's export options have a print clearance field (STL and 3MF).
+shape it joins) stays put. Kigumi's export options have a print clearance field (STL and 3MF) and a scale.
 
 ## Drawings
 

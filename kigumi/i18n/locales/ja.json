@@ -77,6 +77,8 @@
   "viewer.options.export.includeAccessories": "付属部品を含める",
   "viewer.options.export.printClearance": "3Dプリント用クリアランス (mm)",
   "viewer.options.export.printClearance.tooltip": "出力ファイルで継手の形状をこの分だけオフセットします。3Dプリント向けです",
+  "viewer.options.export.scale": "出力の縮尺",
+  "viewer.options.export.scale.tooltip": "出力をこの比率で拡大縮小します。3Dプリントで縮尺模型を作るときに便利です",
   "viewer.options.export.exportButton": "エクスポート",
   "viewer.options.export.exportButton.title": "選択したすべての形式をエクスポートします",
   "viewer.options.export.installCadquery": "STEPエクスポート用にcadqueryをインストール",

@@ -164,9 +164,9 @@ def _post_and_beam():
     return post, beam, joint
 
 
-def _exported(cut, clearance=None):
+def _exported(cut, clearance=None, scale=1):
     from kumiki.blueprint import _cut_timber_to_trimesh
-    return _cut_timber_to_trimesh(cut, local=True, clearance=clearance)
+    return _cut_timber_to_trimesh(cut, local=True, clearance=clearance, scale=scale)
 
 
 def test_a_joint_marked_on_its_mortise_timber_exports_a_bigger_mortise_and_leaves_the_tenon():
@@ -232,9 +232,43 @@ def test_a_frame_exported_with_a_clearance_clears_only_what_is_marked(tmp_path):
     assert loose["beam"] == pytest.approx(plain["beam"], rel=1e-9)
 
 
+def test_a_scaled_export_scales_the_part_but_not_the_clearance():
+    from kumiki import CutTimber
+    post, _, joint = _post_and_beam()
+    plain, marked = CutTimber.from_joints(post, [joint]), CutTimber.from_joints(post, [with_print_clearance(joint, on=post)])
+    assert _exported(plain, scale=0.1).volume == pytest.approx(_exported(plain).volume * 0.001, rel=1e-9)
+    small_taken = _exported(plain, scale=0.1).volume - _exported(marked, 0.0005, scale=0.1).volume
+    # At a tenth of the size the 0.5 mm clearance is 5 mm of the full-size part.
+    full_taken = _exported(plain).volume - _exported(marked, 0.005).volume
+    assert small_taken == pytest.approx(full_taken * 0.001, rel=1e-6)
+
+
+def test_a_frame_exports_scaled_in_every_mesh_format(tmp_path):
+    from kumiki import Frame
+    from kumiki.blueprint import export_frame_obj, export_frame_stl
+    import trimesh
+    _, _, joint = _post_and_beam()
+    frame = Frame.from_joints([joint])
+    for export in (export_frame_stl, export_frame_obj):
+        full, half = (sorted(export(frame, tmp_path / f"{export.__name__}{scale}", scale=scale)) for scale in (1, 0.5))
+        for a, b in zip(full, half):
+            assert trimesh.load(b).extents == pytest.approx(trimesh.load(a).extents * 0.5)
+    with pytest.raises(ValueError, match="must be positive"):
+        export_frame_stl(frame, tmp_path / "bad", scale=0)
+
+
 def test_the_runner_takes_a_positive_clearance_and_ignores_none():
     from tests.test_kigumi_kiwari_protocol import runner
     assert runner._clearance_kwargs({"clearance": 0.0002}) == {"clearance": 0.0002}
     assert runner._clearance_kwargs({}) == {} and runner._clearance_kwargs({"clearance": 0}) == {}
     with pytest.raises(ValueError, match="must be a number"):
         runner._clearance_kwargs({"clearance": "lots"})
+
+
+def test_the_runner_takes_a_scale_other_than_one():
+    from tests.test_kigumi_kiwari_protocol import runner
+    assert runner._scale_kwargs({"scale": 0.1}) == {"scale": 0.1}
+    assert runner._scale_kwargs({}) == {} and runner._scale_kwargs({"scale": 1}) == {}
+    for bad in ("lots", 0, -2):
+        with pytest.raises(ValueError, match="scale"):
+            runner._scale_kwargs({"scale": bad})

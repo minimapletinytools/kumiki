@@ -24,11 +24,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Print clearance: `with_print_clearance` marks a CSG's faces, some faces by name, or a joint's cuts (`on=` a timber);
   `export_cut_timber_stl`, `export_frame_stl` and `export_frame_3mf` take `clearance=` and move the marked faces back by
   it, leaving faces blended into the body.
+- Every export function takes `scale=`, a ratio, for scale models; the print clearance is not scaled.
 
 ### kigumi
 
 #### Added
 - A print clearance field in the export options, for STL and 3MF exports and a member's STL.
+- A "scale output by" field in the export options, for every format.
+- Options can explain themselves in a tooltip on hover.
 
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 

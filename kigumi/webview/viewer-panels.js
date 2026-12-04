@@ -284,6 +284,10 @@ export class ViewerSettingsPanel {
                     ${t('viewer.options.export.printClearance')}
                     <input id="export-clearance-input" type="number" min="0" step="0.05" .value=${String(this.app.exportClearanceMm)}>
                 </label>
+                <label data-tooltip=${optionTooltip(t, 'viewer.options.export.scale') ?? nothing}>
+                    ${t('viewer.options.export.scale')}
+                    <input id="export-scale-input" type="number" min="0" step="0.1" .value=${String(this.app.exportScale)}>
+                </label>
                 <button
                     id="export-files-btn"
                     type="button"
@@ -431,6 +435,11 @@ export class ViewerSettingsPanel {
                 id: 'export-clearance-input', on: 'change',
                 apply: (el) => app.setExportClearanceMm(el.value),
                 sync: (el) => { el.value = String(app.exportClearanceMm); },
+            },
+            {
+                id: 'export-scale-input', on: 'change',
+                apply: (el) => app.setExportScale(el.value),
+                sync: (el) => { el.value = String(app.exportScale); },
             },
             ...EXPORT_FORMATS.map((format) => ({
                 id: `export-format-${format}-toggle`, on: 'change',

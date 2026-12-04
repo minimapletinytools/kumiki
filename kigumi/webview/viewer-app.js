@@ -209,6 +209,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.exportAccessoriesEnabled = true;
         // How far faces marked for print clearance move back in STL and 3MF exports, in millimetres.
         this.exportClearanceMm = 0;
+        // The ratio exports are scaled by, e.g. 0.1 for a 1:10 model.
+        this.exportScale = 1;
         this.settingsPanel = new ViewerSettingsPanel(this);
         // What the frame on screen may be adjusted by, or null when it takes
         // nothing. The shape is kiwari-values.js's, not this file's.
@@ -1276,6 +1278,16 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.requestUpdate();
     }
 
+    setExportScale(value) {
+        const ratio = Number(value);
+        const normalized = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+        if (this.exportScale === normalized) {
+            return;
+        }
+        this.exportScale = normalized;
+        this.requestUpdate();
+    }
+
     /** The print clearance to export with, in metres (the runner's unit). */
     get exportClearance() {
         return this.exportClearanceMm / 1000;
@@ -1306,6 +1318,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 exportIndividualsEnabled: Boolean(this.exportIndividualsEnabled),
                 exportAccessoriesEnabled: Boolean(this.exportAccessoriesEnabled),
                 exportClearanceMm: Number(this.exportClearanceMm),
+                exportScale: Number(this.exportScale),
             },
         };
     }
@@ -1439,6 +1452,9 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         }
         if (typeof ui.exportClearanceMm === 'number') {
             this.setExportClearanceMm(ui.exportClearanceMm);
+        }
+        if (typeof ui.exportScale === 'number') {
+            this.setExportScale(ui.exportScale);
         }
 
         if (this.settingsPanel && this.renderRoot && this.renderRoot.querySelector) {
@@ -2011,6 +2027,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 includeIndividuals: this.exportIndividualsEnabled,
                 includeAccessories: this.exportAccessoriesEnabled,
                 clearance: this.exportClearance,
+                scale: this.exportScale,
             });
         }
     }

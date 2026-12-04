@@ -3113,6 +3113,24 @@ def _clearance_kwargs(payload: Dict[str, Any]) -> Dict[str, float]:
     return {"clearance": clearance}
 
 
+def _scale_kwargs(payload: Dict[str, Any]) -> Dict[str, float]:
+    """The ratio an export is scaled by, as the exporters' keyword: none at 1. Raises if this kumiki is too old
+    to scale, rather than exporting full size."""
+    try:
+        scale = float(1 if payload.get("scale") is None else payload["scale"])
+    except (TypeError, ValueError):
+        raise ValueError(f"export scale must be a number, not {payload.get('scale')!r}")
+    if not scale > 0:
+        raise ValueError(f"export scale must be positive, not {scale}")
+    if scale == 1:
+        return {}
+    import inspect
+    from kumiki.blueprint import export_frame_stl
+    if "scale" not in inspect.signature(export_frame_stl).parameters:
+        raise ValueError("scaled export needs a newer kumiki: update it, or export at a scale of 1")
+    return {"scale": scale}
+
+
 def _unplaceable_measurement(
     measure: MeasureWire, spans: Dict[str, Optional['MeasureSpan']], plane: Optional['VectorLike'],
 ) -> SettledWire:
@@ -6304,9 +6322,10 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         base_name = entry["timber"].ticket.path or entry["displayName"]
         dest = output_dir / f"{base_name}.{export_format}"
         if export_format == "stl":
-            export_cut_timber_stl(entry["cutTimber"], dest, local=True, **_clearance_kwargs(payload))
+            export_cut_timber_stl(entry["cutTimber"], dest, local=True, **_clearance_kwargs(payload),
+                                  **_scale_kwargs(payload))
         else:
-            export_cut_timber_step(entry["cutTimber"], dest, local=True)
+            export_cut_timber_step(entry["cutTimber"], dest, local=True, **_scale_kwargs(payload))
 
         return state, make_success_response(request_id, command, {
             "format": export_format,
@@ -6352,17 +6371,19 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
             "obj": export_frame_obj,
             "step": export_frame_step,
         }
+        scale = _scale_kwargs(payload)
         if export_format in {"stl", "3mf"} and (clearance := _clearance_kwargs(payload)):
             # Clearance is for printing: STL and 3MF only.
             print_exporter = export_frame_stl if export_format == "stl" else export_frame_3mf
             written = print_exporter(ss.frame, output_dir, combined=include_combined,
-                                     include_accessories=include_accessories, clearance=clearance["clearance"])
+                                     include_accessories=include_accessories, clearance=clearance["clearance"], **scale)
         else:
             written = exporters[export_format](
                 ss.frame,
                 output_dir,
                 combined=include_combined,
                 include_accessories=include_accessories,
+                **scale,
             )
         combined_name = f"_combined.{export_format}"
         extension_glob = f"*.{export_format}"

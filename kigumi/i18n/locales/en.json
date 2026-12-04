@@ -77,6 +77,8 @@
   "viewer.options.export.includeAccessories": "include accessories",
   "viewer.options.export.printClearance": "clearance for 3d printing (mm)",
   "viewer.options.export.printClearance.tooltip": "offsets joint geometry by this amount in the output files, intended for 3d printing",
+  "viewer.options.export.scale": "scale output by",
+  "viewer.options.export.scale.tooltip": "scales output by this amount (ratio), useful for generating scale models for 3d printing",
   "viewer.options.export.exportButton": "export",
   "viewer.options.export.exportButton.title": "Export all selected formats",
   "viewer.options.export.installCadquery": "install cadquery for step export",

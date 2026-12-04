@@ -136,7 +136,7 @@ except ImportError:
 
 
 def _cut_timber_to_trimesh(cut_timber: CutTimber, local: bool = False,
-                           clearance: Optional[Numeric] = None) -> "trimesh.Trimesh":
+                           clearance: Optional[Numeric] = None, scale: Numeric = 1) -> "trimesh.Trimesh":
     """Return a trimesh for a single CutTimber.
 
     Args:
@@ -145,22 +145,39 @@ def _cut_timber_to_trimesh(cut_timber: CutTimber, local: bool = False,
             (bottom of timber at the origin). If False, return it in global
             coordinates (its actual assembled position and orientation).
         clearance: If given, move the faces marked for print clearance back by
-            this much (csg/print_clearance.py).
+            this much (csg/print_clearance.py), measured after scaling.
+        scale: Scale the mesh by this ratio, about the origin.
     """
     from .csg.triangles import triangulate_cutcsg
 
+    _check_scale(scale)
     local_csg = cut_timber.render_timber_with_cuts_csg_local()
     if clearance:
         from .csg.feature_extent import timber_reach
         from .csg.print_clearance import apply_print_clearance
         timber = cut_timber.timber
-        local_csg = apply_print_clearance(local_csg, clearance, create_v3(0, 0, float(timber.length) / 2),
+        # The clearance holds in the scaled output, so it is set before scaling.
+        local_csg = apply_print_clearance(local_csg, clearance / scale, create_v3(0, 0, float(timber.length) / 2),
                                           timber_reach(timber))
     csg = local_csg if local else adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
-    return triangulate_cutcsg(csg).mesh
+    return _scaled_mesh(triangulate_cutcsg(csg).mesh, scale)
 
 
-def _joint_accessory_to_trimesh(accessory: Accessory, local: bool = False) -> "trimesh.Trimesh":
+def _check_scale(scale: Numeric) -> None:
+    if not float(scale) > 0:
+        raise ValueError(f"export scale must be positive, not {scale!r}")
+
+
+def _scaled_mesh(mesh: "trimesh.Trimesh", scale: Numeric) -> "trimesh.Trimesh":
+    """A copy of the mesh scaled about the origin, or the mesh itself at scale 1."""
+    if float(scale) == 1:
+        return mesh
+    scaled = mesh.copy()
+    scaled.apply_scale(float(scale))
+    return scaled
+
+
+def _joint_accessory_to_trimesh(accessory: Accessory, local: bool = False, scale: Numeric = 1) -> "trimesh.Trimesh":
     """Return a trimesh for a single Accessory.
 
     Args:
@@ -168,9 +185,11 @@ def _joint_accessory_to_trimesh(accessory: Accessory, local: bool = False) -> "t
         local: If True, return the mesh in the accessory's own local coordinates.
             If False, return it in global coordinates (its actual assembled
             position and orientation).
+        scale: Scale the mesh by this ratio, about the origin.
     """
     from .csg.triangles import triangulate_cutcsg
 
+    _check_scale(scale)
     local_csg = accessory.get_csg_local()
     transform = getattr(accessory, "transform", None)
     if transform is None:
@@ -178,11 +197,11 @@ def _joint_accessory_to_trimesh(accessory: Accessory, local: bool = False) -> "t
             f"Accessory '{accessory.ticket.path}' does not define a global transform"
         )
     csg = local_csg if local else adopt_csg(transform, Transform.identity(), local_csg)
-    return triangulate_cutcsg(csg).mesh
+    return _scaled_mesh(triangulate_cutcsg(csg).mesh, scale)
 
 
 def export_cut_timber_stl(cut_timber: CutTimber, filepath: Union[str, Path], *, local: bool = True,
-                          clearance: Optional[Numeric] = None) -> None:
+                          clearance: Optional[Numeric] = None, scale: Numeric = 1) -> None:
     """Export a single CutTimber to an STL file (metres).
 
     Args:
@@ -193,10 +212,12 @@ def export_cut_timber_stl(cut_timber: CutTimber, filepath: Union[str, Path], *, 
             coordinates (its actual assembled position and orientation).
         clearance: If given, move the faces marked for print clearance back by
             this much, for a printed part to fit its mate (csg/print_clearance.py).
+            It is measured after scaling, so it is not scaled.
+        scale: Scale the output by this ratio, e.g. 0.1 for a 1:10 model.
     """
     filepath = Path(filepath)
     filepath.parent.mkdir(parents=True, exist_ok=True)
-    mesh = _cut_timber_to_trimesh(cut_timber, local=local, clearance=clearance)
+    mesh = _cut_timber_to_trimesh(cut_timber, local=local, clearance=clearance, scale=scale)
     mesh.export(str(filepath), file_type="stl")
 
 
@@ -208,6 +229,7 @@ def export_frame_stl(
     combined: bool = False,
     include_accessories: bool = True,
     clearance: Optional[Numeric] = None,
+    scale: Numeric = 1,
 ) -> List[Path]:
     """Export every timber and accessory in a Frame to STL files.
 
@@ -225,7 +247,8 @@ def export_frame_stl(
         include_accessories: If True, export accessory meshes. If False,
             export only timbers.
         clearance: If given, move the timbers' faces marked for print clearance
-            back by this much (csg/print_clearance.py).
+            back by this much (csg/print_clearance.py), measured after scaling.
+        scale: Scale the output by this ratio, e.g. 0.1 for a 1:10 model.
 
     Returns:
         List of paths written.
@@ -247,12 +270,12 @@ def export_frame_stl(
     combined_meshes: list[trimesh.Trimesh] = []
     for i, ct in enumerate(frame.cut_timbers):
         name = _next_available_name(ct.timber.ticket.path or f"timber_{i}")
-        mesh = _cut_timber_to_trimesh(ct, local=local, clearance=clearance)
+        mesh = _cut_timber_to_trimesh(ct, local=local, clearance=clearance, scale=scale)
         dest = output_dir / f"{name}.stl"
         mesh.export(str(dest), file_type="stl")
         written.append(dest)
         if combined:
-            combined_meshes.append(mesh if not local else _cut_timber_to_trimesh(ct, local=False, clearance=clearance))
+            combined_meshes.append(mesh if not local else _cut_timber_to_trimesh(ct, local=False, clearance=clearance, scale=scale))
 
     if include_accessories:
         for i, accessory in enumerate(frame.accessories):
@@ -262,12 +285,12 @@ def export_frame_stl(
             else:
                 base_name = f"accessory_{i}"
             name = _next_available_name(base_name)
-            mesh = _joint_accessory_to_trimesh(accessory, local=local)
+            mesh = _joint_accessory_to_trimesh(accessory, local=local, scale=scale)
             dest = output_dir / f"{name}.stl"
             mesh.export(str(dest), file_type="stl")
             written.append(dest)
             if combined:
-                combined_meshes.append(mesh if not local else _joint_accessory_to_trimesh(accessory, local=False))
+                combined_meshes.append(mesh if not local else _joint_accessory_to_trimesh(accessory, local=False, scale=scale))
 
     if combined and combined_meshes:
         merged = trimesh.util.concatenate(combined_meshes)
@@ -285,6 +308,7 @@ def export_frame_obj(
     local: bool = True,
     combined: bool = False,
     include_accessories: bool = True,
+    scale: Numeric = 1,
 ) -> List[Path]:
     """Export every timber and accessory in a Frame to OBJ files.
 
@@ -292,6 +316,7 @@ def export_frame_obj(
         own local coordinates (bottom at the origin). If False, individual
         files are exported in global coordinates. The combined file (if
         requested) is always in global coordinates regardless of this flag.
+    scale: Scale the output by this ratio, e.g. 0.1 for a 1:10 model.
     """
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -310,12 +335,12 @@ def export_frame_obj(
     combined_meshes: list[trimesh.Trimesh] = []
     for i, ct in enumerate(frame.cut_timbers):
         name = _next_available_name(ct.timber.ticket.path or f"timber_{i}")
-        mesh = _cut_timber_to_trimesh(ct, local=local)
+        mesh = _cut_timber_to_trimesh(ct, local=local, scale=scale)
         dest = output_dir / f"{name}.obj"
         mesh.export(str(dest), file_type="obj")
         written.append(dest)
         if combined:
-            combined_meshes.append(mesh if not local else _cut_timber_to_trimesh(ct, local=False))
+            combined_meshes.append(mesh if not local else _cut_timber_to_trimesh(ct, local=False, scale=scale))
 
     if include_accessories:
         for i, accessory in enumerate(frame.accessories):
@@ -325,12 +350,12 @@ def export_frame_obj(
             else:
                 base_name = f"accessory_{i}"
             name = _next_available_name(base_name)
-            mesh = _joint_accessory_to_trimesh(accessory, local=local)
+            mesh = _joint_accessory_to_trimesh(accessory, local=local, scale=scale)
             dest = output_dir / f"{name}.obj"
             mesh.export(str(dest), file_type="obj")
             written.append(dest)
             if combined:
-                combined_meshes.append(mesh if not local else _joint_accessory_to_trimesh(accessory, local=False))
+                combined_meshes.append(mesh if not local else _joint_accessory_to_trimesh(accessory, local=False, scale=scale))
 
     if combined and combined_meshes:
         merged = trimesh.util.concatenate(combined_meshes)
@@ -356,6 +381,7 @@ def export_frame_3mf(
     combined: bool = False,
     include_accessories: bool = True,
     clearance: Optional[Numeric] = None,
+    scale: Numeric = 1,
 ) -> List[Path]:
     """Export individual STL members plus an optional combined 3MF scene.
 
@@ -364,7 +390,8 @@ def export_frame_3mf(
         coordinates. The combined 3MF scene (if requested) is always in
         global coordinates regardless of this flag.
     clearance: If given, move the timbers' faces marked for print clearance
-        back by this much (csg/print_clearance.py).
+        back by this much (csg/print_clearance.py), measured after scaling.
+    scale: Scale the output by this ratio, e.g. 0.1 for a 1:10 model.
     """
     if not _THREEMF_AVAILABLE:
         raise ImportError(
@@ -389,12 +416,12 @@ def export_frame_3mf(
 
     for i, ct in enumerate(frame.cut_timbers):
         name = _next_available_name(ct.timber.ticket.path or f"timber_{i}")
-        mesh = _cut_timber_to_trimesh(ct, local=local, clearance=clearance)
+        mesh = _cut_timber_to_trimesh(ct, local=local, clearance=clearance, scale=scale)
         dest = output_dir / f"{name}.stl"
         mesh.export(str(dest), file_type="stl")
         written.append(dest)
         if combined:
-            scene_mesh = mesh if not local else _cut_timber_to_trimesh(ct, local=False, clearance=clearance)
+            scene_mesh = mesh if not local else _cut_timber_to_trimesh(ct, local=False, clearance=clearance, scale=scale)
             scene.add_geometry(_mesh_to_millimeters(scene_mesh), geom_name=name, node_name=name)
 
     if include_accessories:
@@ -405,12 +432,12 @@ def export_frame_3mf(
             else:
                 base_name = f"accessory_{i}"
             name = _next_available_name(base_name)
-            mesh = _joint_accessory_to_trimesh(accessory, local=local)
+            mesh = _joint_accessory_to_trimesh(accessory, local=local, scale=scale)
             dest = output_dir / f"{name}.stl"
             mesh.export(str(dest), file_type="stl")
             written.append(dest)
             if combined:
-                scene_mesh = mesh if not local else _joint_accessory_to_trimesh(accessory, local=False)
+                scene_mesh = mesh if not local else _joint_accessory_to_trimesh(accessory, local=False, scale=scale)
                 scene.add_geometry(_mesh_to_millimeters(scene_mesh), geom_name=name, node_name=name)
 
     if combined and len(scene.geometry) > 0:
@@ -517,6 +544,15 @@ def _orthogonalize_rotation(rot: list[list[float]]) -> list[list[float]]:
 def _apply_transform(shape: "TopoDS_Shape", trsf: "gp_Trsf") -> "TopoDS_Shape":
     """Apply a gp_Trsf to a shape, returning a new shape."""
     return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
+
+
+def _scaled_shape(shape: "TopoDS_Shape", scale: Numeric) -> "TopoDS_Shape":
+    """The shape scaled about the origin, or the shape itself at scale 1."""
+    if float(scale) == 1:
+        return shape
+    trsf = gp_Trsf()
+    trsf.SetScale(gp_Pnt(0, 0, 0), float(scale))
+    return _apply_transform(shape, trsf)
 
 
 def _transform_shape(shape: "TopoDS_Shape", transform: Transform) -> "TopoDS_Shape":
@@ -757,7 +793,8 @@ def _write_step_named(
 # ---------------------------------------------------------------------------
 
 
-def export_cut_timber_step(cut_timber: CutTimber, filepath: Union[str, Path], *, local: bool = True) -> None:
+def export_cut_timber_step(cut_timber: CutTimber, filepath: Union[str, Path], *, local: bool = True,
+                           scale: Numeric = 1) -> None:
     """Export a single CutTimber to a STEP file (millimetres).
 
     Requires OCP (cadquery-ocp). Install with: ``pip install cadquery-ocp``
@@ -768,7 +805,9 @@ def export_cut_timber_step(cut_timber: CutTimber, filepath: Union[str, Path], *,
         local: If True (default), export in the timber's own local coordinates
             (bottom of timber at the origin). If False, export in global
             coordinates (its actual assembled position and orientation).
+        scale: Scale the output by this ratio, e.g. 0.1 for a 1:10 model.
     """
+    _check_scale(scale)
     if not _OCP_AVAILABLE:
         raise ImportError(
             "OCP (cadquery-ocp) is required for STEP export. "
@@ -779,7 +818,7 @@ def export_cut_timber_step(cut_timber: CutTimber, filepath: Union[str, Path], *,
 
     local_csg = cut_timber.render_timber_with_cuts_csg_local()
     export_csg = local_csg if local else adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
-    shape = _csg_to_ocp(export_csg)
+    shape = _scaled_shape(_csg_to_ocp(export_csg), scale)
     body_name = cut_timber.timber.ticket.path or filepath.stem
     _write_step(shape, str(filepath), name=body_name)
 
@@ -791,6 +830,7 @@ def export_frame_step(
     local: bool = True,
     combined: bool = False,
     include_accessories: bool = True,
+    scale: Numeric = 1,
 ) -> List[Path]:
     """Export every timber in a Frame to individual STEP files.
 
@@ -812,10 +852,12 @@ def export_frame_step(
             all timbers as a compound shape.
         include_accessories: If True, export accessory solids. If False,
             export only timbers.
+        scale: Scale the output by this ratio, e.g. 0.1 for a 1:10 model.
 
     Returns:
         List of paths written.
     """
+    _check_scale(scale)
     if not _OCP_AVAILABLE:
         raise ImportError(
             "OCP (cadquery-ocp) is required for STEP export. "
@@ -845,12 +887,12 @@ def export_frame_step(
             if (combined or not local) else None
         )
         if local:
-            shape = _csg_to_ocp(local_csg)
+            shape = _scaled_shape(_csg_to_ocp(local_csg), scale)
         else:
             # global_csg is computed above whenever `combined or not local`,
             # which `not local` here already satisfies.
             assert global_csg is not None
-            shape = _csg_to_ocp(global_csg)
+            shape = _scaled_shape(_csg_to_ocp(global_csg), scale)
         dest = output_dir / f"{name}.step"
         _write_step(shape, str(dest), name=name)
         written.append(dest)
@@ -859,7 +901,7 @@ def export_frame_step(
                 combined_shape = shape
             else:
                 assert global_csg is not None
-                combined_shape = _csg_to_ocp(global_csg)
+                combined_shape = _scaled_shape(_csg_to_ocp(global_csg), scale)
             named_combined_shapes.append((name, combined_shape))
 
     if include_accessories:
@@ -881,12 +923,12 @@ def export_frame_step(
                 if (combined or not local) else None
             )
             if local:
-                shape = _csg_to_ocp(local_csg)
+                shape = _scaled_shape(_csg_to_ocp(local_csg), scale)
             else:
                 # global_csg is computed above whenever `combined or not local`,
                 # which `not local` here already satisfies.
                 assert global_csg is not None
-                shape = _csg_to_ocp(global_csg)
+                shape = _scaled_shape(_csg_to_ocp(global_csg), scale)
             dest = output_dir / f"{name}.step"
             _write_step(shape, str(dest), name=name)
             written.append(dest)
@@ -895,7 +937,7 @@ def export_frame_step(
                     combined_shape = shape
                 else:
                     assert global_csg is not None
-                    combined_shape = _csg_to_ocp(global_csg)
+                    combined_shape = _scaled_shape(_csg_to_ocp(global_csg), scale)
                 named_combined_shapes.append((name, combined_shape))
 
     if combined and named_combined_shapes:
