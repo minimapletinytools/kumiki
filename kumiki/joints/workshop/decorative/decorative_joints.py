@@ -463,8 +463,10 @@ def cut_practice_circular_arc_cutout_decoration(
     arc_height: Numeric,
 ) -> Joint:
     """
-    Cut a circular arc into `cut_face`, centered `position_from_bottom` along the timber,
-    running through the timber perpendicular to `cut_face` and its length.
+    Cut a circular arc into `cut_face`, running through the timber perpendicular to `cut_face` and its length.
+
+    The circle passes through three points: the two points on `cut_face` `arc_length` apart,
+    centered at `position_from_bottom`, and the point `arc_height` into the timber between them.
 
     ______________________________
              .----------.     ↕arc_height
