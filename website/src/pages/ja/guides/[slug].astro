@@ -1,0 +1,16 @@
+---
+import GuideDetail, { type GuideSlug } from '../../../views/GuideDetail.astro';
+
+export function getStaticPaths() {
+  const slugs: GuideSlug[] = [
+    'timber-frame-shed-cad',
+    'japanese-joinery-cad',
+    'woodworking-shop-drawings',
+    'cnc-step-timber-framing',
+  ];
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params as { slug: GuideSlug };
+---
+<GuideDetail lang="ja" slug={slug} />

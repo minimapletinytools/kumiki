@@ -1,0 +1,267 @@
+---
+// Individual SEO guide / use-case page, in each language.
+import Layout from '../layouts/Layout.astro';
+import { type Lang, localePath, strings } from '../i18n';
+
+export type GuideSlug = 'timber-frame-shed-cad' | 'japanese-joinery-cad' | 'woodworking-shop-drawings' | 'cnc-step-timber-framing';
+
+interface Props {
+  lang: Lang;
+  slug: GuideSlug;
+}
+
+const { lang, slug } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const browserBuild = import.meta.env.PUBLIC_KIGUMI_TRY;
+const browserUrl = browserBuild === 'true' ? `${base}/try/` : 'https://kumiki.build/try/';
+const g = strings(lang).guides;
+const item = g.items[slug];
+
+const mediaBySlug: Record<GuideSlug, { hero: string; second: string; code?: string }> = {
+  'timber-frame-shed-cad': {
+    hero: 'timber_frame_shed.png',
+    second: 'oscarshed_built.png',
+    code: `footprint = Footprint.rectangle(feet(8), feet(12))\nsills = [create_horizontal_timber_on_footprint(footprint, i, inches(6), inches(6)) for i in range(4)]\n# Raise posts on the footprint, join plates and rafters, then cut joints:\nframe = Frame.from_joints(joints)`,
+  },
+  'japanese-joinery-cad': {
+    hero: 'gooseneck_joint.png',
+    second: 'half_blind_cross_lap_joint_xray.png',
+    code: `# Parametric Japanese lengthening and corner joints:\nscarf = cut_basic_kanawa_tsugi_joint_on_aligned_timbers(arrangement)\ngooseneck = cut_basic_lapped_gooseneck_joint_on_aligned_timbers(sill_splice)\ndovetail = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(joist_arr)`,
+  },
+  'woodworking-shop-drawings': {
+    hero: 'kigumi-shed-shop-drawing.webp',
+    second: 'kigumi-crosspiece-drawing.webp',
+    code: `# Group identical, rotated, and mirrored timbers before laying out sheets:\nfor group in match_timbers(frame.cut_timbers):\n    print(group.representative.timber.ticket.path, "x", 1 + len(group.matches))`,
+  },
+  'cnc-step-timber-framing': {
+    hero: 'kigumi-dovetailed-sawhorse-parameters.webp',
+    second: 'tinyhouse120_angle.png',
+    code: `# Exact symbolic CSG exports cleanly to STEP for CNC or STL/3MF for templates:\n# Open in Kigumi -> Export -> STEP / STL / OBJ / 3MF`,
+  },
+};
+
+const media = mediaBySlug[slug];
+const allSlugs: GuideSlug[] = [
+  'timber-frame-shed-cad',
+  'japanese-joinery-cad',
+  'woodworking-shop-drawings',
+  'cnc-step-timber-framing',
+];
+const related = allSlugs
+  .filter((other) => other !== slug)
+  .map((other) => ({
+    href: localePath(lang, `/guides/${other}`),
+    kicker: g.items[other].kicker,
+    title: g.items[other].shortTitle,
+  }));
+---
+<Layout
+  title={item.title}
+  description={item.description}
+  canonicalPath={`/guides/${slug}`}
+  image={`/photos/${media.hero}`}
+  keywords={item.keywords}
+  faqs={item.faqs}
+  lang={lang}
+  translated
+>
+  <article class="guide-page">
+    <p class="breadcrumb">
+      <a href={localePath(lang, '/guides')}>{g.backToGuides}</a>
+    </p>
+    <p class="kicker">{item.kicker}</p>
+    <h1>{item.heading}</h1>
+    <p class="lead">{item.lead}</p>
+
+    <div class="hero-media">
+      <a class="media-link" href={`${base}/photos/${media.hero}`}>
+        <img class="plate" src={`${base}/photos/${media.hero}`} alt={item.imageAlt} loading="eager" />
+      </a>
+      <a class="media-link media-second" href={`${base}/photos/${media.second}`}>
+        <img class="plate" src={`${base}/photos/${media.second}`} alt={item.secondAlt} loading="lazy" decoding="async" />
+      </a>
+    </div>
+
+    <div class="guide-sections">
+      {item.sections.map((section) => (
+        <section class="guide-section">
+          <h2>{section.heading}</h2>
+          <p>{section.body}</p>
+          {section.points && (
+            <ul class="guide-points">
+              {section.points.map((point) => <li>{point}</li>)}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+
+    {media.code && (
+      <section class="code-box">
+        <p class="kicker">{g.exampleLabel}</p>
+        <pre><code>{media.code}</code></pre>
+      </section>
+    )}
+
+    <section class="cta-banner">
+      <h2>{g.tryHeading}</h2>
+      <p>{g.tryBody}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={localePath(lang, '/install')}>{g.getKigumi}</a>
+        {browserBuild !== 'false' && <a class="btn btn-secondary" href={browserUrl}>{g.tryInBrowser}</a>}
+        <a class="btn btn-secondary" href={localePath(lang, '/joints')}>{g.seeJoints}</a>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq">
+      <h2>{g.faqTitle}</h2>
+      <div class="faq-list">
+        {item.faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>
+              <span>{faq.question}</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="related">
+      <h2>{g.relatedTitle}</h2>
+      <div class="related-grid">
+        {related.map((r) => (
+          <a class="related-card" href={r.href}>
+            <span class="kicker">{r.kicker}</span>
+            <strong>{r.title}</strong>
+          </a>
+        ))}
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .guide-page { padding: 2rem 0 2.5rem; max-width: 56rem; }
+  .breadcrumb { margin: 0 0 1.25rem; font-size: 0.92rem; }
+  .lead {
+    margin-top: 1.15rem;
+    font-size: 1.12rem;
+    color: var(--ink-soft);
+    max-width: 46rem;
+  }
+  .hero-media {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 1.25rem;
+    align-items: start;
+    margin: 2.25rem 0 3rem;
+  }
+  .media-link { display: block; cursor: zoom-in; }
+  .media-link .plate { max-height: 26rem; object-fit: cover; }
+  .guide-sections { display: grid; gap: 2.5rem; }
+  .guide-section {
+    padding-top: 2rem;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .guide-section h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); }
+  .guide-section p { margin-top: 0.85rem; color: var(--ink-soft); }
+  .guide-points {
+    list-style: none;
+    padding: 0;
+    margin: 1.25rem 0 0;
+  }
+  .guide-points li {
+    padding: 0.55rem 0 0.55rem 1.4rem;
+    border-top: 1px solid var(--rule);
+    position: relative;
+    font-size: 0.96rem;
+  }
+  .guide-points li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 1.15rem;
+    width: 0.55rem;
+    height: 1px;
+    background: var(--accent);
+  }
+  .code-box {
+    margin-top: 2.75rem;
+    padding: 1.35rem 1.5rem;
+    background: var(--sheet);
+    border: 1px solid var(--rule-strong);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+  }
+  .code-box pre {
+    margin: 0.5rem 0 0;
+    overflow-x: auto;
+    line-height: 1.55;
+    font-size: 0.86rem;
+    color: var(--ink);
+  }
+  .cta-banner {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: var(--wood);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+  }
+  .cta-banner p { margin-top: 0.65rem; color: var(--ink-soft); max-width: 40rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.4rem; }
+
+  .faq-section { padding: 3.25rem 0 1.5rem; }
+  .faq-list { margin-top: 1.4rem; border-top: 1px solid var(--rule-strong); }
+  .faq-item { border-bottom: 1px solid var(--rule-strong); }
+  .faq-item summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.05rem 0;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-icon { position: relative; width: 0.8rem; height: 0.8rem; flex: none; }
+  .faq-icon::before, .faq-icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 1.5px;
+    background: var(--ink-soft);
+    transition: transform 0.2s ease;
+  }
+  .faq-icon::after { transform: rotate(90deg); }
+  .faq-item[open] .faq-icon::after { transform: rotate(0deg); }
+  .faq-item p { padding: 0 2rem 1.2rem 0; color: var(--ink-soft); }
+
+  .related { padding-top: 2.5rem; border-top: 1px solid var(--rule-strong); }
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+  }
+  .related-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem;
+    background: var(--sheet);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    color: var(--ink);
+  }
+  .related-card:hover { border-color: var(--accent); text-decoration: none; }
+  .related-card .kicker { margin: 0; font-size: 0.8rem; }
+
+  @media (max-width: 800px) {
+    .hero-media, .related-grid { grid-template-columns: 1fr; }
+  }
+</style>
