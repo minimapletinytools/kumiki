@@ -198,3 +198,21 @@ def test_centerlines_where_measured_draw_only_those_a_dimension_goes_to():
     # Looking along x, the front-back centerplane is the one seen edge-on; measuring it draws it and the axis.
     assert drawn({'beam|ptw.centerplane_front_back'}) == (1, 1)
     assert drawn({'other|ptw.centerplane_front_back'}) == (0, 0), "another member's is not this one's"
+
+
+@pytest.mark.parametrize('shading', [False, True])
+def test_shading_darkens_each_visible_face_by_how_far_it_turns_from_the_light(shading):
+    toward = np.array([-1., -1., 1.]) / math.sqrt(3)
+    right = np.cross([0, 0, 1], toward)
+    right /= np.linalg.norm(right)
+    camera = dict(center=[0, 0, 0], right=right, up=np.cross(toward, right), width=10, height=10)
+    members = {'block': DrawingSolid(_box(), Transform.identity())}
+    materials = {'block': dict(edge='#000000', edgeOpacity=1, width=1, surface='#ccaa88', opacity=1)}
+    view = render_svg_view(members, set(), camera, 100, 100, appearances=materials, shading=shading)
+    shades = view.findall(".//{*}g[@class='member-shading']/{*}path")
+    if not shading:
+        assert shades == []
+        return
+    darkness = sorted(float(path.get('fill-opacity')) for path in shades)
+    assert len(darkness) == len(set(darkness)) >= 2
+    assert all(0 < value <= 0.3 for value in darkness)

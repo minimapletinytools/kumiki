@@ -1,0 +1,9 @@
+---
+import JointDetail from '../../views/JointDetail.astro';
+import joints from '../../data/joints.json';
+
+export function getStaticPaths() {
+  return joints.map((joint) => ({ params: { id: joint.id } }));
+}
+---
+<JointDetail lang="en" id={Astro.params.id} />
