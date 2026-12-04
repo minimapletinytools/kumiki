@@ -56,7 +56,7 @@ not modify the model or file until the source update succeeds.
 
 ## Cabriole example and asset
 
-Open `patterns/structures/cabriole_table.py` in Kigumi. It contains a four-leg table
+Open `hidden_structures/cabriole_table.py` in Kigumi. It contains a four-leg table
 with accepted placements and a separate placeholder beside it for practicing alignment.
 Four 30 × 30 mm tenons enter 25 mm-deep stopped mortises in the 35 mm tabletop.
 The STL tips already contain that material; the mesh is never extended for joinery.

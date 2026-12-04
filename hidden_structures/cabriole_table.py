@@ -26,10 +26,10 @@ def _reference(x, y, name):
 
 @frame
 def cabriole_table(k: Optional[Kiwari] = None) -> Frame:
-    front_left = create_stl_timber(_reference(-.4, -.25, 'legs/front_left'), '../assets/cabriole_leg.stl', placement={'rotation': [0, 0, 180]})
-    front_right = create_stl_timber(_reference(.4, -.25, 'legs/front_right'), '../assets/cabriole_leg.stl', placement={'rotation': [0, 0, -90]})
-    back_left = create_stl_timber(_reference(-.4, .25, 'legs/back_left'), '../assets/cabriole_leg.stl', placement={'rotation': [0, 0, 90]})
-    back_right = create_stl_timber(_reference(.4, .25, 'legs/back_right'), '../assets/cabriole_leg.stl', placement={})
+    front_left = create_stl_timber(_reference(-.4, -.25, 'legs/front_left'), 'assets/cabriole_leg.stl', placement={'rotation': [0, 0, 180]})
+    front_right = create_stl_timber(_reference(.4, -.25, 'legs/front_right'), 'assets/cabriole_leg.stl', placement={'rotation': [0, 0, -90]})
+    back_left = create_stl_timber(_reference(-.4, .25, 'legs/back_left'), 'assets/cabriole_leg.stl', placement={'rotation': [0, 0, 90]})
+    back_right = create_stl_timber(_reference(.4, .25, 'legs/back_right'), 'assets/cabriole_leg.stl', placement={})
     # The last 25 mm of each STL leg forms the tenon inside the 35 mm tabletop.
     top = create_timber(length=1.0, size=create_v2(.7, .035), length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0),
                         bottom_position=create_v3(-.5, 0, .7125), ticket=TimberTicket('tabletop'))
@@ -43,5 +43,5 @@ def cabriole_table(k: Optional[Kiwari] = None) -> Frame:
 
 @frame
 def cabriole_placement(k: Optional[Kiwari] = None) -> Frame:
-    leg = create_stl_timber(_reference(1.2, 0, 'cabriole_leg'), '../assets/cabriole_leg.stl')
+    leg = create_stl_timber(_reference(1.2, 0, 'cabriole_leg'), 'assets/cabriole_leg.stl')
     return Frame.from_joints([], additional_unjointed_timbers=[leg])

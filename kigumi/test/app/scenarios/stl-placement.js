@@ -7,7 +7,7 @@ module.exports = {
         const folder = path.join(REPO, '.kigumi', 'automation');
         fs.mkdirSync(folder, { recursive: true });
         const file = path.join(folder, 'stl_placement_test.py');
-        const asset = path.join(REPO, 'patterns', 'assets', 'cabriole_leg.stl');
+        const asset = path.join(REPO, 'hidden_structures', 'assets', 'cabriole_leg.stl');
         const source = `from kumiki import *\n\n@frame\ndef leg(k: Optional[Kiwari] = None) -> Frame:\n    ref = create_timber(length=.72, size=create_v2(.07, .07), bottom_position=create_v3(0, 0, 0), length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket=TimberTicket('leg'))\n    stock = create_stl_timber(ref, ${JSON.stringify(asset)})\n    return Frame.from_joints([], additional_unjointed_timbers=[stock])\n`;
         fs.writeFileSync(file, source);
         try {
@@ -91,7 +91,7 @@ module.exports = {
             await waitFor(() => inShell(`!${viewDoc}.querySelector('[data-stl-placement-editor]') && !${viewDoc}.querySelector('#layers-view .lp-row-timber')?.textContent.includes('(needs stl placement)')`));
             check('updating writes the unique call and rebuilds as STL geometry', true);
             await capture('stl-placement-applied');
-            await openFrame(path.join(REPO, 'patterns', 'structures', 'cabriole_table.py'));
+            await openFrame(path.join(REPO, 'hidden_structures', 'cabriole_table.py'));
             await waitFor(() => inShell(`${viewDoc}.querySelector('kigumi-app').memberMetadataByKey.size >= 6`));
             await capture('cabriole-table');
             await inShell(`${viewDoc}.querySelector('#layers-view .lp-row-timber').click()`);

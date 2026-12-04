@@ -104,7 +104,7 @@ def test_source_edit_preserves_other_text_and_refuses_stale_or_shared_calls(tmp_
 
 
 def test_generated_cabriole_examples_build():
-    from patterns.structures.cabriole_table import cabriole_table, cabriole_placement
+    from hidden_structures.cabriole_table import cabriole_table, cabriole_placement
     table = cabriole_table()
     assert len(table.cut_timbers) == 5
     assert table.source_joints is not None and len(table.source_joints) == 4

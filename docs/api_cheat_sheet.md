@@ -225,7 +225,6 @@ purpose, a short concept list, and implementation details. Public examples live 
 
 | Example | Good reference for | Kiwari controls |
 |---|---|---|
-| [Cabriole table and STL placement](../patterns/structures/cabriole_table.py) | Furniture with four imported cabriole legs; separate placeholder for interactive STL alignment | None; source dimensions and STL placement |
 | [Starter frame](../patterns/structures/my_cute_frame.py) | Simple four-member frame; face-aligned and axis-oriented construction; pegged tenons | None; source dimensions |
 | [Simple sawhorse](../patterns/structures/horsey_example.py) | Small furniture; orthogonal feet, posts, stretcher, and top beam | None; source dimensions |
 | [Wedged twin-tenon bench](../patterns/structures/wedged_tenon_bench.py) | Arched slab feet with two through-tenons per foot and two flush wedges per tenon | None |
@@ -245,6 +244,7 @@ pattern catalog. They are useful for specific mechanisms rather than as starting
 | Development example | Concepts |
 |---|---|
 | [Assembly preview](../hidden_structures/assembly_preview_demo.py) | Joint ordering, peg removal, extraction, and deliberate warning cases |
+| [Cabriole table and STL placement](../hidden_structures/cabriole_table.py) | Four imported cabriole legs; a placeholder for interactive STL alignment |
 | [Drawing fixture](../hidden_structures/my_cute_frame_drawing_test.py) | Rough stock, reference features, matching pieces, generated drawings |
 | [Cat corner cot](../hidden_structures/cat_corner_cot.py) | Multiple frames; non-rectangular supporting context; stepped members and sloping roof |
 | [N-legged stool](../hidden_structures/development/n_legged_stool.py) | Radial furniture; splayed round legs; Kiwari leg count, dimensions and angles |

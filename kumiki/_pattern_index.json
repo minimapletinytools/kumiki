@@ -5875,33 +5875,6 @@
       },
       "warnings": []
     },
-    "patterns/structures/cabriole_table.py": {
-      "chosen_frame_kind": "function",
-      "chosen_frame_name": "cabriole_placement",
-      "frames": [
-        {
-          "kind": "function",
-          "lineno": 28,
-          "name": "cabriole_table"
-        },
-        {
-          "kind": "function",
-          "lineno": 45,
-          "name": "cabriole_placement"
-        }
-      ],
-      "load_error": null,
-      "module_name": "giraffe_librarian_dynamic_structures_cabriole_table",
-      "multiple_frames": true,
-      "patternbook": null,
-      "relative_path": "structures/cabriole_table.py",
-      "sha256": "016f380901d95eb43f12270d745f103203ce83538d6eda1c179a44666a5f7ea6",
-      "title": {
-        "en": "Cabriole table",
-        "ja": "\u732b\u811a\u306e\u30c6\u30fc\u30d6\u30eb"
-      },
-      "warnings": []
-    },
     "patterns/structures/coffee_table.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "coffee_table",
@@ -6182,7 +6155,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-04T01:30:03.147625+00:00",
+  "generated_at": "2026-12-04T01:30:06.708724+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
