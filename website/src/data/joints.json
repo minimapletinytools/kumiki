@@ -157,7 +157,7 @@
   },
   {
     "id": "plain-butt",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_plain_butt_joint_on_face_aligned_timbers",
     "signature": "cut_plain_butt_joint_on_face_aligned_timbers(\n    arrangement: ButtJointTimberArrangement,\n) -> Joint",
     "basic": "cut_basic_plain_butt_joint_on_face_aligned_timbers",
@@ -169,7 +169,7 @@
   },
   {
     "id": "angled-butt",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_plain_butt_joint",
     "signature": "cut_plain_butt_joint(\n    arrangement: ButtJointTimberArrangement,\n    relief: Union[None, ButtJointScribeReliefConfig] = ...,\n) -> Joint",
     "basic": "cut_basic_plain_butt_joint",
@@ -181,7 +181,7 @@
   },
   {
     "id": "butt-splice",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_plain_butt_splice_joint_on_aligned_timbers",
     "signature": "cut_plain_butt_splice_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_butt_splice_joint_on_aligned_timbers",
@@ -265,7 +265,7 @@
   },
   {
     "id": "right-angle-miter",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_plain_miter_joint_on_face_aligned_timbers",
     "signature": "cut_plain_miter_joint_on_face_aligned_timbers(\n    arrangement: kumiki.construction.CornerJointTimberArrangement,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_miter_joint_on_face_aligned_timbers",
@@ -277,7 +277,7 @@
   },
   {
     "id": "angled-miter",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_plain_miter_joint",
     "signature": "cut_plain_miter_joint(\n    arrangement: kumiki.construction.CornerJointTimberArrangement,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_miter_joint",
