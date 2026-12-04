@@ -15,7 +15,9 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-from kumiki import Frame
+from kumiki import Frame, create_timber, create_v3 as v3
+from kumiki.example_shavings import create_canonical_example_butt_joint_timbers
+from kumiki.joints.workshop.basic_joints import cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
 from kumiki.drawings.svg import DrawingSolid, render_svg_view
 from kumiki.rule import Transform, as_ndarray, create_v3
 from kumiki.timber import solve_frame_assembly
@@ -37,6 +39,8 @@ WIDTH, HEIGHT = 800, 600
 EXPLODE_GAP = 0.8
 # The view spans at least this many timber depths.
 MIN_VIEW = 3.5
+# How far a member with nothing to slide out of moves apart, in timber depths.
+BUTT_GAP = 0.4
 FRONT_LEFT = (-1, -1, 1)
 FIRST = dict(surface="#f0dfbf", edge="#5d4b36", opacity=1, edgeOpacity=1, width=1.5)
 OTHERS = {**FIRST, "surface": "#d9c49f"}
@@ -55,6 +59,25 @@ class Entry:
     toward: tuple = FRONT_LEFT
     # "top" frames the first timber's TOP end instead of where the members meet.
     focus: str = "joint"
+    # Put where the members meet in the middle of both views, rather than everything shown.
+    centered: bool = False
+    # Pull the timber that ends at the joint straight off it when disassembly moves nothing.
+    separate: bool = False
+
+
+def facing_wedge_example():
+    """The basic wedged half-dovetail with the mortise timber reversed, so the wedge faces the camera."""
+    arrangement = create_canonical_example_butt_joint_timbers()
+    receiving = arrangement.receiving_timber
+    reversed_receiving = create_timber(
+        length=receiving.length, size=receiving.size,
+        bottom_position=receiving.get_bottom_position_global() + receiving.get_length_direction_global() * receiving.length,
+        length_direction=-receiving.get_length_direction_global(), width_direction=v3(0, 0, 1),
+        ticket="receiving_timber",
+    )
+    return cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
+        tenon_timber=arrangement.butt_timber, mortise_timber=reversed_receiving, tenon_end=arrangement.butt_timber_end,
+    )
 
 
 CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
@@ -65,14 +88,14 @@ ENTRIES = [
     E("angled-round-tenon", CATALOG["angled-round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
     E("tusked-tenon", basic.example_basic_tusked_mortise_and_tenon_joint,
       "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
-    E("wedged-half-dovetail", basic.example_basic_wedged_half_dovetail_mortise_and_tenon_joint,
+    E("wedged-half-dovetail", facing_wedge_example,
       "cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
     E("corner-tenon", CATALOG["corner-tenon"],
       "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "corner"),
     E("rice-dumpling", basic.example_basic_practice_simplified_rice_dumping_joint,
       "cut_practice_simplified_rice_dumping_joint", "mortise-and-tenon", "variant", "corner"),
     E("tongue-and-fork", basic.example_basic_tongue_and_fork_joint,
-      "cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers", "tongue-and-fork", "main", "corner"),
+      "cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers", "tongue-and-fork", "main", "corner", centered=True),
     E("fork-butt", CATALOG["fork-butt"],
       "cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers", "tongue-and-fork", "variant", "butt"),
     E("drop-in-dovetail", basic.example_basic_dropin_dovetail_butt_joint,
@@ -83,10 +106,11 @@ ENTRIES = [
       "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "main", "butt"),
     E("splined-stub-tenons", basic.example_basic_splined_opposing_double_butt_joint_with_stubby_tenons,
       "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "variant", "butt"),
-    E("plain-butt", basic.example_basic_butt_joint, "cut_plain_butt_joint_on_face_aligned_timbers", "butt", "main", "butt"),
-    E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "variant", "butt"),
+    E("plain-butt", basic.example_basic_butt_joint, "cut_plain_butt_joint_on_face_aligned_timbers", "butt", "main", "butt", separate=True),
+    E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "variant", "butt",
+      toward=(1, 1, 1), separate=True),
     E("butt-splice", basic.example_basic_butt_splice_joint,
-      "cut_plain_butt_splice_joint_on_aligned_timbers", "butt", "variant", "splice"),
+      "cut_plain_butt_splice_joint_on_aligned_timbers", "butt", "variant", "splice", separate=True),
     E("lapped-gooseneck", basic.example_basic_lapped_gooseneck_joint,
       "cut_lapped_gooseneck_joint_on_aligned_timbers", "scarf", "main", "splice"),
     E("kanawa-tsugi", offset_scarf_example,
@@ -98,8 +122,8 @@ ENTRIES = [
     E("splice-lap", basic.example_basic_splice_lap_joint,
       "cut_plain_splice_lap_joint_on_aligned_timbers", "lap", "variant", "splice"),
     E("right-angle-miter", basic.example_basic_miter_joint_face_aligned,
-      "cut_plain_miter_joint_on_face_aligned_timbers", "miter", "main", "corner"),
-    E("angled-miter", basic.example_basic_miter_joint, "cut_plain_miter_joint", "miter", "variant", "corner"),
+      "cut_plain_miter_joint_on_face_aligned_timbers", "miter", "main", "corner", separate=True),
+    E("angled-miter", basic.example_basic_miter_joint, "cut_plain_miter_joint", "miter", "variant", "corner", separate=True),
     E("finger-corner", CATALOG["finger-corner"], "cut_uniform_finger_corner_joint", "finger", "main", "corner"),
     E("finger-splice", CATALOG["finger-splice"], "cut_uniform_finger_splice_joint", "finger", "variant", "splice"),
     E("through-dovetails", CATALOG["through-dovetails"], "cut_dovetail_corner_joint", "dovetail", "main", "corner"),
@@ -147,6 +171,20 @@ def exploded_offsets(frame):
     return offsets
 
 
+def separation(frame, solids):
+    """Return an offset for the timber with an end nearest the joint, straight along its length away from it."""
+    meet = joint_box(solids).mean(axis=0)
+
+    def ends(cut, solid):
+        along = as_ndarray(cut.timber.get_length_direction_global())
+        spans = (solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin - meet) @ along
+        return spans.min(), spans.max(), along
+
+    cut, solid = min(zip(frame.cut_timbers, solids), key=lambda pair: min(abs(end) for end in ends(*pair)[:2]))
+    low, high, along = ends(cut, solid)
+    return {cut.timber.ticket.kumiki_id: np.sign(low + high) * along * BUTT_GAP * depth(frame)}
+
+
 def end_box(frame):
     """Return the corners of a cube one timber depth wide, just under the first timber's TOP end."""
     timber = frame.cut_timbers[0].timber
@@ -178,6 +216,12 @@ def render(entry, frame):
     """
     parts = list(members(frame))
     offsets = exploded_offsets(frame)
+    if not offsets and entry.separate:
+        offsets = separation(frame, [DrawingSolid(root, placement) for _, _, root, placement in parts])
+    if entry.centered and offsets:
+        # Share the moves out evenly so where the members meet stays in the middle.
+        mean = sum(offsets.values()) / len(parts)
+        offsets = {key: offsets.get(key, 0) - mean for key, *_ in parts}
     toward = np.array(entry.toward, float) / np.linalg.norm(entry.toward)
     right = np.cross((0, 0, 1), toward)
     right /= np.linalg.norm(right)
