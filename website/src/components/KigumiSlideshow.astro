@@ -1,31 +1,101 @@
 ---
-import { type Lang, strings } from '../i18n';
+import { type Lang, localePath, strings } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const s = strings(lang).home.slideshow;
-const photos = import.meta.env.BASE_URL.replace(/\/$/, '') + '/photos/';
-const slides = [
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const photos = `${base}/photos/`;
+const modelsBase = `${base}/models/`;
+const browserBuild = import.meta.env.PUBLIC_KIGUMI_TRY;
+const tryHref = browserBuild === 'false'
+  ? localePath(lang, '/install')
+  : (browserBuild === 'true' ? `${base}/try/` : 'https://kumiki.build/try/');
+
+const viewerFrames = [
+  { id: 'shed', file: `${modelsBase}shed.json`, poster: `${photos}timber_frame_shed.png`, ...s.frames.shed },
+  { id: 'tinyhouse', file: `${modelsBase}tinyhouse.json`, poster: `${photos}tinyhouse120_angle.png`, ...s.frames.tinyhouse },
+  { id: 'sawhorse', file: `${modelsBase}sawhorse.json`, poster: `${photos}kigumi-dovetailed-sawhorse-parameters.webp`, ...s.frames.sawhorse },
+];
+
+const screenshots = [
   { file: 'kigumi-tiny-house-workspace.webp', ...s.workspace },
   { file: 'kigumi-wedged-tenon.webp', ...s.joint },
   { file: 'kigumi-crosspiece-drawing.webp', ...s.drawing },
 ];
+const totalSlides = 1 + screenshots.length;
 ---
 <section class="slideshow" aria-label={s.label}>
   <div class="slides" aria-live="off">
-    {slides.map(({ file, caption, alt }, i) => (
-      <figure hidden={i !== 0}>
-        <a href={photos + file}>
-          <img src={photos + file} alt={alt} width="1440" height="920"
-            loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+    <figure class="slide-3d" data-interactive-3d>
+      <div class="stage stage-3d" data-viewer-root data-default-frame={viewerFrames[0].id}>
+        <img
+          class="poster"
+          data-poster
+          src={viewerFrames[0].poster}
+          alt={viewerFrames[0].alt}
+          width="1440"
+          height="920"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <canvas class="canvas-3d" data-canvas aria-label={s.canvasLabel}></canvas>
+
+        <div class="viewer-toolbar" role="group" aria-label={s.modelPickerLabel}>
+          <div class="frame-switcher">
+            {viewerFrames.map((frame, i) => (
+              <button
+                type="button"
+                class="pill"
+                data-frame-btn={frame.id}
+                data-model-url={frame.file}
+                data-poster-url={frame.poster}
+                data-caption={frame.caption}
+                data-alt={frame.alt}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+              >
+                {frame.label}
+              </button>
+            ))}
+          </div>
+          <button type="button" class="pill pill-xray" data-xray-btn aria-pressed="true">
+            {s.xray}
+          </button>
+        </div>
+
+        <p class="orbit-hint" data-orbit-hint>{s.orbitHint}</p>
+        <p class="loading-badge" data-loading hidden>{s.loading}</p>
+
+        <a class="try-corner" href={tryHref}>
+          <span>{s.tryIt}</span>
+          <span aria-hidden="true">↗</span>
         </a>
+      </div>
+      <figcaption>
+        <span class="count">1 / {totalSlides}</span>
+        <span data-3d-caption>{viewerFrames[0].caption}</span>
+      </figcaption>
+    </figure>
+
+    {screenshots.map(({ file, caption, alt }, i) => (
+      <figure hidden>
+        <div class="stage">
+          <a href={photos + file} class="shot-link">
+            <img src={photos + file} alt={alt} width="1440" height="920" loading="lazy" />
+          </a>
+          <a class="try-corner" href={tryHref}>
+            <span>{s.tryIt}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
         <figcaption>
-          <span class="count">{i + 1} / {slides.length}</span>
+          <span class="count">{i + 2} / {totalSlides}</span>
           {caption}
         </figcaption>
       </figure>
     ))}
   </div>
+
   <div class="controls" hidden>
     <button type="button" data-back aria-label={s.previous} title={s.previous}>‹</button>
     <button type="button" data-play={s.play} data-pause={s.pause} aria-label={s.play} title={s.play}>
@@ -41,7 +111,7 @@ const slides = [
 <script>
   const root = document.querySelector<HTMLElement>('.slideshow')!;
   const slides = root.querySelector<HTMLElement>('.slides')!;
-  const frames = Array.from(slides.querySelectorAll('figure'));
+  const figures = Array.from(slides.querySelectorAll<HTMLElement>('figure'));
   const controls = root.querySelector<HTMLElement>('.controls')!;
   const toggle = controls.querySelector<HTMLButtonElement>('[data-play]')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,7 +124,7 @@ const slides = [
   function schedule() {
     window.clearTimeout(timer);
     if (playing && visible && !document.hidden && !hovered) {
-      timer = window.setTimeout(() => step(1), 7000);
+      timer = window.setTimeout(() => step(1), 8000);
     }
   }
 
@@ -68,9 +138,10 @@ const slides = [
   }
 
   function step(delta: number) {
-    frames[current].hidden = true;
-    current = (current + delta + frames.length) % frames.length;
-    frames[current].hidden = false;
+    figures[current].hidden = true;
+    current = (current + delta + figures.length) % figures.length;
+    figures[current].hidden = false;
+    if (current === 0) onViewerShown();
     schedule();
   }
 
@@ -90,7 +161,7 @@ const slides = [
     event.preventDefault();
     const onImage = slides.contains(document.activeElement);
     browse(event.key === 'ArrowLeft' ? -1 : 1);
-    if (onImage) frames[current].querySelector('a')!.focus();
+    if (onImage) figures[current].querySelector<HTMLElement>('a, button')?.focus();
   });
   root.addEventListener('focusin', (event) => {
     if ((event.target as Element).matches(':focus-visible')) setPlaying(false);
@@ -101,11 +172,345 @@ const slides = [
   motion.addEventListener('change', () => { if (motion.matches) setPlaying(false); });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    if (visible && current === 0) scheduleViewerBoot();
     schedule();
-  }, { threshold: 0.5 }).observe(root);
+  }, { threshold: 0.25 }).observe(root);
 
   setPlaying(playing);
   controls.hidden = false;
+
+  // --- Lazy Three.js 3D frame preview ---------------------------------------
+  interface MergedPart { v: number[]; f: number[]; e: number[]; }
+  interface PackedFrame { t: MergedPart; a: MergedPart; }
+
+  const viewerRoot = root.querySelector<HTMLElement>('[data-viewer-root]');
+  const canvas = root.querySelector<HTMLCanvasElement>('[data-canvas]');
+  const poster = root.querySelector<HTMLImageElement>('[data-poster]');
+  const captionEl = root.querySelector<HTMLElement>('[data-3d-caption]');
+  const orbitHint = root.querySelector<HTMLElement>('[data-orbit-hint]');
+  const loadingBadge = root.querySelector<HTMLElement>('[data-loading]');
+  const frameButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-frame-btn]'));
+  const xrayBtn = root.querySelector<HTMLButtonElement>('[data-xray-btn]');
+
+  let activeFrameId = viewerRoot?.dataset.defaultFrame ?? 'shed';
+  let xrayOn = true;
+  let bootScheduled = false;
+  let bootPromise: Promise<ViewerApi | null> | null = null;
+  let viewerApi: ViewerApi | null = null;
+  const modelCache = new Map<string, Promise<PackedFrame>>();
+
+  interface ViewerApi {
+    loadFrame(id: string, url: string): Promise<void>;
+    setXray(on: boolean): void;
+    resize(): void;
+  }
+
+  function fetchModel(url: string): Promise<PackedFrame> {
+    let req = modelCache.get(url);
+    if (!req) {
+      req = fetch(url).then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<PackedFrame>;
+      });
+      modelCache.set(url, req);
+    }
+    return req;
+  }
+
+  function updateFrameButtons(id: string) {
+    for (const btn of frameButtons) {
+      const selected = btn.dataset.frameBtn === id;
+      btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      if (selected) {
+        if (captionEl && btn.dataset.caption) captionEl.textContent = btn.dataset.caption;
+        if (poster && btn.dataset.posterUrl) {
+          poster.src = btn.dataset.posterUrl;
+          poster.alt = btn.dataset.alt ?? poster.alt;
+        }
+      }
+    }
+  }
+
+  function onViewerShown() {
+    if (viewerApi) viewerApi.resize();
+    else scheduleViewerBoot();
+  }
+
+  function scheduleViewerBoot() {
+    if (bootScheduled || bootPromise || !viewerRoot || !canvas) return;
+    bootScheduled = true;
+    const start = () => { void ensureViewer(); };
+    if ('requestIdleCallback' in window) {
+      (window as unknown as { requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => void })
+        .requestIdleCallback(start, { timeout: 400 });
+    } else {
+      window.setTimeout(start, 150);
+    }
+  }
+
+  async function ensureViewer(): Promise<ViewerApi | null> {
+    if (viewerApi) return viewerApi;
+    if (bootPromise) return bootPromise;
+    if (!viewerRoot || !canvas) return null;
+
+    bootPromise = (async () => {
+      try {
+        const [THREE, { OrbitControls }] = await Promise.all([
+          import('three'),
+          import('three/examples/jsm/controls/OrbitControls.js'),
+        ]);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.NoToneMapping;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf6f6f2);
+
+        const camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 200000);
+        camera.up.set(0, 0, 1);
+
+        const controls3d = new OrbitControls(camera, canvas);
+        controls3d.enableDamping = true;
+        controls3d.dampingFactor = 0.1;
+        controls3d.enablePan = true;
+        controls3d.screenSpacePanning = true;
+        controls3d.minDistance = 150;
+        controls3d.maxDistance = 40000;
+
+        // Lightweight studio lighting for matte Lambert timber materials.
+        scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd8d2c5, 1.4));
+        const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.1);
+        keyLight.position.set(5000, -7000, 9000);
+        scene.add(keyLight);
+        const fillLight = new THREE.DirectionalLight(0xdce8f8, 0.5);
+        fillLight.position.set(-6000, 5000, 4000);
+        scene.add(fillLight);
+
+        const timberMat = new THREE.MeshLambertMaterial({
+          color: 0xe3cca6,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        });
+        const timberXrayMat = new THREE.MeshLambertMaterial({
+          color: 0xe3cca6,
+          transparent: true,
+          opacity: 0.34,
+          depthWrite: false,
+          side: THREE.FrontSide,
+        });
+        const accMat = new THREE.MeshLambertMaterial({
+          color: 0xb06d3c,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        });
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: 0x564331,
+          transparent: true,
+          opacity: 0.58,
+        });
+        const accEdgeMat = new THREE.LineBasicMaterial({
+          color: 0x3b2412,
+          transparent: true,
+          opacity: 0.72,
+        });
+
+        interface CachedFrame {
+          group: import('three').Group;
+          timberMesh: import('three').Mesh | null;
+          bounds: import('three').Box3;
+        }
+
+        const builtFrames = new Map<string, CachedFrame>();
+        let currentGroup: import('three').Group | null = null;
+        let rafId = 0;
+        let activeUntil = 0;
+        let pointerActive = false;
+        let activeLoadSeq = 0;
+
+        function wake(ms = 800) {
+          activeUntil = Math.max(activeUntil, performance.now() + ms);
+          if (!rafId) rafId = window.requestAnimationFrame(tick);
+        }
+
+        function tick(now: number) {
+          rafId = 0;
+          if (figures[0].hidden) return;
+          controls3d.update();
+          renderer.render(scene, camera);
+          if (pointerActive || now < activeUntil) {
+            rafId = window.requestAnimationFrame(tick);
+          }
+        }
+
+        controls3d.addEventListener('change', () => wake(650));
+        controls3d.addEventListener('start', () => {
+          pointerActive = true;
+          setPlaying(false);
+          if (orbitHint) orbitHint.classList.add('faded');
+          wake(1000);
+        });
+        controls3d.addEventListener('end', () => {
+          pointerActive = false;
+          wake(800);
+        });
+
+        function resize() {
+          if (!viewerRoot) return;
+          const w = viewerRoot.clientWidth;
+          const h = viewerRoot.clientHeight;
+          if (w < 2 || h < 2) return;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+          wake(100);
+        }
+
+        function fitCamera(box: import('three').Box3) {
+          const center = new THREE.Vector3();
+          const size = new THREE.Vector3();
+          box.getCenter(center);
+          box.getSize(size);
+          const radius = Math.max(size.length() * 0.5, 100);
+          const fovRad = (camera.fov * Math.PI) / 180;
+          const aspect = Math.max(camera.aspect, 0.5);
+          const fitH = radius / Math.sin(fovRad / 2);
+          const fitW = radius / Math.sin(Math.atan(Math.tan(fovRad / 2) * aspect));
+          const dist = Math.max(fitH, fitW) * 1.05;
+
+          // Isometric front-right 3/4 view matching Kigumi's default framing.
+          const dir = new THREE.Vector3(0.76, -1.05, 0.62).normalize();
+          camera.position.copy(center).addScaledVector(dir, dist);
+          camera.near = Math.max(dist / 200, 1);
+          camera.far = dist * 20;
+          camera.updateProjectionMatrix();
+          controls3d.target.copy(center);
+          controls3d.minDistance = radius * 0.45;
+          controls3d.maxDistance = radius * 6;
+          controls3d.update();
+        }
+
+        function buildMerged(data: PackedFrame): CachedFrame {
+          const group = new THREE.Group();
+          const bounds = new THREE.Box3();
+          let timberMesh: import('three').Mesh | null = null;
+
+          const addPart = (part: MergedPart, isAccessory: boolean) => {
+            if (!part.v.length || !part.f.length) return;
+            const posAttr = new THREE.Float32BufferAttribute(part.v, 3);
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', posAttr);
+            geo.setIndex(part.f);
+            geo.computeVertexNormals();
+            geo.computeBoundingBox();
+            if (geo.boundingBox) bounds.union(geo.boundingBox);
+
+            const mesh = new THREE.Mesh(geo, isAccessory ? accMat : (xrayOn ? timberXrayMat : timberMat));
+            mesh.frustumCulled = false;
+            group.add(mesh);
+            if (!isAccessory) timberMesh = mesh;
+
+            if (part.e.length) {
+              const edgeGeo = new THREE.BufferGeometry();
+              edgeGeo.setAttribute('position', posAttr);
+              edgeGeo.setIndex(part.e);
+              const lines = new THREE.LineSegments(edgeGeo, isAccessory ? accEdgeMat : edgeMat);
+              lines.frustumCulled = false;
+              group.add(lines);
+            }
+          };
+
+          addPart(data.t, false);
+          addPart(data.a, true);
+          scene.add(group);
+          return { group, timberMesh, bounds };
+        }
+
+        async function loadFrame(id: string, url: string) {
+          const seq = ++activeLoadSeq;
+          let cached = builtFrames.get(id);
+          if (!cached) {
+            if (loadingBadge) loadingBadge.hidden = false;
+            const data = await fetchModel(url);
+            if (seq !== activeLoadSeq) return;
+            cached = buildMerged(data);
+            builtFrames.set(id, cached);
+          }
+
+          if (currentGroup && currentGroup !== cached.group) currentGroup.visible = false;
+          cached.group.visible = true;
+          if (cached.timberMesh) cached.timberMesh.material = xrayOn ? timberXrayMat : timberMat;
+          currentGroup = cached.group;
+          activeFrameId = id;
+
+          resize();
+          if (!cached.bounds.isEmpty()) fitCamera(cached.bounds);
+          renderer.render(scene, camera);
+          canvas.classList.add('ready');
+          if (poster) poster.classList.add('hidden-poster');
+          if (loadingBadge) loadingBadge.hidden = true;
+          wake(200);
+        }
+
+        function setXray(on: boolean) {
+          xrayOn = on;
+          const mat = on ? timberXrayMat : timberMat;
+          for (const cached of builtFrames.values()) {
+            if (cached.timberMesh) cached.timberMesh.material = mat;
+          }
+          wake(100);
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resize).observe(viewerRoot);
+        }
+        window.addEventListener('resize', resize);
+
+        const api: ViewerApi = { loadFrame, setXray, resize };
+        viewerApi = api;
+
+        const initialBtn = frameButtons.find((b) => b.dataset.frameBtn === activeFrameId) ?? frameButtons[0];
+        if (initialBtn?.dataset.modelUrl) {
+          await api.loadFrame(activeFrameId, initialBtn.dataset.modelUrl);
+        }
+        return api;
+      } catch (_err) {
+        if (loadingBadge) loadingBadge.hidden = true;
+        return null;
+      }
+    })();
+
+    return bootPromise;
+  }
+
+  for (const btn of frameButtons) {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.frameBtn;
+      const url = btn.dataset.modelUrl;
+      if (!id || !url) return;
+      setPlaying(false);
+      activeFrameId = id;
+      updateFrameButtons(id);
+      const api = await ensureViewer();
+      if (api) await api.loadFrame(id, url);
+    });
+  }
+
+  xrayBtn?.addEventListener('click', async () => {
+    setPlaying(false);
+    xrayOn = !xrayOn;
+    xrayBtn.setAttribute('aria-pressed', xrayOn ? 'true' : 'false');
+    const api = await ensureViewer();
+    if (api) api.setXray(xrayOn);
+  });
+
+  viewerRoot?.addEventListener('pointerdown', () => {
+    setPlaying(false);
+    void ensureViewer();
+  }, { passive: true });
 </script>
 
 <style>
@@ -118,9 +523,150 @@ const slides = [
     background: var(--sheet);
   }
   figure { margin: 0; }
-  figure a { display: block; cursor: zoom-in; }
-  figure a:focus-visible { outline-offset: -3px; }
-  img { width: 100%; height: auto; display: block; }
+  .stage {
+    position: relative;
+    height: clamp(320px, 55vh, 520px);
+    width: 100%;
+    background: #f6f6f2;
+    overflow: hidden;
+  }
+  .shot-link { display: block; width: 100%; height: 100%; cursor: zoom-in; background: var(--sheet); }
+  .shot-link:focus-visible { outline-offset: -3px; }
+  .stage img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .stage-3d .poster {
+    position: absolute;
+    inset: 0;
+    object-fit: contain;
+    background: #f6f6f2;
+    transition: opacity 0.25s ease;
+  }
+  .stage-3d .poster.hidden-poster { opacity: 0; pointer-events: none; }
+  .canvas-3d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    touch-action: none;
+  }
+  .canvas-3d.ready { opacity: 1; }
+  .canvas-3d:active { cursor: grabbing; }
+
+  .viewer-toolbar {
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    right: 0.65rem;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    pointer-events: none;
+  }
+  .frame-switcher {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--rule-strong);
+    backdrop-filter: blur(6px);
+    pointer-events: auto;
+  }
+  .pill {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: 500 0.78rem/1.2 var(--sans, sans-serif);
+    padding: 0.35rem 0.6rem;
+    cursor: pointer;
+    white-space: nowrap;
+    width: auto;
+    height: auto;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .pill:hover { color: var(--ink); background: var(--paper); }
+  .pill[aria-pressed='true'] {
+    background: var(--accent);
+    color: #fff;
+  }
+  .pill-xray {
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.9);
+    border-color: var(--rule-strong);
+    backdrop-filter: blur(6px);
+  }
+  .pill-xray[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .orbit-hint {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.7rem;
+    z-index: 2;
+    margin: 0;
+    padding: 0.22rem 0.55rem;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .orbit-hint.faded { opacity: 0; }
+
+  .loading-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--rule-strong);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    pointer-events: none;
+  }
+
+  .try-corner {
+    position: absolute;
+    right: 0.7rem;
+    bottom: 0.65rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.38rem 0.75rem;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font: 500 0.82rem/1.2 var(--sans, sans-serif);
+    text-decoration: none;
+    box-shadow: 0 2px 8px rgba(30, 31, 34, 0.18);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+  }
+  .try-corner:hover {
+    background: var(--accent-deep);
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+
   figcaption {
     display: flex;
     align-items: center;
@@ -141,7 +687,7 @@ const slides = [
     align-items: center;
     padding-inline: 0.25rem;
   }
-  button {
+  .controls button {
     display: grid;
     place-items: center;
     width: 2.5rem;
@@ -153,8 +699,13 @@ const slides = [
     font: 1.5rem/1 var(--sans, sans-serif);
     cursor: pointer;
   }
-  button:hover, button:focus-visible { background: var(--accent-tint); }
-  svg { width: 0.9rem; fill: currentColor; }
+  .controls button:hover, .controls button:focus-visible { background: var(--accent-tint); }
+  .controls svg { width: 0.9rem; fill: currentColor; }
   .pause, [data-playing="true"] .play { display: none; }
   [data-playing="true"] .pause { display: block; }
+
+  @media (max-width: 560px) {
+    .orbit-hint { display: none; }
+    .pill { padding: 0.3rem 0.48rem; font-size: 0.74rem; }
+  }
 </style>

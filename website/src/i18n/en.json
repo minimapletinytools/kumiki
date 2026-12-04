@@ -40,16 +40,16 @@
       "community": "Community",
       "discussions": "GitHub Discussions",
       "discord": "Discord",
-      "copyright": "&copy; 2026 minimaple. Kumiki and Kigumi are open source under the MPL-2.0.",
+      "copyright": "&copy; 2026 minimaple. Kumiki is under the MPL-2.0 and Kigumi is under the Elastic License 2.0.",
       "privacy": "Privacy",
       "terms": "Terms"
     }
   },
   "home": {
-    "title": "Kumiki — Programmatic CAD for Timber Framing & Woodworking Joinery",
-    "description": "Kumiki is an open-source Python library for designing timber frames and woodworking joinery in code, with parametric joints and a live 3D viewer, Kigumi, for Mac, Windows, VS Code and the web.",
-    "heroTitle": "Programmatic Timber Framing and Woodworking CAD",
-    "tagline": "Kumiki is an open-source Python library for timber framing and woodworking. Designs are created as programs and are readily authored by an AI agent. Every joint is parametrically sized to the timbers it joins.",
+    "title": "Kumiki — Timber Frame & Traditional Joinery CAD, Built with Code or AI",
+    "description": "Design real timber frames and traditional woodworking joinery in 3D, with exact cut drawings, assembly order, and STEP export. Author designs in Python or with an AI agent, and inspect them live in Kigumi.",
+    "heroTitle": "Timber Frame & Joinery CAD, Built with Code or AI",
+    "tagline": "Design real timber frames and traditional woodworking joinery in 3D, with exact shop drawings, assembly order, and STEP export. Every frame is a parametric Python program you can author by hand or with an AI agent—change any dimension and every joint recuts itself.",
     "downloadMac": "Download for Mac",
     "downloadWindows": "Download for Windows",
     "getKigumi": "Get Kigumi",
@@ -59,10 +59,33 @@
     "also": "Kigumi {version} for <a href=\"{macArm}\">Mac (Apple silicon)</a>, <a href=\"{macIntel}\">Mac (Intel)</a> and <a href=\"{windows}\">Windows</a>, or as a <a href=\"{marketplace}\">VS Code extension</a>. Free and open source.",
     "slideshow": {
       "label": "Inside Kigumi",
-      "previous": "Previous screenshot",
-      "next": "Next screenshot",
+      "previous": "Previous slide",
+      "next": "Next slide",
       "play": "Play slideshow",
       "pause": "Pause slideshow",
+      "canvasLabel": "Interactive 3D timber frame preview",
+      "modelPickerLabel": "Choose a frame to inspect in 3D",
+      "xray": "X-ray",
+      "orbitHint": "Drag to orbit · Scroll to zoom",
+      "loading": "Loading 3D frame…",
+      "tryIt": "Try it",
+      "frames": {
+        "shed": {
+          "label": "Timber frame shed",
+          "caption": "Timber frame shed · 61 timbers, 62 pegs",
+          "alt": "Interactive 3D model of a traditional timber frame shed with knee braces, rafters, floor joists, and pegged joinery"
+        },
+        "tinyhouse": {
+          "label": "Tiny house",
+          "caption": "Tiny house frame · 75 timbers, 42 pegs",
+          "alt": "Interactive 3D model of a two-story tiny house timber frame with loft beams, rafters, and mortise-and-tenon joinery"
+        },
+        "sawhorse": {
+          "label": "Dovetailed sawhorse",
+          "caption": "Dovetailed sawhorse · sliding dovetails",
+          "alt": "Interactive 3D model of a dovetailed sawhorse with compound-angled splayed legs joined by sliding dovetails"
+        }
+      },
       "workspace": {
         "caption": "Tiny house in Kigumi",
         "alt": "A tiny-house frame in the 3D viewport, with the timber tree on the left and the agent panel on the right"
@@ -91,7 +114,7 @@
           "Author your design together with any AI agent"
         ],
         "imageAlt": "Python source declaring mitered and keyed lap joints at a frame corner",
-        "secondAlt": "The shed that code builds, rendered in Kigumi"
+        "secondAlt": "Oscar's Shed built in real life from the Kumiki timber frame model"
       },
       "preview": {
         "label": "See it in Kigumi",
@@ -104,7 +127,7 @@
           "X-ray and section views for reading a joint from the inside"
         ],
         "imageAlt": "A dovetailed sawhorse beside the Kigumi controls for its length, height and joinery",
-        "secondAlt": "X-ray view of a double sawhorse, showing the joinery inside the timbers"
+        "secondAlt": "Measuring a 90° roof overhang angle directly on a shed frame in Kigumi"
       },
       "joinery": {
         "label": "Parametric joinery",
@@ -112,13 +135,13 @@
         "heading": "Traditional joints that stay correct when the timbers change",
         "body": "Mortise and tenon, dovetails, half-laps, scarfs, wedged and pegged variants. Each one is a parametric joint that recuts itself when the timbers it joins move, change size, or meet at a different angle.",
         "points": [
-          "Housings, shoulders, reliefs and pegs derived from the timbers,",
+          "Housings, shoulders, reliefs and pegs derived from the timbers",
           "Highly configurable joints for complex designs and simple plain versions for square frames",
           "Dozens of joints, with more being added regularly"
         ],
         "link": "See the joints",
-        "imageAlt": "X-ray of a half-blind cross lap joint with keys",
-        "secondAlt": "A pegged mortise-and-tenon brace joint at an angle"
+        "imageAlt": "Splined opposing double butt joint with stub tenons and pegs through a translucent post",
+        "secondAlt": "Mitered and keyed corner lap joint showing the tapered wooden key inside"
       },
       "drawings": {
         "label": "Shop drawings",
@@ -130,7 +153,8 @@
           "Generated and customized in code, where the drawing is part of the design",
           "Add a dimension by hand in Kigumi, and export sheets as PNG"
         ],
-        "imageAlt": "A generated sheet: front elevation, plan, side elevation and isometric"
+        "imageAlt": "A generated shop drawing sheet: front elevation, plan, side elevation and isometric",
+        "secondAlt": "Dimensioned two-view shop drawing of a pegged tenon crosspiece with shoulder, tenon, and peg-hole measurements"
       },
       "assembly": {
         "label": "Assembly order",
@@ -153,15 +177,15 @@
       "oscarshed_built": "Oscar's Shed, built: the finished structure",
       "tinyhouse120_front": "Tiny house frame, front view",
       "timber_frame_shed": "Full timber-framed shed model",
-      "sawhorsey": "Sawhorse pattern",
-      "double_sawhorse": "Double sawhorse with pegged joinery",
-      "round_crosslap_joint": "Round crosslap joint detail",
-      "wedged_half_dovetail": "Wedged half dovetail joint",
-      "dropin_dovetail_butt_joint": "Drop-in dovetail butt joint",
-      "dropin_dovetail_butt_joint_xray": "X-ray: drop-in dovetail butt joint",
-      "half_blind_cross_lap_joint": "Half-blind cross lap joint with keys",
-      "splined_opposing_joint": "Splined opposing scarf joint",
-      "splined_opposing_joint_xray": "X-ray: splined opposing scarf joint"
+      "coffee_table": "Coffee table with wedged through-tenons",
+      "joint_splined_opposing": "Splined opposing double butt joint with stub tenons and pegs",
+      "joint_mitered_keyed_lap": "Mitered and keyed corner lap joint (hako aikaki shachi-sen)",
+      "joint_kanawa_tsugi": "Kanawa-tsugi keyed scarf splice joint",
+      "joint_dropin_dovetail": "Drop-in dovetail butt joint (ari-otoshi)",
+      "joint_cross_lap": "Cross-lap joint (watari-ago)",
+      "round_crosslap_joint": "Round timber cross-lap joint detail",
+      "drawing_tenon_crosspiece": "Dimensioned shop drawing of a pegged tenon crosspiece",
+      "kigumi_angle_measure": "Measuring a 90° roof overhang angle in Kigumi"
     },
     "agentsTitle": "Design with an agent",
     "agentsLead": "Frames are plain Python with exact dimensions, so a coding agent can write one from a description, build it, and look at what it made.",
@@ -183,7 +207,7 @@
       },
       {
         "question": "How does Kumiki compare to OpenSCAD, CadQuery or FreeCAD for woodworking?",
-        "answer": "General-purpose CAD is.. general purpose. Joints are difficult to draw and aren’t easily reused. Kumiki is a domain specific CAD application. Joinery (mortise and tenon, dovetails, scarfs, half-laps, gooseneck splices, housings, pegs) is created from purpose built functions that will fit the shape of the joint to whatever member it joints. And unlike FreeCAD, all designs are written with code which is best suited for agentic authoring."
+        "answer": "General-purpose CAD is just that—general purpose. Joints are difficult to draw and aren’t easily reused. Kumiki is a domain-specific CAD application. Joinery (mortise and tenon, dovetails, scarfs, half-laps, gooseneck splices, housings, pegs) is created from purpose-built functions that fit the shape of the joint to whatever member it joins. And unlike FreeCAD, all designs are written with code, which is best suited for agentic authoring."
       },
       {
         "question": "Can I use AI agents (Claude, Codex, Cursor, Copilot) to design frames with Kumiki?",
@@ -199,7 +223,7 @@
       }
     ],
     "closingTitle": "Start with a mortise and tenon joint, end with a barn",
-    "closingBody": "kumiki is the library and kigumi is design application and environment for building kumiki frames. Installion is easy and setup is automatic.",
+    "closingBody": "Kumiki is the library, and Kigumi is the design application and environment for building Kumiki frames. Installation is easy and setup is automatic.",
     "getStarted": "Get started",
     "readDocs": "Read the docs",
     "lightboxClose": "Close",
@@ -329,8 +353,8 @@
         "kicker": "Posts, beams and braces",
         "heading": "Mortise and tenon",
         "body": "The workhorse of a timber frame. A tenon on the end of one timber enters a mortise in the face of another, with optional housings, shoulders, draw-bored round or square pegs, wedges, or tusks. When a post or beam changes size, the tenon thickness, shoulder plane and peg holes recut to match.",
-        "imageAlt": "Pegged mortise and tenon brace joint at an angle",
-        "secondAlt": "Wedged half-dovetail through mortise and tenon joint",
+        "imageAlt": "Pegged mortise and tenon knee brace joint with wood grain",
+        "secondAlt": "Transparent mortised timber revealing a through-tenon and two wedges in Kigumi",
         "joints": [
           "Mortise and tenon (pegged, housed, or blind)",
           "Wedged half-dovetail mortise and tenon",
@@ -341,8 +365,8 @@
         "kicker": "Joists, girts and opposing beams",
         "heading": "Drop-in and double butt joints",
         "body": "Floor joists and girts often drop into pockets from above so they can be set after the main bents are raised. Where two beams meet from opposite sides of a post, a shared spline or opposing tenon ties them through the post without blowing out the mortise.",
-        "imageAlt": "Drop-in dovetail butt joint (ari-tsugi)",
-        "secondAlt": "X-ray view of a drop-in dovetail butt joint",
+        "imageAlt": "Drop-in dovetail butt joint (ari-otoshi) with translucent joist seated in the tapered housing",
+        "secondAlt": "Splined opposing double butt joint with stub tenons and pegs through a translucent post",
         "joints": [
           "Drop-in dovetail butt joint",
           "Drop-in housed butt joint",
@@ -353,8 +377,8 @@
         "kicker": "Extending sills, plates and girts",
         "heading": "Splice and scarf joints",
         "body": "When a mudsill or top plate runs longer than a single stick of lumber, a lengthening joint (tsugite) joins two collinear timbers end to end. From simple half-laps to interlocking gooseneck and rabbeted oblique scarfs, each cut is sized from the member's cross-section.",
-        "imageAlt": "Lapped gooseneck splice joint (koshikake kama-tsugi)",
-        "secondAlt": "X-ray view of a splined opposing joint with pegs",
+        "imageAlt": "Kanawa-tsugi keyed scarf splice joint with central wooden key pin",
+        "secondAlt": "Kanawa-tsugi keyed scarf splice joint detail",
         "joints": [
           "Lapped gooseneck splice",
           "Half-blind tenoned dadoed rabbeted scarf",
@@ -365,8 +389,8 @@
         "kicker": "Sill corners, rafter peaks and crossing members",
         "heading": "Corner, bridle and cross-lap joints",
         "body": "Corners meet as plain miters, half-laps, dovetails, tongue-and-fork (bridle) rafter peaks, or mitered-and-keyed laps that hide the end grain on the outside of the corner. Crossing timbers half-lap equally or house one member into a dado in the other.",
-        "imageAlt": "Half-blind cross-lap joint with keys",
-        "secondAlt": "X-ray view of a half-blind cross-lap joint with keys",
+        "imageAlt": "Mitered and keyed corner lap joint with translucent mating timber showing the internal key",
+        "secondAlt": "Cross-lap joint (watari-ago) with translucent crossing timber",
         "joints": [
           "Mitered and keyed corner lap",
           "Tongue and fork corner (bridle joint)",
@@ -416,5 +440,215 @@
     ],
     "github": "View on GitHub",
     "home": "Back to home"
+  },
+  "guides": {
+    "indexTitle": "Timber Framing & Woodworking CAD Guides — Kumiki",
+    "indexDescription": "Practical guides to designing timber frame sheds, Japanese joinery, dimensioned shop drawings, and CNC-ready STEP models with Kumiki and Kigumi.",
+    "kicker": "Guides & workflows",
+    "heading": "Real structures, joinery, drawings and fabrication",
+    "lead": "How Kumiki models timber frames from footprint to cut sheet—without manual boolean cutouts or broken constraints.",
+    "readGuide": "Read guide",
+    "backToGuides": "← All guides",
+    "exampleLabel": "How it looks in Kumiki",
+    "tryHeading": "Try it on a real frame",
+    "tryBody": "Every example structure ships inside Kigumi. Open one, tweak its kiwari parameters, or ask an AI agent to adapt it to your footprint.",
+    "getKigumi": "Get Kigumi",
+    "tryInBrowser": "Try it in your browser",
+    "seeJoints": "Explore the joint catalog",
+    "faqTitle": "Questions",
+    "relatedTitle": "More guides",
+    "items": {
+      "timber-frame-shed-cad": {
+        "title": "Timber Frame Shed CAD: Design Post-and-Beam Sheds with Joinery & Plans | Kumiki",
+        "description": "Design a parametric timber frame shed in 3D with mudsills, pegged posts, knee braces, housed floor joists, and gable rafters—then generate shop drawings and STEP files in Kumiki.",
+        "keywords": "timber frame shed CAD, post and beam shed software, timber frame shed plans, parametric shed design, mortise and tenon shed, wooden shed CAD, timber framing software",
+        "kicker": "Post-and-beam buildings",
+        "shortTitle": "Timber frame shed CAD",
+        "heading": "Design a timber frame shed from footprint to cut list",
+        "summary": "Lay out mudsills, posts, plates, rafters, and braces parametrically—change the shed dimensions and every joint recuts automatically.",
+        "lead": "Instead of dragging boxes around a 3D viewport and redrawing every mortise when a bay gets wider, Kumiki builds your shed from its footprint and timber relationships—so changing width, length, roof pitch, or stock size updates every joint in the frame.",
+        "imageAlt": "3D model of a traditional pitched-roof timber frame shed in Kumiki with knee braces, floor joists, and rafters",
+        "secondAlt": "Oscar's Shed built in real life from a Kumiki timber frame design",
+        "sections": [
+          {
+            "heading": "Start from a footprint, not raw coordinates",
+            "body": "Every building in Kumiki begins with a Footprint in the XY plane. Mudsills sit directly on boundary sides and posts rise on corners or side stations—aligned cleanly to the inside, center, or outside of the footprint.",
+            "points": [
+              "Span beams, tie beams, girts, and joists between existing timbers with join_timbers so members stay connected when dimensions change",
+              "Keep structural dimensions in kiwari parameters (length, width, post size, roof pitch) so you can resize the shed in Kigumi and watch bays, joists, and rafter pairs update",
+              "Work in metric (mm, cm, m) or imperial (inches, feet) using exact rational arithmetic with zero floating-point drift"
+            ]
+          },
+          {
+            "heading": "Traditional joinery throughout the frame",
+            "body": "Kumiki cuts real 3D joinery where members meet, rather than leaving overlapping boxes or simple surface notches. End cuts set each timber's final cut length automatically.",
+            "points": [
+              "Mudsill corners with half-laps or mitered-and-keyed laps, and floor joists dropped into housed or dovetail pockets",
+              "Posts, plates, girts, and angled knee braces joined with pegged mortise-and-tenon joints",
+              "Gable rafters meeting at the ridge with tongue-and-fork bridle joints and seated cleanly onto top plates"
+            ]
+          },
+          {
+            "heading": "Verify assembly and take sheets to the shop",
+            "body": "Before cutting a single stick of timber, inspect internal joinery in X-ray view, check the physical assembly sequence so no bent locks itself out, and export dimensioned shop drawings or STEP files.",
+            "points": [
+              "Automatic grouping of identical, rotated, and mirrored pieces with match_timbers so you only draw each distinct part once",
+              "Built-in example frames (Oscar's Shed and Learn to Timber Frame Shed) ready to open, modify, or hand to an AI coding agent"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Can I design a custom timber frame shed without writing Python from scratch?",
+            "answer": "Yes. You can start from the shed examples bundled with Kigumi, adjust their kiwari parameters directly in the sidebar, or describe changes to Kigumi's built-in AI agent (or Claude Code / Codex over MCP)."
+          },
+          {
+            "question": "Does Kumiki support both imperial (inches/feet) and metric (mm/m) shed plans?",
+            "answer": "Yes. Kumiki represents all dimensions with exact rational values, so fractional inches like 3-1/2\" or metric millimetre dimensions stay exact throughout joinery cuts and shop drawings."
+          },
+          {
+            "question": "Can I export my shed model to other CAD software or CNC?",
+            "answer": "Yes. Kigumi exports complete frames or individual timbers to STEP for CNC and CAD software (such as Fusion or FreeCAD), as well as STL, OBJ, and 3MF."
+          }
+        ]
+      },
+      "japanese-joinery-cad": {
+        "title": "Japanese Joinery CAD (Kigumi): Tsugite & Shiguchi in 3D | Kumiki",
+        "description": "Model traditional Japanese wood joinery (kigumi, tsugite, shiguchi) parametrically in 3D: kanawa-tsugi, koshikake kama-tsugi, ari-otoshi, hozo-sashi, and kiwari proportions.",
+        "keywords": "Japanese joinery CAD, kigumi software, tsugite CAD, shiguchi 3D, kanawa-tsugi CAD, kama-tsugi 3D model, Japanese woodworking software, parametric Japanese joinery",
+        "kicker": "Japanese carpentry & kigumi",
+        "shortTitle": "Japanese joinery CAD",
+        "heading": "Parametric Japanese joinery (tsugite & shiguchi) in exact 3D",
+        "summary": "Model interlocking Japanese splices, drop-in dovetails, wedged tenons, and kiwari-proportioned frames with X-ray inspection and assembly order.",
+        "lead": "Traditional Japanese wood joinery relies on interlocking faces, wedges, pins, and proportional rules that are tedious to draw by hand in mechanical CAD. Kumiki encodes those joints as reusable parametric functions over exact 3D geometry.",
+        "imageAlt": "Kanawa-tsugi keyed scarf splice joint modeled in Kumiki",
+        "secondAlt": "Mitered and keyed corner lap joint showing the internal wooden key in Kigumi",
+        "sections": [
+          {
+            "heading": "Built for interlocking 3D geometry, not 2D notches",
+            "body": "Many woodworking tools only cut simple 2D profile notches through one face of a beam. Japanese joints like kanawa-tsugi, koshikake kama-tsugi, and wedged half-dovetails require true multi-axis 3D cuts, blind housings, tapered keys, and draw-bored pins.",
+            "points": [
+              "True 3D exact CSG models blind mortises, tapered cheeks, stub tenons, rebates, wedges, keys, and splines with zero mesh approximation during modeling",
+              "Grain direction (BOTTOM to TOP) and reference arris/face semantics are first-class properties of every timber",
+              "Supports imperfect and rough-sawn stock via PerfectTimberWithin, cutting automatic relief notches where rough wood extends past the layout square"
+            ]
+          },
+          {
+            "heading": "Kiwari proportional systems & live inspection",
+            "body": "Japanese carpentry sizes members and joint features proportionally (kiwari). Kumiki exposes kiwari parameters right inside Kigumi so you can scale a frame or joint and verify clearances immediately.",
+            "points": [
+              "Toggle X-ray and cross-section views in Kigumi to read hidden shoulders, pins, and wedges inside assembled timbers",
+              "Run the physical disassembly solver to confirm every interlocking piece actually slides together in a valid build order",
+              "Browse dozens of Japanese and Western joints in the Joint Catalog and Pattern Book"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Which Japanese joints are included in Kumiki?",
+            "answer": "Kumiki includes lengthening splices (tsugite) such as koshikake kama-tsugi (lapped gooseneck), kanawa-tsugi (keyed scarf), and aikaki-tsugi, alongside connecting joints (shiguchi) like hozo-sashi (mortise and tenon), shachi-sen (wedged half-dovetail), ari-otoshi (drop-in dovetail), oire-shiguchi (drop-in housing), kumite (bridle), and watari-ago (cross-lap)."
+          },
+          {
+            "question": "Does Kumiki model pegs, wedges, and keys as real parts?",
+            "answer": "Yes. Pegs, wedges, keys, and splines are modeled as first-class Accessory solids with their own 3D geometry, matching holes/slots in the timbers, and visibility in X-ray and disassembly playback."
+          },
+          {
+            "question": "Can I create a custom Japanese joint that isn't built in yet?",
+            "answer": "Yes. Because Kumiki exposes its exact CSG primitives, timber-local marking spaces, and measuring utilities in Python, you (or an AI coding agent) can author new parametric joints cleanly alongside the built-in library."
+          }
+        ]
+      },
+      "woodworking-shop-drawings": {
+        "title": "Timber Frame & Woodworking Shop Drawings from 3D Models | Kumiki",
+        "description": "Create accurate dimensioned shop drawings, elevations, and cut lists directly from your 3D timber frame model—with square-rule reference edges and automatic duplicate piece grouping.",
+        "keywords": "timber frame shop drawings, woodworking shop drawings software, timber cut list software, square rule layout drawings, dimensioned carpentry plans, timber frame elevations",
+        "kicker": "Layout & shop drawings",
+        "shortTitle": "Woodworking shop drawings",
+        "heading": "Dimensioned shop drawings projected straight from your frame",
+        "summary": "Project elevations and per-timber face views directly from the 3D model, group identical or mirrored parts, and measure from reference edges.",
+        "lead": "A drawing that is redrawn by hand drifts out of sync the first time you adjust a beam. In Kumiki, shop drawings and frame elevations are exact projections of the 3D timbers themselves—measured from the same reference faces and arrises you mark on the bench.",
+        "imageAlt": "Timber frame shop drawing sheet showing dimensioned front elevation, plan, side elevation, and isometric view",
+        "secondAlt": "Crosspiece shop drawing showing dimensioned mortise, tenon, and peg hole faces alongside a 3D view",
+        "sections": [
+          {
+            "heading": "Measured from real carpentry reference features",
+            "body": "Each timber carries reference features (long edges, faces, or centerplanes) matching square-rule or mill-rule layout. Dimensions stay tied to the geometry rather than arbitrary world coordinates.",
+            "points": [
+              "Show hidden mortises, housings, and peg bores clearly with dashed lines and X-ray face views",
+              "Place and customize dimensions directly in code or interactively in Kigumi by clicking any two features",
+              "Export finished drawing sheets to PNG (with SVG support in progress)"
+            ]
+          },
+          {
+            "heading": "Automatic duplicate, turned, and mirrored piece matching",
+            "body": "A real frame has dozens of studs, joists, rafters, and braces that are geometrically identical—or exact mirror images of one another. Kumiki's match_timbers analyzes the finished cut CSG to group them reliably.",
+            "points": [
+              "Identifies identical timbers, rotated/flipped equivalents, and handed mirror reflections automatically",
+              "Lets you produce one clean shop drawing per distinct timber type with an exact piece count",
+              "Rough cut lengths come straight from each timber's end cuts, so cut lists reflect final joinery"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Do shop drawings update if I change a timber size or frame length?",
+            "answer": "Yes. Because drawings project directly from the frame's geometry and reference features, rebuilding the frame updates every view and dimension."
+          },
+          {
+            "question": "Can I add or adjust dimensions manually?",
+            "answer": "Yes. Inside Kigumi, you can open any drawing sheet, pick two features (edges, faces, centerlines, or peg holes), press M to add a dimension, and drag dimension lanes cleanly into place."
+          },
+          {
+            "question": "How does Kumiki handle left-hand and right-hand mirrored timbers?",
+            "answer": "match_timbers distinguishes pure rotations (the exact same physical cut piece) from reflections (a handed mirror piece), so mirrored rafters or braces are flagged clearly instead of being miscounted."
+          }
+        ]
+      },
+      "cnc-step-timber-framing": {
+        "title": "Timber Framing STEP, STL & 3MF Export for CNC & Fabrication | Kumiki",
+        "description": "Export exact parametric timber frames and individual joints to STEP for CNC machining, Fusion, or FreeCAD, and to STL/OBJ/3MF for 3D-printed router templates and scale models.",
+        "keywords": "timber frame STEP export, woodworking CAD STEP export, CNC timber framing software, 3D print router template woodworking, timber joinery STL export, parametric woodworking CNC",
+        "kicker": "CNC & digital fabrication",
+        "shortTitle": "STEP, STL & CNC export",
+        "heading": "From parametric joinery to STEP, CNC and router templates",
+        "summary": "Export exact B-rep STEP solids for CAM and mechanical CAD, or watertight STL and 3MF meshes for router templates and scale test-fits.",
+        "lead": "Browser-only mesh sketchers often trap your model inside a proprietary web viewer. Kumiki exports clean, watertight solids for every timber and accessory so you can take designs straight to a CNC router, timber-framing mill, 3D printer, or mechanical CAD suite.",
+        "imageAlt": "Dovetailed sawhorse in Kigumi with parametric router template export controls",
+        "secondAlt": "Full two-story tiny house timber frame ready for STEP or STL export",
+        "sections": [
+          {
+            "heading": "Exact STEP solids for CAM and downstream CAD",
+            "body": "Because Kumiki builds joinery from exact symbolic half-spaces, extrusions, and cylinders—not triangulated approximations—exported STEP files preserve crisp planar faces, exact angles, and true cylindrical bores.",
+            "points": [
+              "Export the whole frame or individual cut timbers to STEP for Fusion, FreeCAD, Rhino, or CNC CAM toolpathing",
+              "Export watertight STL, OBJ, and 3MF files for scale test-prints, rendering, or custom jigs",
+              "Generate parametric 3D-printable router templates (as demonstrated in the bundled Dovetailed Sawhorse pattern)"
+            ]
+          },
+          {
+            "heading": "Work with real stock—including scanned or curved timbers",
+            "body": "Fabrication doesn't stop at perfectly square beams. Kumiki can load closed STL stock meshes (such as curved or natural-edge timbers), align them to a reference timber in Kigumi, and cut exact joinery directly into the irregular stock.",
+            "points": [
+              "Verify physical assembly order before sending files to the machine",
+              "Keep every revision of your frame in plain text and Git alongside your CAM settings"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Which 3D export formats does Kumiki support?",
+            "answer": "Kumiki and Kigumi export to STEP (for CNC and mechanical CAD), as well as STL, OBJ, and 3MF (for 3D printing, router templates, and rendering)."
+          },
+          {
+            "question": "Can I export a single timber instead of the entire building?",
+            "answer": "Yes. You can export either the assembled frame or individual cut timbers and accessories cleanly in their local or global orientation."
+          },
+          {
+            "question": "Are the exported meshes watertight for 3D printing and CNC?",
+            "answer": "Yes. Kumiki's exact CSG pipeline produces clean, watertight solids without the coplanar face tearing common in floating-point mesh booleans."
+          }
+        ]
+      }
+    }
   }
 }
