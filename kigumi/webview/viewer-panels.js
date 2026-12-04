@@ -275,6 +275,10 @@ export class ViewerSettingsPanel {
                     <input id="export-accessories-toggle" type="checkbox" .checked=${this.app.exportAccessoriesEnabled}>
                     ${t('viewer.options.export.includeAccessories')}
                 </label>
+                <label title=${t('viewer.options.export.printClearance.title')}>
+                    ${t('viewer.options.export.printClearance')}
+                    <input id="export-clearance-input" type="number" min="0" step="0.05" .value=${String(this.app.exportClearanceMm)}>
+                </label>
                 <button
                     id="export-files-btn"
                     type="button"
@@ -417,6 +421,11 @@ export class ViewerSettingsPanel {
                 id: 'export-accessories-toggle', on: 'change',
                 apply: (el) => app.setExportAccessoriesEnabled(el.checked),
                 sync: (el) => { el.checked = app.exportAccessoriesEnabled; },
+            },
+            {
+                id: 'export-clearance-input', on: 'change',
+                apply: (el) => app.setExportClearanceMm(el.value),
+                sync: (el) => { el.value = String(app.exportClearanceMm); },
             },
             ...EXPORT_FORMATS.map((format) => ({
                 id: `export-format-${format}-toggle`, on: 'change',

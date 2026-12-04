@@ -14,6 +14,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
 - The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.
+- Print clearance: `with_print_clearance` marks a CSG's faces, some faces by name, or a joint's cuts (`on=` a timber);
+  `export_cut_timber_stl`, `export_frame_stl` and `export_frame_3mf` take `clearance=` and move the marked faces back by
+  it, leaving faces blended into the body.
+
+### kigumi
+
+#### Added
+- A print clearance field in the export options, for STL and 3MF exports and a member's STL.
 
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 

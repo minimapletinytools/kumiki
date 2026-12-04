@@ -207,6 +207,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.exportCombinedEnabled = true;
         this.exportIndividualsEnabled = false;
         this.exportAccessoriesEnabled = true;
+        // How far faces marked for print clearance move back in STL and 3MF exports, in millimetres.
+        this.exportClearanceMm = 0;
         this.settingsPanel = new ViewerSettingsPanel(this);
         // What the frame on screen may be adjusted by, or null when it takes
         // nothing. The shape is kiwari-values.js's, not this file's.
@@ -1264,6 +1266,21 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this._setExportFlag('exportAccessoriesEnabled', enabled);
     }
 
+    setExportClearanceMm(value) {
+        const millimetres = Number(value);
+        const normalized = Number.isFinite(millimetres) && millimetres > 0 ? millimetres : 0;
+        if (this.exportClearanceMm === normalized) {
+            return;
+        }
+        this.exportClearanceMm = normalized;
+        this.requestUpdate();
+    }
+
+    /** The print clearance to export with, in metres (the runner's unit). */
+    get exportClearance() {
+        return this.exportClearanceMm / 1000;
+    }
+
     getSelectedExportFormats() {
         return EXPORT_FORMATS.filter((format) => this[EXPORT_FORMAT_PROP[format]]);
     }
@@ -1288,6 +1305,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 exportCombinedEnabled: Boolean(this.exportCombinedEnabled),
                 exportIndividualsEnabled: Boolean(this.exportIndividualsEnabled),
                 exportAccessoriesEnabled: Boolean(this.exportAccessoriesEnabled),
+                exportClearanceMm: Number(this.exportClearanceMm),
             },
         };
     }
@@ -1418,6 +1436,9 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         }
         if (typeof ui.exportAccessoriesEnabled === 'boolean') {
             this.setExportAccessoriesEnabled(ui.exportAccessoriesEnabled);
+        }
+        if (typeof ui.exportClearanceMm === 'number') {
+            this.setExportClearanceMm(ui.exportClearanceMm);
         }
 
         if (this.settingsPanel && this.renderRoot && this.renderRoot.querySelector) {
@@ -1989,6 +2010,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 includeCombined: this.exportCombinedEnabled,
                 includeIndividuals: this.exportIndividualsEnabled,
                 includeAccessories: this.exportAccessoriesEnabled,
+                clearance: this.exportClearance,
             });
         }
     }

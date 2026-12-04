@@ -262,7 +262,7 @@ export const MenusMixin = (Base) => class extends Base {
             return;
         }
         if (typeof vscode !== 'undefined') {
-            vscode.postMessage({ type: 'requestExportMember', memberKey, format });
+            vscode.postMessage({ type: 'requestExportMember', memberKey, format, clearance: this.exportClearance });
         }
     }
 

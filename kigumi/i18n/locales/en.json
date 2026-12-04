@@ -75,6 +75,8 @@
   "viewer.options.export.combinedFile": "combined file",
   "viewer.options.export.individualFiles": "individual files",
   "viewer.options.export.includeAccessories": "include accessories",
+  "viewer.options.export.printClearance": "print clearance (mm)",
+  "viewer.options.export.printClearance.title": "STL and 3MF only: faces marked with with_print_clearance move back this far, for printed parts to fit",
   "viewer.options.export.exportButton": "export",
   "viewer.options.export.exportButton.title": "Export all selected formats",
   "viewer.options.export.installCadquery": "install cadquery for step export",

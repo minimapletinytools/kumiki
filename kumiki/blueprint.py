@@ -26,7 +26,7 @@ from .csg.cutcsg import (
     SolidUnion,
     adopt_csg,
 )
-from .rule import Transform
+from .rule import Numeric, Transform, create_v3
 from .timber import CutTimber, Frame, Accessory
 from .user_warnings import warn_user
 
@@ -135,7 +135,8 @@ except ImportError:
 # ---------------------------------------------------------------------------
 
 
-def _cut_timber_to_trimesh(cut_timber: CutTimber, local: bool = False) -> "trimesh.Trimesh":
+def _cut_timber_to_trimesh(cut_timber: CutTimber, local: bool = False,
+                           clearance: Optional[Numeric] = None) -> "trimesh.Trimesh":
     """Return a trimesh for a single CutTimber.
 
     Args:
@@ -143,10 +144,18 @@ def _cut_timber_to_trimesh(cut_timber: CutTimber, local: bool = False) -> "trime
         local: If True, return the mesh in the timber's own local coordinates
             (bottom of timber at the origin). If False, return it in global
             coordinates (its actual assembled position and orientation).
+        clearance: If given, move the faces marked for print clearance back by
+            this much (csg/print_clearance.py).
     """
     from .csg.triangles import triangulate_cutcsg
 
     local_csg = cut_timber.render_timber_with_cuts_csg_local()
+    if clearance:
+        from .csg.feature_extent import timber_reach
+        from .csg.print_clearance import apply_print_clearance
+        timber = cut_timber.timber
+        local_csg = apply_print_clearance(local_csg, clearance, create_v3(0, 0, float(timber.length) / 2),
+                                          timber_reach(timber))
     csg = local_csg if local else adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
     return triangulate_cutcsg(csg).mesh
 
@@ -172,7 +181,8 @@ def _joint_accessory_to_trimesh(accessory: Accessory, local: bool = False) -> "t
     return triangulate_cutcsg(csg).mesh
 
 
-def export_cut_timber_stl(cut_timber: CutTimber, filepath: Union[str, Path], *, local: bool = True) -> None:
+def export_cut_timber_stl(cut_timber: CutTimber, filepath: Union[str, Path], *, local: bool = True,
+                          clearance: Optional[Numeric] = None) -> None:
     """Export a single CutTimber to an STL file (metres).
 
     Args:
@@ -181,10 +191,12 @@ def export_cut_timber_stl(cut_timber: CutTimber, filepath: Union[str, Path], *, 
         local: If True (default), export in the timber's own local coordinates
             (bottom of timber at the origin). If False, export in global
             coordinates (its actual assembled position and orientation).
+        clearance: If given, move the faces marked for print clearance back by
+            this much, for a printed part to fit its mate (csg/print_clearance.py).
     """
     filepath = Path(filepath)
     filepath.parent.mkdir(parents=True, exist_ok=True)
-    mesh = _cut_timber_to_trimesh(cut_timber, local=local)
+    mesh = _cut_timber_to_trimesh(cut_timber, local=local, clearance=clearance)
     mesh.export(str(filepath), file_type="stl")
 
 
@@ -195,6 +207,7 @@ def export_frame_stl(
     local: bool = True,
     combined: bool = False,
     include_accessories: bool = True,
+    clearance: Optional[Numeric] = None,
 ) -> List[Path]:
     """Export every timber and accessory in a Frame to STL files.
 
@@ -211,6 +224,8 @@ def export_frame_stl(
             timbers and accessories merged into one mesh.
         include_accessories: If True, export accessory meshes. If False,
             export only timbers.
+        clearance: If given, move the timbers' faces marked for print clearance
+            back by this much (csg/print_clearance.py).
 
     Returns:
         List of paths written.
@@ -232,12 +247,12 @@ def export_frame_stl(
     combined_meshes: list[trimesh.Trimesh] = []
     for i, ct in enumerate(frame.cut_timbers):
         name = _next_available_name(ct.timber.ticket.path or f"timber_{i}")
-        mesh = _cut_timber_to_trimesh(ct, local=local)
+        mesh = _cut_timber_to_trimesh(ct, local=local, clearance=clearance)
         dest = output_dir / f"{name}.stl"
         mesh.export(str(dest), file_type="stl")
         written.append(dest)
         if combined:
-            combined_meshes.append(mesh if not local else _cut_timber_to_trimesh(ct, local=False))
+            combined_meshes.append(mesh if not local else _cut_timber_to_trimesh(ct, local=False, clearance=clearance))
 
     if include_accessories:
         for i, accessory in enumerate(frame.accessories):
@@ -340,6 +355,7 @@ def export_frame_3mf(
     local: bool = True,
     combined: bool = False,
     include_accessories: bool = True,
+    clearance: Optional[Numeric] = None,
 ) -> List[Path]:
     """Export individual STL members plus an optional combined 3MF scene.
 
@@ -347,6 +363,8 @@ def export_frame_3mf(
         own local coordinates (bottom at the origin). If False, in global
         coordinates. The combined 3MF scene (if requested) is always in
         global coordinates regardless of this flag.
+    clearance: If given, move the timbers' faces marked for print clearance
+        back by this much (csg/print_clearance.py).
     """
     if not _THREEMF_AVAILABLE:
         raise ImportError(
@@ -371,12 +389,12 @@ def export_frame_3mf(
 
     for i, ct in enumerate(frame.cut_timbers):
         name = _next_available_name(ct.timber.ticket.path or f"timber_{i}")
-        mesh = _cut_timber_to_trimesh(ct, local=local)
+        mesh = _cut_timber_to_trimesh(ct, local=local, clearance=clearance)
         dest = output_dir / f"{name}.stl"
         mesh.export(str(dest), file_type="stl")
         written.append(dest)
         if combined:
-            scene_mesh = mesh if not local else _cut_timber_to_trimesh(ct, local=False)
+            scene_mesh = mesh if not local else _cut_timber_to_trimesh(ct, local=False, clearance=clearance)
             scene.add_geometry(_mesh_to_millimeters(scene_mesh), geom_name=name, node_name=name)
 
     if include_accessories:
