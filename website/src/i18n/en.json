@@ -127,7 +127,7 @@
           "X-ray and section views for reading a joint from the inside"
         ],
         "imageAlt": "A dovetailed sawhorse beside the Kigumi controls for its length, height and joinery",
-        "secondAlt": "X-ray view of a double sawhorse, showing the joinery inside the timbers"
+        "secondAlt": "Measuring a 90° roof overhang angle directly on a shed frame in Kigumi"
       },
       "joinery": {
         "label": "Parametric joinery",
@@ -140,8 +140,8 @@
           "Dozens of joints, with more being added regularly"
         ],
         "link": "See the joints",
-        "imageAlt": "X-ray of a half-blind cross lap joint with keys",
-        "secondAlt": "A pegged mortise-and-tenon brace joint at an angle"
+        "imageAlt": "Splined opposing double butt joint with stub tenons and pegs through a translucent post",
+        "secondAlt": "Mitered and keyed corner lap joint showing the tapered wooden key inside"
       },
       "drawings": {
         "label": "Shop drawings",
@@ -154,7 +154,7 @@
           "Add a dimension by hand in Kigumi, and export sheets as PNG"
         ],
         "imageAlt": "A generated shop drawing sheet: front elevation, plan, side elevation and isometric",
-        "secondAlt": "Dimensioned shop drawing of a crosspiece showing each face alongside a 3D view of its tenon and peg hole"
+        "secondAlt": "Dimensioned two-view shop drawing of a pegged tenon crosspiece with shoulder, tenon, and peg-hole measurements"
       },
       "assembly": {
         "label": "Assembly order",
@@ -177,15 +177,15 @@
       "oscarshed_built": "Oscar's Shed, built: the finished structure",
       "tinyhouse120_front": "Tiny house frame, front view",
       "timber_frame_shed": "Full timber-framed shed model",
-      "sawhorsey": "Sawhorse pattern",
-      "double_sawhorse": "Double sawhorse with pegged joinery",
-      "round_crosslap_joint": "Round crosslap joint detail",
-      "wedged_half_dovetail": "Wedged half dovetail joint",
-      "dropin_dovetail_butt_joint": "Drop-in dovetail butt joint",
-      "dropin_dovetail_butt_joint_xray": "X-ray: drop-in dovetail butt joint",
-      "half_blind_cross_lap_joint": "Half-blind cross lap joint with keys",
-      "splined_opposing_joint": "Splined opposing scarf joint",
-      "splined_opposing_joint_xray": "X-ray: splined opposing scarf joint"
+      "coffee_table": "Coffee table with wedged through-tenons",
+      "joint_splined_opposing": "Splined opposing double butt joint with stub tenons and pegs",
+      "joint_mitered_keyed_lap": "Mitered and keyed corner lap joint (hako aikaki shachi-sen)",
+      "joint_kanawa_tsugi": "Kanawa-tsugi keyed scarf splice joint",
+      "joint_dropin_dovetail": "Drop-in dovetail butt joint (ari-otoshi)",
+      "joint_cross_lap": "Cross-lap joint (watari-ago)",
+      "round_crosslap_joint": "Round timber cross-lap joint detail",
+      "drawing_tenon_crosspiece": "Dimensioned shop drawing of a pegged tenon crosspiece",
+      "kigumi_angle_measure": "Measuring a 90° roof overhang angle in Kigumi"
     },
     "agentsTitle": "Design with an agent",
     "agentsLead": "Frames are plain Python with exact dimensions, so a coding agent can write one from a description, build it, and look at what it made.",
@@ -353,8 +353,8 @@
         "kicker": "Posts, beams and braces",
         "heading": "Mortise and tenon",
         "body": "The workhorse of a timber frame. A tenon on the end of one timber enters a mortise in the face of another, with optional housings, shoulders, draw-bored round or square pegs, wedges, or tusks. When a post or beam changes size, the tenon thickness, shoulder plane and peg holes recut to match.",
-        "imageAlt": "Pegged mortise and tenon brace joint at an angle",
-        "secondAlt": "Wedged half-dovetail through mortise and tenon joint",
+        "imageAlt": "Transparent mortised timber revealing a through-tenon and two wedges in Kigumi",
+        "secondAlt": "Pegged mortise and tenon brace joint at an angle",
         "joints": [
           "Mortise and tenon (pegged, housed, or blind)",
           "Wedged half-dovetail mortise and tenon",
@@ -365,8 +365,8 @@
         "kicker": "Joists, girts and opposing beams",
         "heading": "Drop-in and double butt joints",
         "body": "Floor joists and girts often drop into pockets from above so they can be set after the main bents are raised. Where two beams meet from opposite sides of a post, a shared spline or opposing tenon ties them through the post without blowing out the mortise.",
-        "imageAlt": "Drop-in dovetail butt joint (ari-tsugi)",
-        "secondAlt": "X-ray view of a drop-in dovetail butt joint",
+        "imageAlt": "Drop-in dovetail butt joint (ari-otoshi) with translucent joist seated in the tapered housing",
+        "secondAlt": "Splined opposing double butt joint with stub tenons and pegs through a translucent post",
         "joints": [
           "Drop-in dovetail butt joint",
           "Drop-in housed butt joint",
@@ -377,8 +377,8 @@
         "kicker": "Extending sills, plates and girts",
         "heading": "Splice and scarf joints",
         "body": "When a mudsill or top plate runs longer than a single stick of lumber, a lengthening joint (tsugite) joins two collinear timbers end to end. From simple half-laps to interlocking gooseneck and rabbeted oblique scarfs, each cut is sized from the member's cross-section.",
-        "imageAlt": "Lapped gooseneck splice joint (koshikake kama-tsugi)",
-        "secondAlt": "X-ray view of a splined opposing joint with pegs",
+        "imageAlt": "Kanawa-tsugi keyed scarf splice joint with central wooden key pin",
+        "secondAlt": "Kanawa-tsugi keyed scarf splice joint detail",
         "joints": [
           "Lapped gooseneck splice",
           "Half-blind tenoned dadoed rabbeted scarf",
@@ -389,8 +389,8 @@
         "kicker": "Sill corners, rafter peaks and crossing members",
         "heading": "Corner, bridle and cross-lap joints",
         "body": "Corners meet as plain miters, half-laps, dovetails, tongue-and-fork (bridle) rafter peaks, or mitered-and-keyed laps that hide the end grain on the outside of the corner. Crossing timbers half-lap equally or house one member into a dado in the other.",
-        "imageAlt": "Half-blind cross-lap joint with keys",
-        "secondAlt": "X-ray view of a half-blind cross-lap joint with keys",
+        "imageAlt": "Mitered and keyed corner lap joint with translucent mating timber showing the internal key",
+        "secondAlt": "Cross-lap joint (watari-ago) with translucent crossing timber",
         "joints": [
           "Mitered and keyed corner lap",
           "Tongue and fork corner (bridle joint)",
@@ -521,8 +521,8 @@
         "heading": "Parametric Japanese joinery (tsugite & shiguchi) in exact 3D",
         "summary": "Model interlocking Japanese splices, drop-in dovetails, wedged tenons, and kiwari-proportioned frames with X-ray inspection and assembly order.",
         "lead": "Traditional Japanese wood joinery relies on interlocking faces, wedges, pins, and proportional rules that are tedious to draw by hand in mechanical CAD. Kumiki encodes those joints as reusable parametric functions over exact 3D geometry.",
-        "imageAlt": "Lapped gooseneck splice joint (koshikake kama-tsugi) modeled in Kumiki",
-        "secondAlt": "X-ray view of a half-blind cross-lap joint with wooden keys in Kigumi",
+        "imageAlt": "Kanawa-tsugi keyed scarf splice joint modeled in Kumiki",
+        "secondAlt": "Mitered and keyed corner lap joint showing the internal wooden key in Kigumi",
         "sections": [
           {
             "heading": "Built for interlocking 3D geometry, not 2D notches",

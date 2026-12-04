@@ -26,8 +26,8 @@ function drawing(name: DrawingName, height = 428) {
 const data = [
   {
     id: 'mortise-and-tenon',
-    image: `${base}/photos/mortise_tenon_brace_joint.png`,
-    second: `${base}/photos/wedged_half_dovetail.png`,
+    image: `${base}/photos/kigumi-wedged-tenon.webp`,
+    second: `${base}/photos/mortise_tenon_brace_joint.png`,
     joints: [
       {
         jp: '枘差し / Hozo-sashi',
@@ -51,8 +51,8 @@ const data = [
   },
   {
     id: 'butt-and-dropin',
-    image: `${base}/photos/dropin_dovetail_butt_joint.png`,
-    second: `${base}/photos/dropin_dovetail_butt_joint_xray.png`,
+    image: `${base}/photos/joint_dropin_dovetail.webp`,
+    second: `${base}/photos/joint_splined_opposing.webp`,
     joints: [
       {
         jp: '蟻落し仕口 / Ari-otoshi',
@@ -76,8 +76,8 @@ const data = [
   },
   {
     id: 'splice-and-scarf',
-    image: `${base}/photos/gooseneck_joint.png`,
-    second: `${base}/photos/splined_opposing_joint_xray.png`,
+    image: `${base}/photos/joint_kanawa_tsugi.webp`,
+    second: undefined,
     joints: [
       {
         jp: '腰掛鎌継ぎ / Koshikake Kama-tsugi',
@@ -101,8 +101,8 @@ const data = [
   },
   {
     id: 'corner-and-cross',
-    image: `${base}/photos/half_blind_cross_lap_joint.png`,
-    second: `${base}/photos/half_blind_cross_lap_joint_xray.png`,
+    image: `${base}/photos/joint_mitered_keyed_lap.webp`,
+    second: `${base}/photos/joint_cross_lap.webp`,
     joints: [
       {
         jp: '箱相欠き車知栓仕口 / Hako Aikaki Shachi-sen',
@@ -139,7 +139,7 @@ const gallery = (Object.keys(s.drawingTitles) as DrawingName[])
   title={s.title}
   description={s.description}
   canonicalPath="/joints"
-  image="/photos/half_blind_cross_lap_joint_xray.png"
+  image="/photos/joint_splined_opposing.webp"
   faqs={s.faqs}
   lang={lang}
   translated

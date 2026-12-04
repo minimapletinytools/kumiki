@@ -13,10 +13,10 @@ const browserUrl = browserBuild === 'true' ? `${base}/try/` : 'https://kumiki.bu
 const s = strings(lang).home;
 
 const featureDefs = [
-  { id: 'joinery', page: '/joints', image: 'half_blind_cross_lap_joint_xray.png', second: 'mortise_tenon_brace_joint.png' },
-  { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', second: 'kigumi-crosspiece-drawing.webp', beta: true },
+  { id: 'joinery', page: '/joints', image: 'joint_splined_opposing.webp', second: 'joint_mitered_keyed_lap.webp' },
+  { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', second: 'drawing_tenon_crosspiece.webp', beta: true },
   { id: 'assembly', image: 'feature_assembly.png', second: 'feature_assembly_2.png', beta: true },
-  { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'double_sawhorse_xray.png' },
+  { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'kigumi_angle_measure.webp' },
   { id: 'program', image: 'feature_code.png', second: 'oscarshed_built.png' },
 ] as const;
 
@@ -35,7 +35,25 @@ const features = featureDefs.map(({ id, image, second, ...rest }) => {
   };
 });
 
-const gallery = Object.entries(s.gallery).map(([name, alt]) => ({ src: `${base}/photos/${name}.png`, alt }));
+const galleryFiles = [
+  ['oscarshed_built', 'oscarshed_built.png'],
+  ['tinyhouse120_front', 'tinyhouse120_front.png'],
+  ['timber_frame_shed', 'timber_frame_shed.png'],
+  ['coffee_table', 'coffee_table.png'],
+  ['joint_splined_opposing', 'joint_splined_opposing.webp'],
+  ['joint_mitered_keyed_lap', 'joint_mitered_keyed_lap.webp'],
+  ['joint_kanawa_tsugi', 'joint_kanawa_tsugi.webp'],
+  ['joint_dropin_dovetail', 'joint_dropin_dovetail.webp'],
+  ['joint_cross_lap', 'joint_cross_lap.webp'],
+  ['round_crosslap_joint', 'round_crosslap_joint.png'],
+  ['drawing_tenon_crosspiece', 'drawing_tenon_crosspiece.webp'],
+  ['kigumi_angle_measure', 'kigumi_angle_measure.webp'],
+] as const;
+
+const gallery = galleryFiles.map(([key, file]) => ({
+  src: `${base}/photos/${file}`,
+  alt: s.gallery[key],
+}));
 ---
 <Layout
   title={s.title}

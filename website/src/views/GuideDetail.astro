@@ -24,8 +24,8 @@ const mediaBySlug: Record<GuideSlug, { hero: string; second: string; code?: stri
     code: `footprint = Footprint.rectangle(feet(8), feet(12))\nsills = [create_horizontal_timber_on_footprint(footprint, i, inches(6), inches(6)) for i in range(4)]\n# Raise posts on the footprint, join plates and rafters, then cut joints:\nframe = Frame.from_joints(joints)`,
   },
   'japanese-joinery-cad': {
-    hero: 'gooseneck_joint.png',
-    second: 'half_blind_cross_lap_joint_xray.png',
+    hero: 'joint_kanawa_tsugi.webp',
+    second: 'joint_mitered_keyed_lap.webp',
     code: `# Parametric Japanese lengthening and corner joints:\nscarf = cut_basic_kanawa_tsugi_joint_on_aligned_timbers(arrangement)\ngooseneck = cut_basic_lapped_gooseneck_joint_on_aligned_timbers(sill_splice)\ndovetail = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(joist_arr)`,
   },
   'woodworking-shop-drawings': {
