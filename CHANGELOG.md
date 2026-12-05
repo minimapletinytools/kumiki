@@ -9,6 +9,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Fixed
+- In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
+
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
 
 ### kumiki

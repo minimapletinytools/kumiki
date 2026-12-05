@@ -662,12 +662,12 @@ class SidebarModel {
             const installed = this._state.kumikiInstalledVersion || 'unknown';
             const latest = this._state.kumikiLatestVersion || 'unknown';
             if (installed !== 'unknown' && latest === 'unknown') {
-                // The newest couldn't be looked up (offline, or the browser version): say what is installed.
+                // The newest couldn't be looked up, or the host's kumiki comes with it: say what is installed.
                 nodes.push(node({
                     key: 'kumiki-version-installed',
                     type: 'kumikiVersionAction',
                     label: t('sidebar.kumikiInstalled', { version: installed }),
-                    description: t('sidebar.kumikiInstalled.desc'),
+                    description: t(getHost().bundlesKumiki ? 'sidebar.kumikiInstalled.bundled' : 'sidebar.kumikiInstalled.desc'),
                     icon: 'package',
                 }));
             } else if (installed !== 'unknown' && installed === latest) {

@@ -15,7 +15,7 @@ const { getInitializationStatus, isInitializationInProgress } = require('../proj
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { setHost } = require('../host');
+const { getHost, setHost } = require('../host');
 const { SidebarModel, ROW_ACTIONS } = require('../sidebar-model');
 
 let workspaceRoots;
@@ -178,7 +178,22 @@ describe('status rows', () => {
     const row = model.getTree().find((node) => node.type === 'kumikiVersionAction');
     expect(row.key).toBe('kumiki-version-installed');
     expect(row.label).toBe('Kumiki v0.9.0');
+    expect(row.description).toBe("couldn't check for a newer one");
     expect(row.action).toBeUndefined();
+  });
+
+  test('where kumiki comes with the host, the row says so rather than that the check failed', async () => {
+    const model = new SidebarModel();
+    await model.refresh(true);
+    model._state.kumikiInstalledVersion = '0.9.0';
+    getHost().bundlesKumiki = true;
+    try {
+      const row = model.getTree().find((node) => node.type === 'kumikiVersionAction');
+      expect(row.description).toBe('comes with Kigumi in the browser');
+      expect(row.action).toBeUndefined();
+    } finally {
+      delete getHost().bundlesKumiki;
+    }
   });
 
   test('Close Project shows only where the host can close a project (not VS Code), and one is open', async () => {

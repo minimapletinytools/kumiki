@@ -58,6 +58,7 @@
  * @property {boolean} [agentPanel]  the host has Kigumi's agent panel, turned on by `agent.enabled`
  * @property {(request: {text: string, full: string, draft: string}) => void} [promptAgent]  show the agent panel and ask it
  *   `full`, shown as `text`; `draft` is left in its box when there is no way to ask
+ * @property {boolean} [bundlesKumiki]  kumiki comes with the host and can't be updated on its own (the browser)
  * @property {boolean} [showsFileBrowser]  the explorer lists the workspace's files ("All files"); off where the host has its own
  * @property {(options: {source?: string}) => void} [showLog]  show Kigumi's log, or one view's (`source`, its file name);
  *   where there is none, views show the log channel
