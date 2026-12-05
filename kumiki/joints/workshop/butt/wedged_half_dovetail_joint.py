@@ -231,3 +231,4 @@ def cut_nuki_end_joint_on_face_aligned_timbers(
 ) -> Joint:
     # assert butt timber is contained in receiving timber
     # do the other nuki specific asserts
+    raise NotImplementedError("cut_nuki_end_joint_on_face_aligned_timbers is not written yet")
