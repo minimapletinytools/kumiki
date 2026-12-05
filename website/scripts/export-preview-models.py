@@ -28,7 +28,7 @@ from patterns.structures import dovetailed_sawhorse, learn_to_timber_frame_shed,
 
 
 MODELS = [
-    ("shed", learn_to_timber_frame_shed.build_shed_frame),
+    ("shed", learn_to_timber_frame_shed.learn_to_timber_frame_shed),
     ("tinyhouse", tinyhouse120.example),
     ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse),
 ]
