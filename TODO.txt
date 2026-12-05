@@ -1,3 +1,14 @@
+
+# a variant of plain cross lap joint where the cutout on timber1 can 
+def cut_cog_cross_lap_joint(
+    arrangement: CrossJointTimberArrangement,
+    cut_ratio: Numeric = scalar(1, 2),
+    relief: Optional[CrossJointScribeReliefConfig] = CrossJointScribeReliefConfig.cross_timber_1(),
+) -> Joint:
+    """
+
+
+
 :: 11/28/2026 kumiki in 15 seconds
 
 kumiki is a parametric CAD program for timber framing and woodworking
@@ -237,51 +248,36 @@ DONE- add some decorative cuts to the horsey_example.py  (make a worktree/PR so 
   -add a new circular cutout decoration that's for the middle of the timebr and not an  end cut
   -do a circular arc cutout from the 2 feet so that they look like little bridges
   -do a 75 degree angle cut on each end of the top beam of the sawhores so it looks like a trapenozid
-  
-  
-- do the 3d printer thingy and add a tol example :D
-- finalize learn ot timber frame shed with kiwari and share it
-
-- maybe add kiwari to some other designs to make them more easy to customize.... and share them
-
-
-
--website 
-  DONE-Designs are just programs and every joint is parametrically sized to the timbers it joins. Since everything is built from code, kumiki frames can be authored with support from AI agents. -> Designs are created as programs and are readily authored by an AI agent. Every joint is parametrically sized to the timbers it joins. 
-  DONE-"program your frames" -> "code your frames"
-  DONE-put back docs link at the top bar
-  DONE-parmettric joinery page needs link to joints page
-  
-  -try and redo joint diagramsn
-    -organize joints, add like joint tags at the top so you can sort
-    -add front face labels and add support for face labels in generalnt
-    -add shading
-    -click to zoom in and show function signature, additional pictures, link to API docs page and maybe blurb about what the joint is used for 
-      -you sorta alreday have the expanded view at the bottom for some of the joints already so all joints should be like that
-    -delete How Kumiki compares to general-purpose CAD section
+DONE-Designs are just programs and every joint is parametrically sized to the timbers it joins. Since everything is built from code, kumiki frames can be authored with support from AI agents. -> Designs are created as programs and are readily authored by an AI agent. Every joint is parametrically sized to the timbers it joins. 
+DONE-"program your frames" -> "code your frames"
+DONE-put back docs link at the top bar
+DONE-parmettric joinery page needs link to joints page
+DONE-try and redo joint diagramsn
+  -organize joints, add like joint tags at the top so you can sort
+  -add front face labels and add support for face labels in generalnt
+  -add shading
+  -click to zoom in and show function signature, additional pictures, link to API docs page and maybe blurb about what the joint is used for 
+    -you sorta alreday have the expanded view at the bottom for some of the joints already so all joints should be like that
+  -delete How Kumiki compares to general-purpose CAD section
+DONE-parametric joinery page needs way better screenshots
+DONE-make the slide show better and get better screenshots
+DONE-do the 3d printer thingy and add a tool to export example :D
+DONE- finalize learn ot timber frame shed with kiwari and share it  
+DONE-finish joint notes
+IGNORE-consider share publicy versioning
+  -allow downloading older versions of kumiki (if still compatible with current version of kigumi) to view the shared frame based on the version tag that usually gets added in the comments at the top of the file, is this doable? we should try to open first with the closest matching version of kumiki and only download a new version if that fails. the shared frames are not in a project and hence there is no venv, so not sure how it works right now but maybe we can allow multiple kumiki versions from these projectless frames.
+DONE-CONSIDER lets create a projectless project state which is basically a default project that's open if nothing else is open. It's generall discouraged to use this project and prat sof the UI still treat it as if there's no porjectw open but it allows you to quicky copy shared frames. THis way if you're viewing a shared frame and it has a bug, you can aks the agent to fix it and it will copy the frame into the projectless project. 
+  -You can also right click on frames and choose "move to project" to move them to a different project (auto renames on name conflict), you need an interface to select a project in this case
 
 
-  -parametric joinery page needs way better screenshots
-  -make the slide show better and get better screenshots
-  -for example section should include a screenshot, maybe include a few other prompt examples including one that took several promptsh
-  -msg youjin and steven RE website, steven for screenshots, youjin to do designs
-
-
-
-
--can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
-  -do this after generating the next round of joint docs
 
 -make new version youtube shortt
-
-  
-
--consider share publicy versioning
-  -allow downloading older versions of kumiki (if still compatible with current version of kigumi) to view the shared frame based on the version tag that usually gets added in the comments at the top of the file, is this doable? we should try to open first with the closest matching version of kumiki and only download a new version if that fails. the shared frames are not in a project and hence there is no venv, so not sure how it works right now but maybe we can allow multiple kumiki versions from these projectless frames.
-
-
--CONSIDER lets create a projectless project state which is basically a default project that's open if nothing else is open. It's generall discouraged to use this project and prat sof the UI still treat it as if there's no porjectw open but it allows you to quicky copy shared frames. THis way if you're viewing a shared frame and it has a bug, you can aks the agent to fix it and it will copy the frame into the projectless project. 
-  -You can also right click on frames and choose "move to project" to move them to a different project (auto renames on name conflict), you need an interface to select a project in this case
+-maybe add kiwari to some other designs to make them more easy to customize.... and share them
+-website 
+  -for example section should include a screenshot, maybe include a few other prompt examples including one that took several promptsh
+  -msg youjin and steven RE website, steven for screenshots, youjin to do designs
+-can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
+  -do this after generating the next round of joint docs
 
 
 -would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
@@ -463,12 +459,15 @@ SKILLS PASS
   DONE-multi morise and tenon
     -this could be a compound joint helpre that calls morties and tenon joint in a regular pattern
   DONE/IGNORE-wooden hinge joint :O
+  -add shouder to cross lap joint (i.e. cog joint)
+    -the way to do this is to make a fake timber with a smaller PTW and reapply the cut with notching
+    -you basically just need to do notching properly... create 2x planes that cross the corners of the lap (to the perfect or roguh corners?) do decide what gets cut from what on what side
+  -cog joint
+  -birds mouth rafter joint
   -update wedged half dovtail to support shoulder shapes and peg
     -see if you can make use of ButtJointCSGParts
     -create simple build-a-butt helper function that lets you configure which shoulder and tenon shape yo uwant
-  -add shouder to cross lap joint
-    -the way to do this is to make a fake timber with a smaller PTW and reapply the cut with notching
-    -you basically just need to do notching properly... create 2x planes that cross the corners of the lap (to the perfect or roguh corners?) do decide what gets cut from what on what side
+  
   -reinforced_butt_joint(reinforcement_parameters) could be bsicuti, dowel spline, pocket hole screw, etc (maybe separate function for ecah is better)
   -reinforced_edge_joint
   -reinforced_corner_butt_joint

@@ -1,5 +1,7 @@
 """
 Kumiki - Plain cross lap joint construction functions
+
+# TODO rename this file to cross_lap_joint
 """
 
 from dataclasses import replace
@@ -37,6 +39,24 @@ _LAP_DEPTH = [FeatureOverride(HALF_SPACE_PLANE, "lap_depth", _CROSSING_FACE)]
 
 def _get_face_center_position(timber: PerfectTimberWithin, face: SomeTimberFace) -> V3:
     return get_center_point_on_face_global(face, timber)
+
+
+# TODO make cut_cross_lap_joint which adds support for shrinking the "mouths"
+# class CrossLapJointDiagonalReliefConfig:
+#.     mark_diagonals_to:  PERFECTXPERFECT or ROUGHXROUGH. (could also have PERFECTxROUGHt and ROUGHxPERFECT I guess), default is ROUGH x ROUGH
+# def cut_plain_cross_lap_joint(
+#    arrangement: CrossJointTimberArrangement,
+#    cut_ratio: Numeric = scalar(1, 2),
+#.   timber_1_mouth_width: Optional[Numeric] = None (spans timber2 if None)
+#.   timber_2_mouth_width: Optional[Numeric] = None (spans timber1 if None)
+#    relief: Optional[Union[CrossJointScribeReliefConfig, CrossLapJointDiagonalReliefConfig]] = CrossJointScribeReliefConfig.cross_timber_1(),
+#) -> Joint:
+#
+# the way it works is we first determine the "prism" that runs infinitely transverse through the arrangment base on where the 2 cutouts intersect. Then we draws 2 planes from the corners of that cutout to the where the sides of the timbers intersect based on CrossLapJointDiagonalReliefConfig and use that to remove additional material so nothing intersects. you may need to do something different above and below the cut ratio line.  Note if timber_1/2_mouth_width is provided then only CrossLapJointDiagonalReliefConfig is allowed, scribe relief and None is not premitted (assert)
+
+
+#def cut_simple_cog_cross_lap_joint calls cut_plain_cross_lap_joint where cut_ratio is 1 and you can only set timber_1_mouth_width
+
 
 
 def cut_plain_cross_lap_joint(
