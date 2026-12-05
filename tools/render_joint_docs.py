@@ -38,6 +38,8 @@ SIDE = (0, -1, 0)
 INK = "#174e8c"
 WITNESS = {"stroke": "#2677bc", "stroke-dasharray": "1 3", "stroke-linecap": "round", "stroke-width": "1.45"}
 STOCK = ("timber (rough, extended)",)
+# Accessories (splines, wedges, pegs) are a warmer wood than the timbers they join.
+ACCESSORY_SURFACE = '#cfa47a'
 
 
 def feature(cut, path, name):
@@ -128,7 +130,8 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
     right /= np.linalg.norm(right)
     up = np.cross(toward, right)
     camera = dict(center=center, right=right, up=up, width=field_width, height=field_width * HEIGHT / pixel_width)
-    appearance = dict(surface='#f0dfbf', edge='#5d4b36', opacity=0.28 if xray else 1, edgeOpacity=1, width=1.5)
+    surface = ACCESSORY_SURFACE if isinstance(cut, CSGAccessory) else '#f0dfbf'
+    appearance = dict(surface=surface, edge='#5d4b36', opacity=0.28 if xray else 1, edgeOpacity=1, width=1.5)
     if mesh_outline:
         # Use the finished surface silhouette where several intersecting roundovers share a corner.
         from kumiki.csg.triangles import triangulate_cutcsg
@@ -142,10 +145,10 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
         solid.patches.clear()
     solids = {title: solid}
     appearances = {title: appearance}
-    for name, body, pose in companions:
+    for name, body, pose, *accessory in companions:
         solids[name] = DrawingSolid(body, pose)
-        appearances[name] = {**appearance, 'surface': '#d4c5a9'}
-    view = render_svg_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances,
+        appearances[name] = {**appearance, 'surface': ACCESSORY_SURFACE if accessory else '#d4c5a9'}
+    view = render_svg_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances, shading=True,
                            edge_mode='xray' if xray else 'noOverlay')
     row, column = divmod(slot, 2)
     top = row * (HEIGHT + 48)
@@ -261,11 +264,12 @@ def mortise_and_tenon(joint):
         ET.SubElement(view, 'line', x1=str(x), x2=str(x + 30), y1='343', y2='343', stroke=color,
                       attrib={'stroke-dasharray': '8 3 2 3', 'stroke-width': '1.4'})
         ET.SubElement(view, 'text', x=str(x + 36), y='348', fill=color, attrib={'font-size': '15'}).text = label
+    # Centerlines run across the whole stock, past both faces.
     for i, direction in enumerate((local_x, local_y)):
-        for point, span, color in ((stock_center, tenon.timber.size, '#756a5a'),
-                                   (tenon_center, tenon_size, '#346979')):
-            radius = float(span[i]) / 2 + 0.008
-            guide(view, project, point - radius * direction, point + radius * direction, color)
+        reach = float(tenon.timber.size[i]) / 2 + 0.008
+        for point, color in ((stock_center, '#756a5a'), (tenon_center, '#346979')):
+            middle = point + direction * ((stock_center - point) @ direction)
+            guide(view, project, middle - reach * direction, middle + reach * direction, color)
         foot = tenon_center - direction * ((tenon_center - stock_center) @ direction)
         annotate(view, Measure(stock_planes[i], tenon_planes[i], label=f'tenon_position[{i}]'),
                  [foot, tenon_center], project, (119, -90)[i], ((298, 30), (462, 230))[i])
@@ -273,10 +277,11 @@ def mortise_and_tenon(joint):
     title = 'Shoulder position · mortise plan'
     view, project = panel(root, 3, title, socket, PLAN, (0, 0, 0), [], xray=True, up_hint=(0, 1, 0))
     mouth_point = crossing(tenon_axis, plane_of(shoulder))
-    half_width = tenon_size[1] / 2
     receiver_mid = feature(socket, STOCK, 'ptw.centerplane_front_back')
     on_mid = crossing(tenon_axis, plane_of(receiver_mid))
-    guide(view, project, on_mid - local_y * half_width * 1.4, on_mid + local_y * half_width * 1.4, '#756a5a')
+    along = as_ndarray(socket.timber.get_length_direction_global())
+    start = on_mid - along * ((on_mid - as_ndarray(socket.timber.get_bottom_position_global())) @ along)
+    guide(view, project, start, start + along * float(socket.timber.length), '#756a5a')
     annotate(view, Measure(shoulder, receiver_mid, label='mortise_shoulder_distance_from_centerline_or_centerplane'),
              [mouth_point, on_mid], project, 80, (280, 345))
 

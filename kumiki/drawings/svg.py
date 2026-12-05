@@ -602,19 +602,49 @@ def _fill_member(parent, key, triangles, faces, index, view, appearance):
                                        'fill-opacity': str(appearance['opacity']), 'd': ' '.join(paths)})
 
 
+# Light direction in view space (right, down, toward the eye): from the upper left, in front.
+_LIGHT = np.array([-0.45, -0.6, 0.65]) / np.linalg.norm([-0.45, -0.6, 0.65])
+_SHADE_LEVELS = 6
+_SHADE_DARKEST = 0.3
+
+
+def _shade_member(parent, key, triangles, faces, view, opacity):
+    """Darken each visible face of a member by how far it turns from the light."""
+    # The view flips y, so the cross product is negated to get the outward normal.
+    edges = -np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    lengths = np.linalg.norm(edges, axis=1)
+    facing = (lengths > 1e-15) & (edges[:, 2] > 1e-9 * lengths)
+    paths: dict[int, list[str]] = {}
+    for triangle, normal in zip(triangles[facing], edges[facing] / lengths[facing, None]):
+        level = round((1 - max(0., float(normal @ _LIGHT))) * (_SHADE_LEVELS - 1))
+        if level == 0:
+            continue
+        for region in faces.visible_region(triangle):
+            area = sum(p[0] * q[1] - p[1] * q[0] for p, q in zip(region, region[1:] + region[:1]))
+            points = region if area > 0 else reversed(region)
+            paths.setdefault(level, []).append('M' + ' L'.join(_xy(view.paper(p)) for p in points) + ' Z')
+    for level, parts in sorted(paths.items()):
+        darkness = _SHADE_DARKEST * level / (_SHADE_LEVELS - 1) * opacity
+        ET.SubElement(parent, 'path', {'data-member': key, 'fill': '#000000', 'fill-opacity': f'{darkness:.3g}',
+                                       'd': ' '.join(parts)})
+
+
 def render_svg_view(members: dict[str, DrawingSolid], ghosts: set[str], camera: dict,
                     width: float, height: float, styles: DrawingStyles = DrawingStyles(),
                     *, appearances: dict | None = None, edge_mode: str = 'noOverlay',
-                    xray_members: set[str] | None = None, measured: set[str] | None = None) -> ET.Element:
+                    xray_members: set[str] | None = None, measured: set[str] | None = None,
+                    shading: bool = False) -> ET.Element:
     """Render an orthographic viewport with camera dimensions in metres.
 
     The xray edge mode draws dashed edges through material beneath the solid visible edges. `measured`
     is what the view's dimensions go to, as "member|feature", for reference lines shown where measured.
+    `shading` darkens filled faces that turn away from a light at the upper left.
     """
     view = _Viewport(camera, width, height)
     appearances = appearances or {}
     svg = ET.Element('svg', {'xmlns': 'http://www.w3.org/2000/svg', 'viewBox': f'0 0 {width} {height}'})
     surfaces = ET.SubElement(svg, 'g', {'class': 'member-fills'})
+    shades = ET.SubElement(svg, 'g', {'class': 'member-shading'})
     fills = ET.SubElement(svg, 'g', {'class': 'face-fills'})
     segments = ET.SubElement(svg, 'g', {'class': 'edges', 'fill': 'none', 'stroke-linejoin': 'round'})
     overlays = ET.SubElement(svg, 'g', {'class': 'references', 'fill': 'none'})
@@ -635,6 +665,8 @@ def render_svg_view(members: dict[str, DrawingSolid], ghosts: set[str], camera: 
         appearance = appearances.get(key, {})
         if appearance:
             _fill_member(surfaces, key, project(solid.triangles), faces, index, view, appearance)
+            if shading and appearance['opacity'] > 0:
+                _shade_member(shades, key, project(solid.triangles), faces, view, appearance['opacity'])
             group.set('stroke', _svg_color(appearance['edge']))
             group.set('stroke-opacity', str(appearance['edgeOpacity']))
             group.set('stroke-width', str(appearance['width']))

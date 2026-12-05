@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from functools import partial
 
 import numpy as np
+from xml.etree import ElementTree as ET
 
 from kumiki import Frame, TimberEnd, TimberLongFace
 from kumiki.csg.cutcsg import csg_children
@@ -14,6 +15,7 @@ from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
 from tools.render_joint_docs import (
+    INK,
     BACK_RIGHT,
     FRONT_LEFT,
     PLAN,
@@ -40,6 +42,8 @@ BELOW = (1, 1, -1)
 END = (1, 0, 0)
 BOARD_DETAIL = 0.13
 OVERVIEW = 0.60
+# Seen from the tenon side, so its shoulder shows; the mortise uses the same view so the tenon fits it.
+ANGLED_TENON_VIEW = (-2, 1, 1)
 
 
 @dataclass
@@ -49,6 +53,8 @@ class Span:
     end: np.ndarray
     inline: bool = False
     offset: float = 34
+    # Mark the start with a dot when it is a point in space (an arc center) rather than a visible corner.
+    dot: bool = False
 
 
 def _walk(root):
@@ -117,6 +123,10 @@ class Plate:
         # Place captions in the same order as their anchors across the sheet.
         ordered = sorted(spans, key=lambda s: project((s.start + s.end) / 2)[0])
         captions = []
+        for span in spans:
+            if span.dot:
+                x, y = project(span.start)
+                ET.SubElement(view, "circle", cx=f"{x:.2f}", cy=f"{y:.2f}", r="3.5", fill=INK)
         for i, span in enumerate(ordered):
             a, b = sorted((project(p) for p in (span.start, span.end)), key=lambda p: (round(p[0], 4), -p[1]))
             run = b - a
@@ -143,7 +153,7 @@ class Plate:
         bodies = [
             (c.timber.ticket.path, c.render_timber_with_cuts_csg_local(), c.timber.transform) for c in others
         ]
-        bodies.extend((k, a.get_csg_local(), a.transform) for k, a in (self.accessories or {}).items())
+        bodies.extend((k, a.get_csg_local(), a.transform, "accessory") for k, a in (self.accessories or {}).items())
         return self.view("Assembled joint", cut, preset, center, width=width, companions=bodies)
 
 
@@ -522,7 +532,7 @@ def angled_tenon(p, *, corner=False, round_profile=False):
         else:
             # These two edges meet at the forward, upper corner of the tenon tip.
             profile = [Span("tenon_size[0]", v[4], v[5]), Span("tenon_size[1]", v[7], v[4])]
-    preset = BACK_RIGHT if corner else (1, 2, 1)
+    preset = BACK_RIGHT if corner else ANGLED_TENON_VIEW
     p.view(
         "Tenon and shoulder",
         a,
@@ -595,15 +605,18 @@ def sliding(p):
     lip = [foot_on_plane(w[i], end_face) for i in (1, 2)]
     base = (v[0] + v[3]) / 2
     tip = (v[1] + v[2]) / 2
-    p.view(
+    view, project = p.view(
         "Sliding tongue · end",
         a,
         (-1, -1, 1),
         base,
         Span("dovetail_small_width", v[0], v[3]),
         Span("dovetail_depth", base, tip),
-        width=BOARD_DETAIL,
+        width=BOARD_DETAIL / 2,
     )
+    # The flank flares out from the line of the small width.
+    outward = v[0] + (v[0] - v[3]) * 0.6
+    annotate_plan_angle(view, "dovetail_angle", project(v[0]), project(outward), project(v[1]), (420, 90))
     p.view(
         "Sliding housing",
         b,
@@ -624,8 +637,8 @@ def decoration(p, kind):
         center = as_ndarray(a.timber.transform.local_to_global(cyl.position))
         center[0] += float(a.timber.size[0]) / 2
         dims = [
-            Span("radius", center, center + [0, float(cyl.radius), 0]),
-            Span("distance_from_end", center, center + [0, 0, end[2] - center[2]]),
+            Span("radius", center, center + [0, float(cyl.radius), 0], dot=True),
+            Span("distance_from_end", center, center + [0, 0, end[2] - center[2]], dot=True),
         ]
     else:
         cyl = node(a, "scallop_arc")

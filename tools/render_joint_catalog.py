@@ -1,0 +1,382 @@
+"""Render the joints page's assembled and exploded views, and write its manifest.
+
+Run with python -m tools.render_joint_catalog. Writes docs/assets/joint-renders/<id>-{assembled,exploded}.svg
+and website/src/data/joints.json.
+"""
+
+import importlib
+import inspect
+import json
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable
+from xml.etree import ElementTree as ET
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from kumiki import Frame, create_timber, create_v3 as v3
+from kumiki.example_shavings import create_canonical_example_butt_joint_timbers
+from kumiki.joints.workshop.basic_joints import cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
+from kumiki.drawings.svg import DrawingSolid, render_svg_view
+from kumiki.rule import Transform, as_ndarray, create_v3
+from kumiki.timber import Peg, solve_frame_assembly
+from patterns import basic_joints_patterns as basic
+from patterns.board.board_joints_patterns import example_board_in_grooved_frame
+from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
+from tools import joint_doc_patterns as catalog
+from tools.render_joint_docs import offset_scarf_example, offset_tenon_example
+
+ROOT = Path(__file__).resolve().parents[1]
+RENDERS = ROOT / "docs/assets/joint-renders"
+MANIFEST = ROOT / "website/src/data/joints.json"
+SOURCE_URL = "https://github.com/minimapletinytools/kumiki/blob/main/"
+API_URL = "https://kumiki.build/docs/reference/joints/workshop/"
+PACKAGES = ("mixed", "butt", "corner", "cross", "splice", "board", "free", "decorative")
+
+WIDTH, HEIGHT = 800, 600
+# Gap between exploded members, past the distance that just frees them, in timber depths.
+EXPLODE_GAP = 0.8
+# The view spans at least this many timber depths.
+MIN_VIEW = 3.5
+# How far a member with nothing to slide out of moves apart, in timber depths.
+BUTT_GAP = 0.4
+FRONT_LEFT = (-1, -1, 1)
+# Each try widens the gap by this much until the members' joinery no longer overlaps on screen.
+GAP_STEPS = (1, 1.5, 2, 2.5, 3)
+FIRST = dict(surface="#f0dfbf", edge="#5d4b36", opacity=1, edgeOpacity=1, width=1.5)
+OTHERS = {**FIRST, "surface": "#d9c49f"}
+ACCESSORY = {**FIRST, "surface": "#cfa47a"}
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One joint on the page: `kind` is main or variant, `family` and `arrangement` are tag ids."""
+
+    id: str
+    pattern: Callable
+    function: str
+    family: str
+    kind: str
+    arrangement: str
+    toward: tuple = FRONT_LEFT
+    # "top" frames the first timber's TOP end instead of where the members meet.
+    focus: str = "joint"
+    # Put where the members meet in the middle of both views, rather than everything shown.
+    centered: bool = False
+    # Pull the timber that ends at the joint straight off it when disassembly moves nothing.
+    separate: bool = False
+    # Accessories other than pegs stay where they are assembled; the timbers come off them.
+    accessories_stay: bool = False
+    # Also move the members apart vertically by this many timber depths, upward for those that rise.
+    lift: float = 0
+
+
+def facing_wedge_example():
+    """The basic wedged half-dovetail with the mortise timber reversed, so the wedge faces the camera."""
+    arrangement = create_canonical_example_butt_joint_timbers()
+    receiving = arrangement.receiving_timber
+    reversed_receiving = create_timber(
+        length=receiving.length, size=receiving.size,
+        bottom_position=receiving.get_bottom_position_global() + receiving.get_length_direction_global() * receiving.length,
+        length_direction=-receiving.get_length_direction_global(), width_direction=v3(0, 0, 1),
+        ticket="receiving_timber",
+    )
+    return cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
+        tenon_timber=arrangement.butt_timber, mortise_timber=reversed_receiving, tenon_end=arrangement.butt_timber_end,
+    )
+
+
+CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
+E = Entry
+ENTRIES = [
+    E("mortise-and-tenon", offset_tenon_example, "cut_mortise_and_tenon_joint", "mortise-and-tenon", "main", "butt"),
+    E("angled-tenon", CATALOG["angled-tenon"], "cut_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
+    E("angled-round-tenon", CATALOG["angled-round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
+    E("tusked-tenon", basic.example_basic_tusked_mortise_and_tenon_joint,
+      "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
+    E("wedged-half-dovetail", facing_wedge_example,
+      "cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
+    E("corner-tenon", CATALOG["corner-tenon"],
+      "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "corner"),
+    E("rice-dumpling", basic.example_basic_practice_simplified_rice_dumping_joint,
+      "cut_practice_simplified_rice_dumping_joint", "mortise-and-tenon", "variant", "corner"),
+    E("tongue-and-fork", basic.example_basic_tongue_and_fork_joint,
+      "cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers", "tongue-and-fork", "main", "corner", centered=True),
+    E("fork-butt", CATALOG["fork-butt"],
+      "cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers", "tongue-and-fork", "variant", "butt"),
+    E("drop-in-dovetail", basic.example_basic_dropin_dovetail_butt_joint,
+      "cut_dropin_dovetail_butt_joint_on_face_aligned_timbers", "drop-in", "main", "butt"),
+    E("drop-in-housing", basic.example_basic_dropin_housed_butt_joint,
+      "cut_dropin_housed_butt_joint_on_face_aligned_timbers", "drop-in", "variant", "butt"),
+    E("splined-double-butt", basic.example_basic_splined_opposing_double_butt_joint,
+      "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "main", "butt", accessories_stay=True),
+    E("splined-stub-tenons", basic.example_basic_splined_opposing_double_butt_joint_with_stubby_tenons,
+      "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "variant", "butt", accessories_stay=True),
+    E("plain-butt", basic.example_basic_butt_joint, "cut_plain_butt_joint_on_face_aligned_timbers", "butt", "main", "butt", separate=True),
+    E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "variant", "butt",
+      toward=(1, 1, 1), separate=True),
+    E("butt-splice", basic.example_basic_butt_splice_joint,
+      "cut_plain_butt_splice_joint_on_aligned_timbers", "butt", "variant", "splice", separate=True),
+    E("lapped-gooseneck", basic.example_basic_lapped_gooseneck_joint,
+      "cut_lapped_gooseneck_joint_on_aligned_timbers", "scarf", "main", "splice"),
+    E("kanawa-tsugi", offset_scarf_example,
+      "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
+    E("cross-lap", basic.example_basic_cross_lap_joint, "cut_plain_cross_lap_joint", "lap", "main", "cross"),
+    E("cross-lap-house", basic.example_basic_house_joint, "cut_plain_cross_lap_house_joint", "lap", "variant", "cross"),
+    E("corner-lap", CATALOG["corner-lap"],
+      "cut_plain_corner_lap_joint_on_plane_aligned_timbers", "lap", "variant", "corner"),
+    E("splice-lap", basic.example_basic_splice_lap_joint,
+      "cut_plain_splice_lap_joint_on_aligned_timbers", "lap", "variant", "splice"),
+    E("right-angle-miter", basic.example_basic_miter_joint_face_aligned,
+      "cut_plain_miter_joint_on_face_aligned_timbers", "miter", "main", "corner", separate=True),
+    E("angled-miter", basic.example_basic_miter_joint, "cut_plain_miter_joint", "miter", "variant", "corner", separate=True),
+    E("finger-corner", CATALOG["finger-corner"], "cut_uniform_finger_corner_joint", "finger", "main", "corner"),
+    E("finger-splice", CATALOG["finger-splice"], "cut_uniform_finger_splice_joint", "finger", "variant", "splice"),
+    E("through-dovetails", CATALOG["through-dovetails"], "cut_dovetail_corner_joint", "dovetail", "main", "corner"),
+    E("half-blind-dovetails", CATALOG["half-blind-dovetails"], "cut_dovetail_corner_joint", "dovetail", "variant", "corner"),
+    E("sliding-dovetail", CATALOG["sliding-dovetail"],
+      "cut_practice_sliding_dovetail_joint_on_orthogonal_boards", "dovetail", "variant", "board"),
+    E("free-sliding-dovetail", example_free_sliding_dovetail, "cut_free_dovetail_joint", "dovetail", "variant", "free"),
+    E("free-tapered-dovetail", example_free_tapered_dovetail, "cut_free_dovetail_joint", "dovetail", "variant", "free"),
+    E("tongue-and-groove", CATALOG["tongue-and-groove"], "cut_tongue_and_groove_joint", "groove", "main", "board",
+      toward=(-1, -2, 4), focus="top"),
+    E("grooved-frame", example_board_in_grooved_frame,
+      "cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers", "groove", "variant", "board",
+      focus="top"),
+    E("rounded-end", CATALOG["rounded-end"], "cut_practice_rounded_end_decoration", "decoration", "main", "decorative",
+      focus="top"),
+    E("rafter-scallop", CATALOG["rafter-scallop"],
+      "cut_practice_rafter_tail_scallop_corner_end_decoration", "decoration", "variant", "decorative",
+      focus="top"),
+]
+
+
+def members(frame):
+    """Yield each member's kumiki id, kind (timber, peg or accessory), local solid and placement."""
+    for cut in frame.cut_timbers:
+        yield cut.timber.ticket.kumiki_id, "timber", cut.render_timber_with_cuts_csg_local(), cut.timber.transform
+    for accessory in frame.accessories:
+        kind = "peg" if isinstance(accessory, Peg) else "accessory"
+        yield accessory.ticket.kumiki_id, kind, accessory.get_csg_local(), accessory.transform
+
+
+def depth(frame):
+    """Return the largest timber cross-section size in the frame, in metres."""
+    return max(float(max(cut.timber.size)) for cut in frame.cut_timbers)
+
+
+def exploded_offsets(frame, solution, spread=1):
+    """Return each moved member's offset at the end of disassembly, in metres."""
+    gap = EXPLODE_GAP * depth(frame) * spread
+    offsets = {}
+    for step in solution.steps if solution else ():
+        for move in step.movements:
+            if move.rotation is None and not move.dragged:
+                offset = as_ndarray(move.direction) * (float(move.distance) + gap)
+                offsets[move.member_key] = offsets.get(move.member_key, 0) + offset
+    return offsets
+
+
+def separation(frame, solids):
+    """Return an offset for the timber with an end nearest the joint, straight along its length away from it."""
+    meet = joint_box(solids).mean(axis=0)
+
+    def ends(cut, solid):
+        along = as_ndarray(cut.timber.get_length_direction_global())
+        spans = (solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin - meet) @ along
+        return spans.min(), spans.max(), along
+
+    cut, solid = min(zip(frame.cut_timbers, solids), key=lambda pair: min(abs(end) for end in ends(*pair)[:2]))
+    low, high, along = ends(cut, solid)
+    return {cut.timber.ticket.kumiki_id: np.sign(low + high) * along * BUTT_GAP * depth(frame)}
+
+
+def end_box(frame):
+    """Return the corners of a cube one timber depth wide, just under the first timber's TOP end."""
+    timber = frame.cut_timbers[0].timber
+    end = as_ndarray(timber.get_bottom_position_global()) + as_ndarray(timber.get_length_direction_global()) * float(timber.length)
+    reach = depth(frame) / 2
+    return np.array([end + np.array([x, y, z]) for x in (-reach, reach) for y in (-reach, reach) for z in (-reach, 0)])
+
+
+def joint_box(solids):
+    """Return the corners of where the assembled members' bounding boxes overlap."""
+    boxes = []
+    for solid in solids:
+        points = solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin
+        boxes.append((points.min(axis=0), points.max(axis=0)))
+    overlaps = [
+        (np.maximum(a[0], b[0]), np.minimum(a[1], b[1]))
+        for i, a in enumerate(boxes) for b in boxes[i + 1:]
+        if (np.minimum(a[1], b[1]) >= np.maximum(a[0], b[0]) - 1e-9).all()
+    ] or boxes
+    return corners_of(np.min([o[0] for o in overlaps], axis=0), np.max([o[1] for o in overlaps], axis=0))
+
+
+def box_of(solid):
+    points = solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin
+    return points.min(axis=0), points.max(axis=0)
+
+
+def corners_of(low, high):
+    return np.array([[x, y, z] for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])])
+
+
+def joinery_overlaps(parts, offsets, right, up):
+    """Return whether two members that moved apart still cover each other's joinery on screen.
+
+    A member's joinery is the part of its bounding box inside the joint box.
+    """
+    solids = [DrawingSolid(root, placement) for _, _, root, placement in parts]
+    corners = joint_box(solids)
+    meet_low, meet_high = corners.min(axis=0), corners.max(axis=0)
+    regions = {}
+    for (key, *_), solid in zip(parts, solids):
+        low, high = box_of(solid)
+        low, high = np.maximum(low, meet_low), np.minimum(high, meet_high)
+        if (high > low - 1e-9).all():
+            regions[key] = corners_of(low, high) + offsets.get(key, 0)
+    flat = {key: np.stack([c @ right, c @ up], axis=1) for key, c in regions.items()}
+    everything = np.concatenate(list(flat.values()))
+    low, scale = everything.min(axis=0), 300 / max(np.ptp(everything, axis=0).max(), 1e-9)
+    masks = {}
+    for key, points in flat.items():
+        image = Image.new("1", (302, 302))
+        draw = ImageDraw.Draw(image)
+        for face in ((0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)):
+            draw.polygon([tuple(p) for p in (points[list(face)] - low) * scale], fill=1)
+        masks[key] = np.array(image)
+    keys = list(masks)
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            if np.allclose(offsets.get(a, 0), offsets.get(b, 0)):
+                continue
+            shared = (masks[a] & masks[b]).sum()
+            if shared > 0.02 * min(masks[a].sum(), masks[b].sum()):
+                return True
+    return False
+
+
+def taken_apart(entry, frame, parts, right, up):
+    """Return each member's offset in the taken-apart view, spread until the joinery shows."""
+    solution = solve_frame_assembly(frame)
+    for spread in GAP_STEPS:
+        offsets = exploded_offsets(frame, solution, spread)
+        if not offsets and entry.separate:
+            offsets = separation(frame, [DrawingSolid(root, placement) for _, _, root, placement in parts])
+        if entry.accessories_stay:
+            offsets = {key: offset for key, offset in offsets.items()
+                       if not any(k == key and kind == "accessory" for k, kind, *_ in parts)}
+        if entry.lift:
+            rise = entry.lift * depth(frame) * spread / 2
+            offsets = {key: offset + np.array([0, 0, rise if offset[2] >= 0 else -rise])
+                       for key, offset in offsets.items()}
+        if entry.centered and offsets:
+            # Share the moves out evenly so where the members meet stays in the middle.
+            mean = sum(offsets.values()) / len(parts)
+            offsets = {key: offsets.get(key, 0) - mean for key, *_ in parts}
+        if not offsets or entry.separate or not joinery_overlaps(parts, offsets, right, up):
+            return offsets
+    print(f"  {entry.id}: joinery still overlaps at the widest gap")
+    return offsets
+
+
+def render(entry, frame):
+    """Write the joint's assembled and exploded views, framed the same so they line up.
+
+    Return whether there is an exploded view: there is none when no member can move.
+    """
+    parts = list(members(frame))
+    toward = np.array(entry.toward, float) / np.linalg.norm(entry.toward)
+    right = np.cross((0, 0, 1), toward)
+    right /= np.linalg.norm(right)
+    up = np.cross(toward, right)
+    offsets = taken_apart(entry, frame, parts, right, up)
+    if entry.focus == "top":
+        corners = end_box(frame)
+    else:
+        corners = joint_box([DrawingSolid(root, placement) for _, _, root, placement in parts])
+    spots = np.concatenate([corners] + [corners + offset for offset in offsets.values()])
+    across, high = spots @ right, spots @ up
+    least = depth(frame) * (1.6 if entry.focus == "top" else MIN_VIEW)
+    width = max(np.ptp(across) * 1.3, np.ptp(high) * 1.3 * WIDTH / HEIGHT, least)
+    center = right * (across.max() + across.min()) / 2 + up * (high.max() + high.min()) / 2 + toward * (spots @ toward).mean()
+    camera = dict(center=center, right=right, up=up, width=width, height=width * HEIGHT / WIDTH)
+    for state, moved in (("assembled", {}), ("exploded", offsets))[:2 if offsets else 1]:
+        solids, appearances = {}, {}
+        for i, (key, kind, root, placement) in enumerate(parts):
+            offset = moved.get(key, np.zeros(3))
+            solids[f"member-{key}"] = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
+                                                       orientation=placement.orientation))
+            appearances[f"member-{key}"] = ACCESSORY if kind != "timber" else FIRST if i == 0 else OTHERS
+        svg = render_svg_view(solids, set(), camera, WIDTH, HEIGHT, appearances=appearances, shading=True)
+        ET.ElementTree(svg).write(RENDERS / f"{entry.id}-{state}.svg", encoding="unicode")
+    return bool(offsets)
+
+
+def package_of(function):
+    """Return the joint package whose reference page documents `function`."""
+    for package in PACKAGES:
+        if hasattr(importlib.import_module(f"kumiki.joints.workshop.{package}"), function):
+            return package
+    raise ValueError(f"{function} is not in a joint package")
+
+
+def signature(function):
+    """Return the function's signature with one parameter per line; long defaults show as `...`."""
+    def annotation(value):
+        return value if isinstance(value, str) else inspect.formatannotation(value)
+
+    lines = []
+    for param in inspect.signature(function).parameters.values():
+        text = param.name
+        if param.annotation is not inspect.Parameter.empty:
+            text += f": {annotation(param.annotation)}"
+        if param.default is not inspect.Parameter.empty:
+            default = repr(param.default)
+            text += f" = {default if len(default) <= 40 and '<' not in default else '...'}"
+        lines.append(f"    {text},\n")
+    returns = inspect.signature(function).return_annotation
+    arrow = "" if returns is inspect.Signature.empty else f" -> {annotation(returns)}"
+    return f"{function.__name__}(\n" + "".join(lines) + ")" + arrow
+
+
+def describe(entry, exploded):
+    """Return the entry's manifest record."""
+    package = package_of(entry.function)
+    function = getattr(importlib.import_module(f"kumiki.joints.workshop.{package}"), entry.function)
+    source = Path(inspect.getfile(function)).resolve().relative_to(ROOT)
+    line = inspect.getsourcelines(function)[1]
+    basic_calls = sorted(set(re.findall(r"\b(cut_basic_[a-z_]+)\(", inspect.getsource(entry.pattern))))
+    return {
+        "id": entry.id,
+        "exploded": exploded,
+        "function": entry.function,
+        "signature": signature(function),
+        "basic": basic_calls[0] if basic_calls else None,
+        "family": entry.family,
+        "kind": entry.kind,
+        "arrangement": entry.arrangement,
+        "api": f"{API_URL}{package}/#kumiki.joints.workshop.{package}.{entry.function}",
+        "source": f"{SOURCE_URL}{source}#L{line}",
+    }
+
+
+def main():
+    RENDERS.mkdir(parents=True, exist_ok=True)
+    for old in RENDERS.glob("*.svg"):
+        old.unlink()
+    records = []
+    for entry in ENTRIES:
+        built = entry.pattern()
+        exploded = render(entry, built if isinstance(built, Frame) else Frame.from_joints([built]))
+        records.append(describe(entry, exploded))
+        print(entry.id)
+    MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+    MANIFEST.write_text(json.dumps(records, indent=2, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    main()
