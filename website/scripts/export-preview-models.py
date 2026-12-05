@@ -112,6 +112,18 @@ def _keyed_lap(frame: Frame, moves: dict, size: float) -> dict:
     return adjusted
 
 
+def _tusk_with_mortise(frame: Frame, moves: dict, size: float) -> dict:
+    """The tusked tenon: the tusk goes with the mortise timber, so it stays past that timber's far face,
+    in line with where it goes in, and is only pulled out along its own axis."""
+    mortise = next(ct.timber.ticket.kumiki_id for ct in frame.cut_timbers if ct.timber.ticket.path == "receiving_timber")
+    carried = moves[mortise][2] if mortise in moves else np.zeros(3)
+    adjusted = dict(moves)
+    for acc in frame.accessories:
+        q, shift, offset = moves.get(acc.ticket.kumiki_id, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+        adjusted[acc.ticket.kumiki_id] = (q, shift, offset + carried)
+    return adjusted
+
+
 # Models turned about the vertical, in degrees, where the viewer's fixed camera would look straight
 # along how the parts come apart (the keyed lap opens along the corner's diagonal).
 TURNED = {"keyedlap": 45.0}
@@ -124,7 +136,7 @@ MODELS = [
     ("dovetail", half_blind_dovetail_boards, (0.5, None)),
     ("keyedlap", keyed_mitered_lap, (1.0, _keyed_lap)),
     ("kanawa", kanawa_tsugi, (1.0, _along_lengths)),
-    ("tusked", tusked_mortise_and_tenon, (1.0, None)),
+    ("tusked", tusked_mortise_and_tenon, (1.0, _tusk_with_mortise)),
 ]
 
 EDGE_THRESHOLD_RAD = math.radians(22.0)
