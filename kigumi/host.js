@@ -51,8 +51,10 @@
  * @property {() => Promise<any>} [closeProject]  close the open project, leaving none: tabs close, asking about
  *   unsaved edits (the standalone app; VS Code has its own)
  * @property {{open: () => Promise<any>, recent?: () => Array<{id: string, label: string, description?: string}>,
- *   openRecent?: (id: string) => Promise<any>}} [projects]  opening a project when none is open: the host's own
- *   way to choose one, and its recent ones (the standalone app's folders, the browser's projects)
+ *   openRecent?: (id: string) => Promise<any>, folderOf?: (id: string) => string|null,
+ *   openDefault?: () => Promise<string>}} [projects]  opening a project when none is open: the host's own way to
+ *   choose one, and its recent ones (the standalone app's folders, the browser's projects); a recent one's folder,
+ *   where a frame can be copied into it while it is closed; and the default project, made the first time
  * @property {boolean} [agentPanel]  the host has Kigumi's agent panel, turned on by `agent.enabled`
  * @property {(request: {text: string, full: string, draft: string}) => void} [promptAgent]  show the agent panel and ask it
  *   `full`, shown as `text`; `draft` is left in its box when there is no way to ask

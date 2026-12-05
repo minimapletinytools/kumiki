@@ -11,7 +11,7 @@ from kumiki.measuring import get_center_point_on_face_global
 from kumiki.csg.cutcsg import (
     HALF_SPACE_PLANE, FeatureGroup, FeatureOverride, FeatureProperties, HalfSpace, SolidUnion,
 )
-from ..cross.plain_cross_lap_joint import cut_plain_cross_lap_joint
+from ..cross.cross_lap_joint import cut_plain_cross_lap_joint
 from kumiki.csg.print_clearance import with_print_clearance
 
 

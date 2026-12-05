@@ -38,6 +38,8 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_plain_butt_splice_joint_on_aligned_timbers,
     cut_basic_plain_cross_lap_joint,
     cut_basic_plain_cross_lap_house_joint,
+    cut_basic_cross_lap_joint,
+    cut_basic_simple_cog_cross_lap_joint,
     cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers,
     cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers_with_stubby_tenons,
     cut_basic_plain_splice_lap_joint_on_aligned_timbers,
@@ -205,6 +207,18 @@ def example_basic_cross_lap_joint(position=None) -> Joint:
     joint = cut_basic_plain_cross_lap_joint(arrangement)
 
     return joint
+
+
+@pattern("basic_joints/cross_lap_joint_with_mouths", name={"en": "Cross lap joint with narrowed mouths", "ja": "相欠き（十字・胴付き）"})
+def example_basic_cross_lap_joint_with_mouths() -> Joint:
+    arrangement = create_canonical_example_cross_joint_timbers(lateral_offset=inches(2))
+    return cut_basic_cross_lap_joint(arrangement)
+
+
+@pattern("basic_joints/simple_cog_cross_lap_joint", name={"en": "Cog joint", "ja": "渡り腮（コグ）"})
+def example_basic_simple_cog_cross_lap_joint() -> Joint:
+    arrangement = create_canonical_example_cross_joint_timbers(lateral_offset=inches(2))
+    return cut_basic_simple_cog_cross_lap_joint(arrangement)
 
 
 @pattern("basic_joints/house_joint", name={"en": "Housed joint", "ja": "大入れ"})

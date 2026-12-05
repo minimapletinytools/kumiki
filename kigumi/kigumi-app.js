@@ -226,6 +226,8 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
     const sidebarModel = new SidebarModel({
         library,
         publishes: publishes ? () => publishes.list() : null,
+        // Copying a frame into another project, where the host can list them and find their folders.
+        copyToProject: Boolean(host.projects && host.projects.folderOf),
         getPythonCommand: () => {
             const mainSession = _findAnyAliveMainSession();
             if (!mainSession || !mainSession.runnerSession || !mainSession.runnerSession.isAlive()) {
@@ -328,6 +330,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
         'kigumi.refreshPatterns': () => sidebarModel.refresh(true),
         'kigumi.prepareLibrary': () => prepareLibrary(),
         'kigumi.publishFrame': (target) => publishFrame(_extractSourcePathFromSidebarElement(target) || target),
+        'kigumi.copyFrameToProject': (target) => copyFrameToOtherProject(_extractSourcePathFromSidebarElement(target) || target),
         'kigumi.openPublish': (idOrLink) => openPublish(idOrLink),
         'kigumi.addPublishFromLink': async () => {
             const text = await host.askText({ prompt: t('message.openPublishPrompt'), value: '' });
@@ -1110,6 +1113,12 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
     /** A shared frame copied into the open project, where it can be changed. */
     async function copyPublishToProject(id) {
         const workspaceRoot = getWorkspaceRoot();
+        if (!workspaceRoot && id && host.projects && host.projects.openDefault) {
+            // None open: into the default project, set up the first time. Opening it builds the app
+            // again, so the copy runs in the new one.
+            await host.projects.openDefault();
+            return host.runCommand('kigumi.copyPublishToProject', id);
+        }
         if (!workspaceRoot) {
             const openLabel = t('sidebar.openProject');
             const picked = await host.showMessage('info', t('message.openProjectToCopy'), ...(host.projects ? [openLabel] : []));
@@ -1132,6 +1141,41 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
         // A copy that fails to load is still a copy, perhaps made to be fixed: its view says what is wrong.
         await openFileInViewer(copied).catch((error) => outputChannel.appendLine(`[share] The copy failed to load: ${error.message}`, 'warn'));
         return copied;
+    }
+
+    /** Copy a frame of the open project into another project, picked from the recent ones. */
+    async function copyFrameToOtherProject(filePath) {
+        const projectRoot = getWorkspaceRoot();
+        if (!filePath || !projectRoot || !host.projects || !host.projects.folderOf) return null;
+        const here = path.resolve(projectRoot);
+        const others = (host.projects.recent ? host.projects.recent() : [])
+            .filter((one) => host.projects.folderOf(one.id) && path.resolve(host.projects.folderOf(one.id)) !== here);
+        const name = path.basename(filePath);
+        if (others.length === 0) {
+            host.showMessage('info', t('message.noOtherProjects', { name }));
+            return null;
+        }
+        const picked = await host.pickOne(others.map((one) => ({ label: one.label, description: one.description, value: one })),
+            { placeholder: t('message.copyToWhichProject', { name }) });
+        const project = picked && (picked.value || picked);
+        if (!project || !project.id) return null;
+        const targetRoot = host.projects.folderOf(project.id);
+        let result;
+        try {
+            const { copyFrameToProject } = require('./copy-to-project');
+            result = await copyFrameToProject(filePath, projectRoot, targetRoot);
+        } catch (error) {
+            host.showMessage('error', t('message.copyToProjectFailed', { name, error: error.message }));
+            return null;
+        }
+        const copiedAs = path.relative(targetRoot, result.copied);
+        const leftBehind = result.leftBehind.length > 0
+            ? ` ${t('message.copiedLeftBehind', { files: result.leftBehind.map((one) => one.name).join(', ') })}` : '';
+        const openLabel = t('message.openProjectNamed', { project: project.label });
+        const choice = await host.showMessage(result.leftBehind.length > 0 ? 'warning' : 'info',
+            t('message.copiedFrameToProject', { name, project: project.label, path: copiedAs }) + leftBehind, openLabel);
+        if (choice === openLabel) await host.projects.openRecent(project.id);
+        return result.copied;
     }
 
     async function openFileInViewer(filePath) {

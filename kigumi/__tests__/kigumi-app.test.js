@@ -264,3 +264,43 @@ describe('go to file and open in viewer', () => {
     await app.dispose();
   });
 });
+
+test('making a copy of a shared frame with no project open opens the default project and copies it there', async () => {
+  const opened = [];
+  const host = fakeHost({
+    projects: { open: jest.fn(), openDefault: jest.fn(async () => { opened.push('default'); return 'Default Project'; }) },
+    runCommand: jest.fn(async () => '/default/frame.py'),
+  });
+  const app = newApp(host);
+  const id = 'A'.repeat(22);
+
+  await expect(app.commands['kigumi.copyPublishToProject'](id)).resolves.toBe('/default/frame.py');
+  expect(opened).toEqual(['default']);
+  expect(host.runCommand).toHaveBeenCalledWith('kigumi.copyPublishToProject', id);
+});
+
+test('a frame is copied into the project picked from the recent ones, and that project can be opened', async () => {
+  const here = fs.mkdtempSync(path.join(os.tmpdir(), 'kigumi-here-'));
+  const there = fs.mkdtempSync(path.join(os.tmpdir(), 'kigumi-there-'));
+  fs.writeFileSync(path.join(here, 'frame.py'), 'from kumiki import *\n');
+  const projects = {
+    open: jest.fn(),
+    recent: () => [{ id: here, label: 'here' }, { id: there, label: 'there' }],
+    folderOf: (id) => id,
+    openRecent: jest.fn(async () => {}),
+  };
+  const host = fakeHost({
+    workspaceRoots: () => [here],
+    projects,
+    pickOne: jest.fn(async (items) => items[0]),
+    showMessage: jest.fn(async (level, text, ...actions) => actions[0]),
+  });
+  const app = newApp(host);
+
+  const copied = await app.commands['kigumi.copyFrameToProject'](path.join(here, 'frame.py'));
+
+  expect(host.pickOne.mock.calls[0][0].map((item) => item.label)).toEqual(['there']);  // not the open one
+  expect(copied).toBe(path.join(there, 'frame.py'));
+  expect(fs.existsSync(copied)).toBe(true);
+  expect(projects.openRecent).toHaveBeenCalledWith(there);
+});

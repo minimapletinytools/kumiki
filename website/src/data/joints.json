@@ -225,7 +225,7 @@
     "kind": "main",
     "arrangement": "cross",
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_plain_cross_lap_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/plain_cross_lap_joint.py#L42"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L584"
   },
   {
     "id": "cross-lap-house",
@@ -237,7 +237,7 @@
     "kind": "variant",
     "arrangement": "cross",
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_plain_cross_lap_house_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/plain_cross_lap_joint.py#L289"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L644"
   },
   {
     "id": "nuki",
@@ -262,6 +262,30 @@
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_nuki_end_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L233"
+  },
+  {
+    "id": "cross-lap-mouths",
+    "exploded": true,
+    "function": "cut_cross_lap_joint",
+    "signature": "cut_cross_lap_joint(\n    arrangement: kumiki.construction.CrossJointTimberArrangement,\n    cut_ratio: Union[float, int] = 0.5,\n    timber_1_mouth_width: Union[float, int, NoneType] = None,\n    timber_2_mouth_width: Union[float, int, NoneType] = None,\n    relief: Union[kumiki.joints.workshop.shavings.relief.CrossJointScribeReliefConfig, kumiki.joints.workshop.cross.cross_lap_joint.CrossLapJointDiagonalReliefConfig, NoneType] = ...,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_cross_lap_joint",
+    "family": "lap",
+    "kind": "variant",
+    "arrangement": "cross",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_cross_lap_joint",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L534"
+  },
+  {
+    "id": "cog",
+    "exploded": true,
+    "function": "cut_simple_cog_cross_lap_joint",
+    "signature": "cut_simple_cog_cross_lap_joint(\n    arrangement: kumiki.construction.CrossJointTimberArrangement,\n    timber_1_mouth_width: Union[float, int],\n    relief: kumiki.joints.workshop.cross.cross_lap_joint.CrossLapJointDiagonalReliefConfig = ...,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_simple_cog_cross_lap_joint",
+    "family": "lap",
+    "kind": "variant",
+    "arrangement": "cross",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_simple_cog_cross_lap_joint",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L617"
   },
   {
     "id": "corner-lap",

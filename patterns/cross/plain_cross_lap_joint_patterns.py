@@ -5,7 +5,10 @@ Plain Cross Lap Joint Patterns
 
 __title__ = {"en": "Cross lap joints", "ja": "相欠き（十字）"}
 
+from typing import Optional
+
 from kumiki import *
+from kumiki.example_shavings import create_canonical_example_cross_joint_timbers
 
 pattern_folders(KUMIKI_PATTERN_FOLDERS)
 
@@ -116,3 +119,35 @@ def cut_plain_cross_lap_house_joint_pattern() -> Frame:
 @pattern('cross/cut_plain_cross_lap_joint', name={"en": "Cross lap joint", "ja": "相欠き（十字）"})
 def cut_plain_cross_lap_joint_pattern() -> Frame:
     return Frame(cut_timbers=make_cross_lap_joint_example(create_v3(0, 0, 0)), name='Plain Cross Lap Joint')
+
+
+MOUTHS = kiwari(
+    cut_ratio=kiwari.number(scalar(1, 2), minimum=0, maximum=1),
+    timber_1_mouth_width=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)),
+    timber_2_mouth_width=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)),
+)
+
+
+@pattern('cross/cut_cross_lap_joint', name={"en": "Cross lap joint with narrowed mouths", "ja": "相欠き（十字・胴付き）"}, kiwari=MOUTHS)
+def cut_cross_lap_joint_pattern(k: Optional[Kiwari] = None) -> Joint:
+    """Both mouths narrower than the timbers they receive, with the corners divided along diagonals."""
+    k = MOUTHS.resolve(k)
+    return cut_cross_lap_joint(
+        create_canonical_example_cross_joint_timbers(lateral_offset=inches(2)),
+        cut_ratio=k.number("cut_ratio"),
+        timber_1_mouth_width=k.length("timber_1_mouth_width"),
+        timber_2_mouth_width=k.length("timber_2_mouth_width"),
+        relief=CrossLapJointDiagonalReliefConfig(),
+    )
+
+
+COG = kiwari(timber_1_mouth_width=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)))
+
+
+@pattern('cross/cut_simple_cog_cross_lap_joint', name={"en": "Cog joint", "ja": "渡り腮（コグ）"}, kiwari=COG)
+def cut_simple_cog_cross_lap_joint_pattern(k: Optional[Kiwari] = None) -> Joint:
+    k = COG.resolve(k)
+    return cut_simple_cog_cross_lap_joint(
+        create_canonical_example_cross_joint_timbers(lateral_offset=inches(2)),
+        timber_1_mouth_width=k.length("timber_1_mouth_width"),
+    )

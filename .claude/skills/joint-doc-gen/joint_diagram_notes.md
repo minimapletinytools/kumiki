@@ -35,6 +35,8 @@ true when regenerating.
 - **Board in a grooved frame** (`cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers`): board thickness on the surface.
 
 - **Nuki joint** (`cut_practice_nuki_joint_on_plane_aligned_timbers`) and **Nuki end joint** (`cut_nuki_end_joint_on_face_aligned_timbers`): not reviewed yet (added 2026-12-04). Drawn from the side, since the profile is the point; the wedges are measured in a side view of the post in X-ray with the nuki and wedges in place. Their basic patterns use a 5 in post and a 1.5 × 4 in nuki rather than the canonical timbers, which are the same width and would leave the mortise no cheeks. On the joints page the nuki's taken-apart view still has one wedge over the nuki.
+- **Cross lap with narrowed mouths** (`cut_cross_lap_joint`): every view and the page renders look from `OFF_DIAGONAL` (or its mirror from below), not along the 45° diagonals, where the hidden-line pass lets an inner edge show through. Each mouth's width is measured on the cut face, between the corners where the other mouth's wall meets it.
+- **Cog** (`cut_simple_cog_cross_lap_joint`): the second timber is drawn from below with `timber_1_mouth_width` across its cut-back neck.
 
 ## Kept as drawn
 

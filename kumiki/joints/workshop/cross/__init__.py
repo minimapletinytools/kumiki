@@ -2,9 +2,13 @@
 Kumiki - Cross joint construction functions
 """
 
-from .plain_cross_lap_joint import (
+from .cross_lap_joint import (
+    CrossLapDiagonalMarking,
+    CrossLapJointDiagonalReliefConfig,
+    cut_cross_lap_joint,
     cut_plain_cross_lap_joint,
     cut_plain_cross_lap_house_joint,
+    cut_simple_cog_cross_lap_joint,
 )
 from .multi_cross_lap_joint import (
     cut_multi_cross_lap_joint_on_plane_aligned_timbers,
@@ -16,8 +20,12 @@ from .nuki_joint import (
 )
 
 __all__ = [
+    "CrossLapDiagonalMarking",
+    "CrossLapJointDiagonalReliefConfig",
+    "cut_cross_lap_joint",
     "cut_plain_cross_lap_joint",
     "cut_plain_cross_lap_house_joint",
+    "cut_simple_cog_cross_lap_joint",
     "cut_multi_cross_lap_joint_on_plane_aligned_timbers",
     "NukiWedgeParameters",
     "NukiWedgeStyle",

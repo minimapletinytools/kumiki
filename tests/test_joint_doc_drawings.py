@@ -208,6 +208,18 @@ def test_cross_lap_ratio_measures_the_removed_side_of_each_member(measured_spans
     assert measured_spans['overlap × (1 − cut_ratio)'] == pytest.approx(76.2)
 
 
+def test_cross_lap_mouth_widths_measure_between_the_mouth_walls(measured_spans):
+    from kumiki.example_shavings import create_canonical_example_cross_joint_timbers
+    from kumiki.joints.workshop.cross import cut_cross_lap_joint
+    from tools.joint_doc_patterns import Plate, mouthed_cross_lap
+
+    joint = cut_cross_lap_joint(create_canonical_example_cross_joint_timbers(), cut_ratio=0.25,
+                                timber_1_mouth_width=mm(80), timber_2_mouth_width=mm(60))
+    mouthed_cross_lap(Plate(joint, 'Cross lap', 3))
+    assert measured_spans == pytest.approx({'timber_1_mouth_width': 80, 'timber_2_mouth_width': 60,
+                                            'overlap × cut_ratio': 25.4, 'overlap × (1 − cut_ratio)': 76.2})
+
+
 def test_sliding_housing_width_lands_on_the_finished_board_edge(monkeypatch):
     import numpy as np
     from tools import joint_doc_patterns as drawings

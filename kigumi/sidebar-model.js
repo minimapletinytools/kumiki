@@ -38,6 +38,7 @@ const ROW_ACTIONS = Object.freeze({
     sharePublicly: { command: 'kigumi.publishFrame', icon: 'link', labelKey: 'sidebar.action.sharePublicly', inline: false },
     viewSharedSource: { command: 'kigumi.viewSharedSource', icon: 'go-to-file', labelKey: 'sidebar.action.viewSource', inline: true },
     copyToProject: { command: 'kigumi.copyPublishToProject', icon: 'copy', labelKey: 'sidebar.action.copyToProject', inline: true },
+    copyToOtherProject: { command: 'kigumi.copyFrameToProject', icon: 'copy', labelKey: 'sidebar.action.copyToOtherProject', inline: false },
     copyShareLink: { command: 'kigumi.copyPublishLink', icon: 'link', labelKey: 'sidebar.action.copyShareLink', inline: false },
     removeShared: { command: 'kigumi.removePublish', icon: 'close', labelKey: 'sidebar.action.removeShared', inline: false },
 });
@@ -791,7 +792,8 @@ class SidebarModel {
             nameOr(frameFile.title, frameFile.relativePath),
             frameFile.filePath,
             frameFile,
-            this.options.publishes ? ['viewSource', 'openInViewer', 'sharePublicly', 'deleteFile'] : ['viewSource', 'openInViewer', 'deleteFile'],
+            ['viewSource', 'openInViewer', ...(this.options.publishes ? ['sharePublicly'] : []),
+                ...(this.options.copyToProject ? ['copyToOtherProject'] : []), 'deleteFile'],
             frameFile.relativePath,
         )));
         // Last in the list: a row that makes a new frame file.

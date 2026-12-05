@@ -16,6 +16,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Changed
 - The dovetailed sawhorse example no longer generates drawings.
+- `kumiki/joints/workshop/cross/plain_cross_lap_joint.py` is now `cross_lap_joint.py`.
+- `cut_plain_cross_lap_joint` is `cut_cross_lap_joint` with scribe relief; its joints' type is now `cross_lap`.
+- The timber frame shed example makes its drawings in a finishing routine, so Kigumi shows the frame without waiting for them.
+- Placing a drawing's dimensions is faster: each timber's extent and mesh are worked out once for all the drawings it is in, and the
+  sheet cells a timber covers are marked all at once. The shed's drawings now take about 3 seconds to dimension, down from about 9.
 
 #### Added
 - `cut_practice_nuki_joint_on_plane_aligned_timbers`: a rail through a mortise in a post, wedged from above with one wedge or an
@@ -23,6 +28,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_nuki_end_joint_on_face_aligned_timbers`: a rail ending in a post as a wedged half dovetail the rail's full width.
 - Basic versions of both, `cut_basic_practice_nuki_joint_on_plane_aligned_timbers` and
   `cut_basic_nuki_end_joint_on_face_aligned_timbers`, with patterns, joint drawings and entries on the website's joints page.
+- `cut_cross_lap_joint`: a cross lap whose mouths (`timber_1_mouth_width`, `timber_2_mouth_width`) may be narrower than
+  the timbers they receive, with `CrossLapJointDiagonalReliefConfig` relief: the wood around where the mouths cross
+  is divided between the timbers along diagonals to the corners where their side faces meet, perfect or rough
+  (`CrossLapDiagonalMarking`). `cut_simple_cog_cross_lap_joint`: a cog, lapped only into timber1. Both have patterns, basic wrappers
+  (`cut_basic_cross_lap_joint`, `cut_basic_simple_cog_cross_lap_joint`: mouths 4/5 of the timber they receive),
+  and a diagram on the website's joints page.
 - The timber frame shed example, now "Learn to timber frame shed", has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
 - `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
 - The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.
@@ -32,7 +43,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The joint functions mark their house side for print clearance: mortises, sockets, forks, grooves and housings
   take it, tenons, pegs, keys and wedges don't. A symmetric joint (laps, miters, finger joints) takes it on one
   timber. `with_print_clearance` also takes a `Cutting`, marking its whole cut.
+- `Cutting.print_clearance_unsupported`: a joint that can't mark itself for print clearance yet says so, and
+  exporting it with a clearance warns: the mitered and keyed lap and the multi cross lap, for now.
+  `without_print_clearance(cutting, reason)` takes a cut's marks off and tags it.
 - Print clearance moves a loft's faces, and an extrusion with a repeated corner no longer fails to export.
+- `check_timbers_intersect()` on the butt, corner, splice and cross arrangements: whether the two timbers
+  overlap at all, a timber that ends in the joint taken as extended past its ends.
 - Every export function takes `scale=`, a ratio, for scale models; the print clearance is not scaled.
 
 ### kigumi
@@ -41,6 +57,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - A print clearance field in the export options, for STL and 3MF exports and a member's STL.
 - A "scale output by" field in the export options, for every format.
 - Options can explain themselves in a tooltip on hover.
+- Make a Copy on a shared frame with no project open copies it into the default project, setting that up the
+  first time (the standalone app and the browser).
+- Copy to Another Project… on a frame copies it, with its measurements and parameter values, into a recent
+  project, renamed on a clash, and says what it uses from its project that wasn't copied (the standalone app).
 
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 

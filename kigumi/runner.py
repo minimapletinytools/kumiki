@@ -3113,7 +3113,7 @@ def _clearance_kwargs(payload: Dict[str, Any]) -> Dict[str, float]:
     return {"clearance": clearance}
 
 
-def _scale_kwargs(payload: Dict[str, Any]) -> Dict[str, float]:
+def _scale_kwargs(payload: Dict[str, Any]) -> Dict[str, Any]:
     """The ratio an export is scaled by, as the exporters' keyword: none at 1. Raises if this kumiki is too old
     to scale, rather than exporting full size."""
     try:

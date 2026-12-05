@@ -929,6 +929,30 @@ def cut_basic_plain_cross_lap_joint(arrangement: CrossJointTimberArrangement) ->
     return cut_plain_cross_lap_joint(arrangement)
 
 
+def cut_basic_cross_lap_joint(arrangement: CrossJointTimberArrangement) -> Joint:
+    """Cut an equal cross lap on plane-aligned timbers, each mouth 4/5 the width of the timber it receives.
+
+    [![Cross lap with narrowed mouths](../../../assets/joint-drawings/cross-lap-mouths.svg)](../../../assets/joint-drawings/cross-lap-mouths.svg)
+    """
+    from .cross.cross_lap_joint import cut_cross_lap_joint, get_cross_lap_spanned_widths
+    timber2_width, timber1_width = get_cross_lap_spanned_widths(arrangement)
+    return cut_cross_lap_joint(
+        arrangement,
+        timber_1_mouth_width=timber2_width * scalar(4, 5),
+        timber_2_mouth_width=timber1_width * scalar(4, 5),
+    )
+
+
+def cut_basic_simple_cog_cross_lap_joint(arrangement: CrossJointTimberArrangement) -> Joint:
+    """Cut a cog on plane-aligned timbers, timber1's mouth 4/5 the width of timber2.
+
+    [![Cog](../../../assets/joint-drawings/cog.svg)](../../../assets/joint-drawings/cog.svg)
+    """
+    from .cross.cross_lap_joint import cut_simple_cog_cross_lap_joint, get_cross_lap_spanned_widths
+    timber2_width, _ = get_cross_lap_spanned_widths(arrangement)
+    return cut_simple_cog_cross_lap_joint(arrangement, timber_1_mouth_width=timber2_width * scalar(4, 5))
+
+
 def cut_basic_plain_cross_lap_house_joint(arrangement: CrossJointTimberArrangement) -> Joint:
     """Cut a housing in the first timber for the second timber.
 

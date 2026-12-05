@@ -40,6 +40,8 @@ from tools.render_joint_docs import (
 FRONT_RIGHT = (1, -1, 1)
 BELOW = (1, 1, -1)
 END = (1, 0, 0)
+# Off the 45 degree line, so the view doesn't look straight along a lap's mitered diagonals.
+OFF_DIAGONAL = (-2, -1, 1)
 BOARD_DETAIL = 0.13
 OVERVIEW = 0.60
 # Seen from the tenon side, so its shoulder shows; the mortise uses the same view so the tenon fits it.
@@ -216,6 +218,42 @@ def cross_lap(plate, *, house=False):
     notch(first, first_side, "Housing" if house else "First notch")
     if not house:
         notch(second, second_side, "Second notch")
+
+
+def mouthed_cross_lap(plate, *, cog=False):
+    first, second = plate.cuts.values()
+
+    def walls(cut):
+        cutter = primitive_features(cut, node(cut, "crossing_timber"))
+        return [plane_of(cutter[name]) for name in ("crossing_front", "crossing_back")]
+
+    def floor(cut):
+        return plane_of(primitive_features(cut, node(cut, "lap_depth_plane"))["lap_depth"])
+
+    def nearest(planes, preset):
+        return max(planes, key=lambda plane: as_ndarray(plane.point) @ preset)
+
+    def mouth(name, cut, preset, face, walls, ends, floor, width, depth):
+        """Dimension a mouth on the cut face, between its walls at the nearer of the two `ends` planes."""
+        a, b = (crossing(intersect_planes(wall, face), nearest(ends, preset)) for wall in walls)
+        spans = [Span(width, a, b)]
+        if depth:
+            corner = max((a, b), key=lambda point: point @ preset)
+            spans.append(axis_span(depth, corner, floor))
+        plate.view(name, cut, preset, (a + b) / 2, *spans)
+
+    plate.assembly((0, 0, 0.025), FRONT_LEFT if cog else OFF_DIAGONAL)
+    first_sides = [stock_plane(first, "front"), stock_plane(first, "back")]
+    if cog:
+        mouth("Mouth", first, FRONT_LEFT, stock_plane(first, "right"), walls(first), first_sides, floor(first),
+              "timber_1_mouth_width", "overlap")
+        mouth("Second timber", second, (-1, -1, -1), stock_plane(second, "left"), walls(first), first_sides, None,
+              "timber_1_mouth_width", None)
+    else:
+        mouth("First mouth", first, OFF_DIAGONAL, stock_plane(first, "right"), walls(first), walls(second),
+              floor(first), "timber_1_mouth_width", "overlap × cut_ratio")
+        mouth("Second mouth", second, (-2, -1, -1), stock_plane(second, "left"), walls(second), walls(first),
+              floor(second), "timber_2_mouth_width", "overlap × (1 − cut_ratio)")
 
 
 def splice_lap(p):
@@ -831,6 +869,9 @@ CATALOG = [
     (basic.basic_finger_splice, "finger-splice", "Tapered finger splice", partial(fingers, splice=True), 2),
     (basic.example_basic_cross_lap_joint, "cross-lap", "Cross lap", cross_lap, 2),
     (basic.example_basic_house_joint, "cross-lap-house", "Cross-lap housing", partial(cross_lap, house=True), 2),
+    (basic.example_basic_cross_lap_joint_with_mouths, "cross-lap-mouths", "Cross lap with narrowed mouths",
+     mouthed_cross_lap, 3),
+    (basic.example_basic_simple_cog_cross_lap_joint, "cog", "Cog", partial(mouthed_cross_lap, cog=True), 3),
     (basic.basic_corner_lap, "corner-lap", "Corner lap", cross_lap, 2),
     (basic.example_basic_splice_lap_joint, "splice-lap", "Splice lap", splice_lap, 2),
     (
