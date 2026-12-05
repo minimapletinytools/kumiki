@@ -338,5 +338,6 @@ def test_a_multi_cross_lap_takes_no_clearance():
     joint = multi_cross_lap()
     for cutting in joint.cuttings.values():
         assert "multi cross lap" in (cutting.print_clearance_unsupported or "")
+        assert cutting.negative_csg is not None
         assert not any(feature.properties.print_clearance for node, _ in walk_csg_with_parity(cutting.negative_csg)
                        if hasattr(node, "default_features") for feature in node.get_declared_features())
