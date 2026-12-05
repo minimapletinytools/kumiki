@@ -1,4 +1,23 @@
-:: 4/12/2026 nuki joint notes
+:: 12/4/2026 agentic example
+
+we'll add another seciton to the website called "agentic workflow" that shows a sequence of 3 prompts generating a bench. I'll have you generate 3 separate screenshots for the bench after each prompt. Please take screenshots in the app, not via your own rendering cuz they look different. The website should show the sequence, the prompts, and also small code snippets showing the key changes that the agent made with maybe a little + git diff styling.
+
+The prompts are
+
+1. "Build me a 6' bench with 2 legs from a 2x10. The legs are 1 feet tall and 1 feet from the ends of the bench also with a 2x10. Join the legs to the bench with a mortise and tenon joints"
+
+(deliberately do a single big mortise and tenon, with no wedges)
+
+2. "please make the legs connect to the top with a double mortise and tenon joint with 2 wedges each so it's stronger"
+
+3. "now make a roundover cut at each end of the bench so it looks nicer. Let's also add a stretcher between the 2 legs"
+
+(do the roundover cut like the coffee table, and add the stretcher and join it with a tusked mortise and tenon joint)
+
+
+Do this in a worktree fir,st and take the screenshots and create a PR with each stage and a screenshot previewing the new webiset section.
+
+:: 12/4/2026 nuki joint notes
 
 # timber 1 is the post, timber 2 is the nuki
 # allows no relief as the nuki must be perfect
