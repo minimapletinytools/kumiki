@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "website" / "public" / "models"
@@ -61,12 +62,16 @@ def keyed_mitered_lap() -> Frame:
 
 
 def tusked_mortise_and_tenon() -> Frame:
-    """The tusked tenon example, on shorter timbers."""
+    """The tusked tenon example on shorter timbers, with a 3" tenon (room beside the tusk) and the
+    tusk going in from the tenon's other side."""
+    from dataclasses import replace
     from kumiki.example_shavings import create_canonical_example_butt_joint_timbers as canonical
     module = mortise_and_tenon_joints_patterns
-    module.create_canonical_example_butt_joint_timbers = lambda: canonical(timber_length=inches(24))
+    module.create_canonical_example_butt_joint_timbers = lambda: replace(
+        canonical(timber_length=inches(24)), front_face_on_butt_timber=TimberLongFace.LEFT)
     try:
-        return Frame.from_joints([module.tusked_front()], name="Tusked mortise and tenon")
+        k = module.TUSKED.resolve({"width": inches(3), "height": inches(3)})
+        return Frame.from_joints([module._tusked(k, module.TuskEntryFace.Front)], name="Tusked mortise and tenon")
     finally:
         module.create_canonical_example_butt_joint_timbers = canonical
 
@@ -81,14 +86,45 @@ def kanawa_tsugi() -> Frame:
         kanawa.TIMBER_LENGTH = full
 
 
+def _along_lengths(frame: Frame, moves: dict, size: float) -> dict:
+    """Kanawa tsugi: the pieces apart along the timbers' length only; the peg stays between them."""
+    axis = np.array([float(v) for v in frame.cut_timbers[0].timber.get_length_direction_global()])
+    return {key: (q, shift, axis * float(offset @ axis)) for key, (q, shift, offset) in moves.items()}
+
+
+def _keyed_lap(frame: Frame, moves: dict, size: float) -> dict:
+    """The keyed lap: both timbers out along their own lengths at once, so the corner opens on the
+    diagonal, and the keys out together, in the row they sit in."""
+    timbers = {ct.timber.ticket.kumiki_id: ct.timber for ct in frame.cut_timbers}
+    keys = [acc.ticket.kumiki_id for acc in frame.accessories]
+    corner = np.mean([np.array([float(v) for v in acc.transform.position]) for acc in frame.accessories], axis=0)
+    adjusted = dict(moves)
+    for key, timber in timbers.items():
+        axis = np.array([float(v) for v in timber.get_length_direction_global()])
+        middle = np.array([float(v) for v in timber.get_bottom_position_global()]) + axis * float(timber.length) / 2
+        outward = axis if float((middle - corner) @ axis) > 0 else -axis
+        q, shift, _ = moves.get(key, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+        adjusted[key] = (q, shift, outward * EXPLODE_MOST * 0.6 * size)
+    together = next(moves[key][2] for key in keys if key in moves)
+    for key in keys:
+        q, shift, _ = moves.get(key, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+        adjusted[key] = (q, shift, together)
+    return adjusted
+
+
+# Models turned about the vertical, in degrees, where the viewer's fixed camera would look straight
+# along how the parts come apart (the keyed lap opens along the corner's diagonal).
+TURNED = {"keyedlap": 45.0}
+
+# (slug, builder, how it is exploded: None for assembled, else (spread scale, adjustment or None)).
 MODELS = [
-    ("shed", learn_to_timber_frame_shed.learn_to_timber_frame_shed, False),
-    ("tinyhouse", tinyhouse120.example, False),
-    ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse, False),
-    ("dovetail", half_blind_dovetail_boards, True),
-    ("keyedlap", keyed_mitered_lap, True),
-    ("kanawa", kanawa_tsugi, True),
-    ("tusked", tusked_mortise_and_tenon, True),
+    ("shed", learn_to_timber_frame_shed.learn_to_timber_frame_shed, None),
+    ("tinyhouse", tinyhouse120.example, None),
+    ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse, None),
+    ("dovetail", half_blind_dovetail_boards, (0.5, None)),
+    ("keyedlap", keyed_mitered_lap, (1.0, _keyed_lap)),
+    ("kanawa", kanawa_tsugi, (1.0, _along_lengths)),
+    ("tusked", tusked_mortise_and_tenon, (1.0, None)),
 ]
 
 EDGE_THRESHOLD_RAD = math.radians(22.0)
@@ -183,7 +219,8 @@ def _exploded_moves(frame: Frame) -> dict:
 
 
 def _spread(moves: dict, size: float) -> dict:
-    """Each part's offset scaled to between EXPLODE_LEAST and EXPLODE_MOST of `size`."""
+    """Each part's offset scaled to between EXPLODE_LEAST and EXPLODE_MOST of `size` (a joint's
+    spread scale already in it)."""
     spread = {}
     for key, (q, shift, offset) in moves.items():
         length = float(np.linalg.norm(offset))
@@ -202,17 +239,25 @@ def _moved(mesh, move):
     return mesh
 
 
-def export_frame(slug: str, builder, exploded: bool = False) -> None:
+def export_frame(slug: str, builder, exploded=None) -> None:
     """Build a frame and write its pre-merged timbers and accessories to OUT_DIR/{slug}.json."""
     frame = builder()
     timbers = [(ct.timber.ticket.kumiki_id, _cut_timber_to_trimesh(ct, RenderMode.FULL_CUTS)) for ct in frame.cut_timbers]
     accessories = [(acc.ticket.kumiki_id, _accessory_to_trimesh(acc)) for acc in frame.accessories]
     moves = {}
     if exploded:
+        scale, adjust = exploded
         corners = np.vstack([mesh.bounds for _, mesh in timbers + accessories])
-        moves = _spread(_exploded_moves(frame), float(np.max(corners.max(axis=0) - corners.min(axis=0))))
+        size = float(np.max(corners.max(axis=0) - corners.min(axis=0)))
+        moves = _spread(_exploded_moves(frame), size * scale)
+        if adjust:
+            moves = adjust(frame, moves, size)
     timber_meshes = [_moved(mesh, moves.get(key)) for key, mesh in timbers]
     accessory_meshes = [_moved(mesh, moves.get(key)) for key, mesh in accessories]
+    if slug in TURNED:
+        turn = trimesh.transformations.rotation_matrix(math.radians(TURNED[slug]), [0, 0, 1])
+        for mesh in timber_meshes + accessory_meshes:
+            mesh.apply_transform(turn)
     payload = {
         "t": _merge_meshes(timber_meshes),
         "a": _merge_meshes(accessory_meshes),
