@@ -220,3 +220,14 @@ def cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
 cut_wedged_half_dovetail_joint_on_face_aligned_timbers = (
     cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
 )
+
+def cut_nuki_end_joint_on_face_aligned_timbers(
+    arrangement: ButtJointTimberArrangement,
+    tenon_depth: Numeric,
+    dovetail_depth: Numeric,
+    wedge_accessory_parameters: DovetailTenonWedgeAccessoryParameters,
+    receiving_timber_mortise_extra_depth: Numeric = scalar(0),
+    mortise_shoulder_inset: Numeric = scalar(0)
+) -> Joint:
+    # assert butt timber is contained in receiving timber
+    # do the other nuki specific asserts
