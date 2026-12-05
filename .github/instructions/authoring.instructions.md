@@ -5,6 +5,15 @@ applyTo: "kumiki/**,tests/**"
 
 # Kumiki Library Authoring Rules
 
+## worktrees and PRs
+
+- The developer will usually be running several agents at once and making changes by hand so be mindful not to commit other changes.
+- For smaller things, by default, make changes directly on the main worktree/branch.
+- For larger things, by default, make changes directly on the main worktree in a branch so it's easier to test.
+- If there is another agent working, then consider making changes on a worktree, but collaborating with the agent in the main worktree is also reasonable.
+- If the developer asks for something else always do that instead.
+- When opening PRs, always include screenshots demonstrating the relevant changes when possible, especially for joint changes.
+
 ## Running Tests
 
 For Python library changes in `kumiki/**` or `tests/**`, always run:
@@ -95,6 +104,17 @@ Please see docs/concepts.md to understand the core concepts and architecture of 
 - ALWAYS run type checker after making changes
 - For Kigumi, ALWAYS run the fast baseline suite first, then add targeted complex tests when the touched feature requires it
 
+
+## Coding practices for Authoring Geometry
+
+We have our own inhouse CSG representation. Follow these best practices.
+
+1. keep code simple and avoid adding features we don't yet need
+2. We MUST support coincident features. Develop comprehensive solutions to address the issue this raises.
+3. AVOID pixel pushing (adding small offsets) to address Z fighting and other issues, always solve such problems at the underlying level
+5. AVOID ad-hoc fixes to issues in general. Always look for comprehensive solutions
+
+
 ## Coding Conventions for Authoring Joints
 
 Joints involve creating CSG cuts on one or more timbers. A typical joint implementation:
@@ -112,16 +132,15 @@ Joints involve creating CSG cuts on one or more timbers. A typical joint impleme
 6. Repeat steps 3–5 until all cuts are done
 7. Add relief cuts--in most casees, the standard relief pattern for the arrangement will be sufficient (see relief pattern below)
 8. If the joint is at the end of any one of the timbers, set `maybe_top/bottom_end_cut_distance_from_bottom` for that timber to allow the proper rough end cuts to be generated
-9. Return a joint object containing the cuts
+9. Return a joint object containing the cuts 
 
-## Coding practices for Authoring Geometry
 
-We have our own inhouse CSG representation. Follow these best practices.
+### Joint Requiremens 
 
-1. keep code simple and avoid adding features we don't yet need
-2. We MUST support coincident features. Develop comprehensive solutions to address the issue this raises.
-3. AVOID pixel pushing (adding small offsets) to address Z fighting and other issues, always solve such problems at the underlying level
-5. AVOID ad-hoc fixes to issues in general. Always look for comprehensive solutions
+- most joint should have a `basic` variant (see `basic_joints.py`) and 
+- each joint variant should have one pattern
+- sometimes a joint can have multiple patterns for a single variant if the parameters although for significant differences
+- each joint should be documented on the website. See /joint-doc-gen skill
 
 ### Joint Style Guide
 

@@ -294,6 +294,7 @@ DONE-CONSIDER lets create a projectless project state which is basically a defau
   -You can also right click on frames and choose "move to project" to move them to a different project (auto renames on name conflict), you need an interface to select a project in this case
 DONE-add sensibility checks to arrangement (so basically they intersect at least a little bit)
   -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
+DONE-add abotu buttno te upper left hand corner of kigumi app, also adda mini logo there too
 
 
 -make new version youtube shortt
