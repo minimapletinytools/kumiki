@@ -124,3 +124,21 @@ def test_the_beam_template_guides_all_the_way_round(sawhorse):
         return bool(np.all(inner.min(axis=0) >= lo - 1e-9) and np.all(inner.max(axis=0) <= hi + 1e-9))
 
     assert inside(loops[0], loops[1]) or inside(loops[1], loops[0])
+
+
+def test_the_beam_template_s_corners_are_chamfered_unless_asked_not_to(sawhorse):
+    module, frame, leg, joint = sawhorse
+    beam = frame.cut_timbers[0].timber
+    socket = joint.cuttings["receiving_timber"]
+
+    def volume(values):
+        template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve(values))
+        return mesh_cutcsg(template).mesh.volume
+
+    plain = volume({"chamfer_exiting_corners": {"value": False}})
+    chamfered = volume({})    # on by default
+    t = module.ROUTER_TEMPLATE.resolve({})
+    thickness = float(t.length("top_depth") + t.length("bottom_depth"))
+    corner = float(module.CORNER_CHAMFER)
+    # Each chamfer leaves a corner triangle of template, at most half a square of the chamfer's size.
+    assert 0 < chamfered - plain <= 4 * corner * corner / 2 * thickness * 1.01

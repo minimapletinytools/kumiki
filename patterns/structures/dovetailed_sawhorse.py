@@ -127,8 +127,20 @@ def _face_extrusion(face_frame, outline: List[Tuple[float, float]], start: Numer
         start_distance=start, end_distance=end, label=label)
 
 
+def _chamfer(polygon: List[Tuple[float, float]], size: float) -> List[Tuple[float, float]]:
+    """Return a convex polygon with each corner cut off `size` along both its edges (less on a short edge)."""
+    points = [np.array(point, dtype=float) for point in polygon]
+    cut = []
+    for before, here, after in zip(points[-1:] + points[:-1], points, points[1:] + points[:1]):
+        for neighbour in (before, after):
+            edge = neighbour - here
+            cut.append(here + edge * min(size / np.linalg.norm(edge), 0.5))
+    return [(float(x), float(y)) for x, y in cut]
+
+
 def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: Numeric, jig_width: Numeric,
-                    jig_bottom: Numeric = 0, supports: int = 0, support_thickness: Numeric = mm(5)) -> CutCSG:
+                    jig_bottom: Numeric = 0, supports: int = 0, support_thickness: Numeric = mm(5),
+                    chamfer: Numeric = 0) -> CutCSG:
     """Return a router template for cutting `face`'s outline: a frame jig_width wide round an opening.
 
     `face` is a convex planar outline, from `face_cross_section` (a face of a CSG) or `plane_cross_section`
@@ -139,6 +151,10 @@ def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: 
 
     `supports` strips, each `support_thickness` wide, are left across the opening, evenly spaced between
     its left and right sides and running along them.
+
+    A `chamfer` cuts each of the opening's corners off that far along its edges, leaving the template a
+    little in each corner, so the router stops short of the corners, where the bit would blow out the
+    edge of the piece as it comes through.
     """
     frame, region = face
     if len(region) != 1:
@@ -182,6 +198,8 @@ def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: 
             pieces.append(piece)
         return [_face_extrusion(frame, piece, start, end) for piece in pieces if len(piece) >= 3]
 
+    if float(chamfer) > 0:
+        opening = _chamfer(opening, float(chamfer))
     taken = [*extrusions(opening, -jig_bottom, jig_top), body]
     return Difference(_face_extrusion(frame, outside, -jig_bottom, jig_top), taken, label=CutCSGLabel("router_template"))
 
@@ -218,10 +236,14 @@ ROUTER_TEMPLATE = kiwari(
     leg_template_wide_runout=kiwari.length(mm(25), minimum=0, about="How far the leg template runs on past the socket "
                                                                     "at its wide end, along the leg, so the bit doesn't leave it"),
     leg_template_narrow_runout=kiwari.length(mm(5), minimum=0, about="The same at its narrow end"),
+    chamfer_exiting_corners=kiwari.flag(True, about="Chamfer the socket template opening's corners 5 mm, to prevent blowout "
+                                                    "at the corners where the router leaves the wood. Remove the "
+                                                    "material left in them by hand with a chisel instead"),
     add_jigs_and_accessories=kiwari.flag(True, about="Show the templates in the viewer, as extra accessories"),
 )
 
 CLAMP_FLOOR = inches(1, 4)    # the least a template keeps under a clamp slot; thinner ones are thickened
+CORNER_CHAMFER = mm(5)        # how far chamfer_exiting_corners cuts the socket template opening's corners back
 
 
 def _slot(face_frame, start: np.ndarray, direction: np.ndarray, near: float, far: float, width: Numeric,
@@ -391,7 +413,8 @@ def _templates(beam: Timber, leg: Timber, socket: Cutting, t: Kiwari) -> Tuple[C
     beam_offset, leg_offset = t.length("beam_bushing_offset"), t.length("leg_bushing_offset")
     top = t.length("top_depth")
     socket_template = router_template((frame, [outline]), body, beam_offset, top, t.length("base_support_width"),
-                                      t.length("bottom_depth"), t.count("supports"), t.length("support_thickness"))
+                                      t.length("bottom_depth"), t.count("supports"), t.length("support_thickness"),
+                                      CORNER_CHAMFER if t.flag("chamfer_exiting_corners") else 0)
     # Clamp slots, into each template's router side: the socket's two run diagonally out to the top left
     # and bottom right from over the beam beside the opening, the tail's down from its narrow top end.
     width, depth_of_slot = t.length("clamp_width"), t.length("clamp_depth")
