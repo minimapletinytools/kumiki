@@ -14,6 +14,7 @@ const fs = require('fs');
 const runtime = require('./shims/runtime');
 const { PageStore, injectBridge } = require('../../../app-shell/page-store');
 const { ShellConnection } = require('../../../app-shell/shell-connection');
+const { aboutInfo } = require('../../../app-shell/about');
 const { createProjectLifecycle } = require('../../../app-shell/project-lifecycle');
 const { createLogPanel } = require('../../../app-shell/log-panel');
 const { createEditorTabs } = require('../../../app-shell/editor-tabs');
@@ -228,6 +229,7 @@ async function start() {
             progress,
             version: `${packageJson.version} · browser`,
             update: updates && updates.available ? { version: updates.available } : null,
+            about: aboutInfo(packageJson.version, ['Kigumi in the browser. Your projects are kept in this browser.']),
             autoRefresh: settings.get('viewer.autoRefreshOnFileChange', true),
             // No menus here: the shell runs the keys itself, and tells the panels them.
             keys: shellKeys(settings, { platform: PLATFORM, desktop: false, dispatch: true }),
@@ -546,15 +548,6 @@ async function start() {
             settings.replace((args[0] || {}).values);
         } else if (id === 'web:store') {
             Object.assign(stored, (args[0] || {}).values);
-        } else if (id === 'web:about') {
-            const more = await connection.confirm({
-                message: 'Kigumi in the browser',
-                detail: 'This is the web-based viewer for Kumiki, the Python library for timber framing and joinery. '
-                    + 'Your projects are kept in this browser. Go to kumiki.build for more info, and to get the Kigumi app.',
-                action: 'Go to kumiki.build',
-                cancel: 'Close',
-            });
-            if (more) post({ type: 'browser:external', url: 'https://kumiki.build' });
         } else if (id === 'web:conversations') {
             restoreConversations((args[0] || {}).files);
         } else if (id === 'showUpdate') {

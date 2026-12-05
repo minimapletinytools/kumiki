@@ -147,3 +147,61 @@
     outline: 2px solid var(--ka-focus);
     outline-offset: 2px;
 }
+
+/* The About window (about.js). */
+.about {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 96px);
+    margin: 48px auto 0;
+    padding: 18px 20px 14px;
+    overflow-y: auto;
+    border: 1px solid var(--ka-border);
+    border-radius: 8px;
+    background: var(--ka-overlay-bg);
+    box-shadow: 0 4px 20px var(--ka-shadow);
+    user-select: text;
+}
+
+.about-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.about-header img {
+    width: 40px;
+    height: 40px;
+}
+
+.about-header h2 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.about-text p {
+    margin: 0 0 10px;
+    line-height: 1.5;
+}
+
+.about-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 14px 0;
+}
+
+.about-links a {
+    color: var(--ka-accent);
+}
+
+.about-details {
+    padding-top: 10px;
+    border-top: 1px solid var(--ka-border);
+    color: var(--ka-muted);
+    font-size: 12px;
+}
+
+.about-details p {
+    margin: 0 0 4px;
+}

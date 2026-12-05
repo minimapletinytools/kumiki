@@ -9,6 +9,23 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Added
+- A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
+  GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
+- The browser version has the Kigumi logo in its top left corner.
+- Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
+  releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
+
+#### Changed
+- About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
+
+#### Fixed
+- In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
+
+## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
+
 ### kumiki
 
 #### Deprecated
@@ -57,12 +74,18 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - A print clearance field in the export options, for STL and 3MF exports and a member's STL.
 - A "scale output by" field in the export options, for every format.
 - Options can explain themselves in a tooltip on hover.
-- Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
-  releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
 - Make a Copy on a shared frame with no project open copies it into the default project, setting that up the
   first time (the standalone app and the browser).
 - Copy to Another Project… on a frame copies it, with its measurements and parameter values, into a recent
   project, renamed on a clash, and says what it uses from its project that wasn't copied (the standalone app).
+
+#### Changed
+- Drawing views dash their dotted lines on screen: thinner, sparser, and even at any zoom or slant.
+- Needs kumiki 0.9.13, and upgrades an older 0.9 on open.
+
+#### Fixed
+- The VS Code extension failed to activate: a file it needs was left out of the package.
+- A sliding dimension set off from its features stays set off while it is dragged.
 
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 

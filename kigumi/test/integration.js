@@ -60,6 +60,7 @@ const SUITES = [
     { name: 'app:load-error', seconds: 20, covers: 'view a frame', paths: ['kigumi/frame-failure.js', 'kigumi/frame-versions.js', 'kigumi/agent/agent-edits.js', 'kigumi/agent/agent-panel.js'] },
     { name: 'app:shared-fix', seconds: 60, covers: 'share links', paths: ['kigumi/agent/project-tools.js', 'kigumi/agent/shared-tools.js', 'kigumi/frame-failure.js', 'kigumi/publishes.js'] },
     { name: 'app:settings', seconds: 1, covers: 'settings', paths: SHELL },
+    { name: 'app:about', seconds: 1, covers: 'about', paths: SHELL },
     { name: 'app:keyboard-shortcuts', seconds: 9, covers: 'keyboard shortcuts', paths: [...SHELL, 'kigumi/keybindings.js'] },
     { name: 'app:crash-recovery', seconds: 5, covers: 'crash recovery', paths: [...SHELL, 'kigumi/runner-session.js'] },
     { name: 'vscode:smoke', core: true, seconds: 2, covers: 'extension activates' },

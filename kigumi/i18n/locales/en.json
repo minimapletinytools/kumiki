@@ -352,6 +352,7 @@
   "sidebar.projectInitialized": "Project Initialized",
   "sidebar.kumikiInstalled": "Kumiki v{version}",
   "sidebar.kumikiInstalled.desc": "couldn't check for a newer one",
+  "sidebar.kumikiInstalled.bundled": "comes with Kigumi in the browser",
   "sidebar.kumikiUpToDate": "Kumiki up to date: v{version}",
   "sidebar.kumikiUpToDate.desc": "latest from PyPI",
   "sidebar.updateKumikiAction": "Update Kumiki from v{installed} -> v{latest}",

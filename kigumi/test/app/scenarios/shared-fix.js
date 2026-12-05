@@ -7,6 +7,7 @@ const http = require('http');
 const path = require('path');
 const { createProjectTools } = require('../../../agent/project-tools');
 const { createSharedTools } = require('../../../agent/shared-tools');
+const { getKigumiVersion, getKumikiMinimumVersion } = require('../../../python-env');
 
 const ID = 'TestBrokenSharedFrame1';
 const SHA = 'e'.repeat(64);
@@ -14,8 +15,9 @@ const SHA = 'e'.repeat(64);
 module.exports = {
     name: 'shared-fix',
     async run({ check, inShell, waitFor, runAppCommand, switchProject, agentProjects, settings, viewDoc, capture, sleep, REPO }) {
+        // Made with a kumiki this Kigumi works with, so the failure is the frame's and not its age.
         const text = 'from kumiki import *\n\n\ndef build_frame():\n    raise NameError("rafter is not defined")\n';
-        const manifest = { id: ID, title: 'Broken shed', entry: 'broken_shed.py', kumikiVersion: '0.9.11', kigumiVersion: '0.9.14',
+        const manifest = { id: ID, title: 'Broken shed', entry: 'broken_shed.py', kumikiVersion: getKumikiMinimumVersion(), kigumiVersion: getKigumiVersion(),
             createdAt: '2026-11-15T00:00:00.000Z', role: 'view', files: [{ path: 'broken_shed.py', sha256: SHA, size: text.length }] };
         const server = http.createServer((request, response) => {
             if (request.url === `/publishes/${ID}`) response.end(JSON.stringify(manifest));
