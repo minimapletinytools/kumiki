@@ -22,7 +22,7 @@ export function icon(name) {
  * @param {{send: Function, renderWelcome?: Function}} options.core
  * @param {(name: string, ...args: any[]) => void} options.command  a shell command for the core
  */
-export function createDesktopLayout({ core, command }) {
+export function createDesktopLayout({ core, command, showAbout }) {
     // ---------------------------------------------------------------------
     // Splitters
     // ---------------------------------------------------------------------
@@ -209,11 +209,13 @@ export function createDesktopLayout({ core, command }) {
         );
         $('status-log-badge').hidden = !state.logBadge;
         $('status-version').textContent = state.version ? `v${state.version}` : '';
-        // The browser version: what it is, and where to find out more.
-        $('status-about').hidden = !state.web;
     }
 
     function renderTitlebar(state) {
+        // The browser has no window buttons in the corner: the logo goes there.
+        document.body.classList.toggle('is-web', Boolean(state.web));
+        $('titlebar-logo').hidden = !state.web;
+        $('show-about').hidden = !state.about;
         const active = state.panels.find((panel) => panel.slot === 'center' && panel.id === state.activeId);
         const parts = [];
         if (active && active.title) parts.push(active.title);
@@ -243,7 +245,6 @@ export function createDesktopLayout({ core, command }) {
     }
     $('status-workspace').addEventListener('click', () => command('openFolder'));
     $('status-log').addEventListener('click', () => command('openLog'));
-    $('status-about').addEventListener('click', () => command('web:about'));
     $('status-settings').addEventListener('click', () => command('openSettings'));
     $('status-autorefresh').addEventListener('click', () => command('run', 'kigumi.toggleAutoRefreshOnFileChange'));
     // The window is frameless only on macOS (hiddenInset); elsewhere the native title bar stays.
@@ -252,6 +253,7 @@ export function createDesktopLayout({ core, command }) {
     $('toggle-right').addEventListener('click', () => command('toggleAgent'));
     $('toggle-bottom').addEventListener('click', () => core.send({ type: 'layout:toggle', side: 'bottom' }));
     $('update-available').addEventListener('click', () => command('showUpdate'));
+    $('show-about').addEventListener('click', () => showAbout());
     setupSplitter('left');
     setupSplitter('right');
     setupSplitter('bottom');

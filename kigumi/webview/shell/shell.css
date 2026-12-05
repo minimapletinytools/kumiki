@@ -39,6 +39,21 @@ body:not(.is-mac) .titlebar-drag-region {
     display: none;
 }
 
+/* The browser: no traffic lights to leave room for. */
+body.is-web .titlebar {
+    padding-left: 8px;
+}
+
+.titlebar-logo {
+    width: 20px;
+    height: 20px;
+    z-index: 2;
+}
+
+.titlebar-logo[hidden] {
+    display: none;
+}
+
 .titlebar-drag-region {
     position: absolute;
     inset: 0;

@@ -8,6 +8,7 @@
 
 import { createPanelFrames } from './panel-frames.js';
 import { setupDialogs } from './dialogs.js';
+import { setupAbout } from './about.js';
 import { createDesktopLayout } from './desktop-layout.js';
 import { createPhoneLayout } from './phone-layout.js';
 import { chooseLayout } from './choose-layout.js';
@@ -43,8 +44,9 @@ function init() {
     });
     layout = layoutName === 'phone'
         ? createPhoneLayout({ core, command, frames })
-        : createDesktopLayout({ core, command });
+        : createDesktopLayout({ core, command, showAbout: () => about.show(state.about) });
     const dialogs = setupDialogs(core);
+    const about = setupAbout();
 
     // The app's shortcuts, from the core (app-shell/keyboard-shortcuts.js shellKeys). Where the core
     // says to (the browser version, which has no menus), the shell runs them: those pressed here, and
@@ -79,6 +81,8 @@ function init() {
             dialogs.showQuickPick(message);
         } else if (message.type === 'confirm:show') {
             dialogs.showConfirm(message);
+        } else if (message.type === 'about:show') {
+            about.show(state.about);
         }
     });
     render();
