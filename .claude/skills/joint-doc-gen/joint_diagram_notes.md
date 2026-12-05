@@ -34,6 +34,8 @@ true when regenerating.
 - **Free sliding dovetail** and **Free tapered dovetail** (`cut_free_dovetail_joint`): turn the socket's plan view so the dovetail shape shows. No forward or backward length dimensions.
 - **Board in a grooved frame** (`cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers`): board thickness on the surface.
 
+- **Nuki joint** (`cut_practice_nuki_joint_on_plane_aligned_timbers`) and **Nuki end joint** (`cut_nuki_end_joint_on_face_aligned_timbers`): not reviewed yet (added 2026-12-04). Drawn from the side, since the profile is the point; the wedges are measured in a side view of the post in X-ray with the nuki and wedges in place. Their basic patterns use a 5 in post and a 1.5 × 4 in nuki rather than the canonical timbers, which are the same width and would leave the mortise no cheeks. On the joints page the nuki's taken-apart view still has one wedge over the nuki.
+
 ## Kept as drawn
 
 Tongue-and-fork corner, Drop-in dovetail, Lapped gooseneck splice, Cross lap, Cross-lap housing,

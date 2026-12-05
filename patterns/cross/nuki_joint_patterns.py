@@ -33,7 +33,7 @@ def nuki_joint(k: Optional[Kiwari] = None) -> Joint:
     nuki = create_timber(length=nuki_length, size=create_v2(inches(3, 2), inches(4)),
         bottom_position=create_v3(0, 0, post_length / 2) - nuki_direction * (nuki_length / 2),
         length_direction=nuki_direction, width_direction=create_v3(0, 1, 0), ticket="nuki")
-    return cut_nuki_joint_on_plane_aligned_timbers(
+    return cut_practice_nuki_joint_on_plane_aligned_timbers(
         CrossJointTimberArrangement(timber1=post, timber2=nuki),
         NukiWedgeParameters(
             wedge_small_width=k.length("wedge_small_width"),

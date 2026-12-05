@@ -49,7 +49,7 @@ class NukiWedgeParameters:
     wedge_back_stickout: Numeric = scalar(0)
 
 
-def cut_nuki_joint_on_plane_aligned_timbers(
+def cut_practice_nuki_joint_on_plane_aligned_timbers(
     arrangement: CrossJointTimberArrangement,
     wedge_parameters: NukiWedgeParameters,
     notch_depth: Numeric = scalar(0),
@@ -67,6 +67,8 @@ def cut_nuki_joint_on_plane_aligned_timbers(
       _________|   |_________   <- notch_depth
              |       |
                  ^ notch_width
+
+    [![Nuki joint](../../../assets/joint-drawings/nuki.svg)](../../../assets/joint-drawings/nuki.svg)
 
     The gap is wedge_small_width + L * tan(wedge_angle) for a single wedge and
     2 * wedge_small_width + L * tan(wedge_angle) for a double wedge, where L is the length of the
@@ -278,7 +280,8 @@ def cut_nuki_joint_on_plane_aligned_timbers(
         )
         nuki_negative_csg = adopt_csg(None, nuki.transform, seat("seat_notch"))
 
-    # The nuki lifts off the ridge along the post, then slides out either way along its own length.
+    # The nuki lifts off the ridge along the post, then slides out either way along its own length. The
+    # shorter way out is listed first.
     lift_global = post_direction_global * (notch_depth / sin_crossing)
 
     def nuki_escape(sign: int) -> AssemblyFreedom:
@@ -290,17 +293,19 @@ def cut_nuki_joint_on_plane_aligned_timbers(
         dof = nuki_escape(sign).translations[0]
         return AssemblyFreedom.translation(-dof.direction, freed_after=dof.freed_after)
 
+    near_end = 1 if nuki_distance_to_crossing * 2 <= nuki.length else -1
+
     post_cut = Cutting(
         timber=post,
         negative_csg=adopt_csg(None, post.transform, mortise_global),
         label=CutCSGLabel("mortise_cut"),
-        assembly_freedom=AssemblyFreedom.combine(post_escape(1), post_escape(-1)),
+        assembly_freedom=AssemblyFreedom.combine(post_escape(near_end), post_escape(-near_end)),
     )
     nuki_cut = Cutting(
         timber=nuki,
         negative_csg=nuki_negative_csg,
         label=CutCSGLabel("notch_cut"),
-        assembly_freedom=AssemblyFreedom.combine(nuki_escape(1), nuki_escape(-1)),
+        assembly_freedom=AssemblyFreedom.combine(nuki_escape(near_end), nuki_escape(-near_end)),
     )
 
     return Joint(

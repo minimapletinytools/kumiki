@@ -1,9 +1,10 @@
 """
-Kumiki - Wedged half-dovetail mortise and tenon joint construction functions
+Kumiki - Wedged half-dovetail mortise and tenon joint construction functions, and the nuki end
+joint built on them.
 """
 
 from __future__ import annotations
-from kumiki.construction import arrangement_error
+from kumiki.construction import arrangement_check, arrangement_error
 
 from dataclasses import replace
 from typing import Optional, Union
@@ -15,14 +16,21 @@ from kumiki.timber import (
     JointTicket,
     Ordering,
     TimberEnd,
+    TimberLongFace,
 )
 from kumiki.construction import ButtJointTimberArrangement
 from kumiki.csg.print_clearance import with_print_clearance
 from kumiki.rule import (
+    Comparison,
     Numeric,
     V2,
     Matrix,
+    create_v2,
+    cross_product,
     degrees,
+    safe_compare,
+    safe_dot_product,
+    safe_equality_test,
     scalar,
     cos,
     sin,
@@ -220,3 +228,78 @@ def cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
 cut_wedged_half_dovetail_joint_on_face_aligned_timbers = (
     cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
 )
+
+
+def cut_nuki_end_joint_on_face_aligned_timbers(
+    arrangement: ButtJointTimberArrangement,
+    tenon_depth: Numeric,
+    dovetail_depth: Numeric,
+    wedge_accessory_parameters: DovetailTenonWedgeAccessoryParameters,
+    receiving_timber_mortise_extra_depth: Numeric = scalar(0),
+    mortise_shoulder_inset: Numeric = scalar(0),
+) -> Joint:
+    """
+    Cut the end of a nuki (a rail) into a post as a wedged half dovetail the nuki's full width.
+
+    The nuki keeps its full section at its tip and is undercut by `dovetail_depth` at the
+    shoulder, on the side opposite `arrangement.top_face_on_butt_timber`. The wedge goes on the
+    top face side.
+
+    [![Nuki end joint](../../../assets/joint-drawings/nuki-end.svg)](../../../assets/joint-drawings/nuki-end.svg)
+
+    Args:
+        arrangement: butt_timber is the nuki, receiving_timber the post. Must be face-aligned and
+            orthogonal with top_face_on_butt_timber set, and the nuki perfect, centered on the
+            post and no wider than it.
+        tenon_depth: How far the nuki goes into the post, measured from the shoulder.
+        dovetail_depth: Depth of the undercut at the shoulder.
+        wedge_accessory_parameters: Size of the wedge.
+        receiving_timber_mortise_extra_depth: Extra mortise depth past the nuki's tip.
+        mortise_shoulder_inset: Distance from the post's entry face in to the shoulder plane.
+
+    Returns:
+        Joint with cuts on both timbers and a "wedge" accessory.
+
+    Raises:
+        KumikiArrangementError: If the arrangement does not meet the requirements above.
+        AssertionError: If dovetail_depth is not less than the nuki's height.
+    """
+    nuki = arrangement.butt_timber
+    post = arrangement.receiving_timber
+    if arrangement.top_face_on_butt_timber is None:
+        raise arrangement_error("arrangement.top_face_on_butt_timber must be set to the nuki's wedge side", arrangement)
+    arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
+    if not nuki.is_perfect_timber():
+        raise arrangement_error("butt_timber (the nuki) must be perfect", arrangement)
+
+    top_face = arrangement.top_face_on_butt_timber
+    across_global = cross_product(
+        nuki.get_length_direction_global(), nuki.get_face_direction_global(top_face.to.face()))
+    post_to_nuki_global = nuki.get_bottom_position_global() - post.get_bottom_position_global()
+    if not safe_equality_test(safe_dot_product(post_to_nuki_global, across_global), 0):
+        raise arrangement_error("the nuki must be centered on the post", arrangement)
+    nuki_width = nuki.get_size_in_direction_3d(across_global)
+    if safe_compare(nuki_width, post.get_size_in_direction_3d(across_global), Comparison.GT):
+        raise arrangement_error("the nuki must not be wider than the post", arrangement)
+
+    nuki_height = nuki.get_size_in_face_normal_axis(top_face.to.face())
+    assert 0 <= dovetail_depth < nuki_height, (
+        f"dovetail_depth ({dovetail_depth}) must be less than the nuki's height ({nuki_height})"
+    )
+    height_at_shoulder = nuki_height - dovetail_depth
+    if top_face in (TimberLongFace.RIGHT, TimberLongFace.LEFT):
+        tenon_size = create_v2(height_at_shoulder, nuki_width)
+    else:
+        tenon_size = create_v2(nuki_width, height_at_shoulder)
+
+    joint = cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
+        arrangement=arrangement,
+        tenon_size=tenon_size,
+        tenon_depth=tenon_depth,
+        dovetail_depth=dovetail_depth,
+        wedge_accessory_parameters=wedge_accessory_parameters,
+        receiving_timber_mortise_extra_depth=receiving_timber_mortise_extra_depth,
+        mortise_shoulder_inset=mortise_shoulder_inset,
+        relief=None,
+    )
+    return replace(joint, ticket=JointTicket(joint_type="nuki_end"))

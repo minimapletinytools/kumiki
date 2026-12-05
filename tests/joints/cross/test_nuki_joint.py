@@ -1,4 +1,4 @@
-"""Tests for cut_nuki_joint_on_plane_aligned_timbers."""
+"""Tests for cut_practice_nuki_joint_on_plane_aligned_timbers."""
 
 import math
 from dataclasses import replace
@@ -28,7 +28,7 @@ def _nuki(direction=None, center=None, size=None):
 
 
 def _cut(post=None, nuki=None, style=NukiWedgeStyle.DOUBLE, small=1, front=0, back=0, **kwargs):
-    return cut_nuki_joint_on_plane_aligned_timbers(
+    return cut_practice_nuki_joint_on_plane_aligned_timbers(
         CrossJointTimberArrangement(timber1=post or _post(), timber2=nuki or _nuki()),
         NukiWedgeParameters(wedge_small_width=small, wedge_angle=TAPER, wedge_style=style,
                             wedge_front_stickout=front, wedge_back_stickout=back),
@@ -202,3 +202,21 @@ def test_invalid_parameters_raise():
         _cut(style=NukiWedgeStyle.SINGLE_FROM_NUKI_TOP_SIDE, small=scalar(1, 4), notch_depth=scalar(1, 2))
     with pytest.raises(AssertionError, match="wedge_front_stickout"):
         _cut(front=7)
+
+
+def test_basic_nuki_joint_sizes_from_the_timbers():
+    joint = cut_basic_practice_nuki_joint_on_plane_aligned_timbers(
+        CrossJointTimberArrangement(timber1=_post(), timber2=_nuki()))
+    assert set(joint.jointAccessories) == {"wedge_on_nuki", "wedge_on_post"}
+
+    # The notch is 4/5 deep (a fifth of the nuki's 4) and 4.8 wide (4/5 of the post's 6).
+    for point, expected in [
+        ((2, 0, 18.5), ["post"]),
+        ((2.7, 0, 18.5), ["nuki"]),
+        ((0, 0, 18.9), ["nuki"]),
+        ((0, 0, 22.4), ["wedge_on_nuki"]),   # thin end is 4/5 thick
+        ((-3.5, 0, 22.4), ["wedge_on_nuki"]),
+    ]:
+        assert _occupants(joint, create_v3(*point)) == expected, point
+    for x, y, z in _grid():
+        assert len(_occupants(joint, create_v3(x, y, z))) <= 1, (x, y, z)

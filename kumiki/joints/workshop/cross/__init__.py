@@ -12,7 +12,7 @@ from .multi_cross_lap_joint import (
 from .nuki_joint import (
     NukiWedgeParameters,
     NukiWedgeStyle,
-    cut_nuki_joint_on_plane_aligned_timbers,
+    cut_practice_nuki_joint_on_plane_aligned_timbers,
 )
 
 __all__ = [
@@ -21,5 +21,5 @@ __all__ = [
     "cut_multi_cross_lap_joint_on_plane_aligned_timbers",
     "NukiWedgeParameters",
     "NukiWedgeStyle",
-    "cut_nuki_joint_on_plane_aligned_timbers",
+    "cut_practice_nuki_joint_on_plane_aligned_timbers",
 ]

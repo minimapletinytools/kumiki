@@ -18,8 +18,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The dovetailed sawhorse example no longer generates drawings.
 
 #### Added
-- `cut_nuki_joint_on_plane_aligned_timbers`: a rail through a mortise in a post, wedged from above with one wedge or an
-  opposing pair (`NukiWedgeParameters`, `NukiWedgeStyle`), and optionally notched over a ridge in the mortise floor. With a pattern.
+- `cut_practice_nuki_joint_on_plane_aligned_timbers`: a rail through a mortise in a post, wedged from above with one wedge or an
+  opposing pair (`NukiWedgeParameters`, `NukiWedgeStyle`), and optionally notched over a ridge in the mortise floor.
+- `cut_nuki_end_joint_on_face_aligned_timbers`: a rail ending in a post as a wedged half dovetail the rail's full width.
+- Basic versions of both, `cut_basic_practice_nuki_joint_on_plane_aligned_timbers` and
+  `cut_basic_nuki_end_joint_on_face_aligned_timbers`, with patterns, joint drawings and entries on the website's joints page.
 - The timber frame shed example, now "Learn to timber frame shed", has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
 - `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
 - The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.
