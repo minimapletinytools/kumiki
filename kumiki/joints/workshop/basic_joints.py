@@ -30,6 +30,7 @@ from .butt import (
     cut_dropin_housed_butt_joint_on_face_aligned_timbers,
     cut_wedged_half_dovetail_joint_on_face_aligned_timbers as cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers,
     cut_splined_opposing_double_butt_joint_on_face_aligned_timbers,
+    cut_nuki_end_joint_on_face_aligned_timbers,
     StubbyMiniTenon,
 )
 from .mixed import (
@@ -48,6 +49,8 @@ from .splice import (
 from .cross import (
     cut_plain_cross_lap_joint,
     cut_plain_cross_lap_house_joint,
+    cut_practice_nuki_joint_on_plane_aligned_timbers,
+    NukiWedgeParameters,
 )
 from kumiki.construction import (
     ButtJointTimberArrangement,
@@ -675,6 +678,36 @@ def cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbe
     )
 
 
+def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimberArrangement) -> Joint:
+    """
+    Cut the end of a nuki into a post as a wedged half dovetail, sized from the timbers.
+
+    The nuki goes 2/3 of the way into the post and is undercut by 1/5 of its height. The wedge
+    tapers at the undercut's slope and sticks out the back by 1/5 of the nuki's height. If
+    top_face_on_butt_timber is not set, the wedge goes on the nuki's side facing the post's TOP end.
+
+    Args:
+        arrangement: butt_timber is the nuki, receiving_timber the post.
+    """
+    nuki = arrangement.butt_timber
+    post = arrangement.receiving_timber
+    top_face = arrangement.top_face_on_butt_timber
+    if top_face is None:
+        top_face = nuki.get_closest_oriented_long_face_from_global_direction(post.get_length_direction_global())
+    nuki_height = nuki.get_size_in_face_normal_axis(top_face.to.face())
+    tenon_depth = post.get_size_in_direction_3d(nuki.get_length_direction_global()) * scalar(2, 3)
+    dovetail_depth = nuki_height / 5
+    return cut_nuki_end_joint_on_face_aligned_timbers(
+        arrangement=replace(arrangement, top_face_on_butt_timber=top_face),
+        tenon_depth=tenon_depth,
+        dovetail_depth=dovetail_depth,
+        wedge_accessory_parameters=DovetailTenonWedgeAccessoryParameters(
+            wedge_angle=atan(dovetail_depth / tenon_depth),
+            wedge_back_extra_length=nuki_height / 5,
+        ),
+    )
+
+
 # ============================================================================
 # Japanese Joint Wrappers
 # ============================================================================
@@ -926,6 +959,35 @@ def cut_basic_plain_cross_lap_house_joint(arrangement: CrossJointTimberArrangeme
     [![Cross-lap housing](../../../assets/joint-drawings/cross-lap-house.svg)](../../../assets/joint-drawings/cross-lap-house.svg)
     """
     return cut_plain_cross_lap_house_joint(arrangement)
+
+
+def cut_basic_practice_nuki_joint_on_plane_aligned_timbers(arrangement: CrossJointTimberArrangement) -> Joint:
+    """
+    Cut a nuki joint with a double wedge, sized from the timbers.
+
+    The notch is 1/5 of the nuki's height deep and 4/5 of the post's width wide. Each wedge is 1/5
+    of the nuki's height at its thin end, tapers at 5 degrees, and sticks out of the post by 1/10
+    of the post's width at its thin end and 1/5 at its thick end.
+
+    Args:
+        arrangement: timber1 is the post, timber2 the nuki.
+    """
+    post_direction = arrangement.timber1.get_length_direction_global()
+    nuki_direction = arrangement.timber2.get_length_direction_global()
+    across = cross_product(post_direction, nuki_direction)
+    nuki_height = arrangement.timber2.get_size_in_direction_3d(cross_product(across, nuki_direction))
+    post_width = arrangement.timber1.get_size_in_direction_3d(cross_product(across, post_direction))
+    return cut_practice_nuki_joint_on_plane_aligned_timbers(
+        arrangement,
+        NukiWedgeParameters(
+            wedge_small_width=nuki_height / 5,
+            wedge_angle=degrees(5),
+            wedge_front_stickout=post_width / 10,
+            wedge_back_stickout=post_width / 5,
+        ),
+        notch_depth=nuki_height / 5,
+        notch_width=post_width * scalar(4, 5),
+    )
 
 
 def cut_basic_multi_cross_lap_joint_on_plane_aligned_timbers(
