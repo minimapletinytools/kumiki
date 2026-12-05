@@ -849,6 +849,8 @@ class SlotState:
     # than in the viewer so python stays the one place a drawing comes from,
     # and they are lost on reload, which is what "unsaved" should mean.
     pending_drawings: List[DrawingWire] = field(default_factory=list)
+    # Each code drawing's scene, worked out once (collect_drawings), by the drawing's id().
+    drawing_scenes: Dict[int, Any] = field(default_factory=dict)
     # The job running the frame's finishing routines, once started, and the frame from before it.
     finishing_job: Optional["Job"] = None
     # What tools have shown (Kigumi.add_extra_accessory), as (memberKey, name, accessory, mesh). Lost on
@@ -923,6 +925,26 @@ _protocol_out: Optional[Any] = None
 def emit_message(payload: Mapping[str, Any]) -> None:
     with _stdout_lock:
         print(json.dumps(payload), file=_protocol_out or sys.stdout, flush=True)
+
+
+def emit_load_progress(stage: str, done: Optional[int] = None, total: Optional[int] = None) -> None:
+    """Tell the viewer what a load is doing now: `stage`, and `done` of `total` where it counts."""
+    emit_message({"type": "load_progress", "stage": stage, "done": done, "total": total})
+
+
+class _Throttle:
+    """Says when `seconds` have passed since it last said so."""
+
+    def __init__(self, seconds: float) -> None:
+        self._seconds = seconds
+        self._last = float("-inf")
+
+    def due(self) -> bool:
+        now = time.monotonic()
+        if now - self._last < self._seconds:
+            return False
+        self._last = now
+        return True
 
 
 def serialize_sympy(obj: Any) -> Scalar:
@@ -1072,8 +1094,13 @@ def _triangulate_local_csg(cut_timber: 'CutTimber', local_csg: 'CutCSG') -> Tria
     from kumiki.rule import Transform
     from kumiki.csg.triangles import triangulate_cutcsg
 
-    global_csg = adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
-    triangle_mesh = triangulate_cutcsg(global_csg).mesh
+    shared = getattr(cut_timber, "get_triangle_mesh_global", None)
+    if shared is not None and local_csg is cut_timber.render_timber_with_cuts_csg_local():
+        # The mesh the frame's drawings measure too (kumiki 0.9.14 on).
+        triangle_mesh = shared()
+    else:
+        global_csg = adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
+        triangle_mesh = triangulate_cutcsg(global_csg).mesh
 
     if triangle_mesh.vertices.size == 0 or triangle_mesh.faces.size == 0:
         raise RuntimeError("triangulate_cutcsg produced empty mesh")
@@ -1418,8 +1445,13 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
     key_counts: Dict[str, int] = {}
     # The timbers left out, by why: one line for many timbers that fail the same way.
     skipped: Dict[str, List[str]] = {}
+    accessories = list(frame.accessories) if hasattr(frame, "accessories") and frame.accessories else []
+    total_members = len(frame.cut_timbers) + len(accessories)
+    progress = _Throttle(0.1)
 
-    for cut_timber in frame.cut_timbers:
+    for done_members, cut_timber in enumerate(frame.cut_timbers):
+        if progress.due():
+            emit_load_progress("cuttingJoints", done_members, total_members)
         try:
             timber = cut_timber.timber
             key_base = get_timber_display_name(timber)
@@ -1497,8 +1529,9 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
         log_error(f"skipping geometry for {shown}: {why}" if len(names) == 1
                   else f"skipping geometry for {len(names)} timbers ({shown}): {why}")
 
-    accessories = list(frame.accessories) if hasattr(frame, "accessories") and frame.accessories else []
-    for accessory in accessories:
+    for done_accessories, accessory in enumerate(accessories):
+        if progress.due():
+            emit_load_progress("cuttingJoints", len(frame.cut_timbers) + done_accessories, total_members)
         try:
             accessory_type = type(accessory).__name__
             key_base = f"accessory:{accessory_type}"
@@ -2956,12 +2989,14 @@ def collect_drawings(
     example_path: Optional[Path],
     pending: Optional[List[DrawingWire]] = None,
     finishing: bool = False,
+    scenes: Optional[Dict[int, Any]] = None,
 ) -> List[DrawingWire]:
     """Return every drawing for a frame: from code, from the file, and unsaved.
 
     A file drawing either overrides a code drawing (adding measurements), stands alone, or dangles if
     its code drawing is gone. `dirty` marks a drawing not yet in the file. While `finishing`, an
-    override's drawing may be yet to come, so it doesn't dangle.
+    override's drawing may be yet to come, so it doesn't dangle. `scenes` keeps each code drawing's
+    scene between calls, for a frame whose drawings arrive one at a time.
     """
     saved = _read_drawings_file(_drawings_file_path(example_path)) if example_path else []
     # Unsaved entries replace saved ones of the same id, through the same merge.
@@ -2977,12 +3012,18 @@ def collect_drawings(
     drawings: List[DrawingWire] = []
     overridden = set()
 
-    for declared in list(getattr(frame, "drawings", None) or []):
+    # What a scene is made from besides its drawing: the same members, the same scene.
+    members = (getattr(frame, "cut_timbers", None), getattr(frame, "accessories", None))
+    for source in list(getattr(frame, "drawings", None) or []):
+        override = overrides.get(str(source.drawing_id))
+        kept = scenes.get(id(source)) if scenes is not None and override is None else None
+        if kept is not None and kept[0] is source and kept[1][0] is members[0] and kept[1][1] is members[1]:
+            drawings.append(copy.deepcopy(kept[2]))
+            continue
         # The layout is always the code's. A file entry that wants a layout of
         # its own is a drawing of its own, which is what keeps adding one
         # dimension from taking a drawing's page and viewports with it.
-        declared = _with_placed_dimensions(declared, frame)
-        override = overrides.get(str(declared.drawing_id))
+        declared = _with_placed_dimensions(source, frame)
         scene = _drawing_from_code(frame, declared, (override or {}).get("layout"))
         if override is not None:
             overridden.add(id(override))
@@ -2990,6 +3031,8 @@ def collect_drawings(
         scene["origin"] = ORIGIN_CODE if override is None else ORIGIN_OVERRIDDEN
         turned = _aim_viewports(scene, frame)
         _attach_measurements(scene, _measurements_by_viewport(declared, override, frame), scene["name"], frame, turned)
+        if scenes is not None and override is None:
+            scenes[id(source)] = (source, members, copy.deepcopy(scene))
         drawings.append(scene)
 
     for entry in from_file:
@@ -5599,7 +5642,7 @@ def _finishing_in_progress(ss: SlotState) -> bool:
 
 def _slot_drawings(ss: SlotState) -> List[DrawingWire]:
     """Return every drawing for the slot's frame."""
-    return collect_drawings(ss.frame, ss.file_path, ss.pending_drawings, _finishing_in_progress(ss))
+    return collect_drawings(ss.frame, ss.file_path, ss.pending_drawings, _finishing_in_progress(ss), ss.drawing_scenes)
 
 
 def _run_finishing(ss: SlotState, context: "JobContext") -> Dict[str, Any]:
@@ -5776,6 +5819,10 @@ def remove_extra_accessories(ss: SlotState, keys: Sequence[str]) -> Dict[str, An
     return {"extraAccessories": _extra_accessory_meshes(ss)}
 
 
+def _job_reported() -> None:
+    """Called each time a job reports. Nothing here; the browser's runner pauses the job in it."""
+
+
 class JobContext:
     """What a job's work is given: whether it has been cancelled, and a way to report progress."""
 
@@ -5793,6 +5840,7 @@ class JobContext:
         """Send a job_progress event with `fields`, unless the job has been cancelled."""
         if not self.should_cancel():
             emit_message(self._job.event("job_progress", **fields))
+        _job_reported()
 
 
 @dataclass
@@ -6432,6 +6480,7 @@ def main() -> None:
     log_debug(f"[startup] runner ready: python={sys.executable} project={_project_root} file={target_path}")
 
     try:
+        emit_load_progress("raisingFrame")
         initial_slot = load_slot_state(target_path)
         state = RunnerState(slots={"main": initial_slot}, active_slot="main")
     except Exception as exc:

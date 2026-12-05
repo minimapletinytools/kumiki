@@ -9,9 +9,21 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `CutTimber.get_triangle_mesh_global()`: the cut timber as a mesh in world coordinates, triangulated once.
+
+#### Changed
+- Finishing drawings are about twice as fast for a large frame (the shed's 31: 3.8 s to 1.9 s): a timber is meshed once for
+  Kigumi and its drawings, and a frame checks each drawing against its timbers once rather than every time another is added.
+
 ### kigumi
 
 #### Added
+- Loading says more of what it is doing, with animated dots: starting kumiki, raising frame, cutting joints n/total as the
+  timbers are meshed, sorting timbers, placing timbers n/total.
+- While a frame's finishing work runs, the 3D view says "post raise operations running..." in its bottom right corner.
 - A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
   GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
 - The browser version has the Kigumi logo in its top left corner.
@@ -20,6 +32,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
 
 #### Fixed
+- In the browser, Kigumi no longer freezes while a frame's finishing work runs, where the browser can pause WebAssembly
+  (JSPI: Chrome, Edge, Firefox).
+- Asking for a frame's drawings while they arrive no longer works every one out again each time.
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
 
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04

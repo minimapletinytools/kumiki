@@ -22,6 +22,26 @@ class Emitter {
 
 let nextPid = 100;
 
+/** Whether WebAssembly can be suspended here (JSPI), so running Python can wait on a promise. */
+function canSuspend() {
+    return typeof WebAssembly !== 'undefined' && typeof WebAssembly.Suspending === 'function';
+}
+
+/**
+ * A promise that resolves once the worker has had a turn at its other messages. A message to itself,
+ * not a timer: a page in the background has its timers held back, for minutes once it has used much time.
+ */
+function pause() {
+    return new Promise((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+            channel.port1.close();
+            resolve();
+        };
+        channel.port2.postMessage(null);
+    });
+}
+
 function bridge() {
     return runtime.py.pyimport('kigumi_pyodide');
 }
@@ -40,6 +60,27 @@ function attachRunner(child, args, cwd) {
         child.emit('exit', code, null);
         child.emit('close', code, null);
     };
+    const fail = (error) => {
+        child.stderr.emit('data', `${error.message || error}\n`);
+        finish(1);
+    };
+    // The runner's background jobs, after the replies. Where Python can suspend (JSPI), a job pauses
+    // each time it reports and requests are answered meanwhile; elsewhere it runs to its end.
+    const runJobs = () => {
+        if (finished || !session || !session.alive || !session.has_jobs || !session.has_jobs()) return;
+        const after = () => { if (queue.length) drain(); else runJobs(); };
+        if (canSuspend() && session.run_jobs.callPromising) {
+            session.run_jobs.callPromising(pause).then(after, fail);
+            return;
+        }
+        try {
+            session.run_jobs();
+        } catch (error) {
+            fail(error);
+            return;
+        }
+        after();
+    };
     const drain = () => {
         if (running || finished) return;
         running = true;
@@ -52,11 +93,11 @@ function attachRunner(child, args, cwd) {
                     }
                 }
             } catch (error) {
-                child.stderr.emit('data', `${error.message || error}\n`);
-                finish(1);
+                fail(error);
             }
             running = false;
             if (queue.length && child.exitCode === null) drain();
+            else runJobs();
         }, 0);
     };
     child.stdin = {

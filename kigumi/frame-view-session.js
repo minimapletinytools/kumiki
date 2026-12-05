@@ -259,6 +259,12 @@ class FrameViewSession {
         return path.join(this.getLogsDirectoryPath(), `${baseFileName}.${slotName}.jsonl`);
     }
 
+    /** Show a loading stage by name (viewer.chrome.loading.<stage>), counted where it has a count. */
+    postLoadingStage(stage, details = {}) {
+        const { processed = 0, total = 0, ...rest } = details;
+        this.postLoadingStatus(t(`viewer.chrome.loading.${stage}`, { processed, total }), rest);
+    }
+
     postLoadingStatus(stage, details = {}) {
         if (!this.panel) {
             return;
@@ -323,7 +329,7 @@ class FrameViewSession {
 
         this.profiler.markTiming(initTiming, 'initialize.webviewHtml.start');
         initializeFrameViewer(this.panel, this.filePath, {
-            loadingText: 'initial creation',
+            loadingText: t('viewer.chrome.loading.initialCreation'),
             viewerOptions: this.refreshOptions,
             viewerSettings: this.viewerSettings,
         }, this.runnerSession.isLocalDev);
@@ -335,7 +341,7 @@ class FrameViewSession {
         });
         this._setupWebviewMessageHandler();
         this.setSourceHasPendingChanges(false, { force: true });
-        this.postLoadingStatus('raising frame', { reason: 'session initialize', refreshToken: this.refreshSequence });
+        this.postLoadingStage('startingKumiki', { refreshToken: this.refreshSequence });
 
         this.profiler.resetMilestones();
         this.profiler.markTiming(initTiming, 'initialize.runner.start');
@@ -873,7 +879,7 @@ class FrameViewSession {
             this.log(`[reopen] Re-rendered from cached data for slot '${this.slotName}'`);
         } else {
             initializeFrameViewer(this.panel, this.filePath, {
-                loadingText: 'reopening',
+                loadingText: t('viewer.chrome.loading.reopening'),
                 viewerOptions: this.refreshOptions,
                 viewerSettings: this.viewerSettings,
             }, isLocalDev);
@@ -962,7 +968,7 @@ class FrameViewSession {
         this.lastRefreshReason = reason;
         this.lastRefreshAt = new Date().toISOString();
         this.log(`[refresh] Reloading ${path.basename(this.filePath)} (${reason})`, 'debug');
-        this.postLoadingStatus('raising frame', { reason, refreshToken });
+        this.postLoadingStage(this.runnerSession && this.runnerSession.isAlive() ? 'raisingFrame' : 'startingKumiki', { refreshToken });
         let refreshError = null;
         const timing = this.profiler.createTimingTracker({ reason, refreshToken });
         this.profiler.markTiming(timing, 'refresh.start', { reason, refreshToken });
@@ -998,6 +1004,7 @@ class FrameViewSession {
             this.profiler.markTiming(timing, 'runner.get_geometry.end');
 
             this.profiler.markTiming(timing, 'runner.get_layers_tree.start');
+            this.postLoadingStage('sortingTimbers', { refreshToken });
             let layersData = null;
             try {
                 layersData = applyFeatureFlagsToLayersPayload(
@@ -1095,6 +1102,7 @@ class FrameViewSession {
                 });
                 this._fetchAssemblyInBackground(layersData);
             }
+            this._postFinishingState();
             this._runFinishingInBackground();
             // The drawings again, measured on the frame just built.
             this._handleDrawingsCommand('get_drawings', {}, { enter: false }).catch((err) => {
@@ -1488,8 +1496,23 @@ class FrameViewSession {
         }, 200);
     }
 
+    /** Tell the viewer whether the frame's finishing work is running, and its latest step. */
+    _postFinishingState() {
+        this._postToWebview({ type: 'finishingState', ...(this._finishing || { running: false }) });
+    }
+
     /** A job event about the frame's finishing work: log it, and refresh the drawings when one is added. */
     _handleFinishingJobEvent(message) {
+        // A job replaced by a newer one still reports its end: only the newest says what is running.
+        if (message.type === 'job_started') this._finishingJobId = message.jobId;
+        if (message.jobId === this._finishingJobId) {
+            const running = message.type === 'job_started' || message.type === 'job_progress';
+            const step = message.type === 'job_progress' && Number.isFinite(message.total)
+                ? { done: message.done, total: message.total, label: message.label || '' }
+                : (running && this._finishing && this._finishing.step) || null;
+            this._finishing = { running, step };
+            this._postFinishingState();
+        }
         if (message.type === 'job_progress' && typeof message.drawing === 'string') {
             this.log(`[finishing] Added drawing "${message.drawing}"`);
             this._refreshDrawingsSoon();
@@ -1862,6 +1885,11 @@ class FrameViewSession {
             for (const line of lines) {
                 if (line.trim()) this.log(`[python] ${line}`, pythonLineLevel(line));
             }
+        };
+        this.runnerSession.onLoadProgress = (message) => {
+            if (!this.isRefreshing && message.stage !== 'raisingFrame') return;
+            if (typeof message.stage !== 'string' || !/^[A-Za-z]+$/.test(message.stage)) return;
+            this.postLoadingStage(message.stage, { processed: message.done || 0, total: message.total || 0 });
         };
         this.runnerSession.onMilestone = (milestone) => {
             const name = typeof milestone.name === 'string' ? milestone.name : 'milestone';

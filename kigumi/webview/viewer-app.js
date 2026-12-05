@@ -225,6 +225,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.frameTools = [];
         this.toolKiwari = {};
         this.toolRuns = {};
+        // The frame's finishing work (its drawings), run after it is shown: { running, step }.
+        this.finishing = { running: false, step: null };
         this.toolsPanel = new ViewerToolsPanel(this);
         this.memberListPanel = new MemberListPanel(this, { t });
         // Kigumi's MCP server as the host last said it is (frame-view-session.js), or null.
@@ -306,7 +308,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                      they belong to the page, not to any camera. -->
                 <svg id="measurement-overlay" aria-hidden="true"></svg>
                 <div id="loading-overlay" class=${this.overlayClasses()}>
-                    <div id="loading-text">${this.viewState.loadingText}</div>
+                    <div id="loading-text">${this.viewState.loadingText}${this.viewState.phase === ViewerPhase.ERROR ? nothing : this.renderWaitingDots()}</div>
                     ${this.viewState.phase === ViewerPhase.ERROR ? this.renderErrorActions() : ''}
                 </div>
                 <div id="gizmo-panel" class=${this.cameraPanelCollapsed ? 'is-collapsed' : ''}
@@ -341,6 +343,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                     <span class="scale-ruler-label"></span>
                     <div class="scale-ruler-bar"></div>
                 </div>
+                ${this.finishing.running
+                    ? html`<div id="post-raise" role="status" title=${this.finishing.step
+                        ? t('viewer.chrome.postRaise.step', this.finishing.step) : ''}>${t('viewer.chrome.postRaise')}${this.renderWaitingDots()}</div>`
+                    : nothing}
                 ${this.showNavigationHint && !compact ? html`<div id="hint">${navigationHint}</div>` : nothing}
                 ${this.renderAssemblyTimeline()}
                 ${this.renderMemberContextMenu()}
@@ -1692,6 +1698,15 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
 
         if (message.type === 'csgSelectionResult') {
             this.handleCSGSelectionResult(message);
+            return;
+        }
+
+        if (message.type === 'finishingState') {
+            const step = message.step && Number.isFinite(message.step.total)
+                ? { done: Math.min(message.step.done + 1, message.step.total), total: message.step.total, label: String(message.step.label || '') }
+                : null;
+            this.finishing = { running: message.running === true, step };
+            this.requestUpdate();
             return;
         }
 
@@ -3118,7 +3133,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             return t('viewer.chrome.loading.raisingFrame');
         }
         if (phase === ViewerPhase.APPLYING_GEOMETRY) {
-            return t('viewer.chrome.loading.cuttingJoints', { processed: 0, total: 0 });
+            return t('viewer.chrome.loading.placingTimbers', { processed: 0, total: 0 });
         }
         if (phase === ViewerPhase.ERROR) {
             return t('viewer.chrome.loading.viewerError');
@@ -3151,6 +3166,11 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
     isOverlayVisible() {
         return this.viewState.phase !== ViewerPhase.READY
             && !(this.formFactor === 'phone' && this.viewState.phase === ViewerPhase.ERROR && this.errorDismissed);
+    }
+
+    /** Three dots, lit one after another, after text for something still going on. */
+    renderWaitingDots() {
+        return html`<span class="waiting-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>`;
     }
 
     overlayClasses() {
@@ -3280,7 +3300,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.selectionPanel.updateInfo(frameData);
         const applyStartMs = performance.now();
         const completed = await this.updateMeshScene(geometryData, refreshToken, (processed, total) => {
-            this.setViewPhase(ViewerPhase.APPLYING_GEOMETRY, t('viewer.chrome.loading.cuttingJoints', { processed, total }), {
+            this.setViewPhase(ViewerPhase.APPLYING_GEOMETRY, t('viewer.chrome.loading.placingTimbers', { processed, total }), {
                 refreshToken,
                 error: null,
             });

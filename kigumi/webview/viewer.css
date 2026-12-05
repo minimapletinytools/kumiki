@@ -93,6 +93,38 @@
 #loading-text {
     pointer-events: none;
 }
+/* Dots after text for something still going on, lit one after another. */
+.waiting-dots i {
+    font-style: normal;
+    opacity: 0.2;
+    animation: waiting-dot 1.2s infinite;
+}
+.waiting-dots i:nth-child(2) { animation-delay: 0.2s; }
+.waiting-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes waiting-dot {
+    0%, 60%, 100% { opacity: 0.2; }
+    30% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .waiting-dots i { animation: none; opacity: 1; }
+}
+/* The frame's finishing work is running (its drawings), in the corner above the hint and the scale. */
+#post-raise {
+    position: absolute;
+    right: 12px;
+    bottom: 34px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: var(--hv-overlay-bg);
+    color: var(--hv-text);
+    font: 12px/1.4 'Segoe UI', sans-serif;
+    text-transform: lowercase;
+    user-select: none;
+    z-index: 5;
+}
+#scale-ruler:not([hidden]) ~ #post-raise {
+    bottom: 56px;
+}
 .error-context {
     display: flex;
     flex-wrap: wrap;
