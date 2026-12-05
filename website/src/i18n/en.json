@@ -69,6 +69,7 @@
       "orbitHint": "Drag to orbit · Scroll to zoom",
       "loading": "Loading 3D frame…",
       "tryIt": "Try it",
+      "madeWith": "Designs made with Kumiki",
       "frames": {
         "shed": {
           "label": "Timber frame shed",
@@ -84,6 +85,26 @@
           "label": "Dovetailed sawhorse",
           "caption": "Dovetailed sawhorse · sliding dovetails",
           "alt": "Interactive 3D model of a dovetailed sawhorse with compound-angled splayed legs joined by sliding dovetails"
+        },
+        "dovetail": {
+          "label": "Half-blind dovetail",
+          "caption": "Half-blind dovetail · two boards, four tails, taken apart",
+          "alt": "Interactive 3D model of a half-blind dovetail corner between two boards with four tails, pulled apart"
+        },
+        "keyedlap": {
+          "label": "Keyed mitered lap",
+          "caption": "Mitered and keyed lap · five fingers, taken apart",
+          "alt": "Interactive 3D model of a mitered and keyed lap corner with five fingers and two keys, pulled apart"
+        },
+        "kanawa": {
+          "label": "Kanawa tsugi",
+          "caption": "Kanawa tsugi · a pegged scarf splice, taken apart",
+          "alt": "Interactive 3D model of a kanawa tsugi scarf splice and its peg, pulled apart"
+        },
+        "tusked": {
+          "label": "Tusked tenon",
+          "caption": "Tusked mortise and tenon · taken apart",
+          "alt": "Interactive 3D model of a tusked mortise and tenon with its tusk, pulled apart"
         }
       },
       "workspace": {
