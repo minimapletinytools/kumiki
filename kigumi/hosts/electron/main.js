@@ -7,7 +7,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app, net, protocol, Menu, dialog, nativeImage, safeStorage, shell: electronShell } = require('electron');
+const { app, net, protocol, Menu, dialog, safeStorage, shell: electronShell } = require('electron');
 const { setHost } = require('../../host');
 const { createKigumiApp } = require('../../kigumi-app');
 const { DEFAULT_FILES_EXCLUDE } = require('../../sidebar-files');
@@ -15,6 +15,7 @@ const { KEYBINDINGS_SETTING, resolveKeybindings, acceleratorFor } = require('../
 const { createKeyboardShortcutsPanel, shellKeys, runKeyCommand } = require('../../app-shell/keyboard-shortcuts');
 const { webviewDir } = require('../../webview-html');
 const { ShellConnection } = require('../../app-shell/shell-connection');
+const { aboutInfo } = require('../../app-shell/about');
 const { PageStore } = require('../../app-shell/page-store');
 const { createAppWindow } = require('./app-window');
 const { createElectronHost } = require('./electron-host');
@@ -169,6 +170,10 @@ function shellStatus() {
         progress: status.progress,
         logBadge: status.logBadge,
         version: packageJson.version,
+        about: aboutInfo(packageJson.version, [
+            `Electron ${process.versions.electron}, Chromium ${process.versions.chrome}, Node ${process.versions.node}`,
+            `${os.type()} ${os.release()} (${process.arch})`,
+        ]),
         autoRefresh: settings ? settings.get('viewer.autoRefreshOnFileChange', false) : false,
         update: updates && updates.available ? { version: updates.available.version } : null,
         recentFolders: recentFolders().map((one) => ({ ...one, shown: tildePath(one.path) })),
@@ -712,7 +717,7 @@ function recentFoldersMenu() {
     ];
 }
 
-// Where the About window and the Help menu point.
+// Where the Help menu points.
 const LINKS = Object.freeze({
     website: 'https://kumiki.build',
     docs: 'https://kumiki.build/docs/',
@@ -720,28 +725,9 @@ const LINKS = Object.freeze({
     discussions: 'https://github.com/minimapletinytools/kumiki/discussions',
 });
 
-/** About Kigumi: its version, what it runs on, its licence, and links to the website and the community. */
-async function showAbout() {
-    if (!mainWindow || mainWindow.isDestroyed()) return;
-    const links = [['Website', LINKS.website], ['Discord', LINKS.discord], ['GitHub Discussions', LINKS.discussions]];
-    const { response } = await dialog.showMessageBox(mainWindow, {
-        type: 'none',
-        icon: nativeImage.createFromPath(path.join(KIGUMI_DIR, 'app-icon.png')),
-        title: 'About Kigumi',
-        message: `Kigumi ${packageJson.version}`,
-        detail: [
-            'The viewer and editor for kumiki, the Python library for timber framing and joinery.',
-            '',
-            `Electron ${process.versions.electron}, Chromium ${process.versions.chrome}, Node ${process.versions.node}`,
-            `${os.type()} ${os.release()} (${process.arch})`,
-            '',
-            '© 2026 minimaple. Kumiki and Kigumi are open source under the MPL-2.0.',
-        ].join('\n'),
-        buttons: ['OK', ...links.map(([label]) => label)],
-        defaultId: 0,
-        cancelId: 0,
-    });
-    if (response > 0) void electronShell.openExternal(links[response - 1][1]);
+/** About Kigumi, in the shell's window (webview/shell/about.js). */
+function showAbout() {
+    if (connection) connection.send({ type: 'about:show' });
 }
 
 // The Keyboard Shortcuts tab (app-shell/keyboard-shortcuts.js), made once the window is; and whether

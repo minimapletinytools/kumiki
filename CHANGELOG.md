@@ -11,6 +11,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kigumi
 
+#### Added
+- A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
+  GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
+- The browser version has the Kigumi logo in its top left corner.
+
+#### Changed
+- About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
+
 #### Fixed
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
 
