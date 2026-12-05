@@ -153,6 +153,10 @@ def _cut_timber_to_trimesh(cut_timber: CutTimber, local: bool = False,
     _check_scale(scale)
     local_csg = cut_timber.render_timber_with_cuts_csg_local()
     if clearance:
+        for reason in dict.fromkeys(cut.print_clearance_unsupported for cut in cut_timber.cuts
+                                    if cut.print_clearance_unsupported):
+            warn_user(f"print clearance: {cut_timber.timber.ticket.path or 'a timber'}: {reason}, "
+                      f"so that joint is exported as drawn")
         from .csg.feature_extent import timber_reach
         from .csg.print_clearance import apply_print_clearance
         timber = cut_timber.timber

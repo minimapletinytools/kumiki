@@ -313,25 +313,20 @@ def test_a_loft_side_and_caps_move_square_to_themselves():
     assert taken == pytest.approx(exposed * C, rel=0.05)
 
 
-def test_a_keyed_lap_clears_its_finger_sockets_and_not_its_key_slots():
+def test_a_keyed_lap_takes_no_clearance_and_exporting_it_with_one_warns():
     from dataclasses import replace
-    from kumiki import TimberLongFace, cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches
-    from kumiki.csg.cutcsg import CutCSGLabel, walk_csg_with_parity
+    from kumiki import CutTimber, TimberLongFace, cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches
     from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers
     from kumiki.rule import scalar
     arrangement = replace(create_canonical_example_right_angle_corner_joint_timbers(), front_face_on_timber1=TimberLongFace.RIGHT)
     joint = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         arrangement=arrangement, num_laps=3, lap_thickness=inches(scalar(3, 4)),
         lap_start_distance_from_reference_miter_face=inches(scalar(1, 2)), distance_between_lap_and_outside=inches(scalar(1, 2)))
-    for cutting in joint.cuttings.values():
-        marked = {}
-        for node, parity in walk_csg_with_parity(cutting.negative_csg):
-            if hasattr(node, "default_features"):
-                flags = {feature.properties.print_clearance for feature in node.get_declared_features()}
-                marked.setdefault((node.label, parity), set()).update(flags)
-        # In the waste, a socket cut for the other timber's finger is added and clears; a finger left
-        # standing is taken back out of the waste and doesn't, nor does a key slot.
-        finger, key = CutCSGLabel("lap_finger"), CutCSGLabel("key_slot")
-        assert marked[(finger, CSGParity.ADDITIVE)] == {True}
-        assert marked[(finger, CSGParity.SUBTRACTIVE)] == {False}
-        assert marked[(key, CSGParity.ADDITIVE)] == {False}
+    cutting = next(iter(joint.cuttings.values()))
+    cut = CutTimber.from_joints(cutting.timber, [joint])
+    with pytest.warns(UserWarning, match="mitered and keyed lap.*exported as drawn"):
+        loose = _exported(cut, 0.0005)
+    assert loose.volume == pytest.approx(_exported(cut).volume, rel=1e-12)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        _exported(cut)  # no clearance asked for: no warning

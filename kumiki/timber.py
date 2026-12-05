@@ -1458,6 +1458,10 @@ class Cutting:
     # joint); the order is assigned afterwards via Joint.with_order.
     assembly_ordering: Ordering = Ordering()
 
+    # Why this cut takes no print clearance, when its joint can't mark it yet; exporting with a
+    # clearance warns with it. None: the joint marks what needs clearance (csg/print_clearance.py).
+    print_clearance_unsupported: Optional[str] = None
+
     # Built once in __post_init__ from the fields above; the getters below return them.
     _top_end_cut: Optional[HalfSpace] = field(default=None, init=False, repr=False, compare=False)
     _bottom_end_cut: Optional[HalfSpace] = field(default=None, init=False, repr=False, compare=False)

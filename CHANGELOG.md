@@ -27,6 +27,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The joint functions mark their house side for print clearance: mortises, sockets, forks, grooves and housings
   take it, tenons, pegs, keys and wedges don't. A symmetric joint (laps, miters, finger joints) takes it on one
   timber. `with_print_clearance` also takes a `Cutting`, marking its whole cut.
+- `Cutting.print_clearance_unsupported`: a joint that can't mark itself for print clearance yet says so, and
+  exporting it with a clearance warns. The mitered and keyed lap is the first.
 - Print clearance moves a loft's faces, and an extrusion with a repeated corner no longer fails to export.
 - Every export function takes `scale=`, a ratio, for scale models; the print clearance is not scaled.
 

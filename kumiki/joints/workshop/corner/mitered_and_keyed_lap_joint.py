@@ -15,7 +15,6 @@ from kumiki.measuring import (
     locate_into_face,
 )
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
-from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
@@ -409,11 +408,9 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     else:
         miter_cut_A_with_fingers = miter_half_plane_A
 
-    # Where a finger is cut away for the other timber's, it's a mortise and takes print clearance;
-    # the fingers left standing and the key slots don't.
     voids_in_A = []
     if B_fingers_in_timberA:
-        voids_in_A.extend(with_print_clearance(finger) for finger in B_fingers_in_timberA)
+        voids_in_A.extend(B_fingers_in_timberA)
     if keys_in_timberA:
         voids_in_A.extend(keys_in_timberA)
 
@@ -431,7 +428,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
 
     voids_in_B = []
     if A_fingers_in_timberB:
-        voids_in_B.extend(with_print_clearance(finger) for finger in A_fingers_in_timberB)
+        voids_in_B.extend(A_fingers_in_timberB)
     if keys_in_timberB:
         voids_in_B.extend(keys_in_timberB)
 
@@ -457,6 +454,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
             -directionA, freed_after=timberB.get_size_in_direction_3d(directionA)
         ),
         assembly_ordering=Ordering(0, 0),
+        print_clearance_unsupported=_NO_PRINT_CLEARANCE,
     )
 
     cutB = Cutting(
@@ -469,6 +467,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
             -directionB, freed_after=timberA.get_size_in_direction_3d(directionB)
         ),
         assembly_ordering=Ordering(0, 0),
+        print_clearance_unsupported=_NO_PRINT_CLEARANCE,
     )
 
     joint_accessories = {}
@@ -483,6 +482,11 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         ticket=JointTicket(joint_type="mitered_and_keyed_lap"),
         jointAccessories=joint_accessories,
     )
+
+
+# TODO mark the finger sockets: each layer face is a socket wall in both timbers, so clearing every
+# socket clears those faces twice.
+_NO_PRINT_CLEARANCE = "the mitered and keyed lap joint doesn't mark its faces for print clearance yet"
 
 
 # Aliases for Japanese joint functions
