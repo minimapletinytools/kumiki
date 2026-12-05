@@ -23,6 +23,7 @@ const { createKigumiApp } = require('../../../kigumi-app');
 const { ensureKigumiYaml } = require('../../../project-root');
 const { getInlineExampleFrameContent } = require('../../../project-initializer');
 const { SettingsStore, defaultsFromPackageJson } = require('../../../app-shell/settings-store');
+const { createWebUpdateCheck } = require('./web-update');
 const { LogChannel } = require('../../../app-shell/log-channel');
 const { createBrowserHost } = require('../browser-host');
 const { LANGUAGE_SETTING, LANGUAGE_CHOICES, chooseLanguage } = require('../../../i18n');
@@ -54,6 +55,8 @@ const PROJECTS = `${HOME}/projects`;
 const PROJECT_ID = /^[a-zA-Z0-9-]{1,64}$/;
 const MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024;
 const BASE = new URL('.', self.location.href).href.replace(/\/$/, '');
+// The site's own folder, above this release's (build.mjs): the sign-in page and version.json.
+const SITE = new URL('..', `${BASE}/`).href;
 
 const post = (message) => self.postMessage(message);
 // `step` is the start-up step (page/loading.js STEPS); `detail` a package as it loads.
@@ -179,6 +182,8 @@ async function start() {
         bridgeUrl: `${BASE}/webview/shell/panel-bridge.js` });
 
     let connection;
+    // A newer Kigumi deployed since this page loaded, for the title bar's Update button.
+    let updates = null;
     let kigumiApp = null;
     let project = null; // { id, name, dir }
     let projectWatch = null;
@@ -222,6 +227,7 @@ async function start() {
             status: shown,
             progress,
             version: `${packageJson.version} · browser`,
+            update: updates && updates.available ? { version: updates.available } : null,
             autoRefresh: settings.get('viewer.autoRefreshOnFileChange', true),
             // No menus here: the shell runs the keys itself, and tells the panels them.
             keys: shellKeys(settings, { platform: PLATFORM, desktop: false, dispatch: true }),
@@ -234,6 +240,18 @@ async function start() {
         },
         closeRequest: (panelId) => editors.confirmClose(panelId),
     });
+    updates = createWebUpdateCheck({
+        currentVersion: packageJson.version,
+        versionUrl: new URL('version.json', SITE).href,
+        fetchJson: async (url) => {
+            const response = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+            if (!response.ok) throw new Error(`${response.status} for ${url}`);
+            return response.json();
+        },
+        onChange: () => connection.pushState(),
+        log,
+    });
+    updates.start();
     const editors = createEditorTabs({
         connection,
         editorUrl: `${BASE}/webview/editor/editor.html`,
@@ -397,7 +415,7 @@ async function start() {
                 ...config,
                 storage: store,
                 // page/auth.html hands the code back to this page (web:authLink).
-                redirectTo: new URL('auth.html', `${BASE}/`).href,
+                redirectTo: new URL('auth.html', SITE).href,
                 openExternal: (url) => post({ type: 'browser:signIn', url }),
                 onChange: () => {
                     if (agentPanel && agentPanel.session) agentPanel.session.postState();
@@ -539,6 +557,16 @@ async function start() {
             if (more) post({ type: 'browser:external', url: 'https://kumiki.build' });
         } else if (id === 'web:conversations') {
             restoreConversations((args[0] || {}).files);
+        } else if (id === 'showUpdate') {
+            const version = updates && updates.available;
+            if (!version) return;
+            const reload = await connection.confirm({
+                message: `Kigumi ${version} is out`,
+                detail: 'Reload the page to use it. Your projects are kept in this browser; save any edits first.',
+                action: 'Reload',
+                cancel: 'Later',
+            });
+            if (reload) post({ type: 'browser:reload' });
         } else if (id === 'toggleAgent') {
             agentPanel.toggle();
         } else if (id === 'run') {

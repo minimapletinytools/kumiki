@@ -22,6 +22,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const KIGUMI = path.resolve(HERE, '../..');
 const REPO = path.resolve(KIGUMI, '..');
 const DIST = path.join(HERE, 'dist');
+// Everything but the entry page, the sign-in page and version.json goes in a folder named for this
+// release, so a new release is all new URLs: no browser cache can mix its files with an older one's.
+const VERSION = JSON.parse(fs.readFileSync(path.join(KIGUMI, 'package.json'), 'utf8')).version;
+const RELEASE_DIR = `v${VERSION}`;
+const OUT = path.join(DIST, RELEASE_DIR);
 
 // Where each file is in Pyodide's file system: kigumi/ at /kigumi, the repo's docs at /docs.
 function virtualPath(file) {
@@ -75,12 +80,15 @@ function walk(dir, keep, out = []) {
 }
 
 fs.rmSync(DIST, { recursive: true, force: true });
-fs.mkdirSync(DIST, { recursive: true });
+fs.mkdirSync(OUT, { recursive: true });
+// What is deployed, for an open page to notice a newer release (worker/web-update.js) and for an
+// entry page cached from before it to reload.
+fs.writeFileSync(path.join(DIST, 'version.json'), JSON.stringify({ version: VERSION }));
 
 // The worker: Kigumi's core, with Node's modules played by the stand-ins.
 await esbuild.build({
     entryPoints: [path.join(HERE, 'worker/main.js')],
-    outfile: path.join(DIST, 'worker.js'),
+    outfile: path.join(OUT, 'worker.js'),
     bundle: true,
     format: 'esm',
     platform: 'browser',
@@ -104,8 +112,8 @@ await esbuild.build({
 });
 
 // The pages and their assets, and the page's own scripts.
-copyDir(path.join(KIGUMI, 'webview'), path.join(DIST, 'webview'));
-copyDir(path.join(HERE, 'page'), path.join(DIST, 'page'), (file) => /auth\.(html|js)$/.test(file));
+copyDir(path.join(KIGUMI, 'webview'), path.join(OUT, 'webview'));
+copyDir(path.join(HERE, 'page'), path.join(OUT, 'page'), (file) => /auth\.(html|js)$/.test(file));
 
 // The sign-in page, its script inline and allowed by its hash.
 const authScript = fs.readFileSync(path.join(HERE, 'page/auth.js'), 'utf8');
@@ -140,11 +148,23 @@ const ANALYTICS = `<script>
     }
     </script>`;
 
+// An entry page the browser kept from before a release points at a release folder that is gone:
+// reload it, once, when version.json names another release.
+const STALE_ENTRY = `<script>
+    fetch(new URL('../../../version.json', document.baseURI), { cache: 'no-store' }).then((r) => r.json()).then(({ version }) => {
+      const key = 'kigumi-reloaded-for';
+      if (version && version !== ${JSON.stringify(VERSION)} && sessionStorage.getItem(key) !== version) {
+        sessionStorage.setItem(key, version);
+        location.reload();
+      }
+    }).catch(() => {});
+    </script>`;
+
 // The shell page, with the page scripts first and room for blob panels and the worker.
 const shell = fs.readFileSync(path.join(KIGUMI, 'webview/shell/shell.html'), 'utf8');
 const index = shell
     .replace(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/, `<meta http-equiv="Content-Security-Policy" content="${SHELL_POLICY}">`)
-    .replace('<head>', '<head>\n    <base href="webview/shell/">')
+    .replace('<head>', `<head>\n    <base href="${RELEASE_DIR}/webview/shell/">\n    ${STALE_ENTRY}`)
     .replace('</head>', `    ${ANALYTICS}\n</head>`)
     .replace('<link rel="stylesheet" href="shell.css">', '<link rel="stylesheet" href="shell.css">\n    <link rel="stylesheet" href="../../page/web.css">\n    <link rel="icon" type="image/png" href="../../page/favicon.png">')
     .replace('<script type="module" src="shell.js">', ['zip.js', 'web-projects.js', 'loading.js', 'transport.js', 'open-in-desktop.js']
@@ -169,11 +189,11 @@ for (const name of ['manifold3d.py', 'kigumi_pyodide.py']) {
     const source = name === 'manifold3d.py' ? path.join(HERE, name) : path.join(HERE, 'python', name);
     files[`/python/${name}`] = fs.readFileSync(source, 'utf8');
 }
-fs.writeFileSync(path.join(DIST, 'kigumi-files.json'), JSON.stringify(files));
+fs.writeFileSync(path.join(OUT, 'kigumi-files.json'), JSON.stringify(files));
 
 // kumiki, as a wheel built from this checkout.
-execFileSync('uv', ['build', '--wheel', '--out-dir', DIST, '-q'], { cwd: REPO, stdio: 'inherit' });
-const wheel = fs.readdirSync(DIST).find((name) => name.endsWith('.whl'));
-fs.writeFileSync(path.join(DIST, 'manifest.json'), JSON.stringify({ wheel }));
+execFileSync('uv', ['build', '--wheel', '--out-dir', OUT, '-q'], { cwd: REPO, stdio: 'inherit' });
+const wheel = fs.readdirSync(OUT).find((name) => name.endsWith('.whl'));
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ wheel }));
 
-console.log(`Built ${path.relative(process.cwd(), DIST) || 'dist'}: ${wheel}, ${Object.keys(files).length} runtime files.`);
+console.log(`Built ${path.relative(process.cwd(), DIST) || 'dist'} (${RELEASE_DIR}): ${wheel}, ${Object.keys(files).length} runtime files.`);

@@ -37,7 +37,7 @@ app.whenReady().then(async () => {
             throw new Error(`Timed out: ${code}`);
         };
         await session.defaultSession.clearStorageData();
-        await window.loadURL('http://127.0.0.1:8127/manifest.json');
+        await window.loadURL('http://127.0.0.1:8127/version.json');
         const accountSession = { access_token: config.token, refresh_token: 'test-refresh', expires_at: Math.floor(Date.now() / 1000) + 3600,
             token_type: 'bearer', user: { id: '11111111-1111-4111-8111-111111111111', email: 'test@kigumi.test', aud: 'authenticated' } };
         await js(`localStorage.clear(); localStorage.setItem('kigumi.web.store', ${JSON.stringify(JSON.stringify({ 'sb-supabase-auth-token': JSON.stringify(accountSession) }))});
