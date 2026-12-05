@@ -160,31 +160,18 @@ def test_a_rebuilt_frame_has_no_extra_accessories(slot):
     assert runner.load_slot_state(str(slot.file_path)).extra_accessories == []
 
 
-def test_a_drawings_scene_is_worked_out_once_while_others_arrive(slot, monkeypatch):
-    runner._run_finishing(slot, _Context())
-    made = []
-    from_code = runner._drawing_from_code
-    monkeypatch.setattr(runner, "_drawing_from_code", lambda *a, **k: made.append(1) or from_code(*a, **k))
 
-    first = runner._slot_drawings(slot)
-    first[0]["name"] = "changed by the caller"
-    again = runner._slot_drawings(slot)
+def test_each_added_drawing_is_reported_with_its_scene(slot):
+    context = _Context()
+    runner._run_finishing(slot, context)
 
-    assert len(made) == 2
-    assert [d["name"] for d in again] == ["first", "second"]
-    assert again == runner.collect_drawings(slot.frame, slot.file_path)
+    scenes = [report["scene"] for report in context.reports]
+    assert scenes == runner.collect_drawings(slot.frame, slot.file_path)
 
 
-def test_a_frame_checks_a_drawing_against_its_timbers_once(slot, monkeypatch):
-    from dataclasses import replace
-    from kumiki import Drawing
-    frame = slot.frame
-    drawing = Drawing(name="one", timbers=[frame.cut_timbers[0].timber])
-    asked = []
-    cut_timber_of = type(frame).cut_timber_of
-    monkeypatch.setattr(type(frame), "cut_timber_of", lambda self, t: asked.append(1) or cut_timber_of(self, t))
+def test_an_overridden_drawing_is_reported_without_a_scene(slot):
+    slot.pending_drawings.append({"id": "mine", runner.OVERRIDES_KEY: "second", "viewports": []})
+    context = _Context()
+    runner._run_finishing(slot, context)
 
-    with_one = replace(frame, drawings=[drawing])
-    replace(with_one, drawings=[*with_one.drawings, Drawing(name="two", timbers=drawing.timbers)])
-
-    assert len(asked) == 2
+    assert [report["scene"] is None for report in context.reports] == [False, True]

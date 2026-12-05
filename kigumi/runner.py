@@ -849,8 +849,6 @@ class SlotState:
     # than in the viewer so python stays the one place a drawing comes from,
     # and they are lost on reload, which is what "unsaved" should mean.
     pending_drawings: List[DrawingWire] = field(default_factory=list)
-    # Each code drawing's scene, worked out once (collect_drawings), by the drawing's id().
-    drawing_scenes: Dict[int, Any] = field(default_factory=dict)
     # The job running the frame's finishing routines, once started, and the frame from before it.
     finishing_job: Optional["Job"] = None
     # What tools have shown (Kigumi.add_extra_accessory), as (memberKey, name, accessory, mesh). Lost on
@@ -2984,19 +2982,49 @@ def _materialized_copies(entry: DrawingWire, layout: Dict[str, Any]) -> Dict[str
     return layout
 
 
+def _code_drawing_scene(frame: 'Frame', declared: Any, override: Optional[DrawingWire]) -> DrawingWire:
+    """Return the scene of a drawing the code declares, with the measurements `override` adds. `dirty` is not set."""
+    # The layout is always the code's. A file entry that wants a layout of
+    # its own is a drawing of its own, which is what keeps adding one
+    # dimension from taking a drawing's page and viewports with it.
+    declared = _with_placed_dimensions(declared, frame)
+    scene = _drawing_from_code(frame, declared, (override or {}).get("layout"))
+    if override is not None:
+        scene["overriddenBy"] = override["id"]
+    scene["origin"] = ORIGIN_CODE if override is None else ORIGIN_OVERRIDDEN
+    turned = _aim_viewports(scene, frame)
+    _attach_measurements(scene, _measurements_by_viewport(declared, override, frame), scene["name"], frame, turned)
+    return scene
+
+
+def _added_drawing_scene(ss: "SlotState", drawing: Any) -> Optional[DrawingWire]:
+    """Return the scene of a code drawing just added to the slot's frame, as collect_drawings would give it.
+
+    None if a file or unsaved entry overrides it or shares its id, or it can't be worked out: fetch them all then.
+    """
+    try:
+        entries = [*(_read_drawings_file(_drawings_file_path(ss.file_path)) if ss.file_path else []), *ss.pending_drawings]
+        wanted = str(drawing.drawing_id)
+        if any(wanted in (entry.get(OVERRIDES_KEY), entry.get("id")) for entry in entries):
+            return None
+        scene = _code_drawing_scene(ss.frame, drawing, None)
+        scene["dirty"] = False
+        return scene
+    except Exception:
+        return None
+
+
 def collect_drawings(
     frame: 'Frame',
     example_path: Optional[Path],
     pending: Optional[List[DrawingWire]] = None,
     finishing: bool = False,
-    scenes: Optional[Dict[int, Any]] = None,
 ) -> List[DrawingWire]:
     """Return every drawing for a frame: from code, from the file, and unsaved.
 
     A file drawing either overrides a code drawing (adding measurements), stands alone, or dangles if
     its code drawing is gone. `dirty` marks a drawing not yet in the file. While `finishing`, an
-    override's drawing may be yet to come, so it doesn't dangle. `scenes` keeps each code drawing's
-    scene between calls, for a frame whose drawings arrive one at a time.
+    override's drawing may be yet to come, so it doesn't dangle.
     """
     saved = _read_drawings_file(_drawings_file_path(example_path)) if example_path else []
     # Unsaved entries replace saved ones of the same id, through the same merge.
@@ -3012,28 +3040,11 @@ def collect_drawings(
     drawings: List[DrawingWire] = []
     overridden = set()
 
-    # What a scene is made from besides its drawing: the same members, the same scene.
-    members = (getattr(frame, "cut_timbers", None), getattr(frame, "accessories", None))
-    for source in list(getattr(frame, "drawings", None) or []):
-        override = overrides.get(str(source.drawing_id))
-        kept = scenes.get(id(source)) if scenes is not None and override is None else None
-        if kept is not None and kept[0] is source and kept[1][0] is members[0] and kept[1][1] is members[1]:
-            drawings.append(copy.deepcopy(kept[2]))
-            continue
-        # The layout is always the code's. A file entry that wants a layout of
-        # its own is a drawing of its own, which is what keeps adding one
-        # dimension from taking a drawing's page and viewports with it.
-        declared = _with_placed_dimensions(source, frame)
-        scene = _drawing_from_code(frame, declared, (override or {}).get("layout"))
+    for declared in list(getattr(frame, "drawings", None) or []):
+        override = overrides.get(str(declared.drawing_id))
         if override is not None:
             overridden.add(id(override))
-            scene["overriddenBy"] = override["id"]
-        scene["origin"] = ORIGIN_CODE if override is None else ORIGIN_OVERRIDDEN
-        turned = _aim_viewports(scene, frame)
-        _attach_measurements(scene, _measurements_by_viewport(declared, override, frame), scene["name"], frame, turned)
-        if scenes is not None and override is None:
-            scenes[id(source)] = (source, members, copy.deepcopy(scene))
-        drawings.append(scene)
+        drawings.append(_code_drawing_scene(frame, declared, override))
 
     for entry in from_file:
         if id(entry) in overridden:
@@ -5642,7 +5653,7 @@ def _finishing_in_progress(ss: SlotState) -> bool:
 
 def _slot_drawings(ss: SlotState) -> List[DrawingWire]:
     """Return every drawing for the slot's frame."""
-    return collect_drawings(ss.frame, ss.file_path, ss.pending_drawings, _finishing_in_progress(ss), ss.drawing_scenes)
+    return collect_drawings(ss.frame, ss.file_path, ss.pending_drawings, _finishing_in_progress(ss))
 
 
 def _run_finishing(ss: SlotState, context: "JobContext") -> Dict[str, Any]:
@@ -5656,7 +5667,7 @@ def _run_finishing(ss: SlotState, context: "JobContext") -> Dict[str, Any]:
             return
         ss.frame = replace(ss.frame, drawings=[*ss.frame.drawings, drawing])
         added.append(drawing.name)
-        context.report(drawing=drawing.name, drawingsAdded=len(added))
+        context.report(drawing=drawing.name, drawingsAdded=len(added), scene=_added_drawing_scene(ss, drawing))
 
     finishing = Finishing(on_drawing=add_drawing, on_progress=context.progress, should_cancel=context.should_cancel)
     for routine in ss.frame.finishing:

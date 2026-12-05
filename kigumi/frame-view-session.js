@@ -1515,7 +1515,12 @@ class FrameViewSession {
         }
         if (message.type === 'job_progress' && typeof message.drawing === 'string') {
             this.log(`[finishing] Added drawing "${message.drawing}"`);
-            this._refreshDrawingsSoon();
+            // It comes with its scene, unless the whole set has to be worked out to place it.
+            if (message.scene && typeof message.scene === 'object') {
+                this._postToWebview({ type: 'sceneAdded', scene: message.scene });
+            } else {
+                this._refreshDrawingsSoon();
+            }
         } else if (message.type === 'job_result') {
             const seconds = message.timing && message.timing.elapsedS;
             const count = message.result && Array.isArray(message.result.drawings) ? message.result.drawings.length : 0;

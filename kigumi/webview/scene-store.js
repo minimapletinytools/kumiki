@@ -512,6 +512,17 @@ class SceneStore {
         return normalized.map((scene) => scene.id);
     }
 
+    /** Add one code drawing python sent on its own (or replace the one with its id), after the other code drawings. */
+    addScene(spec) {
+        const scene = normalizeScene(spec);
+        const others = Array.from(this.scenesById.values()).filter((other) => other.id !== scene.id);
+        const firstFromFile = others.findIndex((other) => other.origin === 'file');
+        others.splice(firstFromFile < 0 ? others.length : firstFromFile, 0, scene);
+        this.scenesById = new Map(others.map((other) => [other.id, other]));
+        this.emit();
+        return scene.id;
+    }
+
     setActiveScene(sceneId) {
         if (!this.scenesById.has(sceneId) || this.activeSceneId === sceneId) {
             return false;

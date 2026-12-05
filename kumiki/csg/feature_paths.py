@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, Dict, Generic, List, Optional, Sequence, 
 
 from .cutcsg import (CSGFeature, CutCSG, CutCSGLabel, DerivedEdgeFeature, DerivedPointFeature, Difference, F_co, Intersection,
                      OwnedFeatureHit, SolidUnion, csg_children, shared_ancestor)
+from .identity_memo import memo_by_identity
 from ..identity import (DerivedFeaturePath, FeaturePath, FeatureRef, ResolvedJointPath,
                        ResolvedTimberPath, SingleFeaturePath)
 from kumiki.user_warnings import warn_user
@@ -132,8 +133,12 @@ def find_csg_by_labels(csg: CutCSG, labels: Sequence[str]) -> Optional[CutCSG]:
     return node if taken == len(remaining) else None
 
 
+@memo_by_identity
 def node_positions(root: CutCSG) -> Dict[int, Tuple[int, int, List[str]]]:
-    """Return every node under `root`, keyed by id, as (depth, document order, label path)."""
+    """Return every node under `root`, keyed by id, as (depth, document order, label path).
+
+    Worked out once per root; do not change it.
+    """
     positions: Dict[int, Tuple[int, int, List[str]]] = {}
     order = 0
 

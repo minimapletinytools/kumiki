@@ -161,6 +161,15 @@ describe('the store', () => {
         expect(store.sceneIds()).toEqual([DEFAULT_SCENE_ID, 'post_A']);
     });
 
+    test('a drawing added on its own goes after the code drawings, before the file\'s, and replaces its own id', () => {
+        const store = new SceneStore();
+        store.setScenes([{ id: 'plan', origin: 'code' }, { id: 'mine', origin: 'file' }]);
+        store.addScene({ id: 'post_A', origin: 'code' });
+        store.addScene({ id: 'post_A', origin: 'code', name: 'again' });
+        expect(store.sceneIds()).toEqual([DEFAULT_SCENE_ID, 'plan', 'post_A', 'mine']);
+        expect(store.drawings().find((scene) => scene.id === 'post_A').name).toBe('again');
+    });
+
     test('switching scenes reports the change once', () => {
         const store = new SceneStore();
         store.setScenes([{ id: 'post_A' }]);

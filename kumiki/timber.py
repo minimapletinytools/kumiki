@@ -5,7 +5,6 @@ Contains all core data structures and type definitions for the timber framing sy
 
 import functools
 import re
-import weakref
 from typing import Sequence
 from dataclasses import replace as dataclass_replace
 
@@ -2917,10 +2916,6 @@ def make_compound_joint(joints: List[Joint], ticket: JointTicket) -> Joint:
 
     return Joint(cuttings=merged_cuttings, ticket=ticket, jointAccessories=merged_accessories)
 
-# Drawings already checked against a frame's cut timbers (Frame._check_drawings_are_of_this_frame), by id().
-_DRAWINGS_CHECKED: Dict[int, Tuple[Any, Any, int]] = {}
-
-
 def _timber_path_of(timber: 'PerfectTimberWithin') -> str:
     """A timber's authored name, however it carries one."""
     ticket = getattr(timber, "ticket", None)
@@ -2969,11 +2964,6 @@ class Frame:
         from .csg.feature_paths import to_feature_path
 
         for drawing in self.drawings:
-            # A frame gains drawings one at a time (finishing): each is checked once against the same timbers.
-            checked = _DRAWINGS_CHECKED.get(id(drawing))
-            if (checked is not None and checked[0]() is drawing and checked[1] is self.cut_timbers
-                    and checked[2] == len(self.cut_timbers)):
-                continue
             for timber in drawing.timbers:
                 if self.cut_timber_of(timber) is None:
                     raise ValueError(f"Drawing {drawing.name!r}: {self._describe_missing(timber)}")
@@ -2988,9 +2978,6 @@ class Frame:
                                 f"{where}: a measurement's feature {handle.feature.name!r} is not on a node "
                                 f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
                                 "from this frame's cut timbers, not from another build.")
-            key = id(drawing)
-            _DRAWINGS_CHECKED[key] = (weakref.ref(drawing), self.cut_timbers, len(self.cut_timbers))
-            weakref.finalize(drawing, _DRAWINGS_CHECKED.pop, key, None)
 
     def _describe_missing(self, timber: PerfectTimberWithin) -> str:
         name = _timber_path_of(timber)

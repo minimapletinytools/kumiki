@@ -1782,6 +1782,13 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             return;
         }
 
+        if (message.type === 'sceneAdded') {
+            const id = this.sceneStore.addScene(message.scene);
+            if (id === this.sceneStore.activeSceneId) this.refreshActiveScene();
+            this._layersDrawingsChanged();
+            return;
+        }
+
         if (message.type === 'assemblyData') {
             this.assemblySolving = false;
             this.setAssemblyData(ASSEMBLY_PREVIEW_ENABLED
