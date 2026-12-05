@@ -415,6 +415,93 @@ def tusked(p):
     annotate_plan_angle(view, "tusk_angle", project(v[1]), project(v[1] + v[3] - v[0]), project(v[2]), (399, 87))
 
 
+def _inches(x, y, z):
+    return np.array([x, y, z]) * 0.0254
+
+
+def _side_companions(p, main):
+    """Return every member but the timber `main`, as companions of a view of it."""
+    bodies = [(c.timber.ticket.path, c.render_timber_with_cuts_csg_local(), c.timber.transform)
+              for c in p.cuts.values() if c is not main]
+    bodies.extend((k, a.get_csg_local(), a.transform, "accessory") for k, a in p.accessories.items())
+    return bodies
+
+
+def _wedge_angle(view, project, points):
+    """Mark the angle between a wedge's flat face and its sloped one, at its thin end."""
+    back, tip, tip_top, back_top = (points[i] for i in range(4))
+    level = tip_top + (back - tip)
+    annotate_plan_angle(view, "wedge_angle", project(tip_top), project(level), project(back_top), (399, 87))
+
+
+def nuki(p):
+    post, rail = p.cuts.values()
+    p.assembly(_inches(0, 0, 15), width=OVERVIEW)
+    p.view(
+        "Notched nuki · side",
+        rail,
+        SIDE,
+        _inches(0, 0, 15),
+        Span("notch_depth", _inches(-2, -0.75, 13), _inches(-2, -0.75, 13.8), inline=True),
+        Span("notch_width", _inches(-2, -0.75, 13.8), _inches(2, -0.75, 13.8)),
+        width=0.30,
+    )
+    p.view(
+        "Mortise · side",
+        post,
+        SIDE,
+        _inches(0, 0, 16),
+        Span("notch_width", _inches(-2, -2.5, 13.8), _inches(2, -2.5, 13.8)),
+        width=0.30,
+        xray=True,
+    )
+    wedge = p.accessories["wedge_on_nuki"]
+    points = accessory_points(wedge)
+    front = np.array([0, -0.75 * 0.0254, 0])
+    view, project = p.view(
+        "Wedges · side",
+        post,
+        SIDE,
+        _inches(0, 0, 17.5),
+        Span("wedge_back_stickout", _inches(-3.5, -0.75, 17), _inches(-2.5, -0.75, 17)),
+        Span("wedge_front_stickout", _inches(2.5, -0.75, 17), _inches(3, -0.75, 17)),
+        Span("wedge_small_width", _inches(2.5, -0.75, 17), _inches(2.5, -0.75, 17.8), inline=True),
+        width=0.22,
+        xray=True,
+        companions=_side_companions(p, post),
+    )
+    _wedge_angle(view, project, points)
+
+
+def nuki_end(p):
+    rail, post = p.cuts.values()
+    tip = -5 / 6
+    p.assembly(_inches(2, 0, 15.5), preset=FRONT_RIGHT, width=OVERVIEW)
+    p.view(
+        "Nuki end · side",
+        rail,
+        SIDE,
+        _inches(2, 0, 15),
+        Span("tenon_depth", _inches(tip, -0.75, 17), _inches(2.5, -0.75, 17)),
+        Span("dovetail_depth", _inches(2.5, -0.75, 13), _inches(2.5, -0.75, 13.8)),
+        width=0.30,
+    )
+    p.view("Mortise · side", post, SIDE, _inches(0, 0, 15.5), width=0.30, xray=True)
+    points = accessory_points(p.accessories["wedge"])
+    view, project = p.view(
+        "Wedge · side",
+        post,
+        SIDE,
+        _inches(1.5, 0, 16.5),
+        Span("wedge_back_extra_length", _inches(2.5, -0.75, 17), _inches(3.3, -0.75, 17)),
+        width=0.26,
+        xray=True,
+        companions=_side_companions(p, post),
+    )
+    level = points[2] + (points[0] - points[3])
+    annotate_plan_angle(view, "wedge_angle", project(points[2]), project(level), project(points[1]), (150, 60))
+
+
 def rice(p):
     post, rail, receiver = p.cuts.values()
     p.assembly((0.05, 0.05, -0.05))
@@ -810,6 +897,8 @@ CATALOG = [
     ),
     (basic.example_basic_dropin_housed_butt_joint, "drop-in-housing", "Drop-in housed butt", housed, 2),
     (basic.example_basic_tusked_mortise_and_tenon_joint, "tusked-tenon", "Tusked through tenon", tusked, 4),
+    (basic.example_basic_nuki_joint, "nuki", "Nuki joint", nuki, 4),
+    (basic.example_basic_nuki_end_joint, "nuki-end", "Nuki end joint", nuki_end, 4),
     (basic.basic_tongue_and_fork_butt, "fork-butt", "Tongue-and-fork butt", fork_butt, 2),
     (basic.rectangular_tenon, "angled-tenon", "Angled rectangular tenon", angled_tenon, 2),
     (basic.round_tenon, "angled-round-tenon", "Angled round tenon", partial(angled_tenon, round_profile=True), 2),

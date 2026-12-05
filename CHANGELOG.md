@@ -23,6 +23,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   sheet cells a timber covers are marked all at once. The shed's drawings now take about 3 seconds to dimension, down from about 9.
 
 #### Added
+- `cut_practice_nuki_joint_on_plane_aligned_timbers`: a rail through a mortise in a post, wedged from above with one wedge or an
+  opposing pair (`NukiWedgeParameters`, `NukiWedgeStyle`), and optionally notched over a ridge in the mortise floor.
+- `cut_nuki_end_joint_on_face_aligned_timbers`: a rail ending in a post as a wedged half dovetail the rail's full width.
+- Basic versions of both, `cut_basic_practice_nuki_joint_on_plane_aligned_timbers` and
+  `cut_basic_nuki_end_joint_on_face_aligned_timbers`, with patterns, joint drawings and entries on the website's joints page.
 - `cut_cross_lap_joint`: a cross lap whose mouths (`timber_1_mouth_width`, `timber_2_mouth_width`) may be narrower than
   the timbers they receive, with `CrossLapJointDiagonalReliefConfig` relief: the wood around where the mouths cross
   is divided between the timbers along diagonals to the corners where their side faces meet, perfect or rough

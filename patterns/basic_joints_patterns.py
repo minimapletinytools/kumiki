@@ -9,7 +9,7 @@ __title__ = {"en": "Basic joints", "ja": "基本の継手・仕口"}
 from dataclasses import replace
 from typing import Optional
 from kumiki import Frame, Joint, Kiwari, create_v3, pattern
-from kumiki.construction import ButtJointTimberArrangement, CornerJointTimberArrangement
+from kumiki.construction import ButtJointTimberArrangement, CornerJointTimberArrangement, CrossJointTimberArrangement
 from kumiki.kiwari import kiwari
 from kumiki.rule import mm, feet, Orientation, inches, Transform, scalar, create_v2, degrees, Matrix, sqrt, atan
 from kumiki.timber import (
@@ -51,6 +51,8 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers,
     cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
+    cut_basic_practice_nuki_joint_on_plane_aligned_timbers,
+    cut_basic_nuki_end_joint_on_face_aligned_timbers,
 )
 from kumiki.example_shavings import (
     create_canonical_example_brace_joint_timbers,
@@ -442,6 +444,32 @@ def example_basic_tusked_mortise_and_tenon_joint(position=None) -> Joint:
         arrangement=arrangement
     )
     return joint
+
+
+def _nuki_post() -> Timber:
+    return create_timber(length=inches(30), size=create_v2(inches(5), inches(5)),
+        bottom_position=create_v3(0, 0, 0),
+        length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket="post")
+
+
+@pattern("basic_joints/nuki_joint", name={"en": "Nuki joint", "ja": "貫"})
+def example_basic_nuki_joint() -> Joint:
+    """A 1.5"x4" nuki through a 5"x5" post, with every size derived from the two timbers."""
+    nuki = create_timber(length=inches(24), size=create_v2(inches(3, 2), inches(4)),
+        bottom_position=create_v3(-inches(6), 0, inches(15)),
+        length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="nuki")
+    return cut_basic_practice_nuki_joint_on_plane_aligned_timbers(
+        CrossJointTimberArrangement(timber1=_nuki_post(), timber2=nuki))
+
+
+@pattern("basic_joints/nuki_end_joint", name={"en": "Nuki end joint", "ja": "下げ鎌"})
+def example_basic_nuki_end_joint() -> Joint:
+    """A 1.5"x4" nuki ending in a 5"x5" post, with every size derived from the two timbers."""
+    nuki = create_timber(length=inches(20), size=create_v2(inches(3, 2), inches(4)),
+        bottom_position=create_v3(inches(5, 2), 0, inches(15)),
+        length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="nuki")
+    return cut_basic_nuki_end_joint_on_face_aligned_timbers(
+        ButtJointTimberArrangement(butt_timber=nuki, receiving_timber=_nuki_post(), butt_timber_end=TimberEnd.BOTTOM))
 
 
 from kumiki.joints.workshop.basic_joints import (

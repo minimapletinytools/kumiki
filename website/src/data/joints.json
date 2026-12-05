@@ -57,7 +57,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L59"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L67"
   },
   {
     "id": "corner-tenon",
@@ -238,6 +238,30 @@
     "arrangement": "cross",
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_plain_cross_lap_house_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L644"
+  },
+  {
+    "id": "nuki",
+    "exploded": true,
+    "function": "cut_practice_nuki_joint_on_plane_aligned_timbers",
+    "signature": "cut_practice_nuki_joint_on_plane_aligned_timbers(\n    arrangement: kumiki.construction.CrossJointTimberArrangement,\n    wedge_parameters: kumiki.joints.workshop.cross.nuki_joint.NukiWedgeParameters,\n    notch_depth: Union[float, int] = 0.0,\n    notch_width: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_nuki_joint_on_plane_aligned_timbers",
+    "family": "nuki",
+    "kind": "main",
+    "arrangement": "cross",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_practice_nuki_joint_on_plane_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/nuki_joint.py#L52"
+  },
+  {
+    "id": "nuki-end",
+    "exploded": true,
+    "function": "cut_nuki_end_joint_on_face_aligned_timbers",
+    "signature": "cut_nuki_end_joint_on_face_aligned_timbers(\n    arrangement: ButtJointTimberArrangement,\n    tenon_depth: Numeric,\n    dovetail_depth: Numeric,\n    wedge_accessory_parameters: DovetailTenonWedgeAccessoryParameters,\n    receiving_timber_mortise_extra_depth: Numeric = 0.0,\n    mortise_shoulder_inset: Numeric = 0.0,\n) -> Joint",
+    "basic": "cut_basic_nuki_end_joint_on_face_aligned_timbers",
+    "family": "nuki",
+    "kind": "variant",
+    "arrangement": "butt",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_nuki_end_joint_on_face_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L233"
   },
   {
     "id": "cross-lap-mouths",
