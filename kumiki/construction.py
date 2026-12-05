@@ -1549,6 +1549,76 @@ def join_face_aligned_on_face_aligned_timbers(timber1: PerfectTimberWithin, timb
 # Joint Arrangement Data Structures
 # ============================================================================
 
+# A timber's rough body in world space: center, length/width/height axes, and half sizes along
+# them; the half length is infinite for a timber extended past both ends.
+_WorldBox = Tuple[np.ndarray, Tuple[np.ndarray, np.ndarray, np.ndarray], Tuple[float, float, float]]
+
+# Timbers that overlap by less than this, in metres, don't intersect.
+_INTERSECT_TOLERANCE = 1e-6
+
+
+def _world_box(timber: TimberLike, infinite: bool) -> Optional[_WorldBox]:
+    """The timber's rough prism in world space, extended past both ends when `infinite`; None when
+    that isn't a rectangular prism (round stock) or its numbers aren't plain."""
+    try:
+        prism = timber.get_extended_actual_csg_local(extend_bot=infinite, extend_top=infinite, with_feature_labels=False)
+    except NotImplementedError:
+        return None
+    if not isinstance(prism, RectangularPrism):
+        return None
+    try:
+        outer = np.array([[float(timber.transform.orientation.matrix[r, c]) for c in range(3)] for r in range(3)])
+        inner = np.array([[float(prism.transform.orientation.matrix[r, c]) for c in range(3)] for r in range(3)])
+        offset = np.array([float(v) for v in prism.transform.position])
+        if infinite or prism.start_distance is None or prism.end_distance is None:
+            middle, half_length = 0.0, float('inf')
+        else:
+            start, end = -float(prism.start_distance), float(prism.end_distance)
+            middle, half_length = (start + end) / 2, (end - start) / 2
+        rotation = outer @ inner
+        center = np.array([float(v) for v in timber.transform.position]) + outer @ offset + rotation[:, 2] * middle
+        halves = (half_length, float(prism.size[0]) / 2, float(prism.size[1]) / 2)
+    except (TypeError, ValueError):
+        return None
+    return center, (rotation[:, 2], rotation[:, 0], rotation[:, 1]), halves
+
+
+def _overlap(a: _WorldBox, b: _WorldBox) -> float:
+    """How far two boxes overlap along the axis where they overlap least, in metres; negative when
+    they are apart (by that much). Separating axes: each box's three, and across them."""
+    axes = list(a[1]) + list(b[1])
+    for one in a[1]:
+        for other in b[1]:
+            cross = np.cross(one, other)
+            if np.linalg.norm(cross) > 1e-9:
+                axes.append(cross / np.linalg.norm(cross))
+
+    def reach(box: _WorldBox, axis: np.ndarray) -> float:
+        total = 0.0
+        for direction, half in zip(box[1], box[2]):
+            along = abs(float(direction @ axis))
+            if along > 1e-9:
+                total += along * half
+        return total
+
+    return min(reach(a, axis) + reach(b, axis) - abs(float((b[0] - a[0]) @ axis)) for axis in axes)
+
+
+def _check_timbers_intersect(first: TimberLike, first_name: str, first_infinite: bool,
+                             second: TimberLike, second_name: str, second_infinite: bool) -> Optional[str]:
+    """None if the two timbers overlap at least a little (a timber with an end in the joint taken as
+    extended past both ends), else an error message. Round stock is not checked."""
+    a, b = _world_box(first, first_infinite), _world_box(second, second_infinite)
+    if a is None or b is None:
+        return None
+    overlap = _overlap(a, b)
+    if overlap > _INTERSECT_TOLERANCE:
+        return None
+    extended = [name for name, infinite in ((first_name, first_infinite), (second_name, second_infinite)) if infinite]
+    how = f", even with {' and '.join(extended)} extended past {'its ends' if len(extended) == 1 else 'their ends'}" if extended else ""
+    gap = f" (a {-overlap * 1000:.1f} mm gap)" if overlap < -_INTERSECT_TOLERANCE else " (they only touch)"
+    return f"{first_name} and {second_name} don't intersect{how}{gap}"
+
 
 
 # this class names each of the timbers 
@@ -1656,6 +1726,10 @@ class ButtJointTimberArrangement:
             return "Timbers must be face-aligned"
         return self._check_top_face_orientation()
     
+    def check_timbers_intersect(self) -> Optional[str]:
+        """Return None if the butt timber, extended past its ends, overlaps the receiving timber, else an error message."""
+        return _check_timbers_intersect(self.butt_timber, "butt_timber", True, self.receiving_timber, "receiving_timber", False)
+
     def check_perfection(self) -> Optional[str]:
         """Return None if both timbers are perfect, else an error message."""
         if not self.butt_timber.is_perfect_timber():
@@ -1953,6 +2027,10 @@ class SpliceJointTimberArrangement:
             return "Timbers must have parallel length axes"
         return None
 
+    def check_timbers_intersect(self) -> Optional[str]:
+        """Return None if the timbers, extended past their ends, overlap, else an error message."""
+        return _check_timbers_intersect(self.timber1, "timber1", True, self.timber2, "timber2", True)
+
     def check_perfection(self) -> Optional[str]:
         """Return None if both timbers are perfect, else an error message."""
         if not self.timber1.is_perfect_timber():
@@ -1998,6 +2076,10 @@ class CornerJointTimberArrangement:
         if not are_timbers_orthogonal(self.timber1, self.timber2):
             return "Timbers must be orthogonal"
         return None
+
+    def check_timbers_intersect(self) -> Optional[str]:
+        """Return None if the timbers, extended past their ends, overlap, else an error message."""
+        return _check_timbers_intersect(self.timber1, "timber1", True, self.timber2, "timber2", True)
 
     def check_perfection(self) -> Optional[str]:
         """Return None if both timbers are perfect, else an error message."""
@@ -2088,6 +2170,10 @@ class CrossJointTimberArrangement:
         if not are_timbers_orthogonal(self.timber1, self.timber2):
             return "Timbers must be orthogonal"
         return None
+
+    def check_timbers_intersect(self) -> Optional[str]:
+        """Return None if the timbers overlap, else an error message."""
+        return _check_timbers_intersect(self.timber1, "timber1", False, self.timber2, "timber2", False)
 
     def check_perfection(self) -> Optional[str]:
         """Return None if both timbers are perfect, else an error message."""

@@ -34,6 +34,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   exporting it with a clearance warns: the mitered and keyed lap and the multi cross lap, for now.
   `without_print_clearance(cutting, reason)` takes a cut's marks off and tags it.
 - Print clearance moves a loft's faces, and an extrusion with a repeated corner no longer fails to export.
+- `check_timbers_intersect()` on the butt, corner, splice and cross arrangements: whether the two timbers
+  overlap at all, a timber that ends in the joint taken as extended past its ends.
 - Every export function takes `scale=`, a ratio, for scale models; the print clearance is not scaled.
 
 ### kigumi
