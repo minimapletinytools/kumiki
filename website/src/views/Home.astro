@@ -4,6 +4,7 @@ import KigumiSlideshow from '../components/KigumiSlideshow.astro';
 import Layout from '../layouts/Layout.astro';
 import { appDownloads, kigumiVersion, marketplace } from '../kigumi-release';
 import { type Lang, fill, localePath, strings } from '../i18n';
+import { agenticBench } from '../data/agentic-bench';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -11,6 +12,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const browserBuild = import.meta.env.PUBLIC_KIGUMI_TRY;
 const browserUrl = browserBuild === 'true' ? `${base}/try/` : 'https://kumiki.build/try/';
 const s = strings(lang).home;
+const benchSource = 'https://github.com/minimapletinytools/kumiki/blob/main/website/agentic-bench/';
+const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const diffClass = { '+': 'diff-line diff-add', '-': 'diff-line diff-del', ' ': 'diff-line' };
+const agenticSteps = agenticBench.map((step, i) => ({
+  ...step,
+  ...s.agenticSteps[i],
+  diffHtml: step.diff.map((line) => `<span class="${diffClass[line.kind]}"><span class="diff-mark" aria-hidden="true">${line.kind}</span>${escapeHtml(line.text)}</span>`).join(''),
+}));
 
 const featureDefs = [
   { id: 'joinery', page: '/joints', image: 'joint_splined_opposing.webp', second: 'joint_mitered_keyed_lap.webp' },
@@ -197,6 +206,30 @@ const gallery = galleryFiles.map(([key, file]) => ({
         <figcaption>{s.promptCaption}</figcaption>
         <blockquote>{s.prompt}</blockquote>
       </figure>
+    </section>
+
+    <section class="agentic" id="agentic-workflow">
+      <h2>{s.agenticTitle}</h2>
+      <p class="section-lead">{s.agenticLead}</p>
+      <ol class="agentic-steps">
+        {agenticSteps.map((step, i) => (
+          <li class="agentic-step">
+            <div class="agentic-text">
+              <p class="agentic-label">{fill(s.agenticPromptLabel, { n: String(i + 1) })}</p>
+              <blockquote class="agentic-prompt">{step.prompt}</blockquote>
+              <p class="agentic-label">{s.agenticChangesLabel}</p>
+              <pre class="agentic-diff" aria-label={s.agenticChangesLabel}><code set:html={step.diffHtml} /></pre>
+              <a class="agentic-source" href={benchSource + step.file}>{fill(s.agenticSourceLink, { file: step.file })}</a>
+            </div>
+            <figure class="agentic-shot">
+              <button class="thumb" type="button" data-lightbox-trigger aria-label={fill(s.galleryOpen, { alt: step.alt })}>
+                <img src={`${base}/photos/${step.image}`} alt={step.alt} loading="lazy" decoding="async" />
+              </button>
+              <figcaption>{step.caption}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
     </section>
 
     <section class="faq" id="faq">
@@ -450,6 +483,55 @@ const gallery = galleryFiles.map(([key, file]) => ({
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
   .thumb:hover img { transform: scale(1.03); }
 
+  /* ── Agentic workflow ── */
+  .agentic { padding: 5.5rem 0 1rem; }
+  .agentic-steps { list-style: none; margin: 2.25rem 0 0; padding: 0; counter-reset: none; }
+  .agentic-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+    padding: 2rem 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+  .agentic-label {
+    margin: 0 0 0.4rem;
+    font: 600 0.72rem/1.2 var(--mono, monospace);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .agentic-prompt {
+    margin: 0 0 1.4rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--sheet);
+    border: 1px solid var(--rule-strong);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    font-size: 0.98rem;
+  }
+  .agentic-diff {
+    margin: 0;
+    padding: 0.7rem 0;
+    overflow-x: auto;
+    background: #1e1f22;
+    color: #d6d7d2;
+    border-radius: var(--radius);
+    font: 0.74rem/1.55 var(--mono, monospace);
+  }
+  .agentic-diff code { display: block; min-width: max-content; }
+  /* The lines come in by set:html, so outside this component's scoped styles. */
+  .agentic-diff :global(.diff-line) { display: block; padding: 0 0.9rem 0 0; white-space: pre; }
+  .agentic-diff :global(.diff-mark) { display: inline-block; width: 1.6rem; text-align: center; color: #8b8d87; user-select: none; }
+  .agentic-diff :global(.diff-add) { background: rgba(70, 160, 90, 0.16); }
+  .agentic-diff :global(.diff-add .diff-mark) { color: #7fd08f; }
+  .agentic-diff :global(.diff-del) { background: rgba(200, 80, 70, 0.16); }
+  .agentic-diff :global(.diff-del .diff-mark) { color: #ef8a80; }
+  .agentic-source { display: inline-block; margin-top: 0.6rem; font-size: 0.85rem; }
+  .agentic-shot { margin: 0; }
+  .agentic-shot .thumb { aspect-ratio: 16 / 10; }
+  .agentic-shot figcaption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-soft); }
+
   /* ── Agents ── */
   .agents { padding: 5.5rem 0 1rem; }
   .agents-ways {
@@ -544,6 +626,7 @@ const gallery = galleryFiles.map(([key, file]) => ({
     .hero { padding: 1.25rem 0 3rem; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .agents-ways { grid-template-columns: 1fr; }
+    .agentic-step { grid-template-columns: 1fr; gap: 1.25rem; }
     .agents-ways > div, .agents-ways > div + div { padding: 1.5rem 0 0; border-left: 0; }
     .agents-ways > div + div { margin-top: 1.5rem; border-top: 1px solid var(--rule); }
     .band-inner { padding: 3.5rem 1.5rem; }
