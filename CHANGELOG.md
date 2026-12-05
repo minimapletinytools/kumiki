@@ -9,6 +9,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Changed
+- The dovetailed sawhorse's beam router template guides all four sides by default, with its opening's corners
+  chamfered (`chamfer_exiting_corners`). `sides` picks 2 sided instead: open between the left and right rails down
+  to the bottom of the cut, so the bit can run past the ends without cutting it.
+
 ### kigumi
 
 #### Added

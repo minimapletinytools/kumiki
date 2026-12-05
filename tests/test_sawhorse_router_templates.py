@@ -153,3 +153,39 @@ def test_the_chamfer_runs_further_along_the_ends_than_the_flanks(sawhorse):
     assert sizes == [0.010, 0.005, 0.010, 0.005]
     corners = module._chamfer(tall, sizes)
     assert corners[:2] == pytest.approx([(0.0, 0.005), (0.010, 0.0)])
+
+
+def test_the_two_sided_template_is_open_between_its_rails_down_to_the_cut(sawhorse):
+    # The bit runs on past the opening's ends, at every height from the bottom of the cut (the wide
+    # face) up through the template: two sided, it meets no template there; four sided, it does.
+    from kumiki.csg.cross_sections import cross_section_polygons, face_cross_section
+    from kumiki.csg.cutcsg import adopt_csg
+    from kumiki.rule import create_v3
+    module, frame, leg, joint = sawhorse
+    beam = frame.cut_timbers[0].timber
+    socket = joint.cuttings["receiving_timber"]
+    dovetail = adopt_csg(beam.transform, None, socket.negative_csg)
+    faces = {f.name: f for f in dovetail.get_declared_features()}
+    neck = faces["dovetail_neck"].locate_simple_unbounded(dovetail)
+    wide = faces["dovetail_wide_face"].locate_simple_unbounded(dovetail)
+    wide_face = face_cross_section(faces["dovetail_wide_face"], dovetail, None, wide.point, float(beam.length))
+    (corners,) = cross_section_polygons(wide_face)
+    centre = np.mean([np.array([float(v) for v in c]) for c in corners], axis=0)
+    normal = np.array([float(v) for v in neck.normal])
+    to_neck = (np.array([float(v) for v in neck.point]) - centre) @ normal
+    up, depth = np.sign(to_neck) * normal, abs(float(to_neck))    # up: out of the beam, toward the neck
+    axis = np.array([float(v) for v in dovetail.transform.orientation.matrix[:, 2]])
+    axis = axis - (axis @ up) * up
+    axis /= np.linalg.norm(axis)
+    values = module.ROUTER_TEMPLATE.resolve({})
+    top = float(values.length("top_depth"))
+    probes = [centre + up * h + axis * s
+              for h in np.linspace(0.0005, depth + top - 0.0005, 9)
+              for s in np.linspace(-0.4, 0.4, 161)]
+
+    def hits(sides):
+        template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve({"sides": {"value": sides}}))
+        return sum(template.contains_point(create_v3(*p)) for p in probes)
+
+    assert hits("2 sided, left and right") == 0
+    assert hits("4 sided") > 0
