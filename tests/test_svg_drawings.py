@@ -213,6 +213,6 @@ def test_shading_darkens_each_visible_face_by_how_far_it_turns_from_the_light(sh
     if not shading:
         assert shades == []
         return
-    darkness = sorted(float(path.get('fill-opacity')) for path in shades)
+    darkness = sorted(float(path.get('fill-opacity', '0')) for path in shades)
     assert len(darkness) == len(set(darkness)) >= 2
     assert all(0 < value <= 0.3 for value in darkness)
