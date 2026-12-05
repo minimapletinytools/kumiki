@@ -75,3 +75,52 @@ def test_the_templates_are_shown_only_when_asked(sawhorse, tmp_path, monkeypatch
         tool.call({"add_jigs_and_accessories": {"value": show}}, kigumi=kigumi)
         assert len(kigumi.extra_accessories) == count
     assert len(list((tmp_path / "kigumi_exports" / "dovetailed_sawhorse").glob("*.stl"))) == 4
+
+
+def _loops(segments: np.ndarray):
+    """Closed loops of a slice's line segments, each as an array of its points."""
+    key = lambda point: tuple(np.round(point, 7))
+    links = {}
+    for a, b in segments:
+        links.setdefault(key(a), []).append(key(b))
+        links.setdefault(key(b), []).append(key(a))
+    seen, loops = set(), []
+    for start in links:
+        if start in seen:
+            continue
+        loop, here = [], start
+        while here not in seen:
+            seen.add(here)
+            loop.append(here)
+            here = next((n for n in links[here] if n not in seen), here)
+        loops.append(np.array(loop))
+    return loops
+
+
+def test_the_beam_template_guides_all_the_way_round(sawhorse):
+    # Above the neck's plane the template is one frame round the opening, not rails beside it: sliced
+    # there, one outline lies inside the other.
+    import trimesh
+    from kumiki.csg.cutcsg import adopt_csg
+    module, frame, leg, joint = sawhorse
+    beam = frame.cut_timbers[0].timber
+    socket = joint.cuttings["receiving_timber"]
+    beam_template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve({}))
+    mesh = mesh_cutcsg(beam_template).mesh
+    dovetail = adopt_csg(beam.transform, None, socket.negative_csg)
+    neck = {f.name: f for f in dovetail.get_declared_features()}["dovetail_neck"].locate_simple_unbounded(dovetail)
+    point = np.array([float(v) for v in neck.point])
+    normal = np.array([float(v) for v in neck.normal])
+    beam_middle = np.array([float(v) for v in beam.get_bottom_position_global()]) \
+        + np.array([float(v) for v in beam.get_length_direction_global()]) * float(beam.length) / 2
+    away = -np.sign((beam_middle - point) @ normal) * normal    # the template's top side, off the beam
+    top = float(module.ROUTER_TEMPLATE.resolve({}).length("top_depth"))
+    segments = trimesh.intersections.mesh_plane(mesh, away, point + away * top / 2)
+    loops = _loops(segments)
+    assert len(loops) == 2
+
+    def inside(inner, outer):
+        lo, hi = outer.min(axis=0), outer.max(axis=0)
+        return bool(np.all(inner.min(axis=0) >= lo - 1e-9) and np.all(inner.max(axis=0) <= hi + 1e-9))
+
+    assert inside(loops[0], loops[1]) or inside(loops[1], loops[0])

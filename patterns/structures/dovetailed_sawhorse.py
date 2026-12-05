@@ -30,7 +30,6 @@ __title__ = {"en": "Dovetailed sawhorse", "ja": "蟻で組んだ馬"}
 
 
 import pathlib
-from enum import Enum
 
 import numpy as np
 
@@ -92,17 +91,8 @@ def _offset_convex(polygon: List[Tuple[float, float]], distance: float) -> List[
     return [(float(x), float(y)) for x, y in moved]
 
 
-class TemplateSides(Enum):
-    """Which of the opening's sides the template guides the router along, above the face."""
-    FOUR_SIDED = "4 sided"
-    TWO_SIDED_LR = "2 sided, left and right"    # the sides facing most along global -x and +x
-    TWO_SIDED_TB = "2 sided, top and bottom"    # the sides facing most along global -z and +z
-
-
-_ABOVE_FACE = mm(0.01)    # how far the two-sided template's open part keeps off the faces it would lie on
-
-_SIDES_FACING = {TemplateSides.TWO_SIDED_LR: np.array([1.0, 0.0, 0.0]),
-                 TemplateSides.TWO_SIDED_TB: np.array([0.0, 0.0, 1.0])}
+# The opening's left and right sides face most along global -x and +x: the supports run along them.
+_LEFT_RIGHT = np.array([1.0, 0.0, 0.0])
 
 
 def _two_sides(opening: List[Tuple[float, float]], facing: np.ndarray) -> List[Tuple[np.ndarray, float]]:
@@ -137,39 +127,27 @@ def _face_extrusion(face_frame, outline: List[Tuple[float, float]], start: Numer
 
 
 def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: Numeric, jig_width: Numeric,
-                    jig_bottom: Numeric = 0, sides: TemplateSides = TemplateSides.FOUR_SIDED,
-                    supports: int = 0, support_thickness: Numeric = mm(5)) -> CutCSG:
+                    jig_bottom: Numeric = 0, supports: int = 0, support_thickness: Numeric = mm(5)) -> CutCSG:
     """Return a router template for cutting `face`'s outline: a frame jig_width wide round an opening.
 
     `face` is a convex planar outline, from `face_cross_section` (a face of a CSG) or `plane_cross_section`
     (a plane through one), in the same space as `body`. The opening is the face moved out by `offset`
     (the collar's radius less the bit's; negative moves it in). The jig runs `jig_top` along the face's
-    normal and `jig_bottom` against it, and `body`, the piece being cut, is taken out of it.
-
-    With two `sides`, the part above the face guides along those two only: everything between their
-    lines is open, leaving two rails, and the part below the face is the whole frame as with four.
+    normal and `jig_bottom` against it, and `body`, the piece being cut, is taken out of it. The frame
+    guides the router on all four sides of the opening.
 
     `supports` strips, each `support_thickness` wide, are left across the opening, evenly spaced between
-    the guided sides (left and right for four) and running along them.
+    its left and right sides and running along them.
     """
     frame, region = face
     if len(region) != 1:
         raise ValueError(f"a router template needs one convex face outline, not {len(region)} pieces")
     opening = _offset_convex(region[0], float(offset))
     outside = _offset_convex(region[0], float(offset) + float(jig_width))
-    between = None
-    if sides is not TemplateSides.FOUR_SIDED:
-        # Everything between the two sides' lines, kept a hair inside them (the opening's own sides guide)
-        # and run past the outline, so none of its faces lies on another's.
-        facing = _SIDES_FACING[sides]
-        between = _offset_convex(region[0], float(offset) + float(jig_width) + float(mm(1)))
-        for normal, line_offset in _two_sides(opening, np.array([facing @ frame.u, facing @ frame.v])):
-            between = _clip_between(between, normal, -np.inf, line_offset - float(_ABOVE_FACE))
 
-    # Each support's centreline splits the way between the guided sides (left and right for four) in a
-    # fixed ratio, so it runs parallel to them, or between their angles where they converge.
-    guided_facing = _SIDES_FACING.get(sides, _SIDES_FACING[TemplateSides.TWO_SIDED_LR])
-    guided = _two_sides(opening, np.array([guided_facing @ frame.u, guided_facing @ frame.v])) if supports > 0 else []
+    # Each support's centreline splits the way between the left and right sides in a fixed ratio, so it
+    # runs parallel to them, or between their angles where they converge.
+    guided = _two_sides(opening, np.array([_LEFT_RIGHT @ frame.u, _LEFT_RIGHT @ frame.v])) if supports > 0 else []
     half = float(support_thickness) / 2
     # Each support's centreline as (unit direction, offset): direction . p < offset toward the first side.
     centrelines = []
@@ -204,10 +182,6 @@ def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: 
         return [_face_extrusion(frame, piece, start, end) for piece in pieces if len(piece) >= 3]
 
     taken = [*extrusions(opening, -jig_bottom, jig_top), body]
-    if between is not None:
-        # From a hair above the face, so its floor meets nothing lying in the face (the beam's arris, on
-        # the sawhorse), and to past the top: faces lying on others leave slivers an STL can't keep closed.
-        taken += extrusions(between, _ABOVE_FACE, jig_top + mm(1))
     return Difference(_face_extrusion(frame, outside, -jig_bottom, jig_top), taken, label=CutCSGLabel("router_template"))
 
 
@@ -233,10 +207,8 @@ ROUTER_TEMPLATE = kiwari(
     top_depth=kiwari.length(inches(1, 2), minimum=0, about="The templates' thickness: the beam template's above the neck's plane, the leg template's behind the wide face"),
     bottom_depth=kiwari.length(inches(1), minimum=0, about="How far the beam template runs below the neck's plane, down onto the beam it sits on"),
     base_support_width=kiwari.length(inches(2), minimum=0, about="How wide the beam template is round its opening"),
-    sides=kiwari.choice(TemplateSides, TemplateSides.TWO_SIDED_LR,
-                        about="Which sides it guides along above the neck: the flanks are left and right"),
     supports=kiwari.count(0, minimum=0, about="How many strips to leave across the socket template's opening, as supports, "
-                                                "running along the sides it guides (left and right for 4 sided)"),
+                                                "running along its left and right sides"),
     support_thickness=kiwari.length(mm(5), minimum=0, about="Each support's width"),
     clamp_width=kiwari.length(inches(1, 2), minimum=0, about="How wide each clamp slot is, to fit the clamp's jaw"),
     clamp_depth=kiwari.length(inches(3, 8), minimum=0, about="How deep each clamp slot is, into the template's router side"),
@@ -418,8 +390,7 @@ def _templates(beam: Timber, leg: Timber, socket: Cutting, t: Kiwari) -> Tuple[C
     beam_offset, leg_offset = t.length("beam_bushing_offset"), t.length("leg_bushing_offset")
     top = t.length("top_depth")
     socket_template = router_template((frame, [outline]), body, beam_offset, top, t.length("base_support_width"),
-                                      t.length("bottom_depth"), t.choice("sides", TemplateSides),
-                                      t.count("supports"), t.length("support_thickness"))
+                                      t.length("bottom_depth"), t.count("supports"), t.length("support_thickness"))
     # Clamp slots, into each template's router side: the socket's two run diagonally out to the top left
     # and bottom right from over the beam beside the opening, the tail's down from its narrow top end.
     width, depth_of_slot = t.length("clamp_width"), t.length("clamp_depth")
