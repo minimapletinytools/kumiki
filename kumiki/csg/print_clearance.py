@@ -93,6 +93,15 @@ def with_print_clearance(csg: Union[CutCSG, 'Joint', 'Cutting'], *faces: str,
     return replace(csg, feature_overrides=tuple(overrides), extra_features=tuple(extras))
 
 
+def without_print_clearance(cutting: 'Cutting', reason: str) -> 'Cutting':
+    """`cutting` with its print clearance marks taken off, tagged with why it takes none (exporting
+    it with a clearance warns with `reason`)."""
+    negative = cutting.negative_csg
+    if negative is not None:
+        negative = map_feature_properties(negative, lambda properties: replace(properties, print_clearance=False))
+    return replace(cutting, negative_csg=negative, print_clearance_unsupported=reason)
+
+
 def _joint_with_print_clearance(joint: 'Joint', faces: Sequence[str], on) -> 'Joint':
     found: Set[str] = set()
     cuttings = {}

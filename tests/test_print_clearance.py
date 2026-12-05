@@ -330,3 +330,13 @@ def test_a_keyed_lap_takes_no_clearance_and_exporting_it_with_one_warns():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         _exported(cut)  # no clearance asked for: no warning
+
+
+def test_a_multi_cross_lap_takes_no_clearance():
+    from kumiki.csg.cutcsg import walk_csg_with_parity
+    from patterns.cross.multi_cross_lap_joint_patterns import multi_cross_lap
+    joint = multi_cross_lap()
+    for cutting in joint.cuttings.values():
+        assert "multi cross lap" in (cutting.print_clearance_unsupported or "")
+        assert not any(feature.properties.print_clearance for node, _ in walk_csg_with_parity(cutting.negative_csg)
+                       if hasattr(node, "default_features") for feature in node.get_declared_features())
