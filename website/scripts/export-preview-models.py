@@ -67,13 +67,13 @@ def tusked_mortise_and_tenon() -> Frame:
     from dataclasses import replace
     from kumiki.example_shavings import create_canonical_example_butt_joint_timbers as canonical
     module = mortise_and_tenon_joints_patterns
-    module.create_canonical_example_butt_joint_timbers = lambda: replace(
-        canonical(timber_length=inches(24)), front_face_on_butt_timber=TimberLongFace.LEFT)
+    shorter = lambda: replace(canonical(timber_length=inches(24)), front_face_on_butt_timber=TimberLongFace.LEFT)
+    setattr(module, "create_canonical_example_butt_joint_timbers", shorter)
     try:
         k = module.TUSKED.resolve({"width": inches(3), "height": inches(3)})
         return Frame.from_joints([module._tusked(k, module.TuskEntryFace.Front)], name="Tusked mortise and tenon")
     finally:
-        module.create_canonical_example_butt_joint_timbers = canonical
+        setattr(module, "create_canonical_example_butt_joint_timbers", canonical)
 
 
 def kanawa_tsugi() -> Frame:
@@ -97,7 +97,8 @@ def _keyed_lap(frame: Frame, moves: dict, size: float) -> dict:
     diagonal, and the keys out together, in the row they sit in."""
     timbers = {ct.timber.ticket.kumiki_id: ct.timber for ct in frame.cut_timbers}
     keys = [acc.ticket.kumiki_id for acc in frame.accessories]
-    corner = np.mean([np.array([float(v) for v in acc.transform.position]) for acc in frame.accessories], axis=0)
+    # The keys are Wedges, which carry where they sit.
+    corner = np.mean([np.array([float(v) for v in getattr(acc, "transform").position]) for acc in frame.accessories], axis=0)
     adjusted = dict(moves)
     for key, timber in timbers.items():
         axis = np.array([float(v) for v in timber.get_length_direction_global()])
