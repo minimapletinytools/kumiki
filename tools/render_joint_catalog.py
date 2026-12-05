@@ -14,13 +14,14 @@ from typing import Callable
 from xml.etree import ElementTree as ET
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 from kumiki import Frame, create_timber, create_v3 as v3
 from kumiki.example_shavings import create_canonical_example_butt_joint_timbers
 from kumiki.joints.workshop.basic_joints import cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
 from kumiki.drawings.svg import DrawingSolid, render_svg_view
 from kumiki.rule import Transform, as_ndarray, create_v3
-from kumiki.timber import solve_frame_assembly
+from kumiki.timber import Peg, solve_frame_assembly
 from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
@@ -42,8 +43,11 @@ MIN_VIEW = 3.5
 # How far a member with nothing to slide out of moves apart, in timber depths.
 BUTT_GAP = 0.4
 FRONT_LEFT = (-1, -1, 1)
+# Each try widens the gap by this much until the members' joinery no longer overlaps on screen.
+GAP_STEPS = (1, 1.5, 2, 2.5, 3)
 FIRST = dict(surface="#f0dfbf", edge="#5d4b36", opacity=1, edgeOpacity=1, width=1.5)
 OTHERS = {**FIRST, "surface": "#d9c49f"}
+ACCESSORY = {**FIRST, "surface": "#cfa47a"}
 
 
 @dataclass(frozen=True)
@@ -63,6 +67,10 @@ class Entry:
     centered: bool = False
     # Pull the timber that ends at the joint straight off it when disassembly moves nothing.
     separate: bool = False
+    # Accessories other than pegs stay where they are assembled; the timbers come off them.
+    accessories_stay: bool = False
+    # Also move the members apart vertically by this many timber depths, upward for those that rise.
+    lift: float = 0
 
 
 def facing_wedge_example():
@@ -103,9 +111,9 @@ ENTRIES = [
     E("drop-in-housing", basic.example_basic_dropin_housed_butt_joint,
       "cut_dropin_housed_butt_joint_on_face_aligned_timbers", "drop-in", "variant", "butt"),
     E("splined-double-butt", basic.example_basic_splined_opposing_double_butt_joint,
-      "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "main", "butt"),
+      "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "main", "butt", accessories_stay=True),
     E("splined-stub-tenons", basic.example_basic_splined_opposing_double_butt_joint_with_stubby_tenons,
-      "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "variant", "butt"),
+      "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "variant", "butt", accessories_stay=True),
     E("plain-butt", basic.example_basic_butt_joint, "cut_plain_butt_joint_on_face_aligned_timbers", "butt", "main", "butt", separate=True),
     E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "variant", "butt",
       toward=(1, 1, 1), separate=True),
@@ -114,7 +122,7 @@ ENTRIES = [
     E("lapped-gooseneck", basic.example_basic_lapped_gooseneck_joint,
       "cut_lapped_gooseneck_joint_on_aligned_timbers", "scarf", "main", "splice"),
     E("kanawa-tsugi", offset_scarf_example,
-      "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice"),
+      "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("cross-lap", basic.example_basic_cross_lap_joint, "cut_plain_cross_lap_joint", "lap", "main", "cross"),
     E("cross-lap-house", basic.example_basic_house_joint, "cut_plain_cross_lap_house_joint", "lap", "variant", "cross"),
     E("corner-lap", CATALOG["corner-lap"],
@@ -146,11 +154,12 @@ ENTRIES = [
 
 
 def members(frame):
-    """Yield each member's kumiki id, name, local solid and placement."""
+    """Yield each member's kumiki id, kind (timber, peg or accessory), local solid and placement."""
     for cut in frame.cut_timbers:
-        yield cut.timber.ticket.kumiki_id, cut.timber.ticket.path, cut.render_timber_with_cuts_csg_local(), cut.timber.transform
+        yield cut.timber.ticket.kumiki_id, "timber", cut.render_timber_with_cuts_csg_local(), cut.timber.transform
     for accessory in frame.accessories:
-        yield accessory.ticket.kumiki_id, accessory.ticket.path, accessory.get_csg_local(), accessory.transform
+        kind = "peg" if isinstance(accessory, Peg) else "accessory"
+        yield accessory.ticket.kumiki_id, kind, accessory.get_csg_local(), accessory.transform
 
 
 def depth(frame):
@@ -158,10 +167,9 @@ def depth(frame):
     return max(float(max(cut.timber.size)) for cut in frame.cut_timbers)
 
 
-def exploded_offsets(frame):
+def exploded_offsets(frame, solution, spread=1):
     """Return each moved member's offset at the end of disassembly, in metres."""
-    solution = solve_frame_assembly(frame)
-    gap = EXPLODE_GAP * depth(frame)
+    gap = EXPLODE_GAP * depth(frame) * spread
     offsets = {}
     for step in solution.steps if solution else ():
         for move in step.movements:
@@ -204,9 +212,75 @@ def joint_box(solids):
         for i, a in enumerate(boxes) for b in boxes[i + 1:]
         if (np.minimum(a[1], b[1]) >= np.maximum(a[0], b[0]) - 1e-9).all()
     ] or boxes
-    low = np.min([o[0] for o in overlaps], axis=0)
-    high = np.max([o[1] for o in overlaps], axis=0)
+    return corners_of(np.min([o[0] for o in overlaps], axis=0), np.max([o[1] for o in overlaps], axis=0))
+
+
+def box_of(solid):
+    points = solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin
+    return points.min(axis=0), points.max(axis=0)
+
+
+def corners_of(low, high):
     return np.array([[x, y, z] for x in (low[0], high[0]) for y in (low[1], high[1]) for z in (low[2], high[2])])
+
+
+def joinery_overlaps(parts, offsets, right, up):
+    """Return whether two members that moved apart still cover each other's joinery on screen.
+
+    A member's joinery is the part of its bounding box inside the joint box.
+    """
+    solids = [DrawingSolid(root, placement) for _, _, root, placement in parts]
+    corners = joint_box(solids)
+    meet_low, meet_high = corners.min(axis=0), corners.max(axis=0)
+    regions = {}
+    for (key, *_), solid in zip(parts, solids):
+        low, high = box_of(solid)
+        low, high = np.maximum(low, meet_low), np.minimum(high, meet_high)
+        if (high > low - 1e-9).all():
+            regions[key] = corners_of(low, high) + offsets.get(key, 0)
+    flat = {key: np.stack([c @ right, c @ up], axis=1) for key, c in regions.items()}
+    everything = np.concatenate(list(flat.values()))
+    low, scale = everything.min(axis=0), 300 / max(np.ptp(everything, axis=0).max(), 1e-9)
+    masks = {}
+    for key, points in flat.items():
+        image = Image.new("1", (302, 302))
+        draw = ImageDraw.Draw(image)
+        for face in ((0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)):
+            draw.polygon([tuple(p) for p in (points[list(face)] - low) * scale], fill=1)
+        masks[key] = np.array(image)
+    keys = list(masks)
+    for i, a in enumerate(keys):
+        for b in keys[i + 1:]:
+            if np.allclose(offsets.get(a, 0), offsets.get(b, 0)):
+                continue
+            shared = (masks[a] & masks[b]).sum()
+            if shared > 0.02 * min(masks[a].sum(), masks[b].sum()):
+                return True
+    return False
+
+
+def taken_apart(entry, frame, parts, right, up):
+    """Return each member's offset in the taken-apart view, spread until the joinery shows."""
+    solution = solve_frame_assembly(frame)
+    for spread in GAP_STEPS:
+        offsets = exploded_offsets(frame, solution, spread)
+        if not offsets and entry.separate:
+            offsets = separation(frame, [DrawingSolid(root, placement) for _, _, root, placement in parts])
+        if entry.accessories_stay:
+            offsets = {key: offset for key, offset in offsets.items()
+                       if not any(k == key and kind == "accessory" for k, kind, *_ in parts)}
+        if entry.lift:
+            rise = entry.lift * depth(frame) * spread / 2
+            offsets = {key: offset + np.array([0, 0, rise if offset[2] >= 0 else -rise])
+                       for key, offset in offsets.items()}
+        if entry.centered and offsets:
+            # Share the moves out evenly so where the members meet stays in the middle.
+            mean = sum(offsets.values()) / len(parts)
+            offsets = {key: offsets.get(key, 0) - mean for key, *_ in parts}
+        if not offsets or entry.separate or not joinery_overlaps(parts, offsets, right, up):
+            return offsets
+    print(f"  {entry.id}: joinery still overlaps at the widest gap")
+    return offsets
 
 
 def render(entry, frame):
@@ -215,17 +289,11 @@ def render(entry, frame):
     Return whether there is an exploded view: there is none when no member can move.
     """
     parts = list(members(frame))
-    offsets = exploded_offsets(frame)
-    if not offsets and entry.separate:
-        offsets = separation(frame, [DrawingSolid(root, placement) for _, _, root, placement in parts])
-    if entry.centered and offsets:
-        # Share the moves out evenly so where the members meet stays in the middle.
-        mean = sum(offsets.values()) / len(parts)
-        offsets = {key: offsets.get(key, 0) - mean for key, *_ in parts}
     toward = np.array(entry.toward, float) / np.linalg.norm(entry.toward)
     right = np.cross((0, 0, 1), toward)
     right /= np.linalg.norm(right)
     up = np.cross(toward, right)
+    offsets = taken_apart(entry, frame, parts, right, up)
     if entry.focus == "top":
         corners = end_box(frame)
     else:
@@ -238,11 +306,11 @@ def render(entry, frame):
     camera = dict(center=center, right=right, up=up, width=width, height=width * HEIGHT / WIDTH)
     for state, moved in (("assembled", {}), ("exploded", offsets))[:2 if offsets else 1]:
         solids, appearances = {}, {}
-        for i, (key, name, root, placement) in enumerate(parts):
+        for i, (key, kind, root, placement) in enumerate(parts):
             offset = moved.get(key, np.zeros(3))
-            solids[name] = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
-                                                        orientation=placement.orientation))
-            appearances[name] = FIRST if i == 0 else OTHERS
+            solids[f"member-{key}"] = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
+                                                       orientation=placement.orientation))
+            appearances[f"member-{key}"] = ACCESSORY if kind != "timber" else FIRST if i == 0 else OTHERS
         svg = render_svg_view(solids, set(), camera, WIDTH, HEIGHT, appearances=appearances, shading=True)
         ET.ElementTree(svg).write(RENDERS / f"{entry.id}-{state}.svg", encoding="unicode")
     return bool(offsets)
