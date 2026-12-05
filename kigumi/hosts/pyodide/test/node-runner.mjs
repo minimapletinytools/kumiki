@@ -4,7 +4,9 @@ import { loadPyodide } from 'pyodide';
 import Manifold from 'manifold-3d';
 import fs from 'fs';
 import path from 'path';
-const dist = new URL('../dist/', import.meta.url).pathname;
+// The release's own folder in the build (build.mjs).
+const built = new URL('../dist/', import.meta.url).pathname;
+const dist = path.join(built, `v${JSON.parse(fs.readFileSync(path.join(built, 'version.json'))).version}`);
 const [frame] = process.argv.slice(2);
 const py = await loadPyodide({ env: { HOME: '/home/pyodide' } });
 await py.loadPackage(['numpy', 'sympy', 'lxml', 'networkx', 'scipy', 'typing-extensions', 'micropip'], { messageCallback: () => {} });

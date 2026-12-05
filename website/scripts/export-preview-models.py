@@ -4,6 +4,8 @@
 Each model merges all timbers into one indexed mesh (`t`) and all accessories
 into another (`a`), with sharp dihedral edges (`e`) precomputed so the browser
 does zero per-member edge extraction and renders every frame in <= 4 draw calls.
+The joints are exported exploded: taken apart as Kigumi's assembly preview takes
+them, at its default spacing.
 
 Run from the repository root with the project Python environment:
     .venv/bin/python website/scripts/export-preview-models.py
@@ -18,6 +20,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import trimesh
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "website" / "public" / "models"
@@ -25,12 +28,116 @@ sys.path.insert(0, str(ROOT))
 
 from kumiki.kigumi_at_home import RenderMode, _accessory_to_trimesh, _cut_timber_to_trimesh  # noqa: E402
 from patterns.structures import dovetailed_sawhorse, learn_to_timber_frame_shed, tinyhouse120  # noqa: E402
+from patterns.mixed import mortise_and_tenon_joints_patterns  # noqa: E402
+from patterns.splice import half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns as kanawa  # noqa: E402
+from kumiki import (Frame, SingleDovetailSizeParameter, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
+                    cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches, scalar)
+from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers  # noqa: E402
+from kumiki.timber import solve_frame_assembly  # noqa: E402
+
+# How far a joint's parts move apart, as a share of the assembled joint's size: each part keeps the
+# direction Kigumi's assembly preview takes it out in, but not the distance, which is too small to
+# see on some joints and runs off the screen on others (the keyed lap's keys).
+EXPLODE_LEAST, EXPLODE_MOST = 0.3, 0.55
 
 
+def half_blind_dovetail_boards() -> Frame:
+    """Two 3/4" x 8" boards in a half-blind dovetail corner, four tails."""
+    arrangement = create_canonical_example_right_angle_corner_joint_timbers(
+        timber_size=create_v2(inches(8), inches(3, 4)), timber_length=inches(12))
+    tail = SingleDovetailSizeParameter(angle=atan(scalar(1, 6)), small_width=inches(3, 4), depth=inches(1, 2))
+    joint = cut_dovetail_corner_joint(arrangement, distances=[inches(1)] + [inches(2)] * 3, dovetails=[tail] * 4)
+    return Frame.from_joints([joint], name="Half-blind dovetail")
+
+
+def keyed_mitered_lap() -> Frame:
+    """A mitered and keyed lap with five fingers."""
+    from dataclasses import replace
+    arrangement = replace(create_canonical_example_right_angle_corner_joint_timbers(timber_length=inches(16)),
+                          front_face_on_timber1=TimberLongFace.RIGHT)
+    joint = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
+        arrangement=arrangement, num_laps=5, lap_thickness=inches(5, 8),
+        lap_start_distance_from_reference_miter_face=inches(3, 8), distance_between_lap_and_outside=inches(1, 2))
+    return Frame.from_joints([joint], name="Mitered and keyed lap")
+
+
+def tusked_mortise_and_tenon() -> Frame:
+    """The tusked tenon example on shorter timbers, with a 3" tenon (room beside the tusk) and the
+    tusk going in from the tenon's other side."""
+    from dataclasses import replace
+    from kumiki.example_shavings import create_canonical_example_butt_joint_timbers as canonical
+    module = mortise_and_tenon_joints_patterns
+    shorter = lambda: replace(canonical(timber_length=inches(24)), front_face_on_butt_timber=TimberLongFace.LEFT)
+    setattr(module, "create_canonical_example_butt_joint_timbers", shorter)
+    try:
+        k = module.TUSKED.resolve({"width": inches(3), "height": inches(3)})
+        return Frame.from_joints([module._tusked(k, module.TuskEntryFace.Front)], name="Tusked mortise and tenon")
+    finally:
+        setattr(module, "create_canonical_example_butt_joint_timbers", canonical)
+
+
+def kanawa_tsugi() -> Frame:
+    """The kanawa tsugi example, on shorter timbers."""
+    full = kanawa.TIMBER_LENGTH
+    kanawa.TIMBER_LENGTH = inches(22)
+    try:
+        return kanawa.create_rebated_oblique_and_dadoed_scarf_example()
+    finally:
+        kanawa.TIMBER_LENGTH = full
+
+
+def _along_lengths(frame: Frame, moves: dict, size: float) -> dict:
+    """Kanawa tsugi: the pieces apart along the timbers' length only; the peg stays between them."""
+    axis = np.array([float(v) for v in frame.cut_timbers[0].timber.get_length_direction_global()])
+    return {key: (q, shift, axis * float(offset @ axis)) for key, (q, shift, offset) in moves.items()}
+
+
+def _keyed_lap(frame: Frame, moves: dict, size: float) -> dict:
+    """The keyed lap: both timbers out along their own lengths at once, so the corner opens on the
+    diagonal, and the keys out together, in the row they sit in."""
+    timbers = {ct.timber.ticket.kumiki_id: ct.timber for ct in frame.cut_timbers}
+    keys = [acc.ticket.kumiki_id for acc in frame.accessories]
+    # The keys are Wedges, which carry where they sit.
+    corner = np.mean([np.array([float(v) for v in getattr(acc, "transform").position]) for acc in frame.accessories], axis=0)
+    adjusted = dict(moves)
+    for key, timber in timbers.items():
+        axis = np.array([float(v) for v in timber.get_length_direction_global()])
+        middle = np.array([float(v) for v in timber.get_bottom_position_global()]) + axis * float(timber.length) / 2
+        outward = axis if float((middle - corner) @ axis) > 0 else -axis
+        q, shift, _ = moves.get(key, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+        adjusted[key] = (q, shift, outward * EXPLODE_MOST * 0.6 * size)
+    together = next(moves[key][2] for key in keys if key in moves)
+    for key in keys:
+        q, shift, _ = moves.get(key, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+        adjusted[key] = (q, shift, together)
+    return adjusted
+
+
+def _tusk_with_mortise(frame: Frame, moves: dict, size: float) -> dict:
+    """The tusked tenon: the tusk goes with the mortise timber, so it stays past that timber's far face,
+    in line with where it goes in, and is only pulled out along its own axis."""
+    mortise = next(ct.timber.ticket.kumiki_id for ct in frame.cut_timbers if ct.timber.ticket.path == "receiving_timber")
+    carried = moves[mortise][2] if mortise in moves else np.zeros(3)
+    adjusted = dict(moves)
+    for acc in frame.accessories:
+        q, shift, offset = moves.get(acc.ticket.kumiki_id, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+        adjusted[acc.ticket.kumiki_id] = (q, shift, offset + carried)
+    return adjusted
+
+
+# Models turned about the vertical, in degrees, where the viewer's fixed camera would look straight
+# along how the parts come apart (the keyed lap opens along the corner's diagonal).
+TURNED = {"keyedlap": 45.0}
+
+# (slug, builder, how it is exploded: None for assembled, else (spread scale, adjustment or None)).
 MODELS = [
-    ("shed", learn_to_timber_frame_shed.learn_to_timber_frame_shed),
-    ("tinyhouse", tinyhouse120.example),
-    ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse),
+    ("shed", learn_to_timber_frame_shed.learn_to_timber_frame_shed, None),
+    ("tinyhouse", tinyhouse120.example, None),
+    ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse, None),
+    ("dovetail", half_blind_dovetail_boards, (0.5, None)),
+    ("keyedlap", keyed_mitered_lap, (1.0, _keyed_lap)),
+    ("kanawa", kanawa_tsugi, (1.0, _along_lengths)),
+    ("tusked", tusked_mortise_and_tenon, (1.0, _tusk_with_mortise)),
 ]
 
 EDGE_THRESHOLD_RAD = math.radians(22.0)
@@ -80,11 +187,90 @@ def _merge_meshes(meshes) -> dict:
     return {"v": verts, "f": faces, "e": edges}
 
 
-def export_frame(slug: str, builder) -> None:
+def _quaternion_rotate(q, points: np.ndarray) -> np.ndarray:
+    x, y, z, w = q
+    u = np.array([x, y, z])
+    t = 2.0 * np.cross(u, points)
+    return points + w * t + np.cross(u, t)
+
+
+def _quaternion_multiply(a, b):
+    return (
+        a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+        a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+        a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+        a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+    )
+
+
+def _exploded_moves(frame: Frame) -> dict:
+    """Each member's full disassembly, by kumiki_id: (quaternion, shift, offset), as Kigumi's
+    assembly-timeline.js works them out at the end of the timeline. A point p ends at
+    rotate(quaternion, p) + shift + offset."""
+    solution = solve_frame_assembly(frame)
+    if solution is None:
+        raise RuntimeError(f"{frame.name}: no assembly to explode")
+    if solution.failure is not None:
+        print(f"  warning: {frame.name} disassembles only partway: {solution.failure.message}")
+    moves: dict = {}
+    for step in solution.steps:
+        for movement in step.movements:
+            q, shift, offset = moves.get(movement.member_key, ((0.0, 0.0, 0.0, 1.0), np.zeros(3), np.zeros(3)))
+            direction = np.array([float(movement.direction[i, 0]) for i in range(3)])
+            offset = offset + direction * float(movement.distance)
+            rotation = movement.rotation
+            if rotation is not None:
+                axis = np.array([float(rotation.axis_direction[i, 0]) for i in range(3)])
+                if np.linalg.norm(axis) > 0:
+                    half = float(rotation.angle) / 2
+                    turn = tuple(axis / np.linalg.norm(axis) * math.sin(half)) + (math.cos(half),)
+                    pivot = np.array([float(rotation.axis_position[i, 0]) for i in range(3)])
+                    shift = _quaternion_rotate(turn, (shift - pivot)[None, :])[0] + pivot
+                    q = _quaternion_multiply(turn, q)
+            moves[movement.member_key] = (q, shift, offset)
+    return moves
+
+
+def _spread(moves: dict, size: float) -> dict:
+    """Each part's offset scaled to between EXPLODE_LEAST and EXPLODE_MOST of `size` (a joint's
+    spread scale already in it)."""
+    spread = {}
+    for key, (q, shift, offset) in moves.items():
+        length = float(np.linalg.norm(offset))
+        if length > 1e-9:
+            offset = offset / length * min(max(length, EXPLODE_LEAST * size), EXPLODE_MOST * size)
+        spread[key] = (q, shift, offset)
+    return spread
+
+
+def _moved(mesh, move):
+    if move is None:
+        return mesh
+    q, shift, offset = move
+    mesh = mesh.copy()
+    mesh.vertices = _quaternion_rotate(q, np.asarray(mesh.vertices)) + shift + offset
+    return mesh
+
+
+def export_frame(slug: str, builder, exploded=None) -> None:
     """Build a frame and write its pre-merged timbers and accessories to OUT_DIR/{slug}.json."""
     frame = builder()
-    timber_meshes = [_cut_timber_to_trimesh(ct, RenderMode.FULL_CUTS) for ct in frame.cut_timbers]
-    accessory_meshes = [_accessory_to_trimesh(acc) for acc in frame.accessories]
+    timbers = [(ct.timber.ticket.kumiki_id, _cut_timber_to_trimesh(ct, RenderMode.FULL_CUTS)) for ct in frame.cut_timbers]
+    accessories = [(acc.ticket.kumiki_id, _accessory_to_trimesh(acc)) for acc in frame.accessories]
+    moves = {}
+    if exploded:
+        scale, adjust = exploded
+        corners = np.vstack([mesh.bounds for _, mesh in timbers + accessories])
+        size = float(np.max(corners.max(axis=0) - corners.min(axis=0)))
+        moves = _spread(_exploded_moves(frame), size * scale)
+        if adjust:
+            moves = adjust(frame, moves, size)
+    timber_meshes = [_moved(mesh, moves.get(key)) for key, mesh in timbers]
+    accessory_meshes = [_moved(mesh, moves.get(key)) for key, mesh in accessories]
+    if slug in TURNED:
+        turn = trimesh.transformations.rotation_matrix(math.radians(TURNED[slug]), [0, 0, 1])
+        for mesh in timber_meshes + accessory_meshes:
+            mesh.apply_transform(turn)
     payload = {
         "t": _merge_meshes(timber_meshes),
         "a": _merge_meshes(accessory_meshes),
@@ -104,8 +290,10 @@ def export_frame(slug: str, builder) -> None:
 
 
 def main() -> None:
-    for slug, builder in MODELS:
-        export_frame(slug, builder)
+    only = set(sys.argv[1:])
+    for slug, builder, exploded in MODELS:
+        if not only or slug in only:
+            export_frame(slug, builder, exploded)
 
 
 if __name__ == "__main__":

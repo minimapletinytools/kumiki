@@ -1,3 +1,23 @@
+:: 12/4/2026 agentic example
+
+we'll add another seciton to the website called "agentic workflow" that shows a sequence of 3 prompts generating a bench. I'll have you generate 3 separate screenshots for the bench after each prompt. Please take screenshots in the app, not via your own rendering cuz they look different. The website should show the sequence, the prompts, and also small code snippets showing the key changes that the agent made with maybe a little + git diff styling.
+
+The prompts are
+
+1. "Build me a 6' bench with 2 legs from a 2x10. The legs are 1 feet tall and 1 feet from the ends of the bench also with a 2x10. Join the legs to the bench with a mortise and tenon joints"
+
+(deliberately do a single big mortise and tenon, with no wedges)
+
+2. "please make the legs connect to the top with a double mortise and tenon joint with 2 wedges each so it's stronger"
+
+3. "now make a roundover cut at each end of the bench so it looks nicer. Let's also add a stretcher between the 2 legs"
+
+(do the roundover cut like the coffee table, and add the stretcher and join it with a tusked mortise and tenon joint)
+
+
+Do this in a worktree fir,st and take the screenshots and create a PR with each stage and a screenshot previewing the new webiset section.
+
+:: 12/4/2026 nuki joint notes
 
 # timber 1 is the post, timber 2 is the nuki
 # allows no relief as the nuki must be perfect
@@ -291,7 +311,9 @@ IGNORE-consider share publicy versioning
   -allow downloading older versions of kumiki (if still compatible with current version of kigumi) to view the shared frame based on the version tag that usually gets added in the comments at the top of the file, is this doable? we should try to open first with the closest matching version of kumiki and only download a new version if that fails. the shared frames are not in a project and hence there is no venv, so not sure how it works right now but maybe we can allow multiple kumiki versions from these projectless frames.
 DONE-CONSIDER lets create a projectless project state which is basically a default project that's open if nothing else is open. It's generall discouraged to use this project and prat sof the UI still treat it as if there's no porjectw open but it allows you to quicky copy shared frames. THis way if you're viewing a shared frame and it has a bug, you can aks the agent to fix it and it will copy the frame into the projectless project. 
   -You can also right click on frames and choose "move to project" to move them to a different project (auto renames on name conflict), you need an interface to select a project in this case
-
+DONE-add sensibility checks to arrangement (so basically they intersect at least a little bit)
+  -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
+DONE-add abotu buttno te upper left hand corner of kigumi app, also adda mini logo there too
 
 
 -make new version youtube shortt
@@ -301,41 +323,32 @@ DONE-CONSIDER lets create a projectless project state which is basically a defau
   -msg youjin and steven RE website, steven for screenshots, youjin to do designs
 -can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
   -do this after generating the next round of joint docs
-
-
 -would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
   -if per drawing, then drag gizmo pops up in 3d view and you can position it there which is nice
   -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
   -if per viewport, you would want a transform all option too, maybe transform all is just easier.
   -there's a "reset transforms" in each drawing
 
--add sensibility checks to arrangement (so basically they intersect at least a little bit)
-  -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
-
 -you want to add some structural patterns too (all the ones in your agent_usage_insturctions.md)
-  -maybe a singel pattern that shows the main members of a buliding
-  -different king post queen post etc styles
-  -bracing 
-  -nuki
-  -mudsill corners 
-  -etc
-  
+  -a singel pattern that shows the main members of a buliding (make an ultra simplified verison of learn ot timber frame shed to demonstrate this, no door, just mudsill, joist, girt, brace, rafter, tiebeam, top plate 
+  -different truss style, these all 2 8x8 posts 10 feet apart. a tie beam sitting on top of that joint by mortise and tenon jonits, and then rafters on top of that at 45 degrees. the main members can be 8x8 as well and the barces should be 5x7s. use mortise and tenon joints in most places. use tongue and for kjoint where the arfters meet
+    -common truss
+    -queen post truss
+    -king post truss
+    -hammer beam truss
+    -scissor truss
+  -nuki: make an L shaped stucture that has 3 posts on each side meeting at a corner. then add 3 rows of nuki spanning each side of the L. eeach row is offset on the other side so they don't cross at the intersection. At the interseciton use a cross nuki joint and let the nukis stick out by a few inches.s at the endso f the L use an end nuki joint.
+  -mudsill corners: create a square frame out of 8x8s, using keyed miter tenon joint in one corner (have 5 fingers total), end mortise and tenon in the other corner, corner lap joint in another corner, and then a plain miter joint in the last corner.
+
+
 -test viewports one more time and pulish
 -do tagging for 3d printer mode allowing you to offset tenons (for eaxmple) so they fit
 -save options button should say "option saved" next ot it when you click it, greyed out if no chages, maybe add reset option?
-
-
 -add sensibility checks to arrangement (so basically they intersect at least a little bit)
   -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
 -better way to do tapered legs, round and square
--you want to add some structural patterns too (all the ones in your agent_usage_insturctions.md)
-  -maybe a singel pattern that shows the main members of a buliding
-  -different king post queen post etc styles
-  -bracing 
-  -nuki
-  -mudsill corners 
-  -etc
-  
+
+-finalize print clearances before promoting
 
 DRAWING NEXT TODO
   DONE-XRAY feature
@@ -482,10 +495,13 @@ SKILLS PASS
   DONE-multi morise and tenon
     -this could be a compound joint helpre that calls morties and tenon joint in a regular pattern
   DONE/IGNORE-wooden hinge joint :O
-  -add shouder to cross lap joint (i.e. cog joint)
+  DONE-add shouder to cross lap joint (i.e. cog joint)
     -the way to do this is to make a fake timber with a smaller PTW and reapply the cut with notching
     -you basically just need to do notching properly... create 2x planes that cross the corners of the lap (to the perfect or roguh corners?) do decide what gets cut from what on what side
-  -cog joint
+  DONE-cog joint
+  DONE-nuki_cross_joint
+  DONE-nuki_end_joint
+    -this is actually just your wedged half dovetail joint :O
   -birds mouth rafter joint
   -update wedged half dovtail to support shoulder shapes and peg
     -see if you can make use of ButtJointCSGParts
@@ -516,9 +532,6 @@ SKILLS PASS
   -do the castle joint 3 way joint thingy that should be easy?
     -may as well do the oscar hsed 3 way joint hingy as well
   -do compound joint example of the cross lap on post joint using both compound joinery and single 3 way jonit technique
-  -nuki_end_joint
-    -this is actually just your wedged half dovetail joint :O
-  -nuki_cross_joint
   -allow decorative extrusions (polygon on a face that extrudes into the face) so you can cut the \____/ shape out of the sawhores feet
   -allow corner lap joint to take non plane aligned timber, you choose one of the timber sto take the "normal" lap and the other one takes the angled lap
     -# TODO rename to _on_PAT or add support for non plane aligned cases, in which case, provide another parmeter to decide to what extent the lap cut is in each timber's orientation (default to 0 or 0.5)

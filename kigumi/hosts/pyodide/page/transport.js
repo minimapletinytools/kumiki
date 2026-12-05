@@ -9,6 +9,8 @@
     const pageUrls = new Map(); // page id -> blob URL
     const base = new URL('.', document.baseURI.replace(/webview\/shell\/$/, '')).href;
     const worker = new Worker(new URL('worker.js', base), { type: 'module' });
+    // The site's own folder, above this release's (build.mjs): the sign-in page lives there.
+    const site = new URL('../', base).href;
 
     function showStatus(text, isError) {
         const status = document.getElementById('status-message');
@@ -54,6 +56,8 @@
         } else if (message.type === 'browser:external') {
             const url = new URL(message.url);
             if (['https:', 'http:'].includes(url.protocol)) window.open(url.href, '_blank', 'noopener');
+        } else if (message.type === 'browser:reload') {
+            window.location.reload();
         } else if (message.type === 'browser:clipboard') {
             navigator.clipboard.writeText(message.text).catch((error) => console.warn(error));
         } else if (message.type === 'browser:download') {
@@ -94,7 +98,7 @@
         else window.location.assign(target.href);
     }
     function deliverAuthLink(url) {
-        if (typeof url === 'string' && url.startsWith(new URL('auth.html', base).href)) {
+        if (typeof url === 'string' && url.startsWith(new URL('auth.html', site).href)) {
             worker.postMessage({ type: 'web:authLink', url });
             return true;
         }
