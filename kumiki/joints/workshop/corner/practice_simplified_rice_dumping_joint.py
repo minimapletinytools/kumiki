@@ -13,6 +13,7 @@ from kumiki.rule import (
 from kumiki.ticket import JointTicket
 from kumiki.timber import Cutting, Joint, TimberEnd, compute_timber_orientation
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_practice_simplified_rice_dumping_joint(
@@ -90,12 +91,15 @@ def cut_practice_simplified_rice_dumping_joint(
     receiver_stock = box(0, receiver_x, 0, max(post_y, rail_y), 0, receiver_depth, "receiver_stock")
     post_waste = Difference(SolidUnion([rail_stock, receiver_stock]), [peak, long_tenon, short_tenon])
     rail_miter = Intersection(receiver_stock, plane(y - x), label=CutCSGLabel("miter"))
-    receiver_miter = Intersection(rail_stock, plane(x - y), label=CutCSGLabel("miter"))
-    long_mortise = replace(long_tenon, label=CutCSGLabel("long_mortise"))
-    short_mortise = replace(short_tenon, label=CutCSGLabel("short_mortise"))
-    rail_waste = SolidUnion([Difference(rail_miter, [rail_tenon]), peak, long_mortise, short_mortise])
-    receiver_waste = SolidUnion([receiver_miter, peak, long_mortise, short_mortise,
-                                 replace(rail_tenon, label=CutCSGLabel("rail_mortise"))])
+    # Print clearance goes in the rails' mortises and the pocket for the post's peak; of the rails'
+    # miter, timber 3's side takes it. The post, all tenons and shoulders, takes none.
+    long_mortise = with_print_clearance(replace(long_tenon, label=CutCSGLabel("long_mortise")))
+    short_mortise = with_print_clearance(replace(short_tenon, label=CutCSGLabel("short_mortise")))
+    peak_pocket = with_print_clearance(peak)
+    receiver_miter = Intersection(rail_stock, with_print_clearance(plane(x - y)), label=CutCSGLabel("miter"))
+    rail_waste = SolidUnion([Difference(rail_miter, [rail_tenon]), peak_pocket, long_mortise, short_mortise])
+    receiver_waste = SolidUnion([receiver_miter, peak_pocket, long_mortise, short_mortise,
+                                 with_print_clearance(replace(rail_tenon, label=CutCSGLabel("rail_mortise")))])
 
     def cut(index: int, waste_global: CutCSG, label: str, freedom: AssemblyFreedom | None,
             suborder: int = 0) -> Cutting:

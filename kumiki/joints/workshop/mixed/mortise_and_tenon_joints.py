@@ -49,6 +49,7 @@ from kumiki.measuring import (
     Space,
 )
 from ..shavings import *
+from kumiki.csg.print_clearance import with_print_clearance
 from ..shavings.relief import (
     warn_if_arrangement_timbers_imperfect,
     chop_shoulder_notch_on_timber_face,
@@ -856,11 +857,11 @@ def cut_mortise_and_tenon_joint(
         assembly_freedom=tenon_freedom,
         assembly_ordering=Ordering(0, 0),
     )
-    mortise_cut_timber = replace(
+    mortise_cut_timber = with_print_clearance(replace(
         mortise_cut,
         assembly_freedom=mortise_freedom,
         assembly_ordering=Ordering(0, 0),
-    )
+    ))
 
     return Joint(
         cuttings={
@@ -1020,8 +1021,8 @@ def merge_mortise_and_tenon_joints(
         maybe_bottom_end_cut_distance_from_bottom=min(bottom_ends, default=None),
         assembly_freedom=_common_withdrawal(tenon_cuts),
     )
-    mortise = replace(mortise_cuts[0], negative_csg=SolidUnion(holes, label=MORTISE_CUT_LABEL),
-                      assembly_freedom=_common_withdrawal(mortise_cuts))
+    mortise = with_print_clearance(replace(mortise_cuts[0], negative_csg=SolidUnion(holes, label=MORTISE_CUT_LABEL),
+                                           assembly_freedom=_common_withdrawal(mortise_cuts)))
     tenon, mortise = _apply_scribe_relief_if_configured(
         relief if isinstance(relief, ButtJointScribeReliefConfig) else None, tenon, mortise)
     accessories = {f"{key}_tenon_{i}": accessory for i, joint in enumerate(joints)
@@ -1154,7 +1155,7 @@ def cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
                 mortise_cutting,
                 negative_csg=_union_into_cut(
                     mortise_cutting.negative_csg,
-                    [geom.receiving_timber_notch_negative_CSG],
+                    [with_print_clearance(geom.receiving_timber_notch_negative_CSG)],
                     MORTISE_CUT_LABEL,
                 ),
             )
@@ -1507,7 +1508,8 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
         rough_half_extent_past_opposite_shoulder=rough_half_extent_past_opposite_shoulder,
     )
 
-    tenon_hole_local = adopt_csg(None, tenon_timber.transform, tusk_geo.tenon_hole_negative_csg)
+    # The tusk is a tenon through the tenon: its hole is the house.
+    tenon_hole_local = with_print_clearance(adopt_csg(None, tenon_timber.transform, tusk_geo.tenon_hole_negative_csg))
 
     tenon_cut = base_joint.cuttings[tenon_timber.ticket.path]
     mortise_cut = base_joint.cuttings[mortise_timber.ticket.path]

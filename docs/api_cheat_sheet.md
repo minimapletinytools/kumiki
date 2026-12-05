@@ -188,7 +188,9 @@ export_cut_timber_stl(cut, "post.stl", clearance=mm(0.2))                      #
 export_frame_stl(frame, "out", scale=0.1, clearance=mm(0.2))                   # a 1:10 model; the clearance is not scaled
 ```
 
-Clearance takes material away: a cut-out shape grows, a solid one shrinks. A face blended into the body (shared with a
+The joint functions mark their own house side (mortise, socket, fork, groove, housing; a spline's or tusk's
+mortise too), so a frame exported with a clearance fits without marking anything. Tenons, pegs, keys and
+wedges stay as drawn. Clearance takes material away: a cut-out shape grows, a solid one shrinks. A face blended into the body (shared with a
 shape it joins) stays put. Kigumi's export options have a print clearance field (STL and 3MF) and a scale.
 
 ## Drawings

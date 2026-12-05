@@ -195,9 +195,28 @@ def test_a_joint_marked_on_its_tenon_timber_exports_a_smaller_tenon():
     assert loose.is_watertight and len(loose.split(only_watertight=False)) == 1
 
 
+def _unmarked(joint):
+    """The joint with every print clearance mark taken off its cuts."""
+    from dataclasses import replace
+    from kumiki.csg.cutcsg import map_feature_properties
+    return replace(joint, cuttings={key: replace(cutting, negative_csg=map_feature_properties(
+        cutting.negative_csg, lambda properties: replace(properties, print_clearance=False)))
+        if cutting.negative_csg is not None else cutting for key, cutting in joint.cuttings.items()})
+
+
+def test_a_mortise_and_tenon_marks_its_mortise_and_not_its_tenon():
+    from kumiki import CutTimber
+    post, beam, joint = _post_and_beam()
+    plain = _unmarked(joint)
+    assert _exported(CutTimber.from_joints(post, [joint]), 0.0005).volume < _exported(CutTimber.from_joints(post, [plain]), 0.0005).volume
+    assert _exported(CutTimber.from_joints(beam, [joint]), 0.0005).volume == pytest.approx(
+        _exported(CutTimber.from_joints(beam, [plain])).volume, rel=1e-9)
+
+
 def test_a_joint_face_named_marks_only_that_face_and_a_missing_name_is_refused():
     from kumiki import CutTimber, MortiseAndTenonFeatures as MT
     post, _, joint = _post_and_beam()
+    joint = _unmarked(joint)
     one_wall = with_print_clearance(joint, MT.MORTISE_LEFT, on=post)
     whole = with_print_clearance(joint, on=post)
     plain = _exported(CutTimber.from_joints(post, [joint])).volume
@@ -272,3 +291,47 @@ def test_the_runner_takes_a_scale_other_than_one():
     for bad in ("lots", 0, -2):
         with pytest.raises(ValueError, match="scale"):
             runner._scale_kwargs({"scale": bad})
+
+
+def test_an_extrusion_with_a_repeated_corner_clears_and_stays_valid():
+    triangle = [create_v2(0, 0), create_v2(0, 0), create_v2(1, 0), create_v2(0, 1)]
+    solid = ConvexPolygonExtrusion(points=triangle, transform=Transform.identity(), start_distance=0, end_distance=1)
+    moved = cleared(with_print_clearance(solid))
+    assert moved.is_valid()
+    assert mesh(moved).volume < mesh(solid).volume
+
+
+def test_a_loft_side_and_caps_move_square_to_themselves():
+    from kumiki.csg.cutcsg import ConvexPolygonSimpleLoft
+    square = lambda h: [create_v2(-h, -h), create_v2(h, -h), create_v2(h, h), create_v2(-h, h)]
+    loft = ConvexPolygonSimpleLoft(bottom_points=square(1), top_points=square(0.5), bottom_points_z_pos=0, top_points_z_pos=1)
+    hole = Difference(base=box((-2, -2, -1), (2, 2, 2)), subtract=[with_print_clearance(loft)])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        taken = mesh(hole).volume - mesh(cleared(hole)).volume
+    exposed = mesh(loft).area  # every face of the hole is open, so all of it moves
+    assert taken == pytest.approx(exposed * C, rel=0.05)
+
+
+def test_a_keyed_lap_clears_its_finger_sockets_and_not_its_key_slots():
+    from dataclasses import replace
+    from kumiki import TimberLongFace, cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches
+    from kumiki.csg.cutcsg import CutCSGLabel, walk_csg_with_parity
+    from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers
+    from kumiki.rule import scalar
+    arrangement = replace(create_canonical_example_right_angle_corner_joint_timbers(), front_face_on_timber1=TimberLongFace.RIGHT)
+    joint = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
+        arrangement=arrangement, num_laps=3, lap_thickness=inches(scalar(3, 4)),
+        lap_start_distance_from_reference_miter_face=inches(scalar(1, 2)), distance_between_lap_and_outside=inches(scalar(1, 2)))
+    for cutting in joint.cuttings.values():
+        marked = {}
+        for node, parity in walk_csg_with_parity(cutting.negative_csg):
+            if hasattr(node, "default_features"):
+                flags = {feature.properties.print_clearance for feature in node.get_declared_features()}
+                marked.setdefault((node.label, parity), set()).update(flags)
+        # In the waste, a socket cut for the other timber's finger is added and clears; a finger left
+        # standing is taken back out of the waste and doesn't, nor does a key slot.
+        finger, key = CutCSGLabel("lap_finger"), CutCSGLabel("key_slot")
+        assert marked[(finger, CSGParity.ADDITIVE)] == {True}
+        assert marked[(finger, CSGParity.SUBTRACTIVE)] == {False}
+        assert marked[(key, CSGParity.ADDITIVE)] == {False}

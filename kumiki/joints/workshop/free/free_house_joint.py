@@ -11,6 +11,7 @@ from kumiki.construction import *
 from kumiki.rule import *
 from ..shavings import *
 from kumiki.csg.cutcsg import strip_features
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_free_house_joint(
@@ -135,7 +136,7 @@ def cut_free_house_joint(
         label=CutCSGLabel("housing_cut"),
     )
 
-    cuttings: dict[str, Cutting] = {"housing_timber": cut_housing}
+    cuttings: dict[str, Cutting] = {"housing_timber": with_print_clearance(cut_housing)}
     for i, housed_timber in enumerate(housed_timbers, start=1):
         cuttings[f"housed_timber_{i}"] = Cutting(
             timber=housed_timber.timber if isinstance(housed_timber, CutTimber) else housed_timber,

@@ -261,4 +261,6 @@ class TestFreeHouseJoint:
         while nodes:
             node = nodes.pop()
             nodes.extend(csg_children(node))
-            assert node.get_declared_features(FeatureSource.OVERRIDES) == []
+            # Overrides may carry properties (print clearance), not names.
+            names = {feature.name for feature in node.get_declared_features()}
+            assert names == {feature.name for feature in node.get_declared_features(FeatureSource.DEFAULTS)}

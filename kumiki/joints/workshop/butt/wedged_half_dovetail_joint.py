@@ -17,6 +17,7 @@ from kumiki.timber import (
     TimberEnd,
 )
 from kumiki.construction import ButtJointTimberArrangement
+from kumiki.csg.print_clearance import with_print_clearance
 from kumiki.rule import (
     Numeric,
     V2,
@@ -208,7 +209,7 @@ def cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
     return Joint(
         cuttings={
             tenon_timber.ticket.path: tenon_cut,
-            mortise_timber.ticket.path: mortise_cut,
+            mortise_timber.ticket.path: with_print_clearance(mortise_cut),
         },
         ticket=JointTicket(joint_type="wedged_half_dovetail_mortise_and_tenon"),
         jointAccessories=joint_accessories,

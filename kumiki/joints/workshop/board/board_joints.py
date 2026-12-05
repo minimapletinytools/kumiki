@@ -45,6 +45,7 @@ from kumiki.construction import (
 )
 from kumiki.measuring import locate_face
 from kumiki.user_warnings import warn_user
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_tongue_and_groove_joint(
@@ -279,7 +280,7 @@ def cut_tongue_and_groove_joint(
     return Joint(
         cuttings={
             tongue_board.ticket.path: tongue_cutting,
-            groove_board.ticket.path: groove_cutting,
+            groove_board.ticket.path: with_print_clearance(groove_cutting),
         },
         ticket=JointTicket(joint_type="tongue_and_groove"),
     )
@@ -354,11 +355,11 @@ def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timber
         groove_in_timber_local = adopt_csg(
             ref.transform, timber.transform, groove_prism_ref_local
         )
-        cuttings[timber.ticket.path] = Cutting(
+        cuttings[timber.ticket.path] = with_print_clearance(Cutting(
             timber=timber,
             negative_csg=groove_in_timber_local,
             label=CutCSGLabel("board_in_grooved_frame"),
-        )
+        ))
 
     for board in board_list:
         cuttings[board.ticket.path] = Cutting(
@@ -617,7 +618,7 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
     return Joint(
         cuttings={
             butt_timber.ticket.path: butt_cutting,
-            receiving_timber.ticket.path: receiving_cutting,
+            receiving_timber.ticket.path: with_print_clearance(receiving_cutting),
         },
         ticket=JointTicket(joint_type="sliding_dovetail"),
     )

@@ -24,6 +24,7 @@ from ..shavings.shavings import (
 )
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 from kumiki.user_warnings import warn_user
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 # TODO rename this half_lapped_japanese_splice_joints or osmething
@@ -252,7 +253,7 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
 
     return Joint(
         cuttings={
-            receiving_timber.ticket.path: receiving_timber_cut_obj,
+            receiving_timber.ticket.path: with_print_clearance(receiving_timber_cut_obj),
             gooseneck_timber.ticket.path: gooseneck_timber_cut_obj,
         },
         ticket=JointTicket(joint_type="lapped_gooseneck"),

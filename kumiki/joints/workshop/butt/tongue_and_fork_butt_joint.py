@@ -14,6 +14,7 @@ from kumiki.timber import (
     TimberEnd,
 )
 from kumiki.construction import ButtJointTimberArrangement
+from kumiki.csg.print_clearance import with_print_clearance
 from kumiki.rule import (
     Comparison,
     Numeric,
@@ -340,7 +341,7 @@ def cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers(
     return Joint(
         cuttings={
             "tongue_timber": tongue_cut,
-            "fork_timber": fork_cut,
+            "fork_timber": with_print_clearance(fork_cut),
         },
         ticket=JointTicket(joint_type="tongue_and_fork_butt"),
         jointAccessories={},

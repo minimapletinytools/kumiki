@@ -15,6 +15,7 @@ from kumiki.timber import (
     TimberEnd,
 )
 from kumiki.construction import ButtJointTimberArrangement
+from kumiki.csg.print_clearance import with_print_clearance
 from kumiki.rule import (
     Numeric,
     safe_dot_product,
@@ -183,7 +184,7 @@ def cut_dropin_housed_butt_joint_on_face_aligned_timbers(
     return Joint(
         cuttings={
             housed_timber.ticket.path: housed_timber_cut_obj,
-            receiving_timber.ticket.path: receiving_timber_cut_obj
+            receiving_timber.ticket.path: with_print_clearance(receiving_timber_cut_obj)
         },
         ticket=JointTicket(joint_type="housed_butt"),
         jointAccessories={},

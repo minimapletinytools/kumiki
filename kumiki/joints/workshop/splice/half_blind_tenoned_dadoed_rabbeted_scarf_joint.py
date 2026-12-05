@@ -20,6 +20,7 @@ from kumiki.csg.cutcsg import (
 )
 from ..shavings import decompose_simple_polygon_into_convex_pieces
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 #: A stub tenon face is named and measurable. This joint has no shoulder plane, so the
@@ -309,7 +310,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
 
     return Joint(
         cuttings={
-            timber1.ticket.path: timber1_cut,
+            timber1.ticket.path: with_print_clearance(timber1_cut),
             timber2.ticket.path: timber2_cut,
         },
         ticket=JointTicket(joint_type="half_blind_tenoned_dadoed_rabbeted_scarf"),

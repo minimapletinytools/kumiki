@@ -62,6 +62,7 @@ from ..shavings.shavings import (
     scribe_face_plane_onto_centerline,
 )
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 @dataclass(frozen=True)
@@ -389,7 +390,7 @@ def cut_dovetail_corner_joint(arrangement: CornerJointTimberArrangement, distanc
     return Joint(
         cuttings={
             "dovetail_timber": dovetail_timber_cutting,
-            "socket_timber": socket_timber_cutting,
+            "socket_timber": with_print_clearance(socket_timber_cutting),
         },
         ticket=JointTicket(joint_type="dovetail_corner"),
         jointAccessories={},

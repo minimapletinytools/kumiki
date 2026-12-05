@@ -13,6 +13,7 @@ from kumiki.csg.cutcsg import (
     HALF_SPACE_PLANE, FeatureGroup, FeatureOverride, FeatureProperties, PrismFace, measured_against, prism_face_key,
 )
 from ..shavings import *
+from kumiki.csg.print_clearance import with_print_clearance
 from ..shavings.relief import (
     CrossJointScribeReliefConfig,
     chop_scribe_relief_and_apply,
@@ -270,7 +271,7 @@ def cut_plain_cross_lap_joint(
 
     lap_overlap = Abs(safe_dot_product(cutting_plane_normal_normalized, faceA_position - faceB_position))
     cuttings["timberA"] = replace(
-        cuttings["timberA"],
+        with_print_clearance(cuttings["timberA"]),
         assembly_freedom=AssemblyFreedom.translation(-cutting_plane_normal_normalized, freed_after=lap_overlap),
     )
     cuttings["timberB"] = replace(

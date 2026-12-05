@@ -25,16 +25,17 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Set, Tuple, Un
 import numpy as np
 
 from .cross_sections import PlaneFrame, PolygonRegions, _CannotCrossSection, _intersect, _sides, _square, _subtract, _union, area
-from .cutcsg import (CSGFeature, CSGParity, ConvexPolygonExtrusion, CutCSG, Cylinder, CylinderPart, Difference, ExtrusionCap,
+from .cutcsg import (CSGFeature, CSGParity, ConvexPolygonExtrusion, ConvexPolygonSimpleLoft, CutCSG, Cylinder, CylinderPart, Difference, ExtrusionCap,
                      FaceFeature, FeatureOverride, HalfSpace, HalfSpaceFeature, HasFeatures, Intersection, MidplaneFeature, PrismFace, map_feature_properties,
                      RectangularPrism, SimpleConvexPolygonExtrusionFeature, SimpleCylinderBarrelFeature,
-                     SimpleCylinderCapFeature, SimpleRectangularPrismFeature, SolidUnion, walk_csg_with_parity)
+                     SimpleCylinderCapFeature, SimpleLoftFeature, SimpleRectangularPrismFeature, SolidUnion,
+                     walk_csg_with_parity)
 from ..geometry import Plane
 from ..rule import Matrix, Numeric, Orientation, Transform, create_v2, create_v3
 from ..user_warnings import warn_user
 
 if TYPE_CHECKING:
-    from ..timber import Joint, PerfectTimberWithin
+    from ..timber import Cutting, Joint, PerfectTimberWithin
 
 #: Area, in square metres, below which a face's region counts as none.
 TINY_AREA = 1e-10
@@ -43,18 +44,24 @@ TINY_AREA = 1e-10
 @overload
 def with_print_clearance(csg: 'Joint', *faces: str, on: Optional['PerfectTimberWithin'] = None) -> 'Joint': ...
 @overload
+def with_print_clearance(csg: 'Cutting', *faces: str, on: None = None) -> 'Cutting': ...
+@overload
 def with_print_clearance(csg: CutCSG, *faces: str, on: None = None) -> CutCSG: ...
-def with_print_clearance(csg: Union[CutCSG, 'Joint'], *faces: str,
-                         on: Optional['PerfectTimberWithin'] = None) -> Union[CutCSG, 'Joint']:
+def with_print_clearance(csg: Union[CutCSG, 'Joint', 'Cutting'], *faces: str,
+                         on: Optional['PerfectTimberWithin'] = None) -> Union[CutCSG, 'Joint', 'Cutting']:
     """Return `csg` marked for print clearance: every face under it, or only the faces of a primitive
     named `faces` (as its features are named, e.g. "side.0").
 
     A Joint is returned with its cuts marked: on every timber, or only `on`; whole, or only the faces
-    named (a joint's names, e.g. "mortise_left").
+    named (a joint's names, e.g. "mortise_left"). A Cutting is returned with its whole cut marked.
     """
-    from ..timber import Joint
+    from ..timber import Cutting, Joint
     if isinstance(csg, Joint):
         return _joint_with_print_clearance(csg, faces, on)
+    if isinstance(csg, Cutting):
+        if faces or on is not None:
+            raise ValueError("a Cutting is marked whole; name faces on its joint instead")
+        return csg if csg.negative_csg is None else replace(csg, negative_csg=with_print_clearance(csg.negative_csg))
     if on is not None:
         raise ValueError("`on` picks a joint's timber; a CSG node has none")
     if not faces:
@@ -229,6 +236,8 @@ def _can_move(owner: CutCSG, feature: CSGFeature) -> bool:
         return isinstance(feature, SimpleRectangularPrismFeature)
     if isinstance(owner, ConvexPolygonExtrusion):
         return isinstance(feature, SimpleConvexPolygonExtrusionFeature)
+    if isinstance(owner, ConvexPolygonSimpleLoft):
+        return isinstance(feature, SimpleLoftFeature)
     if isinstance(owner, Cylinder):
         return isinstance(feature, (SimpleCylinderCapFeature, SimpleCylinderBarrelFeature))
     if isinstance(owner, HalfSpace):
@@ -257,6 +266,8 @@ def _moved(owner: CutCSG, feature: CSGFeature, grow: float) -> CutCSG:
         return _moved_prism(owner, feature.face, grow)
     if isinstance(owner, ConvexPolygonExtrusion) and isinstance(feature, SimpleConvexPolygonExtrusionFeature):
         return _moved_extrusion(owner, feature.key, grow)
+    if isinstance(owner, ConvexPolygonSimpleLoft) and isinstance(feature, SimpleLoftFeature):
+        return _moved_loft(owner, feature.key, grow)
     if isinstance(owner, Cylinder):
         part = feature.part if isinstance(feature, SimpleCylinderCapFeature) else CylinderPart.BARREL
         if part is CylinderPart.BARREL:
@@ -297,30 +308,70 @@ def _moved_extrusion(extrusion: ConvexPolygonExtrusion, key, grow: float) -> Con
     return replace(extrusion, points=_offset_side(extrusion.points, key, grow))
 
 
+def _moved_loft(loft: ConvexPolygonSimpleLoft, key, grow: float) -> ConvexPolygonSimpleLoft:
+    bottom_z, top_z = float(loft.bottom_points_z_pos), float(loft.top_points_z_pos)
+    height = top_z - bottom_z
+    if key in (ExtrusionCap.TOP, ExtrusionCap.BOTTOM):
+        # A cap moves out along Z; its profile follows the sides so they stay flat.
+        at_top = key is ExtrusionCap.TOP
+        near, far = (loft.top_points, loft.bottom_points) if at_top else (loft.bottom_points, loft.top_points)
+        ratio = grow / abs(height)
+        moved = [create_v2(*(float(a[i]) + (float(a[i]) - float(b[i])) * ratio for i in range(2))) for a, b in zip(near, far)]
+        outward = np.sign(height) * grow  # along Z, away from the other cap
+        if at_top:
+            return replace(loft, top_points=moved, top_points_z_pos=top_z + outward)
+        return replace(loft, bottom_points=moved, bottom_points_z_pos=bottom_z - outward)
+    # A side moves `grow` square to itself: further along each profile, as far as the side leans.
+    count = len(loft.bottom_points)
+    b0, b1 = (np.array([float(p[0]), float(p[1]), bottom_z]) for p in (loft.bottom_points[key], loft.bottom_points[(key + 1) % count]))
+    t0, t1 = (np.array([float(p[0]), float(p[1]), top_z]) for p in (loft.top_points[key], loft.top_points[(key + 1) % count]))
+    span = b1 - b0 if np.linalg.norm(b1 - b0) > np.linalg.norm(t1 - t0) else t1 - t0
+    normal = np.cross(span, (t0 + t1) / 2 - (b0 + b1) / 2)
+    flat = np.linalg.norm(normal[:2]) / np.linalg.norm(normal)
+    if flat < 1e-9:
+        return loft
+    return replace(loft, bottom_points=_offset_side(loft.bottom_points, key, grow / flat),
+                   top_points=_offset_side(loft.top_points, key, grow / flat))
+
+
 def _offset_side(points: Sequence, side: int, grow: float) -> list:
     """A convex polygon with side `side` (from point `side` to the next) moved `grow` outward: its two
-    corners slide along the neighbouring sides to meet the moved line."""
+    corners slide along the neighbouring sides to meet the moved line. A repeated corner moves with
+    its twin, and a side of no length (two corners on one point) has nothing to move."""
     count = len(points)
     as_float = [np.array([float(point[0]), float(point[1])]) for point in points]
+    first, last = side, (side + 1) % count
+    if np.linalg.norm(as_float[last] - as_float[first]) < 1e-12:
+        return list(points)
     centre = sum(as_float) / count
-    start, end = as_float[side], as_float[(side + 1) % count]
+    start, end = as_float[first], as_float[last]
     run = (end - start) / np.linalg.norm(end - start)
     normal = np.array([run[1], -run[0]])
     if normal @ (start - centre) < 0:
         normal = -normal
-    moved_start, moved_end = start + normal * grow, end + normal * grow
 
-    def meet(corner_at: int, neighbour_from: int, on: np.ndarray) -> np.ndarray:
-        """Where the neighbouring side through `corner_at` meets the moved line."""
-        along = as_float[corner_at] - as_float[neighbour_from]
+    def twins(at: int, step: int) -> List[int]:
+        """`at` and the corners next to it, going `step`, on the same point."""
+        found = [at]
+        while len(found) < count and np.linalg.norm(as_float[(found[-1] + step) % count] - as_float[at]) < 1e-12:
+            found.append((found[-1] + step) % count)
+        return found
+
+    def meet(corner: np.ndarray, neighbour: np.ndarray, on: np.ndarray) -> np.ndarray:
+        """Where the neighbouring side, from `neighbour` to `corner`, meets the moved line."""
+        along = corner - neighbour
         denominator = run[0] * along[1] - run[1] * along[0]
         if abs(denominator) < 1e-12:
-            return as_float[corner_at] + normal * grow  # neighbour parallel: just slide the corner
-        offset = as_float[neighbour_from] - on
+            return corner + normal * grow  # neighbour parallel: just slide the corner
+        offset = neighbour - on
         t = (offset[0] * along[1] - offset[1] * along[0]) / denominator
         return on + run * t
 
     new_points = list(points)
-    new_points[side] = create_v2(*meet(side, (side - 1) % count, moved_start))
-    new_points[(side + 1) % count] = create_v2(*meet((side + 1) % count, (side + 2) % count, moved_end))
+    for corner, step, moved in ((first, -1, start + normal * grow), (last, 1, end + normal * grow)):
+        group = twins(corner, step)
+        neighbour = as_float[(group[-1] + step) % count]
+        point = create_v2(*meet(as_float[corner], neighbour, moved))
+        for index in group:
+            new_points[index] = point
     return new_points

@@ -12,6 +12,7 @@ from kumiki.csg.cutcsg import (
     HALF_SPACE_PLANE, FeatureGroup, FeatureOverride, FeatureProperties, HalfSpace, SolidUnion,
 )
 from ..cross.plain_cross_lap_joint import cut_plain_cross_lap_joint
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_plain_corner_lap_joint_on_plane_aligned_timbers(
@@ -98,7 +99,7 @@ def cut_plain_corner_lap_joint_on_plane_aligned_timbers(
 
     return Joint(
         cuttings={
-            "timberA": cutA,
+            "timberA": with_print_clearance(cutA),
             "timberB": cutB,
         },
         ticket=JointTicket(joint_type="plain_corner_lap"),

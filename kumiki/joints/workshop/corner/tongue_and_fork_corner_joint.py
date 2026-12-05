@@ -18,6 +18,7 @@ from ..shavings.build_a_butt import (
     locate_mortise_timber_shoulder_plane_from_centerline_towards_tenon_timber,
 )
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
+from kumiki.csg.print_clearance import with_print_clearance
 
 #: A tongue's faces are named, measurable, and meet the shoulder plane where the
 #: tongue leaves the timber it stands on -- its base arris, which is nowhere else.
@@ -301,7 +302,7 @@ def cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers(
     return Joint(
         cuttings={
             "tongue_timber": tongue_cut,
-            "fork_timber": fork_cut,
+            "fork_timber": with_print_clearance(fork_cut),
         },
         ticket=JointTicket(joint_type="tongue_and_fork_corner"),
         jointAccessories={},

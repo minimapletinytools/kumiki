@@ -15,6 +15,7 @@ from kumiki.measuring import (
     mark_distance_from_end_along_centerline,
 )
 from ..shavings import *
+from kumiki.csg.print_clearance import with_print_clearance
 from ..shavings.build_a_butt import (
     SimplePegParameters,
     locate_mortise_timber_shoulder_plane_from_centerline_towards_tenon_timber,
@@ -604,9 +605,10 @@ def cut_splined_opposing_double_butt_joint_on_face_aligned_timbers(
 
     return Joint(
         cuttings={
-            "receiving_timber": receiving_cut,
-            "butt_timber_1": butt_1_cut,
-            "butt_timber_2": butt_2_cut,
+            # The spline is a loose tenon: its mortises in all three are the house.
+            "receiving_timber": with_print_clearance(receiving_cut),
+            "butt_timber_1": with_print_clearance(butt_1_cut),
+            "butt_timber_2": with_print_clearance(butt_2_cut),
         },
         ticket=JointTicket(joint_type="splined_opposing_double_butt"),
         jointAccessories=joint_accessories,

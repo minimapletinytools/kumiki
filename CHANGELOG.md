@@ -24,6 +24,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Print clearance: `with_print_clearance` marks a CSG's faces, some faces by name, or a joint's cuts (`on=` a timber);
   `export_cut_timber_stl`, `export_frame_stl` and `export_frame_3mf` take `clearance=` and move the marked faces back by
   it, leaving faces blended into the body.
+- The joint functions mark their house side for print clearance: mortises, sockets, forks, grooves and housings
+  take it, tenons, pegs, keys and wedges don't. A symmetric joint (laps, miters, finger joints) takes it on one
+  timber. `with_print_clearance` also takes a `Cutting`, marking its whole cut.
+- Print clearance moves a loft's faces, and an extrusion with a repeated corner no longer fails to export.
 - Every export function takes `scale=`, a ratio, for scale models; the print clearance is not scaled.
 
 ### kigumi

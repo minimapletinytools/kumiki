@@ -8,6 +8,7 @@ from kumiki.construction import *
 from kumiki.rule import *
 from kumiki.measuring import locate_top_center_position, locate_bottom_center_position
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_plain_miter_joint(arrangement: CornerJointTimberArrangement) -> Joint:
@@ -163,7 +164,7 @@ def cut_plain_miter_joint(arrangement: CornerJointTimberArrangement) -> Joint:
     )
 
     return Joint(
-        cuttings={"timberA": cutA, "timberB": cutB},
+        cuttings={"timberA": with_print_clearance(cutA), "timberB": cutB},
         ticket=JointTicket(joint_type="plain_miter"),
         jointAccessories={},
     )
