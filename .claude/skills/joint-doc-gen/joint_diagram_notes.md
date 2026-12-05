@@ -34,6 +34,9 @@ true when regenerating.
 - **Free sliding dovetail** and **Free tapered dovetail** (`cut_free_dovetail_joint`): turn the socket's plan view so the dovetail shape shows. No forward or backward length dimensions.
 - **Board in a grooved frame** (`cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers`): board thickness on the surface.
 
+- **Cross lap with narrowed mouths** (`cut_cross_lap_joint`): every view and the page renders look from `OFF_DIAGONAL` (or its mirror from below), not along the 45° diagonals, where the hidden-line pass lets an inner edge show through. Each mouth's width is measured on the cut face, between the corners where the other mouth's wall meets it.
+- **Cog** (`cut_simple_cog_cross_lap_joint`): the second timber is drawn from below with `timber_1_mouth_width` across its cut-back neck.
+
 ## Kept as drawn
 
 Tongue-and-fork corner, Drop-in dovetail, Lapped gooseneck splice, Cross lap, Cross-lap housing,

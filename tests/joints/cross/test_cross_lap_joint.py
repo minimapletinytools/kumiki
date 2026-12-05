@@ -337,18 +337,37 @@ class TestCrossLapJointMouths:
         # timberB is whole below timberA
         assert owner(4, 0, -5) == "B"
 
-    def test_default_relief_matches_the_plain_cross_lap(self):
+    def test_no_mouths_on_perfect_timbers_matches_the_plain_cross_lap(self):
         arrangement = _canonical_cross()
         plain = cut_plain_cross_lap_joint(arrangement, cut_ratio=scalar(1, 3))
         general = cut_cross_lap_joint(arrangement, cut_ratio=scalar(1, 3))
         for key in ("timberA", "timberB"):
             assert general.cuttings[key].negative_csg == plain.cuttings[key].negative_csg
 
+    def test_basic_mouths_are_four_fifths_of_the_other_timber(self):
+        # canonical timbers are 5" across, so the mouths are 4": timber1 spans z in [-2", 2"], timber2 [0, 4"]
+        arrangement = _canonical_cross()
+
+        def kept(joint, key, x, y, z) -> bool:
+            return _contains(joint.cuttings[key], create_v3(inches(x), inches(y), inches(z)))
+
+        lap = cut_basic_cross_lap_joint(arrangement)
+        assert not kept(lap, "timberA", scalar(19, 10), 0, scalar(3, 2))
+        assert kept(lap, "timberA", scalar(21, 10), 0, scalar(3, 2))
+        assert not kept(lap, "timberB", 0, scalar(19, 10), scalar(1, 2))
+        assert kept(lap, "timberB", 0, scalar(21, 10), scalar(1, 2))
+
+        cog = cut_basic_simple_cog_cross_lap_joint(arrangement)
+        assert not kept(cog, "timberA", scalar(19, 10), 0, scalar(1, 2))
+        assert kept(cog, "timberA", scalar(21, 10), 0, scalar(1, 2))
+        assert kept(cog, "timberB", 0, scalar(9, 4), scalar(1, 2))
+
     def test_invalid_mouths_raise(self):
         arrangement = _canonical_cross()
         diagonal = CrossLapJointDiagonalReliefConfig()
         with pytest.raises(AssertionError, match="CrossLapJointDiagonalReliefConfig"):
-            cut_cross_lap_joint(arrangement, timber_1_mouth_width=inches(3))
+            cut_cross_lap_joint(arrangement, timber_1_mouth_width=inches(3),
+                                relief=CrossJointScribeReliefConfig.cross_timber_1())
         with pytest.raises(AssertionError, match="CrossLapJointDiagonalReliefConfig"):
             cut_cross_lap_joint(arrangement, timber_2_mouth_width=inches(3), relief=None)
         with pytest.raises(AssertionError, match="timber_1_mouth_width"):

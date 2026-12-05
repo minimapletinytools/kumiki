@@ -440,6 +440,8 @@
           "finger_splice_joint",
           "butt_splice_joint",
           "cross_lap_joint",
+          "cross_lap_joint_with_mouths",
+          "simple_cog_cross_lap_joint",
           "house_joint",
           "plain",
           "with_stubby_tenons",
@@ -548,6 +550,24 @@
               "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\uff09"
             },
             "path": "basic_joints/cross_lap_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Cross lap joint with narrowed mouths",
+              "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\u30fb\u80f4\u4ed8\u304d\uff09"
+            },
+            "path": "basic_joints/cross_lap_joint_with_mouths",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Cog joint",
+              "ja": "\u6e21\u308a\u816e\uff08\u30b3\u30b0\uff09"
+            },
+            "path": "basic_joints/simple_cog_cross_lap_joint",
             "pattern_type": "frame",
             "tags": []
           },
@@ -792,7 +812,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "1618f206423a0c4b07c5d9ced3efb5b8e4ab99206ddde7f6d202da0a03a3aaa5",
+      "sha256": "1dc1224c2023fe9ecd71561233d3c4256ac80fa8808b6d06fcb91821be35c037",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -6175,7 +6195,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-05T03:15:01.859467+00:00",
+  "generated_at": "2026-12-05T03:30:29.830342+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

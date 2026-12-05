@@ -313,6 +313,20 @@ def _lateral_half_widths(timber: TimberLike, direction_global: Direction3D, roug
     return {1: support(timber, direction_2d), -1: support(timber, -direction_2d)}
 
 
+def get_cross_lap_spanned_widths(arrangement: CrossJointTimberArrangement) -> tuple[Numeric, Numeric]:
+    """Return (timber2's width across its length, timber1's width across its length), each measured
+    in the plane both timbers lie in: what timber1's and timber2's mouths span by default.
+    The timbers must be plane-aligned."""
+    lap_direction_global = arrangement.compute_normalized_timber_cross_product()
+
+    def width(timber: TimberLike) -> Numeric:
+        halves = _lateral_half_widths(
+            timber, cross_product(lap_direction_global, timber.get_length_direction_global()), rough=False)
+        return halves[1] + halves[-1]
+
+    return width(arrangement.timber2), width(arrangement.timber1)
+
+
 def _cut_diagonal_lap(
     layout: _LapLayout,
     timber_1_mouth_width: Optional[Numeric],
@@ -367,6 +381,11 @@ def _cut_diagonal_lap(
         )
         return {1: mouth_width / 2, -1: mouth_width / 2}
 
+    # TODO mouth offsets: a mouth is centered on the other timber's centerline. To offset one, add
+    # timber_1_mouth_offset / timber_2_mouth_offset (along acrossB / acrossA) and return unequal halves
+    # here, {1: width / 2 + offset, -1: width / 2 - offset}, asserting both stay within `spanned`.
+    # The diagonals and sectors below already take each side's half on its own; the mouth prism in
+    # _chop_lap_waste_local is centered on the crossing timber and would need shifting by the offset.
     mouth_q = mouth_half_widths(timber_1_mouth_width, perfect_q, "timber_1_mouth_width")
     mouth_y = mouth_half_widths(timber_2_mouth_width, perfect_y, "timber_2_mouth_width")
 
@@ -517,7 +536,7 @@ def cut_cross_lap_joint(
     cut_ratio: Numeric = scalar(1, 2),
     timber_1_mouth_width: Optional[Numeric] = None,
     timber_2_mouth_width: Optional[Numeric] = None,
-    relief: Optional[Union[CrossJointScribeReliefConfig, CrossLapJointDiagonalReliefConfig]] = CrossJointScribeReliefConfig.cross_timber_1(),
+    relief: Optional[Union[CrossJointScribeReliefConfig, CrossLapJointDiagonalReliefConfig]] = CrossLapJointDiagonalReliefConfig(),
 ) -> Joint:
     """
     Creates a cross-lap joint between two intersecting timbers, whose mouths may be narrower than
@@ -546,20 +565,22 @@ def cut_cross_lap_joint(
             timber2's centerline. None spans timber2.
         timber_2_mouth_width: Width of the mouth in timber2, measured across timber1 and centered on
             timber1's centerline. None spans timber1.
-        relief: A CrossJointScribeReliefConfig scribes one timber onto the other, None cuts no
-            relief, and a CrossLapJointDiagonalReliefConfig divides the timbers along diagonals.
-            A mouth width needs diagonal relief, which needs plane-aligned timbers.
+        relief: A CrossLapJointDiagonalReliefConfig (default) divides the timbers along diagonals,
+            and needs plane-aligned timbers. A CrossJointScribeReliefConfig scribes one timber onto
+            the other, and None cuts no relief; neither takes a mouth width.
 
     Returns:
         Joint object containing the two CutTimbers.
 
     Raises:
         AssertionError: If the timbers don't intersect, are parallel, cut_ratio or a mouth width is
-            out of range, or a mouth width is given without diagonal relief.
+            out of range, a mouth width is given without diagonal relief, or diagonal relief is
+            asked of timbers that are not plane-aligned.
     """
     return _cut_cross_lap(arrangement, cut_ratio, timber_1_mouth_width, timber_2_mouth_width, relief, "cross_lap")
 
 
+# TODO maybe deprecate: this is cut_cross_lap_joint without mouths and with scribe relief.
 def cut_plain_cross_lap_joint(
     arrangement: CrossJointTimberArrangement,
     cut_ratio: Numeric = scalar(1, 2),
@@ -571,6 +592,8 @@ def cut_plain_cross_lap_joint(
     Each timber has a portion relieved from it so they interlock at their crossing point,
     maintaining a flush outer face on both sides. By default material removal is split
     equally (half from each timber).
+
+    Implemented as cut_cross_lap_joint with no mouth widths.
 
     [![Cross lap](../../../assets/joint-drawings/cross-lap.svg)](../../../assets/joint-drawings/cross-lap.svg)
 
@@ -588,7 +611,7 @@ def cut_plain_cross_lap_joint(
     Raises:
         AssertionError: If the timbers don't intersect, are parallel, or cut_ratio is out of range.
     """
-    return _cut_cross_lap(arrangement, cut_ratio, None, None, relief, "plain_cross_lap")
+    return cut_cross_lap_joint(arrangement, cut_ratio, relief=relief)
 
 
 def cut_simple_cog_cross_lap_joint(
