@@ -30,6 +30,9 @@ def drawings():
     saved_modules = dict(sys.modules)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         slot = runner.load_slot_state(str(ROOT / "patterns" / "structures" / "learn_to_timber_frame_shed.py"))
+        # The drawings come from a finishing routine, after the frame is shown.
+        assert slot.frame.drawings == []
+        slot.frame = slot.frame.finish()
         state = runner.RunnerState(slots={"main": slot}, active_slot="main")
         runner.build_real_geometry(state, slot)
         yield runner.collect_drawings(slot.frame, None)

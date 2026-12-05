@@ -16,6 +16,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Changed
 - The dovetailed sawhorse example no longer generates drawings.
+- The timber frame shed example makes its drawings in a finishing routine, so Kigumi shows the frame without waiting for them.
+- Placing a drawing's dimensions is faster: each timber's extent and mesh are worked out once for all the drawings it is in, and the
+  sheet cells a timber covers are marked all at once. The shed's drawings now take about 3 seconds to dimension, down from about 9.
 
 #### Added
 - The timber frame shed example, now "Learn to timber frame shed", has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
