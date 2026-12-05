@@ -146,6 +146,8 @@ def test_a_timbers_extent_and_mesh_are_worked_out_once_for_every_drawing_of_it(b
     cut._triangle_mesh_global = None
     for _ in range(3):
         assert helpers.cut_extent(cut, 1.0) == (0.0, 1.0)
-        vertices, faces = auto_drawings._world_mesh(cut)
+        mesh = auto_drawings._world_mesh(cut)
+        assert mesh is not None
+        vertices, faces = mesh
         assert len(faces) == len(cut.get_triangle_mesh_global().faces)
     assert calls == ["extent", "mesh"]

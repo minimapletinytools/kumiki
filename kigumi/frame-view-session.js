@@ -1887,7 +1887,7 @@ class FrameViewSession {
             }
         };
         this.runnerSession.onLoadProgress = (message) => {
-            if (!this.isRefreshing && message.stage !== 'raisingFrame') return;
+            if (!this.isRefreshing) return;
             if (typeof message.stage !== 'string' || !/^[A-Za-z]+$/.test(message.stage)) return;
             this.postLoadingStage(message.stage, { processed: message.done || 0, total: message.total || 0 });
         };
