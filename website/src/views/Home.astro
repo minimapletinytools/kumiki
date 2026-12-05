@@ -23,20 +23,21 @@ const agenticSteps = agenticBench.map((step, i) => ({
 
 const featureDefs = [
   { id: 'joinery', page: '/joints', image: 'joint_splined_opposing.webp', second: 'joint_mitered_keyed_lap.webp' },
+  { id: 'program', anchor: '#agentic-workflow', image: 'feature_code.png', second: 'oscarshed_built.png' },
   { id: 'drawings', image: 'kigumi-shed-shop-drawing.webp', second: 'drawing_tenon_crosspiece.webp', beta: true },
   { id: 'assembly', image: 'feature_assembly.png', second: 'feature_assembly_2.png', beta: true },
   { id: 'preview', image: 'kigumi-dovetailed-sawhorse-parameters.webp', second: 'kigumi_angle_measure.webp' },
-  { id: 'program', image: 'feature_code.png', second: 'oscarshed_built.png' },
 ] as const;
 
 const features = featureDefs.map(({ id, image, second, ...rest }) => {
   const words = s.features[id];
   const page = 'page' in rest ? rest.page : undefined;
+  const anchor = 'anchor' in rest ? rest.anchor : undefined;
   const beta = 'beta' in rest ? rest.beta : false;
   return {
     id,
     ...words,
-    href: page ? localePath(lang, page) : undefined,
+    href: page ? localePath(lang, page) : anchor,
     link: 'link' in words ? words.link : undefined,
     status: beta ? s.beta : undefined,
     image: `${base}/photos/${image}`,
@@ -143,7 +144,7 @@ const gallery = galleryFiles.map(([key, file]) => ({
                 {feature.points.map((point) => <li>{point}</li>)}
               </ul>
               {feature.href && feature.link && (
-                <p class="panel-link"><a href={feature.href}>{feature.link} →</a></p>
+                <p class="panel-link"><a class="panel-cta" href={feature.href}>{feature.link}<span aria-hidden="true">→</span></a></p>
               )}
             </div>
             <div class="panel-media">
@@ -187,51 +188,37 @@ const gallery = galleryFiles.map(([key, file]) => ({
       </div>
     </section>
 
-    <section class="agents" id="ai-agents">
-      <div class="agents-header">
-        <h2>{s.agentsTitle}</h2>
-        <p class="section-lead">{s.agentsLead}</p>
-      </div>
-      <div class="agents-ways">
-        <div>
-          <h3>{s.kigumiAgentTitle}</h3>
-          <p>{s.kigumiAgentBody}</p>
-        </div>
-        <div>
-          <h3>{s.ownAgentTitle}</h3>
-          <p set:html={fill(s.ownAgentBody, { instructions: 'https://github.com/minimapletinytools/kumiki/blob/main/docs/agent_usage_instructions.md' })} />
-        </div>
-      </div>
-      <figure class="prompt">
-        <figcaption>{s.promptCaption}</figcaption>
-        <blockquote>{s.prompt}</blockquote>
-      </figure>
-    </section>
+  </div>
 
-    <section class="agentic" id="agentic-workflow">
-      <h2>{s.agenticTitle}</h2>
-      <p class="section-lead">{s.agenticLead}</p>
-      <ol class="agentic-steps">
-        {agenticSteps.map((step, i) => (
-          <li class="agentic-step">
-            <div class="agentic-text">
-              <p class="agentic-label">{fill(s.agenticPromptLabel, { n: String(i + 1) })}</p>
-              <blockquote class="agentic-prompt">{step.prompt}</blockquote>
-              <p class="agentic-label">{s.agenticChangesLabel}</p>
-              <pre class="agentic-diff" aria-label={s.agenticChangesLabel}><code set:html={step.diffHtml} /></pre>
-              <a class="agentic-source" href={benchSource + step.file}>{fill(s.agenticSourceLink, { file: step.file })}</a>
-            </div>
-            <figure class="agentic-shot">
-              <button class="thumb" type="button" data-lightbox-trigger aria-label={fill(s.galleryOpen, { alt: step.alt })}>
-                <img src={`${base}/photos/${step.image}`} alt={step.alt} loading="lazy" decoding="async" />
-              </button>
-              <figcaption>{step.caption}</figcaption>
-            </figure>
-          </li>
-        ))}
-      </ol>
-    </section>
+  <section class="band band-agentic">
+    <div class="band-inner">
+      <section class="agentic" id="agentic-workflow">
+        <h2>{s.agenticTitle}</h2>
+        <p class="section-lead">{s.agenticLead}</p>
+        <ol class="agentic-steps">
+          {agenticSteps.map((step, i) => (
+            <li class="agentic-step">
+              <div class="agentic-text">
+                <p class="agentic-label">{fill(s.agenticPromptLabel, { n: String(i + 1) })}</p>
+                <blockquote class="agentic-prompt">{step.prompt}</blockquote>
+                <p class="agentic-label">{s.agenticChangesLabel}</p>
+                <pre class="agentic-diff" aria-label={s.agenticChangesLabel}><code set:html={step.diffHtml} /></pre>
+                <a class="agentic-source" href={benchSource + step.file}>{fill(s.agenticSourceLink, { file: step.file })}</a>
+              </div>
+              <figure class="agentic-shot">
+                <button class="thumb" type="button" data-lightbox-trigger aria-label={fill(s.galleryOpen, { alt: step.alt })}>
+                  <img src={`${base}/photos/${step.image}`} alt={step.alt} loading="lazy" decoding="async" />
+                </button>
+                <figcaption>{step.caption}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  </section>
 
+  <div class="column">
     <section class="faq" id="faq">
       <h2>{s.faqTitle}</h2>
       <div class="faq-list">
@@ -427,7 +414,29 @@ const gallery = galleryFiles.map(([key, file]) => ({
   .kicker-status { margin-left: 0.45rem; vertical-align: middle; }
   .panel-heading { font-family: var(--serif); font-size: clamp(1.45rem, 2.4vw, 1.9rem); font-weight: 700; line-height: 1.2; }
   .panel-body { margin-top: 1rem; color: var(--ink-soft); }
-  .panel-link { margin: 1.15rem 0 0; font-weight: 500; }
+  .panel-link { margin: 1.6rem 0 0; }
+  .panel-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.4rem;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font: 600 1.08rem/1.2 var(--sans, sans-serif);
+    text-decoration: none;
+    box-shadow: 0 3px 12px rgba(30, 31, 34, 0.18);
+    transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .panel-cta span { font-size: 1.25rem; transition: transform 0.15s ease; }
+  .panel-cta:hover {
+    background: var(--accent-deep);
+    color: #fff;
+    text-decoration: none;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(30, 31, 34, 0.22);
+  }
+  .panel-cta:hover span { transform: translateX(3px); }
   .panel-points { list-style: none; padding: 0; margin: 1.5rem 0 0; }
   .panel-points li {
     padding: 0.6rem 0 0.6rem 1.4rem;
@@ -484,7 +493,8 @@ const gallery = galleryFiles.map(([key, file]) => ({
   .thumb:hover img { transform: scale(1.03); }
 
   /* ── Agentic workflow ── */
-  .agentic { padding: 5.5rem 0 1rem; }
+  .band-agentic { background: var(--accent-tint); }
+  .agentic { padding: 0; }
   .agentic-steps { list-style: none; margin: 2.25rem 0 0; padding: 0; counter-reset: none; }
   .agentic-step {
     display: grid;
@@ -532,29 +542,6 @@ const gallery = galleryFiles.map(([key, file]) => ({
   .agentic-shot { margin: 0; }
   .agentic-shot .thumb { aspect-ratio: 16 / 10; }
   .agentic-shot figcaption { margin-top: 0.55rem; font-size: 0.85rem; color: var(--ink-soft); }
-
-  /* ── Agents ── */
-  .agents { padding: 5.5rem 0 1rem; }
-  .agents-ways {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-top: 2.25rem;
-    border-top: 1px solid var(--rule-strong);
-  }
-  .agents-ways > div { padding: 1.5rem 2.5rem 0 0; }
-  .agents-ways > div + div { padding: 1.5rem 0 0 2.5rem; border-left: 1px solid var(--rule); }
-  .agents-ways p { margin-top: 0.6rem; color: var(--ink-soft); }
-  .prompt {
-    margin: 2.5rem 0 0;
-    padding: 1.4rem 1.6rem;
-    background: var(--sheet);
-    border: 1px solid var(--rule-strong);
-    border-left: 3px solid var(--accent);
-    border-radius: var(--radius);
-    max-width: 52rem;
-  }
-  .prompt figcaption { font-size: 0.85rem; color: var(--ink-faint); margin-bottom: 0.4rem; }
-  .prompt blockquote { margin: 0; font-family: var(--serif); font-size: 1.1rem; line-height: 1.65; }
 
   /* ── FAQ ── */
   .faq { padding: 5.5rem 0 5rem; max-width: 52rem; }
@@ -626,12 +613,9 @@ const gallery = galleryFiles.map(([key, file]) => ({
     .feature-row--alt .panel-media { order: 0; }
     .hero { padding: 1.25rem 0 3rem; }
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .agents-ways { grid-template-columns: 1fr; }
     .agentic-step { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    .agents-ways > div, .agents-ways > div + div { padding: 1.5rem 0 0; border-left: 0; }
-    .agents-ways > div + div { margin-top: 1.5rem; border-top: 1px solid var(--rule); }
     .band-inner { padding: 3.5rem 1.5rem; }
-    .gallery, .agents, .faq { padding-top: 3.5rem; }
+    .gallery, .faq { padding-top: 3.5rem; }
   }
   @media (max-width: 560px) {
     .community span { flex-basis: 100%; }

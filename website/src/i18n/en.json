@@ -108,6 +108,7 @@
         "kicker": "Python in, frame out",
         "heading": "Frame designs are parametric programs",
         "body": "Timbers and joints are defined through python functions provided by kumiki. All code is parametric: Change a dimension and every joint that depends on it updates. Author your code agentically or by hand.",
+        "link": "See an agentic workflow example",
         "points": [
           "Joints are functions: precise, customizable and documented",
           "Patterns compose: the same brace can be used under each beam",
@@ -187,14 +188,6 @@
       "drawing_tenon_crosspiece": "Dimensioned shop drawing of a pegged tenon crosspiece",
       "kigumi_angle_measure": "Measuring a 90° roof overhang angle in Kigumi"
     },
-    "agentsTitle": "Design with an agent",
-    "agentsLead": "Frames are plain Python with exact dimensions, so a coding agent can write one from a description, build it, and look at what it made.",
-    "kigumiAgentTitle": "Kigumi’s agent",
-    "kigumiAgentBody": "The agent panel in the Kigumi app and the browser version edits your frame files, checks that they build, and looks at the view. Sign in to a Kigumi account, or use your own OpenRouter key.",
-    "ownAgentTitle": "Your own agent",
-    "ownAgentBody": "Claude Code, Codex and others can write frames too. Give them the <a href=\"{instructions}\">authoring instructions</a>, and turn on Kigumi’s MCP server in the app so they can build frames and see them.",
-    "promptCaption": "For example",
-    "prompt": "Make me a cute saw horse. It has 2 horizontal feet on a 1′×2′ footprint, with two vertical legs on top of the feet, and a horizontal beam resting on top of the 2 legs. There should also be a stretcher connecting the 2 legs in the middle. Join everything with mortise and tenon joinery with square pegs please!",
     "agenticTitle": "An agentic workflow",
     "agenticLead": "Three prompts to the agent, three versions of a bench. Each step shows what was asked, the bench as Kigumi drew it, and the key lines the agent changed in the frame's code.",
     "agenticPromptLabel": "Prompt {n}",
