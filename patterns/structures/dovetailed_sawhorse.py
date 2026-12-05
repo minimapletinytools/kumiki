@@ -1,7 +1,8 @@
 # Last checked on kumiki 0.9.0
 """Purpose
 -------
-Build a splayed-leg sawhorse and a router-template tool for its joinery.
+Build a splayed-leg sawhorse and a router-template tool for its joinery. The design is based on
+the sawhorses made by Paul Discoe.
 
 Concepts demonstrated — overview
 -------------------------------

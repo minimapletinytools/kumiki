@@ -6315,7 +6315,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 562,
+          "lineno": 534,
           "name": "dovetailed_sawhorse"
         }
       ],
@@ -6324,7 +6324,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/dovetailed_sawhorse.py",
-      "sha256": "317ceef8759a9cb24bbdc1be6c6de2a1b379d705bbed9d883d9d0843822cced9",
+      "sha256": "37400084cf100ff7946c4c414be577885c748fc8c1b8ffce2d5d6bbf13a74234",
       "title": {
         "en": "Dovetailed sawhorse",
         "ja": "\u87fb\u3067\u7d44\u3093\u3060\u99ac"
@@ -6545,7 +6545,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-05T04:02:46.526193+00:00",
+  "generated_at": "2026-12-05T18:14:48.480979+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
