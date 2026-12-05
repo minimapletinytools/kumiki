@@ -1,11 +1,34 @@
 
-# a variant of plain cross lap joint where the cutout on timber1 can 
-def cut_cog_cross_lap_joint(
+# timber 1 is the post, timber 2 is the nuki
+# allows no relief as the nuki must be perfect
+#
+#         |_______|
+#_______________________ < the size of this gap here is determined by the wedge parameters and the post width
+#            ___
+#___________|   |_______. < notch_depth
+#         |       |
+#             ^ notch_width
+
+def cut_nuki_joint_on_plane_aligned_timbers(
+    
     arrangement: CrossJointTimberArrangement,
-    cut_ratio: Numeric = scalar(1, 2),
-    relief: Optional[CrossJointScribeReliefConfig] = CrossJointScribeReliefConfig.cross_timber_1(),
+    notch_depth: Numeric = 0, 
+    notch_width: Optional[Numeric] = None # uses perfect size of timber 1 if not provided
+
+    # put these in a wedge parameter object
+    wedge_small_width: Numeric,
+    wedge_angle: Numeric = degrees(10),
+    wedge_style: (enum DOUBLE | SINGLE_FROM_NUKI_BOT_SIDE | SINGLE_FROM_NUKI_TOP_SIDE (default is double)
+    wedge_front_stickout: Numeric = 0
+    wedge_back_stickout: Numeric = 0
+
 ) -> Joint:
-    """
+  # assert notch_depth does not exceed nuki size
+  # assert notch_width does not exceed post perfect size
+  # assert nuki is perfect
+  # assert nuki passes through the center of the post and dosent' have nay side going past the sides of the post
+  # when cutting the hole through the post, make sure to cut to the rough dimensions since we don't do scribing we still need that material removed for the joint ot assemblel
+  # the gap for the wedges to go in is the  wedge_smal_width + post_width * sin(wedge_angle) or osmething like that. if it's a double wdege then its wedge_smal_width*2 + post_width * sin(wedge_angle)
 
 
 
