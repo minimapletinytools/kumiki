@@ -18,6 +18,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The dovetailed sawhorse example no longer generates drawings.
 - `kumiki/joints/workshop/cross/plain_cross_lap_joint.py` is now `cross_lap_joint.py`.
 - `cut_plain_cross_lap_joint` is `cut_cross_lap_joint` with scribe relief; its joints' type is now `cross_lap`.
+- The timber frame shed example makes its drawings in a finishing routine, so Kigumi shows the frame without waiting for them.
+- Placing a drawing's dimensions is faster: each timber's extent and mesh are worked out once for all the drawings it is in, and the
+  sheet cells a timber covers are marked all at once. The shed's drawings now take about 3 seconds to dimension, down from about 9.
 
 #### Added
 - `cut_cross_lap_joint`: a cross lap whose mouths (`timber_1_mouth_width`, `timber_2_mouth_width`) may be narrower than
