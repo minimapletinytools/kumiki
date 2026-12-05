@@ -9,7 +9,7 @@ from kumiki.timber import *
 from kumiki.construction import *
 from kumiki.rule import *
 from kumiki.measuring import get_center_point_on_face_global
-from .plain_cross_lap_joint import cut_plain_cross_lap_joint
+from .cross_lap_joint import cut_plain_cross_lap_joint
 from kumiki.csg.print_clearance import without_print_clearance
 from ..shavings import *
 

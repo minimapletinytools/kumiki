@@ -16,8 +16,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Changed
 - The dovetailed sawhorse example no longer generates drawings.
+- `kumiki/joints/workshop/cross/plain_cross_lap_joint.py` is now `cross_lap_joint.py`.
 
 #### Added
+- `cut_cross_lap_joint`: a cross lap whose mouths (`timber_1_mouth_width`, `timber_2_mouth_width`) may be narrower than
+  the timbers they receive, with `CrossLapJointDiagonalReliefConfig` relief: the wood around where the mouths cross
+  is divided between the timbers along diagonals to the corners where their side faces meet, perfect or rough
+  (`CrossLapDiagonalMarking`). `cut_simple_cog_cross_lap_joint`: a cog, lapped only into timber1. Both have patterns.
 - The timber frame shed example, now "Learn to timber frame shed", has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
 - `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
 - The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.

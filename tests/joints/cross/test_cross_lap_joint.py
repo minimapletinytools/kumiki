@@ -214,3 +214,144 @@ class TestCrossLapFeatures:
 
         assert any("crossing_" in name for name in self._derived_at(timberA, csg, 30, 0, 50))
         assert any("crossing_" in name for name in self._derived_at(timberA, csg, 30, 50, 25))
+
+
+def _contains(cutting: Cutting, point_global) -> bool:
+    return _render_cutting(cutting).contains_point(cutting.timber.transform.global_to_local(point_global))
+
+
+def _uncut_contains(timber, point_global) -> bool:
+    return timber.get_actual_csg_local().contains_point(timber.transform.global_to_local(point_global))
+
+
+def _canonical_cross(angle=None, rough=False, offset=inches(2)) -> CrossJointTimberArrangement:
+    """Return the canonical cross arrangement, with timber2 turned to `angle` from timber1 if given."""
+    from kumiki.example_shavings import RoughTimberConfig, create_canonical_example_cross_joint_timbers
+    config = RoughTimberConfig((inches(5, 2), inches(9, 4), inches(13, 4), inches(3))) if rough else None
+    arrangement = create_canonical_example_cross_joint_timbers(
+        lateral_offset=offset, timber_length=inches(30), timber_config=config)
+    if angle is None:
+        return arrangement
+    timber2 = arrangement.timber2
+    direction = create_v3(cos(angle), sin(angle), 0)
+    return CrossJointTimberArrangement(
+        timber1=arrangement.timber1,
+        timber2=create_timber(
+            length=timber2.length, size=timber2.size,
+            bottom_position=create_v3(0, 0, offset) - direction * timber2.length / 2,
+            length_direction=direction, width_direction=create_v3(0, 0, 1)),
+    )
+
+
+class TestCrossLapJointMouths:
+    """cut_cross_lap_joint with diagonal relief, and the cog."""
+
+    def test_mouths_and_diagonals_divide_the_crossing(self):
+        # timberA runs along x above timberB along y; both 10 wide, crossing at the origin, lapped z in [-4, 4].
+        timberA = create_centered_horizontal_timber(direction='x', length=100, size=(10, 10), zoffset=1)
+        timberB = create_centered_horizontal_timber(direction='y', length=100, size=(10, 10), zoffset=-1)
+        joint = cut_cross_lap_joint(
+            CrossJointTimberArrangement(timber1=timberA, timber2=timberB),
+            timber_1_mouth_width=scalar(6),
+            timber_2_mouth_width=scalar(4),
+            relief=CrossLapJointDiagonalReliefConfig(),
+        )
+        assert joint.ticket.joint_type == "cross_lap"
+        cutA, cutB = joint.cuttings["timberA"], joint.cuttings["timberB"]
+
+        def owner(x, y, z) -> str:
+            point = create_v3(scalar(x), scalar(y), scalar(z))
+            return ("A" if _contains(cutA, point) else "") + ("B" if _contains(cutB, point) else "")
+
+        # where the mouths cross (|x| < 3, |y| < 2), the cut ratio plane divides the timbers
+        assert owner(0, 0, 2) == "A"
+        assert owner(0, 0, -2) == "B"
+        assert owner(scalar(5, 2), scalar(3, 2), -2) == "B"
+        # past timberA's mouth along its length, timberA keeps its full height
+        for z in (2, -2):
+            assert owner(scalar(9, 2), 0, z) == "A"
+            assert owner(0, 4, z) == "B"
+            # the diagonal from (3, 2) to the corner (5, 5) is at y = 4.25 where x = 4.5
+            assert owner(scalar(9, 2), 4, z) == "A"
+            assert owner(scalar(9, 2), scalar(9, 2), z) == "B"
+            assert owner(scalar(-9, 2), -4, z) == "A"
+            assert owner(scalar(-9, 2), scalar(-9, 2), z) == "B"
+        # outside the lap's height and away from the crossing nothing is cut
+        assert owner(scalar(9, 2), 0, 5) == "A"
+        assert owner(0, 4, -5) == "B"
+        assert owner(8, 0, 0) == "A"
+        assert owner(0, 8, 0) == "B"
+
+    @pytest.mark.parametrize("angle, rough, cut_ratio, mouths, marking", [
+        (None, False, scalar(1, 2), (inches(3), inches(2)), CrossLapDiagonalMarking.ROUGH_X_ROUGH),
+        (None, False, scalar(1, 4), (inches(3), None), CrossLapDiagonalMarking.ROUGH_X_ROUGH),
+        (None, False, scalar(0), (None, inches(2)), CrossLapDiagonalMarking.ROUGH_X_ROUGH),
+        (degrees(60), False, scalar(1, 2), (inches(3), inches(2)), CrossLapDiagonalMarking.ROUGH_X_ROUGH),
+        (None, True, scalar(1, 2), (None, None), CrossLapDiagonalMarking.ROUGH_X_ROUGH),
+        (None, True, scalar(1), (inches(3), inches(2)), CrossLapDiagonalMarking.ROUGH_X_ROUGH),
+        (None, True, scalar(1, 2), (inches(3), inches(2)), CrossLapDiagonalMarking.PERFECT_X_PERFECT),
+        (None, True, scalar(1, 2), (None, None), CrossLapDiagonalMarking.PERFECT_X_ROUGH),
+        (None, True, scalar(3, 4), (inches(4), None), CrossLapDiagonalMarking.ROUGH_X_PERFECT),
+    ])
+    def test_every_point_of_the_crossing_stays_on_one_timber(self, angle, rough, cut_ratio, mouths, marking):
+        """Wood in both uncut timbers ends up in exactly one, and wood in only one is not cut."""
+        import random
+        arrangement = _canonical_cross(angle, rough)
+        joint = cut_cross_lap_joint(
+            arrangement, cut_ratio=cut_ratio,
+            timber_1_mouth_width=mouths[0], timber_2_mouth_width=mouths[1],
+            relief=CrossLapJointDiagonalReliefConfig(mark_diagonals_to=marking),
+        )
+        cutA, cutB = joint.cuttings["timberA"], joint.cuttings["timberB"]
+        rng = random.Random(0)
+        shared = 0
+        for _ in range(400):
+            point = create_v3(rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), rng.uniform(-0.09, 0.14))
+            in_A, in_B = _uncut_contains(arrangement.timber1, point), _uncut_contains(arrangement.timber2, point)
+            kept_A, kept_B = _contains(cutA, point), _contains(cutB, point)
+            if in_A and in_B:
+                shared += 1
+                assert kept_A != kept_B, f"{point.T} is in {'both' if kept_A else 'neither'}"
+            else:
+                assert (kept_A, kept_B) == (in_A, in_B), f"{point.T} was cut outside the crossing"
+        assert shared > 20
+
+    def test_simple_cog_laps_only_timber1(self):
+        timberA = create_centered_horizontal_timber(direction='x', length=100, size=(10, 10), zoffset=1)
+        timberB = create_centered_horizontal_timber(direction='y', length=100, size=(10, 10), zoffset=-1)
+        joint = cut_simple_cog_cross_lap_joint(
+            CrossJointTimberArrangement(timber1=timberA, timber2=timberB), timber_1_mouth_width=scalar(6))
+        assert joint.ticket.joint_type == "simple_cog_cross_lap"
+        cutA, cutB = joint.cuttings["timberA"], joint.cuttings["timberB"]
+
+        def owner(x, y, z) -> str:
+            point = create_v3(scalar(x), scalar(y), scalar(z))
+            return ("A" if _contains(cutA, point) else "") + ("B" if _contains(cutB, point) else "")
+
+        # the mouth (|x| < 3) runs through timberA's width and down the whole lap (z in [-4, 4])
+        for y in (0, 4):
+            for z in (-3, 3):
+                assert owner(0, y, z) == "B"
+                # beside the mouth, timberB is cut back to pass through it
+                assert owner(4, y, z) == "A"
+        # timberB is whole below timberA
+        assert owner(4, 0, -5) == "B"
+
+    def test_default_relief_matches_the_plain_cross_lap(self):
+        arrangement = _canonical_cross()
+        plain = cut_plain_cross_lap_joint(arrangement, cut_ratio=scalar(1, 3))
+        general = cut_cross_lap_joint(arrangement, cut_ratio=scalar(1, 3))
+        for key in ("timberA", "timberB"):
+            assert general.cuttings[key].negative_csg == plain.cuttings[key].negative_csg
+
+    def test_invalid_mouths_raise(self):
+        arrangement = _canonical_cross()
+        diagonal = CrossLapJointDiagonalReliefConfig()
+        with pytest.raises(AssertionError, match="CrossLapJointDiagonalReliefConfig"):
+            cut_cross_lap_joint(arrangement, timber_1_mouth_width=inches(3))
+        with pytest.raises(AssertionError, match="CrossLapJointDiagonalReliefConfig"):
+            cut_cross_lap_joint(arrangement, timber_2_mouth_width=inches(3), relief=None)
+        with pytest.raises(AssertionError, match="timber_1_mouth_width"):
+            cut_cross_lap_joint(arrangement, timber_1_mouth_width=inches(6), relief=diagonal)
+        with pytest.raises(AssertionError, match="timber_2_mouth_width"):
+            cut_cross_lap_joint(arrangement, timber_2_mouth_width=scalar(0), relief=diagonal)
