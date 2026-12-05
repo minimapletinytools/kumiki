@@ -139,6 +139,17 @@ def test_the_beam_template_s_corners_are_chamfered_unless_asked_not_to(sawhorse)
     chamfered = volume({})    # on by default
     t = module.ROUTER_TEMPLATE.resolve({})
     thickness = float(t.length("top_depth") + t.length("bottom_depth"))
-    corner = float(module.CORNER_CHAMFER)
-    # Each chamfer leaves a corner triangle of template, at most half a square of the chamfer's size.
-    assert 0 < chamfered - plain <= 4 * corner * corner / 2 * thickness * 1.01
+    along_ends, along_flanks = (float(size) for size in module.CORNER_CHAMFER)
+    # Each chamfer leaves a corner triangle of template, at most half the rectangle of its two sides.
+    assert 0 < chamfered - plain <= 4 * along_ends * along_flanks / 2 * thickness * 1.01
+
+
+def test_the_chamfer_runs_further_along_the_ends_than_the_flanks(sawhorse):
+    import numpy as np
+    module = sawhorse[0]
+    # A tall opening: its top and bottom are the short edges, facing up and down.
+    tall = [(0.0, 0.0), (0.03, 0.0), (0.03, 0.1), (0.0, 0.1)]
+    sizes = module._ends_and_flanks(tall, np.array([0.0, 1.0]), 0.010, 0.005)
+    assert sizes == [0.010, 0.005, 0.010, 0.005]
+    corners = module._chamfer(tall, sizes)
+    assert corners[:2] == pytest.approx([(0.0, 0.005), (0.010, 0.0)])
