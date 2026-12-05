@@ -204,6 +204,17 @@ def test_invalid_parameters_raise():
         _cut(front=7)
 
 
+def test_notch_depth_is_limited_by_the_room_the_wedges_leave():
+    """A single wedge leaves wedge_small_width; a double leaves the whole gap, 2 * 1/4 + 1 here."""
+    single = NukiWedgeStyle.SINGLE_FROM_NUKI_BOTTOM_SIDE
+    _cut(style=single, small=scalar(1, 2), notch_depth=scalar(1, 2))
+    with pytest.raises(AssertionError, match="wedge gap, wedge_small_width"):
+        _cut(style=single, small=scalar(1, 2), notch_depth=scalar(3, 4))
+    _cut(small=scalar(1, 4), notch_depth=1.4)
+    with pytest.raises(AssertionError, match="wedge gap, 2"):
+        _cut(small=scalar(1, 4), notch_depth=1.6)
+
+
 def test_basic_nuki_joint_sizes_from_the_timbers():
     joint = cut_basic_practice_nuki_joint_on_plane_aligned_timbers(
         CrossJointTimberArrangement(timber1=_post(), timber2=_nuki()))

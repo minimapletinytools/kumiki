@@ -89,8 +89,9 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
 
     Raises:
         KumikiArrangementError: If the arrangement does not meet the requirements above.
-        AssertionError: If the notch or wedges do not fit, or the gap is too small for the
-            notched nuki to be inserted.
+        AssertionError: If the notch or wedges do not fit, or the nuki cannot pass over the ridge:
+            notch_depth must be no more than wedge_small_width for a single wedge, or than the
+            whole gap for a double wedge.
     """
     post = arrangement.timber1
     nuki = arrangement.timber2
@@ -164,8 +165,9 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
     widest_gap = (2 * small_width if is_double else small_width) + mortise_length * taper
     narrowest_gap = widest_gap if is_double else small_width
     assert widest_gap > 0, "the wedges have no thickness: set wedge_small_width or wedge_angle"
+    gap_rule = "2 * wedge_small_width + L * tan(wedge_angle)" if is_double else "wedge_small_width"
     assert safe_compare(narrowest_gap, notch_depth, Comparison.GE), (
-        f"the wedge gap ({narrowest_gap}) must be at least notch_depth ({notch_depth}) "
+        f"the wedge gap, {gap_rule} ({narrowest_gap}), must be at least notch_depth ({notch_depth}) "
         "for the nuki to pass over the ridge in the mortise"
     )
 
