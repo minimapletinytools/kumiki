@@ -440,6 +440,8 @@
           "finger_splice_joint",
           "butt_splice_joint",
           "cross_lap_joint",
+          "cross_lap_joint_with_mouths",
+          "simple_cog_cross_lap_joint",
           "house_joint",
           "plain",
           "with_stubby_tenons",
@@ -548,6 +550,24 @@
               "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\uff09"
             },
             "path": "basic_joints/cross_lap_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Cross lap joint with narrowed mouths",
+              "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\u30fb\u80f4\u4ed8\u304d\uff09"
+            },
+            "path": "basic_joints/cross_lap_joint_with_mouths",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Cog joint",
+              "ja": "\u6e21\u308a\u816e\uff08\u30b3\u30b0\uff09"
+            },
+            "path": "basic_joints/simple_cog_cross_lap_joint",
             "pattern_type": "frame",
             "tags": []
           },
@@ -792,7 +812,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "1618f206423a0c4b07c5d9ced3efb5b8e4ab99206ddde7f6d202da0a03a3aaa5",
+      "sha256": "1dc1224c2023fe9ecd71561233d3c4256ac80fa8808b6d06fcb91821be35c037",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -3847,7 +3867,9 @@
         },
         "pattern_names": [
           "cut_plain_cross_lap_house_joint",
-          "cut_plain_cross_lap_joint"
+          "cut_plain_cross_lap_joint",
+          "cut_cross_lap_joint",
+          "cut_simple_cog_cross_lap_joint"
         ],
         "patterns": [
           {
@@ -3869,11 +3891,29 @@
             "path": "cross/cut_plain_cross_lap_joint",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Cross lap joint with narrowed mouths",
+              "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\u30fb\u80f4\u4ed8\u304d\uff09"
+            },
+            "path": "cross/cut_cross_lap_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Cog joint",
+              "ja": "\u6e21\u308a\u816e\uff08\u30b3\u30b0\uff09"
+            },
+            "path": "cross/cut_simple_cog_cross_lap_joint",
+            "pattern_type": "frame",
+            "tags": []
           }
         ]
       },
       "relative_path": "cross/plain_cross_lap_joint_patterns.py",
-      "sha256": "abbc773fee4954c1ad2a1e546fedc4d5ae9f6fb72208357367b070588e14d16a",
+      "sha256": "a4a2942f9f0f59a6044586e567636e3e2ec9ead3045a1c7ea8ccd9909ad8305f",
       "title": {
         "en": "Cross lap joints",
         "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\uff09"
@@ -5991,7 +6031,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 559,
+          "lineno": 668,
           "name": "learn_to_timber_frame_shed"
         }
       ],
@@ -6000,7 +6040,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/learn_to_timber_frame_shed.py",
-      "sha256": "c0aa574b1605339e338d6a1e172720f9f5958e2e26224df2cd19db56f706c8ea",
+      "sha256": "22810e629ad5894e26cab3e8e7e77dcc93015b78d29edab0e46c730e7132868b",
       "title": {
         "en": "Learn to timber frame shed",
         "ja": "\u6728\u7d44\u307f\u306e\u5c0f\u5c4b"
@@ -6155,7 +6195,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-04T01:30:06.708724+00:00",
+  "generated_at": "2026-12-05T03:30:29.830342+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
