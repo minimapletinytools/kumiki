@@ -79,19 +79,22 @@ app.whenReady().then(async () => {
         check('with no project open, Project status offers Open Project, not Initialize Project',
             Boolean(startStatus && !startStatus.includes('Initialize Project')));
         check('the agent panel is open from the start', await wait(`!!document.querySelector('#slot-right iframe') && !document.querySelector('#slot-right').hidden`, 30000) === true);
-        // The status bar's info button: what this is, and where to find out more.
-        await js(`document.getElementById('status-about').click()`);
+        // The title bar: the logo in the corner, and ? for About.
+        check('the logo is in the top left corner', await js(`(() => { const logo = document.getElementById('titlebar-logo');
+            const box = logo.getBoundingClientRect(); return !logo.hidden && logo.naturalWidth > 0 && box.left < 20 && box.top < 20; })()`) === true);
+        await js(`document.getElementById('show-about').click()`);
         const about = await wait(`(() => {
-            const box = document.getElementById('confirm');
+            const box = document.getElementById('about');
             if (!box || box.hidden) return null;
-            return { message: document.getElementById('confirm-message').textContent,
-                detail: document.getElementById('confirm-detail').textContent, action: document.getElementById('confirm-ok').textContent };
+            return { title: document.getElementById('about-title').textContent, text: document.getElementById('about-text').textContent,
+                links: [...document.querySelectorAll('#about-links a')].map((a) => a.textContent), details: document.getElementById('about-details').textContent };
         })()`, 10000);
         await shot('about');
-        await js(`document.getElementById('confirm-cancel').click()`);
-        check('the info button says this is the web viewer for Kumiki, with a way to kumiki.build',
-            about && about.message === 'Kigumi in the browser' && about.detail.includes('viewer for Kumiki') && about.action === 'Go to kumiki.build'
-                && await wait(`document.getElementById('confirm').hidden`, 5000) === true, JSON.stringify(about));
+        await js(`document.getElementById('about-close').click()`);
+        check('? opens About: the About page\'s text, links to GitHub, Discord and GitHub Discussions, then the version and licences',
+            about && /^Kigumi \d+\.\d+\.\d+$/.test(about.title) && about.text.includes('Japanese carpentry')
+                && about.links.join(',') === 'GitHub,Discord,GitHub Discussions' && about.details.includes('kept in this browser')
+                && about.details.includes('Elastic License 2.0') && await js(`document.getElementById('about').hidden`) === true, JSON.stringify(about));
 
         // A share link (#publish=<id>) opens the frame read-only, with no project open. Needs a real
         // publish on the backend: KIGUMI_TEST_PUBLISH_ID.
