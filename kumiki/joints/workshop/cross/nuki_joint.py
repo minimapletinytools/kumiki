@@ -31,9 +31,8 @@ class NukiWedgeParameters:
 
          back stickout                front stickout
               |<->|                       |<->|
-               ___|_______________________|
-              |   |  ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾------|___
-              |___|_______________________|___|  <- wedge_small_width, measured where the
+              |‾‾‾‾‾‾‾‾‾‾‾‾‾‾-------------_____
+              |_______________________________|  <- wedge_small_width, measured where the
                   |          post         |         wedge leaves the post
 
     Attributes:
