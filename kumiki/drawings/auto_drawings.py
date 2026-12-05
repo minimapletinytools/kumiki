@@ -13,6 +13,7 @@ slid to where its two features stop. The cheapest try wins: a label or line over
 costs most, then landing on what is already placed, leaving the viewport, and distance from the work.
 """
 
+import weakref
 from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -549,25 +550,35 @@ class MaterialGrid:
         self.shape = (int((y1 - y0 + 2 * margin) / CELL_MM) + 1, int((x1 - x0 + 2 * margin) / CELL_MM) + 1)
         self.cells = np.zeros(self.shape, dtype=bool)
         for vertices, faces in meshes:
-            sheet = (view.to_sheet(vertices) - self.origin) / CELL_MM
-            for tri in faces:
-                self._fill(sheet[tri])
+            if len(faces):
+                sheet = (view.to_sheet(vertices) - self.origin) / CELL_MM
+                self._fill(sheet[np.asarray(faces)])
 
-    def _fill(self, tri: np.ndarray) -> None:
-        """Mark the cells whose centres a triangle (in cells) covers."""
-        lo = np.maximum(np.floor(tri.min(axis=0)).astype(int), 0)
-        hi = np.minimum(np.ceil(tri.max(axis=0)).astype(int), [self.shape[1] - 1, self.shape[0] - 1])
-        if (hi < lo).any():
-            return
-        xs, ys = np.meshgrid(np.arange(lo[0], hi[0] + 1) + 0.5, np.arange(lo[1], hi[1] + 1) + 0.5)
-        (ax, ay), (bx, by), (cx, cy) = tri
+    def _fill(self, triangles: np.ndarray) -> None:
+        """Mark the cells whose centres any of `triangles` (n, 3, 2, in cells) covers.
+
+        Triangles are tested together, grouped by the size of the cell window around them, rounded up
+        to powers of two so there are few groups.
+        """
+        lo = np.maximum(np.floor(triangles.min(axis=1)).astype(int), 0)
+        hi = np.minimum(np.ceil(triangles.max(axis=1)).astype(int), [self.shape[1] - 1, self.shape[0] - 1])
+        (ax, ay), (bx, by), (cx, cy) = (triangles[:, corner].T for corner in range(3))
         det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
-        if abs(det) < 1e-9:
-            return
-        l1 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / det
-        l2 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / det
-        inside = (l1 >= -1e-6) & (l2 >= -1e-6) & (1 - l1 - l2 >= -1e-6)
-        self.cells[lo[1]:hi[1] + 1, lo[0]:hi[0] + 1] |= inside
+        keep = (hi >= lo).all(axis=1) & (np.abs(det) >= 1e-9)
+        window = 1 << np.ceil(np.log2(np.maximum(hi - lo + 1, 1))).astype(int)
+        for width, height in np.unique(window[keep], axis=0):
+            group = np.nonzero(keep & (window[:, 0] == width) & (window[:, 1] == height))[0]
+            dx, dy = (offsets.ravel() for offsets in np.meshgrid(np.arange(width), np.arange(height)))
+            # Bounded batches keep a big group's arrays small.
+            for batch in np.array_split(group, max(1, len(group) * width * height // 2_000_000)):
+                x, y = lo[batch, 0, None] + dx, lo[batch, 1, None] + dy
+                xs, ys = x + 0.5, y + 0.5
+                a_x, a_y, b_x, b_y, c_x, c_y, d = (v[batch, None] for v in (ax, ay, bx, by, cx, cy, det))
+                l1 = ((b_y - c_y) * (xs - c_x) + (c_x - b_x) * (ys - c_y)) / d
+                l2 = ((c_y - a_y) * (xs - c_x) + (a_x - c_x) * (ys - c_y)) / d
+                inside = ((l1 >= -1e-6) & (l2 >= -1e-6) & (1 - l1 - l2 >= -1e-6)
+                          & (x <= hi[batch, 0, None]) & (y <= hi[batch, 1, None]))
+                self.cells[y[inside], x[inside]] = True
 
     def material(self) -> np.ndarray:
         """Return the centres of the cells with material on them, in sheet mm, (n, 2)."""
@@ -847,8 +858,18 @@ def sheet_views(drawing: Drawing, cuts: Sequence['CutTimber'], page: Page = SHEE
     return views
 
 
+# Each drawing a timber is in places dimensions clear of it; it is triangulated once for all of them.
+_WORLD_MESHES: 'weakref.WeakKeyDictionary[CutTimber, Optional[Mesh]]' = weakref.WeakKeyDictionary()
+
+
 def _world_mesh(cut: 'CutTimber') -> Optional[Mesh]:
     """Return a cut timber's world mesh, or None if it has none."""
+    if cut not in _WORLD_MESHES:
+        _WORLD_MESHES[cut] = _triangulate_world(cut)
+    return _WORLD_MESHES[cut]
+
+
+def _triangulate_world(cut: 'CutTimber') -> Optional[Mesh]:
     from ..csg.cutcsg import adopt_csg
     from ..csg.triangles import triangulate_cutcsg
 
