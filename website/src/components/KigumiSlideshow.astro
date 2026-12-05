@@ -119,11 +119,12 @@ const totalSlides = 1 + screenshots.length;
   let playing = !motion.matches;
   let visible = false;
   let hovered = false;
+  let focused = document.hasFocus();
   let timer: number;
 
   function schedule() {
     window.clearTimeout(timer);
-    if (playing && visible && !document.hidden && !hovered) {
+    if (playing && visible && !document.hidden && focused && !hovered) {
       timer = window.setTimeout(() => step(1), 8000);
     }
   }
@@ -169,6 +170,8 @@ const totalSlides = 1 + screenshots.length;
   root.addEventListener('pointerenter', (event) => { hovered = event.pointerType === 'mouse'; schedule(); });
   root.addEventListener('pointerleave', () => { hovered = false; schedule(); });
   document.addEventListener('visibilitychange', schedule);
+  window.addEventListener('focus', () => { focused = true; schedule(); });
+  window.addEventListener('blur', () => { focused = false; schedule(); });
   motion.addEventListener('change', () => { if (motion.matches) setPlaying(false); });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -211,6 +214,9 @@ const totalSlides = 1 + screenshots.length;
       req = fetch(url).then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json() as Promise<PackedFrame>;
+      }).catch((err) => {
+        modelCache.delete(url);
+        throw err;
       });
       modelCache.set(url, req);
     }
@@ -317,6 +323,10 @@ const totalSlides = 1 + screenshots.length;
         let currentGroup: import('three').Group | null = null;
         let rafId = 0;
         let activeLoadSeq = 0;
+        let contextLost = false;
+        let lastWidth = 0;
+        let lastHeight = 0;
+        let lastDpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
         // Direct 1-to-1 Kigumi-style spherical camera (no damping lag).
         const target = new THREE.Vector3();
@@ -342,10 +352,10 @@ const totalSlides = 1 + screenshots.length;
         }
 
         function scheduleRender() {
-          if (rafId || figures[0].hidden) return;
+          if (rafId || figures[0].hidden || contextLost) return;
           rafId = window.requestAnimationFrame(() => {
             rafId = 0;
-            if (figures[0].hidden) return;
+            if (figures[0].hidden || contextLost) return;
             applyCamera();
             renderer.render(scene, camera);
           });
@@ -435,6 +445,31 @@ const totalSlides = 1 + screenshots.length;
         canvas.addEventListener('pointerup', endPointer);
         canvas.addEventListener('pointercancel', endPointer);
         canvas.addEventListener('lostpointercapture', endPointer);
+        window.addEventListener('blur', () => {
+          pointers.clear();
+          dragMode = 'none';
+        });
+
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          contextLost = true;
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          pointers.clear();
+          dragMode = 'none';
+          canvas.classList.remove('ready');
+          if (poster) poster.classList.remove('hidden-poster');
+        });
+        canvas.addEventListener('webglcontextrestored', () => {
+          contextLost = false;
+          lastWidth = 0;
+          lastHeight = 0;
+          resize();
+          canvas.classList.add('ready');
+          if (poster) poster.classList.add('hidden-poster');
+        });
 
         canvas.addEventListener('wheel', (e) => {
           e.preventDefault();
@@ -446,13 +481,23 @@ const totalSlides = 1 + screenshots.length;
         }, { passive: false });
 
         function resize() {
-          if (!viewerRoot) return;
+          if (!viewerRoot || contextLost) return;
           const w = viewerRoot.clientWidth;
           const h = viewerRoot.clientHeight;
           if (w < 2 || h < 2) return;
-          camera.aspect = w / h;
-          camera.updateProjectionMatrix();
-          renderer.setSize(w, h, false);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          // Skip setSize when dimensions are unchanged so WebGL does not reallocate its drawing buffer.
+          if (w !== lastWidth || h !== lastHeight || dpr !== lastDpr) {
+            if (dpr !== lastDpr) {
+              lastDpr = dpr;
+              renderer.setPixelRatio(dpr);
+            }
+            lastWidth = w;
+            lastHeight = h;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          }
           scheduleRender();
         }
 
@@ -525,6 +570,7 @@ const totalSlides = 1 + screenshots.length;
             if (seq !== activeLoadSeq) return;
             cached = buildMerged(data);
             builtFrames.set(id, cached);
+            modelCache.delete(url);
           }
 
           if (currentGroup && currentGroup !== cached.group) currentGroup.visible = false;
@@ -535,9 +581,11 @@ const totalSlides = 1 + screenshots.length;
 
           resize();
           if (!cached.bounds.isEmpty()) fitCamera(cached.bounds);
-          renderer.render(scene, camera);
-          canvas.classList.add('ready');
-          if (poster) poster.classList.add('hidden-poster');
+          if (!contextLost) {
+            renderer.render(scene, camera);
+            canvas.classList.add('ready');
+            if (poster) poster.classList.add('hidden-poster');
+          }
           if (loadingBadge) loadingBadge.hidden = true;
         }
 
