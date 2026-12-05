@@ -230,7 +230,7 @@ app.whenReady().then(async () => {
         const newFrameTimbers = await wait(`${view}?.querySelectorAll('.lp-row-timber').length === 1 || null`, 240000);
         check('New Frame asks for a name, then makes, lists and shows the frame', framePrompt === 'my_frame'
             && Boolean(newFrame && newFrame.includes('def garden_shed(')) && newFrameRow === true && newFrameTimbers === true,
-            `${framePrompt}, row ${newFrameRow}, view ${newFrameTimbers}`);
+            `${framePrompt}, saved ${newFrame ? newFrame.includes('def garden_shed(') : newFrame}, row ${newFrameRow}, view ${newFrameTimbers}`);
         await shot('new-frame');
 
         await js(`(() => {
