@@ -52,3 +52,14 @@ From the joints page review (2026-12-03, PR #274), for `tools/render_joint_catal
 - Every joint gets a taken-apart view. When disassembly moves nothing (butts, miters), pull the timber that ends at the joint a little way off along its length (`separate=True`), so it's clear there's no joinery inside.
 - Nothing a joint adds (a wedge, a peg) may be hidden behind a timber. Turn the camera or flip a timber until it shows. **Wedged half-dovetail** reverses the mortise timber; **Angled butt** is viewed from the back right.
 - **Tongue-and-fork corner**: the corner sits in the middle of both views, with the pieces moving off evenly around it (`centered=True`).
+
+From the second joints page review (2026-12-04, PR #274):
+
+- In a taken-apart view, no two members that moved apart may cover each other's joinery on screen. `render_joint_catalog.py` checks this and widens the gap until they're clear; it prints any joint it can't clear. Check the taken-apart contact sheet after regenerating anyway.
+- **Kanawa-tsugi**: the pieces slide apart sideways, so they also lift apart vertically (`lift=1`).
+- Splines stay where they're assembled; the timbers and pegs come off them (`accessories_stay=True`).
+- Accessories (splines, wedges, pegs, keys) are a warmer wood than timbers, in both the renders and the diagrams.
+- Centerlines run across the whole timber, not just past the feature they locate.
+- When a measurement starts from a point in space with no corner there (an arc center), mark the point with a dot.
+- **Angled rectangular and round tenons**: both views look from the tenon side, so the shoulder shows.
+- **Sliding dovetail**: mark `dovetail_angle` on the tongue's end, from the line of the small width to the flank.
