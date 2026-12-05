@@ -5,7 +5,9 @@ the long-running runner (runner.py), which reads requests from stdin and writes 
 In Pyodide there are no processes, so the worker's child_process stand-in calls these instead:
 `run_command` for a one-shot command, and a `RunnerSession` per runner, fed one request at a time.
 
-Pyodide has no threads either: the runner's background jobs run after each reply instead.
+Pyodide has no threads either: the runner's background jobs run after the replies instead. Where the
+browser can suspend WebAssembly (JSPI), a job pauses each time it reports, so requests are answered
+while it runs; elsewhere it runs to its end first.
 """
 
 import contextlib
@@ -72,6 +74,10 @@ class _Lines(io.TextIOBase):
         return len(text)
 
 
+class _SessionEnded(BaseException):
+    """Raised in a paused job whose runner has been closed, to unwind it."""
+
+
 class _Threads:
     """threading, but a Thread's work waits to run until the session runs it (after each reply)."""
 
@@ -117,6 +123,10 @@ class RunnerSession:
             sys.stdout, sys.stderr = old_stdout, old_stderr
         self._runner.threading = _Threads(self._pending)
         self._runner._protocol_out = self._out
+        self._runner._job_reported = self._pause
+        # Given by run_jobs while a job runs: a function returning a promise to wait on, or None.
+        self._wait = None
+        self._running_jobs = False
         self._argv = argv
         self._state = None
         self.alive = True
@@ -136,6 +146,7 @@ class RunnerSession:
         runner = self._runner
         with self._streams():
             try:
+                runner.emit_load_progress("raisingFrame")
                 initial = runner.load_slot_state(self._argv[0])
                 self._state = runner.RunnerState(slots={"main": initial}, active_slot="main")
             except Exception as exc:  # noqa: BLE001 -- reported as the runner reports it
@@ -166,11 +177,44 @@ class RunnerSession:
                 if failed is not None and failed.kiwari_groups:
                     response["kiwari"] = runner._serialize_kiwari_for_slot(failed, stale=True)
                 runner.emit_message(response)
-            self.run_jobs()
         return self.alive
 
-    def run_jobs(self):
-        """Run the background jobs started so far, in order."""
-        while self._pending:
-            target, args, kwargs = self._pending.pop(0)
-            target(*args, **kwargs)
+    def has_jobs(self):
+        """Whether background jobs are waiting for run_jobs, and none are running."""
+        return bool(self._pending) and not self._running_jobs
+
+    def run_jobs(self, wait=None):
+        """Run the background jobs started so far, in order. `wait()` returns a promise for a job to
+        pause on each time it reports; it needs this call made so that Python can suspend (callPromising)."""
+        if self._running_jobs:
+            return
+        self._running_jobs = True
+        self._wait = wait
+        try:
+            while self._pending and self.alive:
+                target, args, kwargs = self._pending.pop(0)
+                with self._streams():
+                    target(*args, **kwargs)
+        except _SessionEnded:
+            self._pending.clear()
+        finally:
+            self._wait = None
+            self._running_jobs = False
+
+    def _pause(self):
+        """Let the worker answer other requests, then carry on with the job."""
+        if self._wait is None:
+            return
+        from pyodide.ffi import can_run_sync, run_sync
+
+        if not can_run_sync():
+            return
+        job_streams = sys.stdout, sys.stderr, sys.argv
+        # Other Python runs meanwhile, with its own streams.
+        sys.stdout, sys.stderr = sys.__stdout__, sys.__stderr__
+        try:
+            run_sync(self._wait())
+        finally:
+            sys.stdout, sys.stderr, sys.argv = job_streams
+        if not self.alive:
+            raise _SessionEnded()

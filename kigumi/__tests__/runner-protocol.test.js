@@ -41,6 +41,7 @@ function createRunnerClient(fixtureName = 'minimal_frame.py') {
   // Messages that arrive before anyone reads them. Several lines can land in
   // one chunk, and dropping the extras loses a `ready` behind a milestone.
   const pending = [];
+  const progress = [];
   const stderr = [];
 
   child.stdout.on('data', (chunk) => {
@@ -56,6 +57,12 @@ function createRunnerClient(fixtureName = 'minimal_frame.py') {
         try {
           parsed = JSON.parse(line);
         } catch (error) {
+          continue;
+        }
+        // What a load is doing now: kept apart, so replies are read as before.
+        if (parsed && parsed.type === 'load_progress') {
+          progress.push(parsed);
+          newlineIndex = buffer.indexOf('\n');
           continue;
         }
         const waiter = waiters.shift();
@@ -114,7 +121,7 @@ function createRunnerClient(fixtureName = 'minimal_frame.py') {
     }
   }
 
-  return { child, readMessage, request, shutdown, stderr };
+  return { child, readMessage, request, shutdown, stderr, progress };
 }
 
 async function waitForReadyAndCollectMilestones(client, timeoutMs = 15000) {
@@ -148,6 +155,8 @@ describe('runner protocol', () => {
       expect(Array.isArray(ready.commands)).toBe(true);
       expect(ready.commands).toContain('get_frame');
       expect(ready.commands).toContain('get_geometry');
+      // Before it runs the frame's code, the runner says so.
+      expect(client.progress.map((one) => one.stage)).toEqual(['raisingFrame']);
 
       const ping = await client.request('ping');
       expect(ping.ok).toBe(true);
@@ -162,6 +171,9 @@ describe('runner protocol', () => {
       expect(geometry1.result.kind).toBe('triangle-geometry');
       expect(Array.isArray(geometry1.result.meshes)).toBe(true);
       expect(geometry1.result.meshes.length).toBeGreaterThan(0);
+      // And, while it meshes, how far along it is.
+      const cutting = client.progress.filter((one) => one.stage === 'cuttingJoints');
+      expect(cutting[0]).toMatchObject({ done: 0, total: geometry1.result.meshes.length });
       const firstMesh = geometry1.result.meshes[0];
       expect(typeof firstMesh.memberKey).toBe('string');
       expect(typeof firstMesh.memberType).toBe('string');

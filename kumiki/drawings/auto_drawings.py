@@ -13,7 +13,6 @@ slid to where its two features stop. The cheapest try wins: a label or line over
 costs most, then landing on what is already placed, leaving the viewport, and distance from the work.
 """
 
-import weakref
 from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -858,23 +857,9 @@ def sheet_views(drawing: Drawing, cuts: Sequence['CutTimber'], page: Page = SHEE
     return views
 
 
-# Each drawing a timber is in places dimensions clear of it; it is triangulated once for all of them.
-_WORLD_MESHES: 'weakref.WeakKeyDictionary[CutTimber, Optional[Mesh]]' = weakref.WeakKeyDictionary()
-
-
 def _world_mesh(cut: 'CutTimber') -> Optional[Mesh]:
     """Return a cut timber's world mesh, or None if it has none."""
-    if cut not in _WORLD_MESHES:
-        _WORLD_MESHES[cut] = _triangulate_world(cut)
-    return _WORLD_MESHES[cut]
-
-
-def _triangulate_world(cut: 'CutTimber') -> Optional[Mesh]:
-    from ..csg.cutcsg import adopt_csg
-    from ..csg.triangles import triangulate_cutcsg
-
-    mesh = triangulate_cutcsg(adopt_csg(cut.timber.transform, Transform.identity(),
-                                        cut.render_timber_with_cuts_csg_local())).mesh
+    mesh = cut.get_triangle_mesh_global()
     return (np.asarray(mesh.vertices, float), np.asarray(mesh.faces, int)) if len(mesh.faces) else None
 
 

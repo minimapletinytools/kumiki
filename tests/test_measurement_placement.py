@@ -139,10 +139,15 @@ def test_a_timbers_extent_and_mesh_are_worked_out_once_for_every_drawing_of_it(b
     _, cut = beam
     calls = []
     monkeypatch.setattr(helpers, "_work_out_cut_extent", lambda *args: calls.append("extent") or (0.0, 1.0))
-    monkeypatch.setattr(auto_drawings, "_triangulate_world", lambda *args: calls.append("mesh"))
+    from kumiki.csg import triangles
+    triangulate = triangles.triangulate_cutcsg
+    monkeypatch.setattr(triangles, "triangulate_cutcsg", lambda csg: calls.append("mesh") or triangulate(csg))
     monkeypatch.setattr(helpers, "_CUT_EXTENTS", type(helpers._CUT_EXTENTS)())
-    monkeypatch.setattr(auto_drawings, "_WORLD_MESHES", type(auto_drawings._WORLD_MESHES)())
+    cut._triangle_mesh_global = None
     for _ in range(3):
         assert helpers.cut_extent(cut, 1.0) == (0.0, 1.0)
-        assert auto_drawings._world_mesh(cut) is None
+        mesh = auto_drawings._world_mesh(cut)
+        assert mesh is not None
+        vertices, faces = mesh
+        assert len(faces) == len(cut.get_triangle_mesh_global().faces)
     assert calls == ["extent", "mesh"]

@@ -409,6 +409,14 @@ class PythonRunnerSession {
             return;
         }
 
+        // What a load is doing now (runner.py emit_load_progress).
+        if (message.type === 'load_progress') {
+            if (typeof this.onLoadProgress === 'function') {
+                this.onLoadProgress(message);
+            }
+            return;
+        }
+
         if (typeof message.type === 'string' && message.type.startsWith('job_')) {
             if (typeof this.onJobEvent === 'function') {
                 this.onJobEvent(message);

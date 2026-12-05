@@ -98,27 +98,19 @@ def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float) -> Tuple[
 
 
 def _reach_along_length(cut_timber: 'CutTimber', stock_length: float) -> Optional[Tuple[float, float]]:
-    """Return how far the cut piece reaches along its length, on lines through a 3x3 grid across its
-    section, or None if it can't be told."""
-    from ..csg.edges_on_csg import crop_line_to_segments_on_csg
-    from ..geometry import Line
-    from ..rule import create_v3
+    """Return how far the cut piece's mesh reaches along its length, or None if it can't be told."""
+    import numpy as np
 
     timber = cut_timber.timber
-    root = cut_timber.render_timber_with_cuts_csg_local()
-    half_width, half_height = float(timber.size[0]) / 2, float(timber.size[1]) / 2
-    low, high = float("inf"), float("-inf")
-    for x in (-0.45, 0.0, 0.45):
-        for y in (-0.45, 0.0, 0.45):
-            line = Line(direction=create_v3(0, 0, 1), point=create_v3(x * half_width, y * half_height, stock_length / 2))
-            try:
-                pieces = crop_line_to_segments_on_csg(line, root, seed_reach=4 * stock_length)
-            except Exception:
-                return None
-            for piece in pieces or ():
-                for end in (piece.start, piece.end):
-                    low, high = min(low, float(end[2, 0])), max(high, float(end[2, 0]))
-    return (low, high) if low <= high else None
+    try:
+        vertices = np.asarray(cut_timber.get_triangle_mesh_global().vertices, float)
+    except Exception:
+        return None
+    if not len(vertices):
+        return None
+    along = (vertices - np.array(_floats(timber.get_bottom_position_global()))) @ np.array(
+        _floats(timber.get_length_direction_global()))
+    return float(along.min()), float(along.max())
 
 
 def _floats(vec) -> FloatList3:
