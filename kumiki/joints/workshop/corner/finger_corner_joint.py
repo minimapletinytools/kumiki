@@ -5,7 +5,7 @@ from kumiki.measuring import get_center_point_on_face_global
 from kumiki.rule import Numeric, safe_dot_product
 from kumiki.timber import AssemblyFreedom, Joint, JointTicket
 from ..shavings.fingers import finger_cutting, finger_slots, matched_span
-from kumiki.csg.print_clearance import with_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
 def cut_uniform_finger_corner_joint(
@@ -42,12 +42,12 @@ def cut_uniform_finger_corner_joint(
         return AssemblyFreedom.combine(AssemblyFreedom.translation(-along * sign, depth),
                                        AssemblyFreedom.translation(across * sign, thickness))
 
-    return Joint(cuttings={
+    return with_print_clearance_on_contacts(Joint(cuttings={
         "timber1": with_print_clearance(finger_cutting(first, arrangement.timber1_end, shoulder_global + along * depth,
                                                        depth, first_slots, freedom(1))),
         "timber2": finger_cutting(second, arrangement.timber2_end, get_center_point_on_face_global(first_outside, first),
                                   thickness, second_slots, freedom(-1)),
-    }, ticket=JointTicket(joint_type="finger_corner"))
+    }, ticket=JointTicket(joint_type="finger_corner")))
 
 
 cut_box_corner_joint = cut_uniform_finger_corner_joint

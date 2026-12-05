@@ -7,7 +7,7 @@ from kumiki.measuring import get_center_point_on_face_global
 from kumiki.rule import Numeric, V3, atan, safe_dot_product, safe_equality_test, scalar
 from kumiki.timber import AssemblyFreedom, Joint, JointTicket, TimberLongFace
 from ..shavings.fingers import finger_cutting, finger_slots, matched_span
-from kumiki.csg.print_clearance import with_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
 def cut_uniform_finger_splice_joint(
@@ -45,9 +45,9 @@ def cut_uniform_finger_splice_joint(
     sideways = AssemblyFreedom.bidirectional_translation(through, thickness)
     first_freedom = AssemblyFreedom.combine(AssemblyFreedom.translation(-along, finger_length), sideways)
     second_freedom = AssemblyFreedom.combine(AssemblyFreedom.translation(along, finger_length), sideways)
-    return Joint(cuttings={
+    return with_print_clearance_on_contacts(Joint(cuttings={
         "timber1": with_print_clearance(finger_cutting(first, arrangement.timber1_end, center_global + along * (finger_length / 2),
                                                        finger_length, first_slots, first_freedom)),
         "timber2": finger_cutting(second, arrangement.timber2_end, shoulder_global,
                                   finger_length, second_slots, second_freedom),
-    }, ticket=JointTicket(joint_type="finger_splice"))
+    }, ticket=JointTicket(joint_type="finger_splice")))

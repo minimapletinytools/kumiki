@@ -102,6 +102,70 @@ def without_print_clearance(cutting: 'Cutting', reason: str) -> 'Cutting':
     return replace(cutting, negative_csg=negative, print_clearance_unsupported=reason)
 
 
+def with_print_clearance_on_contacts(joint: 'Joint') -> 'Joint':
+    """`joint` with each cut face that lies on another of its timbers' uncut faces also marked, where
+    it slides along that face going together: the uncut side has nothing to move, so this side does.
+    Seats square to the way it goes together stay. A cutting tagged with no clearance is left."""
+    timbers = list({id(cutting.timber): cutting.timber for cutting in joint.cuttings.values()}.values())
+    cuttings = {}
+    for key, cutting in joint.cuttings.items():
+        if cutting.negative_csg is not None and not cutting.print_clearance_unsupported:
+            planes = [plane for other in timbers if other is not cutting.timber for plane in _uncut_planes(joint, other)]
+            freedom = cutting.assembly_freedom
+            slides = [np.array([float(v) for v in dof.direction]) for dof in freedom.translations] if freedom else []
+            cutting = replace(cutting, negative_csg=_mark_on_planes(cutting.negative_csg, cutting.timber, planes, slides))
+        cuttings[key] = cutting
+    return replace(joint, cuttings=cuttings)
+
+
+def _uncut_planes(joint: 'Joint', timber) -> List[Tuple[np.ndarray, float]]:
+    """The flat faces of `timber`'s stock (rough, as it renders) with the joint's end cuts but no other
+    cut, as global (unit normal, offset) planes: what nothing can mark."""
+    from ..timber import CutTimber
+    ends = [replace(cutting, negative_csg=None) for cutting in joint.cuttings.values() if cutting.timber is timber]
+    stock = CutTimber(timber, cuts=ends).render_timber_with_cuts_csg_local()
+    return [(normal, float(normal @ point)) for node, _ in walk_csg_with_parity(stock) if isinstance(node, HasFeatures)
+            for feature in node.get_declared_features()
+            for normal, point in [_global_plane(node, feature, timber) or (None, None)] if normal is not None]
+
+
+def _global_plane(node: CutCSG, feature: CSGFeature, timber) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+    """The face's (unit normal, point), global, or None if it isn't flat."""
+    plane = feature.locate_simple_unbounded(node) if _is_face(feature) else None
+    if not isinstance(plane, Plane):
+        return None
+    normal = np.array([float(v) for v in timber.transform.local_to_global_direction(plane.normal)])
+    return normal / np.linalg.norm(normal), np.array([float(v) for v in timber.transform.local_to_global(plane.point)])
+
+
+def _on_plane(face: Tuple[np.ndarray, np.ndarray], plane: Tuple[np.ndarray, float], tolerance: float = 1e-6) -> bool:
+    (normal, point), (n, offset) = face, plane
+    return abs(abs(normal @ n) - 1) < tolerance and abs(n @ point - offset) < tolerance
+
+
+def _mark_on_planes(node: CutCSG, timber, planes, slides) -> CutCSG:
+    if isinstance(node, HasFeatures):
+        names = []
+        for feature in node.get_declared_features():
+            located = _global_plane(node, feature, timber)
+            if located is None:
+                continue
+            if slides and all(abs(located[0] @ slide) > 0.5 for slide in slides):
+                continue  # a seat: it parts from its mate as the joint comes apart
+            if any(_on_plane(located, plane) for plane in planes):
+                names.append(feature.name)
+        return with_print_clearance(node, *names) if names else node
+    if isinstance(node, SolidUnion):
+        return replace(node, children=[_mark_on_planes(child, timber, planes, slides) for child in node.children])
+    if isinstance(node, Intersection):
+        return replace(node, left=_mark_on_planes(node.left, timber, planes, slides),
+                       right=_mark_on_planes(node.right, timber, planes, slides))
+    if isinstance(node, Difference):
+        return replace(node, base=_mark_on_planes(node.base, timber, planes, slides),
+                       subtract=[_mark_on_planes(child, timber, planes, slides) for child in node.subtract])
+    return node
+
+
 def _joint_with_print_clearance(joint: 'Joint', faces: Sequence[str], on) -> 'Joint':
     found: Set[str] = set()
     cuttings = {}
@@ -312,8 +376,8 @@ def _moved_extrusion(extrusion: ConvexPolygonExtrusion, key, grow: float) -> Con
     if key is ExtrusionCap.TOP:
         return extrusion if extrusion.end_distance is None else replace(extrusion, end_distance=extrusion.end_distance + grow)
     if key is ExtrusionCap.BOTTOM:
-        # start_distance runs along -Z: the bottom cap is at -start_distance.
-        return extrusion if extrusion.start_distance is None else replace(extrusion, start_distance=extrusion.start_distance + grow)
+        # The bottom cap is at z = start_distance (contains_point), so it moves out down -Z.
+        return extrusion if extrusion.start_distance is None else replace(extrusion, start_distance=extrusion.start_distance - grow)
     return replace(extrusion, points=_offset_side(extrusion.points, key, grow))
 
 

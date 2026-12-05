@@ -19,7 +19,7 @@ from kumiki.csg.cutcsg import (
     measured_against, side_key,
 )
 from ..shavings import *
-from kumiki.csg.print_clearance import with_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
 #: The dovetail's faces, by profile edge (see profile_at) and end. CROSSING, like a cross lap's: they
@@ -238,7 +238,7 @@ def cut_free_dovetail_joint(dovetail_timber: TimberLike, receiving_timber: Timbe
     tongue_cut = adopt_csg(dovetail.origin, dovetail_timber.transform, waste)
 
     # return the joint
-    return Joint(
+    return with_print_clearance_on_contacts(Joint(
         cuttings={
             "dovetail_timber": Cutting(timber=dovetail_timber, negative_csg=tongue_cut,
                                        label=CutCSGLabel("free_dovetail")),
@@ -247,4 +247,4 @@ def cut_free_dovetail_joint(dovetail_timber: TimberLike, receiving_timber: Timbe
         },
         ticket=JointTicket(joint_type="free_dovetail"),
         jointAccessories={},
-    )
+    ))

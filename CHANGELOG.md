@@ -11,6 +11,16 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Added
+- `with_print_clearance_on_contacts(joint)`: where a joint's cut face lies on another of its timbers' uncut faces and
+  slides along it going together, the cut face takes the print clearance, since the uncut side can't. The cross laps,
+  laps, tongue and fork, finger, dovetail and gooseneck joints use it.
+- The mitered and keyed lap and the multi cross lap mark their faces for print clearance, and no longer warn on export.
+
+#### Fixed
+- Print clearance moved a marked extrusion's bottom cap inward instead of out, leaving faces such as one wall of a through
+  mortise without clearance.
+
 #### Changed
 - The dovetailed sawhorse's beam router template guides all four sides by default, with its opening's corners
   chamfered (`chamfer_exiting_corners`). `sides` picks 2 sided instead: open between the left and right rails down

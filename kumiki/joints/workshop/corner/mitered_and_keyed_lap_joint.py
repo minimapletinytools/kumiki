@@ -15,6 +15,7 @@ from kumiki.measuring import (
     locate_into_face,
 )
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
@@ -244,7 +245,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     A_finger_indices = [i for i in range(num_laps) if i % 2 == 0]
     B_finger_indices = [i for i in range(num_laps) if i % 2 == 1]
 
-    def convert_finger_to_local(finger_global: RectangularPrism, target_timber: TimberLike, is_timber_a_finger: bool) -> CutCSG:
+    def convert_finger_to_local(finger_global: RectangularPrism, target_timber: TimberLike, is_timber_a_finger: bool) -> Difference:
         if is_timber_a_finger:
             opposing_timber = timberB
             opposing_inner_face_enum = timberB_inner_face_enum
@@ -401,16 +402,22 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     miter_half_plane_B = HalfSpace(normal=local_normalB, offset=local_offsetB, label=CutCSGLabel("miter_plane"))
 
     # Step 9: Combine cuts and return Joint
+    # Print clearance: the sockets (fingers taken away) grow and the fingers left stay. Between layers,
+    # where a socket meets a socket only timberA's takes it, so timberB's sockets take it on their sides
+    # and ends; where a finger meets a finger timberA's does. The miter takes it on timberA, as a plain
+    # miter; the key slots take none.
+    miter_half_plane_A = with_print_clearance(miter_half_plane_A)
     if A_fingers_in_timberA:
         miter_cut_A_with_fingers = Difference(
-            miter_half_plane_A, A_fingers_in_timberA, label=CutCSGLabel("miter_waste")
+            miter_half_plane_A, [replace(finger, base=with_print_clearance(finger.base, "cap.0", "cap.1"))
+                                 for finger in A_fingers_in_timberA], label=CutCSGLabel("miter_waste")
         )
     else:
         miter_cut_A_with_fingers = miter_half_plane_A
 
     voids_in_A = []
     if B_fingers_in_timberA:
-        voids_in_A.extend(B_fingers_in_timberA)
+        voids_in_A.extend(with_print_clearance(socket) for socket in B_fingers_in_timberA)
     if keys_in_timberA:
         voids_in_A.extend(keys_in_timberA)
 
@@ -428,7 +435,9 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
 
     voids_in_B = []
     if A_fingers_in_timberB:
-        voids_in_B.extend(A_fingers_in_timberB)
+        voids_in_B.extend(replace(socket, base=with_print_clearance(socket.base, "side.0", "side.1", "side.2", "side.3"),
+                                  subtract=[with_print_clearance(crop) for crop in socket.subtract])
+                          for socket in A_fingers_in_timberB)
     if keys_in_timberB:
         voids_in_B.extend(keys_in_timberB)
 
@@ -454,7 +463,6 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
             -directionA, freed_after=timberB.get_size_in_direction_3d(directionA)
         ),
         assembly_ordering=Ordering(0, 0),
-        print_clearance_unsupported=_NO_PRINT_CLEARANCE,
     )
 
     cutB = Cutting(
@@ -467,7 +475,6 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
             -directionB, freed_after=timberA.get_size_in_direction_3d(directionB)
         ),
         assembly_ordering=Ordering(0, 0),
-        print_clearance_unsupported=_NO_PRINT_CLEARANCE,
     )
 
     joint_accessories = {}
@@ -482,11 +489,6 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         ticket=JointTicket(joint_type="mitered_and_keyed_lap"),
         jointAccessories=joint_accessories,
     )
-
-
-# TODO mark the finger sockets: each layer face is a socket wall in both timbers, so clearing every
-# socket clears those faces twice.
-_NO_PRINT_CLEARANCE = "the mitered and keyed lap joint doesn't mark its faces for print clearance yet"
 
 
 # Aliases for Japanese joint functions

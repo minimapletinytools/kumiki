@@ -45,7 +45,7 @@ from kumiki.construction import (
 )
 from kumiki.measuring import locate_face
 from kumiki.user_warnings import warn_user
-from kumiki.csg.print_clearance import with_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
 def cut_tongue_and_groove_joint(
@@ -615,10 +615,10 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
         assembly_freedom=AssemblyFreedom.translation(-slide_dir, freed_after=escape_freed_after),
     )
 
-    return Joint(
+    return with_print_clearance_on_contacts(Joint(
         cuttings={
             butt_timber.ticket.path: butt_cutting,
             receiving_timber.ticket.path: with_print_clearance(receiving_cutting),
         },
         ticket=JointTicket(joint_type="sliding_dovetail"),
-    )
+    ))

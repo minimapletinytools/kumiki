@@ -8,7 +8,7 @@ from kumiki.timber import *
 from kumiki.construction import *
 from kumiki.rule import *
 from ..shavings import chop_lap_on_timber_ends
-from kumiki.csg.print_clearance import with_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
 def cut_plain_splice_lap_joint_on_aligned_timbers(
@@ -104,8 +104,8 @@ def cut_plain_splice_lap_joint_on_aligned_timbers(
         label=CutCSGLabel("splice_lap_cut"),
     )
 
-    return Joint(
+    return with_print_clearance_on_contacts(Joint(
         cuttings={"top_lap_timber": cut_top, "bottom_lap_timber": with_print_clearance(cut_bottom)},
         ticket=JointTicket(joint_type="plain_splice_lap"),
         jointAccessories={},
-    )
+    ))

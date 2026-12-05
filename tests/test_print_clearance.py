@@ -116,6 +116,13 @@ def test_an_extrusion_side_slides_its_corners_along_the_neighbouring_sides():
     assert 27 - grown.volume == pytest.approx(legs * legs / 2, rel=1e-6)
 
 
+@pytest.mark.parametrize("face", ["cap.0", "cap.1"])
+def test_an_extrusion_cap_moves_out_of_it(face):
+    square = ConvexPolygonExtrusion(points=[create_v2(0, 0), create_v2(1, 0), create_v2(1, 1), create_v2(0, 1)],
+                                    transform=Transform.identity(), start_distance=-0.5, end_distance=0.5)
+    assert mesh(cleared(with_print_clearance(square, face))).volume == pytest.approx(1 - C, rel=1e-6)
+
+
 @pytest.mark.parametrize("face, volume", [
     ("side.0", math.pi * (0.5 + C) ** 2 * 1),  # the barrel
     ("cap.1", math.pi * 0.25 * (1 + C)),
@@ -313,18 +320,37 @@ def test_a_loft_side_and_caps_move_square_to_themselves():
     assert taken == pytest.approx(exposed * C, rel=0.05)
 
 
-def test_a_keyed_lap_takes_no_clearance_and_exporting_it_with_one_warns():
+def _keyed_lap():
     from dataclasses import replace
-    from kumiki import CutTimber, TimberLongFace, cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches
+    from kumiki import TimberLongFace, cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches
     from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers
     from kumiki.rule import scalar
     arrangement = replace(create_canonical_example_right_angle_corner_joint_timbers(), front_face_on_timber1=TimberLongFace.RIGHT)
-    joint = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
+    return cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         arrangement=arrangement, num_laps=3, lap_thickness=inches(scalar(3, 4)),
         lap_start_distance_from_reference_miter_face=inches(scalar(1, 2)), distance_between_lap_and_outside=inches(scalar(1, 2)))
-    cutting = next(iter(joint.cuttings.values()))
-    cut = CutTimber.from_joints(cutting.timber, [joint])
-    with pytest.warns(UserWarning, match="mitered and keyed lap.*exported as drawn"):
+
+
+def test_a_keyed_lap_takes_clearance_on_both_timbers():
+    from kumiki import CutTimber
+    joint = _keyed_lap()
+    for cutting in joint.cuttings.values():
+        cut = CutTimber.from_joints(cutting.timber, [joint])
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            loose = _exported(cut, 0.0005)
+        assert loose.volume < _exported(cut).volume
+
+
+def test_a_cutting_without_clearance_is_exported_as_drawn_with_a_warning():
+    from dataclasses import replace
+    from kumiki import CutTimber
+    from kumiki.csg.print_clearance import without_print_clearance
+    post, _, joint = _post_and_beam()
+    joint = replace(joint, cuttings={key: without_print_clearance(cutting, "this one can't yet") if cutting.timber is post else cutting
+                                     for key, cutting in joint.cuttings.items()})
+    cut = CutTimber.from_joints(post, [joint])
+    with pytest.warns(UserWarning, match="this one can't yet.*exported as drawn"):
         loose = _exported(cut, 0.0005)
     assert loose.volume == pytest.approx(_exported(cut).volume, rel=1e-12)
     with warnings.catch_warnings():
@@ -332,12 +358,42 @@ def test_a_keyed_lap_takes_no_clearance_and_exporting_it_with_one_warns():
         _exported(cut)  # no clearance asked for: no warning
 
 
-def test_a_multi_cross_lap_takes_no_clearance():
-    from kumiki.csg.cutcsg import walk_csg_with_parity
+def test_a_multi_cross_lap_takes_clearance_on_every_timber():
+    from kumiki import CutTimber
     from patterns.cross.multi_cross_lap_joint_patterns import multi_cross_lap
     joint = multi_cross_lap()
-    for cutting in joint.cuttings.values():
-        assert "multi cross lap" in (cutting.print_clearance_unsupported or "")
-        assert cutting.negative_csg is not None
-        assert not any(feature.properties.print_clearance for node, _ in walk_csg_with_parity(cutting.negative_csg)
-                       if hasattr(node, "default_features") for feature in node.get_declared_features())
+    assert not any(cutting.print_clearance_unsupported for cutting in joint.cuttings.values())
+    for timber in {id(c.timber): c.timber for c in joint.cuttings.values()}.values():
+        cut = CutTimber.from_joints(timber, [joint])
+        assert _exported(cut, 0.0005).volume < _exported(cut).volume
+
+
+def _cross_lap(**kwargs):
+    from kumiki import cut_plain_cross_lap_joint
+    from kumiki.example_shavings import create_canonical_example_cross_joint_timbers
+    return cut_plain_cross_lap_joint(create_canonical_example_cross_joint_timbers(), **kwargs)
+
+
+def test_a_cross_lap_s_second_timber_clears_its_walls_against_the_first_s_uncut_sides():
+    from kumiki import CutTimber
+    from kumiki.csg.print_clearance import with_print_clearance_on_contacts
+    joint = _cross_lap()
+    second = joint.cuttings["timberB"]
+    cut, unmarked = CutTimber.from_joints(second.timber, [joint]), CutTimber.from_joints(second.timber, [_unmarked(joint)])
+    taken = _exported(cut).volume - _exported(cut, 0.0005).volume
+    assert taken > 0
+    assert _exported(unmarked, 0.0005).volume == pytest.approx(_exported(unmarked).volume, rel=1e-12)
+    # Only its walls: its floor lies on the first timber's floor, which takes the clearance there.
+    walls = with_print_clearance_on_contacts(_unmarked(joint))
+    walls_cut = CutTimber.from_joints(second.timber, [walls])
+    assert _exported(walls_cut).volume - _exported(walls_cut, 0.0005).volume == pytest.approx(taken, rel=1e-9)
+
+
+def test_contacts_leave_a_seat_square_to_the_way_the_joint_goes_together():
+    # A tenon's shoulders lie on the post's uncut face but part from it as the beam comes off.
+    from kumiki import CutTimber
+    from kumiki.csg.print_clearance import with_print_clearance_on_contacts
+    post, beam, joint = _post_and_beam()
+    contacts = with_print_clearance_on_contacts(joint)
+    assert _exported(CutTimber.from_joints(beam, [contacts]), 0.0005).volume == pytest.approx(
+        _exported(CutTimber.from_joints(beam, [joint])).volume, rel=1e-9)

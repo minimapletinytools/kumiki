@@ -16,7 +16,7 @@ from kumiki.csg.cutcsg import (
     FeaturePurpose, PrismFace, Profile, adopt_csg, measured_against, prism_face_key, with_purpose,
 )
 from ..shavings import *
-from kumiki.csg.print_clearance import with_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 from kumiki.timber_shavings import (
     are_timbers_plane_aligned,
     get_perfect_support_distance_from_centerline,
@@ -524,11 +524,11 @@ def _cut_cross_lap(
         assembly_freedom=AssemblyFreedom.translation(layout.cutting_plane_normal_global, freed_after=lap_overlap),
     )
 
-    return Joint(
+    return with_print_clearance_on_contacts(Joint(
         cuttings=cuttings,
         ticket=JointTicket(joint_type=joint_type),
         jointAccessories={},
-    )
+    ))
 
 
 def cut_cross_lap_joint(

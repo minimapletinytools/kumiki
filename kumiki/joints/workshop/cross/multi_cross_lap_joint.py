@@ -10,7 +10,7 @@ from kumiki.construction import *
 from kumiki.rule import *
 from kumiki.measuring import get_center_point_on_face_global
 from .cross_lap_joint import cut_plain_cross_lap_joint
-from kumiki.csg.print_clearance import without_print_clearance
+from kumiki.csg.print_clearance import with_print_clearance
 from ..shavings import *
 
 _LONG_FACES = (TimberFace.RIGHT, TimberFace.FRONT, TimberFace.LEFT, TimberFace.BACK)
@@ -29,9 +29,6 @@ def _find_long_face_aligned_with_direction(timber: TimberLike, direction: Direct
     assert best_face is not None and are_vectors_parallel(timber.get_face_direction_global(best_face), direction), \
         f"timber '{timber.ticket.path}' has no long face axis parallel to the starting face"
     return best_face.to.long_face()
-
-
-_NO_PRINT_CLEARANCE = "the multi cross lap joint doesn't mark its faces for print clearance yet"
 
 
 def cut_multi_cross_lap_joint_on_plane_aligned_timbers(
@@ -174,11 +171,12 @@ def cut_multi_cross_lap_joint_on_plane_aligned_timbers(
                 jointAccessories={},
             ))
 
-    # TODO which faces take print clearance here; the plain cross laps' marks are taken off for now.
+    # The cross laps keep their print clearance marks; a fill cut is the house round the timber it clears.
     joints = [
         Joint(
             cuttings={
-                key: without_print_clearance(replace(cutting, assembly_freedom=None), _NO_PRINT_CLEARANCE)
+                key: replace(with_print_clearance(cutting) if sub_joint.ticket.joint_type == "multi_cross_lap_fill" else cutting,
+                             assembly_freedom=None)
                 for key, cutting in sub_joint.cuttings.items()
             },
             ticket=sub_joint.ticket,
