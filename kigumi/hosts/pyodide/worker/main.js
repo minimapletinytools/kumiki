@@ -265,6 +265,7 @@ async function start() {
                 open: () => pickProject(),
                 recent: () => knownProjects.map((one) => ({ id: one.id, label: one.name, description: 'In this browser' })),
                 openRecent: async (id) => post({ type: 'web:requestOpen', id }),
+                openDefault: () => agentProjects().openDefault(),
             },
         }));
         kigumiApp = createKigumiApp({ extensionPath: '/kigumi', storagePath: `${DATA}/tools`, channel });

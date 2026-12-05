@@ -358,6 +358,13 @@ describe('row actions', () => {
     expect(findNode(tree, (node) => node.label === 'example').rowActions).toEqual(['viewSource', 'duplicate', 'openInViewer']);
   });
 
+  test('a project frame can be copied to another project where the host can do that', () => {
+    const model = new SidebarModel({ copyToProject: true });
+    model._state.frames = [{ filePath: '/ws/frame.py', relativePath: 'frame.py' }];
+    expect(findNode(model.getTree(), (node) => node.label === 'frame.py').rowActions)
+      .toEqual(['viewSource', 'openInViewer', 'copyToOtherProject', 'deleteFile']);
+  });
+
   test('every row action names a known action', () => {
     const model = new SidebarModel();
     model._state.frames = [{ filePath: '/ws/frame.py', relativePath: 'frame.py' }];

@@ -365,6 +365,9 @@ function openProject() {
             open: () => chooseWorkspaceFolder(),
             recent: () => recentFolders().map((one) => ({ id: one.path, label: one.name, description: tildePath(one.path) })),
             openRecent: (folder) => openRecentFolder(folder),
+            // A recent project's id is its folder.
+            folderOf: (folder) => folder,
+            openDefault: () => agentProjects().openDefault(),
         },
     }));
     kigumiApp = createKigumiApp({

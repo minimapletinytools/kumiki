@@ -39,6 +39,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - A print clearance field in the export options, for STL and 3MF exports and a member's STL.
 - A "scale output by" field in the export options, for every format.
 - Options can explain themselves in a tooltip on hover.
+- Make a Copy on a shared frame with no project open copies it into the default project, setting that up the
+  first time (the standalone app and the browser).
+- Copy to Another Project… on a frame copies it, with its measurements and parameter values, into a recent
+  project, renamed on a clash, and says what it uses from its project that wasn't copied (the standalone app).
 
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 
