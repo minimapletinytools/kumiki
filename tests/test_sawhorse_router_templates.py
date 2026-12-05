@@ -159,16 +159,20 @@ def test_the_two_sided_template_is_open_between_its_rails_down_to_the_cut(sawhor
     # The bit runs on past the opening's ends, at every height from the bottom of the cut (the wide
     # face) up through the template: two sided, it meets no template there; four sided, it does.
     from kumiki.csg.cross_sections import cross_section_polygons, face_cross_section
-    from kumiki.csg.cutcsg import adopt_csg
+    from kumiki.csg.cutcsg import ConvexPolygonExtrusion, ConvexPolygonSimpleLoft, FaceFeature, adopt_csg
+    from kumiki.geometry import Plane
     from kumiki.rule import create_v3
     module, frame, leg, joint = sawhorse
     beam = frame.cut_timbers[0].timber
     socket = joint.cuttings["receiving_timber"]
     dovetail = adopt_csg(beam.transform, None, socket.negative_csg)
+    assert isinstance(dovetail, (ConvexPolygonExtrusion, ConvexPolygonSimpleLoft))
     faces = {f.name: f for f in dovetail.get_declared_features()}
     neck = faces["dovetail_neck"].locate_simple_unbounded(dovetail)
     wide = faces["dovetail_wide_face"].locate_simple_unbounded(dovetail)
+    assert isinstance(neck, Plane) and isinstance(wide, Plane) and isinstance(faces["dovetail_wide_face"], FaceFeature)
     wide_face = face_cross_section(faces["dovetail_wide_face"], dovetail, None, wide.point, float(beam.length))
+    assert wide_face is not None
     (corners,) = cross_section_polygons(wide_face)
     centre = np.mean([np.array([float(v) for v in c]) for c in corners], axis=0)
     normal = np.array([float(v) for v in neck.normal])
