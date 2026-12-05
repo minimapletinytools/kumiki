@@ -9,6 +9,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
+
 ### kumiki
 
 #### Deprecated
@@ -61,6 +63,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   first time (the standalone app and the browser).
 - Copy to Another Project… on a frame copies it, with its measurements and parameter values, into a recent
   project, renamed on a clash, and says what it uses from its project that wasn't copied (the standalone app).
+
+#### Changed
+- Drawing views dash their dotted lines on screen: thinner, sparser, and even at any zoom or slant.
+- Needs kumiki 0.9.13, and upgrades an older 0.9 on open.
+
+#### Fixed
+- The VS Code extension failed to activate: a file it needs was left out of the package.
+- A sliding dimension set off from its features stays set off while it is dragged.
 
 ## [kumiki 0.9.12 / kigumi 0.9.15] - 2026-12-01
 
