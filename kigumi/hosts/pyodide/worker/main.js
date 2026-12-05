@@ -218,6 +218,12 @@ async function start() {
         const shared = kigumiApp.commands['kigumi.listShared']().find((one) => one.file === panel.filePath);
         return shared ? shared.id : null;
     }
+    /** The file of the example frame in the active tab, or null: the title bar offers to duplicate it. */
+    function exampleShown() {
+        const panel = connection && connection.activePanel;
+        if (!panel || !panel.filePath || !kigumiApp) return null;
+        return kigumiApp.commands['kigumi.isExampleFrame'](panel.filePath) ? panel.filePath : null;
+    }
     connection = new ShellConnection({
         transport: { send: post, onMessage: (callback) => { receive = callback; } },
         pages,
@@ -225,6 +231,7 @@ async function start() {
             // `path` is what the status bar shows; `root`, where its files are.
             workspace: project ? { name: project.name, path: project.name, root: project.dir } : null,
             web: { projectId: project ? project.id : null, sharedId: sharedShown() },
+            example: exampleShown(),
             status: shown,
             progress,
             version: `${packageJson.version} · browser`,

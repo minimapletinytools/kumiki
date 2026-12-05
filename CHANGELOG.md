@@ -17,9 +17,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The browser version has the Kigumi logo in its top left corner.
 - Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
   releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
+- An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
+- Duplicating an example or pattern with no project open copies it into the default project, setting that up the
+  first time (the app and the browser).
 
 #### Changed
 - About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
+- The app and the browser no longer list Go to Kumiki Website in the explorer; About links to it. VS Code keeps it.
 
 #### Fixed
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.

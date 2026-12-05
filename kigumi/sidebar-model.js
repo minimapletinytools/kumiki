@@ -615,7 +615,7 @@ class SidebarModel {
                 description: t('sidebar.noProject.desc'),
                 icon: 'info',
             });
-            return [hint, ...this._openProjectNodes(), this._websiteNode()];
+            return [hint, ...this._openProjectNodes(), ...this._websiteNodes()];
         }
         const isLocalDev = !!(initStatus && initStatus.projectStatus === 'local-dev');
         const hasProject = !!(initStatus && (initStatus.hasExistingProject || initStatus.isInitialized));
@@ -690,7 +690,7 @@ class SidebarModel {
             }
         }
 
-        nodes.push(this._websiteNode());
+        nodes.push(...this._websiteNodes());
 
         // Back to no project open, where the host can do that (the standalone app, not VS Code).
         const host = getHost();
@@ -706,6 +706,19 @@ class SidebarModel {
         }
 
         return nodes;
+    }
+
+    /** Whether `filePath` is one of the library's example frames (kumiki's or a dependency's). */
+    isLibraryExample(filePath) {
+        if (typeof filePath !== 'string' || !filePath) return false;
+        const target = path.resolve(filePath);
+        return [...this._state.shippedExamples, ...this._state.dependencyExamples]
+            .some((item) => item && typeof item.sourceFile === 'string' && path.resolve(item.sourceFile) === target);
+    }
+
+    // Where the host's own About links to the website (the app and the browser), not here as well.
+    _websiteNodes() {
+        return getHost().aboutLinksWebsite ? [] : [this._websiteNode()];
     }
 
     _websiteNode() {

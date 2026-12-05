@@ -359,6 +359,11 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
             return entryPath;
         },
         // For agents (agent/shared-tools.js): the frames opened from share links; null where there is no sharing.
+        // The title bar's Duplicate to Workspace, on an example frame's tab (the app and the browser).
+        'kigumi.isExampleFrame': (filePath) => sidebarModel.isLibraryExample(filePath),
+        'kigumi.duplicateExampleToWorkspace': (filePath) => (sidebarModel.isLibraryExample(filePath)
+            ? commands['kigumi.duplicatePatternToWorkspace']({ type: 'frameFile', key: `frame-file:library:${filePath}`, data: { sourceFile: filePath } })
+            : undefined),
         'kigumi.listShared': () => (publishes ? publishes.list().map((entry) => {
             const file = publishes.entryPath(entry.id);
             return { ...entry, link: publishes.link(entry.id), file, downloaded: Boolean(file && fs.existsSync(file)) };
@@ -631,6 +636,12 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 return;
             }
             const workspaceRoot = getWorkspaceRoot();
+            if (!workspaceRoot && host.projects && host.projects.openDefault) {
+                // None open: into the default project, set up the first time. Opening it builds the app
+                // again, so the duplicate runs in the new one; the library is outside any project.
+                await host.projects.openDefault();
+                return host.runCommand('kigumi.duplicatePatternToWorkspace', selectedElement);
+            }
             if (!workspaceRoot) {
                 host.showMessage('error', t('message.openWorkspaceFolderFirst'));
                 return;

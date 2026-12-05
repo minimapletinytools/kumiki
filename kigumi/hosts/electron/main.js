@@ -176,10 +176,18 @@ function shellStatus() {
         ]),
         autoRefresh: settings ? settings.get('viewer.autoRefreshOnFileChange', false) : false,
         update: updates && updates.available ? { version: updates.available.version } : null,
+        example: exampleShown(),
         recentFolders: recentFolders().map((one) => ({ ...one, shown: tildePath(one.path) })),
         // The menus run the keys; the shell shows them on the welcome page.
         keys: settings ? shellKeys(settings, { platform: process.platform, desktop: true, dispatch: false }) : null,
     };
+}
+
+/** The file of the example frame in the active tab, or null: the title bar offers to duplicate it. */
+function exampleShown() {
+    const panel = connection && connection.activePanel;
+    const isExample = kigumiApp && kigumiApp.commands['kigumi.isExampleFrame'];
+    return panel && panel.filePath && isExample && isExample(panel.filePath) ? panel.filePath : null;
 }
 
 /** The recent folders worth offering: still there, and not the one open. */

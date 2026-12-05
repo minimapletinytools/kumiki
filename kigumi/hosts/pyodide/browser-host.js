@@ -29,6 +29,7 @@ function createBrowserHost({ connection, workspaceFolder, settings, locale = 'en
         platform: /Mac/i.test((self.navigator && (self.navigator.platform || self.navigator.userAgent)) || '') ? 'darwin' : 'linux',
         ...createShellHostServices({ connection, settings, workspaceFolder, documents: editors, setProgress, log }),
         showsFileBrowser: true,
+        aboutLinksWebsite: true,
         // kumiki is the wheel the site was built with.
         bundlesKumiki: true,
         agentPanel,

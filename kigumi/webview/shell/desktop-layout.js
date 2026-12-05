@@ -106,6 +106,8 @@ export function createDesktopLayout({ core, command, showAbout }) {
         $('splitter-right').hidden = !showRight;
         $('toggle-right').classList.toggle('is-active', showRight);
         $('update-available').hidden = !state.update;
+        $('duplicate-example').hidden = !state.example;
+        $('duplicate-example').dataset.file = state.example || '';
         $('update-available').title = state.update ? `Kigumi ${state.update.version} is available` : '';
 
         const hasBottom = state.panels.some((panel) => panel.slot === 'bottom');
@@ -253,6 +255,10 @@ export function createDesktopLayout({ core, command, showAbout }) {
     $('toggle-right').addEventListener('click', () => command('toggleAgent'));
     $('toggle-bottom').addEventListener('click', () => core.send({ type: 'layout:toggle', side: 'bottom' }));
     $('update-available').addEventListener('click', () => command('showUpdate'));
+    $('duplicate-example').addEventListener('click', () => {
+        const file = $('duplicate-example').dataset.file;
+        if (file) command('run', 'kigumi.duplicateExampleToWorkspace', file);
+    });
     $('show-about').addEventListener('click', () => showAbout());
     setupSplitter('left');
     setupSplitter('right');

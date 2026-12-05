@@ -304,3 +304,24 @@ test('a frame is copied into the project picked from the recent ones, and that p
   expect(fs.existsSync(copied)).toBe(true);
   expect(projects.openRecent).toHaveBeenCalledWith(there);
 });
+
+test('duplicating an example with no project open opens the default project and duplicates it there', async () => {
+  const host = fakeHost({
+    projects: { open: jest.fn(), openDefault: jest.fn(async () => 'Default Project') },
+    runCommand: jest.fn(async () => '/default/bench.py'),
+  });
+  const app = newApp(host);
+  const element = { type: 'frameFile', key: 'frame-file:library:/lib/bench.py', data: { sourceFile: '/lib/bench.py' } };
+
+  await expect(app.commands['kigumi.duplicatePatternToWorkspace'](element)).resolves.toBe('/default/bench.py');
+  expect(host.projects.openDefault).toHaveBeenCalled();
+  expect(host.runCommand).toHaveBeenCalledWith('kigumi.duplicatePatternToWorkspace', element);
+});
+
+test('the title bar duplicates only a library example frame', async () => {
+  const host = fakeHost({ projects: { open: jest.fn(), openDefault: jest.fn(async () => 'Default Project') }, runCommand: jest.fn() });
+  const app = newApp(host);
+  expect(app.commands['kigumi.isExampleFrame']('/ws/frame.py')).toBe(false);
+  await app.commands['kigumi.duplicateExampleToWorkspace']('/ws/frame.py');
+  expect(host.projects.openDefault).not.toHaveBeenCalled();
+});

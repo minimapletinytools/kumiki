@@ -229,6 +229,26 @@ describe('status rows', () => {
     expect(tree.some((row) => row.type === 'kumikiWebsiteAction')).toBe(true);
   });
 
+  test('a host whose own About links to the website has no Go to Kumiki Website row', async () => {
+    for (const roots of [[], ['/ws']]) {
+      workspaceRoots = roots;
+      setHost({ locale: 'en', workspaceRoots: () => workspaceRoots, getConfig: (_key, fallback) => fallback,
+        aboutLinksWebsite: true, projects: { open: async () => {} } });
+      const model = new SidebarModel();
+      await model.refresh(true);
+      expect(model.getTree().some((row) => row.type === 'kumikiWebsiteAction')).toBe(false);
+    }
+  });
+
+  test('a library example frame is known by its file, and a project frame is not', () => {
+    const model = new SidebarModel();
+    model._state.shippedExamples = [{ sourceFile: '/lib/kumiki/patterns/structures/bench.py', name: 'bench' }];
+    model._state.frames = [{ filePath: '/ws/frame.py', relativePath: 'frame.py' }];
+    expect(model.isLibraryExample('/lib/kumiki/patterns/structures/bench.py')).toBe(true);
+    expect(model.isLibraryExample('/ws/frame.py')).toBe(false);
+    expect(model.isLibraryExample(null)).toBe(false);
+  });
+
   test('with a project open, there is no Open Project row', async () => {
     setHost({ locale: 'en', workspaceRoots: () => workspaceRoots, getConfig: (_key, fallback) => fallback, projects: { open: async () => {} } });
     const model = new SidebarModel();
