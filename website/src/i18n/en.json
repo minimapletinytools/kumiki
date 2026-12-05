@@ -195,6 +195,28 @@
     "ownAgentBody": "Claude Code, Codex and others can write frames too. Give them the <a href=\"{instructions}\">authoring instructions</a>, and turn on Kigumi’s MCP server in the app so they can build frames and see them.",
     "promptCaption": "For example",
     "prompt": "Make me a cute saw horse. It has 2 horizontal feet on a 1′×2′ footprint, with two vertical legs on top of the feet, and a horizontal beam resting on top of the 2 legs. There should also be a stretcher connecting the 2 legs in the middle. Join everything with mortise and tenon joinery with square pegs please!",
+    "agenticTitle": "An agentic workflow",
+    "agenticLead": "Three prompts to the agent, three versions of a bench. Each step shows what was asked, the bench as Kigumi drew it, and the key lines the agent changed in the frame's code.",
+    "agenticPromptLabel": "Prompt {n}",
+    "agenticChangesLabel": "What the agent changed",
+    "agenticSourceLink": "See {file} in full",
+    "agenticSteps": [
+      {
+        "caption": "A seat on two legs, each in one through mortise and tenon.",
+        "alt": "A 6-foot 2x10 bench on two 2x10 legs, each joined to the seat by a single through tenon, in Kigumi",
+        "prompt": "Build me a 6' bench with 2 legs from a 2x10. The legs are 1 foot tall and 1 foot from the ends of the bench, also from a 2x10. Join the legs to the bench with mortise and tenon joints."
+      },
+      {
+        "caption": "Each leg now has two tenons, each split by two wedges.",
+        "alt": "The bench with each leg joined to the seat by two wedged through tenons, in Kigumi",
+        "prompt": "Please make the legs connect to the top with a double mortise and tenon joint, with 2 wedges each, so it's stronger."
+      },
+      {
+        "caption": "Rounded seat ends, and a stretcher locked into each leg with a tusk.",
+        "alt": "The bench with rounded seat ends and a 2x4 stretcher between the legs, held by tusked tenons, in Kigumi",
+        "prompt": "Now make a roundover cut at each end of the bench so it looks nicer. Let's also add a stretcher between the 2 legs."
+      }
+    ],
     "faqTitle": "Questions",
     "faqs": [
       {
