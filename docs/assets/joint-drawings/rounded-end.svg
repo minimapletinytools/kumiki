@@ -88,6 +88,8 @@
       </g>
     </g>
     <g class="references" fill="none" />
+    <circle cx="280.00" cy="190.00" r="3.5" fill="#174e8c" />
+    <circle cx="280.00" cy="190.00" r="3.5" fill="#174e8c" />
     <g class="dimension" stroke-width="1.3" fill="#174e8c" stroke="#174e8c">
       <line stroke="#2677bc" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="276.00" y1="190.00" x2="242.00" y2="190.00" />
       <line x1="249.00" y1="193.00" x2="243.00" y2="187.00" />
