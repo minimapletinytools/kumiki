@@ -104,3 +104,45 @@ def test_world_views_look_the_way_the_elevations_do():
     assert [list(map(float, View.world(side).axes.right)) for side in ("front", "top")] == [[1, 0, 0], [1, 0, 0]]
     with pytest.raises(ValueError, match="one of"):
         View.world("north")
+
+
+def _one_at_a_time(shape, triangles):
+    """Mark the cells whose centres each triangle covers, one triangle at a time: what the grid must match."""
+    cells = np.zeros(shape, dtype=bool)
+    rows, cols = np.mgrid[0:shape[0], 0:shape[1]] + 0.5
+    for (ax, ay), (bx, by), (cx, cy) in triangles:
+        det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(det) < 1e-9:
+            continue
+        l1 = ((by - cy) * (cols - cx) + (cx - bx) * (rows - cy)) / det
+        l2 = ((cy - ay) * (cols - cx) + (ax - cx) * (rows - cy)) / det
+        cells |= (l1 >= -1e-6) & (l2 >= -1e-6) & (1 - l1 - l2 >= -1e-6)
+    return cells
+
+
+def test_the_material_grid_marks_every_cell_a_triangle_covers_large_small_or_off_the_edge():
+    from kumiki.drawings.auto_drawings import MaterialGrid
+    rng = np.random.default_rng(3)
+    small = rng.uniform(0, 60, (200, 1, 2)) + rng.uniform(-3, 3, (200, 3, 2))
+    long_thin = np.array([[[2, 5], [70, 6], [70, 8]], [[-10, -10], [90, 30], [-10, 30]]], float)
+    flat = np.array([[[5, 5], [10, 10], [15, 15]]], float)
+    triangles = np.concatenate([small, long_thin, flat])
+    grid = MaterialGrid.__new__(MaterialGrid)
+    grid.shape = (40, 64)
+    grid.cells = np.zeros(grid.shape, dtype=bool)
+    grid._fill(triangles)
+    assert (grid.cells == _one_at_a_time(grid.shape, triangles)).all()
+
+
+def test_a_timbers_extent_and_mesh_are_worked_out_once_for_every_drawing_of_it(beam, monkeypatch):
+    from kumiki.drawings import auto_drawings, kigumi_drawing_view_helpers as helpers
+    _, cut = beam
+    calls = []
+    monkeypatch.setattr(helpers, "_work_out_cut_extent", lambda *args: calls.append("extent") or (0.0, 1.0))
+    monkeypatch.setattr(auto_drawings, "_triangulate_world", lambda *args: calls.append("mesh"))
+    monkeypatch.setattr(helpers, "_CUT_EXTENTS", type(helpers._CUT_EXTENTS)())
+    monkeypatch.setattr(auto_drawings, "_WORLD_MESHES", type(auto_drawings._WORLD_MESHES)())
+    for _ in range(3):
+        assert helpers.cut_extent(cut, 1.0) == (0.0, 1.0)
+        assert auto_drawings._world_mesh(cut) is None
+    assert calls == ["extent", "mesh"]

@@ -27,8 +27,10 @@ __title__ = {"en": "Learn to timber frame shed", "ja": "木組みの小屋"}
 
 import math
 from dataclasses import replace
+from functools import partial
 
 from kumiki import *
+from kumiki.drawings.auto_drawings import with_placed_dimensions
 
 OPPOSITE_LONG_FACE = {
     TimberLongFace.RIGHT: TimberLongFace.LEFT,
@@ -658,10 +660,15 @@ def floor_drawing(frame: Frame) -> Drawing:
                    viewports=[covering_page(columns(plan, Viewport(label="Preview")))])
 
 
-def shed_drawings(frame: Frame) -> list:
-    """The shed's drawings: the whole frame, its floor, then a shop drawing per distinct piece."""
-    return [overview_drawing(frame), floor_drawing(frame),
-            *(piece_drawing(frame, group) for group in match_timbers(frame.cut_timbers))]
+def draw_shed(frame: Frame, finishing: Finishing) -> None:
+    """Add the shed's drawings, their dimensions placed: the whole frame, its floor, then a shop drawing
+    per distinct piece. A finishing routine, so the frame shows before they are done."""
+    groups = match_timbers(frame.cut_timbers)
+    steps = [("frame", lambda: overview_drawing(frame)), ("floor", lambda: floor_drawing(frame)),
+             *((group.representative.timber.ticket.path, partial(piece_drawing, frame, group)) for group in groups)]
+    for done, (label, make) in enumerate(steps):
+        finishing.progress(done, len(steps), label)
+        finishing.add_drawing(with_placed_dimensions(make(), frame))
 
 
 @frame
@@ -2061,7 +2068,8 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
         kiwari=k,
     )
 
-    return replace(frame, footprints=[footprint], drawings=shed_drawings(frame))
+    frame = replace(frame, footprints=[footprint])
+    return frame.with_finishing(partial(draw_shed, frame))
 
 
 if __name__ == "__main__":
