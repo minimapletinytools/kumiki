@@ -218,6 +218,7 @@
   "viewer.assembly.solving": "figuring out how to disassemble…",
   "viewer.assembly.assembled": "assembled",
   "viewer.assembly.disassembled": "disassembled",
+  "viewer.finishing": "finishing design",
   "viewer.layers.expand.title": "Expand layers",
   "viewer.layers.collapse.title": "Collapse layers",
   "viewer.layers.toggleLabel": "timber list",

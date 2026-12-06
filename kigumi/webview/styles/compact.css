@@ -218,6 +218,10 @@
     right: auto;
     left: 12px;
 }
+#view-layout.is-compact #finishing-notice {
+    right: auto;
+    left: 12px;
+}
 #view-layout.is-compact #assembly-timeline {
     bottom: 64px;
     width: calc(100% - 64px);

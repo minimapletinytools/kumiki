@@ -47,6 +47,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
 - Duplicating an example or pattern with no project open copies it into the default project, setting that up the
   first time (the app and the browser).
+- While a frame's finishing routines (its drawings) run, "finishing design..." shows at the viewer's bottom right.
 
 #### Changed
 - About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.

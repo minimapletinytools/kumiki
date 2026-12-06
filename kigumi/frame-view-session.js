@@ -164,6 +164,8 @@ class FrameViewSession {
         this._lastGeometryData = null;
         this._lastProfiling = null;
         this._lastLayersData = null;
+        // The id of the finishing job running now, or null.
+        this._finishingJobId = null;
     }
 
     /** Draw the view's page anew from what it last showed, so it reads the settings again (the beta features). */
@@ -192,6 +194,7 @@ class FrameViewSession {
             });
             this._fetchAssemblyInBackground(this._lastLayersData);
         }
+        this._postFinishingState();
     }
 
     // Project root for this session: the runner's resolved root if available,
@@ -941,6 +944,11 @@ class FrameViewSession {
         this.log(`[runner] Restarting Python runner for ${path.basename(this.filePath)}`);
         this.runnerSession = new PythonRunnerSession(this.filePath, this.context, this.channel);
         this._setupRunnerMilestoneHandler();
+        // The dead runner's finishing job sends no more events.
+        if (this._finishingJobId !== null) {
+            this._finishingJobId = null;
+            this._postFinishingState();
+        }
         await this.runnerSession.start();
         this._slotIsFresh = true;
     }
@@ -1488,8 +1496,22 @@ class FrameViewSession {
         }, 200);
     }
 
-    /** A job event about the frame's finishing work: log it, and refresh the drawings when one is added. */
+    /** Tell the viewer whether the frame's finishing job is running. */
+    _postFinishingState() {
+        this._postToWebview({ type: 'finishingState', running: this._finishingJobId !== null });
+    }
+
+    /** A job event about the frame's finishing work: log it, refresh the drawings when one is added,
+     * and tell the viewer when the job starts or ends. */
     _handleFinishingJobEvent(message) {
+        if (message.type === 'job_started') {
+            this._finishingJobId = message.jobId;
+            this._postFinishingState();
+        } else if (message.jobId === this._finishingJobId
+            && ['job_result', 'job_failed', 'job_cancelled'].includes(message.type)) {
+            this._finishingJobId = null;
+            this._postFinishingState();
+        }
         if (message.type === 'job_progress' && typeof message.drawing === 'string') {
             this.log(`[finishing] Added drawing "${message.drawing}"`);
             this._refreshDrawingsSoon();

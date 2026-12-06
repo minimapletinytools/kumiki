@@ -13,7 +13,7 @@ const { createContext } = require('./helpers');
 // In order; each starts from the reset layout, so none depends on another.
 const SCENARIOS = [
     'stl-placement', 'explorer', 'new-files', 'viewer', 'shared', 'sidebar', 'drawings', 'layout-edit', 'mcp', 'parameters', 'quick-pick',
-    'tabs-and-editors', 'go-to-file', 'layout', 'recent-folders', 'projects', 'switch-project', 'agent', 'prompt-here', 'load-error', 'shared-fix', 'log', 'settings', 'about', 'keyboard-shortcuts', 'crash-recovery',
+    'tabs-and-editors', 'go-to-file', 'layout', 'recent-folders', 'projects', 'switch-project', 'agent', 'prompt-here', 'load-error', 'shared-fix', 'log', 'settings', 'about', 'keyboard-shortcuts', 'crash-recovery', 'finishing',
 ].map((name) => require(`./scenarios/${name}`));
 
 module.exports = async function smoke(app) {
