@@ -22,6 +22,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `Frame.with_drawings(drawings)`: the frame with drawings added, checking only those against its timbers.
 
 #### Changed
+- **Breaking:** a `CutTimber` and a `Frame` can't be changed once made. A `CutTimber` refuses assignment to its
+  attributes, and `cuts`, `joints`, and a frame's `cut_timbers`, `accessories`, `footprints`, `drawings`, `tools` and
+  `source_joints` are tuples whatever sequence was passed in. Reading, indexing and iterating are as before; `.append`,
+  `== [...]` and `+ [...]` on them are not. Make a new one instead (`dataclasses.replace(frame, ...)`).
 - A frame's finishing work no longer checks every earlier drawing again for each one added; the shed's 31 drawings
   finish in 3.9 s in Kigumi, from 5.8 s.
 

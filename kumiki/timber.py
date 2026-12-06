@@ -1815,7 +1815,7 @@ def _create_extended_rectangular_prism(
     )
 
 
-def _ends_extended_by_cuts(timber: PerfectTimberWithin, cuts: list) -> Tuple[bool, bool]:
+def _ends_extended_by_cuts(timber: PerfectTimberWithin, cuts: Sequence) -> Tuple[bool, bool]:
     """(bottom, top): whether each end of `timber` runs to infinity because a cut has an end cut there."""
     # Check if bottom end has cuts
     has_bottom_cut = any(
@@ -1902,8 +1902,8 @@ class CutTimber:
     
     # Declare members
     timber: PerfectTimberWithin
-    cuts: List['Cutting']
-    joints: List['Joint']
+    cuts: Tuple['Cutting', ...]
+    joints: Tuple['Joint', ...]
     # With every perfect feature: see get_extended_rough_csg_with_perfect_features_local.
     _extended_rough_csg_local_precomputed: CutCSG
     _extended_perfect_csg_local_precomputed: CutCSG
@@ -1913,8 +1913,8 @@ class CutTimber:
     def __init__(
         self,
         timber: PerfectTimberWithin,
-        cuts: Optional[List['Cutting']] = None,
-        joints: Optional[List['Joint']] = None,
+        cuts: Optional[Iterable['Cutting']] = None,
+        joints: Optional[Iterable['Joint']] = None,
     ):
         """
         Create a CutTimber from a Timber.
@@ -1928,25 +1928,33 @@ class CutTimber:
                 by hand simply cannot answer that -- which is the honest
                 outcome, since by hand there is no joint to name.
         """
-        self.timber = timber
-        self.cuts = cuts if cuts is not None else []
-        self.joints = joints if joints is not None else []
+        # It can't be changed once made (__setattr__): its trees below are built from its cuts.
+        set_once = object.__setattr__
+        set_once(self, "timber", timber)
+        set_once(self, "cuts", tuple(cuts) if cuts is not None else ())
+        set_once(self, "joints", tuple(joints) if joints is not None else ())
 
         # Built once here, so every caller gets the same node objects.
         extend_bot, extend_top = _ends_extended_by_cuts(timber, self.cuts)
-        self._extended_rough_csg_local_precomputed = timber.get_extended_rough_csg_with_perfect_features_local(
-            extend_bot=extend_bot, extend_top=extend_top)
-        self._extended_perfect_csg_local_precomputed = timber.get_extended_perfect_csg_local(
-            extend_bot=extend_bot, extend_top=extend_top)
+        set_once(self, "_extended_rough_csg_local_precomputed",
+                 timber.get_extended_rough_csg_with_perfect_features_local(extend_bot=extend_bot, extend_top=extend_top))
+        set_once(self, "_extended_perfect_csg_local_precomputed",
+                 timber.get_extended_perfect_csg_local(extend_bot=extend_bot, extend_top=extend_top))
 
         # A cut that removes nothing contributes no node.
         negative_csgs = [csg for csg in (cut.get_negative_csg_local() for cut in self.cuts) if csg is not None]
-        self._rendered_csg_local_precomputed = (
+        set_once(self, "_rendered_csg_local_precomputed", (
             Difference(self._extended_rough_csg_local_precomputed, negative_csgs) if negative_csgs
-            else self._extended_rough_csg_local_precomputed)
-        self._rendered_perfect_csg_local_precomputed = (
+            else self._extended_rough_csg_local_precomputed))
+        set_once(self, "_rendered_perfect_csg_local_precomputed", (
             Difference(self._extended_perfect_csg_local_precomputed, negative_csgs) if negative_csgs
-            else self._extended_perfect_csg_local_precomputed)
+            else self._extended_perfect_csg_local_precomputed))
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError(f"a CutTimber can't be changed once made (setting {name!r}); make a new one")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError(f"a CutTimber can't be changed once made (deleting {name!r}); make a new one")
 
     def resolve_joint_path(self, path: 'JointPath') -> List['ResolvedJointPath']:
         """Which of this timber's joints a name refers to.
@@ -2926,18 +2934,18 @@ class Frame:
     plus any accessories like pegs, wedges, or drawbores.
     
     Attributes:
-        cut_timbers: List of CutTimber objects representing all timbers in the frame
-        accessories: List of Accessory objects (already in global space)
+        cut_timbers: The CutTimber objects for all timbers in the frame (held as a tuple)
+        accessories: The Accessory objects, already in global space (held as a tuple)
         name: Optional name for this frame (e.g., "Oscar's Shed", "Main Frame")
     """
-    cut_timbers: List[CutTimber]
-    accessories: List[Accessory] = field(default_factory=list)
+    cut_timbers: Sequence[CutTimber]
+    accessories: Sequence[Accessory] = ()
     name: Optional[str] = None
-    source_joints: Optional[List] = field(default=None, compare=False, hash=False, repr=False)
-    footprints: List[Footprint] = field(default_factory=list)
+    source_joints: Optional[Sequence] = field(default=None, compare=False, hash=False, repr=False)
+    footprints: Sequence[Footprint] = ()
     # Drawings the frame asks for. The drawings file may override these and add
     # its own; see .claude/plans/archive/drawing-mode-plan.md.
-    drawings: List[Drawing] = field(default_factory=list)
+    drawings: Sequence[Drawing] = ()
     # The numbers this frame was built from, if it was built from any. Declared
     # inside the builder and handed back here, which is how kigumi learns what
     # it may adjust without a module-level declaration to go looking for.
@@ -2945,9 +2953,14 @@ class Frame:
     # Routines to run after the frame is shown, each handed a Finishing; see kumiki.finishing.
     finishing: Tuple[Callable[[Finishing], None], ...] = field(default=(), compare=False, repr=False)
     # Tools the viewer can run on demand.
-    tools: List[Tool] = field(default_factory=list, compare=False, repr=False)
+    tools: Sequence[Tool] = field(default=(), compare=False, repr=False)
 
     def __post_init__(self):
+        # Whatever sequences it was given, it holds tuples: nothing in a frame can be changed.
+        for name in ("cut_timbers", "accessories", "source_joints", "footprints", "drawings", "tools"):
+            given = getattr(self, name)
+            if given is not None and not isinstance(given, tuple):
+                object.__setattr__(self, name, tuple(given))
         self._check_drawings_are_of_this_frame()
 
     def _check_drawings_are_of_this_frame(self) -> None:
@@ -2979,7 +2992,7 @@ class Frame:
         added = list(drawings)
         for drawing in added:
             self._check_drawing_is_of_this_frame(drawing)
-        return self._with_unchecked(drawings=[*self.drawings, *added])
+        return self._with_unchecked(drawings=(*self.drawings, *added))
 
     def _with_unchecked(self, **fields: Any) -> 'Frame':
         """Return a copy with `fields` set and its drawings not checked again, as replace() would."""

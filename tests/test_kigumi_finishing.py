@@ -172,7 +172,7 @@ def test_adding_a_drawing_checks_it_and_not_the_frames_others(slot, monkeypatch)
     grown = frame.with_drawings([Drawing(name="one", timbers=[post])]).with_drawings([Drawing(name="two", timbers=[post])])
 
     assert checked == ["one", "two"]
-    assert [d.name for d in grown.drawings] == ["one", "two"] and frame.drawings == []
+    assert [d.name for d in grown.drawings] == ["one", "two"] and frame.drawings == ()
     assert grown.cut_timbers is frame.cut_timbers and grown.finishing == frame.finishing
 
 
