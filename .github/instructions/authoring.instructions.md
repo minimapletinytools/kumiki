@@ -96,6 +96,8 @@ Please see docs/concepts.md to understand the core concepts and architecture of 
 - Clarity over conciseness — the API can be verbose so that what's happening is explicit from the surface
 - All data is frozen (immutable); the API should feel like a functional API
   - Python is an implementation detail; this would ideally have been written in a functional language
+- NO GLOBALS
+- pass caches down the callstack if you have to or work out better designs to avoid global caches
 
 ## General Coding Conventions
 

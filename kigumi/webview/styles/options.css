@@ -257,6 +257,14 @@ kigumi-app[data-theme="light"] {
 #render-controls button:not(.color-swatch) {
     cursor: pointer;
 }
+#render-controls button:not(.color-swatch):disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.viewer-settings-saved {
+    color: var(--hv-dim);
+    font: 12px 'Segoe UI', sans-serif;
+}
 #render-controls select:hover,
 #render-controls button:not(.color-swatch):hover:not(:disabled) {
     background-color: var(--hv-control-bg-solid-hover);

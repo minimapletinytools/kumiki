@@ -46,16 +46,28 @@ export class ViewerSettingsPanel {
                 id="render-controls"
                 aria-label=${t('viewer.options.ariaLabel')}
                 @mouseover=${showOptionTooltip}
-                @mouseleave=${hideOptionTooltip}>
+                @mouseleave=${hideOptionTooltip}
+                @change=${() => this.app.requestUpdate()}
+                @input=${() => this.app.requestUpdate()}>
                 <!-- Save belongs to the panel, not to any one section: it writes
                      every option down, and sitting at the end of the common list
                      it read as belonging to the 3D settings it sat above. -->
                 <div class="viewer-settings-header">
                     <div class="viewer-settings-title">${t('viewer.options.ariaLabel')}</div>
+                    ${this.app.viewerSettingsJustSaved
+                        ? html`<span class="viewer-settings-saved" role="status">${t('viewer.options.saveSettings.saved')}</span>`
+                        : nothing}
+                    <button
+                        id="reset-settings-btn"
+                        type="button"
+                        title=${t('viewer.options.resetSettings.title')}
+                        ?disabled=${this.app.viewerSettingsAreDefault()}
+                        @click=${() => this.app.resetViewerSettings()}>${t('viewer.options.resetSettings')}</button>
                     <button
                         id="save-settings-btn"
                         type="button"
                         title=${t('viewer.options.saveSettings.title')}
+                        ?disabled=${!this.app.viewerSettingsChanged()}
                         @click=${() => this.app.saveViewerSettings()}>${t('viewer.options.saveSettings')}</button>
                 </div>
                 <div class="viewer-settings-divider" role="separator" aria-label=${t('viewer.options.section.common')}></div>
