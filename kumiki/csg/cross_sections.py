@@ -375,13 +375,15 @@ def cross_section_outline(cross_section: CrossSection) -> List[Tuple[np.ndarray,
     runs = ends - starts
     lengths_sq = (runs ** 2).sum(axis=1)
     outline: List[Tuple[np.ndarray, np.ndarray]] = []
-    for start, run, length_sq in zip(starts, runs, lengths_sq):
-        if length_sq < SLIVER_AREA:
-            continue
-        # A seam: another piece's edge along this one, running the other way.
-        across = np.array([run[1], -run[0]]) / math.sqrt(length_sq)
-        off = np.maximum(np.abs((starts - start) @ across), np.abs((ends - start) @ across))
-        seams = np.flatnonzero((runs @ run < 0) & (off <= COINCIDENT))
+    drawn = np.flatnonzero(lengths_sq >= SLIVER_AREA)
+    # A seam: another piece's edge along this one, running the other way. Every edge against every other.
+    across = np.stack([runs[drawn, 1], -runs[drawn, 0]], axis=1) / np.sqrt(lengths_sq[drawn])[:, None]
+    from_start = np.abs((starts[None, :, :] - starts[drawn, None, :]) @ across[:, :, None])[:, :, 0]
+    from_end = np.abs((ends[None, :, :] - starts[drawn, None, :]) @ across[:, :, None])[:, :, 0]
+    is_seam = (runs[drawn] @ runs.T < 0) & (np.maximum(from_start, from_end) <= COINCIDENT)
+    for row, index in enumerate(drawn):
+        start, run, length_sq = starts[index], runs[index], lengths_sq[index]
+        seams = np.flatnonzero(is_seam[row])
         kept = [(0.0, 1.0)]
         for seam in seams:
             along = sorted(float((end - start) @ run / length_sq) for end in (starts[seam], ends[seam]))

@@ -159,7 +159,8 @@ def _planes(mesh: trimesh.Trimesh) -> tuple[np.ndarray, np.ndarray]:
     planes = getattr(mesh, "_kumiki_planes", None)
     if planes is None:
         normals = np.asarray(mesh.face_normals)
-        planes = mesh._kumiki_planes = (normals, np.einsum("ij,ij->i", normals, mesh.triangles_center))
+        planes = (normals, np.einsum("ij,ij->i", normals, mesh.triangles_center))
+        setattr(mesh, "_kumiki_planes", planes)
     return planes
 
 

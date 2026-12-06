@@ -881,7 +881,7 @@ def _finalize_mesh(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
         mesh = _remove_tiny_disconnected_components(mesh)
         mesh = _remove_nonmanifold_faces(mesh)
     fix_normals(mesh)
-    mesh._kumiki_finalized = True
+    setattr(mesh, "_kumiki_finalized", True)
     return mesh
 
 

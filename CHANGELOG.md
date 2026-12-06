@@ -17,6 +17,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Changed
 - Finishing drawings are about twice as fast for a large frame (the shed's 31: 3.8 s to 1.8 s): a timber is meshed once for
   Kigumi and its drawings, and where a feature sits in a timber's CSG tree is indexed once per tree, not walked for each lookup.
+- Meshing a frame is about 30% faster: a mesh already cleaned up isn't cleaned again before each boolean, boxes are built
+  without trimesh's creation path, and a mesh's face planes are worked out once. The meshes are unchanged.
+- A frame looks its timbers up by an index, and a cut timber or joint its features by name from one made per CSG tree.
+  A missing feature's "did you mean" list is worked out only when the error is read.
+- A feature's span for measuring is kept on its cut timber's tree, so a drawing's dimensions aren't located twice.
 
 ### kigumi
 
