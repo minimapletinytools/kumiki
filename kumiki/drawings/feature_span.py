@@ -8,7 +8,7 @@ import numpy as np
 from ..csg.cutcsg import (CSGFeature, CutCSG, DerivedEdgeFeature, SimpleRectangularPrismEdgeFeature,
                           SimpleRectangularPrismFeature)
 from ..csg.feature_extent import FeatureExtents, extents_of
-from ..csg.feature_paths import FeatureHandle
+from ..csg.feature_paths import FeatureHandle, hit_identity
 from ..geometry import Line, Plane, Point
 from ..rule import as_ndarray, create_v3, unit_ndarray
 from ..timber import PerfectTimberWithin
@@ -52,6 +52,26 @@ def feature_span(
     the declared extent. With `plane_normal` (a sheet's view direction), a face seen edge-on is a line
     and otherwise a point, and a line seen end-on is a point. Without it, a face is a PlaneSpan.
     """
+    if root_csg is None:
+        return _feature_span(handle, None, plane_normal, in_three_d)
+    # Kept on the tree, as its features' extents are: a drawing asks for the same span more than once.
+    spans = root_csg.__dict__.get("_feature_spans")
+    if spans is None:
+        spans = {}
+        object.__setattr__(root_csg, "_feature_spans", spans)
+    key = (hit_identity(handle.feature, handle.owner), id(handle.timber),
+           None if plane_normal is None else as_ndarray(plane_normal).tobytes(), in_three_d)
+    if key not in spans:
+        spans[key] = _feature_span(handle, root_csg, plane_normal, in_three_d)
+    return spans[key]
+
+
+def _feature_span(
+    handle: FeatureHandle,
+    root_csg: Optional[CutCSG],
+    plane_normal: Optional[VectorLike],
+    in_three_d: bool,
+) -> Optional[MeasureSpan]:
     feature, owner, timber = handle.feature, handle.owner, handle.timber
     located = feature.locate_simple_unbounded(owner)
     extents = extents_of(root_csg, timber) if root_csg is not None else FeatureExtents(None, timber)

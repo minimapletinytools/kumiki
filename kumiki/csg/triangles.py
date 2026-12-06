@@ -376,9 +376,9 @@ def _run_boolean(operation: str, meshes: Sequence[trimesh.Trimesh]) -> trimesh.T
     
     if len(non_empty_meshes) == 1:
         # Only one non-empty mesh, return it directly
-        return _finalize_mesh(non_empty_meshes[0].copy())
+        return _operand(non_empty_meshes[0])
 
-    copied_meshes = [_finalize_mesh(mesh.copy()) for mesh in non_empty_meshes]
+    copied_meshes = [_operand(mesh) for mesh in non_empty_meshes]
     try:
         result = _manifold_boolean(operation, copied_meshes)
     except BaseException as exc:
@@ -394,8 +394,9 @@ def _manifold_boolean(operation: str, meshes: Sequence[trimesh.Trimesh]) -> trim
     """
     from manifold3d import Manifold, Mesh64, OpType
 
-    solids = [Manifold(Mesh64(vert_properties=np.asarray(mesh.vertices, dtype=np.float64),
-                              tri_verts=np.asarray(mesh.faces, dtype=np.uint64)))
+    # Plain writable copies: manifold takes nothing else.
+    solids = [Manifold(Mesh64(vert_properties=np.array(mesh.vertices, dtype=np.float64),
+                              tri_verts=np.array(mesh.faces, dtype=np.uint64)))
               for mesh in meshes]
     if operation == "union":
         solid = Manifold.batch_boolean(solids, OpType.Add)
@@ -432,10 +433,24 @@ def _mesh_rectangular_prism(prism: RectangularPrism) -> trimesh.Trimesh:
         _numeric_to_float(prism.size[1]),
         1.0,
     ]
-    mesh = trimesh.creation.box(extents=extents)
-    # Keep cap coordinates at the declared ends instead of reconstructing them from a midpoint.
-    mesh.vertices[:, 2] = np.where(mesh.vertices[:, 2] < 0, start_distance, end_distance)
-    mesh.apply_transform(_transform_to_numpy(prism.transform))
+    # Cap coordinates are the declared ends, not reconstructed from a midpoint.
+    return _box(extents[0], extents[1], start_distance, end_distance, _transform_to_numpy(prism.transform))
+
+
+_UNIT_BOX: Optional[trimesh.Trimesh] = None
+
+
+def _box(size_x: float, size_y: float, low: float, high: float, transform: np.ndarray) -> trimesh.Trimesh:
+    """Return a box `size_x` by `size_y` about z, from z = `low` to `high`, placed by `transform` (4x4)."""
+    global _UNIT_BOX
+    if _UNIT_BOX is None:
+        _UNIT_BOX = trimesh.creation.box(extents=[1.0, 1.0, 1.0])
+    vertices = np.asarray(_UNIT_BOX.vertices) * [size_x, size_y, 1.0]
+    vertices[:, 2] = np.where(vertices[:, 2] < 0, low, high)
+    mesh = trimesh.Trimesh(vertices=trimesh.transform_points(vertices, transform),
+                           faces=np.array(_UNIT_BOX.faces), process=False)
+    if np.linalg.det(transform[:3, :3]) < 0:
+        mesh.invert()
     return _finalize_mesh(mesh)
 
 
@@ -484,10 +499,7 @@ def _mesh_half_space(half_space: HalfSpace) -> trimesh.Trimesh:
     transform[:3, :3] = _basis_from_z_axis(unit_normal)
     transform[:3, 3] = plane_point
 
-    mesh = trimesh.creation.box(extents=[width, width, 1.0])
-    mesh.vertices[:, 2] = np.where(mesh.vertices[:, 2] < 0, 0.0, depth)
-    mesh.apply_transform(transform)
-    return _finalize_mesh(mesh)
+    return _box(width, width, 0.0, depth, transform)
 
 
 def _mesh_convex_polygon_extrusion(extrusion: ConvexPolygonExtrusion) -> trimesh.Trimesh:
@@ -847,14 +859,35 @@ def _remove_tiny_disconnected_components(mesh: trimesh.Trimesh) -> trimesh.Trime
     return result
 
 
+def fix_normals(mesh: trimesh.Trimesh) -> None:
+    """Make `mesh`'s winding consistent and, if it is closed, facing out. In place.
+
+    trimesh's fix_normals, without the inertia it works out to get the volume's sign.
+    """
+    trimesh.repair.fix_winding(mesh)
+    if mesh.is_watertight:
+        properties = trimesh.triangles.mass_properties(mesh.triangles, crosses=mesh.triangles_cross, skip_inertia=True)
+        if properties["volume"] < 0.0:
+            mesh.invert()
+
+
 def _finalize_mesh(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """Return `mesh` cleaned up for a boolean; one already cleaned up is returned as it is."""
+    if getattr(mesh, "_kumiki_finalized", False):
+        return mesh
     mesh.remove_unreferenced_vertices()
     if not mesh.is_watertight:
         mesh.merge_vertices()
         mesh = _remove_tiny_disconnected_components(mesh)
         mesh = _remove_nonmanifold_faces(mesh)
-    mesh.fix_normals(multibody=False)
+    fix_normals(mesh)
+    mesh._kumiki_finalized = True
     return mesh
+
+
+def _operand(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+    """Return `mesh` cleaned up for a boolean, leaving `mesh` itself alone."""
+    return mesh if getattr(mesh, "_kumiki_finalized", False) else _finalize_mesh(mesh.copy())
 
 
 def _ray_intersect_triangle(

@@ -48,6 +48,9 @@ def _bodies(cutter: trimesh.Trimesh) -> list[trimesh.Trimesh]:
     """Return a closed cutter's separate bodies, or the cutter itself if any is open or flat."""
     if len(cutter.faces) == 0 or not cutter.is_watertight:
         return [cutter]
+    # One body, the usual case: found without building it again.
+    if len(trimesh.graph.connected_components(cutter.face_adjacency, nodes=np.arange(len(cutter.faces)))) == 1:
+        return [cutter]
     parts = cutter.split(only_watertight=False)
     if len(parts) > 1 and all(part.is_watertight and _volume(part) > 0 for part in parts):
         return list(parts)
@@ -141,7 +144,8 @@ def _sweep(mesh: trimesh.Trimesh, patch: np.ndarray, direction: np.ndarray, dist
         faces=np.concatenate([kept, walls, moved[faces]]),
         process=False,
     )
-    swept.fix_normals(multibody=False)
+    from .triangles import fix_normals
+    fix_normals(swept)
     return swept
 
 
@@ -151,9 +155,12 @@ def _patch(normals: np.ndarray, offsets: np.ndarray, face: int) -> np.ndarray:
 
 
 def _planes(mesh: trimesh.Trimesh) -> tuple[np.ndarray, np.ndarray]:
-    """Return each face's unit normal and plane offset (normal · point)."""
-    normals = mesh.face_normals
-    return normals, np.einsum("ij,ij->i", normals, mesh.triangles_center)
+    """Return each face's unit normal and plane offset (normal · point). Kept on the mesh, which must not change after."""
+    planes = getattr(mesh, "_kumiki_planes", None)
+    if planes is None:
+        normals = np.asarray(mesh.face_normals)
+        planes = mesh._kumiki_planes = (normals, np.einsum("ij,ij->i", normals, mesh.triangles_center))
+    return planes
 
 
 def _is_convex(mesh: trimesh.Trimesh) -> bool:

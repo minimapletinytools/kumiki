@@ -659,11 +659,11 @@ numeric_magnitude = giraffe_magnitude
 
 def create_v2(x: Numeric, y: Numeric) -> V2:
     """Create a 2D vector"""
-    return Matrix([x, y])
+    return Matrix._wrap(np.array(((float(x),), (float(y),))))
 
 def create_v3(x: Numeric, y: Numeric, z: Numeric) -> V3:
     """Create a 3D vector"""
-    return Matrix([x, y, z])
+    return Matrix._wrap(np.array(((float(x),), (float(y),), (float(z),))))
 
 
 
@@ -676,7 +676,7 @@ def as_ndarray(vector: Union[V3, np.ndarray, Sequence[Numeric]]) -> np.ndarray:
     if isinstance(vector, np.ndarray):
         return np.asarray(vector, dtype=float).reshape(-1)[:3]
     if isinstance(vector, Matrix):
-        return np.array([float(vector[i, 0]) for i in range(3)])
+        return vector._data[:3, 0].copy()
     return np.array([float(part) for part in vector][:3])
 
 
