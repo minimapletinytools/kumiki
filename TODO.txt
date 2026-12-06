@@ -1,54 +1,73 @@
-:: 12/4/2026 agentic example
+:: 12/4/2026 respond to starhill (need to fix perf issues)
 
-we'll add another seciton to the website called "agentic workflow" that shows a sequence of 3 prompts generating a bench. I'll have you generate 3 separate screenshots for the bench after each prompt. Please take screenshots in the app, not via your own rendering cuz they look different. The website should show the sequence, the prompts, and also small code snippets showing the key changes that the agent made with maybe a little + git diff styling.
+	-email starhill timberworks with learn ot timber frame shed example
+		Hey, apologies for the delayed response. I've been hard at work on kumiki to improve its drawing capabilities and ease of use. Towards ease of use, I added the parameterization features you suggested and also created a browser version of the app so it's just much easier to get started with. I made designs inspired by the shed from the "learn to timber frame" book with tuning parameters. You can try it out yourself in the browser here:  Note the frame is a little complex so it make take up to a minute to load
 
-The prompts are
+		to tune the parameters, open the "kiwari" tab. Try changing the "base length" to 8000. Again, it may take a minute to refresh
 
-1. "Build me a 6' bench with 2 legs from a 2x10. The legs are 1 feet tall and 1 feet from the ends of the bench also with a 2x10. Join the legs to the bench with a mortise and tenon joints"
+		It will also generate plans for the frame and each of the members. They also take up to am minute to generate. Once generated, they will show up in the "drawing" row in the tree view. I have not spent much time refining the drawings on this frame. It's mainly there just to give you an idea of what's possible rather than something intended to be used as is.
 
-(deliberately do a single big mortise and tenon, with no wedges)
+		If you'd like, I can adapt on of your designs with tunable parameters in kumiki as an example if in return you let me share it as an example (with credits) in the app.
 
-2. "please make the legs connect to the top with a double mortise and tenon joint with 2 wedges each so it's stronger"
-
-3. "now make a roundover cut at each end of the bench so it looks nicer. Let's also add a stretcher between the 2 legs"
-
-(do the roundover cut like the coffee table, and add the stretcher and join it with a tusked mortise and tenon joint)
+		Again, just sharing. I'm hoping to continue working on it. Building awareness is by and far the biggest challenge especially in the midst of all the new AI slop apps I have to distinguish myself from. I wouldn't want you to use this app in your own business unlessy ou actually think it's an improvmeent on your current process.
 
 
-Do this in a worktree fir,st and take the screenshots and create a PR with each stage and a screenshot previewing the new webiset section.
+:: 12/5/2026 kumiki overview bullet points
 
-:: 12/4/2026 nuki joint notes
+kumiki is a programmatic CAD library for timber framing and that means designs are made as programs. 
 
-# timber 1 is the post, timber 2 is the nuki
-# allows no relief as the nuki must be perfect
-#
-#         |_______|
-#_______________________ < the size of this gap here is determined by the wedge parameters and the post width
-#            ___
-#___________|   |_______. < notch_depth
-#         |       |
-#             ^ notch_width
+And as I'll show in this video, cocreating with an AI agent is great way to use kumiki
 
-def cut_nuki_joint_on_plane_aligned_timbers(
-    
-    arrangement: CrossJointTimberArrangement,
-    notch_depth: Numeric = 0, 
-    notch_width: Optional[Numeric] = None # uses perfect size of timber 1 if not provided
+To install, go to the website, and download the standalone app, the browser app is ok too
 
-    # put these in a wedge parameter object
-    wedge_small_width: Numeric,
-    wedge_angle: Numeric = degrees(10),
-    wedge_style: (enum DOUBLE | SINGLE_FROM_NUKI_BOT_SIDE | SINGLE_FROM_NUKI_TOP_SIDE (default is double)
-    wedge_front_stickout: Numeric = 0
-    wedge_back_stickout: Numeric = 0
+BTW the app is called kigumi, I should probbaly go and rename it to kumiki, in any case, don't worry too much about the difference between kumiki and kigumi
 
-) -> Joint:
-  # assert notch_depth does not exceed nuki size
-  # assert notch_width does not exceed post perfect size
-  # assert nuki is perfect
-  # assert nuki passes through the center of the post and dosent' have nay side going past the sides of the post
-  # when cutting the hole through the post, make sure to cut to the rough dimensions since we don't do scribing we still need that material removed for the joint ot assemblel
-  # the gap for the wedges to go in is the  wedge_smal_width + post_width * sin(wedge_angle) or osmething like that. if it's a double wdege then its wedge_smal_width*2 + post_width * sin(wedge_angle)
+Inside the app, you'll open a project folder which is just a folder on your desktop if you're using the standalone app
+
+on the left, you'll see the frames in your project, any frames that were shared with you, and you'll see some example frames that ship with kumiki, and the pattern book which showcases each joint you can use
+
+the website also has some great documentation on joints
+
+kumiki frames are written in code, and if you can 
+
+but I'm not writing code anymore these days so lets talk about how to use an AI agent
+
+kumiki ships with a built in agent for convenience, and you get some free tokens if you sign in, and you currently can't buy anymore.
+
+Even if you could, you should just bring your own agent. that's right, I'm not charging any scummy subscription here. I'd rather you just use the software and have a good experience.
+
+Now I'm using teh 20 dollar claude pro subscription, but gemini and chatgpt are great too.
+
+If you're in the standalone app you'll have your agent open the project folder on your desktop. IF you're working in the browser app, you'll skip this step.
+
+The next step is to connect your agent to the kigumi MCP. MCP stands for model context protocol and basically gives the agent a set of tools to interact with the kigumi app in this case, such as building your project, and taking screenshots.
+
+Once connected, you can prompt your agent. There a lot of ways you might do this and I'd encourage you to play around.
+
+"make me a 
+
+
+another cool thing that kumiki supports is making drawings. You can do this directly in the UI and you can also do it in code.
+
+3d drawings 
+
+you can also make 2d drawings manually by clicking the timbers you want and hit draw timbers
+
+but another maybe better way to do it is to ask your agent to add drawings to your frame. 
+
+It's not perfect yet, I need to improve teh agent skill for making drawings but the early results and workable and pretty promising.
+
+I wanted to showcase a few more features in the pipeline as well. 
+
+Changing varibles in code is great, but you can also hook up parameters in the "kiwari" panel that lets you quickly reconfigure your frames
+
+Using the same 3d engine, you can have kumiki generate 3d printing jigs. So here is the sawhores designed by paul discoe. And it's best made with hand tools but I wanted to 3d print some router jigs as well. This is done using a tool in kumiki which shows up in the kiwari panel. I'll be making a video about this soon btw so like and subscribe so you don't miss out!
+
+You can also export your designs as an stl, scale them down, and offset joint faces so they fit more easily.
+
+I guess there's this secret assembly feature that doesn't always work that lets you explode some of your designs 
+
+
 
 
 
@@ -82,30 +101,7 @@ Why programmatic CAD?
 
 
 
-:: 9/6/2026 viewport selection
-
-in drawing view
-
--click and release (no drag) on an empty area of a viewport "selects" it
--you can also select viewports via the list view
--a selected viewport draws the rect with widgets allowing you to resize, reposition, and has a litttle icon to delete it. 
--Each viewport permits a "drop" area allowing yout o add it as a child of it, this area sholud be highighted in a color when you drag the viewport so you know where you are repositioning to
-  
-
-viewports come in 2 varieties grid and floating
--grid viewports can be split horiz/vertical 
--there must be at least 1grid viewport, i.e. the last one can't be deleted
--floating viewports show over grid viewports and are ordered (or maybe grid viewports are all order 0 and floating viewports can hav etheir order set relatiev to that)
--resize/reposition behavior different for grid/floating viewports obv
-
-kumiki considerations
--we still try and overwrite the python delivere drawing settings here but it could get a little messy maybe, oh well
-
-
-
-
-
-:: 11/11/2026
+:: 11/11/202
 screw joints
 
 arrangement: ButtJointArrangement
@@ -255,6 +251,229 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
 
 :: TODO
 
+DONE-app fixes
+  DOwNE-what exactly did we do with the default project thing? if you duplicate a project to workspace when no workspace is open it errors and says open a workspace folder first. I thought we had it opne the dauflt porject by defalu.t what exactly does the default project do?
+  DONE-when opening exahple frames it should hav ea "duplicate to workspace" button in the upper right. same spot as the "open in desktop" button that shared frames have.
+  DONE-in the standalone app and web version, we can get rid the "go to kumiki website" button. they should stay in the vscode extension.
+DONE-for example section should include a screenshot, maybe include a few other prompt examples including one that took several promptsh
+DONE-do tagging for 3d printer mode allowing you to offset tenons (for eaxmple) so they fit
+DONE-save options button should say "option saved" next ot it when you click it, greyed out if no chages, maybe add reset option?
+DONE/IGNORE-add sensibility checks to arrangement (so basically they intersect at least a little bit)
+  -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
+DONE-finalize print clearances before promoting that feature
+
+-make new version youtube shortt
+-maybe add kiwari to some other designs to make them more easy to customize.... and share them
+-msg youjin and steven RE website, steven for screenshots, youjin to do designs
+-can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
+  -do this after generating the next round of joint docs
+-would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
+  -if per drawing, then drag gizmo pops up in 3d view and you can position it there which is nice
+  -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
+  -if per viewport, you would want a transform all option too, maybe transform all is just easier.
+  -there's a "reset transforms" in each drawing
+
+-you want to add some structural patterns too (all the ones in your agent_usage_insturctions.md)
+  -a singel pattern that shows the main members of a buliding (make an ultra simplified verison of learn ot timber frame shed to demonstrate this, no door, just mudsill, joist, girt, brace, rafter, tiebeam, top plate 
+  -different truss style, these all 2 8x8 posts 10 feet apart. a tie beam sitting on top of that joint by mortise and tenon jonits, and then rafters on top of that at 45 degrees. the main members can be 8x8 as well and the barces should be 5x7s. use mortise and tenon joints in most places. use tongue and for kjoint where the arfters meet
+    -common truss
+    -queen post truss
+    -king post truss
+    -hammer beam truss
+    -scissor truss
+  -nuki: make an L shaped stucture that has 3 posts on each side meeting at a corner. then add 3 rows of nuki spanning each side of the L. eeach row is offset on the other side so they don't cross at the intersection. At the interseciton use a cross nuki joint and let the nukis stick out by a few inches.s at the endso f the L use an end nuki joint.
+  -mudsill corners: create a square frame out of 8x8s, using keyed miter tenon joint in one corner (have 5 fingers total), end mortise and tenon in the other corner, corner lap joint in another corner, and then a plain miter joint in the last corner.
+
+-better way to do tapered legs, round and square
+
+
+
+DRAWING NEXT TODO
+  DONE-XRAY feature
+    -timber goes into x-ray view when a feature is selected in drawing mode 
+    -xray view should just be a toggelable feature in general in drawing mode. However it should be clear what's xrayed (and not selectable) and what's not. 
+      -or maybe allow selectino of xrayed features?
+    -figure out xray joints tagging (could be a per joint/direction property)
+      -XRAY_FROM_AXIS (enum face aligned timber directions) 
+      -we can add more sophistitacted filter sin the future
+  DONE-agent API for mesaurements
+  DONE-disable centerline by defalut if there are no centerline measurements? 
+    -or maybe theer's an option that only shows centerline if there's a measurement to it. 
+  DONE/IGNORE-refine centerline, refreence edge and PTW highlighting in drawings view
+  IGNORE-add agent instructions for converting some json measurement back into code?? (or when/when not to do this)
+  DONOE/IGNORE-if there is only 1 choice, right clicing will still show export stl/step which is a littl eweird
+    -either add it as a separate menu after a divider
+    -get rid of it in 2d drawing view
+    -or get rid of it entirely when selecting second featurre (but it will still show on selecting the first feature...)
+  DONE-do viewport customization UI it won't be hard, make sure it can be saved
+  DONE-angle anchor dragging (You sholud be able to flip sides by dragging as well)
+  -hard to select axis of holes sometimes
+  -centerlines/PTW should mayb enot be selectable when they are hidden from drawing view?
+  -add option to color refreences arris/face differently maybe,  (should match the svg export colors I guess)
+  -add legend to drawing view. so it's clear what is referenc, what is PTw and hat is centerline
+  -do the drawing border and meta info stuff
+    -add background border for drawing...
+    -add meta info stuff for drawing.... (some way to prevent projects from intersecting with it?)
+  -you should be able to define non timebr features in python to create measurement to, these don't need to show up in the viewer necessarily.
+
+  
+SKILLS PASS
+  -do review rule pass
+  -do test update pass
+  -see if we can have more specific authoring guidlenes
+  -see if we can have mor egeneral authoring ugdilenise
+
+-AGENT STUFF
+  -maybe replace oauth with popup
+  -improve agent panel visual clarity
+    -maybe do highligh tutorial tips thingy
+    -add buttno that says "prompt below"
+    -summary should be highlighted
+  -make sure trackpad scrolling in agent panel is working
+  -remove undo prompt or allow undo for the undo
+  -add some jokes into the ouptut
+  -create 3d measurement tool (guess itneeds to save to file), code measurement sstillp refrered
+  -add skill to explain to users how things are working ,maybe add an option to toggle "explain how it works"
+  -consider doing multiple agent sessions...
+  -add report crash feature?
+  -add give feedbac/report issue button?
+  -agent account stuff
+    -do LLC research
+    -setup LLC prob
+    -figure out liability ad data retention risks
+    -consider doing cloud files and sharing 
+    -draft out dream spec for cloud suite and see if we should do any refactors now.
+
+
+-do another perf pass
+
+-add searching + tag searching functionality on top of the patternbook/frames/examples in the sidebar
+    - joint type tags should be prioritized, or instead sort by tags that show up most often
+    - prompt: lets update the kigumi sidebar so that it's possible to search for patterns. Is it possible ot add like a tag selector and search bar to it using the existing exlporer/list view? Or should we just build a custom web view.
+    Or is it possible to have the top hal bea custo webview with our buttons and search stuff and the bottom have just the reults. The only issue with that is there shouldn't be a divider between the 2 sections otherwise its unclear that the searching affects the bottom ahlf
+
+
+-maybe change attach face aligned timber to have better orientation choices or document the created timber orientation better
+-add expand_butt_timber_shoulder_footprint_for_notching_by argument to ButtJointNotchReliefConfig, comment should say "notching cuts a relief between the butt and receiving timber by cutting along the bisecting plane between the butt timber faces and the shoulder plane. By default, these planes are drawn from the intersection of the perfect timber within of the butt timber and the shoulder plane. You can uniformly expand the position where the planes are drawn from using this parameter.
+-would be nice to have a slightly recessed relief cut on the tenon timber like they have in most of the timber frame CAD drawings I've seen.
+-enable potato (scribe) notching on the remaining joints?
+-add relief imple for DropinButtJointSweepScribeReliefConfig D:
+-selecting cylinders, their surfaces render over the ends, I guess atht's probably intentional TBH...
+-consider adding in some config object that gets passed through all functions (well ilke one dumpall objcet for joints, etc, so you can easily add carp to it)
+-rewrite accessories as timbers probably, so you can leverage any drawing capabilites that are added to timbers in the future 
+-assembly
+  -rename dissamebly to tatamae LOL`
+  -make assembiles work in patterns
+  -do V2 of assembly allowing multi step dissameblies
+-the right way to do hashing is to have all joints hash their input properties and store a _hash property
+-IFC rendering?
+
+
+-MEASURING/DRAWING BACKLOG
+  -solver optimization, the expensive part is face_reaches_surface
+    -cache solid_bounds
+    -add broadphase
+    -do drawing solver optimization, most expensive part is checking which of the faces are actually part of the surface
+      -"many faces share a plane, such as a tenon cheek that lies flush with the timber's face. Slicing each distinct plane once and reusing the result for every face on it gives 1,767 distinct
+      planes for 3,410 faces. That's roughly a 2× speedup, and it's the biggest structural win."  (is this correct, many fetaures are coplanar but they have different bounds usually?)
+      -cache solid_bounds computations
+      -maybe add some kinda broadphase check?
+
+    
+
+-JOINTS
+  -birds mouth rafter joint
+  -update wedged half dovtail to support shoulder shapes and peg
+    -see if you can make use of ButtJointCSGParts
+    -create simple build-a-butt helper function that lets you configure which shoulder and tenon shape yo uwant
+  
+  -reinforced_butt_joint(reinforcement_parameters) could be bsicuti, dowel spline, pocket hole screw, etc (maybe separate function for ecah is better)
+  -reinforced_edge_joint
+  -reinforced_corner_butt_joint
+  -reinforce_corner_miter_joint
+  -route-a-corner/edge
+    -corner
+      -rabet_corner_joint/rabet_edge_joint (single/dobule variants)
+      -drawer lock joint, there are 2 variants, one with a double and one tha's a sigle and dado mayb ecall the single and dode one a dado and rabet joint
+    -Breadboard end (this is an end to edge dado joint)
+    -shiplap
+    -cleat joint (not really a joint)
+    -dado_joint (edge to face)
+  -blind housed dovetail
+  -splined miter joint
+  -bridge joint(just tongue nad fork)
+  -haunched tenon lol ugh (has the L shape in the tenon)
+  -do notes for cross_lap_butt_joint
+  -make 1 prompt video of the coding of the joint
+  -make 1 prompt video to make the sawhorse with this joint
+  -finish cut_board_in_dado_joint_on_plane_aligned_timbers
+  -do router joint stuff
+  -add screw joint
+  -do the castle joint 3 way joint thingy that should be easy?
+    -may as well do the oscar hsed 3 way joint hingy as well
+  -do compound joint example of the cross lap on post joint using both compound joinery and single 3 way jonit technique
+  -allow decorative extrusions (polygon on a face that extrudes into the face) so you can cut the \____/ shape out of the sawhores feet
+  -allow corner lap joint to take non plane aligned timber, you choose one of the timber sto take the "normal" lap and the other one takes the angled lap
+    -# TODO rename to _on_PAT or add support for non plane aligned cases, in which case, provide another parmeter to decide to what extent the lap cut is in each timber's orientation (default to 0 or 0.5)
+  -lincoln log joints? (both the rounded with groov evariant and the dovetail square variant)
+  -double butt spline joint should allow timbers to be placed on either side of the spline (top/bottom)
+  -drop in house joint + notching only on one side
+    -update drop in dovetail joint to notch only on one side
+    -ideally mortise and tenon joint can notch only on one side too... so maybe we should just make notching config genericall ysupport this
+  -dovetail splined tenon butt joint thingy (figure out what it's cutally called in japnasee)
+
+
+
+:: TODONE 
+DONE-joints
+  DONE-finish build a butt joint to do the wedged dovetail morties and tenon
+  DONE-wedged_half_dovetail_mortise_and_tenon
+  DONE-cut_dropin_housed_butt_joint
+    -assert that timbers are face aligned (orthogonal not required)
+    -assert that faces of both timbers on the "front" of the joint 
+    -takes a insertion_depth paremeter measured orthognoally from the receiving timber's receiving face
+    -takes a dropin_depth measured from the dropin face (based on front_face_on_butt_timber) are coplaner. this is the "dropin" face on the receeiving timber
+    -if orthognoal, cut a prism out of the receiving timber to match
+    -take a half space cut on the butt timber angled to the receiving timber and aligned to the insertion depth
+    -next take a prism cut off the "bottom" side of the butt timber to match the dropin depth and aligned with the shoulder of the joint (the receiving face of the receiving timber)
+    -don't forget to set the maybe end cut position paremeter on the butt timber. if the half space cut is orthogonal, this is just the z position of the half space cut, however if it is angled, you need to intersect it with the perfect timber within cross section of the timebr and find the furthest point, projecting that back onto the centerline. note that we do this opertaion in several other joints so please refactor this out into its own helper function!!!
+    -leave a TODO to add notching for non perfect timbers
+  DONE-kanawa tsugi joint
+  DONE-I guessy ou probably want to do tusked mortise and tenon joint too
+  DONE-difference joint 
+    -where 1 CutTimber is just substracted from another timber, useful for making modifications not readily supported... 
+    -may as well do a union joint then? (these would really be decorative joints...)
+    -or would it be better just to have folsk make custom joints
+  DONE-tapered dovetail joint for that cool sawhores
+  DONE-finish dovetail jonit
+  DONE-dovetail_corner_joint
+  DONE-Half-blind dovetail corenr joint
+  DONE-sliding dovetail (maybe you want tapered variants)
+    -the tricky thing about this is th edovetail can be on edge or end...
+  DONE-rice dumpling joint (or Zongjiaosun / 粽角榫 ??? I think its baojiansun
+  DONE-you should do the FauxTimber thing again that changes the timber orientation so you can use existing cuts on it. Make sure to convert the maybe end cuts into actual cuts when rotating back
+  DONE-allow for angled dovetails
+  DONE-cut_finger_corner_joint (alias cut_box_corner_joint)
+  DONE-cut_finger_splice_joint
+  DONE-add wedges to mortise and tenon
+    -wedge praameters;
+      -wedge_orientation
+      -wedge_position (measured from centerline)
+      -wedge_length = None (tenon length by default)
+      -wedge_angle = 5
+      -mortise_side_angle = 0 (careful, must watch out for mortis extra depth)
+  DONE-figure out how you want to do board ing rooves...
+    DONE-update shed example to include board
+  DONE-multi morise and tenon
+    -this could be a compound joint helpre that calls morties and tenon joint in a regular pattern
+  DONE/IGNORE-wooden hinge joint :O
+  DONE-add shouder to cross lap joint (i.e. cog joint)
+    -the way to do this is to make a fake timber with a smaller PTW and reapply the cut with notching
+    -you basically just need to do notching properly... create 2x planes that cross the corners of the lap (to the perfect or roguh corners?) do decide what gets cut from what on what side
+  DONE-cog joint
+  DONE-nuki_cross_joint
+  DONE-nuki_end_joint
+    -this is actually just your wedged half dovetail joint :O
 DONE-fix mobile version
   -back button showing up when it's not suppose to
   -when showing options panel (or any panel) the (x) should not be below the menu button, instead the menu button should go away and the (x) should replace it. make the (x) look like the "Back" button instead as well.
@@ -314,237 +533,6 @@ DONE-CONSIDER lets create a projectless project state which is basically a defau
 DONE-add sensibility checks to arrangement (so basically they intersect at least a little bit)
   -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
 DONE-add abotu buttno te upper left hand corner of kigumi app, also adda mini logo there too
-
-
--make new version youtube shortt
--maybe add kiwari to some other designs to make them more easy to customize.... and share them
--website 
-  -for example section should include a screenshot, maybe include a few other prompt examples including one that took several promptsh
-  -msg youjin and steven RE website, steven for screenshots, youjin to do designs
--can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
-  -do this after generating the next round of joint docs
--would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
-  -if per drawing, then drag gizmo pops up in 3d view and you can position it there which is nice
-  -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
-  -if per viewport, you would want a transform all option too, maybe transform all is just easier.
-  -there's a "reset transforms" in each drawing
-
--you want to add some structural patterns too (all the ones in your agent_usage_insturctions.md)
-  -a singel pattern that shows the main members of a buliding (make an ultra simplified verison of learn ot timber frame shed to demonstrate this, no door, just mudsill, joist, girt, brace, rafter, tiebeam, top plate 
-  -different truss style, these all 2 8x8 posts 10 feet apart. a tie beam sitting on top of that joint by mortise and tenon jonits, and then rafters on top of that at 45 degrees. the main members can be 8x8 as well and the barces should be 5x7s. use mortise and tenon joints in most places. use tongue and for kjoint where the arfters meet
-    -common truss
-    -queen post truss
-    -king post truss
-    -hammer beam truss
-    -scissor truss
-  -nuki: make an L shaped stucture that has 3 posts on each side meeting at a corner. then add 3 rows of nuki spanning each side of the L. eeach row is offset on the other side so they don't cross at the intersection. At the interseciton use a cross nuki joint and let the nukis stick out by a few inches.s at the endso f the L use an end nuki joint.
-  -mudsill corners: create a square frame out of 8x8s, using keyed miter tenon joint in one corner (have 5 fingers total), end mortise and tenon in the other corner, corner lap joint in another corner, and then a plain miter joint in the last corner.
-
-
--test viewports one more time and pulish
--do tagging for 3d printer mode allowing you to offset tenons (for eaxmple) so they fit
--save options button should say "option saved" next ot it when you click it, greyed out if no chages, maybe add reset option?
--add sensibility checks to arrangement (so basically they intersect at least a little bit)
-  -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
--better way to do tapered legs, round and square
-
--finalize print clearances before promoting
-
-DRAWING NEXT TODO
-  DONE-XRAY feature
-    -timber goes into x-ray view when a feature is selected in drawing mode 
-    -xray view should just be a toggelable feature in general in drawing mode. However it should be clear what's xrayed (and not selectable) and what's not. 
-      -or maybe allow selectino of xrayed features?
-    -figure out xray joints tagging (could be a per joint/direction property)
-      -XRAY_FROM_AXIS (enum face aligned timber directions) 
-      -we can add more sophistitacted filter sin the future
-  DONE-agent API for mesaurements
-  DONE-disable centerline by defalut if there are no centerline measurements? 
-    -or maybe theer's an option that only shows centerline if there's a measurement to it. 
-  DONE/IGNORE-refine centerline, refreence edge and PTW highlighting in drawings view
-  IGNORE-add agent instructions for converting some json measurement back into code?? (or when/when not to do this)
-  DONOE/IGNORE-if there is only 1 choice, right clicing will still show export stl/step which is a littl eweird
-    -either add it as a separate menu after a divider
-    -get rid of it in 2d drawing view
-    -or get rid of it entirely when selecting second featurre (but it will still show on selecting the first feature...)
-  DONE-do viewport customization UI it won't be hard, make sure it can be saved
-  DONE-angle anchor dragging (You sholud be able to flip sides by dragging as well)
-  -centerlines/PTW should mayb enot be selectable when they are hidden from drawing view?
-  -add option to color refreences arris/face differently maybe,  (should match the svg export colors I guess)
-  -add legend to drawing view. so it's clear what is referenc, what is PTw and hat is centerline
-  
-  -do the drawing border and meta info stuff
-    -add background border for drawing...
-    -add meta info stuff for drawing.... (some way to prevent projects from intersecting with it?)
-  -you should be able to define non timebr features in python to create measurement to, these don't need to show up in the viewer necessarily.
-
-
-
-
-  
-SKILLS PASS
-  -do review rule pass
-  -do test update pass
-  -see if we can have more specific authoring guidlenes
-  -see if we can have mor egeneral authoring ugdilenise
-
-
-
-
--AGENT STUFF
-  -maybe replace oauth with popup
-  -improve agent panel visual clarity
-    -maybe do highligh tutorial tips thingy
-    -add buttno that says "prompt below"
-    -summary should be highlighted
-  -make sure trackpad scrolling in agent panel is working
-  -remove undo prompt or allow undo for the undo
-  -add some jokes into the ouptut
-  -create 3d measurement tool (guess itneeds to save to file), code measurement sstillp refrered
-  -add skill to explain to users how things are working ,maybe add an option to toggle "explain how it works"
-  -consider doing multiple agent sessions...
-  -add report crash feature?
-  -add give feedbac/report issue button?
-  -agent account stuff
-    -do LLC research
-    -setup LLC prob
-    -figure out liability ad data retention risks
-    -consider doing cloud files and sharing 
-    -draft out dream spec for cloud suite and see if we should do any refactors now.
-
-
--do another perf pass
-
-  
-
-
-
--add searching + tag searching functionality on top of the patternbook/frames/examples in the sidebar
-    - joint type tags should be prioritized, or instead sort by tags that show up most often
-    - prompt: lets update the kigumi sidebar so that it's possible to search for patterns. Is it possible ot add like a tag selector and search bar to it using the existing exlporer/list view? Or should we just build a custom web view.
-    Or is it possible to have the top hal bea custo webview with our buttons and search stuff and the bottom have just the reults. The only issue with that is there shouldn't be a divider between the 2 sections otherwise its unclear that the searching affects the bottom ahlf
-
-
--maybe change attach face aligned timber to have better orientation choices or document the created timber orientation better
--add expand_butt_timber_shoulder_footprint_for_notching_by argument to ButtJointNotchReliefConfig, comment should say "notching cuts a relief between the butt and receiving timber by cutting along the bisecting plane between the butt timber faces and the shoulder plane. By default, these planes are drawn from the intersection of the perfect timber within of the butt timber and the shoulder plane. You can uniformly expand the position where the planes are drawn from using this parameter.
--would be nice to have a slightly recessed relief cut on the tenon timber like they have in most of the timber frame CAD drawings I've seen.
--enable potato (scribe) notching on the remaining joints?
--add relief imple for DropinButtJointSweepScribeReliefConfig D:
--selecting cylinders, their surfaces render over the ends, I guess atht's probably intentional TBH...
--consider adding in some config object that gets passed through all functions (well ilke one dumpall objcet for joints, etc, so you can easily add carp to it)
--rewrite accessories as timbers probably, so you can leverage any drawing capabilites that are added to timbers in the future 
--assembly
-  -rename dissamebly to tatamae LOL`
-  -make assembiles work in patterns
-  -do V2 of assembly allowing multi step dissameblies
--the right way to do hashing is to have all joints hash their input properties and store a _hash property
--IFC rendering?
-
-
--MEASURING/DRAWING BACKLOG
-  -solver optimization, the expensive part is face_reaches_surface
-    -cache solid_bounds
-    -add broadphase
-    -do drawing solver optimization, most expensive part is checking which of the faces are actually part of the surface
-      -"many faces share a plane, such as a tenon cheek that lies flush with the timber's face. Slicing each distinct plane once and reusing the result for every face on it gives 1,767 distinct
-      planes for 3,410 faces. That's roughly a 2× speedup, and it's the biggest structural win."  (is this correct, many fetaures are coplanar but they have different bounds usually?)
-      -cache solid_bounds computations
-      -maybe add some kinda broadphase check?
-
-    
-
--JOINTS
-  DONE-finish build a butt joint to do the wedged dovetail morties and tenon
-  DONE-wedged_half_dovetail_mortise_and_tenon
-  DONE-cut_dropin_housed_butt_joint
-    -assert that timbers are face aligned (orthogonal not required)
-    -assert that faces of both timbers on the "front" of the joint 
-    -takes a insertion_depth paremeter measured orthognoally from the receiving timber's receiving face
-    -takes a dropin_depth measured from the dropin face (based on front_face_on_butt_timber) are coplaner. this is the "dropin" face on the receeiving timber
-    -if orthognoal, cut a prism out of the receiving timber to match
-    -take a half space cut on the butt timber angled to the receiving timber and aligned to the insertion depth
-    -next take a prism cut off the "bottom" side of the butt timber to match the dropin depth and aligned with the shoulder of the joint (the receiving face of the receiving timber)
-    -don't forget to set the maybe end cut position paremeter on the butt timber. if the half space cut is orthogonal, this is just the z position of the half space cut, however if it is angled, you need to intersect it with the perfect timber within cross section of the timebr and find the furthest point, projecting that back onto the centerline. note that we do this opertaion in several other joints so please refactor this out into its own helper function!!!
-    -leave a TODO to add notching for non perfect timbers
-  DONE-kanawa tsugi joint
-  DONE-I guessy ou probably want to do tusked mortise and tenon joint too
-  DONE-difference joint 
-    -where 1 CutTimber is just substracted from another timber, useful for making modifications not readily supported... 
-    -may as well do a union joint then? (these would really be decorative joints...)
-    -or would it be better just to have folsk make custom joints
-  DONE-tapered dovetail joint for that cool sawhores
-  DONE-finish dovetail jonit
-  DONE-dovetail_corner_joint
-  DONE-Half-blind dovetail corenr joint
-  DONE-sliding dovetail (maybe you want tapered variants)
-    -the tricky thing about this is th edovetail can be on edge or end...
-  DONE-rice dumpling joint (or Zongjiaosun / 粽角榫 ??? I think its baojiansun
-  DONE-you should do the FauxTimber thing again that changes the timber orientation so you can use existing cuts on it. Make sure to convert the maybe end cuts into actual cuts when rotating back
-  DONE-allow for angled dovetails
-  DONE-cut_finger_corner_joint (alias cut_box_corner_joint)
-  DONE-cut_finger_splice_joint
-  DONE-add wedges to mortise and tenon
-    -wedge praameters;
-      -wedge_orientation
-      -wedge_position (measured from centerline)
-      -wedge_length = None (tenon length by default)
-      -wedge_angle = 5
-      -mortise_side_angle = 0 (careful, must watch out for mortis extra depth)
-  DONE-figure out how you want to do board ing rooves...
-    DONE-update shed example to include board
-  DONE-multi morise and tenon
-    -this could be a compound joint helpre that calls morties and tenon joint in a regular pattern
-  DONE/IGNORE-wooden hinge joint :O
-  DONE-add shouder to cross lap joint (i.e. cog joint)
-    -the way to do this is to make a fake timber with a smaller PTW and reapply the cut with notching
-    -you basically just need to do notching properly... create 2x planes that cross the corners of the lap (to the perfect or roguh corners?) do decide what gets cut from what on what side
-  DONE-cog joint
-  DONE-nuki_cross_joint
-  DONE-nuki_end_joint
-    -this is actually just your wedged half dovetail joint :O
-  -birds mouth rafter joint
-  -update wedged half dovtail to support shoulder shapes and peg
-    -see if you can make use of ButtJointCSGParts
-    -create simple build-a-butt helper function that lets you configure which shoulder and tenon shape yo uwant
-  
-  -reinforced_butt_joint(reinforcement_parameters) could be bsicuti, dowel spline, pocket hole screw, etc (maybe separate function for ecah is better)
-  -reinforced_edge_joint
-  -reinforced_corner_butt_joint
-  -reinforce_corner_miter_joint
-  -route-a-corner/edge
-    -corner
-      -rabet_corner_joint/rabet_edge_joint (single/dobule variants)
-      -drawer lock joint, there are 2 variants, one with a double and one tha's a sigle and dado mayb ecall the single and dode one a dado and rabet joint
-    -Breadboard end (this is an end to edge dado joint)
-    -shiplap
-    -cleat joint (not really a joint)
-    -dado_joint (edge to face)
-  -blind housed dovetail
-  -splined miter joint
-  -bridge joint(just tongue nad fork)
-  -haunched tenon lol ugh (has the L shape in the tenon)
-  -do notes for cross_lap_butt_joint
-  -make 1 prompt video of the coding of the joint
-  -make 1 prompt video to make the sawhorse with this joint
-  -finish cut_board_in_dado_joint_on_plane_aligned_timbers
-  -do router joint stuff
-  -add screw joint
-  -do the castle joint 3 way joint thingy that should be easy?
-    -may as well do the oscar hsed 3 way joint hingy as well
-  -do compound joint example of the cross lap on post joint using both compound joinery and single 3 way jonit technique
-  -allow decorative extrusions (polygon on a face that extrudes into the face) so you can cut the \____/ shape out of the sawhores feet
-  -allow corner lap joint to take non plane aligned timber, you choose one of the timber sto take the "normal" lap and the other one takes the angled lap
-    -# TODO rename to _on_PAT or add support for non plane aligned cases, in which case, provide another parmeter to decide to what extent the lap cut is in each timber's orientation (default to 0 or 0.5)
-  -lincoln log joints? (both the rounded with groov evariant and the dovetail square variant)
-  -double butt spline joint should allow timbers to be placed on either side of the spline (top/bottom)
-  -drop in house joint + notching only on one side
-    -update drop in dovetail joint to notch only on one side
-    -ideally mortise and tenon joint can notch only on one side too... so maybe we should just make notching config genericall ysupport this
-  -dovetail splined tenon butt joint thingy (figure out what it's cutally called in japnasee)
-
-
-
-:: TODONE 
 
 
 DONE-assembly timeline should just combine with assembly preview beta option so there is just the beta option
@@ -2420,6 +2408,83 @@ IGNORE- you need a better system for determining timber orientation after each t
 
 
 :: ARCHIVE
+
+
+
+
+:: 9/6/2026 viewport selection
+
+in drawing view
+
+-click and release (no drag) on an empty area of a viewport "selects" it
+-you can also select viewports via the list view
+-a selected viewport draws the rect with widgets allowing you to resize, reposition, and has a litttle icon to delete it. 
+-Each viewport permits a "drop" area allowing yout o add it as a child of it, this area sholud be highighted in a color when you drag the viewport so you know where you are repositioning to
+  
+
+viewports come in 2 varieties grid and floating
+-grid viewports can be split horiz/vertical 
+-there must be at least 1grid viewport, i.e. the last one can't be deleted
+-floating viewports show over grid viewports and are ordered (or maybe grid viewports are all order 0 and floating viewports can hav etheir order set relatiev to that)
+-resize/reposition behavior different for grid/floating viewports obv
+
+kumiki considerations
+-we still try and overwrite the python delivere drawing settings here but it could get a little messy maybe, oh well
+
+
+
+
+:: 12/4/2026 agentic example
+
+we'll add another seciton to the website called "agentic workflow" that shows a sequence of 3 prompts generating a bench. I'll have you generate 3 separate screenshots for the bench after each prompt. Please take screenshots in the app, not via your own rendering cuz they look different. The website should show the sequence, the prompts, and also small code snippets showing the key changes that the agent made with maybe a little + git diff styling.
+
+The prompts are
+
+1. "Build me a 6' bench with 2 legs from a 2x10. The legs are 1 feet tall and 1 feet from the ends of the bench also with a 2x10. Join the legs to the bench with a mortise and tenon joints"
+
+(deliberately do a single big mortise and tenon, with no wedges)
+
+2. "please make the legs connect to the top with a double mortise and tenon joint with 2 wedges each so it's stronger"
+
+3. "now make a roundover cut at each end of the bench so it looks nicer. Let's also add a stretcher between the 2 legs"
+
+(do the roundover cut like the coffee table, and add the stretcher and join it with a tusked mortise and tenon joint)
+
+
+Do this in a worktree fir,st and take the screenshots and create a PR with each stage and a screenshot previewing the new webiset section.
+
+:: 12/4/2026 nuki joint notes
+
+# timber 1 is the post, timber 2 is the nuki
+# allows no relief as the nuki must be perfect
+#
+#         |_______|
+#_______________________ < the size of this gap here is determined by the wedge parameters and the post width
+#            ___
+#___________|   |_______. < notch_depth
+#         |       |
+#             ^ notch_width
+
+def cut_nuki_joint_on_plane_aligned_timbers(
+    
+    arrangement: CrossJointTimberArrangement,
+    notch_depth: Numeric = 0, 
+    notch_width: Optional[Numeric] = None # uses perfect size of timber 1 if not provided
+
+    # put these in a wedge parameter object
+    wedge_small_width: Numeric,
+    wedge_angle: Numeric = degrees(10),
+    wedge_style: (enum DOUBLE | SINGLE_FROM_NUKI_BOT_SIDE | SINGLE_FROM_NUKI_TOP_SIDE (default is double)
+    wedge_front_stickout: Numeric = 0
+    wedge_back_stickout: Numeric = 0
+
+) -> Joint:
+  # assert notch_depth does not exceed nuki size
+  # assert notch_width does not exceed post perfect size
+  # assert nuki is perfect
+  # assert nuki passes through the center of the post and dosent' have nay side going past the sides of the post
+  # when cutting the hole through the post, make sure to cut to the rough dimensions since we don't do scribing we still need that material removed for the joint ot assemblel
+  # the gap for the wedges to go in is the  wedge_smal_width + post_width * sin(wedge_angle) or osmething like that. if it's a double wdege then its wedge_smal_width*2 + post_width * sin(wedge_angle)
 
 
 :: 11/1/2026 kumiki 0.10.0 release

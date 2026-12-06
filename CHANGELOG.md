@@ -48,6 +48,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
 - Duplicating an example or pattern with no project open copies it into the default project, setting that up the
   first time (the app and the browser).
+- The viewer options' save button is greyed out until an option changes, and says "options saved" beside it once
+  clicked. A reset button beside it puts every option back to its default (save to keep it).
 
 #### Changed
 - About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
@@ -55,7 +57,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
-- Closing a frame, or switching project, waits at most 2 s for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
+- Closing a frame, or switching project, waits at most half a second for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
 
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
 
