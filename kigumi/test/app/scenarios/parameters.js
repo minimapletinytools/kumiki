@@ -46,17 +46,6 @@ module.exports = {
             box.value = '3in';
             box.dispatchEvent(new Event('input', { bubbles: true }));
         })()`);
-        // TEMP diagnostics for a CI-only failure: what reaches the viewer's extra accessories, and what removes them.
-        await inShell(`(() => { const app = ${viewDoc}.querySelector('kigumi-app'); const log = app.__diag = [];
-            const state = () => 'phase ' + app.viewState.phase + ' scene ' + app.sceneManager.size + ' at ' + Math.round(performance.now());
-            const set = app.setExtraAccessories.bind(app);
-            app.setExtraAccessories = (meshes) => { log.push('set ' + meshes.length + ' ' + state()); return set(meshes); };
-            const update = app.updateMeshScene.bind(app);
-            app.updateMeshScene = (data, ...rest) => { log.push('update ' + ((data && data.meshes) || []).length + ' ' + state()); return update(data, ...rest); };
-            const dispose = app.sceneManager.disposeMember.bind(app.sceneManager);
-            app.sceneManager.disposeMember = (key) => { if (log.length < 40) log.push('dispose ' + key + ' ' + state() + ' ' + new Error().stack.split('\\n').slice(2, 4).join(' < ')); return dispose(key); };
-            log.push('click ' + state());
-        })()`);
         await inShell(`${viewDoc}.querySelector('#tool-controls .tool-run').click()`);
         const output = await waitFor(() => inShell(`${viewDoc}.querySelector('#tool-controls .tool-output')?.textContent || null`), { timeoutMs: 60000 })
             .catch(() => '');
@@ -116,6 +105,6 @@ module.exports = {
             shown === 'A beam template|A leg template|B beam template|B leg template / 4'
                 && afterDelete === 'A beam template|B beam template|B leg template / 3' && afterRebuild === ' / 0'
                 && tints === '5fa894',
-            `${shown} (tint ${tints}) -> ${afterDelete} -> ${afterRebuild}; TEMP ${await inShell(`${app}.__diag.join(' ; ')`)}`);
+            `${shown} (tint ${tints}) -> ${afterDelete} -> ${afterRebuild}`);
     },
 };
