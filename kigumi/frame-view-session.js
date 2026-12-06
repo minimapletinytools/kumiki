@@ -343,6 +343,8 @@ class FrameViewSession {
             await this.runnerSession.start();
             this._slotIsFresh = true;
         } catch (startError) {
+            // Closed while starting: its runner was ended on purpose.
+            if (this.isDisposed) return;
             this.profiler.markTiming(initTiming, 'initialize.runner.error', {
                 message: startError && startError.message ? startError.message : String(startError),
             });
@@ -524,7 +526,7 @@ class FrameViewSession {
             }
             if (message.type === 'requestDrawings') {
                 this._handleDrawingsCommand('get_drawings', {}, { enter: false }).catch((err) => {
-                    this.log(`[drawing] requestDrawings error: ${err.message || err}`, 'error');
+                    if (!this.isDisposed) this.log(`[drawing] requestDrawings error: ${err.message || err}`, 'error');
                 });
                 return;
             }

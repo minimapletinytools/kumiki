@@ -23,6 +23,9 @@ const { ensureProjectVenv, pipInstall } = require('./python-toolchain');
 const { PROJECT_DOCS_DIR, syncProjectDocsIfStale } = require('./project-docs');
 
 const ENV_SETUP_CACHE = new Map();
+// How long dispose waits for the runner to answer shutdown before killing it: one busy in a long
+// job (a browser runner can't answer until the job ends) is killed rather than waited on.
+const SHUTDOWN_WAIT_MS = 500;
 
 class PythonRunnerSession {
     constructor(filePath, context, channel) {
@@ -496,7 +499,9 @@ class PythonRunnerSession {
 
         try {
             if (this.isAlive()) {
-                await this.request('shutdown');
+                let timer;
+                const late = new Promise((resolve) => { timer = setTimeout(resolve, SHUTDOWN_WAIT_MS); });
+                await Promise.race([this.request('shutdown'), late]).finally(() => clearTimeout(timer));
             }
         } catch (error) {
             this.channel.appendLine(`Runner shutdown request failed: ${error.message}`, 'warn');
@@ -520,4 +525,4 @@ class PythonRunnerSession {
     }
 }
 
-module.exports = { PythonRunnerSession };
+module.exports = { PythonRunnerSession, SHUTDOWN_WAIT_MS };

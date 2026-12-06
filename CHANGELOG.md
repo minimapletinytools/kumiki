@@ -56,6 +56,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
+- Closing a frame, or switching project, waits at most half a second for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
 
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
 
