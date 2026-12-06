@@ -1,4 +1,4 @@
-/** Pyodide execution using the runner's stream protocol; running Python is not interruptible. */
+/** Python "processes" for the browser: runners and one-shot commands in the pool's workers (python-pool.js). */
 const runtime = require('./shims/runtime');
 
 class Emitter {
@@ -22,109 +22,7 @@ class Emitter {
 
 let nextPid = 100;
 
-function bridge() {
-    return runtime.py.pyimport('kigumi_pyodide');
-}
-
-function attachRunner(child, args, cwd) {
-    let session = null;
-    let buffer = '';
-    const queue = [];
-    let running = false;
-    let finished = false;
-    const finish = (code) => {
-        if (finished) return;
-        finished = true;
-        queue.length = 0;
-        child.exitCode = code;
-        child.emit('exit', code, null);
-        child.emit('close', code, null);
-    };
-    const drain = () => {
-        if (running || finished) return;
-        running = true;
-        setTimeout(() => {
-            try {
-                while (queue.length && session && session.alive) {
-                    if (!session.handle(queue.shift())) {
-                        finish(0);
-                        break;
-                    }
-                }
-            } catch (error) {
-                child.stderr.emit('data', `${error.message || error}\n`);
-                finish(1);
-            }
-            running = false;
-            if (queue.length && child.exitCode === null) drain();
-        }, 0);
-    };
-    child.stdin = {
-        write(data) {
-            if (finished) return false;
-            buffer += String(data);
-            let at;
-            while ((at = buffer.indexOf('\n')) >= 0) {
-                queue.push(buffer.slice(0, at));
-                buffer = buffer.slice(at + 1);
-            }
-            if (session) drain();
-            return true;
-        },
-        end() {},
-        on() { return this; },
-    };
-    setTimeout(() => {
-        if (child.killed) return;
-        try {
-            const py = bridge();
-            session = py.RunnerSession(args[0], JSON.stringify(args.slice(1)),
-                (line) => child.stdout.emit('data', line), (line) => child.stderr.emit('data', line));
-            if (!session.start()) {
-                finish(1);
-                return;
-            }
-            drain();
-        } catch (error) {
-            child.stderr.emit('data', `${error.message || error}\n`);
-            child.emit('error', error);
-            finish(1);
-        }
-    }, 0);
-    child.kill = () => {
-        if (session) session.alive = false;
-        finish(null);
-        child.killed = true;
-        return true;
-    };
-}
-
-function spawnOnce(child, args, cwd) {
-    setTimeout(() => {
-        if (child.killed) return;
-        let result;
-        try {
-            result = JSON.parse(bridge().run_command(JSON.stringify(args), cwd || ''));
-        } catch (error) {
-            result = { code: 1, stdout: '', stderr: `${error.message || error}\n` };
-        }
-        if (child.killed) return;
-        if (result.stdout) child.stdout.emit('data', result.stdout);
-        if (result.stderr) child.stderr.emit('data', result.stderr);
-        child.exitCode = result.code;
-        child.emit('exit', result.code, null);
-        child.emit('close', result.code, null);
-    }, 0);
-    child.kill = () => {
-        if (child.exitCode !== null || child.killed) return false;
-        child.killed = true;
-        child.emit('exit', null, 'SIGTERM');
-        child.emit('close', null, 'SIGTERM');
-        return true;
-    };
-}
-
-/** Start an operation in the managed Python interpreter. */
+/** Start an operation in a Python worker. */
 function startProcess(command, args = [], options = {}, runner = false) {
     const child = new Emitter();
     child.pid = nextPid++;
@@ -132,16 +30,67 @@ function startProcess(command, args = [], options = {}, runner = false) {
     child.killed = false;
     child.stdout = new Emitter();
     child.stderr = new Emitter();
-    child.stdin = { write() { return true; }, end() {}, on() { return this; } };
-    if (command !== 'pyodide' || !runtime.py) {
-        setTimeout(() => {
-            child.emit('error', new Error(command !== 'pyodide' ? `Unsupported interpreter: ${command}` : 'Python is not loaded yet'));
-            child.emit('close', 1, null);
-        }, 0);
+    let ended = false;
+    // Exited with `code`, or ended by a signal when it is null.
+    child.finish = (code) => {
+        if (ended) return;
+        ended = true;
+        child.exitCode = code;
+        const signal = code === null ? 'SIGTERM' : null;
+        child.emit('exit', code, signal);
+        child.emit('close', code, signal);
+    };
+    child.fail = (error) => {
+        if (ended) return;
+        child.emit('error', error);
+        child.finish(1);
+    };
+    child.stdin = { write() { return false; }, end() {}, on() { return this; } };
+    child.kill = () => {
+        if (ended) return false;
+        child.killed = true;
+        child.finish(null);
+        return true;
+    };
+    const pool = runtime.pool;
+    if (command !== 'pyodide' || !pool) {
+        setTimeout(() => child.fail(new Error(command !== 'pyodide' ? `Unsupported interpreter: ${command}` : 'Python is not loaded yet')), 0);
         return child;
     }
-    if (runner) attachRunner(child, args, options.cwd);
-    else spawnOnce(child, args, options.cwd);
+    // Started after the caller has its listeners on, as a process would be.
+    let id = null;
+    let buffer = '';
+    const lines = [];
+    setTimeout(() => {
+        if (ended) return;
+        id = runner ? pool.runner(args, child) : pool.command(args, options.cwd, child);
+        for (const line of lines.splice(0)) pool.send(id, line);
+    }, 0);
+    if (runner) {
+        child.stdin = {
+            write(data) {
+                if (ended) return false;
+                buffer += String(data);
+                let at;
+                while ((at = buffer.indexOf('\n')) >= 0) {
+                    const line = buffer.slice(0, at);
+                    buffer = buffer.slice(at + 1);
+                    if (id === null) lines.push(line);
+                    else pool.send(id, line);
+                }
+                return true;
+            },
+            end() {},
+            on() { return this; },
+        };
+    }
+    child.kill = () => {
+        if (ended) return false;
+        child.killed = true;
+        if (id !== null) pool.kill(id);
+        child.finish(null);
+        return true;
+    };
     return child;
 }
 

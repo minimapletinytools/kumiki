@@ -4,6 +4,8 @@ const path = require('path');
 const runtime = require('./runtime');
 
 const FS = () => runtime.py.FS;
+// Tell the Python workers a path changed, so they get it before their next request.
+const changed = (target) => { if (runtime.pool) runtime.pool.noteChange(path.resolve(String(target))); };
 
 function nodeError(error, syscall, target) {
     if (!error || error.code) return error;
@@ -73,6 +75,7 @@ function writeFileSync(target, data, options) {
     // Emscripten's O_WRONLY | O_CREAT | O_EXCL implements Node's exclusive-create mode.
     const flags = flag === 'wx' ? 1 | 64 | 128 : flag;
     attempt('open', target, () => FS().writeFile(String(target), bytes, { flags }));
+    changed(target);
 }
 
 function appendFileSync(target, data) {
@@ -117,20 +120,26 @@ function rmSync(target, options = {}) {
     } else {
         attempt('unlink', target, () => FS().unlink(String(target)));
     }
+    changed(target);
 }
 
 function rmdirSync(target, options = {}) {
     if (options.recursive) return rmSync(target, { recursive: true, force: true });
-    return attempt('rmdir', target, () => FS().rmdir(String(target)));
+    attempt('rmdir', target, () => FS().rmdir(String(target)));
+    changed(target);
+    return undefined;
 }
 
 function unlinkSync(target) {
     attempt('unlink', target, () => FS().unlink(String(target)));
+    changed(target);
 }
 
 function renameSync(from, to) {
     if (existsSync(to) && statSync(to).isFile()) unlinkSync(to);
     attempt('rename', from, () => FS().rename(String(from), String(to)));
+    changed(from);
+    changed(to);
 }
 
 function copyFileSync(from, to) {

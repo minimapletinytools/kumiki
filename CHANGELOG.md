@@ -53,6 +53,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Added
+- In the browser, Python runs in workers of its own: a frame busy in a long finishing routine no longer holds up opening another frame or switching project. A spare worker starts when the first is busy.
 - A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
   GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
 - The browser version has the Kigumi logo in its top left corner.
@@ -61,6 +62,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
 - Duplicating an example or pattern with no project open copies it into the default project, setting that up the
   first time (the app and the browser).
+- While a frame's finishing routines (its drawings) run, "finishing design..." shows at the viewer's bottom right.
+- The viewer options' save button is greyed out until an option changes, and says "options saved" beside it once
+  clicked. A reset button beside it puts every option back to its default (save to keep it).
 
 #### Changed
 - The runner keeps one kumiki `Analysis` per loaded frame and passes it to every kumiki call, so the view's meshes,
@@ -70,6 +74,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
+- Closing a frame, or switching project, waits at most half a second for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
 
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
 

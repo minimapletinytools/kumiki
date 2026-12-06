@@ -23,21 +23,30 @@ Pyodide (from jsDelivr), kumiki's packages and trimesh (from PyPI), so it needs 
 ```text
 Page (dist/index.html)                         Web Worker (dist/worker.js)
   the app's shell, explorer, viewers, editor     Kigumi's core (kigumi-app, the runner session, ...)
-  page/web-projects.js: projects (IndexedDB),      worker/: fs over Pyodide's files, Python
-    settings (localStorage), the projects page       "processes" run in Pyodide, os, crypto, https
-  page/transport.js: messages to the worker   ⇄  Pyodide: kumiki (a wheel built from this checkout),
-    and panel pages shown as blobs                  manifold3d.py over Manifold's WebAssembly build,
-                                                     python/kigumi_pyodide.py: runner.py, a request
-                                                     at a time
+  page/web-projects.js: projects (IndexedDB),      worker/: fs over a Pyodide's files (no packages),
+    settings (localStorage), the projects page       os, crypto, https; python-pool.js: the workers
+  page/transport.js: messages to the worker   ⇄        ⇅
+    and panel pages shown as blobs               Python workers (dist/python-worker.js), one or more:
+                                                   Pyodide with kumiki (a wheel built from this
+                                                   checkout), manifold3d.py over Manifold's
+                                                   WebAssembly build, python/kigumi_pyodide.py:
+                                                   runner.py, a request at a time
 ```
 
 - **The application and runner protocol are shared.** `build.mjs` selects the Pyodide implementation
   of `python-runtime.js`. Native hosts use Node subprocesses; the browser uses
   `worker/python-runtime.js` and `python/kigumi_pyodide.py`. Runner creation is explicit, independent
   of the script filename. Python is managed by the site build: projects need no placeholder venv,
-  and package installation is unavailable. Queued calls can be cancelled, but executing synchronous
-  Python cannot be interrupted without terminating the worker. Files still use the focused `fs`
-  adapter over Pyodide's in-memory filesystem.
+  and package installation is unavailable. Files still use the focused `fs` adapter over Pyodide's
+  in-memory filesystem.
+- **Python runs in workers of its own** (`worker/python-pool.js`), so a frame busy in a long
+  finishing routine holds up only its own worker. Each runner (a frame's view) stays in the worker
+  it started in; a new one goes to the first that isn't busy, and a spare starts when all are
+  (`MAX_PYTHON_WORKERS` in `worker/main.js`, 2 now; a spare idle for a minute is ended). Running
+  Python can't be interrupted, so ending a busy runner with nothing else in its worker ends the
+  worker: closing the frame or switching project doesn't wait for it. Each worker is its own Pyodide
+  (a couple of hundred MB). The core's files are the master copy: each worker gets the changes before
+  its next request, and sends back what its Python wrote under the projects.
 - **Shell behavior is shared.** `app-shell/host-services.js` supplies document state, panel inspection,
   settings access and file watching to desktop and browser hosts. `project-lifecycle.js` serializes
   project switches and confirms unsaved edits; hosts supply project persistence. Agent project
@@ -124,6 +133,8 @@ only):
 
 Screenshots go to `test-artifacts/`.
 
+- `test/pool-smoke.cjs`: a frame spinning in a finishing routine, while another frame opens and the
+  project switches; neither waits for it.
 - `test/node-runner.mjs`: the worker's Python in Node, to debug the runner bridge without a browser.
 - `run-frame.mjs` and `compare.py`: build a frame in Pyodide (or natively) and print each timber's
   volume and faces, to compare the two; `record_booleans.py` records one leg's booleans.

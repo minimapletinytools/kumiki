@@ -177,6 +177,32 @@ canvas { display: block; width: 100%; height: 100%; }
     border: 1.5px solid currentColor;
     border-top: none;
 }
+/* While the frame's finishing routines run: at the bottom right, above the scale ruler when it shows. */
+#finishing-notice {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    padding: 4px 8px;
+    background: var(--hv-panel-bg);
+    border: 1px solid var(--hv-panel-border);
+    border-radius: 4px;
+    color: var(--hv-text);
+    font: 11px 'Segoe UI', sans-serif;
+    pointer-events: none;
+    user-select: none;
+    backdrop-filter: blur(4px);
+    z-index: 3;
+}
+#scale-ruler:not([hidden]) ~ #finishing-notice { bottom: 52px; }
+/* The dots fill in one by one: ".", "..", "...". */
+.finishing-dots span { animation: finishing-dot 1.2s step-end infinite; }
+.finishing-dots span:nth-child(1) { animation: none; }
+.finishing-dots span:nth-child(3) { animation-name: finishing-dot-last; }
+@keyframes finishing-dot { 0% { opacity: 0; } 33.33%, 100% { opacity: 1; } }
+@keyframes finishing-dot-last { 0% { opacity: 0; } 66.67%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .finishing-dots span { animation: none; }
+}
 /* Touch gestures on the view move the camera (touch-navigation.js), not the page. */
 #c {
     touch-action: none;
