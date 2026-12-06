@@ -1050,7 +1050,7 @@ class TestCutTimberFromJoints:
         cut_timber = CutTimber.from_joints(timber, [joint1, joint2])
 
         assert cut_timber.timber is timber
-        assert cut_timber.cuts == [cut1, cut2]
+        assert cut_timber.cuts == (cut1, cut2)
 
     def test_ignores_cuttings_for_other_timbers(self):
         """Cuttings whose .timber is a different (even if structurally identical) timber are excluded."""
@@ -1080,7 +1080,7 @@ class TestCutTimberFromJoints:
 
         cut_timber = CutTimber.from_joints(timber, [joint])
 
-        assert cut_timber.cuts == [cut_for_timber]
+        assert cut_timber.cuts == (cut_for_timber,)
 
     def test_empty_when_no_joints_reference_timber(self):
         """A timber not referenced by any joint gets an empty (uncut) CutTimber."""
@@ -1094,7 +1094,7 @@ class TestCutTimberFromJoints:
         )
         cut_timber = CutTimber.from_joints(timber, [])
         assert cut_timber.timber is timber
-        assert cut_timber.cuts == []
+        assert cut_timber.cuts == ()
 
 
 class TestFrameFromJoints:
@@ -2236,7 +2236,7 @@ class TestCutTimberJoints:
                        ticket=JointTicket(path="joints/two"), jointAccessories={})
 
         cut_timber = CutTimber.from_joints(timber, [joint1, joint2])
-        assert cut_timber.joints == [joint1, joint2]
+        assert cut_timber.joints == (joint1, joint2)
 
     def test_joints_that_do_not_touch_the_timber_are_excluded(self):
         timber = self._timber("A")
@@ -2247,7 +2247,7 @@ class TestCutTimberJoints:
                        ticket=JointTicket(path="joints/theirs"), jointAccessories={})
 
         cut_timber = CutTimber.from_joints(timber, [mine, theirs])
-        assert cut_timber.joints == [mine]
+        assert cut_timber.joints == (mine,)
 
     def test_a_joint_cutting_the_timber_twice_is_listed_once(self):
         """Deduplicated by joint, not counted per cutting."""
@@ -2258,7 +2258,7 @@ class TestCutTimberJoints:
             jointAccessories={},
         )
         cut_timber = CutTimber.from_joints(timber, [joint])
-        assert cut_timber.joints == [joint]
+        assert cut_timber.joints == (joint,)
         assert len(cut_timber.cuts) == 2
 
     def test_frame_from_joints_populates_it_too(self):
@@ -2268,7 +2268,7 @@ class TestCutTimberJoints:
 
         frame = Frame.from_joints([joint])
         assert len(frame.cut_timbers) == 1
-        assert frame.cut_timbers[0].joints == [joint]
+        assert frame.cut_timbers[0].joints == (joint,)
 
     def test_an_unjointed_timber_has_none(self):
         jointed = self._timber("A")
@@ -2278,11 +2278,11 @@ class TestCutTimberJoints:
 
         frame = Frame.from_joints([joint], additional_unjointed_timbers=[unjointed])
         by_name = {ct.timber.ticket.path: ct for ct in frame.cut_timbers}
-        assert by_name["B"].joints == []
+        assert by_name["B"].joints == ()
 
     def test_a_hand_built_cut_timber_has_none(self):
         """No joints to name, which is the honest answer rather than a guess."""
-        assert CutTimber(self._timber("A"), cuts=[]).joints == []
+        assert CutTimber(self._timber("A"), cuts=[]).joints == ()
 
 
 class TestTimberCSGLabels:
@@ -2507,3 +2507,23 @@ class TestJointsWhoseTimberExtendedRoughPrismsDontTouch:
     def test_a_post_beside_its_sill_is_warned_of(self):
         with pytest.warns(FrameWarning, match=r"post doesn't touch the joint's other timbers, even extended past their ends \(a 100 mm gap\)"):
             Frame.from_joints([self._post_on_sill(mm(200), mm(100))])
+
+
+def test_a_cut_timber_and_a_frame_cant_be_changed_once_made():
+    from dataclasses import replace
+
+    timber = create_standard_vertical_timber()
+    cuts = []
+    cut = CutTimber(timber, cuts=cuts)
+    cuts.append("not a cut")
+    assert cut.cuts == () and cut.joints == ()
+    with pytest.raises(AttributeError, match="can't be changed"):
+        cut.cuts = ()
+    with pytest.raises(AttributeError, match="can't be changed"):
+        del cut.timber
+
+    held = [cut]
+    frame = Frame(cut_timbers=held, accessories=[])
+    held.append(cut)
+    assert frame.cut_timbers == (cut,) and frame.accessories == () and frame.drawings == () and frame.tools == ()
+    assert replace(frame, cut_timbers=[cut, cut]).cut_timbers == (cut, cut)

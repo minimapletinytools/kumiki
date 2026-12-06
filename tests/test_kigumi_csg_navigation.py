@@ -686,7 +686,7 @@ class TestJointAttribution:
         jointed = _cut_timber_by_name(Frame.from_joints([joint]), "butt_timber")
         by_hand = CutTimber(jointed.timber, cuts=list(jointed.cuts))
 
-        assert by_hand.joints == []
+        assert by_hand.joints == ()
         assert runner._joint_by_cutting_id(by_hand) == {}
 
         csg = by_hand.render_timber_with_cuts_csg_local()

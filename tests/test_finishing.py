@@ -21,7 +21,7 @@ def test_a_finishing_routine_does_not_run_during_the_build():
     ran = []
     frame = _frame().with_finishing(lambda finishing: ran.append(True))
 
-    assert ran == [] and frame.drawings == []
+    assert ran == [] and frame.drawings == ()
 
 
 def test_finish_adds_what_the_routines_make_and_leaves_none_to_run():
