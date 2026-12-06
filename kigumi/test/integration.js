@@ -38,6 +38,8 @@ const SUITES = [
         'kigumi/webview/highlights.js', 'kigumi/webview/feature-states.js', 'kigumi/webview/hover-state.js',
         'kumiki/drawings/**', 'kumiki/viewer/picking.py', 'hidden_structures/my_cute_frame_drawing_test.py',
         'patterns/structures/my_cute_frame.py'] },
+    { name: 'app:options-save', seconds: 20, covers: 'the viewer options\' save and reset', paths: [
+        'kigumi/webview/viewer-app.js', 'kigumi/webview/viewer-panels.js', 'kigumi/webview/styles/options.css'] },
     { name: 'app:layout-edit', seconds: 30, covers: 'editing a drawing\'s layout', paths: [
         'kigumi/webview/viewer-layout-editing.js', 'kigumi/webview/viewport-layout.js', 'kumiki/drawings/layout.py',
         'hidden_structures/my_cute_frame_drawing_test.py'] },
