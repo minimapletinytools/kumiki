@@ -136,19 +136,24 @@ app.whenReady().then(async () => {
         };
         const rows = () => js(`[...${view}.querySelectorAll('.compact-list-row')].map((one) => one.querySelector('.compact-list-label').textContent)`);
         const tap = async (n) => { await js(`${view}.querySelectorAll('.compact-list-row')[${n}].click()`); await sleep(200); };
-        const picked = () => js(`({ rows: [...${view}.querySelectorAll('.compact-list-row.is-selected')].map((one) => one.dataset.item),
-            selected: [...${view}.querySelector('kigumi-app').selectionManager.selectedTimbers].map((key) => 'timber:' + key) })`);
+        const pickedNow = `({ rows: [...${view}.querySelectorAll('.compact-list-row.is-selected')].map((one) => one.dataset.item),
+            selected: [...${view}.querySelector('kigumi-app').selectionManager.selectedTimbers].map((key) => 'timber:' + key) })`;
+        const picked = () => js(pickedNow);
+        // A tap's selection can take a moment on a slow machine: wait until `count` are selected.
+        const settled = async (count) => (await wait(`(() => { const p = ${pickedNow}; return p.selected.length === ${count} && p.rows.length === ${count} ? p : null; })()`, 10000)) || picked();
         const corner = await js(`(() => { const p = ${view}.querySelector('#gizmo-panel').getBoundingClientRect(); const v = ${view}.querySelector('#viewport').getBoundingClientRect();
             return [v.right - p.right, v.bottom - p.bottom]; })()`);
         check('the camera controls are at the bottom right', corner.every((gap) => gap >= 0 && gap < 20), corner.join());
 
         await openList('timbers');
+        // The canvas shows before the frame is built; its timbers come with the build.
+        await wait(`${view}.querySelectorAll('.compact-list-row').length >= 2 || null`, 240000);
         const timbers = await rows();
         await tap(1);
-        const one = await picked();
+        const one = await settled(1);
         await shot('5b-timbers');
         await tap(1);
-        const none = await picked();
+        const none = await settled(0);
         check('the timbers are a flat list; a tap selects one, shown there, and another lets it go',
             timbers.length === 4 && one.rows.length === 1 && one.rows.join() === one.selected.join() && none.selected.length === 0
             && none.rows.length === 0, JSON.stringify({ timbers, one, none }));
@@ -335,7 +340,7 @@ app.whenReady().then(async () => {
 
         check('no errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));
     } catch (error) {
-        check('the run finishes', false, error.stack || String(error));
+        check('the run finishes', false, `${error.stack || error}\npage errors: ${errors.slice(-5).join(' | ')}`);
     } finally {
         server.kill();
         const passed = results.filter(Boolean).length;

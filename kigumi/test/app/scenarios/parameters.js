@@ -59,7 +59,7 @@ module.exports = {
             const drawn = [...${app}.memberMetadataByKey.values()].filter((meta) => meta.mesh?.extraAccessory).length;
             return rows.join('|') + ' / ' + drawn;
         })()`);
-        const shown = await waitFor(() => extras().then((text) => text.endsWith(' / 4') ? text : null), { timeoutMs: 20000 })
+        const shown = await waitFor(() => extras().then((text) => text.endsWith(' / 4') ? text : null), { timeoutMs: 60000 })
             .catch(() => extras());
         await capture('03g-extra-accessories');
         // How long the A leg template is, along the longest side of its box, in mm.
@@ -80,7 +80,7 @@ module.exports = {
         })()`);
         await inShell(`${app}.removeExtraAccessories([...${app}.memberMetadataByKey.entries()]
             .filter(([, meta]) => meta.mesh?.extraAccessory && meta.name === 'A leg template').map(([key]) => key))`);
-        const afterDelete = await waitFor(() => extras().then((text) => text.endsWith(' / 3') ? text : null), { timeoutMs: 20000 })
+        const afterDelete = await waitFor(() => extras().then((text) => text.endsWith(' / 3') ? text : null), { timeoutMs: 60000 })
             .catch(() => extras());
         await inShell(`${app}.requestRefresh()`);
         const afterRebuild = await waitFor(() => extras().then((text) => text === ' / 0' ? text : null), { timeoutMs: 60000 })

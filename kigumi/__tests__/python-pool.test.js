@@ -58,6 +58,21 @@ test('a runner goes to the first worker while it is free, and to a spare while i
   expect(workers[0].work()).toHaveLength(2);
 });
 
+test('work waits behind a command in a started worker, rather than start a spare; not behind a runner', () => {
+  const { pool, workers } = makePool();
+  workers[0].reply({ type: 'ready' });
+  pool.command(['librarian_cli.py'], '/p', child());
+  pool.command(['discover.py'], '/p', child());
+  expect(workers).toHaveLength(1);
+  pool.runner(['runner.py', 'a.py'], child());
+  expect(workers[0].work().map((one) => one.type)).toEqual(['command', 'command', 'runner']);
+  workers[0].reply({ type: 'done', id: 1 });
+  workers[0].reply({ type: 'done', id: 2 });
+  pool.command(['librarian_cli.py'], '/p', child());
+  expect(workers).toHaveLength(2);
+  expect(workers[1].work()[0]).toMatchObject({ type: 'command' });
+});
+
 test('a runner\'s requests stay in its worker', () => {
   const { pool, workers } = makePool();
   const id = pool.runner(['runner.py', 'a.py'], child());
