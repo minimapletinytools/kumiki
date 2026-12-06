@@ -25,7 +25,7 @@ const { PROJECT_DOCS_DIR, syncProjectDocsIfStale } = require('./project-docs');
 const ENV_SETUP_CACHE = new Map();
 // How long dispose waits for the runner to answer shutdown before killing it: one busy in a long
 // job (a browser runner can't answer until the job ends) is killed rather than waited on.
-const SHUTDOWN_WAIT_MS = 2000;
+const SHUTDOWN_WAIT_MS = 500;
 
 class PythonRunnerSession {
     constructor(filePath, context, channel) {
