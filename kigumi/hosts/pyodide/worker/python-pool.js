@@ -98,7 +98,7 @@ class PythonPool {
     }
 
     _add() {
-        const worker = { name: this.nextWorker++, pending: 0, sent: 0, children: new Set(), idleTimer: null };
+        const worker = { name: this.nextWorker++, pending: 0, sent: 0, children: new Set(), idleTimer: null, started: Date.now() };
         worker.handle = this.createWorker();
         worker.handle.onmessage = (event) => this._receive(worker, event.data);
         worker.handle.onerror = (event) => this._failed(worker, (event && event.message) || 'Python worker failed to load');
@@ -164,6 +164,7 @@ class PythonPool {
                 return;
             case 'ready':
                 if (worker.first) this._ready.resolve();
+                else this.log(`[python] Python worker ${worker.name} ready in ${((Date.now() - worker.started) / 1000).toFixed(1)} s`);
                 this._idleLater(worker);
                 return;
             case 'failed':

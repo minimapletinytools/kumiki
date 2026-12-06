@@ -10,7 +10,7 @@ const path = require('path');
 const HERE = path.join(__dirname, '..');
 const PORT = '8126';
 // The slow frame's finishing routine spins this long; each check must be well inside it.
-const SPIN_S = 90;
+const SPIN_S = 240;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const results = [];
 function check(name, ok, detail = '') {
@@ -84,7 +84,8 @@ app.whenReady().then(async () => {
         await sleep(2000);
 
         await click(starter);
-        const timbers = await drawn('My Cute Frame', 60000);
+        // A spare starts its own Python first, slower on a small machine kept busy by the slow frame.
+        const timbers = await drawn('My Cute Frame', 180000);
         const took = (Date.now() - busySince) / 1000;
         check('another frame opens while it finishes, in a spare Python worker', Boolean(timbers) && took < SPIN_S / 2,
             `${timbers} timbers, ${Math.round(took)} s`);
