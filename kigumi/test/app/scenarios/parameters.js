@@ -31,6 +31,11 @@ module.exports = {
         await inShell(`${viewDoc}.getElementById('kiwari-leg_side_splay-on').click()`);
         check('a ratio parameter shows a box for each of its parts', parts === 'rise/run', parts);
 
+        // The frame's meshes in: arriving after the tool's accessories, they'd clear them.
+        await waitFor(() => inShell(`(() => { const app = ${viewDoc}.querySelector('kigumi-app');
+            return app.layers.timbers.length > 0 && app.layers.timbers.every(({ key }) => app.sceneManager.has(key)) || null; })()`),
+        { timeoutMs: 120000 }).catch(() => null);
+
         // Under the parameters, the frame's tools: run from there, with what one gave shown under it.
         const tab = await inShell(`${viewDoc}.querySelector('.vsb-tab[data-tab="parameters"]').textContent.trim()`);
         const tools = await inShell(`[...${viewDoc}.querySelectorAll('#tool-controls .tool-row > .kiwari-row-header .kiwari-key')].map((key) => key.textContent).join('|')`);

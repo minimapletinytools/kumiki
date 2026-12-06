@@ -1,12 +1,39 @@
-// A frame with finishing routines (the shed's drawings): "finishing design" shows at the view's bottom
-// right while they run, lets clicks through, and goes when they end, also after a reload mid-run.
+// A frame with a finishing routine: "finishing design" shows at the view's bottom right while it
+// runs, lets clicks through, and goes when it ends, also after a reload mid-run.
 
+const fs = require('fs');
 const path = require('path');
+
+// The starter frame, renamed, with a finishing routine that takes a few seconds and adds nothing.
+const RESTING_FRAME = (starter) => `${starter.replace('@frame\ndef my_cute_frame(', 'def my_cute_frame(')
+    .replace(/my_cute_frame\(/g, '_base_frame(').replace(/"My Cute Frame"/g, '"Resting Frame"')}
+
+def _rest(finishing):
+    import time
+    for step in range(40):
+        finishing.progress(step, 40)
+        time.sleep(0.2)
+
+
+@frame
+def resting_frame(k: Optional[Kiwari] = None) -> Frame:
+    return _base_frame(k).with_finishing(_rest)
+`;
 
 module.exports = {
     name: 'finishing',
-    async run({ check, inShell, waitFor, capture, openFrame, viewDoc, REPO, logEntries }) {
-        await openFrame(path.join(REPO, 'patterns', 'structures', 'learn_to_timber_frame_shed.py'));
+    async run({ check, inShell, waitFor, capture, openFrame, viewDoc, FRAME, logEntries }) {
+        const file = path.join(path.dirname(FRAME), '_finishing_scenario_frame.py');
+        fs.writeFileSync(file, RESTING_FRAME(fs.readFileSync(FRAME, 'utf8')));
+        try {
+            await this.check({ check, inShell, waitFor, capture, openFrame, viewDoc, logEntries }, file);
+        } finally {
+            fs.rmSync(file, { force: true });
+        }
+    },
+
+    async check({ check, inShell, waitFor, capture, openFrame, viewDoc, logEntries }, file) {
+        await openFrame(file);
         const notice = () => inShell(`(() => {
             const doc = ${viewDoc};
             const el = doc && doc.getElementById('finishing-notice');
@@ -44,7 +71,7 @@ module.exports = {
         const done = await waitFor(async () => {
             const now = await seen();
             return newRun() && now && now.at(-1) === false && !(await notice()) ? { before: [...before], run: newRun(), seen: now } : null;
-        }, { timeoutMs: 300000, intervalMs: 500 }).catch(() => null);
+        }, { timeoutMs: 120000, intervalMs: 200 }).catch(() => null);
         check('a reload while they run shows it for the new run, and it goes once that run is done',
             Boolean(done), done ? JSON.stringify(done) : `${JSON.stringify(await seen())}; the log: ${logEntries()
                 .filter((entry) => /finishing|refresh|[Bb]uilt|job/.test(entry.text)).slice(-15).map((entry) => entry.text).join(' | ')}`);
