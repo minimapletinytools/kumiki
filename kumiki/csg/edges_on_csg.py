@@ -14,7 +14,7 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Callable, List, Optional, Sequence, Tuple, Union
-from .analysis import Analysis, kept
+from .analysis import Analysis
 
 import numpy as np
 
@@ -106,7 +106,7 @@ UNKNOWN_HULL = ConvexHull(kind=ConvexHullKind.UNKNOWN)
 
 def convex_hull(csg: 'CutCSG', analysis: Optional[Analysis] = None) -> ConvexHull:
     """Return `csg.get_convex_hull()`, worked out once for an analysis."""
-    return kept(analysis, convex_hull, csg, csg.get_convex_hull)
+    return csg.get_convex_hull() if analysis is None else analysis.convex_hulls.get(csg, csg.get_convex_hull)
 
 
 def _hull_or_unknown(faces: Optional[BoundingHalfSpaces]) -> ConvexHull:

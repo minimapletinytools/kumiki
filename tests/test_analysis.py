@@ -3,7 +3,7 @@
 import pytest
 
 from kumiki import Analysis, CutTimber, Frame
-from kumiki.csg.analysis import kept
+from kumiki.csg.analysis import Kept
 from kumiki.csg.edges_on_csg import convex_hull
 from kumiki.csg.feature_paths import features_by_name, node_positions
 from tests.testing_shavings import create_standard_vertical_timber
@@ -14,24 +14,17 @@ def cut():
     return CutTimber(create_standard_vertical_timber(), cuts=[])
 
 
-def test_a_value_is_worked_out_once_per_object_and_name():
-    analysis, made = Analysis(), []
+def test_a_value_is_worked_out_once_per_object_and_what_else_it_depends_on():
+    kept, made = Kept(), []
     one, other = [1], [1]
 
-    def work_out(thing, name):
-        return analysis.kept(name, thing, lambda: made.append((id(thing), name)) or object())
+    def work_out(thing, also):
+        return kept.get(thing, lambda: made.append((id(thing), also)) or object(), also=also)
 
     assert work_out(one, "a") is work_out(one, "a")
     assert work_out(one, "a") is not work_out(one, "b")
     assert work_out(one, "a") is not work_out(other, "a")
     assert len(made) == 3
-
-
-def test_without_an_analysis_it_is_worked_out_each_time():
-    made = []
-    for _ in range(2):
-        kept(None, "a", made, lambda: made.append(1))
-    assert made == [1, 1]
 
 
 def test_it_keeps_its_objects_alive_so_an_id_is_never_another_objects():
@@ -41,13 +34,13 @@ def test_it_keeps_its_objects_alive_so_an_id_is_never_another_objects():
     class Thing:
         pass
 
-    analysis, thing = Analysis(), Thing()
+    kept, thing = Kept(), Thing()
     alive = weakref.ref(thing)
-    analysis.kept("a", thing, lambda: 1)
+    kept.get(thing, lambda: 1)
     del thing
     gc.collect()
     assert alive() is not None
-    del analysis
+    del kept
     gc.collect()
     assert alive() is None
 

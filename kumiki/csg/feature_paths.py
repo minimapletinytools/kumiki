@@ -6,7 +6,7 @@ TODO rename this file to "FeatureHandle"
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Dict, Generic, List, Optional, Sequence, Tuple, Union
 
-from .analysis import Analysis, kept
+from .analysis import Analysis
 
 from .cutcsg import (CSGFeature, CutCSG, CutCSGLabel, DerivedEdgeFeature, DerivedPointFeature, Difference, F_co, Intersection,
                      OwnedFeatureHit, SolidUnion, csg_children, shared_ancestor, walk_csg_with_parity)
@@ -139,7 +139,9 @@ def node_positions(root: CutCSG, analysis: Optional[Analysis] = None) -> Dict[in
 
     Worked out once for an analysis; do not change it.
     """
-    return kept(analysis, node_positions, root, lambda: _work_out_node_positions(root))
+    if analysis is None:
+        return _work_out_node_positions(root)
+    return analysis.node_positions.get(root, lambda: _work_out_node_positions(root))
 
 
 def features_by_name(root: CutCSG, analysis: Optional[Analysis] = None) -> Dict[str, List[OwnedFeatureHit]]:
@@ -153,7 +155,7 @@ def features_by_name(root: CutCSG, analysis: Optional[Analysis] = None) -> Dict[
             for feature in owner.get_declared_features():
                 by_name.setdefault(feature.name, []).append(OwnedFeatureHit(feature=feature, owner=owner))
         return by_name
-    return kept(analysis, features_by_name, root, work_out)
+    return work_out() if analysis is None else analysis.features_by_name.get(root, work_out)
 
 
 def _work_out_node_positions(root: CutCSG) -> Dict[int, Tuple[int, int, List[str]]]:

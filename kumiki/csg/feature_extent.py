@@ -12,7 +12,7 @@ A point is just itself. Used for dimension anchors, highlight outlines and visib
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple, Union
-from .analysis import Analysis, kept
+from .analysis import Analysis
 
 import numpy as np
 
@@ -250,4 +250,6 @@ class FeatureExtents:
 
 def extents_of(root: CutCSG, timber: 'PerfectTimberWithin', analysis: Optional[Analysis] = None) -> FeatureExtents:
     """Return the FeatureExtents of a cut timber's tree: one for an analysis, a new one without."""
-    return kept(analysis, extents_of, root, lambda: FeatureExtents(root, timber, analysis))
+    if analysis is None:
+        return FeatureExtents(root, timber, None)
+    return analysis.feature_extents.get(root, lambda: FeatureExtents(root, timber, analysis))

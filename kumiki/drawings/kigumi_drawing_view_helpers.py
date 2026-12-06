@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 from typing import Optional, TYPE_CHECKING, Dict, List, NamedTuple, Sequence, Tuple
-from ..csg.analysis import Analysis, kept
+from ..csg.analysis import Analysis
 
 from ..viewer.rule_at_home import FloatList3
 from kumiki.user_warnings import warn_user
@@ -76,8 +76,10 @@ def cut_extent(cut_timber: 'CutTimber', stock_length: float,
                analysis: Optional[Analysis] = None) -> Tuple[float, float]:
     """Return where the finished piece starts and ends along the timber's length (not its stock),
     including anything a joint carries past its ends, such as a tenon."""
-    return kept(analysis, (cut_extent, stock_length), cut_timber,
-                lambda: _work_out_cut_extent(cut_timber, stock_length, analysis=analysis))
+    if analysis is None:
+        return _work_out_cut_extent(cut_timber, stock_length)
+    return analysis.cut_extents.get(
+        cut_timber, lambda: _work_out_cut_extent(cut_timber, stock_length, analysis=analysis), also=stock_length)
 
 
 def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float,

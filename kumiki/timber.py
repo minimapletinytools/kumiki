@@ -11,7 +11,7 @@ from dataclasses import replace as dataclass_replace
 from .rule import *
 from .footprint import *
 from .csg.cutcsg import *
-from .csg.analysis import Analysis, kept
+from .csg.analysis import Analysis
 from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket
 from .drawings.drawing import Drawing
 from .finishing import Finishing, FinishingCancelled, Tool
@@ -2061,7 +2061,7 @@ class CutTimber:
             from .csg.triangles import triangulate_cutcsg
             return triangulate_cutcsg(
                 adopt_csg(self.timber.transform, Transform.identity(), self._rendered_csg_local_precomputed)).mesh
-        return kept(analysis, CutTimber.get_triangle_mesh_global, self, triangulate)
+        return triangulate() if analysis is None else analysis.world_meshes.get(self, triangulate)
 
     def face(self, face: TimberFace, analysis: Optional[Analysis] = None) -> 'FeatureHandle':
         """Return a handle to one of this timber's own faces: `rptw.*`, or `ptw.*` inside rough stock."""
@@ -3098,7 +3098,9 @@ class Frame:
     def _timber_index(self, analysis: Optional[Analysis]) -> '_TimberIndex':
         """This frame's cut timbers by timber object and by name: one for an analysis, a new one without."""
         # Of the tuple, not the frame: with_drawings makes a new frame of the same cut timbers.
-        return kept(analysis, _TimberIndex, self.cut_timbers, lambda: _TimberIndex(self.cut_timbers))
+        if analysis is None:
+            return _TimberIndex(self.cut_timbers)
+        return analysis.timber_indexes.get(self.cut_timbers, lambda: _TimberIndex(self.cut_timbers))
 
     def cut_timber_of(self, timber: PerfectTimberWithin,
                       analysis: Optional[Analysis] = None) -> Optional[CutTimber]:
