@@ -5611,7 +5611,9 @@ def _run_finishing(ss: SlotState, context: "JobContext") -> Dict[str, Any]:
     def add_drawing(drawing: Any) -> None:
         if context.should_cancel():
             return
-        ss.frame = replace(ss.frame, drawings=[*ss.frame.drawings, drawing])
+        # Older kumiki has no with_drawings, and checks every drawing again.
+        add = getattr(ss.frame, "with_drawings", None)
+        ss.frame = add([drawing]) if add else replace(ss.frame, drawings=[*ss.frame.drawings, drawing])
         added.append(drawing.name)
         context.report(drawing=drawing.name, drawingsAdded=len(added))
 

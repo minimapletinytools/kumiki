@@ -19,6 +19,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The mitered and keyed lap and the multi cross lap mark their faces for print clearance, and no longer warn on export.
   The keyed lap's key slots take it too.
 - The plain butt joints and the plain butt splice take print clearance on the butting end.
+- `Frame.with_drawings(drawings)`: the frame with drawings added, checking only those against its timbers.
+
+#### Changed
+- A frame's finishing work no longer checks every earlier drawing again for each one added; the shed's 31 drawings
+  finish in 3.9 s in Kigumi, from 5.8 s.
 
 #### Fixed
 - Print clearance moved a marked extrusion's bottom cap inward instead of out, leaving faces such as one wall of a through

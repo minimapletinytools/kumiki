@@ -2952,23 +2952,41 @@ class Frame:
 
     def _check_drawings_are_of_this_frame(self) -> None:
         """Raise if a drawing names a timber, or a measurement a feature, that isn't this frame's own object."""
+        for drawing in self.drawings:
+            self._check_drawing_is_of_this_frame(drawing)
+
+    def _check_drawing_is_of_this_frame(self, drawing: Drawing) -> None:
+        """Raise if `drawing` names a timber, or a measurement a feature, that isn't this frame's own object."""
         from .csg.feature_paths import to_feature_path
 
-        for drawing in self.drawings:
-            for timber in drawing.timbers:
-                if self.cut_timber_of(timber) is None:
-                    raise ValueError(f"Drawing {drawing.name!r}: {self._describe_missing(timber)}")
-            for viewport_id, measures in drawing.measurements_by_viewport().items():
-                for measure in measures:
-                    for handle in (measure.anchor_a, measure.anchor_b):
-                        where = f"Drawing {drawing.name!r}, viewport {viewport_id}"
-                        if self.cut_timber_of(handle.timber) is None:
-                            raise ValueError(f"{where}: a measurement's {self._describe_missing(handle.timber)}")
-                        if to_feature_path(handle, self) is None:
-                            raise ValueError(
-                                f"{where}: a measurement's feature {handle.feature.name!r} is not on a node "
-                                f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
-                                "from this frame's cut timbers, not from another build.")
+        for timber in drawing.timbers:
+            if self.cut_timber_of(timber) is None:
+                raise ValueError(f"Drawing {drawing.name!r}: {self._describe_missing(timber)}")
+        for viewport_id, measures in drawing.measurements_by_viewport().items():
+            for measure in measures:
+                for handle in (measure.anchor_a, measure.anchor_b):
+                    where = f"Drawing {drawing.name!r}, viewport {viewport_id}"
+                    if self.cut_timber_of(handle.timber) is None:
+                        raise ValueError(f"{where}: a measurement's {self._describe_missing(handle.timber)}")
+                    if to_feature_path(handle, self) is None:
+                        raise ValueError(
+                            f"{where}: a measurement's feature {handle.feature.name!r} is not on a node "
+                            f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
+                            "from this frame's cut timbers, not from another build.")
+
+    def with_drawings(self, drawings: Iterable[Drawing]) -> 'Frame':
+        """Return this frame with `drawings` added after its own. Only the added ones are checked against it."""
+        added = list(drawings)
+        for drawing in added:
+            self._check_drawing_is_of_this_frame(drawing)
+        return self._with_unchecked(drawings=[*self.drawings, *added])
+
+    def _with_unchecked(self, **fields: Any) -> 'Frame':
+        """Return a copy with `fields` set and its drawings not checked again, as replace() would."""
+        frame = object.__new__(type(self))
+        frame.__dict__.update(self.__dict__)
+        frame.__dict__.update(fields)
+        return frame
 
     def _describe_missing(self, timber: PerfectTimberWithin) -> str:
         name = _timber_path_of(timber)
@@ -2987,7 +3005,7 @@ class Frame:
         finishing = Finishing(on_drawing=drawings.append)
         for routine in self.finishing:
             routine(finishing)
-        return replace(self, drawings=[*self.drawings, *drawings], finishing=())
+        return self.with_drawings(drawings)._with_unchecked(finishing=())
 
     def resolve_timber_path(self, path: 'TimberPath') -> List['ResolvedTimberPath']:
         """Which timbers a name refers to, in this frame.

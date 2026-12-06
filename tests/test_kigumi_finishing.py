@@ -158,3 +158,26 @@ def test_extra_accessories_a_tool_shows_stay_until_removed_or_rebuilt(slot):
 def test_a_rebuilt_frame_has_no_extra_accessories(slot):
     runner.run_tool(slot, "show")
     assert runner.load_slot_state(str(slot.file_path)).extra_accessories == []
+
+
+def test_adding_a_drawing_checks_it_and_not_the_frames_others(slot, monkeypatch):
+    from kumiki import Drawing
+    frame = slot.frame
+    post = frame.cut_timbers[0].timber
+    checked = []
+    check = type(frame)._check_drawing_is_of_this_frame
+    monkeypatch.setattr(type(frame), "_check_drawing_is_of_this_frame",
+                        lambda self, drawing: checked.append(drawing.name) or check(self, drawing))
+
+    grown = frame.with_drawings([Drawing(name="one", timbers=[post])]).with_drawings([Drawing(name="two", timbers=[post])])
+
+    assert checked == ["one", "two"]
+    assert [d.name for d in grown.drawings] == ["one", "two"] and frame.drawings == []
+    assert grown.cut_timbers is frame.cut_timbers and grown.finishing == frame.finishing
+
+
+def test_an_added_drawing_of_another_frames_timber_is_refused(slot):
+    from kumiki import Drawing
+    other = runner.load_slot_state(str(slot.file_path)).frame.cut_timbers[0].timber
+    with pytest.raises(ValueError, match="not the frame's own object"):
+        slot.frame.with_drawings([Drawing(name="stray", timbers=[other])])
