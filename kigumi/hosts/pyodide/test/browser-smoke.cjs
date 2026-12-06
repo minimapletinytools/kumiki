@@ -141,7 +141,7 @@ app.whenReady().then(async () => {
             const row = [...(${explorer}?.querySelectorAll('.ks-row') || [])].find((one) => (one.dataset.key || '').endsWith('my_cute_frame.py'));
             return row ? row.dataset.key : null;
         })()`, 120000);
-        check('the explorer lists the starter frame', Boolean(frameRow), frameRow);
+        check('the explorer lists the starter frame', Boolean(frameRow), frameRow || errors.slice(-3).join(' / '));
         const opened = Date.now();
         await js(`[...${explorer}.querySelectorAll('.ks-row')].find((one) => one.dataset.key === ${JSON.stringify(frameRow)}).click()`);
         const canvas = await wait(`${view}?.querySelector('canvas')?.width`, 240000);

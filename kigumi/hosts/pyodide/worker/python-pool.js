@@ -1,7 +1,9 @@
 /**
  * The browser's Python: a few workers (python-worker.js), each its own Pyodide, so a frame busy in a
  * long routine holds up only the worker it's in. A runner stays in the worker it started in; a new
- * one starts in the first worker that isn't busy, and a spare is started when all are.
+ * one starts in the first worker that isn't busy, and a spare is started when all are. A one-shot
+ * command waits behind other commands rather than start a spare: those are quick, and a spare's
+ * start-up can outlast the command's timeout.
  *
  * The core's files (Pyodide's, in this worker) are the master copy. Every change to them is noted
  * (`noteChange`, from the fs shim) and sent to each worker before its next request; what a worker's
@@ -82,7 +84,7 @@ class PythonPool {
 
     _start(child, message, isRunner) {
         const id = this.nextId++;
-        const worker = this._pick();
+        const worker = this._pick(isRunner);
         this.children.set(id, { child, worker, isRunner });
         worker.children.add(id);
         clearTimeout(worker.idleTimer);
@@ -90,15 +92,17 @@ class PythonPool {
         return id;
     }
 
-    _pick() {
+    _pick(isRunner) {
         const free = this.workers.find((worker) => worker.pending === 0);
         if (free) return free;
+        const quick = !isRunner && this.workers.find((worker) => worker.ready && worker.queue.every((kind) => kind === 'command'));
+        if (quick) return quick;
         if (this.workers.length < this.max) return this._add();
         return this.workers.reduce((best, worker) => (worker.pending < best.pending ? worker : best));
     }
 
     _add() {
-        const worker = { name: this.nextWorker++, pending: 0, sent: 0, children: new Set(), idleTimer: null, started: Date.now() };
+        const worker = { name: this.nextWorker++, pending: 0, queue: [], ready: false, sent: 0, children: new Set(), idleTimer: null, started: Date.now() };
         worker.handle = this.createWorker();
         worker.handle.onmessage = (event) => this._receive(worker, event.data);
         worker.handle.onerror = (event) => this._failed(worker, (event && event.message) || 'Python worker failed to load');
@@ -134,7 +138,10 @@ class PythonPool {
     _post(worker, message, counts) {
         const changes = this._changesFor(worker);
         if (changes.length) worker.handle.postMessage({ type: 'files', changes });
-        if (counts) worker.pending += 1;
+        if (counts) {
+            worker.pending += 1;
+            worker.queue.push(message.type);
+        }
         worker.handle.postMessage(message);
     }
 
@@ -163,6 +170,7 @@ class PythonPool {
                 if (worker.first) this.onStatus(message.text, message.step, message.detail);
                 return;
             case 'ready':
+                worker.ready = true;
                 if (worker.first) this._ready.resolve();
                 else this.log(`[python] Python worker ${worker.name} ready in ${((Date.now() - worker.started) / 1000).toFixed(1)} s`);
                 this._idleLater(worker);
@@ -183,6 +191,7 @@ class PythonPool {
                 return;
             case 'done':
                 worker.pending = Math.max(0, worker.pending - 1);
+                worker.queue.shift();
                 this._idleLater(worker);
                 return;
             default:
