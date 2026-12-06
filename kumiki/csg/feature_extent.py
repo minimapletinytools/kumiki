@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
+from .identity_memo import kept_on
 from .edges_on_csg import crop_line_to_crease_segments_on_csg, crop_line_to_segments_on_csg
 from .cross_sections import (CrossSection, cross_section_centroid, cross_section_outline, cross_section_polygons,
                              face_cross_section, plane_cross_section)
@@ -242,9 +243,5 @@ class FeatureExtents:
 
 
 def extents_of(root: CutCSG, timber: 'PerfectTimberWithin') -> FeatureExtents:
-    """Return the FeatureExtents of a cut timber's tree, cached on the tree so they go with it."""
-    extents = root.__dict__.get("_feature_extents")
-    if extents is None:
-        extents = FeatureExtents(root, timber)
-        object.__setattr__(root, "_feature_extents", extents)
-    return extents
+    """Return the FeatureExtents of a cut timber's tree, kept on the tree so they go with it."""
+    return kept_on(root, "feature_extents", lambda: FeatureExtents(root, timber))

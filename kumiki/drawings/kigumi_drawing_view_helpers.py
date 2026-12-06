@@ -1,10 +1,10 @@
 """Camera helpers for kigumi's drawing views: which way each view looks and how much of the model it shows. World space, as float lists."""
 
 import math
-import weakref
 from dataclasses import dataclass
 from typing import Optional, TYPE_CHECKING, Dict, List, NamedTuple, Sequence, Tuple
 
+from ..csg.identity_memo import kept_on
 from ..viewer.rule_at_home import FloatList3
 from kumiki.user_warnings import warn_user
 
@@ -72,17 +72,11 @@ def frame_from_look_and_up(look: FloatList3, up_hint: FloatList3) -> CameraFrame
 
 # --- what a view is fitted to -----------------------------------------------------------------
 
-# A cut timber's solid is built once, so its extent is worked out once: every view of it asks.
-_CUT_EXTENTS: 'weakref.WeakKeyDictionary[CutTimber, Dict[float, Tuple[float, float]]]' = weakref.WeakKeyDictionary()
-
-
 def cut_extent(cut_timber: 'CutTimber', stock_length: float) -> Tuple[float, float]:
     """Return where the finished piece starts and ends along the timber's length (not its stock),
     including anything a joint carries past its ends, such as a tenon."""
-    known = _CUT_EXTENTS.setdefault(cut_timber, {})
-    if stock_length not in known:
-        known[stock_length] = _work_out_cut_extent(cut_timber, stock_length)
-    return known[stock_length]
+    # A cut timber's solid is built once, so its extent is worked out once: every view of it asks.
+    return kept_on(cut_timber, ("cut_extent", stock_length), lambda: _work_out_cut_extent(cut_timber, stock_length))
 
 
 def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float) -> Tuple[float, float]:

@@ -2507,3 +2507,26 @@ class TestJointsWhoseTimberExtendedRoughPrismsDontTouch:
     def test_a_post_beside_its_sill_is_warned_of(self):
         with pytest.warns(FrameWarning, match=r"post doesn't touch the joint's other timbers, even extended past their ends \(a 100 mm gap\)"):
             Frame.from_joints([self._post_on_sill(mm(200), mm(100))])
+
+
+def test_derived_values_are_kept_on_their_object_and_not_carried_to_a_replaced_copy():
+    from dataclasses import dataclass, replace
+    from kumiki.csg.identity_memo import kept_on, memo_by_identity
+
+    @dataclass(frozen=True)
+    class Thing:
+        size: int
+
+    made = []
+
+    @memo_by_identity
+    def doubled(thing, extra=0):
+        made.append((thing.size, extra))
+        return thing.size * 2 + extra
+
+    one = Thing(3)
+    assert [doubled(one), doubled(one), doubled(one, 1), doubled(one, 1)] == [6, 6, 7, 7]
+    assert doubled(replace(one, size=4)) == 8 and doubled(Thing(3)) == 6
+    assert made == [(3, 0), (3, 1), (4, 0), (3, 0)]
+    assert kept_on(one, "name", lambda: "first") == "first" and kept_on(one, "name", lambda: "second") == "first"
+    assert one == Thing(3) and hash(one) == hash(Thing(3))

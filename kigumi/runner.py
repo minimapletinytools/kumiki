@@ -1072,8 +1072,13 @@ def _triangulate_local_csg(cut_timber: 'CutTimber', local_csg: 'CutCSG') -> Tria
     from kumiki.rule import Transform
     from kumiki.csg.triangles import triangulate_cutcsg
 
-    global_csg = adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
-    triangle_mesh = triangulate_cutcsg(global_csg).mesh
+    # The cut timber keeps its own mesh, shared with its drawings; older kumiki has no such method.
+    own_mesh = getattr(cut_timber, "get_triangle_mesh_global", None)
+    if own_mesh is not None and local_csg is cut_timber.render_timber_with_cuts_csg_local():
+        triangle_mesh = own_mesh()
+    else:
+        global_csg = adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
+        triangle_mesh = triangulate_cutcsg(global_csg).mesh
 
     if triangle_mesh.vertices.size == 0 or triangle_mesh.faces.size == 0:
         raise RuntimeError("triangulate_cutcsg produced empty mesh")

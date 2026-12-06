@@ -19,6 +19,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The mitered and keyed lap and the multi cross lap mark their faces for print clearance, and no longer warn on export.
   The keyed lap's key slots take it too.
 - The plain butt joints and the plain butt splice take print clearance on the butting end.
+- `CutTimber.get_triangle_mesh_global()`: the cut timber as a mesh in world coordinates, triangulated once.
+
+#### Changed
+- What is worked out from a CSG node, a cut timber or a frame is kept on that object rather than in module-level tables:
+  a cut timber's mesh (shared by Kigumi and its drawings), a tree's node paths and its features by name, a frame's
+  timbers by object and name. `CutTimber.feature`, `Joint.feature`, `Frame.cut_timber_of` and the like look up instead
+  of scanning. The shed's 31 drawings finish in 2.3 s in Kigumi, from 5.7 s.
+- A missing feature's "did you mean" list is worked out only when the error is read.
 
 #### Fixed
 - Print clearance moved a marked extrusion's bottom cap inward instead of out, leaving faces such as one wall of a through

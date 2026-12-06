@@ -11,6 +11,7 @@ from dataclasses import replace as dataclass_replace
 from .rule import *
 from .footprint import *
 from .csg.cutcsg import *
+from .csg.identity_memo import kept_on, memo_by_identity
 from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket
 from .drawings.drawing import Drawing
 from .finishing import Finishing, FinishingCancelled, Tool
@@ -2029,6 +2030,14 @@ class CutTimber:
         """The rough timber with every cut subtracted. Built once, at construction."""
         return self._rendered_csg_local_precomputed
 
+    def get_triangle_mesh_global(self) -> Any:
+        """Return the cut timber as a trimesh in world coordinates. Triangulated once; do not change it."""
+        def triangulate() -> Any:
+            from .csg.triangles import triangulate_cutcsg
+            return triangulate_cutcsg(
+                adopt_csg(self.timber.transform, Transform.identity(), self._rendered_csg_local_precomputed)).mesh
+        return kept_on(self, "triangle_mesh_global", triangulate)
+
     def feature(self, name: str, index: Optional[int] = None) -> 'FeatureHandle':
         """Return a handle to the declared feature `name` anywhere on this timber.
 
@@ -2037,12 +2046,9 @@ class CutTimber:
         and no `index`.
         """
         from .csg.feature_paths import FeatureHandle
-        root = self.render_timber_with_cuts_csg_local()
-        found = [(owner, feature) for owner, _ in walk_csg_with_parity(root)
-                 for feature in owner.get_declared_features() if feature.name == name]
-        owner, feature = _pick_named(found, name, index, f"timber {self.timber.ticket.path!r}",
-                                     lambda: [feature.name for owner, _ in walk_csg_with_parity(root)
-                                              for feature in owner.get_declared_features()])
+        by_name = _declared_features_by_name(self.render_timber_with_cuts_csg_local())
+        owner, feature = _pick_named(by_name.get(name, []), name, index, f"timber {self.timber.ticket.path!r}",
+                                     lambda: [feature.name for found in by_name.values() for _, feature in found])
         return FeatureHandle(timber=self.timber, hit=OwnedFeatureHit(feature=feature, owner=owner))
 
     def face(self, face: TimberFace) -> 'FeatureHandle':
@@ -2709,6 +2715,30 @@ def warn_joints_whose_timber_extended_rough_prisms_dont_touch(joints: Iterable['
                           FrameWarning, stacklevel=3)
 
         
+@memo_by_identity
+def _declared_features_by_name(root: CutCSG) -> Dict[str, List[Tuple[CutCSG, Any]]]:
+    """Return every feature declared in the tree `root`, as (owner, feature) by name, in the tree's order."""
+    by_name: Dict[str, List[Tuple[CutCSG, Any]]] = {}
+    for owner, _ in walk_csg_with_parity(root):
+        for feature in owner.get_declared_features():
+            by_name.setdefault(feature.name, []).append((owner, feature))
+    return by_name
+
+
+class _NoFeatureNamed(KeyError):
+    """No feature has the name asked for. Its message, with the closest names, is worked out when read."""
+
+    def __init__(self, name: str, where: str, names: Callable[[], List[str]]) -> None:
+        super().__init__(name)
+        self._name, self._where, self._names = name, where, names
+
+    def __str__(self) -> str:
+        import difflib
+        close = difflib.get_close_matches(self._name, sorted(set(self._names())), n=5, cutoff=0.4)
+        return repr(f"No feature named {self._name!r} on {self._where}"
+                    + (f"; did you mean {', '.join(repr(one) for one in close)}?" if close else ""))
+
+
 def _pick_named(found: List[Any], name: str, index: Optional[int], where: str,
                 names: Callable[[], List[str]]) -> Any:
     """Return the one of `found` (each a feature named `name` in `where`) that `index` picks.
@@ -2716,11 +2746,8 @@ def _pick_named(found: List[Any], name: str, index: Optional[int], where: str,
     Raises KeyError with the closest of `names()` if there is none, and ValueError if `index` is needed
     or out of range.
     """
-    import difflib
     if not found:
-        close = difflib.get_close_matches(name, sorted(set(names())), n=5, cutoff=0.4)
-        raise KeyError(f"No feature named {name!r} on {where}"
-                       + (f"; did you mean {', '.join(repr(one) for one in close)}?" if close else ""))
+        raise _NoFeatureNamed(name, where, names)
     if index is None:
         if len(found) > 1:
             raise ValueError(f"{len(found)} features are named {name!r} on {where}: pass an index from 0 to "
@@ -2763,7 +2790,9 @@ class Joint:
                         for feature in owner.get_declared_features():
                             yield cutting.timber, owner, feature
 
-        found = [(timber, owner, feature) for timber, owner, feature in declared() if feature.name == name]
+        found = [(cutting.timber, owner, feature) for cutting in self.cuttings.values()
+                 if cutting.negative_csg is not None and (on is None or cutting.timber is on)
+                 for owner, feature in _declared_features_by_name(cutting.negative_csg).get(name, ())]
         named = self.ticket.path if self.ticket.path != "[no-name]" else self.ticket.joint_type
         where = f"joint {named!r}" + (f" on {on.ticket.path!r}" if on is not None else "")
         timber, owner, feature = _pick_named(found, name, index, where,
@@ -2916,6 +2945,22 @@ def _timber_path_of(timber: 'PerfectTimberWithin') -> str:
     return getattr(timber, "name", None) or type(timber).__name__
 
 
+class _TimberIndex:
+    """A frame's cut timbers looked up by timber object and by name."""
+
+    def __init__(self, cut_timbers: Sequence['CutTimber']) -> None:
+        from .identity import ResolvedTimberPath
+
+        self.by_name: Dict[str, List[CutTimber]] = {}
+        #: id(timber) -> (its cut timber, its resolved path). The first cut timber holding a timber wins.
+        self.by_timber: Dict[int, Tuple[CutTimber, 'ResolvedTimberPath']] = {}
+        for cut in cut_timbers:
+            name = _timber_path_of(cut.timber)
+            same_name = self.by_name.setdefault(name, [])
+            self.by_timber.setdefault(id(cut.timber), (cut, ResolvedTimberPath(path=name, occurrence=len(same_name))))
+            same_name.append(cut)
+
+
 @dataclass(frozen=True)
 class Frame:
     """
@@ -3024,22 +3069,25 @@ class Frame:
 
         return [TimberPath(_timber_path_of(cut.timber)) for cut in self.cut_timbers]
 
+    def _timber_index(self) -> '_TimberIndex':
+        """This frame's cut timbers by timber object and by name, for the cut timbers it holds now."""
+        # cut_timbers is a list, so the index says which it is of.
+        held = tuple(map(id, self.cut_timbers))
+        return kept_on(self, ("timber_index", held), lambda: _TimberIndex(self.cut_timbers))
+
     def cut_timber_of(self, timber: PerfectTimberWithin) -> Optional[CutTimber]:
         """The cut timber holding this exact timber object, or None."""
-        return next((cut for cut in self.cut_timbers if cut.timber is timber), None)
+        found = self._timber_index().by_timber.get(id(timber))
+        return None if found is None else found[0]
 
     def resolved_timber_path_of(self, timber: PerfectTimberWithin) -> Optional['ResolvedTimberPath']:
         """This exact timber's path in this frame, with its occurrence among timbers sharing the name."""
-        from .identity import ResolvedTimberPath
-
-        wanted = _timber_path_of(timber)
-        same_name = [cut for cut in self.cut_timbers if _timber_path_of(cut.timber) == wanted]
-        occurrence = next((i for i, cut in enumerate(same_name) if cut.timber is timber), None)
-        return None if occurrence is None else ResolvedTimberPath(path=wanted, occurrence=occurrence)
+        found = self._timber_index().by_timber.get(id(timber))
+        return None if found is None else found[1]
 
     def cut_timber_at(self, path: 'ResolvedTimberPath') -> Optional[CutTimber]:
         """The cut timber a resolved path names in this frame, or None."""
-        same_name = [cut for cut in self.cut_timbers if _timber_path_of(cut.timber) == path.path]
+        same_name = self._timber_index().by_name.get(path.path, ())
         return same_name[path.occurrence] if path.occurrence < len(same_name) else None
 
     @classmethod

@@ -136,13 +136,14 @@ def test_the_material_grid_marks_every_cell_a_triangle_covers_large_small_or_off
 
 def test_a_timbers_extent_and_mesh_are_worked_out_once_for_every_drawing_of_it(beam, monkeypatch):
     from kumiki.drawings import auto_drawings, kigumi_drawing_view_helpers as helpers
-    _, cut = beam
+    from kumiki import CutTimber
+    cut = CutTimber(beam[1].timber, cuts=[])
     calls = []
     monkeypatch.setattr(helpers, "_work_out_cut_extent", lambda *args: calls.append("extent") or (0.0, 1.0))
-    monkeypatch.setattr(auto_drawings, "_triangulate_world", lambda *args: calls.append("mesh"))
-    monkeypatch.setattr(helpers, "_CUT_EXTENTS", type(helpers._CUT_EXTENTS)())
-    monkeypatch.setattr(auto_drawings, "_WORLD_MESHES", type(auto_drawings._WORLD_MESHES)())
+    meshes = []
     for _ in range(3):
         assert helpers.cut_extent(cut, 1.0) == (0.0, 1.0)
-        assert auto_drawings._world_mesh(cut) is None
-    assert calls == ["extent", "mesh"]
+        assert auto_drawings._world_mesh(cut) is not None
+        meshes.append(cut.get_triangle_mesh_global())
+    assert calls == ["extent"]
+    assert meshes[0] is meshes[1] is meshes[2]
