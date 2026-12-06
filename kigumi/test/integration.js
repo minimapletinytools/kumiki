@@ -81,6 +81,8 @@ const SUITES = [
         'kigumi/webview/touch-navigation.js'] },
     { name: 'web:share', seconds: 40, covers: 'share links', paths: [
         'kigumi/hosts/pyodide/**', 'kigumi/publishes.js'] },
+    { name: 'web:pool', seconds: 45, covers: 'browser: a busy frame doesn\'t hold up others', paths: [
+        'kigumi/hosts/pyodide/**', 'kigumi/runner-session.js', 'kigumi/frame-view-session.js'] },
     { name: 'web:mcp', covers: 'browser MCP', needs: 'a kigumi-backend checkout (KIGUMI_BACKEND_DIR)' },
 ];
 

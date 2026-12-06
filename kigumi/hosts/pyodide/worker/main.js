@@ -43,16 +43,12 @@ const { createModelList } = require('../../../agent/models');
 const { createProjectContext } = require('../../../agent/project-context');
 const { mcpTools } = require('../../../agent/agent');
 
-const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
-const MANIFOLD_URL = 'https://cdn.jsdelivr.net/npm/manifold-3d@3.5.4/manifold.js';
-// kumiki's dependencies: Pyodide's own, and trimesh (pure Python) from PyPI.
-const PYODIDE_PACKAGES = ['numpy', 'sympy', 'lxml', 'networkx', 'scipy', 'typing-extensions', 'micropip'];
-const PYPI_PACKAGES = ['trimesh==4.11.3'];
+const { bootPyodide, unpackKumiki, HOME, DATA, PROJECTS } = require('./boot-python');
+const { PythonPool } = require('./python-pool');
 
-const HOME = '/home/pyodide';
-const DATA = `${HOME}/kigumi`;
 const CONVERSATIONS = `${DATA}/conversations`;
-const PROJECTS = `${HOME}/projects`;
+// Python workers at most: one, and spares for when it's busy (each is its own Pyodide, ~200 MB).
+const MAX_PYTHON_WORKERS = 2;
 const PROJECT_ID = /^[a-zA-Z0-9-]{1,64}$/;
 const MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024;
 const BASE = new URL('.', self.location.href).href.replace(/\/$/, '');
@@ -63,38 +59,28 @@ const post = (message) => self.postMessage(message);
 // `step` is the start-up step (page/loading.js STEPS); `detail` a package as it loads.
 const status = (text, step, detail) => post({ type: 'web:loading', text, step, detail });
 
-/** Load Pyodide, kumiki and its packages, Manifold, and Kigumi's own files. */
+/**
+ * Load this worker's Pyodide, for its files, and the pool of Python workers that run kumiki;
+ * resolve once the first of those is ready.
+ */
 async function bootPython() {
     status('Loading Python…', 0);
-    const { loadPyodide } = await import(/* webpackIgnore: true */ `${PYODIDE_URL}pyodide.mjs`);
-    const py = await loadPyodide({ indexURL: PYODIDE_URL, env: { HOME } });
-    status('Loading kumiki’s packages…', 1);
-    await py.loadPackage(PYODIDE_PACKAGES, {
-        messageCallback: (message) => {
-            if (/^Loaded /.test(message)) status(null, 1, String(message).replace(/\s+from\s.*$/, ''));
-        },
+    // The first Python worker loads alongside this one's Pyodide.
+    const pool = new PythonPool({
+        createWorker: () => new Worker(`${BASE}/python-worker.js`, { type: 'module' }),
+        fs,
+        max: MAX_PYTHON_WORKERS,
+        // Not the logs and conversations: Python doesn't read them.
+        synced: (target) => target.startsWith('/tmp/') || (target.startsWith(`${HOME}/`)
+            && !target.startsWith(`${DATA}/logs`) && !target.startsWith(CONVERSATIONS)),
+        onStatus: status,
+        log: (line) => console.log(line),
     });
-    const micropip = py.pyimport('micropip');
-    status(null, 1, `Installing ${PYPI_PACKAGES.join(', ')}`);
-    await micropip.install(PYPI_PACKAGES);
-    status('Loading kumiki…', 2, '');
-    const manifest = await (await fetch(`${BASE}/manifest.json`)).json();
-    await py.runPythonAsync(`import micropip\nawait micropip.install(${JSON.stringify(`${BASE}/${manifest.wheel}`)}, deps=False)`);
-    const Manifold = (await import(/* webpackIgnore: true */ MANIFOLD_URL)).default;
-    const wasm = await Manifold();
-    wasm.setup();
-    py.registerJsModule('_manifold_wasm', { Manifold: wasm.Manifold, Mesh: wasm.Mesh });
-    const sitePackages = py.runPython('import site; site.getsitepackages()[0]');
-    const files = await (await fetch(`${BASE}/kigumi-files.json`)).json();
-    for (const [file, text] of Object.entries(files)) {
-        py.FS.mkdirTree(path.dirname(file));
-        py.FS.writeFile(file, text);
-    }
-    py.FS.writeFile(`${sitePackages}/manifold3d.py`, files['/python/manifold3d.py']);
-    py.FS.writeFile(`${sitePackages}/kigumi_pyodide.py`, files['/python/kigumi_pyodide.py']);
-    for (const dir of [DATA, PROJECTS]) py.FS.mkdirTree(dir);
-    runtime.py = py;
-    return py;
+    runtime.py = (await bootPyodide(BASE)).py;
+    // kumiki's own files, where Python says they are: the agent reads them, and copies its examples.
+    await unpackKumiki(runtime.py, BASE);
+    runtime.pool = pool;
+    await pool.ready();
 }
 
 /** Create the project's marker for the managed Python runtime. */
@@ -161,6 +147,7 @@ async function start() {
         (self.navigator && self.navigator.language) || 'en');
     const channel = new LogChannel(`${DATA}/logs/kigumi.log`);
     const log = (line) => channel.appendLine(line);
+    runtime.pool.log = log;
 
     // Panel pages go to the page, which shows each as a blob: there is no server to fetch them from.
     class BlobPageStore extends PageStore {

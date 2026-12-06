@@ -1,3 +1,3 @@
-// The worker's Pyodide, which the filesystem adapter and Python runtime work through. Set once it has loaded.
-const runtime = { py: null };
+// The core worker's Pyodide (its files), and the Python workers' pool (python-pool.js). Set at start-up.
+const runtime = { py: null, pool: null };
 module.exports = runtime;
