@@ -32,6 +32,7 @@ from kumiki.csg.cutcsg import (
     MidplaneFeature,
     FeatureOverride,
     FeatureProperties,
+    map_feature_properties,
     measured_against,
     prism_face_key,
     CYLINDER_BARREL,
@@ -81,6 +82,9 @@ from ..shavings.build_a_butt import (
 
 TENON_CUT_LABEL = CutCSGLabel("tenon_cut")
 MORTISE_CUT_LABEL = CutCSGLabel("mortise_cut")
+
+
+_MORTISE_PTW_BOUNDS = CutCSGLabel("mortise_ptw_bounds")
 
 
 def _union_into_cut(existing: CutCSG, additions: List[CutCSG], label: CutCSGLabel) -> SolidUnion:
@@ -319,7 +323,7 @@ def _inset_shoulder_relief(
                 size=mortise_timber.size,
                 start_distance=scalar(0),
                 end_distance=mortise_timber.length,
-                label=CutCSGLabel("mortise_ptw_bounds"),
+                label=_MORTISE_PTW_BOUNDS,
             ),
         )
         scribe_csg_global = Intersection(
@@ -857,11 +861,13 @@ def cut_mortise_and_tenon_joint(
         assembly_freedom=tenon_freedom,
         assembly_ordering=Ordering(0, 0),
     )
-    mortise_cut_timber = with_print_clearance(replace(
+    mortise_cut_timber = replace(
         mortise_cut,
+        negative_csg=_bounds_unmarked(with_print_clearance(mortise_cut.negative_csg))
+        if mortise_cut.negative_csg is not None else None,
         assembly_freedom=mortise_freedom,
         assembly_ordering=Ordering(0, 0),
-    ))
+    )
 
     return Joint(
         cuttings={
@@ -871,6 +877,20 @@ def cut_mortise_and_tenon_joint(
         ticket=JointTicket(joint_type="mortise_and_tenon"),
         jointAccessories=joint_accessories,
     )
+
+
+def _bounds_unmarked(node: CutCSG) -> CutCSG:
+    """`node` with the shoulder housing's bounds (the mortise timber's own box) unmarked: only the
+    housing's walls take print clearance."""
+    if node.label == _MORTISE_PTW_BOUNDS:
+        return map_feature_properties(node, lambda properties: replace(properties, print_clearance=False))
+    if isinstance(node, SolidUnion):
+        return replace(node, children=[_bounds_unmarked(child) for child in node.children])
+    if isinstance(node, Intersection):
+        return replace(node, left=_bounds_unmarked(node.left), right=_bounds_unmarked(node.right))
+    if isinstance(node, Difference):
+        return replace(node, base=_bounds_unmarked(node.base), subtract=[_bounds_unmarked(c) for c in node.subtract])
+    return node
 
 
 def _same_direction(first: V3, second: V3) -> bool:

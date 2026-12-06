@@ -20,17 +20,18 @@ and left.
 """
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Set, Tuple, Union, overload
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Set, Tuple, Union, cast, overload
 
 import numpy as np
 
 from .cross_sections import PlaneFrame, PolygonRegions, _CannotCrossSection, _intersect, _sides, _square, _subtract, _union, area
 from .cutcsg import (CSGFeature, CSGParity, ConvexPolygonExtrusion, ConvexPolygonSimpleLoft, CutCSG, Cylinder, CylinderPart, Difference, ExtrusionCap,
-                     FaceFeature, FeatureOverride, HalfSpace, HalfSpaceFeature, HasFeatures, Intersection, MidplaneFeature, PrismFace, map_feature_properties,
+                     FaceFeature, FeatureOverride, HalfSpace, adopt_csg, HalfSpaceFeature, HasFeatures, Intersection, MidplaneFeature, PrismFace, map_feature_properties,
                      RectangularPrism, SimpleConvexPolygonExtrusionFeature, SimpleCylinderBarrelFeature,
                      SimpleCylinderCapFeature, SimpleLoftFeature, SimpleRectangularPrismFeature, SolidUnion,
                      walk_csg_with_parity)
 from ..geometry import Plane
+from .feature_extent import timber_reach
 from ..rule import Matrix, Numeric, Orientation, Transform, create_v2, create_v3
 from ..user_warnings import warn_user
 
@@ -68,6 +69,12 @@ def with_print_clearance(csg: Union[CutCSG, 'Joint', 'Cutting'], *faces: str,
         return map_feature_properties(csg, lambda properties: replace(properties, print_clearance=True))
     if not isinstance(csg, HasFeatures):
         raise ValueError(f"only a primitive's faces can be named; {type(csg).__name__} has none of its own")
+    return _with_marks(csg, faces, True)
+
+
+def _with_marks(csg: CutCSG, faces: Sequence[str], value: bool) -> CutCSG:
+    """`csg` (a primitive) with the faces named `faces` marked (or unmarked) for print clearance."""
+    assert isinstance(csg, HasFeatures)
     wanted = set(faces)
     defaults = csg.default_features()
     authored = {override.key: override for override in csg.feature_overrides}
@@ -78,19 +85,19 @@ def with_print_clearance(csg: Union[CutCSG, 'Joint', 'Cutting'], *faces: str,
         if name in wanted:
             wanted.discard(name)
             properties = override.properties if override.properties is not None else default.properties
-            override = replace(override, properties=replace(properties, print_clearance=True))
+            override = replace(override, properties=replace(properties, print_clearance=value))
         if override.properties is not None or override.name is not None:
             overrides.append(override)
     extras = []
     for extra in csg.extra_features:
         if extra.name in wanted:
             wanted.discard(extra.name)
-            extra = replace(extra, properties=replace(extra.properties, print_clearance=True))
+            extra = replace(extra, properties=replace(extra.properties, print_clearance=value))
         extras.append(extra)
     if wanted:
         known = ", ".join(sorted(feature.name for feature in csg.get_declared_features()))
         raise ValueError(f"{type(csg).__name__} has no face {', '.join(sorted(wanted))}; its features are: {known}")
-    return replace(csg, feature_overrides=tuple(overrides), extra_features=tuple(extras))
+    return cast(CutCSG, replace(csg, feature_overrides=tuple(overrides), extra_features=tuple(extras)))
 
 
 def without_print_clearance(cutting: 'Cutting', reason: str) -> 'Cutting':
@@ -103,39 +110,123 @@ def without_print_clearance(cutting: 'Cutting', reason: str) -> 'Cutting':
 
 
 def with_print_clearance_on_contacts(joint: 'Joint') -> 'Joint':
-    """`joint` with each cut face that lies on another of its timbers' uncut faces also marked, where
-    it slides along that face going together: the uncut side has nothing to move, so this side does.
-    Seats square to the way it goes together stay. A cutting tagged with no clearance is left."""
+    """`joint` with each cut face that touches another of its timbers' uncut faces, or an accessory,
+    also marked: the other side has nothing to move, so this side does. Where an accessory bears on a
+    face, the mate's face in that plane is unmarked, so the two don't both move; a marked face that
+    touches nothing (a flush end) is unmarked too. A cutting tagged with no clearance is left."""
+    from ..timber import CutTimber
     timbers = list({id(cutting.timber): cutting.timber for cutting in joint.cuttings.values()}.values())
-    cuttings = {}
+    wood = {id(timber): CutTimber(timber, cuts=[c for c in joint.cuttings.values() if c.timber is timber])
+            .render_timber_with_cuts_csg_local() for timber in timbers}
+    stock = {id(timber): _stock(joint, timber) for timber in timbers}
+    shapes = [(transform, accessory.get_csg_local()) for accessory in joint.jointAccessories.values()
+              for transform in [getattr(accessory, "transform", None)] if transform is not None]
+    cuttings, held = dict(joint.cuttings), []
     for key, cutting in joint.cuttings.items():
-        if cutting.negative_csg is not None and not cutting.print_clearance_unsupported:
-            planes = [plane for other in timbers if other is not cutting.timber for plane in _uncut_planes(joint, other)]
-            freedom = cutting.assembly_freedom
-            slides = [np.array([float(v) for v in dof.direction]) for dof in freedom.translations] if freedom else []
-            cutting = replace(cutting, negative_csg=_mark_on_planes(cutting.negative_csg, cutting.timber, planes, slides))
-        cuttings[key] = cutting
+        if cutting.negative_csg is None or cutting.print_clearance_unsupported:
+            continue
+        timber = cutting.timber
+        mates = [_Mate(_planes(stock[id(other)], other.transform), adopt_csg(other.transform, timber.transform, wood[id(other)]),
+                       adopt_csg(other.transform, timber.transform, stock[id(other)]))
+                 for other in timbers if other is not timber]
+        mates += [_Mate(_planes(shape, transform), here, here, accessory=True)
+                  for transform, shape in shapes for here in [adopt_csg(transform, timber.transform, shape)]]
+        planes: List[Tuple[np.ndarray, float]] = []
+        cuttings[key] = replace(cutting, negative_csg=_mark_touching(cutting.negative_csg, _Contact(timber, wood[id(timber)], mates), planes))
+        held += [(timber, plane) for plane in planes]
+    for key, cutting in cuttings.items():
+        theirs = [plane for timber, plane in held if timber is not cutting.timber]
+        if theirs and cutting.negative_csg is not None:
+            cuttings[key] = replace(cutting, negative_csg=_unmark_on_planes(cutting.negative_csg, cutting.timber.transform, theirs))
     return replace(joint, cuttings=cuttings)
 
 
-def _uncut_planes(joint: 'Joint', timber) -> List[Tuple[np.ndarray, float]]:
-    """The flat faces of `timber`'s stock (rough, as it renders) with the joint's end cuts but no other
-    cut, as global (unit normal, offset) planes: what nothing can mark."""
+@dataclass
+class _Mate:
+    planes: List[Tuple[np.ndarray, float]]    # its faces that can't move, global
+    shape: CutCSG                             # as it is, in the cut timber's space
+    uncut: CutCSG                             # with no cut but its ends, there
+    accessory: bool = False
+
+
+@dataclass
+class _Contact:
+    timber: 'PerfectTimberWithin'
+    wood: CutCSG    # the timber, cut, in its own space
+    mates: List[_Mate]
+
+    def touches_anything(self, node: CutCSG, feature: CSGFeature) -> bool:
+        """Whether this timber's wood meets any mate's across the face."""
+        plane = feature.locate_simple_unbounded(node)
+        if not isinstance(plane, Plane):
+            return True
+        frame = PlaneFrame(plane, plane.point)
+        try:
+            front, back = _sides(node, frame, [_square(timber_reach(self.timber))])
+            seed = _union(front, back)
+            wood_front, wood_back = _sides(self.wood, frame, seed)
+            for mate in self.mates:
+                mate_front, mate_back = _sides(mate.shape, frame, seed)
+                if area(_intersect(_subtract(wood_back, wood_front), _subtract(mate_front, mate_back))) \
+                        + area(_intersect(_subtract(wood_front, wood_back), _subtract(mate_back, mate_front))) >= TINY_AREA:
+                    return True
+        except _CannotCrossSection:
+            return True
+        return False
+
+    def touching(self, node: CutCSG, feature: CSGFeature) -> List[_Mate]:
+        """The mates whose unmovable face the face lies on, with this timber's wood meeting them there."""
+        located = _global_plane(node, feature, self.timber.transform)
+        if located is None:
+            return []
+        candidates = [mate for mate in self.mates if any(_on_plane(located, p) for p in mate.planes)]
+        if not candidates:
+            return []
+        plane = feature.locate_simple_unbounded(node)
+        assert isinstance(plane, Plane)
+        frame = PlaneFrame(plane, plane.point)
+        try:
+            front, back = _sides(node, frame, [_square(timber_reach(self.timber))])
+            seed = _union(front, back)
+            wood_front, wood_back = _sides(self.wood, frame, seed)
+            touched = []
+            for mate in candidates:
+                mate_front, mate_back = _sides(mate.shape, frame, seed)
+                uncut_front, uncut_back = _sides(mate.uncut, frame, seed)
+                # Its wood on one side, the mate's on the other, where the mate's face is its stock's.
+                facing_front = _intersect(_intersect(_subtract(wood_back, wood_front), _subtract(mate_front, mate_back)),
+                                          _subtract(uncut_front, uncut_back))
+                facing_back = _intersect(_intersect(_subtract(wood_front, wood_back), _subtract(mate_back, mate_front)),
+                                         _subtract(uncut_back, uncut_front))
+                if area(facing_front) + area(facing_back) >= TINY_AREA:
+                    touched.append(mate)
+            return touched
+        except _CannotCrossSection:
+            return candidates
+
+
+def _stock(joint: 'Joint', timber) -> CutCSG:
+    """`timber`'s stock (rough, as it renders) with the joint's end cuts but no other cut, in its own
+    space: what nothing can mark."""
     from ..timber import CutTimber
     ends = [replace(cutting, negative_csg=None) for cutting in joint.cuttings.values() if cutting.timber is timber]
-    stock = CutTimber(timber, cuts=ends).render_timber_with_cuts_csg_local()
-    return [(normal, float(normal @ point)) for node, _ in walk_csg_with_parity(stock) if isinstance(node, HasFeatures)
+    return CutTimber(timber, cuts=ends).render_timber_with_cuts_csg_local()
+
+
+def _planes(csg: CutCSG, transform: Transform) -> List[Tuple[np.ndarray, float]]:
+    """The flat faces of `csg` (in `transform`'s space) as global (unit normal, offset) planes."""
+    return [(normal, float(normal @ point)) for node, _ in walk_csg_with_parity(csg) if isinstance(node, HasFeatures)
             for feature in node.get_declared_features()
-            for normal, point in [_global_plane(node, feature, timber) or (None, None)] if normal is not None]
+            for normal, point in [_global_plane(node, feature, transform) or (None, None)] if normal is not None]
 
 
-def _global_plane(node: CutCSG, feature: CSGFeature, timber) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+def _global_plane(node: CutCSG, feature: CSGFeature, transform: Transform) -> Optional[Tuple[np.ndarray, np.ndarray]]:
     """The face's (unit normal, point), global, or None if it isn't flat."""
     plane = feature.locate_simple_unbounded(node) if _is_face(feature) else None
     if not isinstance(plane, Plane):
         return None
-    normal = np.array([float(v) for v in timber.transform.local_to_global_direction(plane.normal)])
-    return normal / np.linalg.norm(normal), np.array([float(v) for v in timber.transform.local_to_global(plane.point)])
+    normal = np.array([float(v) for v in transform.local_to_global_direction(plane.normal)])
+    return normal / np.linalg.norm(normal), np.array([float(v) for v in transform.local_to_global(plane.point)])
 
 
 def _on_plane(face: Tuple[np.ndarray, np.ndarray], plane: Tuple[np.ndarray, float], tolerance: float = 1e-6) -> bool:
@@ -143,26 +234,51 @@ def _on_plane(face: Tuple[np.ndarray, np.ndarray], plane: Tuple[np.ndarray, floa
     return abs(abs(normal @ n) - 1) < tolerance and abs(n @ point - offset) < tolerance
 
 
-def _mark_on_planes(node: CutCSG, timber, planes, slides) -> CutCSG:
+def _mark_touching(node: CutCSG, contact: _Contact, held: List[Tuple[np.ndarray, float]]) -> CutCSG:
+    """`node` with its faces that touch a mate marked and its marked faces that touch nothing unmarked;
+    adds the planes of those an accessory touches to `held`."""
     if isinstance(node, HasFeatures):
-        names = []
+        names, idle = [], []
         for feature in node.get_declared_features():
-            located = _global_plane(node, feature, timber)
-            if located is None:
+            if not _is_face(feature):
                 continue
-            if slides and all(abs(located[0] @ slide) > 0.5 for slide in slides):
-                continue  # a seat: it parts from its mate as the joint comes apart
-            if any(_on_plane(located, plane) for plane in planes):
+            if feature.properties.print_clearance:
+                if not contact.touches_anything(node, feature):
+                    idle.append(feature.name)
+                continue
+            mates = contact.touching(node, feature)
+            if mates:
                 names.append(feature.name)
-        return with_print_clearance(node, *names) if names else node
+            located = _global_plane(node, feature, contact.timber.transform)
+            if located is not None and any(mate.accessory for mate in mates):
+                held.append((located[0], float(located[0] @ located[1])))
+        node = _with_marks(node, idle, False) if idle else node
+        return _with_marks(node, names, True) if names else node
     if isinstance(node, SolidUnion):
-        return replace(node, children=[_mark_on_planes(child, timber, planes, slides) for child in node.children])
+        return replace(node, children=[_mark_touching(child, contact, held) for child in node.children])
     if isinstance(node, Intersection):
-        return replace(node, left=_mark_on_planes(node.left, timber, planes, slides),
-                       right=_mark_on_planes(node.right, timber, planes, slides))
+        return replace(node, left=_mark_touching(node.left, contact, held), right=_mark_touching(node.right, contact, held))
     if isinstance(node, Difference):
-        return replace(node, base=_mark_on_planes(node.base, timber, planes, slides),
-                       subtract=[_mark_on_planes(child, timber, planes, slides) for child in node.subtract])
+        return replace(node, base=_mark_touching(node.base, contact, held),
+                       subtract=[_mark_touching(child, contact, held) for child in node.subtract])
+    return node
+
+
+def _unmark_on_planes(node: CutCSG, transform: Transform, planes: List[Tuple[np.ndarray, float]]) -> CutCSG:
+    if isinstance(node, HasFeatures):
+        names = [feature.name for feature in node.get_declared_features()
+                 if feature.properties.print_clearance and _is_face(feature)
+                 and any(_on_plane(located, plane) for plane in planes
+                         for located in [_global_plane(node, feature, transform)] if located is not None)]
+        return _with_marks(node, names, False) if names else node
+    if isinstance(node, SolidUnion):
+        return replace(node, children=[_unmark_on_planes(child, transform, planes) for child in node.children])
+    if isinstance(node, Intersection):
+        return replace(node, left=_unmark_on_planes(node.left, transform, planes),
+                       right=_unmark_on_planes(node.right, transform, planes))
+    if isinstance(node, Difference):
+        return replace(node, base=_unmark_on_planes(node.base, transform, planes),
+                       subtract=[_unmark_on_planes(child, transform, planes) for child in node.subtract])
     return node
 
 

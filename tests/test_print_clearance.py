@@ -389,11 +389,48 @@ def test_a_cross_lap_s_second_timber_clears_its_walls_against_the_first_s_uncut_
     assert _exported(walls_cut).volume - _exported(walls_cut, 0.0005).volume == pytest.approx(taken, rel=1e-9)
 
 
-def test_contacts_leave_a_seat_square_to_the_way_the_joint_goes_together():
-    # A tenon's shoulders lie on the post's uncut face but part from it as the beam comes off.
+def test_contacts_clear_a_seat_too():
+    # A tenon's shoulders sit on the post's uncut face: a seat, which takes clearance like any contact.
     from kumiki import CutTimber
     from kumiki.csg.print_clearance import with_print_clearance_on_contacts
     post, beam, joint = _post_and_beam()
     contacts = with_print_clearance_on_contacts(joint)
-    assert _exported(CutTimber.from_joints(beam, [contacts]), 0.0005).volume == pytest.approx(
-        _exported(CutTimber.from_joints(beam, [joint])).volume, rel=1e-9)
+    assert _exported(CutTimber.from_joints(beam, [contacts]), 0.0005).volume < \
+        _exported(CutTimber.from_joints(beam, [joint])).volume - 1e-7
+
+
+def _extent(mesh, timber):
+    along = mesh.vertices @ np.array([float(v) for v in timber.get_length_direction_global()])
+    return float(along.min()), float(along.max())
+
+
+def test_contacts_unmark_a_marked_face_that_touches_nothing():
+    # A corner lap marks timberA's whole cut, its end cut too; that end, flush with timberB's outside,
+    # touches nothing, so it stays put.
+    from kumiki import CutTimber, cut_plain_corner_lap_joint_on_plane_aligned_timbers
+    from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers
+    joint = cut_plain_corner_lap_joint_on_plane_aligned_timbers(create_canonical_example_right_angle_corner_joint_timbers())
+    timber = joint.cuttings["timberA"].timber
+    cut = CutTimber.from_joints(timber, [joint])
+    assert _extent(_exported(cut, 0.0005), timber) == pytest.approx(_extent(_exported(cut), timber), abs=1e-9)
+    assert _exported(cut, 0.0005).volume < _exported(cut).volume
+
+
+def test_a_plain_butt_clears_its_butting_end():
+    from kumiki import CutTimber, cut_plain_butt_joint_on_face_aligned_timbers
+    from kumiki.example_shavings import create_canonical_example_butt_joint_timbers
+    arrangement = create_canonical_example_butt_joint_timbers()
+    joint = cut_plain_butt_joint_on_face_aligned_timbers(arrangement)
+    butt = CutTimber.from_joints(arrangement.butt_timber, [joint])
+    size = arrangement.butt_timber.size
+    assert _exported(butt).volume - _exported(butt, 0.0005).volume == pytest.approx(
+        float(size[0] * size[1]) * 0.0005, rel=1e-6)
+
+
+def test_a_keyed_lap_s_keyways_take_clearance_in_both_timbers():
+    from kumiki.csg.cutcsg import CutCSGLabel, walk_csg_with_parity
+    joint = _keyed_lap()
+    for cutting in joint.cuttings.values():
+        slots = [node for node, _ in walk_csg_with_parity(cutting.negative_csg) if node.label == CutCSGLabel("key_slot")]
+        assert slots and all(f.properties.print_clearance for slot in slots for f in slot.get_declared_features()
+                             if f.name.startswith("side."))

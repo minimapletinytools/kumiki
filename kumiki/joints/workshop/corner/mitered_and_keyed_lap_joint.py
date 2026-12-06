@@ -405,7 +405,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     # Print clearance: the sockets (fingers taken away) grow and the fingers left stay. Between layers,
     # where a socket meets a socket only timberA's takes it, so timberB's sockets take it on their sides
     # and ends; where a finger meets a finger timberA's does. The miter takes it on timberA, as a plain
-    # miter; the key slots take none.
+    # miter. The key slots take it in both.
     miter_half_plane_A = with_print_clearance(miter_half_plane_A)
     if A_fingers_in_timberA:
         miter_cut_A_with_fingers = Difference(
@@ -419,7 +419,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     if B_fingers_in_timberA:
         voids_in_A.extend(with_print_clearance(socket) for socket in B_fingers_in_timberA)
     if keys_in_timberA:
-        voids_in_A.extend(keys_in_timberA)
+        voids_in_A.extend(with_print_clearance(key) for key in keys_in_timberA)
 
     if voids_in_A:
         negative_csg_A = CSGUnion([miter_cut_A_with_fingers] + voids_in_A)
@@ -439,7 +439,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
                                   subtract=[with_print_clearance(crop) for crop in socket.subtract])
                           for socket in A_fingers_in_timberB)
     if keys_in_timberB:
-        voids_in_B.extend(keys_in_timberB)
+        voids_in_B.extend(with_print_clearance(key) for key in keys_in_timberB)
 
     if voids_in_B:
         negative_csg_B = CSGUnion([miter_cut_B_with_fingers] + voids_in_B)

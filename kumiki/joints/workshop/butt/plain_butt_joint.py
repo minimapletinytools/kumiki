@@ -34,6 +34,7 @@ from kumiki.measuring import (
     get_center_point_on_face_global,
 )
 from kumiki.csg.cutcsg import CutCSGLabel, HalfSpace
+from kumiki.csg.print_clearance import with_print_clearance
 from ..shavings.relief import (
     warn_if_arrangement_timbers_imperfect,
     ButtJointScribeReliefConfig,
@@ -128,7 +129,7 @@ def cut_plain_butt_joint(
         if safe_compare(reach, end_cut_distance_from_bottom, further):
             end_cut_distance_from_bottom = reach
 
-    end_cut = HalfSpace(normal=local_normal, offset=local_offset)
+    end_cut = with_print_clearance(HalfSpace(normal=local_normal, offset=local_offset))  # the butting end
 
     cut_no_relief = Cutting(
         timber=butt_timber,

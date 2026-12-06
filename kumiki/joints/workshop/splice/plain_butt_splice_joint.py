@@ -9,6 +9,8 @@ from kumiki.construction import *
 from kumiki.rule import *
 from kumiki.measuring import locate_top_center_position, locate_bottom_center_position
 from kumiki.user_warnings import warn_user
+from kumiki.csg.cutcsg import HalfSpace
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 def cut_plain_butt_splice_joint_on_aligned_timbers(
@@ -93,11 +95,15 @@ def cut_plain_butt_splice_joint_on_aligned_timbers(
     endA_direction = timberA.get_face_direction_global(timberA_end)
     endB_direction = timberB.get_face_direction_global(timberB_end)
 
+    # timberA's end takes the print clearance: an end cut can't, so it is cut again where it is.
+    up = TimberEnd.TOP == timberA_end
+    end_A = with_print_clearance(HalfSpace(normal=create_v3(0, 0, 1 if up else -1),
+                                           offset=distance_A_from_bottom if up else -distance_A_from_bottom))
     cutA = Cutting(
         timber=timberA,
         maybe_top_end_cut_distance_from_bottom=distance_A_from_bottom if timberA_end == TimberEnd.TOP else None,
         maybe_bottom_end_cut_distance_from_bottom=distance_A_from_bottom if timberA_end == TimberEnd.BOTTOM else None,
-        negative_csg=None,
+        negative_csg=end_A,
         assembly_freedom=AssemblyFreedom.translation(-endA_direction, freed_after=scalar(0)),
         label=CutCSGLabel("splice_cross_cut"),
     )
