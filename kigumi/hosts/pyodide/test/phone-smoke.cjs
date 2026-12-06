@@ -143,6 +143,8 @@ app.whenReady().then(async () => {
         check('the camera controls are at the bottom right', corner.every((gap) => gap >= 0 && gap < 20), corner.join());
 
         await openList('timbers');
+        // The canvas shows before the frame is built; its timbers come with the build.
+        await wait(`${view}.querySelectorAll('.compact-list-row').length >= 2 || null`, 240000);
         const timbers = await rows();
         await tap(1);
         const one = await picked();
@@ -335,7 +337,7 @@ app.whenReady().then(async () => {
 
         check('no errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));
     } catch (error) {
-        check('the run finishes', false, error.stack || String(error));
+        check('the run finishes', false, `${error.stack || error}\npage errors: ${errors.slice(-5).join(' | ')}`);
     } finally {
         server.kill();
         const passed = results.filter(Boolean).length;
