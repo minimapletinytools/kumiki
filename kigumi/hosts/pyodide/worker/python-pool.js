@@ -1,9 +1,8 @@
 /**
  * The browser's Python: a few workers (python-worker.js), each its own Pyodide, so a frame busy in a
  * long routine holds up only the worker it's in. A runner stays in the worker it started in; a new
- * one starts in the first worker that isn't busy, and a spare is started when all are. A one-shot
- * command waits behind other commands rather than start a spare: those are quick, and a spare's
- * start-up can outlast the command's timeout.
+ * one starts in the first worker that isn't busy, or that's busy only with one-shot commands (those
+ * are quick, quicker than a spare's start-up); a spare is started when all are busy with runners.
  *
  * The core's files (Pyodide's, in this worker) are the master copy. Every change to them is noted
  * (`noteChange`, from the fs shim) and sent to each worker before its next request; what a worker's
@@ -84,7 +83,7 @@ class PythonPool {
 
     _start(child, message, isRunner) {
         const id = this.nextId++;
-        const worker = this._pick(isRunner);
+        const worker = this._pick();
         this.children.set(id, { child, worker, isRunner });
         worker.children.add(id);
         clearTimeout(worker.idleTimer);
@@ -92,10 +91,10 @@ class PythonPool {
         return id;
     }
 
-    _pick(isRunner) {
+    _pick() {
         const free = this.workers.find((worker) => worker.pending === 0);
         if (free) return free;
-        const quick = !isRunner && this.workers.find((worker) => worker.ready && worker.queue.every((kind) => kind === 'command'));
+        const quick = this.workers.find((worker) => worker.ready && worker.queue.every((kind) => kind === 'command'));
         if (quick) return quick;
         if (this.workers.length < this.max) return this._add();
         return this.workers.reduce((best, worker) => (worker.pending < best.pending ? worker : best));
