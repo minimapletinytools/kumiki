@@ -12,6 +12,7 @@ A point is just itself. Used for dimension anchors, highlight outlines and visib
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple, Union
+from .analysis import Analysis, kept
 
 import numpy as np
 
@@ -81,13 +82,16 @@ def cropped_intervals(located: Line, crop, solid: CutCSG, reach: float, near, re
     return found
 
 
-def line_intervals(located: Line, csg: CutCSG, reach: float, near) -> Optional[List[Interval]]:
+def line_intervals(located: Line, csg: CutCSG, reach: float, near,
+                   analysis: Optional[Analysis] = None) -> Optional[List[Interval]]:
     """Return the intervals along `located` where it lies on `csg`, or None if that can't be computed."""
-    return _intervals(located, crop_line_to_segments_on_csg(located, csg, seed_reach=reach, near=near))
+    return _intervals(located, crop_line_to_segments_on_csg(located, csg, seed_reach=reach, near=near,
+                                                            analysis=analysis))
 
 
 def line_pieces(
     located: Line, solids: Sequence[Optional[CutCSG]], reach: float, near, declared: Optional[Interval] = None,
+    analysis: Optional[Analysis] = None,
 ) -> List[Interval]:
     """Return the intervals along `located` where it lies on every solid (and within `declared`).
 
@@ -97,7 +101,7 @@ def line_pieces(
     for solid in solids:
         if solid is None:
             continue
-        found = line_intervals(located, solid, reach, near)
+        found = line_intervals(located, solid, reach, near, analysis=analysis)
         if found is None:
             continue
         intervals = found if intervals is None else intersected_intervals(intervals, found)
@@ -156,9 +160,10 @@ class FeatureExtent:
 class FeatureExtents:
     """Lazily computed extents of every feature on one cut timber."""
 
-    def __init__(self, root: Optional[CutCSG], timber: 'PerfectTimberWithin'):
+    def __init__(self, root: Optional[CutCSG], timber: 'PerfectTimberWithin', analysis: Optional[Analysis] = None):
         self.root = root
         self.timber = timber
+        self.analysis = analysis
         length = float(timber.length)
         # Everything that matters is within reach of the timber's middle.
         self.near = create_v3(0, 0, length / 2)
@@ -193,13 +198,14 @@ class FeatureExtents:
                     edge = [declared]
                 return FeatureExtent(located, pieces=tuple(edge))
             solids: Sequence[Optional[CutCSG]] = [] if auxiliary or self.root is None else [self.root]
-            return FeatureExtent(located, pieces=tuple(line_pieces(located, solids, self.reach, self.near, declared)))
+            return FeatureExtent(located, pieces=tuple(line_pieces(located, solids, self.reach, self.near, declared,
+                                                                   analysis=self.analysis)))
         if isinstance(located, Plane):
             if feature.nature is FeatureNature.PERFECT_REFERENCE and self.root is not None:
-                cross_section = plane_cross_section(located, self.root, self.near, self.reach)
+                cross_section = plane_cross_section(located, self.root, self.near, self.reach, analysis=self.analysis)
             elif isinstance(feature, FaceFeature):
                 root = None if auxiliary else self.root
-                cross_section = face_cross_section(feature, owner, root, self.near, self.reach)
+                cross_section = face_cross_section(feature, owner, root, self.near, self.reach, analysis=self.analysis)
             else:
                 return None
             return None if cross_section is None else FeatureExtent(located, cross_section=cross_section)
@@ -220,14 +226,15 @@ class FeatureExtents:
 
         def clipped(tolerance: float) -> Optional[List[Interval]]:
             found = _intervals(located, crop_line_to_crease_segments_on_csg(
-                located, root, seed_reach=self.reach, near=self.near, tolerance=tolerance))
+                located, root, seed_reach=self.reach, near=self.near, tolerance=tolerance, analysis=self.analysis))
             if found is None:
                 return None
             if declared is not None:
                 found = intersected_intervals(found, [(declared[0] - tolerance, declared[1] + tolerance)])
             for parent in parents:
                 within = _intervals(located, crop_line_to_segments_on_csg(
-                    located, parent, seed_reach=self.reach, near=self.near, tolerance=tolerance))
+                    located, parent, seed_reach=self.reach, near=self.near, tolerance=tolerance,
+                    analysis=self.analysis))
                 if within is None:
                     return None
                 found = intersected_intervals(found, within)
@@ -241,10 +248,6 @@ class FeatureExtents:
         return cropped
 
 
-def extents_of(root: CutCSG, timber: 'PerfectTimberWithin') -> FeatureExtents:
-    """Return the FeatureExtents of a cut timber's tree, cached on the tree so they go with it."""
-    extents = root.__dict__.get("_feature_extents")
-    if extents is None:
-        extents = FeatureExtents(root, timber)
-        object.__setattr__(root, "_feature_extents", extents)
-    return extents
+def extents_of(root: CutCSG, timber: 'PerfectTimberWithin', analysis: Optional[Analysis] = None) -> FeatureExtents:
+    """Return the FeatureExtents of a cut timber's tree: one for an analysis, a new one without."""
+    return kept(analysis, extents_of, root, lambda: FeatureExtents(root, timber, analysis))

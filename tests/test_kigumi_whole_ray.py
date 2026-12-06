@@ -42,7 +42,7 @@ def picked():
         setattr(module, "DOVETAIL_FLARE", atan(scalar(1) / scalar(6)))
         beam = module.dovetailed_sawhorse().cut_timbers[0]
         root = beam.render_timber_with_cuts_csg_local()
-        slot = types.SimpleNamespace(mesh_cache={"m#0": {
+        slot = types.SimpleNamespace(analysis=None, mesh_cache={"m#0": {
             "mesh": runner._cut_timber_to_triangle_mesh_payload(beam, root, "m#0"), "local_csg": root, "cut_timber": beam}})
     positions = node_positions(root)
 

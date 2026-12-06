@@ -13,9 +13,9 @@ slid to where its two features stop. The cheapest try wins: a label or line over
 costs most, then landing on what is already placed, leaving the viewport, and distance from the work.
 """
 
-import weakref
 from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from ..csg.analysis import Analysis
 
 from typing_extensions import deprecated
 
@@ -121,7 +121,7 @@ class _Known:
 
 
 def _known(cut_timbers: Sequence[CutTimber], targets: Sequence[FeatureHandle], known: Sequence[FeatureHandle],
-           sheets: Mapping[str, Sheet], solve: DrawingSolve) -> _Known:
+           sheets: Mapping[str, Sheet], solve: DrawingSolve, analysis: Optional[Analysis] = None) -> _Known:
     """Return the known rows of `known` and the assumptions `sheets` make (square, along the sheet's
     axes, lined up in a view), with what each view can see."""
     carriers = solve.carriers
@@ -134,10 +134,11 @@ def _known(cut_timbers: Sequence[CutTimber], targets: Sequence[FeatureHandle], k
     anchors = [handle for handle in directed if not isinstance(handle.feature, MidplaneFeature)]
     # Edges where faces meet (a shoulder against a face) draw as points, which a slanted face needs.
     anchors += [edge for cut in cut_timbers for edge in derived_edge_anchors(
-        cut, [handle for handle in directed if handle.timber is cut.timber], views)]
+        cut, [handle for handle in directed if handle.timber is cut.timber], views, analysis=analysis)]
     # Edges lying on a face seen edge-on are measured through that face, and moved onto after solving.
-    visible = without_edges_on_faces(visible_by_view(anchors, views, cut_timbers), views)
-    measurable, visible = measurable_targets(targets, visible, views, cut_timbers, directed, carriers)
+    visible = without_edges_on_faces(visible_by_view(anchors, views, cut_timbers, analysis=analysis), views)
+    measurable, visible = measurable_targets(targets, visible, views, cut_timbers, directed, carriers,
+                                             analysis=analysis)
     assumptions += coincidence_assumptions(visible, views, solve)
 
     known_rows = _rows(known, solve) + [row for assumption in assumptions for row in assumption.rows]
@@ -145,17 +146,19 @@ def _known(cut_timbers: Sequence[CutTimber], targets: Sequence[FeatureHandle], k
 
 
 def _dimension(cut_timbers: Sequence[CutTimber], targets: Sequence[FeatureHandle], known: Sequence[FeatureHandle],
-               sheets: Mapping[str, Sheet], solve: DrawingSolve, policy: Policy, onto_edges: bool = True) -> AutoDimensioning:
+               sheets: Mapping[str, Sheet], solve: DrawingSolve, policy: Policy, onto_edges: bool = True,
+               analysis: Optional[Analysis] = None) -> AutoDimensioning:
     """Return dimensions in `sheets` solving `targets`, starting from `known`; with `onto_edges`, picked
     faces are moved onto their nearest edges."""
-    said = _known(cut_timbers, targets, known, sheets, solve)
+    said = _known(cut_timbers, targets, known, sheets, solve, analysis=analysis)
     known_rows, visible, measurable, directed, views = said.rows, said.visible, said.measurable, said.directed, said.views
     carriers = solve.carriers
     revealed = set()
     for view, handles in visible.items():
         tagged = [handle for handle in handles if xray_sides(handle.hit)]
         if tagged:
-            ordinary = visible_by_view(tagged, {view: views[view]}, cut_timbers, allow_xray=False)[view]
+            ordinary = visible_by_view(tagged, {view: views[view]}, cut_timbers, allow_xray=False,
+                                       analysis=analysis)[view]
             revealed.update((view, handle) for handle in set(tagged).difference(ordinary))
     if revealed:
         @fixed
@@ -164,13 +167,15 @@ def _dimension(cut_timbers: Sequence[CutTimber], targets: Sequence[FeatureHandle
                              for end in (candidate.measure.anchor_a, candidate.measure.anchor_b)))
         policy = replace(policy, prefer=(*policy.prefer, needs_xray))
     result = auto_dimension(sheet_candidates(visible, views, solve), measurable, known_rows, solve, policy)
-    return faces_to_edges(result, cut_timbers, directed, views, carriers) if onto_edges else result
+    return faces_to_edges(result, cut_timbers, directed, views, carriers, analysis=analysis) if onto_edges else result
 
 
 def solve_plan(cut_timbers: Sequence[CutTimber], fixed_path: str, dimensioned: Optional[Sequence[CutTimber]] = None,
-               policy: Policy = DEFAULT_POLICY, onto_edges: bool = True) -> AutoDimensioning:
+               policy: Policy = DEFAULT_POLICY, onto_edges: bool = True,
+               analysis: Optional[Analysis] = None) -> AutoDimensioning:
     """Return the plan's dimensions in the world's top and front elevations, from the timber at `fixed_path`:
     its reference faces and bottom end. `dimensioned` is which members are solved (all by default)."""
+    analysis = analysis or Analysis()
     solve = DrawingSolve(cut_timbers)
     fixed = next(cut for cut in cut_timbers if cut.timber.ticket.path == fixed_path)
     body = fixed.get_extended_rough_csg_with_perfect_features_local()
@@ -182,13 +187,15 @@ def solve_plan(cut_timbers: Sequence[CutTimber], fixed_path: str, dimensioned: O
     targets = [required.handle for cut in (dimensioned or cut_timbers) for required in planning_features(cut)]
     # The fixed timber's own faces are solved too.
     targets = list({_feature_key(handle): handle for handle in targets + faces}.values())
-    return _dimension(cut_timbers, targets, known, _plan_sheets(), solve, policy, onto_edges)
+    return _dimension(cut_timbers, targets, known, _plan_sheets(), solve, policy, onto_edges, analysis=analysis)
 
 
 def _plan_drawing(cut_timbers: Sequence[CutTimber], fixed_path: str, name: str,
-                  dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY) -> Drawing:
+                  dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY,
+                  analysis: Optional[Analysis] = None) -> Drawing:
     """Return the whole frame in world elevations, dimensioned by solve_plan; every timber is drawn."""
-    result = solve_plan(cut_timbers, fixed_path, dimensioned, policy)
+    analysis = analysis or Analysis()
+    result = solve_plan(cut_timbers, fixed_path, dimensioned, policy, analysis=analysis)
     measurements: Dict = {ELEVATION_IDS[view]: [] for view in PLAN_VIEWS}
     for pick in result.picks:
         measurements[ELEVATION_IDS[pick.candidate.view]].append(pick.candidate.measure)
@@ -205,16 +212,17 @@ def in_views(views: Sequence[str]) -> Criterion:
 
 
 def solve_piece(cut: CutTimber, extra_views: Mapping[str, ViewAxes] = {}, policy: Policy = DEFAULT_POLICY,
-                onto_edges: bool = True) -> AutoDimensioning:
+                onto_edges: bool = True, analysis: Optional[Analysis] = None) -> AutoDimensioning:
     """Return one piece's dimensions on its four long faces and any `extra_views`, solving every required
     feature from its reference faces and bottom end."""
+    analysis = analysis or Analysis()
     solve = DrawingSolve([cut])
     targets = list({_feature_key(required.handle): required.handle for required in required_features(cut)}.values())
     known = [handle for handle in targets if is_reference(handle)] + [_end_datum(targets, cut.timber)]
     sheets = {**shop_sheets(cut.timber), **{label: _sheet(axes) for label, axes in extra_views.items()}}
     if extra_views:
         policy = replace(policy, prefer=(in_views(list(extra_views)), *policy.prefer))
-    return _dimension([cut], targets, known, sheets, solve, policy, onto_edges)
+    return _dimension([cut], targets, known, sheets, solve, policy, onto_edges, analysis=analysis)
 
 
 @dataclass(frozen=True)
@@ -257,7 +265,7 @@ def _sized_by_its_peg(handle: FeatureHandle) -> bool:
             and not isinstance(handle.feature, MidplaneFeature) and handle.feature.name != "peg_hole_axis")
 
 
-def unknown_features(frame: Frame, drawing: Drawing) -> List[UnknownFeature]:
+def unknown_features(frame: Frame, drawing: Drawing, analysis: Optional[Analysis] = None) -> List[UnknownFeature]:
     """Return the features of a one-piece drawing that its dimensions leave unknown.
 
     Solved as a generated shop drawing is, from the piece's bottom end and its stock (long faces and
@@ -265,9 +273,10 @@ def unknown_features(frame: Frame, drawing: Drawing) -> List[UnknownFeature]:
     what a view shows lined up known, plus every dimension in each view. A feature is unknown when it could still move without changing any of that. Raises
     ValueError for a drawing of more or less than one timber.
     """
+    analysis = analysis or Analysis()
     if len(drawing.timbers) != 1:
         raise ValueError(f"{drawing.name!r} draws {len(drawing.timbers)} timbers; unknown_features checks one piece")
-    cut = frame.cut_timber_of(drawing.timbers[0])
+    cut = frame.cut_timber_of(drawing.timbers[0], analysis=analysis)
     if cut is None:
         raise ValueError(f"{drawing.name!r} draws a timber that is not in the frame")
     solve = DrawingSolve([cut])
@@ -278,7 +287,7 @@ def unknown_features(frame: Frame, drawing: Drawing) -> List[UnknownFeature]:
     axes = {drawing.viewport_name(viewport_id): (viewport.camera.axes if isinstance(viewport.camera, View)
                                                  else viewport.camera)
             for viewport_id, viewport in drawing.leaves() if viewport.camera is not None}
-    said = _known([cut], targets, known, {name: _sheet(view) for name, view in axes.items()}, solve)
+    said = _known([cut], targets, known, {name: _sheet(view) for name, view in axes.items()}, solve, analysis=analysis)
     rows = list(said.rows)
     for name, measures in drawing.measurements_by_viewport().items():
         if name in axes:
@@ -297,15 +306,16 @@ def unknown_features(frame: Frame, drawing: Drawing) -> List[UnknownFeature]:
 
 
 def _piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAxes] = {},
-                   policy: Policy = DEFAULT_POLICY) -> Drawing:
+                   policy: Policy = DEFAULT_POLICY, analysis: Optional[Analysis] = None) -> Drawing:
     """Return one shop drawing for a group of matching pieces, dimensioned on its representative.
 
     `extra_views` are more views, by label, in world space; they sit under the preview, and what can
     be dimensioned in them is. The drawing is named with how many to make; its id stays the
     representative's path.
     """
+    analysis = analysis or Analysis()
     cut = group.representative
-    result = solve_piece(cut, extra_views, policy)
+    result = solve_piece(cut, extra_views, policy, analysis=analysis)
     labels = {view: view.capitalize() for view in SHOP_VIEWS}
     labels.update({label: label for label in extra_views})
 
@@ -324,16 +334,17 @@ def _piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAx
 
 @deprecated("generated drawings are deprecated: draw by hand (Drawing, Measure); see \"Drawing by hand\" in agent_usage_instructions.md")
 def plan_drawing(cut_timbers: Sequence[CutTimber], fixed_path: str, name: str,
-                 dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY) -> Drawing:
+                 dimensioned: Optional[Sequence[CutTimber]] = None, policy: Policy = DEFAULT_POLICY,
+                 analysis: Optional[Analysis] = None) -> Drawing:
     """Return the whole frame in world elevations, dimensioned by solve_plan; every timber is drawn."""
-    return _plan_drawing(cut_timbers, fixed_path, name, dimensioned, policy)
+    return _plan_drawing(cut_timbers, fixed_path, name, dimensioned, policy, analysis=analysis)
 
 
 @deprecated("generated drawings are deprecated: draw by hand (Drawing, Measure); see \"Drawing by hand\" in agent_usage_instructions.md")
 def piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAxes] = {},
-                  policy: Policy = DEFAULT_POLICY) -> Drawing:
+                  policy: Policy = DEFAULT_POLICY, analysis: Optional[Analysis] = None) -> Drawing:
     """Return one shop drawing for a group of matching pieces, dimensioned on its representative."""
-    return _piece_drawing(group, extra_views, policy)
+    return _piece_drawing(group, extra_views, policy, analysis=analysis)
 
 
 def _ids_by_label(viewports: Sequence[Viewport]) -> Dict[str, ViewportId]:
@@ -365,12 +376,14 @@ def with_auto_drawings(frame: Frame, fixed_path: str, extra_views: Optional[Extr
     def generate(finishing: Finishing) -> None:
         groups = match_timbers(cut_timbers)
         finishing.progress(0, 1 + len(groups), "plan")
-        plan = _plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members)
-        finishing.add_drawing(with_placed_dimensions(plan, frame))
+        plan = _plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members,
+                             analysis=finishing.analysis)
+        finishing.add_drawing(with_placed_dimensions(plan, frame, analysis=finishing.analysis))
         for done, group in enumerate(groups, start=1):
             finishing.progress(done, 1 + len(groups), group.representative.timber.ticket.path)
-            piece = _piece_drawing(group, extra_views(group.representative) if extra_views else {})
-            finishing.add_drawing(with_placed_dimensions(piece, frame))
+            piece = _piece_drawing(group, extra_views(group.representative) if extra_views else {},
+                                   analysis=finishing.analysis)
+            finishing.add_drawing(with_placed_dimensions(piece, frame, analysis=finishing.analysis))
 
     return frame.with_finishing(generate)
 
@@ -470,17 +483,19 @@ def with_drawings(frame: Frame, edit: Callable[[DrawingEdits], None], fixed_path
     def generate(finishing: Finishing) -> None:
         groups = match_timbers(cut_timbers)
         finishing.progress(0, 2 + len(groups), "plan")
-        plan = DrawingEdit(_plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members), frame)
+        plan = DrawingEdit(_plan_drawing(cut_timbers, fixed_path, f"{frame.name} plan (generated)", members,
+                             analysis=finishing.analysis), frame)
         pieces = []
         for done, group in enumerate(groups, start=1):
             finishing.progress(done, 2 + len(groups), group.representative.timber.ticket.path)
-            drawing = _piece_drawing(group, extra_views(group.representative) if extra_views else {})
+            drawing = _piece_drawing(group, extra_views(group.representative) if extra_views else {},
+                                   analysis=finishing.analysis)
             pieces.append((group, DrawingEdit(drawing, frame)))
         finishing.progress(1 + len(groups), 2 + len(groups), "edits")
         edits = DrawingEdits(plan, pieces, frame)
         edit(edits)
         for drawing in edits.all():
-            finishing.add_drawing(with_placed_dimensions(drawing, frame))
+            finishing.add_drawing(with_placed_dimensions(drawing, frame, analysis=finishing.analysis))
 
     return frame.with_finishing(generate)
 
@@ -812,16 +827,18 @@ _LONG_FACES = {"front": ("height", 1), "right": ("width", 1), "back": ("height",
 _ELEVATIONS = {"front": ((1, 0, 0), (0, 0, 1)), "top": ((1, 0, 0), (0, 1, 0)), "right": ((0, 1, 0), (0, 0, 1))}
 
 
-def sheet_views(drawing: Drawing, cuts: Sequence['CutTimber'], page: Page = SHEET) -> Dict[str, SheetView]:
+def sheet_views(drawing: Drawing, cuts: Sequence['CutTimber'], page: Page = SHEET,
+                analysis: Optional[Analysis] = None) -> Dict[str, SheetView]:
     """Return each orthographic leaf's view, by viewport id, framed as the viewer frames a code drawing
     of `cuts`: one timber's long faces, several timbers' world elevations, or a leaf's own camera."""
+    analysis = analysis or Analysis()
     from .kigumi_drawing_view_helpers import camera_looking_at_face, view_extent, world_bounds
     from .layout import resolve_viewports
 
     def floats(vector) -> List[float]:
         return [float(v) for v in vector]
 
-    centre, half = world_bounds(cuts)
+    centre, half = world_bounds(cuts, analysis=analysis)
     page_mm = (float(page.width) * 1000, float(page.height) * 1000)
     views = {}
     for placed in resolve_viewports(drawing.roots, page):
@@ -858,27 +875,14 @@ def sheet_views(drawing: Drawing, cuts: Sequence['CutTimber'], page: Page = SHEE
     return views
 
 
-# Each drawing a timber is in places dimensions clear of it; it is triangulated once for all of them.
-_WORLD_MESHES: 'weakref.WeakKeyDictionary[CutTimber, Optional[Mesh]]' = weakref.WeakKeyDictionary()
-
-
-def _world_mesh(cut: 'CutTimber') -> Optional[Mesh]:
-    """Return a cut timber's world mesh, or None if it has none."""
-    if cut not in _WORLD_MESHES:
-        _WORLD_MESHES[cut] = _triangulate_world(cut)
-    return _WORLD_MESHES[cut]
-
-
-def _triangulate_world(cut: 'CutTimber') -> Optional[Mesh]:
-    from ..csg.cutcsg import adopt_csg
-    from ..csg.triangles import triangulate_cutcsg
-
-    mesh = triangulate_cutcsg(adopt_csg(cut.timber.transform, Transform.identity(),
-                                        cut.render_timber_with_cuts_csg_local())).mesh
+def _world_mesh(cut: 'CutTimber', analysis: Optional[Analysis] = None) -> Optional[Mesh]:
+    """Return a cut timber's world mesh as (vertices, faces), or None if it has none."""
+    mesh = cut.get_triangle_mesh_global(analysis)
     return (np.asarray(mesh.vertices, float), np.asarray(mesh.faces, int)) if len(mesh.faces) else None
 
 
-def _dim(index: int, measure: Measure, view: SheetView, frame: 'Frame') -> Optional[Tuple[Dim, bool]]:
+def _dim(index: int, measure: Measure, view: SheetView, frame: 'Frame',
+         analysis: Optional[Analysis] = None) -> Optional[Tuple[Dim, bool]]:
     """Return a length in a view as a Dim, its ends in the order the viewer has them, and whether
     that order is the measure's own reversed; None for anything else."""
     from .feature_span import feature_span
@@ -888,7 +892,9 @@ def _dim(index: int, measure: Measure, view: SheetView, frame: 'Frame') -> Optio
         return None
     from ..csg.feature_paths import to_feature_path
 
-    path_a, path_b = to_feature_path(measure.anchor_a, frame), to_feature_path(measure.anchor_b, frame)
+    path_a, path_b = to_feature_path(measure.anchor_a, frame,
+                                     analysis=analysis), to_feature_path(measure.anchor_b, frame,
+                                                                                                  analysis=analysis)
     if path_a is None or path_b is None:
         return None
     # The viewer runs a length from the anchor whose path sorts first (Measure.wire_anchors).
@@ -897,10 +903,10 @@ def _dim(index: int, measure: Measure, view: SheetView, frame: 'Frame') -> Optio
     axes = view.axes
     spans = []
     for handle in (first, second):
-        cut = frame.cut_timber_of(handle.timber)
+        cut = frame.cut_timber_of(handle.timber, analysis=analysis)
         if cut is None:
             return None
-        spans.append(feature_span(handle, cut.render_timber_with_cuts_csg_local(), axes.look))
+        spans.append(feature_span(handle, cut.render_timber_with_cuts_csg_local(), axes.look, analysis=analysis))
     if spans[0] is None or spans[1] is None:
         return None
     placement = place_pair(world_geometry(first), world_geometry(second), spans[0], spans[1], measure.kind,
@@ -939,18 +945,21 @@ def needs_placing(drawing: Drawing) -> bool:
                for measures in drawing.measurements_by_viewport().values() for measure in measures)
 
 
-def with_placed_dimensions(drawing: Drawing, frame: 'Frame', page: Page = SHEET) -> Drawing:
+def with_placed_dimensions(drawing: Drawing, frame: 'Frame', page: Page = SHEET,
+                           analysis: Optional[Analysis] = None) -> Drawing:
     """Return `drawing` with each length's `Auto` or `Beside` placement worked out as an `Offset`, in the
     orthographic views the viewer frames on `page`. Its measurements all end up in `Drawing.measurements`.
 
     A placement that can't be worked out (an angle, a 3D measurement, a view with no camera) stays as it is.
     """
+    analysis = analysis or Analysis()
     by_viewport = drawing.measurements_by_viewport()
     if not needs_placing(drawing):
         return drawing
-    cuts = [cut for cut in (frame.cut_timber_of(timber) for timber in drawing.timbers) if cut is not None]
-    views = sheet_views(drawing, cuts, page)
-    meshes = [mesh for mesh in (_world_mesh(cut) for cut in cuts) if mesh is not None]
+    cuts = [cut for cut in (frame.cut_timber_of(timber,
+                                                analysis=analysis) for timber in drawing.timbers) if cut is not None]
+    views = sheet_views(drawing, cuts, page, analysis=analysis)
+    meshes = [mesh for mesh in (_world_mesh(cut, analysis=analysis) for cut in cuts) if mesh is not None]
     measurements = {}
     for viewport_id, measures in by_viewport.items():
         measures = list(measures)
@@ -960,7 +969,8 @@ def with_placed_dimensions(drawing: Drawing, frame: 'Frame', page: Page = SHEET)
             continue
         found = {}
         for index, measure in enumerate(measures):
-            one = None if isinstance(measure.placement, Offset) else _dim(index, measure, view, frame)
+            one = None if isinstance(measure.placement, Offset) else _dim(index, measure, view, frame,
+                                                                          analysis=analysis)
             if one is not None:
                 found[index] = one
         beside = {index: measures[index].placement for index in found

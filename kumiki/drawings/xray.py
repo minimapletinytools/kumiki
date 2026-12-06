@@ -5,13 +5,11 @@ import numpy as np
 from ..csg.carriers import CarrierRef
 from ..csg.cutcsg import (CSGFeatureType, CutCSG, DerivedEdgeFeature, DerivedPointFeature,
                           OwnedFeatureHit)
-from ..csg.identity_memo import memo_by_identity
 from ..rule import as_ndarray
 from ..timber import PerfectTimberWithin
 from ..timber_features import TimberFace
 
 
-@memo_by_identity
 def _tagged_keys(owner: CutCSG):
     return {f.feature_key(): f.properties.xray_from_faces for f in owner.get_declared_features()
             if f.feature_key() is not None and f.properties.xray_from_faces}

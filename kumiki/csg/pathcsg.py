@@ -10,6 +10,7 @@ import warnings
 from dataclasses import dataclass, field
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Dict, List, Optional, Tuple
+from .analysis import Analysis
 
 from ..rule import sqrt as sym_sqrt
 
@@ -910,7 +911,7 @@ class PathExtrusion(HasFeatures, CutCSG):
         return _hull_or_unknown(_extruded_hull_half_spaces(
             points, self.transform, self.start_distance, self.end_distance))
 
-    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions') -> 'Sides':
+    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions', analysis: Optional[Analysis] = None) -> 'Sides':
         """Return the union of its convex pieces' plane_sides."""
         from .cross_sections import _union
         front: 'PolygonRegions' = []
@@ -918,6 +919,6 @@ class PathExtrusion(HasFeatures, CutCSG):
         for piece in decompose_path_into_convex_pieces(self.path, tolerance=1e-4):
             convex = ConvexPolygonExtrusion(points=piece, transform=self.transform,
                                             start_distance=self.start_distance, end_distance=self.end_distance)
-            piece_front, piece_back = convex.plane_sides(frame, seed)
+            piece_front, piece_back = convex.plane_sides(frame, seed, analysis=analysis)
             front, back = _union(front, piece_front), _union(back, piece_back)
         return front, back

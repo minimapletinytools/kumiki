@@ -2,6 +2,7 @@
 
 import math
 from typing import Optional
+from ..csg.analysis import Analysis
 
 import numpy as np
 
@@ -44,7 +45,7 @@ def feature_span(
     handle: FeatureHandle,
     root_csg: Optional[CutCSG] = None,
     plane_normal: Optional[VectorLike] = None,
-    in_three_d: bool = False,
+    in_three_d: bool = False, analysis: Optional[Analysis] = None,
 ) -> Optional[MeasureSpan]:
     """Return the feature's MeasureSpan in world space, or None if it can't be placed.
 
@@ -54,7 +55,7 @@ def feature_span(
     """
     feature, owner, timber = handle.feature, handle.owner, handle.timber
     located = feature.locate_simple_unbounded(owner)
-    extents = extents_of(root_csg, timber) if root_csg is not None else FeatureExtents(None, timber)
+    extents = extents_of(root_csg, timber, analysis=analysis) if root_csg is not None else FeatureExtents(None, timber)
 
     def world(point) -> np.ndarray:
         return as_ndarray(timber.transform.local_to_global(point))

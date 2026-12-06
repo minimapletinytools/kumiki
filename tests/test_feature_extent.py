@@ -70,10 +70,13 @@ def test_an_axis_in_a_void_keeps_its_own_length(notched):
     assert abs(float(end[1]) - float(start[1])) == pytest.approx(20.0)
 
 
-def test_each_is_worked_out_once_per_tree(notched):
+def test_each_is_worked_out_once_for_an_analysis(notched):
+    from kumiki import Analysis
     root, timber, extents = notched
     body = _body(root)
-    assert extents_of(root, timber) is extents
+    analysis = Analysis()
+    assert extents_of(root, timber, analysis) is extents_of(root, timber, analysis)
+    assert extents_of(root, timber) is not extents_of(root, timber)
     assert extents.of(_named(body, "rptw.left"), body) is extents.of(_named(body, "rptw.left"), body)
 
 

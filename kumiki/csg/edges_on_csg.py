@@ -14,6 +14,7 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Callable, List, Optional, Sequence, Tuple, Union
+from .analysis import Analysis, kept
 
 import numpy as np
 
@@ -23,7 +24,6 @@ from ..geometry import (
     unit_vector,
 )
 from ..rule import V2, V3, Matrix, Numeric, safe_magnitude, scalar
-from .identity_memo import memo_by_identity
 
 if TYPE_CHECKING:
     from ..rule import Transform
@@ -104,10 +104,9 @@ EMPTY_HULL = ConvexHull(kind=ConvexHullKind.EMPTY)
 UNKNOWN_HULL = ConvexHull(kind=ConvexHullKind.UNKNOWN)
 
 
-@memo_by_identity
-def convex_hull(csg: 'CutCSG') -> ConvexHull:
-    """Return `csg.get_convex_hull()`, cached per node."""
-    return csg.get_convex_hull()
+def convex_hull(csg: 'CutCSG', analysis: Optional[Analysis] = None) -> ConvexHull:
+    """Return `csg.get_convex_hull()`, worked out once for an analysis."""
+    return kept(analysis, convex_hull, csg, csg.get_convex_hull)
 
 
 def _hull_or_unknown(faces: Optional[BoundingHalfSpaces]) -> ConvexHull:
@@ -399,7 +398,7 @@ _PLANAR_ENOUGH = 1e-9
 
 def _spans_on_csg(
     csg: 'CutCSG', line: Line, seed: Span, tolerance: float, removing: bool = False,
-    flush_removes: bool = True,
+    flush_removes: bool = True, analysis: Optional[Analysis] = None,
 ) -> Optional[List[Span]]:
     """Return where a line runs inside a CSG tree, as parameter spans, or None if any primitive is UNKNOWN.
 
@@ -412,25 +411,25 @@ def _spans_on_csg(
     if isinstance(csg, SolidUnion):
         out: List[Span] = []
         for child in csg.children:
-            spans = _spans_on_csg(child, line, seed, tolerance, removing, flush_removes)
+            spans = _spans_on_csg(child, line, seed, tolerance, removing, flush_removes, analysis=analysis)
             if spans is None:
                 return None
             out.extend(spans)
         return _merged_spans(out)
 
     if isinstance(csg, Intersection):
-        left = _spans_on_csg(csg.left, line, seed, tolerance, removing, flush_removes)
+        left = _spans_on_csg(csg.left, line, seed, tolerance, removing, flush_removes, analysis=analysis)
         if left is None:
             return None
         if not left:
             return []
-        right = _spans_on_csg(csg.right, line, seed, tolerance, removing, flush_removes)
+        right = _spans_on_csg(csg.right, line, seed, tolerance, removing, flush_removes, analysis=analysis)
         if right is None:
             return None
         return _intersected_spans(left, right)
 
     if isinstance(csg, Difference):
-        kept = _spans_on_csg(csg.base, line, seed, tolerance, removing, flush_removes)
+        kept = _spans_on_csg(csg.base, line, seed, tolerance, removing, flush_removes, analysis=analysis)
         if kept is None:
             return None
         if not kept:
@@ -438,14 +437,14 @@ def _spans_on_csg(
             return []
 
         # Where the line lies on the base's surface rather than inside it.
-        inside = _spans_on_csg(csg.base, line, seed, tolerance, not removing, flush_removes)
+        inside = _spans_on_csg(csg.base, line, seed, tolerance, not removing, flush_removes, analysis=analysis)
         if inside is None:
             return None
         on_surface = _subtracted_spans(kept, inside)
 
         removed: List[Span] = []
         for solid in csg.subtract:
-            strictly_in = _spans_on_csg(solid, line, seed, -tolerance, not removing, flush_removes)
+            strictly_in = _spans_on_csg(solid, line, seed, -tolerance, not removing, flush_removes, analysis=analysis)
             if strictly_in is None:
                 return None
             removed.extend(strictly_in)
@@ -453,18 +452,18 @@ def _spans_on_csg(
             # A line on a cut's wall is removed only where it is also on the base's surface.
             if not flush_removes:
                 continue
-            touching = _spans_on_csg(solid, line, seed, -tolerance, removing, flush_removes)
+            touching = _spans_on_csg(solid, line, seed, -tolerance, removing, flush_removes, analysis=analysis)
             if touching is None:
                 return None
             removed.extend(_intersected_spans(touching, on_surface))
 
         return _subtracted_spans(kept, removed)
 
-    exact = csg.exact_line_spans(line, seed, tolerance, removing)
+    exact = csg.exact_line_spans(line, seed, tolerance, removing, analysis=analysis)
     if exact is not None:
         return exact
 
-    hull = convex_hull(csg)
+    hull = convex_hull(csg, analysis=analysis)
     if hull.is_unknown:
         return None
     if hull.is_empty:
@@ -480,7 +479,7 @@ def crop_line_to_segments_on_csg(
     seed_reach: Numeric,
 
     near: Optional[V3] = None,
-    tolerance: float = 0.0,
+    tolerance: float = 0.0, analysis: Optional[Analysis] = None,
 ) -> Optional[List[LineSegment]]:
     """Return the pieces of `line` on the solid `csg`, surface included.
 
@@ -489,7 +488,7 @@ def crop_line_to_segments_on_csg(
     Pass the same `tolerance` used to find the line (e.g. a derived edge's meeting tolerance).
     """
     seed = _seed_span(line, seed_reach, near)
-    spans = _closed_spans(line, csg, seed, tolerance)
+    spans = _closed_spans(line, csg, seed, tolerance, analysis=analysis)
     if spans is None:
         return None
     return _segments(line, spans)
@@ -499,10 +498,10 @@ def crop_line_to_interior_segments_on_csg(
     line: Line,
     csg: 'CutCSG',
     seed_reach: Numeric,
-    near: Optional[V3] = None,
+    near: Optional[V3] = None, analysis: Optional[Analysis] = None,
 ) -> Optional[List[LineSegment]]:
     """Return the pieces of `line` strictly inside `csg` (not on its surface). Same returns as crop_line_to_segments_on_csg."""
-    interior = _interior_spans(line, csg, _seed_span(line, seed_reach, near), 0.0)
+    interior = _interior_spans(line, csg, _seed_span(line, seed_reach, near), 0.0, analysis=analysis)
     return None if interior is None else _segments(line, interior)
 
 
@@ -511,21 +510,22 @@ def crop_line_to_boundary_segments_on_csg(
     csg: 'CutCSG',
     seed_reach: Numeric,
     near: Optional[V3] = None,
-    tolerance: float = 0.0,
+    tolerance: float = 0.0, analysis: Optional[Analysis] = None,
 ) -> Optional[List[LineSegment]]:
     """Return the pieces of `line` on the surface of `csg` (not inside it). Same returns as crop_line_to_segments_on_csg.
 
     The closed pieces less the interior, taken at minus `tolerance`.
     """
-    spans = _boundary_spans(line, csg, _seed_span(line, seed_reach, near), tolerance)
+    spans = _boundary_spans(line, csg, _seed_span(line, seed_reach, near), tolerance, analysis=analysis)
     return None if spans is None else _segments(line, spans)
 
 
-def _boundary_spans(line: Line, csg: 'CutCSG', seed: Span, tolerance: float) -> Optional[List[Span]]:
-    closed = _closed_spans(line, csg, seed, tolerance)
+def _boundary_spans(line: Line, csg: 'CutCSG', seed: Span, tolerance: float,
+                    analysis: Optional[Analysis] = None) -> Optional[List[Span]]:
+    closed = _closed_spans(line, csg, seed, tolerance, analysis=analysis)
     if closed is None:
         return None
-    interior = _interior_spans(line, csg, seed, -tolerance)
+    interior = _interior_spans(line, csg, seed, -tolerance, analysis=analysis)
     if interior is None:
         return None
     return _subtracted_spans(closed, interior)
@@ -536,7 +536,7 @@ def crop_line_to_crease_segments_on_csg(
     csg: 'CutCSG',
     seed_reach: Numeric,
     near: Optional[V3] = None,
-    tolerance: float = 0.0,
+    tolerance: float = 0.0, analysis: Optional[Analysis] = None,
 ) -> Optional[List[LineSegment]]:
     """Return the pieces of `line` where the surface of `csg` creases along it: a real edge.
 
@@ -544,17 +544,18 @@ def crop_line_to_crease_segments_on_csg(
     crop_line_to_segments_on_csg.
     """
     seed = _seed_span(line, seed_reach, near)
-    spans = _boundary_spans(line, csg, seed, tolerance)
+    spans = _boundary_spans(line, csg, seed, tolerance, analysis=analysis)
     if spans is None:
         return None
-    return _segments(line, _crease_spans(line, csg, spans, seed, tolerance))
+    return _segments(line, _crease_spans(line, csg, spans, seed, tolerance, analysis=analysis))
 
 
-def is_crease_at(line: Line, csg: 'CutCSG', point: V3, tolerance: float = 0.0) -> bool:
+def is_crease_at(line: Line, csg: 'CutCSG', point: V3, tolerance: float = 0.0,
+                 analysis: Optional[Analysis] = None) -> bool:
     """Return whether the surface of `csg` creases along `line` at `point`. True when unsure."""
     direction = unit_vector(line.direction)
     station = float(((point - line.point).T * direction)[0, 0])
-    return _directions_at(csg, line, station, tolerance) is not _NO_CREASE
+    return _directions_at(csg, line, station, tolerance, analysis=analysis) is not _NO_CREASE
 
 
 # --- which way the solid lies around a line ---------------------------------------------------
@@ -626,35 +627,36 @@ def _plane_angles(faces: BoundingHalfSpaces, at: np.ndarray, direction: np.ndarr
 
 
 def _tree_angles(csg: 'CutCSG', at: np.ndarray, direction: np.ndarray, basis: Tuple[np.ndarray, np.ndarray],
-                 tolerance: float) -> Optional[AngleSpans]:
+                 tolerance: float, analysis: Optional[Analysis] = None) -> Optional[AngleSpans]:
     from .cutcsg import Difference, Intersection, SolidUnion
 
     if isinstance(csg, SolidUnion):
         out: AngleSpans = []
         for child in csg.children:
-            angles = _tree_angles(child, at, direction, basis, tolerance)
+            angles = _tree_angles(child, at, direction, basis, tolerance, analysis=analysis)
             if angles is None:
                 return None
             out = _angles_union(out, angles)
         return out
     if isinstance(csg, Intersection):
-        left = _tree_angles(csg.left, at, direction, basis, tolerance)
-        right = _tree_angles(csg.right, at, direction, basis, tolerance) if left else []
+        left = _tree_angles(csg.left, at, direction, basis, tolerance, analysis=analysis)
+        right = _tree_angles(csg.right, at, direction, basis, tolerance, analysis=analysis) if left else []
         return None if left is None or right is None else _angles_intersection(left, right)
     if isinstance(csg, Difference):
-        kept = _tree_angles(csg.base, at, direction, basis, tolerance)
+        kept = _tree_angles(csg.base, at, direction, basis, tolerance, analysis=analysis)
         if not kept:
             return kept
         for solid in csg.subtract:
-            removed = _tree_angles(solid, at, direction, basis, tolerance)
+            removed = _tree_angles(solid, at, direction, basis, tolerance, analysis=analysis)
             if removed is None:
                 return None
             kept = _angles_less(kept, removed)
         return kept
-    return csg.angles_around_line(at, direction, basis, tolerance)
+    return csg.angles_around_line(at, direction, basis, tolerance, analysis=analysis)
 
 
-def _directions_at(csg: 'CutCSG', line: Line, station: float, tolerance: float) -> Union[str, AngleSpans, None]:
+def _directions_at(csg: 'CutCSG', line: Line, station: float, tolerance: float,
+                   analysis: Optional[Analysis] = None) -> Union[str, AngleSpans, None]:
     """Return _NO_CREASE where the surface does not crease along `line`, else its angles (None if unsure)."""
     direction = np.array([float(v) for v in unit_vector(line.direction)])
     at = np.array([float(line.point[i, 0]) for i in range(3)]) + direction * station
@@ -662,7 +664,7 @@ def _directions_at(csg: 'CutCSG', line: Line, station: float, tolerance: float) 
     u = np.cross(direction, seed)
     u /= np.linalg.norm(u)
     basis = (u, np.cross(direction, u))
-    angles = _tree_angles(csg, at, direction, basis, tolerance)
+    angles = _tree_angles(csg, at, direction, basis, tolerance, analysis=analysis)
     if angles is None:
         return None
     if not angles or (len(angles) == 1 and angles[0][1] - angles[0][0] >= _TAU - _ANGLE_EPS):
@@ -686,7 +688,7 @@ def _plane_stations(faces: BoundingHalfSpaces, origin: np.ndarray, direction: np
     return found
 
 
-def _stations(csg: 'CutCSG', line: Line, seed: Span) -> List[float]:
+def _stations(csg: 'CutCSG', line: Line, seed: Span, analysis: Optional[Analysis] = None) -> List[float]:
     """Return where along the line, within `seed`, it crosses a primitive's surface (line_crossings)."""
     from .cutcsg import csg_children
 
@@ -699,20 +701,22 @@ def _stations(csg: 'CutCSG', line: Line, seed: Span) -> List[float]:
         for child in children:
             walk(child)
         if not children:
-            found.extend(node.line_crossings(origin, direction))
+            found.extend(node.line_crossings(origin, direction, analysis=analysis))
 
     walk(csg)
     return sorted(station for station in found if seed[0] < station < seed[1])
 
 
-def _crease_spans(line: Line, csg: 'CutCSG', spans: Sequence[Span], seed: Span, tolerance: float) -> List[Span]:
+def _crease_spans(line: Line, csg: 'CutCSG', spans: Sequence[Span], seed: Span, tolerance: float,
+                  analysis: Optional[Analysis] = None) -> List[Span]:
     """Return the pieces of `spans` where the solid's surface creases along the line."""
-    stations = _stations(csg, line, seed)
+    stations = _stations(csg, line, seed, analysis=analysis)
     kept: List[Span] = []
     for low, high in spans:
         cuts = [low] + [station for station in stations if low < station < high] + [high]
         for start, end in zip(cuts, cuts[1:]):
-            if end - start > 0 and _directions_at(csg, line, (start + end) / 2, tolerance) is not _NO_CREASE:
+            if end - start > 0 and _directions_at(csg, line, (start + end) / 2, tolerance,
+                                                  analysis=analysis) is not _NO_CREASE:
                 kept.append((start, end))
     return _merged_spans(kept)
 
@@ -741,7 +745,7 @@ def _segments(line: Line, spans: Sequence[Span]) -> List[LineSegment]:
 
 
 def _closed_spans(
-    line: Line, csg: 'CutCSG', seed: Span, tolerance: float,
+    line: Line, csg: 'CutCSG', seed: Span, tolerance: float, analysis: Optional[Analysis] = None,
 ) -> Optional[List[Span]]:
     """Return where a line lies on a solid, surface included, or None.
 
@@ -752,17 +756,17 @@ def _closed_spans(
     direction = unit_vector(line.direction)
     origin = line.point
 
-    permissive = _spans_on_csg(csg, line, seed, tolerance, flush_removes=False)
+    permissive = _spans_on_csg(csg, line, seed, tolerance, flush_removes=False, analysis=analysis)
     if permissive is None:
         return None
-    strict = _spans_on_csg(csg, line, seed, tolerance, flush_removes=True)
+    strict = _spans_on_csg(csg, line, seed, tolerance, flush_removes=True, analysis=analysis)
     if strict is None:
         return None
 
     doubtful = _subtracted_spans(permissive, strict)
     if not doubtful:
         return permissive
-    stations = _crossing_stations(csg, line, seed, tolerance)
+    stations = _crossing_stations(csg, line, seed, tolerance, analysis=analysis)
     gone = []
     for low, high in doubtful:
         ends = [low, *sorted(station for station in stations if low < station < high), high]
@@ -773,14 +777,15 @@ def _closed_spans(
     return _subtracted_spans(permissive, gone)
 
 
-def _crossing_stations(csg: 'CutCSG', line: Line, seed: Span, tolerance: float) -> List[float]:
+def _crossing_stations(csg: 'CutCSG', line: Line, seed: Span, tolerance: float,
+                       analysis: Optional[Analysis] = None) -> List[float]:
     """Return where `line` enters or leaves any solid in the tree under `csg`, as stations along it."""
     from .cutcsg import csg_children
 
     stations: List[float] = []
 
     def walk(node: 'CutCSG') -> None:
-        spans = _spans_on_csg(node, line, seed, tolerance, flush_removes=False)
+        spans = _spans_on_csg(node, line, seed, tolerance, flush_removes=False, analysis=analysis)
         stations.extend(end for span in spans or () for end in span)
         for child in csg_children(node):
             walk(child)
@@ -790,7 +795,7 @@ def _crossing_stations(csg: 'CutCSG', line: Line, seed: Span, tolerance: float) 
 
 
 def _interior_spans(
-    line: Line, csg: 'CutCSG', seed: Span, tolerance: float,
+    line: Line, csg: 'CutCSG', seed: Span, tolerance: float, analysis: Optional[Analysis] = None,
 ) -> Optional[List[Span]]:
     """Return where a line is strictly inside a solid: `_spans_on_csg` with `removing` inverted."""
-    return _spans_on_csg(csg, line, seed, tolerance, removing=True)
+    return _spans_on_csg(csg, line, seed, tolerance, removing=True, analysis=analysis)

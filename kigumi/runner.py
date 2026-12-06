@@ -827,6 +827,20 @@ class KiwariGroup:
         return ",".join(self.frames)
 
 
+def _new_analysis() -> Any:
+    """Return a kumiki Analysis, or None for a kumiki too old to have one."""
+    try:
+        from kumiki.csg.analysis import Analysis
+    except ImportError:
+        return None
+    return Analysis()
+
+
+def _an(analysis: Any) -> Dict[str, Any]:
+    """Return the keyword that passes `analysis` to a kumiki function; none without one, for older kumiki."""
+    return {} if analysis is None else {"analysis": analysis}
+
+
 @dataclass
 class SlotState:
     """State for a single named viewer slot (e.g. 'main' or a pattern)."""
@@ -859,6 +873,8 @@ class SlotState:
     # Which import of the project's modules (kumiki, in a dev checkout) this was built
     # with. See _project_generation.
     generation: int = 0
+    # What kumiki has worked out about this slot's frame, passed to its functions; gone with the slot.
+    analysis: Any = field(default_factory=lambda: _new_analysis())
 
 
 @dataclass
@@ -1066,14 +1082,19 @@ def prism_to_mesh(prism: Any) -> MeshWire:
     }
 
 
-def _triangulate_local_csg(cut_timber: 'CutTimber', local_csg: 'CutCSG') -> TriangulatedMesh:
+def _triangulate_local_csg(cut_timber: 'CutTimber', local_csg: 'CutCSG', analysis: Any = None) -> TriangulatedMesh:
     """Return a timber-local CSG triangulated, as flat vertex and index lists."""
     from kumiki.csg.cutcsg import adopt_csg
     from kumiki.rule import Transform
     from kumiki.csg.triangles import triangulate_cutcsg
 
-    global_csg = adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
-    triangle_mesh = triangulate_cutcsg(global_csg).mesh
+    # The cut timber's own mesh is shared with its drawings through the analysis; older kumiki has neither.
+    own_mesh = getattr(cut_timber, "get_triangle_mesh_global", None)
+    if own_mesh is not None and local_csg is cut_timber.render_timber_with_cuts_csg_local():
+        triangle_mesh = own_mesh(**_an(analysis))
+    else:
+        global_csg = adopt_csg(cut_timber.timber.transform, Transform.identity(), local_csg)
+        triangle_mesh = triangulate_cutcsg(global_csg).mesh
 
     if triangle_mesh.vertices.size == 0 or triangle_mesh.faces.size == 0:
         raise RuntimeError("triangulate_cutcsg produced empty mesh")
@@ -1090,13 +1111,13 @@ def _triangulate_local_csg(cut_timber: 'CutTimber', local_csg: 'CutCSG') -> Tria
 
 
 def _perfect_reference_outlines(
-    timber: 'PerfectTimberWithin', root: 'CutCSG', centerplanes: bool,
+    timber: 'PerfectTimberWithin', root: 'CutCSG', centerplanes: bool, analysis: Any = None,
 ) -> List[PlaneOutlineWire]:
     """Return picking.perfect_reference_outlines as wire forms."""
     from kumiki.viewer.picking import perfect_reference_outlines
 
     return [{"normal": outline.normal, "positions": outline.positions, "feature": outline.feature}
-            for outline in perfect_reference_outlines(timber, root, centerplanes)]
+            for outline in perfect_reference_outlines(timber, root, centerplanes, **_an(analysis))]
 
 
 def drawing_lines(slot_state: 'SlotState', member_keys: Optional[Sequence[str]] = None) -> Dict[str, DrawingLinesWire]:
@@ -1111,14 +1132,14 @@ def drawing_lines(slot_state: 'SlotState', member_keys: Optional[Sequence[str]] 
             continue
         try:
             if "drawing_lines" not in entry:
-                entry["drawing_lines"] = _work_out_drawing_lines(entry)
+                entry["drawing_lines"] = _work_out_drawing_lines(entry, analysis=slot_state.analysis)
             found[key] = entry["drawing_lines"]
         except Exception as exc:
             log_error(f"no drawing lines for {key}: {exc}")
     return found
 
 
-def _work_out_drawing_lines(entry: MeshCacheEntry) -> DrawingLinesWire:
+def _work_out_drawing_lines(entry: MeshCacheEntry, analysis: Any = None) -> DrawingLinesWire:
     import numpy as np
     from kumiki.drawings.svg import hidden_xray_lines
 
@@ -1128,10 +1149,10 @@ def _work_out_drawing_lines(entry: MeshCacheEntry) -> DrawingLinesWire:
     mesh = entry["mesh"]
     triangles = np.asarray(mesh["vertices"]).reshape(-1, 3)[np.asarray(mesh["indices"], dtype=int).reshape(-1, 3)]
     return {
-        "centerplanes": _perfect_reference_outlines(timber, root, centerplanes=True),
+        "centerplanes": _perfect_reference_outlines(timber, root, centerplanes=True, analysis=analysis),
         "xrayLines": [PlaneOutlineWire(normal=normal.tolist(), positions=lines.ravel().tolist())
-                      for normal, lines in hidden_xray_lines(root, timber, triangles)],
-        "perfectFaces": _perfect_reference_outlines(timber, root, centerplanes=False),
+                      for normal, lines in hidden_xray_lines(root, timber, triangles, **_an(analysis))],
+        "perfectFaces": _perfect_reference_outlines(timber, root, centerplanes=False, analysis=analysis),
     }
 
 
@@ -1189,11 +1210,12 @@ def _cut_timber_to_triangle_mesh_payload(
     cut_timber: 'CutTimber',
     local_csg: 'CutCSG',
     timber_key: str,
+    analysis: Any = None,
 ) -> MemberMeshWire:
     from kumiki.drawings.reference_lines import reference_face_colors
     from kumiki.measuring import locate_face
 
-    actual = _triangulate_local_csg(cut_timber, local_csg)
+    actual = _triangulate_local_csg(cut_timber, local_csg, analysis)
     vertices = actual["vertices"]
     indices = actual["indices"]
     dims = actual["bounds"][1] - actual["bounds"][0]
@@ -1253,7 +1275,7 @@ def _cut_timber_to_triangle_mesh_payload(
     if has_non_rectangular_actual:
         try:
             perfect_csg = cut_timber.render_perfect_timber_within_with_cuts_csg_local()
-            perfect = _triangulate_local_csg(cut_timber, perfect_csg)
+            perfect = _triangulate_local_csg(cut_timber, perfect_csg, analysis=analysis)
             payload["perfectTimberWithinVertices"] = perfect["vertices"]
             payload["perfectTimberWithinIndices"] = perfect["indices"]
             payload["hasActualGeometryDifferentFromPerfect"] = True
@@ -1436,6 +1458,7 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
                 cut_timber,
                 local_csg,
                 timber_key,
+                ss.analysis,
             )
             remesh_s = time.monotonic() - remesh_t0
             triangle_count = len(mesh_payload.get("indices", [])) // 3
@@ -1761,12 +1784,12 @@ def _dot(a: List[float], b: List[float]) -> float:
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 
-def build_default_drawing_for_debugging(frame: 'Frame') -> DrawingWire:
+def build_default_drawing_for_debugging(frame: 'Frame', analysis: Any = None) -> DrawingWire:
     """Return a four-viewport debug scene over the whole frame: three locked elevations and a free preview."""
     from kumiki.drawings.kigumi_drawing_view_helpers import orient_by_search, view_extent, world_bounds, world_box
     from kumiki.drawings.drawing import ELEVATION_IDS, elevation_viewports
 
-    centre, half_size = world_bounds(frame.cut_timbers)
+    centre, half_size = world_bounds(frame.cut_timbers, **_an(analysis))
     placed = _placed_by_role(elevation_viewports(), ELEVATION_IDS, _DEBUG_DRAWING_PAGE)
     viewports: List[ViewportWire] = []
     for view_id, right, up, look in _DEBUG_DRAWING_VIEWS:
@@ -1861,7 +1884,7 @@ def _preview_viewport(
 
 
 def _long_face_viewports(entry: TimberEntry, page: PageWire,
-                         placed_by_role: Dict[str, 'PlacedViewport']) -> List[ViewportWire]:
+                         placed_by_role: Dict[str, 'PlacedViewport'], analysis: Any = None) -> List[ViewportWire]:
     """Return four viewports, each square-on to one long face of a timber."""
     timber = entry["timber"]
     along = _vector3_to_floats(timber.get_length_direction_global())
@@ -1871,7 +1894,7 @@ def _long_face_viewports(entry: TimberEntry, page: PageWire,
     }
     from kumiki.drawings.kigumi_drawing_view_helpers import camera_looking_at_face, view_extent, world_bounds
 
-    centre, half_size = world_bounds([entry["cutTimber"]])
+    centre, half_size = world_bounds([entry["cutTimber"]], **_an(analysis))
 
     viewports: List[ViewportWire] = []
     for view_id, axis_name, sign in _LONG_FACE_VIEWS:
@@ -1895,12 +1918,12 @@ def _long_face_viewports(entry: TimberEntry, page: PageWire,
 
 
 def _world_elevation_viewports(
-    entries: List[TimberEntry], page: PageWire, placed_by_role: Dict[str, 'PlacedViewport'],
+    entries: List[TimberEntry], page: PageWire, placed_by_role: Dict[str, 'PlacedViewport'], analysis: Any = None,
 ) -> List[ViewportWire]:
     """Return front, top and right world elevations of a group of members."""
     from kumiki.drawings.kigumi_drawing_view_helpers import view_extent, world_bounds
 
-    centre, half_size = world_bounds([entry["cutTimber"] for entry in entries])
+    centre, half_size = world_bounds([entry["cutTimber"] for entry in entries], **_an(analysis))
     viewports: List[ViewportWire] = []
     for view_id, right, up, look in _DEBUG_DRAWING_VIEWS:
         if view_id not in placed_by_role:
@@ -1991,7 +2014,7 @@ def _selection_drawing_name(entries: List[TimberEntry], total: int) -> str:
 
 
 def create_drawing_from_selection(frame: 'Frame', member_keys: List[str],
-                                  layout: Optional[Sequence['Viewport']] = None) -> DrawingWire:
+                                  layout: Optional[Sequence['Viewport']] = None, analysis: Any = None) -> DrawingWire:
     """Return a drawing of the selected members.
 
     One timber gets a shop drawing (four long faces and a preview); several get world elevations.
@@ -2009,7 +2032,7 @@ def create_drawing_from_selection(frame: 'Frame', member_keys: List[str],
     entries = [by_key[key] for key in wanted if key in by_key]
 
     drawn = entries or timber_entries
-    centre, half_size = world_bounds([entry["cutTimber"] for entry in drawn])
+    centre, half_size = world_bounds([entry["cutTimber"] for entry in drawn], **_an(analysis))
 
     placed_custom: List['PlacedViewport'] = []
     if layout is not None:
@@ -2019,12 +2042,12 @@ def create_drawing_from_selection(frame: 'Frame', member_keys: List[str],
         if layout is None:
             layout = shop_drawing_viewports()
             placed = _placed_by_role(layout, SHOP_DRAWING_IDS, page)
-        viewports = _long_face_viewports(entries[0], page, placed)
+        viewports = _long_face_viewports(entries[0], page, placed, analysis=analysis)
         # One piece: oriented from its own box rather than the world box it
         # happens to occupy, and turned about its own length, so it can be
         # looked at from every side without ever being tumbled out of the
         # attitude it is drawn in.
-        preview_box = timber_box(entries[0]["cutTimber"])
+        preview_box = timber_box(entries[0]["cutTimber"], **_an(analysis))
         orient = orient_from_box
         orbit = OrbitWire(mode="axis", axis=list(preview_box.axes[0]))
     else:
@@ -2034,7 +2057,7 @@ def create_drawing_from_selection(frame: 'Frame', member_keys: List[str],
         if layout is None:
             layout = elevation_viewports()
             placed = _placed_by_role(layout, ELEVATION_IDS, page)
-        viewports = _world_elevation_viewports(entries or timber_entries, page, placed)
+        viewports = _world_elevation_viewports(entries or timber_entries, page, placed, analysis=analysis)
         # Several pieces have no length of their own to speak of, so the angle
         # is searched for -- and kept upright, since which way is up is part of
         # what a preview of an assembly is telling you.
@@ -2118,12 +2141,12 @@ def deserialize_feature_path(source: Any) -> Optional['FeaturePath']:
 # Each measurement's own, not the viewport camera's (which orbits in 3D).
 
 def _derivation_wire(
-    local_csg: 'CutCSG', feature_hits: List['OwnedFeatureHit'], feature: Optional['CSGFeature'],
+    local_csg: 'CutCSG', feature_hits: List['OwnedFeatureHit'], feature: Optional['CSGFeature'], analysis: Any = None,
 ) -> Optional[DerivationWire]:
     """Return a derived feature's owner path and parents as wire forms."""
     from kumiki.viewer.picking import derivation
 
-    found = derivation(local_csg, feature_hits, feature)
+    found = derivation(local_csg, feature_hits, feature, **_an(analysis))
     if found is None:
         return None
     return {"ownerPath": found.owner_path,
@@ -2145,7 +2168,7 @@ def _sight_blocker(
         for key, entry in ss.mesh_cache.items()
         if entry.get("cut_timber") is not None and entry.get("cut_timber") is not own
         and entry.get("local_csg") is not None and (drawn is None or key in drawn)]
-    return sight_blocker(own.timber.transform, occluders, direction)
+    return sight_blocker(own.timber.transform, occluders, direction, **_an(ss.analysis))
 
 
 def _pick_verdict(
@@ -2169,7 +2192,9 @@ def _pick_verdict(
     geometry = world_geometry(_handle_of(located_pick[0], located_pick[1], timber))
     # The plane only for something measurable: a cylinder's barrel is good to select, and nothing
     # to measure to.
-    plane = _plane_for_pick(located_pick, timber, payload) if geometry is not None else None
+    ss = slot_state if slot_state is not None else state._active
+    plane = _plane_for_pick(located_pick, timber, payload,
+                            analysis=ss.analysis) if geometry is not None else None
     verdict = pick_verdict(_geometry_from_wire(held_geometry), geometry, plane, look, _pick_space(payload),
                            ViewAxes.from_wire(payload))
     plane_wire = cast(PlaneWire, plane.as_wire()) if plane is not None else None
@@ -2222,13 +2247,14 @@ def _pick_placement(
         return empty
 
     in_three_d = _pick_space(payload) is MeasurementSpace.THREE_D
-    plane = _plane_for_pick(located_pick, timber, payload)
+    plane = _plane_for_pick(located_pick, timber, payload, analysis=ss.analysis)
     normal = list(plane.normal) if plane is not None else look
-    placed = _resolve_anchor_placed(frame, held, normal, in_three_d)
+    placed = _resolve_anchor_placed(frame, held, normal, in_three_d, analysis=ss.analysis)
     if placed is None or placed[1] is None:
         return empty
     handle = _handle_of(located_pick[0], located_pick[1], timber)
-    picked_span = feature_span(handle, _root_csg_of(ss, payload.get("memberKey")), normal, in_three_d)
+    picked_span = feature_span(handle, _root_csg_of(ss, payload.get("memberKey")), normal, in_three_d,
+                               **_an(ss.analysis))
     if picked_span is None:
         return empty
     # The same answer a written measurement travels with, so the preview shows the number the
@@ -2252,7 +2278,7 @@ def _root_csg_of(ss: SlotState, member_key: Optional[str]) -> Optional['CutCSG']
 
 
 def _plane_for_pick(
-    located_pick: Optional['LocatedPick'], timber: 'PerfectTimberWithin', payload: PickRequest,
+    located_pick: Optional['LocatedPick'], timber: 'PerfectTimberWithin', payload: PickRequest, analysis: Any = None,
 ) -> Optional['MeasurementPlane']:
     """Return the plane a measurement to this pick would be taken on, or None without a held end and a camera."""
     from kumiki.drawings.measure import MeasurementSpace
@@ -2267,7 +2293,8 @@ def _plane_for_pick(
     if geometry is None:
         return None
     return measurement_plane(
-        _geometry_from_wire(held_geometry), geometry, payload.get("heldAt"), feature_anchor(handle), look,
+        _geometry_from_wire(held_geometry), geometry, payload.get("heldAt"), feature_anchor(handle,
+                                                                                            **_an(analysis)), look,
         in_view_plane=_pick_space(payload) is MeasurementSpace.PROJECTED)
 
 
@@ -2281,8 +2308,8 @@ def _placement_wire(placement: Optional['Offset']) -> Optional[PlacementWire]:
     return wire
 
 
-def _serialize_code_measure(measure: Any, frame: 'Frame') -> Optional[MeasureWire]:
-    anchors = measure.wire_anchors(frame)
+def _serialize_code_measure(measure: Any, frame: 'Frame', analysis: Any = None) -> Optional[MeasureWire]:
+    anchors = measure.wire_anchors(frame, **_an(analysis))
     if anchors is None:
         names = " / ".join(getattr(getattr(end, "feature", None), "name", "?") for end in (measure.anchor_a, measure.anchor_b))
         log_warning(f"the measurement {names} names a feature not on the frame's timbers (from a joint rebuilt "
@@ -2372,7 +2399,7 @@ def _file_measurements_by_viewport(entry: Optional[DrawingWire]) -> Dict[str, Li
 _PLACED_DRAWINGS: Dict[int, Tuple[Any, Any]] = {}
 
 
-def _with_placed_dimensions(declared: Any, frame: 'Frame') -> Any:
+def _with_placed_dimensions(declared: Any, frame: 'Frame', analysis: Any = None) -> Any:
     """Return a code drawing with its Auto and Beside placements worked out, once per drawing object."""
     try:
         from kumiki.drawings.auto_drawings import needs_placing, with_placed_dimensions
@@ -2384,7 +2411,7 @@ def _with_placed_dimensions(declared: Any, frame: 'Frame') -> Any:
     if cached is not None and cached[0] is declared:
         return cached[1]
     try:
-        placed = with_placed_dimensions(declared, frame)
+        placed = with_placed_dimensions(declared, frame, **_an(analysis))
     except Exception as exc:
         log_warning(f"could not place the dimensions of drawing {declared.name!r}: {exc}")
         placed = declared
@@ -2397,7 +2424,7 @@ def _with_placed_dimensions(declared: Any, frame: 'Frame') -> Any:
 def _measurements_by_viewport(
     declared: Any,
     override: Optional[DrawingWire],
-    frame: 'Frame',
+    frame: 'Frame', analysis: Any = None,
 ) -> Dict[str, List[MeasureWire]]:
     """Return a drawing's measurements merged across tiers, by viewport id (merged within each viewport)."""
     # Through measurements_by_viewport, so a measurement written ON a viewport
@@ -2413,7 +2440,8 @@ def _measurements_by_viewport(
     merged: Dict[str, List[MeasureWire]] = {}
     for viewport in list(code_by_viewport) + [v for v in file_by_viewport if v not in code_by_viewport]:
         merged[viewport] = merge_measurements(
-            [wire for wire in (_serialize_code_measure(m, frame) for m in code_by_viewport.get(viewport, ()))
+            [wire for wire in (_serialize_code_measure(m, frame,
+                                                       analysis=analysis) for m in code_by_viewport.get(viewport, ()))
              if wire is not None],
             list(file_by_viewport.get(viewport) or []),
         )
@@ -2452,22 +2480,23 @@ def _read_drawings_file(path: Path) -> List[DrawingWire]:
     ]
 
 
-def _member_keys_for_timbers(frame: 'Frame', timbers: List[Any]) -> List[str]:
+def _member_keys_for_timbers(frame: 'Frame', timbers: List[Any], analysis: Any = None) -> List[str]:
     """Return the member keys of a code drawing's timbers."""
     keys: List[str] = []
     for timber in timbers or []:
-        path = frame.resolved_timber_path_of(timber)
+        path = frame.resolved_timber_path_of(timber, **_an(analysis))
         if path is not None:
             keys.append(str(path))
     return keys
 
 
-def _drawing_from_code(frame: 'Frame', declared: Any, saved_layout: Optional[Dict[str, Any]] = None) -> DrawingWire:
+def _drawing_from_code(frame: 'Frame', declared: Any, saved_layout: Optional[Dict[str, Any]] = None,
+                       analysis: Any = None) -> DrawingWire:
     """Return a code Drawing as a viewer scene, laid out as the drawings file has it if it has edited it."""
     from kumiki.drawings.layout import resolve_viewports
     from kumiki.drawings.drawing import Page
 
-    member_keys = _member_keys_for_timbers(frame, list(declared.timbers))
+    member_keys = _member_keys_for_timbers(frame, list(declared.timbers), analysis=analysis)
     page = _SELECTION_DRAWING_PAGE
     code_tree = tuple(declared.viewports)
     code_names = [str(placed.id) for placed in resolve_viewports(code_tree, Page(page["width"], page["height"]))]
@@ -2479,7 +2508,7 @@ def _drawing_from_code(frame: 'Frame', declared: Any, saved_layout: Optional[Dic
             log_warning(f"drawing {declared.drawing_id!r}: the drawings file's layout can't be used ({exc}); "
                         "showing the code's.")
             tree, copy_of, placeholders, saved_layout = code_tree, {}, {}, None
-    scene = create_drawing_from_selection(frame, member_keys, tree)
+    scene = create_drawing_from_selection(frame, member_keys, tree, analysis=analysis)
     _add_copied_viewports(scene, tree, placeholders, page)
     scene["layout"] = _layout_for_viewer(tree, copy_of, code_names)
     _keep_leaf_cameras(scene["layout"], saved_layout)
@@ -2496,7 +2525,7 @@ def add_measurement(
     pending: List[DrawingWire],
     drawing_id: str,
     viewport_id: str,
-    measure: MeasureWire,
+    measure: MeasureWire, analysis: Any = None,
 ) -> DrawingWire:
     """Add a measurement to a viewport, in the drawings file; return the entry that holds it.
 
@@ -2504,7 +2533,7 @@ def add_measurement(
     in the viewport is replaced.
     """
     holder, measures = _measurement_slot(
-        frame, example_path, pending, drawing_id, viewport_id)
+        frame, example_path, pending, drawing_id, viewport_id, analysis=analysis)
     pair = _measure_pair_identity(measure)
     measures[:] = [m for m in measures if _measure_pair_identity(m) != pair] + [measure]
     return holder
@@ -2557,10 +2586,10 @@ def _measurement_slot(
     example_path: Optional[Path],
     pending: List[DrawingWire],
     drawing_id: str,
-    viewport_id: str,
+    viewport_id: str, analysis: Any = None,
 ) -> Tuple[DrawingWire, List[MeasureWire]]:
     """Return the file entry holding a viewport's measurements and that list (to edit in place). Marks the entry pending."""
-    existing = collect_drawings(frame, example_path, pending)
+    existing = collect_drawings(frame, example_path, pending, analysis=analysis)
     target = next((d for d in existing if d["id"] == drawing_id), None)
     if target is None and drawing_id == THREE_D_MEASUREMENTS_ID:
         # The reserved 3D drawing is created on its first measurement.
@@ -2595,20 +2624,20 @@ def update_measurement(
     drawing_id: str,
     viewport_id: str,
     measure: MeasureWire,
-    changes: MeasureWire,
+    changes: MeasureWire, analysis: Any = None,
 ) -> DrawingWire:
     """Change a measurement's kind, plane or placement in place (not a replace, so undo sees an edit).
 
     A code measurement gets a file override carrying its anchors, kind and the change.
     """
     holder, measures = _measurement_slot(
-        frame, example_path, pending, drawing_id, viewport_id)
+        frame, example_path, pending, drawing_id, viewport_id, analysis=analysis)
     identity = _viewer_measure_identity(measure)
     for entry in measures:
         if _viewer_measure_identity(entry) == identity:
             entry.update(changes)
             return holder
-    current = _merged_measurement(frame, example_path, pending, drawing_id, viewport_id, measure)
+    current = _merged_measurement(frame, example_path, pending, drawing_id, viewport_id, measure, analysis=analysis)
     kind = current.get("kind") if current is not None else None
     measures.append({**measure, "kind": kind, **changes} if kind is not None else {**measure, **changes})
     return holder
@@ -2616,13 +2645,13 @@ def update_measurement(
 
 def _merged_measurement(
     frame: 'Frame', example_path: Optional[Path], pending: List[DrawingWire],
-    drawing_id: str, viewport_id: str, measure: MeasureWire,
+    drawing_id: str, viewport_id: str, measure: MeasureWire, analysis: Any = None,
 ) -> Optional[MeasureWire]:
     """Return the measurement as the viewer sees it (tiers merged), or None."""
     identity = _viewer_measure_identity(measure)
     return next((
         m
-        for drawing in collect_drawings(frame, example_path, pending)
+        for drawing in collect_drawings(frame, example_path, pending, analysis=analysis)
         if drawing["id"] == drawing_id
         for viewport in drawing.get("viewports") or []
         if viewport.get("id") == viewport_id
@@ -2637,7 +2666,7 @@ def delete_measurement(
     pending: List[DrawingWire],
     drawing_id: str,
     viewport_id: str,
-    measure: MeasureWire,
+    measure: MeasureWire, analysis: Any = None,
 ) -> Optional[DrawingWire]:
     """Remove a measurement from a viewport; return the file entry that now holds it, or None if unchanged.
 
@@ -2645,11 +2674,11 @@ def delete_measurement(
     - Code-owned and changed in the file: the change is dropped.
     - Code-owned and untouched: marked deleted in the file (listed greyed, restorable).
     """
-    current = _merged_measurement(frame, example_path, pending, drawing_id, viewport_id, measure)
+    current = _merged_measurement(frame, example_path, pending, drawing_id, viewport_id, measure, analysis=analysis)
     if current is None or current.get("origin") == ORIGIN_DELETED:
         return None
     holder, measures = _measurement_slot(
-        frame, example_path, pending, drawing_id, viewport_id)
+        frame, example_path, pending, drawing_id, viewport_id, analysis=analysis)
     identity = _viewer_measure_identity(measure)
     if current.get("origin") == ORIGIN_CODE:
         # The kind goes with it: an override matches the code measurement on it.
@@ -2675,14 +2704,14 @@ def restore_measurement(
     pending: List[DrawingWire],
     drawing_id: str,
     viewport_id: str,
-    measure: MeasureWire,
+    measure: MeasureWire, analysis: Any = None,
 ) -> Optional[DrawingWire]:
     """Restore a code measurement the file deleted; None if it wasn't deleted."""
-    current = _merged_measurement(frame, example_path, pending, drawing_id, viewport_id, measure)
+    current = _merged_measurement(frame, example_path, pending, drawing_id, viewport_id, measure, analysis=analysis)
     if current is None or current.get("origin") != ORIGIN_DELETED:
         return None
     holder, measures = _measurement_slot(
-        frame, example_path, pending, drawing_id, viewport_id)
+        frame, example_path, pending, drawing_id, viewport_id, analysis=analysis)
     identity = _viewer_measure_identity(measure)
     measures[:] = [m for m in measures
                    if not (_viewer_measure_identity(m) == identity and m.get(MEASURE_SUPPRESSED) is True)]
@@ -2836,7 +2865,7 @@ def _keep_leaf_cameras(wire: Dict[str, Any], saved: Optional[Dict[str, Any]]) ->
             cast(Dict[str, Any], node)["camera"] = copy.deepcopy(cameras[node["leaf"]])
 
 
-def _aim_viewports(scene: DrawingWire, frame: 'Frame') -> Dict[str, CameraWire]:
+def _aim_viewports(scene: DrawingWire, frame: 'Frame', analysis: Any = None) -> Dict[str, CameraWire]:
     """Point each view its layout gives a camera: along its look and up, fitted to what it draws unless it says where.
 
     A leaf's camera is {look, up, target?, extent?, projection?}; without target and extent the view
@@ -2875,7 +2904,7 @@ def _aim_viewports(scene: DrawingWire, frame: 'Frame') -> Dict[str, CameraWire]:
             camera["extent"] = float(wanted["extent"])
         else:
             keys = view.get("members") or scene.get("members") or list(by_key)
-            centre, half_size = world_bounds([by_key[key] for key in keys if key in by_key])
+            centre, half_size = world_bounds([by_key[key] for key in keys if key in by_key], **_an(analysis))
             camera["target"] = centre
             camera["extent"] = view_extent(half_size, camera["right"], camera["up"],
                                            _viewport_aspect(list(view.get("rect") or [0, 0, 1, 1]), page))
@@ -2905,7 +2934,7 @@ def set_drawing_layout(
     example_path: Optional[Path],
     pending: List[DrawingWire],
     drawing_id: str,
-    layout: Optional[Dict[str, Any]],
+    layout: Optional[Dict[str, Any]], analysis: Any = None,
 ) -> DrawingWire:
     """Lay a drawing out as `layout` (None puts back the one it had before any edit); return the file entry that keeps it."""
     from kumiki.drawings.layout import wire_leaf_nodes
@@ -2913,7 +2942,7 @@ def set_drawing_layout(
     if layout is not None and not (isinstance(layout, dict) and isinstance(layout.get("roots"), list)
                                    and wire_leaf_nodes(layout)):
         raise ValueError("A layout is {\"roots\": [...]} with at least one view")
-    existing = collect_drawings(frame, example_path, pending)
+    existing = collect_drawings(frame, example_path, pending, analysis=analysis)
     target = next((drawing for drawing in existing if drawing["id"] == drawing_id), None)
     if target is None or not target.get("page"):
         raise ValueError(f"No drawing {drawing_id!r} on a sheet to lay out")
@@ -2956,6 +2985,7 @@ def collect_drawings(
     example_path: Optional[Path],
     pending: Optional[List[DrawingWire]] = None,
     finishing: bool = False,
+    analysis: Any = None,
 ) -> List[DrawingWire]:
     """Return every drawing for a frame: from code, from the file, and unsaved.
 
@@ -2963,6 +2993,8 @@ def collect_drawings(
     its code drawing is gone. `dirty` marks a drawing not yet in the file. While `finishing`, an
     override's drawing may be yet to come, so it doesn't dangle.
     """
+    if analysis is None:
+        analysis = _new_analysis()
     saved = _read_drawings_file(_drawings_file_path(example_path)) if example_path else []
     # Unsaved entries replace saved ones of the same id, through the same merge.
     pending_by_id = {entry["id"]: DrawingWire(**entry) for entry in (pending or []) if entry.get("id")}
@@ -2981,15 +3013,17 @@ def collect_drawings(
         # The layout is always the code's. A file entry that wants a layout of
         # its own is a drawing of its own, which is what keeps adding one
         # dimension from taking a drawing's page and viewports with it.
-        declared = _with_placed_dimensions(declared, frame)
+        declared = _with_placed_dimensions(declared, frame, analysis=analysis)
         override = overrides.get(str(declared.drawing_id))
-        scene = _drawing_from_code(frame, declared, (override or {}).get("layout"))
+        scene = _drawing_from_code(frame, declared, (override or {}).get("layout"), analysis=analysis)
         if override is not None:
             overridden.add(id(override))
             scene["overriddenBy"] = override["id"]
         scene["origin"] = ORIGIN_CODE if override is None else ORIGIN_OVERRIDDEN
-        turned = _aim_viewports(scene, frame)
-        _attach_measurements(scene, _measurements_by_viewport(declared, override, frame), scene["name"], frame, turned)
+        turned = _aim_viewports(scene, frame, analysis=analysis)
+        _attach_measurements(scene, _measurements_by_viewport(declared, override, frame,
+                                                              analysis=analysis), scene["name"], frame, turned,
+                             analysis=analysis)
         drawings.append(scene)
 
     for entry in from_file:
@@ -3009,8 +3043,10 @@ def collect_drawings(
             )
         scene["origin"] = ORIGIN_FILE
         _lay_out_file_drawing(scene)
-        turned = _aim_viewports(scene, frame)
-        _attach_measurements(scene, _measurements_by_viewport(None, entry, frame), scene["name"], frame, turned)
+        turned = _aim_viewports(scene, frame, analysis=analysis)
+        _attach_measurements(scene, _measurements_by_viewport(None, entry, frame,
+                                                              analysis=analysis), scene["name"], frame, turned,
+                             analysis=analysis)
         drawings.append(scene)
 
     # Not in the file yet: either the drawing itself is unsaved, or the override
@@ -3026,7 +3062,7 @@ def collect_drawings(
 
 
 def _resolve_measurement(
-    frame: 'Frame', measure: MeasureWire, view: Optional['ViewAxes'] = None,
+    frame: 'Frame', measure: MeasureWire, view: Optional['ViewAxes'] = None, analysis: Any = None,
 ) -> MeasureWire:
     """Return a measurement with its anchors resolved to world geometry, or marked unresolved.
 
@@ -3054,7 +3090,7 @@ def _resolve_measurement(
     in_three_d = declared is not None and declared.space is MeasurementSpace.THREE_D
 
     for key in ("a", "b"):
-        placed = _resolve_anchor_placed(frame, measure.get(key), plane, in_three_d)
+        placed = _resolve_anchor_placed(frame, measure.get(key), plane, in_three_d, analysis=analysis)
         if placed is None:
             broken.append(key)
             continue
@@ -3179,6 +3215,7 @@ def _viewport_axes(scene: DrawingWire, viewport_id: str) -> Optional['ViewAxes']
 
 def _resolve_in_view(
     frame: 'Frame', scene: DrawingWire, viewport: str, measure: MeasureWire, was: Optional[CameraWire],
+    analysis: Any = None,
 ) -> MeasureWire:
     """Resolve a measurement in its view; in a turned view, one without a plane as the view was, and
     marked as not matching it -- turned round, the same plane is seen from the other side, where what it
@@ -3187,11 +3224,11 @@ def _resolve_in_view(
 
     if was is None or measure.get("plane"):
         axes = _viewport_axes(scene, viewport)
-        resolved = _resolve_measurement(frame, measure, axes)
+        resolved = _resolve_measurement(frame, measure, axes, analysis=analysis)
         if axes is not None and _seen_from_behind(measure, axes.look, was):
             _mark_plane_mismatch(resolved)
         return resolved
-    resolved = _resolve_measurement(frame, measure, ViewAxes.from_wire(was))
+    resolved = _resolve_measurement(frame, measure, ViewAxes.from_wire(was), analysis=analysis)
     resolved["plane"] = {"at": list(was.get("target") or [0.0, 0.0, 0.0]), "normal": list(was["look"])}
     _mark_plane_mismatch(resolved)
     return resolved
@@ -3226,7 +3263,7 @@ def _attach_measurements(
     by_viewport: Dict[str, List[MeasureWire]],
     drawing_name: str,
     frame: 'Frame',
-    turned: Optional[Dict[str, CameraWire]] = None,
+    turned: Optional[Dict[str, CameraWire]] = None, analysis: Any = None,
 ) -> None:
     """Attach each viewport's measurements to it, resolved against `frame`.
 
@@ -3238,7 +3275,8 @@ def _attach_measurements(
     # across and up are what a horizontal or vertical distance is measured
     # along, and its look is the plane of any measurement that did not write one.
     remaining = {
-        viewport: [_resolve_in_view(frame, scene, viewport, measure, (turned or {}).get(viewport)) for measure in measures]
+        viewport: [_resolve_in_view(frame, scene, viewport, measure, (turned or {}).get(viewport),
+                                    analysis=analysis) for measure in measures]
         for viewport, measures in by_viewport.items()
     }
     for viewport in scene.get("viewports") or []:
@@ -3353,11 +3391,12 @@ def _handle_of(feature: 'CSGFeature', node: 'CutCSG', timber: 'PerfectTimberWith
     return FeatureHandle(timber=timber, hit=OwnedFeatureHit(feature=feature, owner=node))
 
 
-def _anchor_floats(handle: 'FeatureHandle', root: Optional['CutCSG'] = None) -> Optional[List[float]]:
+def _anchor_floats(handle: 'FeatureHandle', root: Optional['CutCSG'] = None,
+                   analysis: Any = None) -> Optional[List[float]]:
     """Return a feature's dimension anchor (feature_anchor) as floats."""
     from kumiki.drawings.kigumi_measuring_helpers import feature_anchor
 
-    at = feature_anchor(handle, root)
+    at = feature_anchor(handle, root, **_an(analysis))
     return None if at is None else _vector3_to_floats(at)
 
 
@@ -3434,7 +3473,7 @@ def _geometry_from_wire(value: Optional[GeometryWire]) -> Optional['Located']:
 
 def _resolve_anchor_placed(
     frame: 'Frame', anchor: Optional[AnchorWire], plane: Optional['VectorLike'],
-    solid_space: bool = False,
+    solid_space: bool = False, analysis: Any = None,
 ) -> Optional[Tuple[AnchorWire, Optional['MeasureSpan']]]:
     """Return where the feature an anchor names is, in world space, or None if not found."""
     from kumiki.csg.feature_paths import resolve_feature_path
@@ -3442,26 +3481,28 @@ def _resolve_anchor_placed(
     path = deserialize_feature_path(anchor)
     if path is None:
         return None
-    handle = resolve_feature_path(path, frame)
+    handle = resolve_feature_path(path, frame, **_an(analysis))
     if handle is None:
         return None
-    cut_timber = frame.cut_timber_of(handle.timber)
+    cut_timber = frame.cut_timber_of(handle.timber, **_an(analysis))
     if cut_timber is None:
         return None
     root_csg = cut_timber.render_timber_with_cuts_csg_local()
     located = handle.feature.locate_simple_unbounded(handle.owner)
-    return _anchor_payload(handle.feature, handle.owner, handle.timber, located, root_csg, plane, solid_space)
+    return _anchor_payload(handle.feature, handle.owner, handle.timber, located, root_csg, plane, solid_space,
+                           analysis=analysis)
 
 
 def _anchor_payload(
     feature: 'CSGFeature', node: 'CutCSG', timber: 'PerfectTimberWithin', located: Optional['Located'],
-    root_csg: 'CutCSG', plane: Optional['VectorLike'], solid_space: bool = False,
+    root_csg: 'CutCSG', plane: Optional['VectorLike'], solid_space: bool = False, analysis: Any = None,
 ) -> Tuple[AnchorWire, Optional['MeasureSpan']]:
     """Return one end of a measurement as a wire form: its anchor, geometry and span."""
     from kumiki.drawings.feature_span import feature_span
 
     handle = _handle_of(feature, node, timber)
-    wire: AnchorWire = {"at": _anchor_floats(handle, root_csg), "geometry": _world_geometry_payload(handle)}
+    wire: AnchorWire = {"at": _anchor_floats(handle, root_csg,
+                                             analysis=analysis), "geometry": _world_geometry_payload(handle)}
     if plane is not None and not solid_space:
         import numpy as np
         from kumiki.drawings.xray import xray_from_view
@@ -3470,9 +3511,10 @@ def _anchor_payload(
         from kumiki.rule import unit_ndarray
         look = unit_ndarray(np.asarray(plane, dtype=float).reshape(3))
         if xray_from_view(handle.hit, timber, look):
-            if nearest_visible_depth(handle, root_csg, look, [(root_csg, timber.transform)], timber_reach(timber)) is None:
+            if nearest_visible_depth(handle, root_csg, look, [(root_csg, timber.transform)], timber_reach(timber),
+                                     **_an(analysis)) is None:
                 wire["xray"] = look.tolist()
-    return wire, feature_span(handle, root_csg, plane, solid_space)
+    return wire, feature_span(handle, root_csg, plane, solid_space, **_an(analysis))
 
 
 def _reference_features_payload(timber: 'PerfectTimberWithin', root_csg: Optional['CutCSG'] = None) -> List[ReferenceLineWire]:
@@ -3493,18 +3535,20 @@ def _feature_highlight(slot_state: SlotState, reference: AnchorWire) -> Highligh
 
     result: HighlightWire = {"highlightMesh": {"vertices": [], "indices": []}}
     path = deserialize_feature_path(reference)
-    handle = resolve_feature_path(path, slot_state.frame) if path is not None else None
+    handle = resolve_feature_path(path, slot_state.frame, **_an(slot_state.analysis)) if path is not None else None
     if handle is None:
         return result
     cached = slot_state.mesh_cache.get(str((reference or {}).get("timber") or "")) or {}
     timber = handle.timber
-    root = cached.get("local_csg") or slot_state.frame.cut_timber_of(timber).render_timber_with_cuts_csg_local()
+    root = cached.get("local_csg") or slot_state.frame.cut_timber_of(
+        timber, **_an(slot_state.analysis)).render_timber_with_cuts_csg_local()
     feature_type = handle.feature.feature_type().name
     result["featureType"] = feature_type
     if feature_type == "POINT":
-        result["at"] = _anchor_floats(handle, root)
+        result["at"] = _anchor_floats(handle, root, analysis=slot_state.analysis)
     elif feature_type == "EDGE":
-        segments, _absent = edge_highlight_segments(handle.feature, handle.owner, timber, root)
+        segments, _absent = edge_highlight_segments(handle.feature, handle.owner, timber, root,
+                                                    **_an(slot_state.analysis))
         if segments:
             result["highlightEdgeSegments"] = segments
     elif cached.get("mesh") is not None and isinstance(path, SingleFeaturePath):
@@ -4678,7 +4722,7 @@ def _pick_reference(
     node_path: List[str],
     feature_label: Optional[str],
     feature_type: Optional[str],
-    edge: Optional['CSGFeature'] = None,
+    edge: Optional['CSGFeature'] = None, analysis: Any = None,
 ) -> Optional[AnchorWire]:
     """Return the reference a measurement would hold for the pick, or None (no feature yet, or a derived one that can't be placed)."""
     from kumiki.viewer.picking import node_positions
@@ -4690,7 +4734,7 @@ def _pick_reference(
     timber = ResolvedTimberPath.parse(member_key)
 
     if edge is not None:
-        positions = node_positions(local_csg)
+        positions = node_positions(local_csg, **_an(analysis))
         parents = []
         for hit in getattr(edge, "parents", (None, None)):
             if hit is None or id(hit.owner) not in positions:
@@ -4795,7 +4839,8 @@ def _drawing_candidates(
         local = LocalFrame.of(timber.timber.transform).direction(direction)
         return _sight_blocker(ss, timber, cast('CutCSG', entry["local_csg"]), payload, local, through_own=True)
 
-    return drawing_candidates(members, (origin, direction), tolerances, blocked_for, through_own if revealed else None)
+    return drawing_candidates(members, (origin, direction), tolerances, blocked_for, through_own if revealed else None,
+                              **_an(ss.analysis))
 
 
 def _member_world_box(entry: MeshCacheEntry) -> Tuple[List[float], List[float]]:
@@ -4914,7 +4959,7 @@ def _member_candidates_wire(ss: SlotState, merged: List['MemberCandidate'], visi
     wires: List[CandidateWire] = []
     for index, one in enumerate(merged):
         wire = _candidates_wire(cast('CutCSG', ss.mesh_cache[one.member]["local_csg"]), [one.candidate.hit],
-                                1 if index < visible_count else 0)[0]
+                                1 if index < visible_count else 0, analysis=ss.analysis)[0]
         if one.xray:
             wire["xray"] = True
         wire["memberKey"] = one.member
@@ -4923,12 +4968,12 @@ def _member_candidates_wire(ss: SlotState, merged: List['MemberCandidate'], visi
 
 
 def _candidates_wire(
-    local_csg: 'CutCSG', feature_hits: List['OwnedFeatureHit'], visible_count: int,
+    local_csg: 'CutCSG', feature_hits: List['OwnedFeatureHit'], visible_count: int, analysis: Any = None,
 ) -> List[CandidateWire]:
     """Return the candidates as wire forms with their sort fields; those from `visible_count` on are hidden."""
     from kumiki.viewer.picking import node_positions
 
-    positions = node_positions(local_csg)
+    positions = node_positions(local_csg, **_an(analysis))
     return [
         {
             "label": hit.feature.name,
@@ -5108,7 +5153,7 @@ def _pick_on_member(
         found = Candidates([hit for _index, hit in mine], sum(1 for index, _hit in mine if index < merged_visible))
         candidate_index = next(position for position, (index, _hit) in enumerate(mine) if index == chosen_index)
     else:
-        found = find_candidates(local_csg, local_pt, ask.eps, ask.tolerances, local_ray)
+        found = find_candidates(local_csg, local_pt, ask.eps, ask.tolerances, local_ray, **_an(ss.analysis))
     if payload.get("facesOnly"):
         found = _faces_only(found)
         if not found.visible_count:
@@ -5119,11 +5164,11 @@ def _pick_on_member(
     look, space, eps = ask.look, ask.space, ask.eps
     pick = choose(local_csg, navigated, found, candidate_index,
                   lambda hits: best_matching_candidate(hits, timber, ask.held(), look, space), ask.in_drawing,
-                  ask.ctrl_click)
+                  ask.ctrl_click, **_an(ss.analysis))
     new_path, target_csg, feature_label = pick.path, pick.node, pick.label
     feature_type, edge = pick.kind, pick.edge
     located_pick: Optional['LocatedPick'] = pick.located()
-    lit = _pick_highlights(mesh, local_csg, timber, local_frame, eps, pick)
+    lit = _pick_highlights(mesh, local_csg, timber, local_frame, eps, pick, analysis=ss.analysis)
     mesh_walk_ms = (time.monotonic() - t0) * 1000.0
     hl_verts, hl_idx, matched, total = lit.mesh
 
@@ -5137,14 +5182,14 @@ def _pick_on_member(
         # -- an edge in particular is not a feature anyone declared, so it has
         # to name the two faces that form it.
         "reference": _pick_reference(
-            local_csg, member_key, new_path, feature_label, feature_type, edge,
+            local_csg, member_key, new_path, feature_label, feature_type, edge, analysis=ss.analysis
         ),
         # How many features are at this point, so the viewer knows how many
         # there are to step through, and what they are called, so it can offer
         # them by name rather than as "the next one".
         # Only those that can be taken: Tab steps through these.
         "candidateCount": visible_count,
-        "candidates": _candidates_wire(local_csg, feature_hits, visible_count),
+        "candidates": _candidates_wire(local_csg, feature_hits, visible_count, analysis=ss.analysis),
         # Which candidate was chosen, matched by name, so the menu can mark it.
         "candidateIndex": next(
             (index for index, hit in enumerate(feature_hits) if hit is pick.hit), None),
@@ -5158,7 +5203,7 @@ def _pick_on_member(
         # left, which is the same anchor the saved measurement resolves to. An
         # edge in particular anchors at the middle of its longest surviving
         # piece, not at the extent it was declared with.
-        "at": (_anchor_floats(_handle_of(located_pick[0], located_pick[1], timber), local_csg)
+        "at": (_anchor_floats(_handle_of(located_pick[0], located_pick[1], timber), local_csg, analysis=ss.analysis)
                if located_pick is not None else None),
         # What a measurement to this pick would BE: one answer, asked once, and
         # read by the hover colour, the preview and the click alike. See
@@ -5171,7 +5216,8 @@ def _pick_on_member(
         # face belonging to something further in.
         **_describe_pick(target_csg, local_csg, cut_timber, local_pt, eps, feature_label, feature_type),
         "derivation": _derivation_wire(
-            local_csg, feature_hits, edge if edge is not None and edge.name == feature_label else None),
+            local_csg, feature_hits, edge if edge is not None and edge.name == feature_label else None,
+            analysis=ss.analysis),
         "highlightMesh": {
             "vertices": hl_verts,
             "indices": hl_idx,
@@ -5212,7 +5258,7 @@ class _PickHighlights(NamedTuple):
 
 
 def _pick_highlights(mesh: MemberMeshWire, local_csg: 'CutCSG', timber: 'PerfectTimberWithin', local_frame: 'LocalFrame',
-                     eps: float, pick: 'Pick') -> _PickHighlights:
+                     eps: float, pick: 'Pick', analysis: Any = None) -> _PickHighlights:
     """Return the mesh and lines that light `pick` on its member."""
     from kumiki.viewer.picking import (edge_highlight_segments, extract_highlight_mesh, non_real_plane_outline,
                                        resolve_csg_at_path)
@@ -5231,10 +5277,10 @@ def _pick_highlights(mesh: MemberMeshWire, local_csg: 'CutCSG', timber: 'Perfect
     located_pick = pick.located()
     if edge_feature is not None:
         highlight_edge, edge_absent = edge_highlight_segments(
-            edge_feature, target_csg, timber, local_csg,
+            edge_feature, target_csg, timber, local_csg, **_an(analysis)
         )
     elif located_pick is not None:
-        highlight_edge = non_real_plane_outline(located_pick[0], located_pick[1], timber, local_csg)
+        highlight_edge = non_real_plane_outline(located_pick[0], located_pick[1], timber, local_csg, **_an(analysis))
 
     # Extract highlight mesh for the selected target
     lit = extract_highlight_mesh(
@@ -5392,7 +5438,8 @@ def _handle_find_csg_by_path(state: RunnerState, payload: PathPickRequest, slot_
         result["parentHighlightMesh"] = parent_hl
     if actual_feature_label:
         named = next((f for f in target_csg.get_declared_features() if f.name == actual_feature_label), None)
-        outline = None if named is None else non_real_plane_outline(named, target_csg, cut_timber.timber, local_csg)
+        outline = None if named is None else non_real_plane_outline(named, target_csg, cut_timber.timber, local_csg,
+                                                                    **_an(ss.analysis))
         if outline:
             result["highlightEdgeSegments"] = outline
     return result
@@ -5599,7 +5646,8 @@ def _finishing_in_progress(ss: SlotState) -> bool:
 
 def _slot_drawings(ss: SlotState) -> List[DrawingWire]:
     """Return every drawing for the slot's frame."""
-    return collect_drawings(ss.frame, ss.file_path, ss.pending_drawings, _finishing_in_progress(ss))
+    return collect_drawings(ss.frame, ss.file_path, ss.pending_drawings, _finishing_in_progress(ss),
+                            analysis=ss.analysis)
 
 
 def _run_finishing(ss: SlotState, context: "JobContext") -> Dict[str, Any]:
@@ -5613,11 +5661,13 @@ def _run_finishing(ss: SlotState, context: "JobContext") -> Dict[str, Any]:
             return
         # Older kumiki has no with_drawings, and checks every drawing again.
         add = getattr(ss.frame, "with_drawings", None)
-        ss.frame = add([drawing]) if add else replace(ss.frame, drawings=[*ss.frame.drawings, drawing])
+        ss.frame = (add([drawing], **_an(ss.analysis)) if add
+                    else replace(ss.frame, drawings=[*ss.frame.drawings, drawing]))
         added.append(drawing.name)
         context.report(drawing=drawing.name, drawingsAdded=len(added))
 
-    finishing = Finishing(on_drawing=add_drawing, on_progress=context.progress, should_cancel=context.should_cancel)
+    finishing = Finishing(on_drawing=add_drawing, on_progress=context.progress, should_cancel=context.should_cancel,
+                          **_an(ss.analysis))
     for routine in ss.frame.finishing:
         routine(finishing)
     return {"drawings": added}
@@ -5975,6 +6025,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
             str(payload.get("drawingId") or ""),
             str(payload.get("viewportId") or ""),
             _requested_measure(payload, whole=True),
+            analysis=ss.analysis,
         )
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
@@ -5988,6 +6039,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
             str(payload.get("viewportId") or ""),
             _requested_measure(payload),
             cast(MeasurementRequest, payload).get("changes") or MeasureWire(),
+            analysis=ss.analysis,
         )
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
@@ -5997,7 +6049,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         ss = _resolve_slot(state, payload)
         layout = payload.get("layout")
         set_drawing_layout(ss.frame, ss.file_path, ss.pending_drawings, str(payload.get("drawingId") or ""),
-                           layout if isinstance(layout, dict) else None)
+                           layout if isinstance(layout, dict) else None, analysis=ss.analysis)
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
         }), False
@@ -6025,6 +6077,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
             str(payload.get("drawingId") or ""),
             str(payload.get("viewportId") or ""),
             _requested_measure(payload),
+            analysis=ss.analysis,
         )
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
@@ -6037,6 +6090,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
             str(payload.get("drawingId") or ""),
             str(payload.get("viewportId") or ""),
             _requested_measure(payload),
+            analysis=ss.analysis,
         )
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
@@ -6044,7 +6098,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
 
     if command == "create_drawing_from_selection":
         ss = _resolve_slot(state, payload)
-        drawing = create_drawing_from_selection(ss.frame, payload.get("member_keys") or [])
+        drawing = create_drawing_from_selection(ss.frame, payload.get("member_keys") or [], analysis=ss.analysis)
         existing = _slot_drawings(ss)
         drawing["id"] = _unique_drawing_id(drawing["name"], {d["id"] for d in existing})
         # The name follows the id, so drawing the same piece twice gives two
@@ -6061,7 +6115,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         # Testing scaffolding; see build_default_drawing_for_debugging. Kept out
         # of the frame payload so a drawing never re-serializes geometry.
         ss = _resolve_slot(state, payload)
-        drawing = build_default_drawing_for_debugging(ss.frame)
+        drawing = build_default_drawing_for_debugging(ss.frame, analysis=ss.analysis)
         return state, make_success_response(request_id, command, {"scenes": [drawing]}), False
 
     if command == "get_layers_tree":
@@ -6282,7 +6336,7 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
                 root = adopt_csg(Transform.identity(), timber.transform, box)
             else:
                 root = cut.render_timber_with_cuts_csg_local()
-            solids[key] = DrawingSolid(root, timber.transform, timber)
+            solids[key] = DrawingSolid(root, timber.transform, timber, **_an(ss.analysis))
         for item in accessories:
             if item["memberKey"] in wanted:
                 accessory = item["accessory"]
@@ -6290,7 +6344,8 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
                                                          getattr(accessory, "transform", Transform.identity()))
         if missing := wanted - solids.keys():
             raise ValueError(f"Drawing members changed before export: {sorted(missing)}")
-        return state, make_success_response(request_id, command, {"svg": render_svg_sheet(solids, sheet)}), False
+        return state, make_success_response(request_id, command, {"svg": render_svg_sheet(solids, sheet,
+                                                                                          **_an(ss.analysis))}), False
 
     if command == "export_member":
         ss = _resolve_slot(state, payload)

@@ -4,6 +4,7 @@ its possible kinds, where it attaches and its value. Used for pick previews and 
 
 from dataclasses import dataclass, replace
 from typing import Optional, Sequence, Tuple, Union
+from ..csg.analysis import Analysis
 
 import numpy as np
 
@@ -35,13 +36,14 @@ def world_geometry(handle: FeatureHandle) -> Optional[Located]:
     return None
 
 
-def feature_anchor(handle: FeatureHandle, root: Optional[CutCSG] = None) -> Optional[V3]:
+def feature_anchor(handle: FeatureHandle, root: Optional[CutCSG] = None,
+                   analysis: Optional[Analysis] = None) -> Optional[V3]:
     """Return where a dimension attaches to a feature, in world space, or None for a curved face.
 
     Its extent's anchor on `root`; failing that, uncropped (FeatureExtents with no root).
     """
     timber = handle.timber
-    tries = ([extents_of(root, timber)] if root is not None else []) + [FeatureExtents(None, timber)]
+    tries = ([extents_of(root, timber, analysis=analysis)] if root is not None else []) + [FeatureExtents(None, timber)]
     for extents in tries:
         extent = extents.of(handle.feature, handle.owner)
         anchor = None if extent is None else extent.anchor()

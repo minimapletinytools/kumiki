@@ -80,7 +80,7 @@ class TestFeatureHighlights:
 
     def _slot(self):
         frame = Frame(cut_timbers=[CutTimber(_post(), cuts=[])])
-        return SimpleNamespace(frame=frame, mesh_cache={})
+        return SimpleNamespace(frame=frame, mesh_cache={}, analysis=None)
 
     def _member_key(self, slot):
         (entry,), _ = runner._assign_member_keys(slot.frame)

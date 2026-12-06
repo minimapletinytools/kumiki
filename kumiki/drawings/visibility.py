@@ -10,13 +10,13 @@ over by a nearer one is also hidden; in a view it is kept.
 
 import warnings
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from ..csg.analysis import Analysis
 
 import numpy as np
 
 from ..csg.edges_on_csg import crop_line_to_interior_segments_on_csg
 from ..csg.cutcsg import CSGFeature, CutCSG
 from ..csg.feature_paths import FeatureHandle
-from ..csg.identity_memo import memo_by_identity
 from ..csg.cross_sections import (CannotCrossSection, PolygonRegions, PlaneFrame, area, material_crossing,
                                   segments_outside, shadow, subtract)
 from ..geometry import Line, Plane, Point
@@ -36,14 +36,14 @@ NUDGE = 1e-5
 REACH = 1e3
 
 
-def sight_is_blocked(root: CutCSG, place: V3, toward_camera: V3) -> bool:
+def sight_is_blocked(root: CutCSG, place: V3, toward_camera: V3, analysis: Optional[Analysis] = None) -> bool:
     """Return whether the inside of `root` lies between `place` and the camera, all in `root`'s local space.
 
     False if `root` can't be clipped exactly.
     """
     direction = safe_normalize_vector(toward_camera)
     inside = crop_line_to_interior_segments_on_csg(Line(direction=direction, point=place), root, seed_reach=REACH,
-                                                   near=place)
+                                                   near=place, analysis=analysis)
     return any(max(float(safe_dot_product(end - place, direction)) for end in (piece.start, piece.end)) > NUDGE
                for piece in inside or [])
 
@@ -57,11 +57,13 @@ def never_hidden(feature: CSGFeature) -> bool:
     return not feature.real
 
 
-def hidden_at(place: np.ndarray, look: np.ndarray, occluders: Sequence[Occluder]) -> bool:
+def hidden_at(place: np.ndarray, look: np.ndarray, occluders: Sequence[Occluder],
+              analysis: Optional[Analysis] = None) -> bool:
     """Return whether any occluder's material is between world `place` and the camera along `look`."""
     toward = create_v3(*(-np.asarray(look, dtype=float)))
     at = create_v3(*place)
-    return any(sight_is_blocked(solid, placed.global_to_local(at), placed.global_to_local_direction(toward))
+    return any(sight_is_blocked(solid, placed.global_to_local(at), placed.global_to_local_direction(toward),
+                                analysis=analysis)
                for solid, placed in occluders)
 
 
@@ -87,7 +89,6 @@ def _frame_in(transform: Transform, origin: np.ndarray, u: np.ndarray, v: np.nda
     return PlaneFrame.with_axes((origin - position) @ rotation, u @ rotation, v @ rotation, normal @ rotation)
 
 
-@memo_by_identity
 def _placement(transform: Transform) -> Tuple[np.ndarray, np.ndarray]:
     """Return a transform's rotation and position as float arrays."""
     return np.array(transform.orientation.matrix.tolist(), dtype=float), as_ndarray(transform.position)
@@ -95,6 +96,7 @@ def _placement(transform: Transform) -> Tuple[np.ndarray, np.ndarray]:
 
 def nearest_visible_depth(
     handle: FeatureHandle, root: CutCSG, look: np.ndarray, occluders: Sequence[Occluder], reach: float,
+    analysis: Optional[Analysis] = None,
 ) -> Optional[float]:
     """Return the depth along `look` of the nearest visible part of the feature, or None if none of it is.
 
@@ -111,11 +113,11 @@ def nearest_visible_depth(
     shape = sheet_shape(located, as_ndarray(transform.global_to_local_direction(create_v3(*look))))
     if shape is None:
         return None  # a face seen at an angle: drawn as an area, not a line
-    extent = extents_of(root, handle.timber).of(handle.feature, handle.owner)
+    extent = extents_of(root, handle.timber, analysis=analysis).of(handle.feature, handle.owner)
     if extent is None:
         return float(point @ look)
     if isinstance(shape, SheetPoint):
-        return _end_on_depth(extent, transform, look, occluders)
+        return _end_on_depth(extent, transform, look, occluders, analysis=analysis)
     if isinstance(located, Plane):
         normal = as_ndarray(transform.local_to_global_direction(located.normal))
     else:
@@ -134,7 +136,7 @@ def nearest_visible_depth(
             if area(region) <= 0:
                 return None
             corners = [point for polygon in region for point in polygon]
-            blocked = _blocking(occluders, world, reach, _across_sheet(corners))
+            blocked = _blocking(occluders, world, reach, _across_sheet(corners), analysis=analysis)
             visible = subtract(region, _overlapping(blocked, corners))
             depths = [y for polygon in visible for _x, y in polygon]
         else:
@@ -144,7 +146,7 @@ def nearest_visible_depth(
             ends = [end for segment in segments for end in segment]
             if not ends:
                 return None
-            near = _overlapping(_blocking(occluders, world, reach, _across_sheet(ends)), ends)
+            near = _overlapping(_blocking(occluders, world, reach, _across_sheet(ends), analysis=analysis), ends)
             depths = [end[1] for segment in segments_outside(segments, near) for end in segment]
     except CannotCrossSection:
         return float(point @ look)
@@ -168,7 +170,7 @@ def _overlapping(region: PolygonRegions, points: Sequence[Tuple[float, float]]) 
 
 
 def _blocking(occluders: Sequence[Occluder], world: Tuple[np.ndarray, ...], reach: float,
-              across: Tuple[float, float]) -> PolygonRegions:
+              across: Tuple[float, float], analysis: Optional[Analysis] = None) -> PolygonRegions:
     """Return what the occluders hide in the frame's plane within the `across` strip: their material swept away from the camera."""
     origin, u, _v, normal = world
     hidden: PolygonRegions = []
@@ -182,7 +184,8 @@ def _blocking(occluders: Sequence[Occluder], world: Tuple[np.ndarray, ...], reac
                     or spread.max() < across[0] - _CLEAR or spread.min() > across[1] + _CLEAR):
                 continue
         try:
-            hidden += shadow(material_crossing(solid, _frame_in(transform, *world), reach, across), 2 * reach)
+            hidden += shadow(material_crossing(solid, _frame_in(transform, *world), reach, across,
+                                               analysis=analysis), 2 * reach)
         except CannotCrossSection:
             continue  # unsure means seen
     return hidden
@@ -193,19 +196,7 @@ _CLEAR = 1e-6
 
 
 def _world_corners(solid: CutCSG, transform: Transform) -> Optional[np.ndarray]:
-    """Return the eight world corners of `solid`'s bounding box, or None if infinite. Cached."""
-    memo = _corners_memo(solid)
-    if id(transform) not in memo:
-        memo[id(transform)] = (transform, _work_out_corners(solid, transform))
-    return memo[id(transform)][1]
-
-
-@memo_by_identity
-def _corners_memo(solid: CutCSG) -> Dict[int, Tuple[Transform, Optional[np.ndarray]]]:
-    return {}
-
-
-def _work_out_corners(solid: CutCSG, transform: Transform) -> Optional[np.ndarray]:
+    """Return the eight world corners of `solid`'s bounding box, or None if infinite."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         box = solid.get_aabb()
@@ -222,23 +213,24 @@ def _work_out_corners(solid: CutCSG, transform: Transform) -> Optional[np.ndarra
 
 
 def _end_on_depth(extent: FeatureExtent, transform: Transform, look: np.ndarray,
-                  occluders: Sequence[Occluder]) -> Optional[float]:
+                  occluders: Sequence[Occluder], analysis: Optional[Analysis] = None) -> Optional[float]:
     """Return the depth of a line seen end-on, if the sight line from its nearest end is clear."""
     ends = [as_ndarray(transform.local_to_global(create_v3(*end))) for piece in extent.outline() for end in piece]
     if not ends:
         return None
     nearest = min(ends, key=lambda end: float(end @ look))
-    return None if hidden_at(nearest, look, occluders) else float(nearest @ look)
+    return None if hidden_at(nearest, look, occluders, analysis=analysis) else float(nearest @ look)
 
 
 def visible_by_view(
     anchors: Sequence[FeatureHandle], views: Mapping[str, ViewAxes], drawn: Sequence[CutTimber],
-    *, allow_xray: bool = True,
+    *, allow_xray: bool = True, analysis: Optional[Analysis] = None,
 ) -> Dict[str, List[FeatureHandle]]:
     """Return, per view, the anchors it can see some of.
 
     Every timber in `drawn` may hide the others. An anchor drawn on the same line as a nearer one is kept.
     """
+    analysis = analysis or Analysis()
     occluders = [(cut.render_timber_with_cuts_csg_local(), cut.timber.transform) for cut in drawn]
     roots = {id(cut.timber): cut.render_timber_with_cuts_csg_local() for cut in drawn}
     reach = max((timber_reach(cut.timber) for cut in drawn), default=4.0)
@@ -254,7 +246,7 @@ def visible_by_view(
             blockers = occluders
             if allow_xray and xray_from_view(handle.hit, handle.timber, look):
                 blockers = [other for other in occluders if other[0] is not root or other[1] is not handle.timber.transform]
-            return nearest_visible_depth(handle, root, look, blockers, reach) is not None
+            return nearest_visible_depth(handle, root, look, blockers, reach, analysis=analysis) is not None
 
         visible[view] = [handle for handle in anchors if eligible(handle)]
     return visible

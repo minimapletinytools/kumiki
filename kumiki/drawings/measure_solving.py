@@ -3,6 +3,7 @@ and where and along what it is read.
 """
 
 from typing import TYPE_CHECKING, Dict, Hashable, Optional, Sequence, Union
+from ..csg.analysis import Analysis
 
 import numpy as np
 
@@ -26,7 +27,7 @@ SpanMemo = Dict[Hashable, MeasureSpan]
 
 
 def _measured_span(handle: FeatureHandle, cut_timbers: Sequence['CutTimber'],
-                   spans_memo: Optional[SpanMemo]) -> MeasureSpan:
+                   spans_memo: Optional[SpanMemo], analysis: Optional[Analysis] = None) -> MeasureSpan:
     """Return the feature's span in world space, cropped to its cut timber (feature_span)."""
     key = (id(handle.timber), hit_identity(handle.feature, handle.owner))
     if spans_memo is not None and key in spans_memo:
@@ -34,7 +35,7 @@ def _measured_span(handle: FeatureHandle, cut_timbers: Sequence['CutTimber'],
     cut = next((cut for cut in cut_timbers if cut.timber is handle.timber), None)
     if cut is None:
         raise ValueError(f"{handle.feature.name!r} is on a timber not in cut_timbers")
-    span = feature_span(handle, cut.render_timber_with_cuts_csg_local(), in_three_d=True)
+    span = feature_span(handle, cut.render_timber_with_cuts_csg_local(), in_three_d=True, analysis=analysis)
     if span is None:
         raise ValueError(f"{handle.feature.name!r} has no plane, line or point to measure to")
     if spans_memo is not None:
@@ -82,12 +83,14 @@ def _gap_direction(at_a: np.ndarray, at_b: np.ndarray, look: Optional[np.ndarray
 
 def solve_measurement(measure: Measure, cut_timbers: Sequence['CutTimber'], view: Optional[ViewAxes] = None,
                       spans_memo: Optional[SpanMemo] = None, across: Optional[np.ndarray] = None,
+                      analysis: Optional[Analysis] = None,
                       ) -> SolveMeasurement:
     """Return what `measure`, seen through `view`, measures, for the solver.
 
     Raises ValueError if it measures nothing (a face seen at an angle, two features in one place).
     `across` is the direction to read a perpendicular distance along when the features coincide.
     """
+    analysis = analysis or Analysis()
     kind = measure.kind or THREE_D_DISTANCE
     view = view or ViewAxes()
     a, b = measure.anchor_a, measure.anchor_b
@@ -96,7 +99,9 @@ def solve_measurement(measure: Measure, cut_timbers: Sequence['CutTimber'], view
     if kind.operation is MeasurementOperation.ANGLE:
         return SolveAngle(a, b, look)
 
-    first, second = _measured_span(a, cut_timbers, spans_memo), _measured_span(b, cut_timbers, spans_memo)
+    first, second = _measured_span(a, cut_timbers, spans_memo,
+                                   analysis=analysis), _measured_span(b, cut_timbers, spans_memo,
+                                                                                                  analysis=analysis)
     if look is None:
         at_a, at_b = (as_ndarray(point) for point in distance_anchors(first, second, kind, view))
         return SolveDistance(a, b, at_a, at_b, across if across is not None else _gap_direction(at_a, at_b))

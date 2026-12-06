@@ -722,7 +722,7 @@ class TestEdgePicking:
         cut_timber = _cut_timber_by_name(frame, name)
         local_csg = cut_timber.render_timber_with_cuts_csg_local()
         mesh = runner._cut_timber_to_triangle_mesh_payload(cut_timber, local_csg, "m#0")
-        slot = types.SimpleNamespace(mesh_cache={"m#0": {
+        slot = types.SimpleNamespace(analysis=None, mesh_cache={"m#0": {
             "mesh": mesh, "local_csg": local_csg, "cut_timber": cut_timber,
         }})
         return slot, cut_timber, local_csg
@@ -1729,6 +1729,7 @@ class TestPickingAlongTheRay:
         mesh = {"vertices": vertices, "indices": list(range(len(vertices) // 3))}
 
         class Slot:
+            analysis = None
             mesh_cache = {"butt_timber": {
                 "local_csg": local, "cut_timber": cut_timber, "mesh": mesh}}
 
@@ -2116,6 +2117,7 @@ class TestHoveringOverAFeature:
         mesh = {"vertices": vertices, "indices": list(range(len(vertices) // 3))}
 
         class Slot:
+            analysis = None
             mesh_cache = {member: {"local_csg": local, "cut_timber": cut_timber, "mesh": mesh}}
 
         class State:
@@ -2341,6 +2343,7 @@ class TestHoveringOverAFeature:
 
     def test_an_unknown_member_is_refused(self):
         class Slot:
+            analysis = None
             mesh_cache = {}
 
         class State:
@@ -2538,6 +2541,7 @@ class TestChoosingAmongTheFeaturesAtAPoint:
         mesh = {"vertices": vertices, "indices": list(range(len(vertices) // 3))}
 
         class Slot:
+            analysis = None
             mesh_cache = {member: {"local_csg": local, "cut_timber": cut_timber, "mesh": mesh}}
 
         class State:
@@ -2649,6 +2653,7 @@ class TestWhatAPickCarriesBack:
         mesh = {"vertices": vertices, "indices": list(range(len(vertices) // 3))}
 
         class Slot:
+            analysis = None
             mesh_cache = {member: {"local_csg": local, "cut_timber": cut_timber, "mesh": mesh}}
 
         class State:
@@ -2747,6 +2752,7 @@ class TestPreferringAFeatureThatCanFinishTheMeasurement:
         mesh = {"vertices": vertices, "indices": list(range(len(vertices) // 3))}
 
         class Slot:
+            analysis = None
             mesh_cache = {member: {"local_csg": local, "cut_timber": cut_timber, "mesh": mesh}}
 
         class State:
@@ -2831,6 +2837,7 @@ class TestPointingAtAnAccessory:
 
     def _slot_with_accessory(self):
         class Slot:
+            analysis = None
             mesh_cache = {
                 "accessory:Wedge#3": {"mesh": {"vertices": [], "indices": []}},
                 "brokenTimber#0": {"mesh": {"vertices": [], "indices": []}},
