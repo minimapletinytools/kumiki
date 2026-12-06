@@ -32,6 +32,8 @@ const SUITES = [
     { name: 'app:projects', core: true, seconds: 1, covers: 'open, make and close projects' },
     { name: 'app:tabs-and-editors', core: true, seconds: 9, covers: 'tabs, source editor, read-only files' },
     { name: 'app:log', core: true, seconds: 19, covers: 'build errors, the log' },
+    { name: 'app:finishing', seconds: 30, covers: 'the "finishing design" notice', paths: [
+        'kigumi/frame-view-session.js', 'kigumi/webview/viewer-app.js', 'kigumi/webview/viewer.css'] },
     { name: 'app:drawings', seconds: 89, covers: 'drawings, measurements', paths: [
         'kigumi/webview/viewer-drawings.js', 'kigumi/webview/drawing-*.js', 'kigumi/webview/measure*.js',
         'kigumi/webview/viewer-measuring.js', 'kigumi/webview/scale-ruler.js', 'kigumi/webview/dimension-text.js',
