@@ -51,7 +51,9 @@ module.exports = {
         // A reload cancels the running job and starts another; the notice follows the new one, staying up
         // if the new one starts before the old one's end arrives. A run can be quicker than a poll, so
         // each time the notice comes or goes is recorded as it happens.
-        const runs = () => new Set(logEntries().map((entry) => /finishing work in the background \((finishing-\d+)\)/.exec(entry.text))
+        // This frame's runs: another frame's runner numbers its own from 1 too.
+        const runs = () => new Set(logEntries().filter((entry) => entry.text.includes(path.basename(file)))
+            .map((entry) => /finishing work in the background \((finishing-\d+)\)/.exec(entry.text))
             .filter(Boolean).map((match) => match[1]));
         // The notice can show before the first run's line is logged.
         await waitFor(() => (runs().size ? true : null), { timeoutMs: 30000 }).catch(() => null);
