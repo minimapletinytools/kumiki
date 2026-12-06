@@ -21,13 +21,24 @@ module.exports = {
             shown && shown.text === 'finishing design...' && shown.pointerEvents === 'none' && shown.corner, JSON.stringify(shown));
         await capture('finishing-notice');
 
-        // A reload cancels the running job and starts another; the notice follows the new one.
-        await inShell(`${viewDoc}.querySelector('kigumi-app').requestRefresh()`);
-        const hidden = () => notice().then((now) => now === null);
-        const between = await waitFor(hidden, { timeoutMs: 120000, intervalMs: 100 }).catch(() => false);
-        const again = between && await waitFor(notice, { timeoutMs: 120000, intervalMs: 100 }).catch(() => null);
-        const gone = again && await waitFor(hidden, { timeoutMs: 300000, intervalMs: 500 }).catch(() => false);
+        // A reload cancels the running job and starts another; the notice follows the new one. A run can be
+        // quicker than a poll, so each time it comes or goes is recorded as it happens.
+        await inShell(`(() => {
+            const doc = ${viewDoc};
+            const seen = doc.defaultView.__finishingSeen = [];
+            new MutationObserver(() => {
+                const now = Boolean(doc.getElementById('finishing-notice'));
+                if (seen.at(-1) !== now) seen.push(now);
+            }).observe(doc.body, { childList: true, subtree: true });
+            doc.querySelector('kigumi-app').requestRefresh();
+        })()`);
+        const seen = () => inShell(`${viewDoc}.defaultView.__finishingSeen`);
+        // Hidden, shown again, then hidden for good.
+        const done = await waitFor(async () => {
+            const now = await seen();
+            return now && now.indexOf(true, now.indexOf(false)) > 0 && now.at(-1) === false && !(await notice()) ? now : null;
+        }, { timeoutMs: 300000, intervalMs: 500 }).catch(() => null);
         check('a reload while they run hides it, shows it for the new run, and it goes once that run is done',
-            Boolean(gone), JSON.stringify({ between, again }));
+            Boolean(done), JSON.stringify(done || await seen()));
     },
 };
