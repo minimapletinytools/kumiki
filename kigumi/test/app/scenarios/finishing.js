@@ -21,11 +21,17 @@ module.exports = {
             shown && shown.text === 'finishing design...' && shown.pointerEvents === 'none' && shown.corner, JSON.stringify(shown));
         await capture('finishing-notice');
 
-        // A reload cancels the running job and starts another; the notice follows the new one. A run can be
-        // quicker than a poll, so each time it comes or goes is recorded as it happens.
+        // A reload cancels the running job and starts another; the notice follows the new one, staying up
+        // if the new one starts before the old one's end arrives. A run can be quicker than a poll, so
+        // each time the notice comes or goes is recorded as it happens.
+        const runs = () => new Set(logEntries().map((entry) => /finishing work in the background \((finishing-\d+)\)/.exec(entry.text))
+            .filter(Boolean).map((match) => match[1]));
+        // The notice can show before the first run's line is logged.
+        await waitFor(() => (runs().size ? true : null), { timeoutMs: 30000 }).catch(() => null);
+        const before = runs();
         await inShell(`(() => {
             const doc = ${viewDoc};
-            const seen = doc.defaultView.__finishingSeen = [];
+            const seen = doc.defaultView.__finishingSeen = [true];
             new MutationObserver(() => {
                 const now = Boolean(doc.getElementById('finishing-notice'));
                 if (seen.at(-1) !== now) seen.push(now);
@@ -33,12 +39,13 @@ module.exports = {
             doc.querySelector('kigumi-app').requestRefresh();
         })()`);
         const seen = () => inShell(`${viewDoc}.defaultView.__finishingSeen`);
-        // Hidden, shown again, then hidden for good.
+        const newRun = () => [...runs()].find((id) => !before.has(id));
+        // A new run started, and the notice went once it was done.
         const done = await waitFor(async () => {
             const now = await seen();
-            return now && now.indexOf(true, now.indexOf(false)) > 0 && now.at(-1) === false && !(await notice()) ? now : null;
+            return newRun() && now && now.at(-1) === false && !(await notice()) ? { before: [...before], run: newRun(), seen: now } : null;
         }, { timeoutMs: 300000, intervalMs: 500 }).catch(() => null);
-        check('a reload while they run hides it, shows it for the new run, and it goes once that run is done',
+        check('a reload while they run shows it for the new run, and it goes once that run is done',
             Boolean(done), done ? JSON.stringify(done) : `${JSON.stringify(await seen())}; the log: ${logEntries()
                 .filter((entry) => /finishing|refresh|[Bb]uilt|job/.test(entry.text)).slice(-15).map((entry) => entry.text).join(' | ')}`);
     },

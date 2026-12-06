@@ -146,8 +146,10 @@ app.whenReady().then(async () => {
         check('the camera controls are at the bottom right', corner.every((gap) => gap >= 0 && gap < 20), corner.join());
 
         await openList('timbers');
-        // The canvas shows before the frame is built; its timbers come with the build.
-        await wait(`${view}.querySelectorAll('.compact-list-row').length >= 2 || null`, 240000);
+        // The canvas shows before the frame is built; its timbers' rows, then their meshes (which a tap
+        // selects), come with the build.
+        await wait(`(() => { const app = ${view}.querySelector('kigumi-app');
+            return app.layers.timbers.length >= 2 && app.layers.timbers.every(({ key }) => app.sceneManager.has(key)) || null; })()`, 240000);
         const timbers = await rows();
         await tap(1);
         const one = await settled(1);
