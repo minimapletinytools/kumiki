@@ -39,6 +39,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Added
+- In the browser, Python runs in workers of its own: a frame busy in a long finishing routine no longer holds up opening another frame or switching project. A spare worker starts when the first is busy.
 - A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
   GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
 - The browser version has the Kigumi logo in its top left corner.

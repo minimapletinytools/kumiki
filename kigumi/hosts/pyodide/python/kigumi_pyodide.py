@@ -1,8 +1,8 @@
-"""Kigumi's Python, inside Pyodide, for the browser version's worker (hosts/pyodide/worker/).
+"""Kigumi's Python, inside Pyodide, for the browser version's Python workers (worker/python-worker.js).
 
 Kigumi's core runs Python as processes: one-shot commands (`python -c`, `-m module`, a script) and
 the long-running runner (runner.py), which reads requests from stdin and writes replies to stdout.
-In Pyodide there are no processes, so the worker's child_process stand-in calls these instead:
+In Pyodide there are no processes, so a Python worker calls these instead:
 `run_command` for a one-shot command, and a `RunnerSession` per runner, fed one request at a time.
 
 Pyodide has no threads either: the runner's background jobs run after each reply instead.
