@@ -28,7 +28,7 @@ test('core has a suite on the app and in VS Code; what needs another checkout ru
     expect(core.some((name) => name.startsWith('app:'))).toBe(true);
     expect(core.some((name) => name.startsWith('vscode:'))).toBe(true);
     expect(choose(['all']).map((suite) => suite.name)).not.toContain('web:mcp');
-    expect(choose(['web']).map((suite) => suite.name)).toEqual(['web:browser', 'web:phone', 'web:share']);
+    expect(choose(['web']).map((suite) => suite.name)).toEqual(['web:browser', 'web:phone', 'web:share', 'web:pool']);
     expect(choose(['web:mcp']).map((suite) => suite.name)).toEqual(['web:mcp']);
     expect(() => choose(['nope'])).toThrow(/No integration suite/);
 });

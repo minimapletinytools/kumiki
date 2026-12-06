@@ -127,6 +127,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.disassemblyMultiplier = 1.5;
         this.assemblyData = null;
         this.assemblySolving = false;
+        // Whether the frame's finishing routines are running (frame-view-session.js finishingState).
+        this.finishingRunning = false;
         this.assemblyScrubValue = 0;
         this._assemblyOffsetsByKey = new Map();
         this._assemblyRotationsByKey = new Map();
@@ -341,6 +343,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                     <span class="scale-ruler-label"></span>
                     <div class="scale-ruler-bar"></div>
                 </div>
+                ${this.finishingRunning
+                    ? html`<div id="finishing-notice" role="status">${t('viewer.finishing')}<span class="finishing-dots"
+                        aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></div>`
+                    : nothing}
                 ${this.showNavigationHint && !compact ? html`<div id="hint">${navigationHint}</div>` : nothing}
                 ${this.renderAssemblyTimeline()}
                 ${this.renderMemberContextMenu()}
@@ -385,8 +391,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.setupThreeScene();
         window.addEventListener('message', this.onWindowMessage);
         listenForForm((form) => this.setFormFactor(form));
+        this._defaultViewerSettings = this.collectViewerSettingsPayload();
         this.applyPersistedViewerSettings(INITIAL_PAYLOAD.viewerSettings || null);
         this.setViewerOptions(INITIAL_PAYLOAD.viewerOptions);
+        this._markViewerSettingsSaved();
         this.setViewPhase(ViewerPhase.WAITING_FOR_RUNNER, t('viewer.chrome.loading.raisingFrame'), { refreshToken: 0 });
         void this.beginPayloadApplication(INITIAL_PAYLOAD);
         
@@ -1607,13 +1615,19 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 close: () => this.closeSTLPlacement() });
             return;
         }
+        if (message.type === 'viewerSettingsSaved') {
+            this._onViewerSettingsSaved(message);
+            return;
+        }
         if (message.type === 'viewerState') {
             if (Object.prototype.hasOwnProperty.call(message, 'frame') || Object.prototype.hasOwnProperty.call(message, 'geometry')) this.closeSTLPlacement();
             const uiState = this.normalizeUiState(message.uiState || null);
-            if (message.viewerSettings && typeof message.viewerSettings === 'object') {
+            const savedSettings = message.viewerSettings && typeof message.viewerSettings === 'object';
+            if (savedSettings) {
                 this.applyPersistedViewerSettings(message.viewerSettings);
             }
             this.setViewerOptions(message.viewerOptions || null);
+            if (savedSettings) this._markViewerSettingsSaved();
             const hasPayload = Object.prototype.hasOwnProperty.call(message, 'frame') ||
                 Object.prototype.hasOwnProperty.call(message, 'geometry') ||
                 Object.prototype.hasOwnProperty.call(message, 'profiling');
@@ -1772,6 +1786,12 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             this.setAssemblyData(ASSEMBLY_PREVIEW_ENABLED
                 ? AssemblyTimeline.normalizeAssemblyPayload(message.payload)
                 : null);
+            return;
+        }
+
+        if (message.type === 'finishingState') {
+            this.finishingRunning = message.running === true;
+            this.requestUpdate();
             return;
         }
 
@@ -2014,8 +2034,41 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
 
     saveViewerSettings() {
         if (vscode) {
-            vscode.postMessage({ type: 'requestSaveViewerSettings', settings: this.collectViewerSettingsPayload() });
+            this._pendingViewerSettings = this.collectViewerSettingsPayload();
+            vscode.postMessage({ type: 'requestSaveViewerSettings', settings: this._pendingViewerSettings });
         }
+    }
+
+    /** Put every option back to its default; saving keeps it. */
+    resetViewerSettings() {
+        if (this._defaultViewerSettings) {
+            this.applyPersistedViewerSettings(this._defaultViewerSettings);
+            this.requestUpdate();
+        }
+    }
+
+    _markViewerSettingsSaved(payload = this.collectViewerSettingsPayload()) {
+        this._savedViewerSettings = JSON.stringify(payload);
+        this.requestUpdate();
+    }
+
+    /** Whether the options differ from what was last saved (or loaded). */
+    viewerSettingsChanged() {
+        return this._savedViewerSettings !== undefined
+            && JSON.stringify(this.collectViewerSettingsPayload()) !== this._savedViewerSettings;
+    }
+
+    viewerSettingsAreDefault() {
+        return !this._defaultViewerSettings
+            || JSON.stringify(this.collectViewerSettingsPayload()) === JSON.stringify(this._defaultViewerSettings);
+    }
+
+    _onViewerSettingsSaved(message) {
+        if (!message.ok) return;
+        this._markViewerSettingsSaved(this._pendingViewerSettings || this.collectViewerSettingsPayload());
+        this.viewerSettingsJustSaved = true;
+        clearTimeout(this._savedNoteTimer);
+        this._savedNoteTimer = setTimeout(() => { this.viewerSettingsJustSaved = false; this.requestUpdate(); }, 2500);
     }
 
     exportFiles() {

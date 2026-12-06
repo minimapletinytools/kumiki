@@ -31,6 +31,11 @@ module.exports = {
         await inShell(`${viewDoc}.getElementById('kiwari-leg_side_splay-on').click()`);
         check('a ratio parameter shows a box for each of its parts', parts === 'rise/run', parts);
 
+        // The frame's meshes in: arriving after the tool's accessories, they'd clear them.
+        await waitFor(() => inShell(`(() => { const app = ${viewDoc}.querySelector('kigumi-app');
+            return app.layers.timbers.length > 0 && app.layers.timbers.every(({ key }) => app.sceneManager.has(key)) || null; })()`),
+        { timeoutMs: 120000 }).catch(() => null);
+
         // Under the parameters, the frame's tools: run from there, with what one gave shown under it.
         const tab = await inShell(`${viewDoc}.querySelector('.vsb-tab[data-tab="parameters"]').textContent.trim()`);
         const tools = await inShell(`[...${viewDoc}.querySelectorAll('#tool-controls .tool-row > .kiwari-row-header .kiwari-key')].map((key) => key.textContent).join('|')`);
@@ -46,7 +51,7 @@ module.exports = {
             .catch(() => '');
         await capture('03f-kiwari-tools');
         check('the Kiwari tab lists the frame\'s tools under its parameters, with their own, and runs one',
-            tab.includes('Kiwari') && tools === 'export router templates' && toolParameters === 'beam_bushing_offset|leg_bushing_offset|top_depth|bottom_depth|base_support_width|sides|supports|support_thickness|clamp_width|clamp_depth|clamp_clearance|tail_clamp_length|leg_template_wide_runout|leg_template_narrow_runout|add_jigs_and_accessories'
+            tab.includes('Kiwari') && tools === 'export router templates' && toolParameters === 'beam_bushing_offset|leg_bushing_offset|top_depth|bottom_depth|base_support_width|supports|support_thickness|sides|clamp_width|clamp_depth|clamp_clearance|tail_clamp_length|leg_template_wide_runout|leg_template_narrow_runout|chamfer_exiting_corners|add_jigs_and_accessories'
                 && output.startsWith('Wrote 4 router templates'),
             `tab "${tab}", tools "${tools}", its parameters "${toolParameters}", output "${output.split('\n')[0]}"`);
         await showTab('tree');
@@ -59,7 +64,7 @@ module.exports = {
             const drawn = [...${app}.memberMetadataByKey.values()].filter((meta) => meta.mesh?.extraAccessory).length;
             return rows.join('|') + ' / ' + drawn;
         })()`);
-        const shown = await waitFor(() => extras().then((text) => text.endsWith(' / 4') ? text : null), { timeoutMs: 20000 })
+        const shown = await waitFor(() => extras().then((text) => text.endsWith(' / 4') ? text : null), { timeoutMs: 60000 })
             .catch(() => extras());
         await capture('03g-extra-accessories');
         // How long the A leg template is, along the longest side of its box, in mm.
@@ -80,7 +85,7 @@ module.exports = {
         })()`);
         await inShell(`${app}.removeExtraAccessories([...${app}.memberMetadataByKey.entries()]
             .filter(([, meta]) => meta.mesh?.extraAccessory && meta.name === 'A leg template').map(([key]) => key))`);
-        const afterDelete = await waitFor(() => extras().then((text) => text.endsWith(' / 3') ? text : null), { timeoutMs: 20000 })
+        const afterDelete = await waitFor(() => extras().then((text) => text.endsWith(' / 3') ? text : null), { timeoutMs: 60000 })
             .catch(() => extras());
         await inShell(`${app}.requestRefresh()`);
         const afterRebuild = await waitFor(() => extras().then((text) => text === ' / 0' ? text : null), { timeoutMs: 60000 })

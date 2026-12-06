@@ -3,6 +3,7 @@
 //   dist/index.html            the app's shell page, with the page scripts (page/) before shell.js
 //   dist/auth.html             where signing in to the agent's account comes back to
 //   dist/worker.js             Kigumi's core and its Node stand-ins (worker/), bundled
+//   dist/python-worker.js      a Python worker (worker/python-worker.js): kumiki in Pyodide
 //   dist/webview/              the shell, explorer, viewer and editor pages and their assets
 //   dist/page/                 the page's scripts: the worker connection and the projects page
 //   dist/kigumi-files.json     files the core and Python read at run time (runner.py, templates, ...),
@@ -107,6 +108,18 @@ await esbuild.build({
         },
     }],
     external: ['electron'],
+    logLevel: 'warning',
+    sourcemap: 'linked',
+});
+
+// A Python worker, started by the core's (worker/python-pool.js): one or more run kumiki.
+await esbuild.build({
+    entryPoints: [path.join(HERE, 'worker/python-worker.js')],
+    outfile: path.join(OUT, 'python-worker.js'),
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    target: 'es2022',
     logLevel: 'warning',
     sourcemap: 'linked',
 });

@@ -32,12 +32,16 @@ const SUITES = [
     { name: 'app:projects', core: true, seconds: 1, covers: 'open, make and close projects' },
     { name: 'app:tabs-and-editors', core: true, seconds: 9, covers: 'tabs, source editor, read-only files' },
     { name: 'app:log', core: true, seconds: 19, covers: 'build errors, the log' },
+    { name: 'app:finishing', seconds: 30, covers: 'the "finishing design" notice', paths: [
+        'kigumi/frame-view-session.js', 'kigumi/webview/viewer-app.js', 'kigumi/webview/viewer.css'] },
     { name: 'app:drawings', seconds: 89, covers: 'drawings, measurements', paths: [
         'kigumi/webview/viewer-drawings.js', 'kigumi/webview/drawing-*.js', 'kigumi/webview/measure*.js',
         'kigumi/webview/viewer-measuring.js', 'kigumi/webview/scale-ruler.js', 'kigumi/webview/dimension-text.js',
         'kigumi/webview/highlights.js', 'kigumi/webview/feature-states.js', 'kigumi/webview/hover-state.js',
         'kumiki/drawings/**', 'kumiki/viewer/picking.py', 'hidden_structures/my_cute_frame_drawing_test.py',
         'patterns/structures/my_cute_frame.py'] },
+    { name: 'app:options-save', seconds: 20, covers: 'the viewer options\' save and reset', paths: [
+        'kigumi/webview/viewer-app.js', 'kigumi/webview/viewer-panels.js', 'kigumi/webview/styles/options.css'] },
     { name: 'app:layout-edit', seconds: 30, covers: 'editing a drawing\'s layout', paths: [
         'kigumi/webview/viewer-layout-editing.js', 'kigumi/webview/viewport-layout.js', 'kumiki/drawings/layout.py',
         'hidden_structures/my_cute_frame_drawing_test.py'] },
@@ -81,6 +85,8 @@ const SUITES = [
         'kigumi/webview/touch-navigation.js'] },
     { name: 'web:share', seconds: 40, covers: 'share links', paths: [
         'kigumi/hosts/pyodide/**', 'kigumi/publishes.js'] },
+    { name: 'web:pool', seconds: 45, covers: 'browser: a busy frame doesn\'t hold up others', paths: [
+        'kigumi/hosts/pyodide/**', 'kigumi/runner-session.js', 'kigumi/frame-view-session.js'] },
     { name: 'web:mcp', covers: 'browser MCP', needs: 'a kigumi-backend checkout (KIGUMI_BACKEND_DIR)' },
 ];
 
