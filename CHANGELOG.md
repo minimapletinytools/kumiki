@@ -20,6 +20,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   The keyed lap's key slots take it too.
 - The plain butt joints and the plain butt splice take print clearance on the butting end.
 - `Frame.with_drawings(drawings)`: the frame with drawings added, checking only those against its timbers.
+- Any kiwari parameter takes `hidden=True`, which keeps it off the kiwari pane; the frame still reads it.
+- Dovetailed sawhorse router templates: `clamp_clearance` is hidden. New defaults: `top_depth` 7 mm,
+  `supports` 1, `clamp_depth` 9 mm, runouts 40 mm wide and 20 mm narrow, bushing offsets 1/4" (beam) and
+  7/16" (leg).
 
 #### Changed
 - **Breaking:** a `CutTimber` and a `Frame` can't be changed once made. A `CutTimber` refuses assignment to its

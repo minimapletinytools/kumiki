@@ -261,24 +261,24 @@ def tail_template(face: CrossSection, offset: Numeric, thickness: Numeric) -> Cu
 # plane, and for its tail, routed from the leg's inner face: the export tool's parameters. Both trace
 # the dovetail's wide face, where the bit is widest in the socket and narrowest round the tail.
 ROUTER_TEMPLATE = kiwari(
-    beam_bushing_offset=kiwari.length(inches(0), about="The guide bushing's radius less the bit's at the widest point of the cut"),
-    leg_bushing_offset=kiwari.length(inches(3, 16), about="The guide bushing's radius less the bit's at the narrowest point of the cut"),
-    top_depth=kiwari.length(inches(1, 2), minimum=0, about="The templates' thickness: the beam template's above the neck's plane, the leg template's behind the wide face"),
+    beam_bushing_offset=kiwari.length(inches(1, 4), about="The guide bushing's radius less the bit's at the widest point of the cut"),
+    leg_bushing_offset=kiwari.length(inches(7, 16), about="The guide bushing's radius less the bit's at the narrowest point of the cut"),
+    top_depth=kiwari.length(mm(7), minimum=0, about="The templates' thickness: the beam template's above the neck's plane, the leg template's behind the wide face"),
     bottom_depth=kiwari.length(inches(1), minimum=0, about="How far the beam template runs below the neck's plane, down onto the beam it sits on"),
     base_support_width=kiwari.length(inches(2), minimum=0, about="How wide the beam template is round its opening"),
-    supports=kiwari.count(0, minimum=0, about="How many strips to leave across the socket template's opening, as supports, "
+    supports=kiwari.count(1, minimum=0, about="How many strips to leave across the socket template's opening, as supports, "
                                                 "running along its left and right sides"),
     support_thickness=kiwari.length(mm(5), minimum=0, about="Each support's width"),
     sides=kiwari.choice(TemplateSides, TemplateSides.FOUR_SIDED,
                         about="Which sides of the socket template's opening guide the router: 2 sided guides the "
                               "flanks only and is open between them down to the bottom of the cut, without corner chamfers"),
     clamp_width=kiwari.length(inches(1, 2), minimum=0, about="How wide each clamp slot is, to fit the clamp's jaw"),
-    clamp_depth=kiwari.length(inches(3, 8), minimum=0, about="How deep each clamp slot is, into the template's router side"),
-    clamp_clearance=kiwari.length(inches(1, 4), minimum=0, about="How far the socket template's clamp slots stop short of its opening"),
+    clamp_depth=kiwari.length(mm(9), minimum=0, about="How deep each clamp slot is, into the template's router side"),
+    clamp_clearance=kiwari.length(inches(1, 4), minimum=0, hidden=True, about="How far the socket template's clamp slots stop short of its opening"),
     tail_clamp_length=kiwari.length(inches(1), minimum=0, about="How far the tail template's clamp slot runs in from its top end"),
-    leg_template_wide_runout=kiwari.length(mm(25), minimum=0, about="How far the leg template runs on past the socket "
+    leg_template_wide_runout=kiwari.length(mm(40), minimum=0, about="How far the leg template runs on past the socket "
                                                                     "at its wide end, along the leg, so the bit doesn't leave it"),
-    leg_template_narrow_runout=kiwari.length(mm(5), minimum=0, about="The same at its narrow end"),
+    leg_template_narrow_runout=kiwari.length(mm(20), minimum=0, about="The same at its narrow end"),
     chamfer_exiting_corners=kiwari.flag(True, about="Chamfer the socket template opening's corners, 10 mm along its ends "
                                                     "(across the dovetail) and 5 mm along its sides, to prevent blowout "
                                                     "at the corners where the router leaves the wood. Remove the "

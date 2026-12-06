@@ -352,6 +352,7 @@ Declare with `kiwari.length`, `.angle`, `.count`, `.number`, `.flag`, `.text`,
 in boxes named by `parts`, e.g. `kiwari.ratio((1, 6), parts=("rise", "run"))`).
 Read back with the matching accessor: `k.length("seat_height")`,
 `k.count("legs")`, `k.choice("butt_end")`, `k.ratio("slope")` (rise over run). 
+Any of them takes `hidden=True` to keep it off the panel; the frame still reads it.
 
 The user types `450mm`, `18in`, `1 1/4"` or `2'6"` and the panel reads it; a bare
 number takes whichever unit the viewer is set to. Formulas are not supported.

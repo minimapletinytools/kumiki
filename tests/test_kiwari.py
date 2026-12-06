@@ -361,3 +361,18 @@ def test_a_ratios_payload_names_its_parts_and_round_trips() -> None:
     edited = k.resolve({"slope": {"value": {"rise": 2.0, "run": 6.0}}})
     assert edited.changed_from_defaults() == ("slope",)
     assert k.resolve(edited.to_payload()["applied"]).ratio("slope") == pytest.approx(1 / 3)
+
+
+# --- hidden: kept off the panel ----------------------------------------------
+
+
+def test_a_hidden_parameter_is_read_but_not_sent_to_the_panel() -> None:
+    k = kiwari(
+        shown=kiwari.length(mm(10)),
+        kept_back=kiwari.length(mm(5), hidden=True),
+    ).resolve({"kept_back": mm(6)})
+    assert k.length("kept_back") == mm(6)
+    payload = k.to_payload()
+    assert [entry["key"] for entry in payload["schema"]] == ["shown"]
+    assert list(payload["applied"]) == ["shown"]
+    assert payload["changed"] == []
