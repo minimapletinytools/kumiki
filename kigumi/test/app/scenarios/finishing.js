@@ -5,7 +5,7 @@ const path = require('path');
 
 module.exports = {
     name: 'finishing',
-    async run({ check, inShell, waitFor, capture, openFrame, viewDoc, REPO }) {
+    async run({ check, inShell, waitFor, capture, openFrame, viewDoc, REPO, logEntries }) {
         await openFrame(path.join(REPO, 'patterns', 'structures', 'learn_to_timber_frame_shed.py'));
         const notice = () => inShell(`(() => {
             const doc = ${viewDoc};
@@ -39,6 +39,7 @@ module.exports = {
             return now && now.indexOf(true, now.indexOf(false)) > 0 && now.at(-1) === false && !(await notice()) ? now : null;
         }, { timeoutMs: 300000, intervalMs: 500 }).catch(() => null);
         check('a reload while they run hides it, shows it for the new run, and it goes once that run is done',
-            Boolean(done), JSON.stringify(done || await seen()));
+            Boolean(done), done ? JSON.stringify(done) : `${JSON.stringify(await seen())}; the log: ${logEntries()
+                .filter((entry) => /finishing|refresh|[Bb]uilt|job/.test(entry.text)).slice(-15).map((entry) => entry.text).join(' | ')}`);
     },
 };
