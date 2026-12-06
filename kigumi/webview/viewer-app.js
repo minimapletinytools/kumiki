@@ -127,6 +127,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.disassemblyMultiplier = 1.5;
         this.assemblyData = null;
         this.assemblySolving = false;
+        // Whether the frame's finishing routines are running (frame-view-session.js finishingState).
+        this.finishingRunning = false;
         this.assemblyScrubValue = 0;
         this._assemblyOffsetsByKey = new Map();
         this._assemblyRotationsByKey = new Map();
@@ -341,6 +343,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                     <span class="scale-ruler-label"></span>
                     <div class="scale-ruler-bar"></div>
                 </div>
+                ${this.finishingRunning
+                    ? html`<div id="finishing-notice" role="status">${t('viewer.finishing')}<span class="finishing-dots"
+                        aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></div>`
+                    : nothing}
                 ${this.showNavigationHint && !compact ? html`<div id="hint">${navigationHint}</div>` : nothing}
                 ${this.renderAssemblyTimeline()}
                 ${this.renderMemberContextMenu()}
@@ -1780,6 +1786,12 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             this.setAssemblyData(ASSEMBLY_PREVIEW_ENABLED
                 ? AssemblyTimeline.normalizeAssemblyPayload(message.payload)
                 : null);
+            return;
+        }
+
+        if (message.type === 'finishingState') {
+            this.finishingRunning = message.running === true;
+            this.requestUpdate();
             return;
         }
 
