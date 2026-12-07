@@ -1,8 +1,8 @@
 # Last checked on kumiki 0.9.12
 """Purpose
 -------
-Study a complete shed frame with floor framing, wall braces, and a paired-rafter roof. Based on
-Jack Sobon's iconic 12x16 shed.
+Based on Jack Sobon's iconic 12x16 shed. Study a complete shed frame with floor framing, wall
+braces, and a paired-rafter roof.
 
 Concepts demonstrated — overview
 -------------------------------
