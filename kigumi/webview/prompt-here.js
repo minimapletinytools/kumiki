@@ -74,11 +74,14 @@ export class PromptHere {
      * @param {(key: string) => string} options.t
      * @param {() => {label: string, selection: object}} options.about  what is selected now
      * @param {(request: {text: string, selection: object}) => void} options.send
+     * @param {(request: {text: string, selection: object}) => void} options.copy  copy it as a prompt for another agent
      */
-    constructor(view, { t, about, send }) {
+    constructor(view, { t, about, send, copy }) {
         this.view = view;
         this.about = about;
         this.send = send;
+        this.copy = copy;
+        this.t = t;
         this.place = null;
 
         this.button = document.createElement('button');
@@ -101,7 +104,16 @@ export class PromptHere {
         this.sendButton = document.createElement('button');
         this.sendButton.type = 'submit';
         this.sendButton.textContent = t('viewer.promptHere.send');
-        this.box.append(this.label, this.input, this.sendButton);
+        this.copyButton = document.createElement('button');
+        this.copyButton.type = 'button';
+        this.copyButton.className = 'prompt-here-copy';
+        this.copyButton.textContent = t('viewer.promptHere.copy');
+        this.copyButton.title = t('viewer.promptHere.copyTitle');
+        this.copyButton.addEventListener('click', () => this.copyPrompt());
+        const actions = document.createElement('div');
+        actions.className = 'prompt-here-actions';
+        actions.append(this.sendButton, this.copyButton);
+        this.box.append(this.label, this.input, actions);
         this.box.addEventListener('submit', (event) => {
             event.preventDefault();
             this.submit();
@@ -155,6 +167,17 @@ export class PromptHere {
     /** What is selected changed: an empty box goes; one being written keeps what it is about. */
     selectionChanged() {
         if (this.isOpen && !this.input.value.trim()) this.close();
+    }
+
+    /** Copy what is typed, with what it is about, for an agent outside Kigumi. The box stays open. */
+    copyPrompt() {
+        const text = this.input.value.trim();
+        if (!text || !this.asked) return;
+        this.copy({ text, selection: this.asked.selection });
+        this.copyButton.textContent = this.t('viewer.promptHere.copied');
+        clearTimeout(this._copiedTimer);
+        this._copiedTimer = setTimeout(() => { this.copyButton.textContent = this.t('viewer.promptHere.copy'); }, 1500);
+        this.input.focus();
     }
 
     submit() {

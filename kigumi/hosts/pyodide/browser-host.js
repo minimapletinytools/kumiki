@@ -51,8 +51,9 @@ function createBrowserHost({ connection, workspaceFolder, settings, locale = 'en
             }
             return undefined;
         },
-        confirm({ message, detail, action, warning, cancel }) {
-            return connection.confirm({ message, detail, warning, action, cancel });
+        confirm({ message, detail, action, warning, cancel, copy }) {
+            return connection.confirm({ message, detail, warning, action, cancel,
+                copy: copy && { ...copy, write: (text) => connection.send({ type: 'browser:clipboard', text }) } });
         },
         async openExternal(url) {
             if (!/^https?:\/\//i.test(url)) throw new Error('Only web links can be opened.');

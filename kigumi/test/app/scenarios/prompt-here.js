@@ -4,7 +4,7 @@
 
 module.exports = {
     name: 'prompt-here',
-    async run({ check, inShell, waitFor, sleep, capture, settings, openFrame, viewDoc, FRAME }) {
+    async run({ check, inShell, waitFor, sleep, capture, settings, clipboard, openFrame, viewDoc, FRAME }) {
         await openFrame(FRAME);
         const app = `${viewDoc}.querySelector('kigumi-app')`;
         await waitFor(() => inShell(`(() => { const a = ${app};
@@ -76,6 +76,18 @@ module.exports = {
         await inShell(`${viewDoc}.querySelector('#prompt-here-box textarea').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
         const kept = await inShell(`${viewDoc}.getElementById('prompt-here-box').hidden && Boolean(${app}.selectionManager.csgFocus)`);
         check('escape closes the box and leaves the selection', kept);
+
+        // Copied for an agent outside Kigumi: what is typed and what it is about; the box stays open.
+        await open();
+        clipboard.writeText('');
+        await inShell(`(() => { const doc = ${viewDoc}; doc.querySelector('#prompt-here-box textarea').value = 'make it shorter';
+            doc.querySelector('#prompt-here-box .prompt-here-copy').click(); })()`);
+        const prompt = await waitFor(() => clipboard.readText() || null, { timeoutMs: 5000 }).catch(() => '');
+        const stillOpen = await inShell(`!${viewDoc}.getElementById('prompt-here-box').hidden`);
+        await capture('prompt-here-copied');
+        check('its copy button copies a prompt for another agent, about what is selected, and keeps the box',
+            prompt.includes('make it shorter') && prompt.includes('Front Cross') && prompt.includes('.py') && stillOpen, prompt.slice(0, 300));
+        await inShell(`${viewDoc}.querySelector('#prompt-here-box textarea').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
 
         await open();
         await write('make it longer');

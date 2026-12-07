@@ -138,8 +138,13 @@
     font: inherit;
     resize: vertical;
 }
+.prompt-here-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+}
 #prompt-here-box button {
-    align-self: end;
     padding: 3px 9px;
     border: 1px solid var(--hv-accent);
     border-radius: 4px;

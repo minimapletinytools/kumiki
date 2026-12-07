@@ -153,10 +153,13 @@ function createVscodeHost() {
             return picked ? picked.item : undefined;
         },
 
-        async confirm({ message, detail, action, warning }) {
+        async confirm({ message, detail, action, warning, copy }) {
             const text = warning ? `${detail ? `${detail}\n\n` : ''}⚠ ${warning}` : detail;
+            // A modal closes on any button: copy is one more way out.
+            const buttons = copy && copy.text ? [action, copy.label] : [action];
             const choice = await (warning ? vscode.window.showWarningMessage : vscode.window.showInformationMessage)(
-                message, { modal: true, detail: text }, action);
+                message, { modal: true, detail: text }, ...buttons);
+            if (copy && choice === copy.label) await vscode.env.clipboard.writeText(copy.text);
             return choice === action;
         },
 

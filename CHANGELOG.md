@@ -54,6 +54,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
   releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
 - An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
+- The popup after sharing a frame has Copy Link beside Open Link.
+- The prompt-here box has a copy prompt button: what you typed and what is selected, as a prompt for an agent outside Kigumi.
 - Duplicating an example or pattern with no project open copies it into the default project, setting that up the
   first time (the app and the browser).
 - While a frame's finishing routines (its drawings) run, "finishing design..." shows at the viewer's bottom right.

@@ -19,6 +19,7 @@ const TO_EXTENSION = Object.freeze([
     'copySTLPlacement',
     'askAgentToFix',
     'assemblyFailureLog',
+    'copyAgentPrompt',
     'copySelectionForAI',
     'deleteMeasurement',
     'restoreMeasurement',

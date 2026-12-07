@@ -17,6 +17,8 @@ export function setupDialogs(core) {
     // ---------------------------------------------------------------------
 
     let confirmRequest = null;
+    let confirmCopy = null;
+    let copiedTimer = null;
 
     function closeConfirm(ok) {
         if (confirmRequest === null) return;
@@ -25,7 +27,8 @@ export function setupDialogs(core) {
         $('confirm').hidden = true;
     }
 
-    function showConfirm({ requestId, message, detail, warning, action, cancel }) {
+    // `copy` ({label, done}): a button that has the core copy its text, and leaves the dialog open.
+    function showConfirm({ requestId, message, detail, warning, action, cancel, copy }) {
         closeConfirm(false);
         confirmRequest = requestId;
         $('confirm-message').textContent = message || '';
@@ -35,12 +38,24 @@ export function setupDialogs(core) {
         $('confirm-warning').hidden = !warning;
         $('confirm-ok').textContent = action || 'OK';
         $('confirm-cancel').textContent = cancel || 'Cancel';
+        confirmCopy = copy && copy.label ? copy : null;
+        clearTimeout(copiedTimer);
+        $('confirm-copy').hidden = !confirmCopy;
+        $('confirm-copy').textContent = confirmCopy ? confirmCopy.label : '';
         $('confirm').hidden = false;
         $('confirm-ok').focus();
     }
 
     $('confirm-ok').addEventListener('click', () => closeConfirm(true));
     $('confirm-cancel').addEventListener('click', () => closeConfirm(false));
+    $('confirm-copy').addEventListener('click', () => {
+        if (!confirmCopy) return;
+        const { label, done } = confirmCopy;
+        core.send({ type: 'confirm:copy', requestId: confirmRequest });
+        $('confirm-copy').textContent = done || label;
+        clearTimeout(copiedTimer);
+        copiedTimer = setTimeout(() => { $('confirm-copy').textContent = label; }, 1500);
+    });
     $('confirm').addEventListener('mousedown', (event) => {
         if (event.target === $('confirm')) closeConfirm(false);
     });
