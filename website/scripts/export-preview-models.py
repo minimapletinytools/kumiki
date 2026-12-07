@@ -40,6 +40,8 @@ def _load_frame(file_name: str, builder: str):
     """A builder from a pattern file whose name isn't a module name (it starts with a digit)."""
     import importlib.util
     spec = importlib.util.spec_from_file_location(Path(file_name).stem, ROOT / "patterns" / "structures" / file_name)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"can't load {file_name}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return getattr(module, builder)
