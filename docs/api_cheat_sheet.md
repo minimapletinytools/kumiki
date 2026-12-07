@@ -239,7 +239,7 @@ purpose, a short concept list, and implementation details. Public examples live 
 | [Wood character](../patterns/structures/ki_kanji.py) | Small sculpture; diagonal members; splined and pegged joints; curved profiles | None; source dimensions |
 | [Cross-lapped post](../patterns/structures/multi_cross_lap_post.py) | Three boards at 60-degree plan intervals; round stock; multi-member joinery | None; source dimensions and count |
 | [Oscar's shed](../patterns/structures/oscarshed.py) | Small standard timber-frame building; **single-pitch rafters** housed in unequal-height plates | None; source dimensions and counts |
-| [Timber-frame shed](../patterns/structures/learn_to_timber_frame_shed.py) | Medium standard frame; floor joists; angled braces; **paired rafters joined at the peak** with collars; shop drawings by hand | Structural counts: joists, rafter pairs, intermediate posts; sizing: footprint |
+| [12x16 timber frame shed](../patterns/structures/learn_to_timber_frame_shed.py) | Medium standard frame, after Jack Sobon's 12x16 shed; floor joists; angled braces; two doorways; **paired rafters joined at the peak** with collars; shop drawings by hand | Structural counts: joists, rafter pairs, intermediate posts; sizing: footprint |
 | [120-square-foot tiny house](../patterns/structures/tinyhouse120.py) | Medium standard frame; king posts and ridge beam; **ridge-supported rafters** with eave extensions | None; source dimensions and counts |
 | [Multiple frames: pavilion yard](../patterns/structures/multiple_frames.py) | Multiple frames in one file; roofed timber pavilion; simple building models as context | Shared model spacing/height; independent pavilion member sizes, roof rise and rafter count |
 

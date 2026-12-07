@@ -136,7 +136,7 @@ Kumiki ships example frames in `patterns/structures/` (in the installed package,
 - `coffee_table.py`: a small table.
 - `oscarshed.py`: a shed with posts on mudsills.
 - `tinyhouse120.py`: a tiny house with posts on the ground and floor beams into them.
-- `learn_to_timber_frame_shed.py`: a shed's base, floor joists and mudsill joints.
+- `learn_to_timber_frame_shed.py`: a 12x16 shed after Jack Sobon's: base, floor joists, mudsill joints, two doorways.
 - `multi_cross_lap_post.py`: a round post capped by three crossing boards, in cross laps.
 
 ## Cutting Joints
