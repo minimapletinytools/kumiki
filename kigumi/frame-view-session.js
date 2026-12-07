@@ -483,14 +483,14 @@ class FrameViewSession {
                 }
                 return;
             }
-            if (message.type === 'promptAgent') {
+            if (message.type === 'promptAgent' || message.type === 'copyAgentPrompt') {
                 const host = getHost();
                 const text = typeof message.text === 'string' ? message.text.trim() : '';
-                if (text && typeof host.promptAgent === 'function') {
-                    const sourceFile = path.relative(this.projectRoot, this.filePath) || path.basename(this.filePath);
-                    const selected = describeSelection({ ...(message.selection || {}), sourceFile });
-                    host.promptAgent({ text, full: promptAbout(text, selected), draft: `${text} @selection` });
-                }
+                const sourceFile = path.relative(this.projectRoot, this.filePath) || path.basename(this.filePath);
+                const full = () => promptAbout(text, describeSelection({ ...(message.selection || {}), sourceFile }));
+                if (!text) return;
+                if (message.type === 'copyAgentPrompt') void host.copyText(full());
+                else if (typeof host.promptAgent === 'function') host.promptAgent({ text, full: full(), draft: `${text} @selection` });
                 return;
             }
             if (message.type === 'askAgentToFix') {

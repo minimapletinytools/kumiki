@@ -1071,7 +1071,8 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
             await host.copyText(link);
             // A popup, so it is plain the frame was shared, with its link.
             const open = await host.confirm({ message: t('message.publishedTitle', { name }), detail: t('message.publishedDetail', { link }),
-                action: t('message.publishedOpen'), cancel: t('message.publishedDone'), inApp: true });
+                action: t('message.publishedOpen'), cancel: t('message.publishedDone'), inApp: true,
+                copy: { label: t('message.publishedCopy'), text: link, done: t('message.publishedCopied') } });
             if (open) await host.openExternal(link);
             outputChannel.appendLine(`[share] Shared ${name}: ${link}`);
             return link;
