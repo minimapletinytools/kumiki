@@ -27,13 +27,22 @@ OUT_DIR = ROOT / "website" / "public" / "models"
 sys.path.insert(0, str(ROOT))
 
 from kumiki.kigumi_at_home import RenderMode, _accessory_to_trimesh, _cut_timber_to_trimesh  # noqa: E402
-from patterns.structures import dovetailed_sawhorse, learn_to_timber_frame_shed, tinyhouse120  # noqa: E402
+from patterns.structures import dovetailed_sawhorse, tinyhouse120  # noqa: E402
 from patterns.mixed import mortise_and_tenon_joints_patterns  # noqa: E402
 from patterns.splice import half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns as kanawa  # noqa: E402
 from kumiki import (Frame, SingleDovetailSizeParameter, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
                     cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches, scalar)
 from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers  # noqa: E402
 from kumiki.timber import solve_frame_assembly  # noqa: E402
+
+
+def _load_frame(file_name: str, builder: str):
+    """A builder from a pattern file whose name isn't a module name (it starts with a digit)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(Path(file_name).stem, ROOT / "patterns" / "structures" / file_name)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return getattr(module, builder)
 
 # How far a joint's parts move apart, as a share of the assembled joint's size: each part keeps the
 # direction Kigumi's assembly preview takes it out in, but not the distance, which is too small to
@@ -131,7 +140,7 @@ TURNED = {"keyedlap": 45.0}
 
 # (slug, builder, how it is exploded: None for assembled, else (spread scale, adjustment or None)).
 MODELS = [
-    ("shed", learn_to_timber_frame_shed.learn_to_timber_frame_shed, None),
+    ("shed", _load_frame("12x16_shed.py", "shed_12x16"), None),
     ("tinyhouse", tinyhouse120.example, None),
     ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse, None),
     ("dovetail", half_blind_dovetail_boards, (0.5, None)),

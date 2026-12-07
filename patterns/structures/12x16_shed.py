@@ -674,7 +674,7 @@ def draw_shed(frame: Frame, finishing: Finishing) -> None:
 
 
 @frame
-def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
+def shed_12x16(k: Optional[Kiwari] = None) -> Frame:
     """Build the whole shed: floor, walls and roof, with its drawings."""
     k = SHED.resolve(k)
     base_width = k.length("base_width")
@@ -1212,6 +1212,10 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
 
     top_tenon_width_relative_to_joint = inches(13, 2)
     top_tenon_height_relative_to_joint = inches(3, 2)
+    # The plates end flush with the corner posts, so a corner post's tenon is narrower and moved 1"
+    # toward the plate's middle: 2.5" of plate past it, not 1/4".
+    corner_top_tenon_width = inches(4)
+    corner_top_tenon_inset = inches(1)
 
     # West side post-to-plate joints
     # The aligned-plane normal = Z_post × Y_plate = +Z × +Y = −X_global.
@@ -1229,10 +1233,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.LEFT,   # −localX = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(scalar(0), corner_top_tenon_inset),   # +localY = north
         peg_parameters=top_peg_params,
     )
 
@@ -1262,10 +1267,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.BACK,   # −localY = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(corner_top_tenon_inset, scalar(0)),   # +localX = south
         peg_parameters=top_peg_params,
     )
 
@@ -1277,10 +1283,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.FRONT,  # +localY = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(corner_top_tenon_inset, scalar(0)),   # +localX = north
         peg_parameters=top_peg_params,
     )
 
@@ -1310,10 +1317,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.RIGHT,  # +localX = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(scalar(0), corner_top_tenon_inset),   # +localY = south
         peg_parameters=top_peg_params,
     )
 
@@ -2129,7 +2137,7 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
 
 
 if __name__ == "__main__":
-    frame = learn_to_timber_frame_shed()
+    frame = shed_12x16()
     print(f"Successfully built frame with {len(frame.cut_timbers)} timbers and {len(frame.accessories)} accessories:")
     for ct in frame.cut_timbers:
         print(f"  - {ct.timber.ticket.path} (Length: {float(ct.timber.length):.2f}m / {float(ct.timber.length) * 39.3701 / 12:.2f} ft)")

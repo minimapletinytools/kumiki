@@ -28,6 +28,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Changed
 - The shed example is now "12x16 timber frame shed", based on Jack Sobon's iconic 12x16 shed: its top plates end at
   the gable walls, its rafter pairs are evenly spaced, and the East wall has a second doorway.
+  Its file is now `patterns/structures/12x16_shed.py` (builder `shed_12x16`), and the corner posts' tenons into the
+  plates are narrower and set in from the plates' ends, which no longer overhang them.
 - **Breaking:** a `CutTimber` and a `Frame` can't be changed once made. A `CutTimber` refuses assignment to its
   attributes, and `cuts`, `joints`, and a frame's `cut_timbers`, `accessories`, `footprints`, `drawings`, `tools` and
   `source_joints` are tuples whatever sequence was passed in. Reading, indexing and iterating are as before; `.append`,

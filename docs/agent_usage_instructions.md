@@ -136,7 +136,7 @@ Kumiki ships example frames in `patterns/structures/` (in the installed package,
 - `coffee_table.py`: a small table.
 - `oscarshed.py`: a shed with posts on mudsills.
 - `tinyhouse120.py`: a tiny house with posts on the ground and floor beams into them.
-- `learn_to_timber_frame_shed.py`: a 12x16 shed after Jack Sobon's: base, floor joists, mudsill joints, two doorways.
+- `12x16_shed.py`: a 12x16 shed after Jack Sobon's: base, floor joists, mudsill joints, two doorways.
 - `multi_cross_lap_post.py`: a round post capped by three crossing boards, in cross laps.
 
 ## Cutting Joints
@@ -235,7 +235,7 @@ A dimension's `placement` is `Auto()` (the default, placed clear of the work), `
 
 The best way to add drawings to to manually add them in code. Examples:
 - `patterns/structures/my_cute_frame.py` for a small frame
-- `patterns/structures/learn_to_timber_frame_shed.py` for a large one whose views follow its joints
+- `patterns/structures/12x16_shed.py` for a large one whose views follow its joints
 - `hidden_structures/cat_corner_cot.py` for a large one with helpers):
 
 #### What to draw
