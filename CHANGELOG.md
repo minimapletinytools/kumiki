@@ -9,6 +9,34 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Added
+- In the browser, Python runs in workers of its own: a frame busy in a long finishing routine no longer holds up opening another frame or switching project. A spare worker starts when the first is busy.
+- A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
+  GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
+- The browser version has the Kigumi logo in its top left corner.
+- Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
+  releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
+- An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
+- The popup after sharing a frame has Copy Link beside Open Link.
+- The prompt-here box has a copy prompt button: what you typed and what is selected, as a prompt for an agent outside Kigumi.
+- Duplicating an example or pattern with no project open copies it into the default project, setting that up the
+  first time (the app and the browser).
+- While a frame's finishing routines (its drawings) run, "finishing design..." shows at the viewer's bottom right.
+- The viewer options' save button is greyed out until an option changes, and says "options saved" beside it once
+  clicked. A reset button beside it puts every option back to its default (save to keep it).
+
+#### Changed
+- About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
+- The app and the browser no longer list Go to Kumiki Website in the explorer; About links to it. VS Code keeps it.
+
+#### Fixed
+- In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
+- Closing a frame, or switching project, waits at most half a second for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
+
+## [kumiki 0.9.14] - 2026-12-06
+
 ### kumiki
 
 #### Added
@@ -36,43 +64,15 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `== [...]` and `+ [...]` on them are not. Make a new one instead (`dataclasses.replace(frame, ...)`).
 - A frame's finishing work no longer checks every earlier drawing again for each one added; the shed's 31 drawings
   finish in 3.9 s in Kigumi, from 5.8 s.
+- The dovetailed sawhorse's beam router template guides all four sides by default, with its opening's corners
+  chamfered (`chamfer_exiting_corners`). `sides` picks 2 sided instead: open between the left and right rails down
+  to the bottom of the cut, so the bit can run past the ends without cutting it.
 
 #### Fixed
 - Print clearance moved a marked extrusion's bottom cap inward instead of out, leaving faces such as one wall of a through
   mortise without clearance.
 - An angled mortise and tenon's print clearance marked the box bounding its shoulder housing, so the mortise timber's
   outside faces were marked too.
-
-#### Changed
-- The dovetailed sawhorse's beam router template guides all four sides by default, with its opening's corners
-  chamfered (`chamfer_exiting_corners`). `sides` picks 2 sided instead: open between the left and right rails down
-  to the bottom of the cut, so the bit can run past the ends without cutting it.
-
-### kigumi
-
-#### Added
-- In the browser, Python runs in workers of its own: a frame busy in a long finishing routine no longer holds up opening another frame or switching project. A spare worker starts when the first is busy.
-- A ? button in the title bar opens About, in the app and the browser: the website's About text, links to GitHub, Discord and
-  GitHub Discussions, then the version and licences. The app's About Kigumi menu item opens the same window.
-- The browser version has the Kigumi logo in its top left corner.
-- Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
-  releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
-- An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
-- The popup after sharing a frame has Copy Link beside Open Link.
-- The prompt-here box has a copy prompt button: what you typed and what is selected, as a prompt for an agent outside Kigumi.
-- Duplicating an example or pattern with no project open copies it into the default project, setting that up the
-  first time (the app and the browser).
-- While a frame's finishing routines (its drawings) run, "finishing design..." shows at the viewer's bottom right.
-- The viewer options' save button is greyed out until an option changes, and says "options saved" beside it once
-  clicked. A reset button beside it puts every option back to its default (save to keep it).
-
-#### Changed
-- About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
-- The app and the browser no longer list Go to Kumiki Website in the explorer; About links to it. VS Code keeps it.
-
-#### Fixed
-- In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
-- Closing a frame, or switching project, waits at most half a second for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
 
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
 
