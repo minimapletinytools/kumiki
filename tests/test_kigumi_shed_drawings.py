@@ -40,8 +40,8 @@ def drawings():
 
 
 def test_the_frame_the_floor_and_one_drawing_per_distinct_piece(drawings):
-    assert [drawing["name"] for drawing in drawings[:2]] == ["Learn to timber frame shed", "Mudsills and floor joists"]
-    assert len(drawings) == 31
+    assert [drawing["name"] for drawing in drawings[:2]] == ["12x16 timber frame shed", "Mudsills and floor joists"]
+    assert len(drawings) == 36
 
 
 def test_every_dimension_resolves_and_settles(drawings):
