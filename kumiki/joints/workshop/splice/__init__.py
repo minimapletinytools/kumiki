@@ -24,8 +24,12 @@ from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
     cut_かなわつぎ_joint_on_aligned_timbers,
     cut_かなわつぎ,
 )
+from .diagonal_keyed_splice_joint import (
+    cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons,
+)
 
 __all__ = [
+    "cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons",
     "cut_uniform_finger_splice_joint",
     "cut_plain_butt_splice_joint_on_aligned_timbers",
     "cut_plain_splice_lap_joint_on_aligned_timbers",
