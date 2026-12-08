@@ -253,6 +253,17 @@ Joints parameters are almost always provided in local space of the timbers the j
 - In general, if there is any ambiguity, we try to match to the timber's local coordinate system.
 - Measurments taken from timber faces have the + sign pointing into the timber which is the opposite direction of its face normal axis.
 
+### Joint parameter conventions
+
+- Splices: typically located by placing the joint shoulder on timber1 a signed distance from timber1's original endk, with + going into timber1, and default 0 (as in `joint_center_relative_to_timber1_end`).n
+- Use front/top_face_on_timberX in the arrangement to determine which face parameters are relative to. Depths are taken along that face's normal axis, and widths across it. 
+- Lateral offsets are 0 at the centerline.
+- Prefer positioning and sizing relative to joint orientation, and even splitting up pairs of sizes to do this e.g. `tenon_width_relative_to_joint` and `tenon_height_relative_to_joint`
+- But if necessary, `V2` sizes and positions are (x, y) along the timber's (RIGHT, FRONT) axes, regardless of which end is being cut. Lateral offsets are 0 at the centerline.
+- Insets and depths are positive going into the timber. Typically default 0.
+- Use a fraction in [0, 1] when one amount of material is shared between two timbers (`cut_ratio`). Spell out what 0 and 1 mean.
+- Optional sizes default to `None` and are worked out from the timber.
+
 ### Assertions
 
 In general, any assumption or constraint on the input parameters should be asserted with an informative error message. 
