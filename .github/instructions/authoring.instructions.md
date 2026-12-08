@@ -233,7 +233,16 @@ joint features can be tagged and this is important for passing metadata about ea
 - each CSG feature should be given a sensible name explaining it's purpose or name in the tree, see other joints as examples.
 - half plane cuts forming joint shoulder (i.e. the part of the joint that sits flush against the timber it butts up against) are special and must be tagged as a shoulder
 - TODO other tags
-- TODO 3d printing rules
+
+#### 3d printing clearance
+
+3D printing clearance (`kumiki/csg/print_clearance.py`): mark faces with `with_print_clearance`; on export they move back by the clearance so printed parts fit.
+- Every face where two members touch gets clearance on exactly one side, so the gap is never doubled. Seats (shoulders, mortise floors) are not special.
+- The hole side takes it: the mortise, housing, socket or notch grows; the tenon, tongue or dovetail stays as drawn.
+- Where the hole side's face is the timber's own surface (uncut, or an end cut), the other member's cut face takes it instead. Wrap the joint in `with_print_clearance_on_contacts` to do this; it also unmarks faces that touch nothing.
+- Accessory holes (pegs, wedges, keys) take clearance; the accessories stay as drawn.
+- Where neither side is a hole (a miter, a lap's split face), pick one timber, usually timber A/1.
+- A joint that can't follow these rules sets `print_clearance_unsupported` on its cutting so export warns and leaves it as drawn.
 
 ### orientation conventions
 
