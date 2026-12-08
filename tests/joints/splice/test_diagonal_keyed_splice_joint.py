@@ -25,14 +25,17 @@ def _timbers(timber1_end: TimberEnd):
     return timber1, timber2
 
 
-def _cut(timber1_end=TimberEnd.TOP, diagonal=TimberLongEdge.RIGHT_FRONT, front=None):
-    timber1, timber2 = _timbers(timber1_end)
-    arrangement = SpliceJointTimberArrangement(
+def _arrangement(timber1, timber2, timber1_end=TimberEnd.TOP, front=TimberLongFace.FRONT, top=TimberLongFace.LEFT):
+    return SpliceJointTimberArrangement(
         timber1=timber1, timber2=timber2, timber1_end=timber1_end, timber2_end=TimberEnd.BOTTOM,
-        front_face_on_timber1=front,
+        front_face_on_timber1=front, top_face_on_timber1=top,
     )
+
+
+def _cut(timber1_end=TimberEnd.TOP, front=TimberLongFace.FRONT, top=TimberLongFace.LEFT):
+    timber1, timber2 = _timbers(timber1_end)
     joint = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
-        arrangement, diagonal, LAP, KEY, TENON_W, D, TENON_INSET,
+        _arrangement(timber1, timber2, timber1_end, front, top), LAP, KEY, TENON_W, D, TENON_INSET,
     )
     return timber1, timber2, joint
 
@@ -64,7 +67,7 @@ def test_halves_tenons_mortises_and_key(timber1_end):
     """Each timber keeps its half over the lap, its L tenon past it, and a mortise for the other's tenon."""
     timber1, timber2, joint = _cut(timber1_end)
     in1, in2 = _solids(timber1, timber2, joint)
-    # RIGHT_FRONT diagonal, front FRONT: timber1 keeps the (-x, +y) corner, timber2 (+x, -y).
+    # Front FRONT, top LEFT: timber1 keeps the (-x, +y) corner, timber2 (+x, -y).
     near1 = (-W / 2 + inches(1, 4), H / 2 - inches(1, 4))
     near2 = (W / 2 - inches(1, 4), -H / 2 + inches(1, 4))
 
@@ -96,10 +99,10 @@ def test_halves_tenons_mortises_and_key(timber1_end):
     assert isinstance(key, CSGAccessory)
 
 
-def test_opposite_edges_give_the_same_joint():
-    """RIGHT_FRONT and LEFT_BACK name the same split plane."""
-    a = _cut(diagonal=TimberLongEdge.RIGHT_FRONT)
-    b = _cut(diagonal=TimberLongEdge.LEFT_BACK)
+def test_front_and_top_swapped_give_the_same_joint():
+    """Which of the two faces is front and which is top doesn't change the halves."""
+    a = _cut(front=TimberLongFace.FRONT, top=TimberLongFace.LEFT)
+    b = _cut(front=TimberLongFace.LEFT, top=TimberLongFace.FRONT)
     in_a = _solids(*a)
     in_b = _solids(*b)
     for u in (-D / 2, -D - inches(3), -D - LAP - D / 2):
@@ -108,9 +111,9 @@ def test_opposite_edges_give_the_same_joint():
             assert in_a[1](u, x, y) == in_b[1](u, x, y)
 
 
-def test_front_face_picks_timber1_half():
-    """timber1 keeps the half on its front face's side."""
-    timber1, timber2, joint = _cut(front=TimberLongFace.BACK)
+def test_front_and_top_faces_pick_timber1_half():
+    """timber1 keeps the half whose outside is its front and top faces."""
+    timber1, timber2, joint = _cut(front=TimberLongFace.BACK, top=TimberLongFace.RIGHT)
     in1, _ = _solids(timber1, timber2, joint)
     assert in1(-D - inches(2), W / 2 - inches(1, 4), -H / 2 + inches(1, 4))
     assert not in1(-D - inches(2), -W / 2 + inches(1, 4), H / 2 - inches(1, 4))
@@ -118,11 +121,14 @@ def test_front_face_picks_timber1_half():
 
 def test_parameter_validation():
     timber1, timber2 = _timbers(TimberEnd.TOP)
-    arrangement = SpliceJointTimberArrangement(timber1=timber1, timber2=timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM)
-    edge = TimberLongEdge.RIGHT_FRONT
+    arrangement = _arrangement(timber1, timber2)
+    cut = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons
     with pytest.raises(ValueError):
-        cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(arrangement, edge, LAP, KEY, inches(2), D, inches(1))
+        cut(arrangement, LAP, KEY, inches(2), D, inches(1))
     with pytest.raises(ValueError):
-        cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(arrangement, edge, LAP, create_v2(LAP, inches(1, 2)), TENON_W, D, TENON_INSET)
+        cut(arrangement, LAP, create_v2(LAP, inches(1, 2)), TENON_W, D, TENON_INSET)
     with pytest.raises(ValueError):
-        cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(arrangement, edge, LAP, KEY, TENON_W, scalar(0), TENON_INSET)
+        cut(arrangement, LAP, KEY, TENON_W, scalar(0), TENON_INSET)
+    for front, top in ((TimberLongFace.FRONT, TimberLongFace.BACK), (TimberLongFace.FRONT, TimberLongFace.FRONT), (TimberLongFace.FRONT, None)):
+        with pytest.raises(ValueError):
+            cut(_arrangement(timber1, timber2, front=front, top=top), LAP, KEY, TENON_W, D, TENON_INSET)

@@ -98,7 +98,7 @@ DoubleButtJointTimberArrangement(butt_timber_1, butt_timber_2, receiving_timber,
 CornerJointTimberArrangement(timber1, timber2, timber1_end, timber2_end, front_face_on_timber1=None)
 TriCornerArrangement(timber1, timber2, timber3, timber1_end, timber2_end, timber3_end)
 CrossJointTimberArrangement(timber1, timber2, front_face_on_timber1=None)
-SpliceJointTimberArrangement(timber1, timber2, timber1_end, timber2_end, front_face_on_timber1=None)
+SpliceJointTimberArrangement(timber1, timber2, timber1_end, timber2_end, front_face_on_timber1=None, top_face_on_timber1=None)
 # ends: TimberEnd.BOTTOM/TOP
 # faces: TimberLongFace.LEFT/RIGHT/FRONT/BACK
 ```

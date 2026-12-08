@@ -6,17 +6,11 @@ from typing import List, Tuple
 
 from kumiki.timber import *
 from kumiki.construction import *
+from kumiki.construction import arrangement_error
 from kumiki.rule import *
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
-
-_EDGE_FACES = {
-    TimberLongEdge.RIGHT_FRONT: (TimberFace.RIGHT, TimberFace.FRONT),
-    TimberLongEdge.FRONT_LEFT: (TimberFace.FRONT, TimberFace.LEFT),
-    TimberLongEdge.LEFT_BACK: (TimberFace.LEFT, TimberFace.BACK),
-    TimberLongEdge.BACK_RIGHT: (TimberFace.BACK, TimberFace.RIGHT),
-}
 
 _FACE_SIGNS = {
     TimberFace.RIGHT: (1, 0),
@@ -28,7 +22,6 @@ _FACE_SIGNS = {
 
 def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     arrangement: SpliceJointTimberArrangement,
-    diagonal: TimberLongEdge,
     lap_length: Numeric,
     key_size: V2,
     stub_tenon_width: Numeric,
@@ -39,10 +32,10 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     Cut a splice where each timber end is halved along a diagonal of the cross-section,
     the halves lap, and each half ends in an L-shaped blind stub tenon.
 
-    The split plane runs along timber1's centerline through the `diagonal` edge and the
-    edge opposite it (RIGHT_FRONT and LEFT_BACK give the same joint). Timber1 keeps the
-    half whose outside includes `arrangement.front_face_on_timber1` (FRONT if None);
-    timber2 keeps the other half. All measurements are taken on timber1.
+    Timber1 keeps the half whose outside is `arrangement.front_face_on_timber1` and
+    `arrangement.top_face_on_timber1`; timber2 keeps the other half. The split plane runs
+    along timber1's centerline through the two edges that are not on either half's
+    outside corner. All measurements are taken on timber1.
 
     Along timber1, from its joint end inward:
 
@@ -60,8 +53,8 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
 
     Args:
         arrangement: Splice arrangement; the timbers must be parallel, face-aligned and
-            the same size.
-        diagonal: An edge the split plane passes through.
+            the same size. front_face_on_timber1 and top_face_on_timber1 must be set
+            and adjacent.
         lap_length: Length of each half, shoulder to shoulder.
         key_size: The key's (size along the timbers' length, size across the split plane).
             Swap them to turn the key.
@@ -106,17 +99,21 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     half_thickness = W * H / sqrt(W * W + H * H)
     arrangement_check(None if key_size[1] < half_thickness else "key_size[1] must be less than the thickness of a half")
 
-    # Timber1-local cross-section: (x, y) with +x RIGHT and +y FRONT.
-    face_a, face_b = _EDGE_FACES[diagonal]
-    diag_corner = (
-        (_FACE_SIGNS[face_a][0] + _FACE_SIGNS[face_b][0]) * W / scalar(2),
-        (_FACE_SIGNS[face_a][1] + _FACE_SIGNS[face_b][1]) * H / scalar(2),
-    )
-    off_corners = [(diag_corner[0], -diag_corner[1]), (-diag_corner[0], diag_corner[1])]
-    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    front_face = arrangement.front_face_on_timber1
+    top_face = arrangement.top_face_on_timber1
+    if front_face is None or top_face is None:
+        raise arrangement_error("arrangement.front_face_on_timber1 and top_face_on_timber1 must be set", arrangement)
     fx, fy = _FACE_SIGNS[front_face.to.face()]
-    kept1 = next(c for c in off_corners if c[0] * fx + c[1] * fy > 0)
+    tx, ty = _FACE_SIGNS[top_face.to.face()]
+    arrangement_check(
+        None if fx * tx + fy * ty == 0 else "front_face_on_timber1 and top_face_on_timber1 must be adjacent faces",
+        arrangement,
+    )
+
+    # Timber1-local cross-section: (x, y) with +x RIGHT and +y FRONT.
+    kept1 = ((fx + tx) * W / scalar(2), (fy + ty) * H / scalar(2))
     kept2 = (-kept1[0], -kept1[1])
+    diag_corner = (kept1[0], -kept1[1])
 
     # u: distance along timber1 toward its joint end, 0 at that end.
     if arrangement.timber1_end == TimberEnd.TOP:
