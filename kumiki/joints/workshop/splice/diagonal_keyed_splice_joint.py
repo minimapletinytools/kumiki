@@ -27,6 +27,7 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     stub_tenon_width: Numeric,
     stub_tenon_depth: Numeric,
     stub_tenon_distance_from_timber_1_faces: Numeric,
+    key_symmetric_stickout: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a splice where each timber end is halved along a diagonal of the cross-section,
@@ -62,6 +63,7 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
         stub_tenon_depth: How far each tenon reaches past the other timber's shoulder.
         stub_tenon_distance_from_timber_1_faces: How far the L is set in from the
             outside faces; 0 for a tenon that shows.
+        key_symmetric_stickout: How far the key sticks out past each of the two edges.
 
     Returns:
         Joint with both cut timbers and the key accessory.
@@ -90,6 +92,7 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     arrangement_check(None if w > 0 else "stub_tenon_width must be positive")
     arrangement_check(None if d >= 0 else "stub_tenon_distance_from_timber_1_faces must not be negative")
     arrangement_check(None if key_size[0] > 0 and key_size[1] > 0 else "key_size must be positive")
+    arrangement_check(None if key_symmetric_stickout >= 0 else "key_symmetric_stickout must not be negative")
     arrangement_check(None if key_size[0] < L else "key_size[0] must be less than lap_length")
     arrangement_check(
         None if (d + w) / W + (d + w) / H < 1
@@ -216,8 +219,8 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
         positive_csg=RectangularPrism(
             size=create_v2(key_size[0], key_size[1]),
             transform=Transform.identity(),
-            start_distance=-diag_length / scalar(2),
-            end_distance=diag_length / scalar(2),
+            start_distance=-diag_length / scalar(2) - key_symmetric_stickout,
+            end_distance=diag_length / scalar(2) + key_symmetric_stickout,
         ),
     )
 

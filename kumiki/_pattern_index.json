@@ -5596,7 +5596,7 @@
         ]
       },
       "relative_path": "splice/diagonal_keyed_splice_joint_patterns.py",
-      "sha256": "f19f2763d954168b90aae5c003a5a458dc78cd15aae5eab3dd47cbb93e3de861",
+      "sha256": "ffb2f3623512af3f07071398caf94ac0800bbaf82ce18abe36ea05c3891bc42e",
       "title": {
         "en": "Diagonal keyed splice",
         "ja": "\u5bfe\u89d2\u306e\u9375\u4ed8\u304d\u7d99\u304e"
@@ -6710,7 +6710,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-08T05:21:57.924100+00:00",
+  "generated_at": "2026-12-08T05:24:00.314184+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

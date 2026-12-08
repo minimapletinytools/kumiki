@@ -132,3 +132,23 @@ def test_parameter_validation():
     for front, top in ((TimberLongFace.FRONT, TimberLongFace.BACK), (TimberLongFace.FRONT, TimberLongFace.FRONT), (TimberLongFace.FRONT, None)):
         with pytest.raises(ValueError):
             cut(_arrangement(timber1, timber2, front=front, top=top), LAP, KEY, TENON_W, D, TENON_INSET)
+
+
+def test_key_symmetric_stickout():
+    """The key reaches past each diagonal edge by key_symmetric_stickout."""
+    timber1, timber2 = _timbers(TimberEnd.TOP)
+    stickout = inches(1)
+    joint = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+        _arrangement(timber1, timber2), LAP, KEY, TENON_W, D, TENON_INSET, key_symmetric_stickout=stickout,
+    )
+    key = joint.jointAccessories["key"]
+    assert isinstance(key, CSGAccessory)
+    prism = key.positive_csg
+    assert isinstance(prism, RectangularPrism)
+    half_diagonal = sqrt(W * W + H * H) / 2
+    assert safe_equality_test(prism.end_distance, half_diagonal + stickout)
+    assert safe_equality_test(prism.start_distance, -half_diagonal - stickout)
+    with pytest.raises(ValueError):
+        cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+            _arrangement(timber1, timber2), LAP, KEY, TENON_W, D, TENON_INSET, key_symmetric_stickout=-stickout,
+        )

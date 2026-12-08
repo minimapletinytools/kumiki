@@ -18,6 +18,7 @@ SPLICE = kiwari(
     lap_length=kiwari.length(inches(12), minimum=inches(4)),
     key_length=kiwari.length(inches(1), minimum=inches(1, 4)),
     key_thickness=kiwari.length(inches(1, 2), minimum=inches(1, 8)),
+    key_stickout=kiwari.length(inches(0), minimum=inches(0)),
     tenon_width=kiwari.length(inches(1, 2), minimum=inches(1, 8)),
     tenon_depth=kiwari.length(inches(1), minimum=inches(1, 8)),
     tenon_inset=kiwari.length(inches(1, 2), minimum=inches(0)),
@@ -63,6 +64,7 @@ def create_diagonal_keyed_splice_example(k: Optional[Kiwari] = None, *, position
         stub_tenon_width=k.length("tenon_width"),
         stub_tenon_depth=k.length("tenon_depth"),
         stub_tenon_distance_from_timber_1_faces=k.length("tenon_inset"),
+        key_symmetric_stickout=k.length("key_stickout"),
     )
 
     return Frame.from_joints([joint], name="Diagonal Keyed Splice Joint")
