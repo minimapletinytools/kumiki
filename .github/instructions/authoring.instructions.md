@@ -137,12 +137,13 @@ Joints involve creating CSG cuts on one or more timbers. A typical joint impleme
 9. Return a joint object containing the cuts 
 
 
-### Joint Requiremens 
+### Joint Organization Requirements 
 
 - most joint should have a `basic` variant (see `basic_joints.py`) and 
 - each joint variant should have one pattern
 - sometimes a joint can have multiple patterns for a single variant if the parameters although for significant differences
 - each joint should be documented on the website. See /joint-doc-gen skill
+
 
 ### Joint Style Guide
 
@@ -224,6 +225,15 @@ their own terms. When several pieces make one cut, name the union and leave the 
 unnamed rather than repeating the name on each.
 
 Labels are navigable paths, so try not to mess with them too much as they may break things in the future, however breaking labels is still allowed in a patch version bump.
+
+### Joint Feature Tagging Requirements
+
+joint features can be tagged and this is important for passing metadata about each feature
+
+- each CSG feature should be given a sensible name explaining it's purpose or name in the tree, see other joints as examples.
+- half plane cuts forming joint shoulder (i.e. the part of the joint that sits flush against the timber it butts up against) are special and must be tagged as a shoulder
+- TODO other tags
+- TODO 3d printing rules
 
 ### orientation conventions
 
