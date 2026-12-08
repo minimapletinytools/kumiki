@@ -2,7 +2,7 @@
 Kumiki - Diagonal keyed splice joint with blind stub tenons
 """
 
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 from kumiki.timber import *
 from kumiki.construction import *
@@ -28,6 +28,7 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     stub_tenon_depth: Numeric,
     stub_tenon_distance_from_timber_1_faces: Numeric,
     key_symmetric_stickout: Numeric = scalar(0),
+    timber1_shoulder_position_from_timber1_end: Optional[Numeric] = None,
 ) -> Joint:
     """
     Cut a splice where each timber end is halved along a diagonal of the cross-section,
@@ -38,16 +39,21 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     along timber1's centerline through the two edges that are not on either half's
     outside corner. All measurements are taken on timber1.
 
-    Along timber1, from its joint end inward:
+    Along timber1 toward its joint end:
 
         |-- D --|------- lap_length -------|-- D --|
-        timber1  timber1's half             timber2's
-        tenon    / timber2's half           tenon
-        ^ timber1's end                             ^ timber2's end
+        timber2's        the two halves      timber1's
+        tenon                                tenon
+        ^ timber2's end                             ^ timber1's end (cut here)
+                ^ timber1's shoulder       ^ timber2's shoulder
 
-    where D is `stub_tenon_depth`. Each tenon is an L following the two outside faces of
-    its half, set in from them, and runs to the split plane. It sits in a mortise in the
-    other timber, past that timber's shoulder. The timbers slide together along their length.
+    where D is `stub_tenon_depth`. Timber1's shoulder is
+    `timber1_shoulder_position_from_timber1_end` in from timber1's end, as in
+    cut_plain_splice_lap_joint_on_aligned_timbers.
+
+    Each tenon is an L following the two outside faces of its half, set in from them, and
+    runs to the split plane. It sits in a mortise in the other timber, past that timber's
+    shoulder. The timbers slide together along their length.
 
     A rectangular key crosses the split plane at the middle of the lap, running along the
     diagonal from edge to edge.
@@ -64,6 +70,9 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
         stub_tenon_distance_from_timber_1_faces: How far the L is set in from the
             outside faces; 0 for a tenon that shows.
         key_symmetric_stickout: How far the key sticks out past each of the two edges.
+        timber1_shoulder_position_from_timber1_end: Distance from timber1's end inward to
+            its shoulder. None for lap_length + stub_tenon_depth, which puts timber1's tenon
+            tip at its end.
 
     Returns:
         Joint with both cut timbers and the key accessory.
@@ -79,6 +88,7 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     D = stub_tenon_depth
     w = stub_tenon_width
     d = stub_tenon_distance_from_timber_1_faces
+    S = timber1_shoulder_position_from_timber1_end if timber1_shoulder_position_from_timber1_end is not None else L + D
 
     arrangement_check(
         None if all(
@@ -88,6 +98,10 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
         arrangement,
     )
     arrangement_check(None if L > 0 else "lap_length must be positive")
+    arrangement_check(
+        None if S >= L + D
+        else "timber1_shoulder_position_from_timber1_end must be at least lap_length + stub_tenon_depth, or timber1's tenon runs past its end"
+    )
     arrangement_check(None if D > 0 else "stub_tenon_depth must be positive")
     arrangement_check(None if w > 0 else "stub_tenon_width must be positive")
     arrangement_check(None if d >= 0 else "stub_tenon_distance_from_timber_1_faces must not be negative")
@@ -118,11 +132,11 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     kept2 = (-kept1[0], -kept1[1])
     diag_corner = (kept1[0], -kept1[1])
 
-    # u: distance along timber1 toward its joint end, 0 at that end.
+    # u: distance along timber1 toward its joint end, 0 at its tenon tip (where it is cut).
     if arrangement.timber1_end == TimberEnd.TOP:
-        u_sign, z_end = scalar(1), timber1.length
+        u_sign, z_end = scalar(1), timber1.length - (S - L - D)
     else:
-        u_sign, z_end = scalar(-1), scalar(0)
+        u_sign, z_end = scalar(-1), S - L - D
 
     def z_of(u: Numeric) -> Numeric:
         return z_end + u_sign * u

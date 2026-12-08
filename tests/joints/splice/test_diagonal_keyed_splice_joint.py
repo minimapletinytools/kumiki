@@ -32,10 +32,11 @@ def _arrangement(timber1, timber2, timber1_end=TimberEnd.TOP, front=TimberLongFa
     )
 
 
-def _cut(timber1_end=TimberEnd.TOP, front=TimberLongFace.FRONT, top=TimberLongFace.LEFT):
+def _cut(timber1_end=TimberEnd.TOP, front=TimberLongFace.FRONT, top=TimberLongFace.LEFT, shoulder=None):
     timber1, timber2 = _timbers(timber1_end)
     joint = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
         _arrangement(timber1, timber2, timber1_end, front, top), LAP, KEY, TENON_W, D, TENON_INSET,
+        timber1_shoulder_position_from_timber1_end=shoulder,
     )
     return timber1, timber2, joint
 
@@ -196,3 +197,17 @@ def test_print_clearance_moves_one_side_of_each_contact():
             loose = _cut_timber_to_trimesh(CutTimber.from_joints(timber, [joint]), local=True, clearance=clearance)
         assert loose.volume < plain.volume
         assert loose.is_watertight and len(loose.split(only_watertight=False)) == 1
+
+
+def test_shoulder_position_from_timber1_end_moves_the_joint_in():
+    """timber1's shoulder sits that far in from its end, and timber1 is cut at its tenon tip."""
+    back = inches(2)
+    timber1, timber2, joint = _cut(shoulder=LAP + D + back)
+    in1, in2 = _solids(timber1, timber2, joint)
+    on_leg = (-W / 2 + inches(3, 4), scalar(0))
+    # u is measured from timber1's original end here.
+    assert in1(-back - D / 2, *on_leg) and not in2(-back - D / 2, *on_leg)
+    assert not in1(-back / 2, *on_leg)
+    assert in2(-back / 2, *on_leg)
+    with pytest.raises(ValueError):
+        _cut(shoulder=LAP)
