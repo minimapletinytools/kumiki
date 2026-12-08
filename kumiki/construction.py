@@ -2028,6 +2028,21 @@ class SpliceJointTimberArrangement:
             return "Timbers must have parallel length axes"
         return None
 
+    def check_coaxial_and_matched(self) -> Optional[str]:
+        """Return None if the timbers are face-aligned, share a centerline and have the same cross-section, else an error message."""
+        error = self.check_face_aligned_and_parallel_axis()
+        if error is not None:
+            return error
+        length_direction = self.timber1.get_length_direction_global()
+        offset = self.timber2.get_bottom_position_global() - self.timber1.get_bottom_position_global()
+        across = offset - length_direction * safe_dot_product(offset, length_direction)
+        if not safe_zero_test_sq(safe_dot_product(across, across)):
+            return "Timbers must be coaxial (share a centerline)"
+        for direction in (self.timber1.get_width_direction_global(), self.timber1.get_height_direction_global()):
+            if not safe_equality_test(self.timber1.get_size_in_direction_3d(direction), self.timber2.get_size_in_direction_3d(direction)):
+                return "Timbers must be matched (the same cross-section)"
+        return None
+
     def check_timbers_intersect(self) -> Optional[str]:
         """Return None if the timbers, extended past their ends, overlap, else an error message."""
         return _check_timbers_intersect(self.timber1, "timber1", True, self.timber2, "timber2", True)
