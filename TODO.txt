@@ -1,118 +1,62 @@
-:: 12/4/2026 respond to starhill (need to fix perf issues)
+:: 12/7/2026 joint usage notes
+(hako tsugi)
+diagonal_keyed_splice_joint_with_blind_stub_tenons: used for splicing posts, and in "ne tsugi" a technique used for repairing the rotted bases of posts. Resists axial, shear and twisting forces
 
-	-email starhill timberworks with learn ot timber frame shed example
-		Hey, apologies for the delayed response. I've been hard at work on kumiki to improve its drawing capabilities and ease of use. Towards ease of use, I added the parameterization features you suggested and also created a browser version of the app so it's just much easier to get started with. I made designs inspired by the shed from the "learn to timber frame" book with tuning parameters. You can try it out yourself in the browser here:  Note the frame is a little complex so it make take up to a minute to load
+koshikake mechigai kama tsugi
+half-lap gooseneck splice joint: used for splicing horizontal timbers, often mudsills and purlins. Can be assembled laterally. Resists axial tension but not lateral shear forces. Resist twisting forces if a stub tenon is added.
 
-		to tune the parameters, open the "kiwari" tab. Try changing the "base length" to 8000. Again, it may take a minute to refresh
-
-		It will also generate plans for the frame and each of the members. They also take up to am minute to generate. Once generated, they will show up in the "drawing" row in the tree view. I have not spent much time refining the drawings on this frame. It's mainly there just to give you an idea of what's possible rather than something intended to be used as is.
-
-		If you'd like, I can adapt on of your designs with tunable parameters in kumiki as an example if in return you let me share it as an example (with credits) in the app.
-
-		Again, just sharing. I'm hoping to continue working on it. Building awareness is by and far the biggest challenge especially in the midst of all the new AI slop apps I have to distinguish myself from. I wouldn't want you to use this app in your own business unlessy ou actually think it's an improvmeent on your current process.
-
-
-:: 12/5/2026 kumiki overview bullet points
-
-kumiki is a programmatic CAD library for timber framing and that means designs are made as programs. 
-
-And as I'll show in this video, cocreating with an AI agent is great way to use kumiki
-
-To install, go to the website, and download the standalone app, the browser app is ok too
-
-BTW the app is called kigumi, I should probbaly go and rename it to kumiki, in any case, don't worry too much about the difference between kumiki and kigumi
-
-Inside the app, you'll open a project folder which is just a folder on your desktop if you're using the standalone app
-
-on the left, you'll see the frames in your project, any frames that were shared with you, and you'll see some example frames that ship with kumiki, and the pattern book which showcases each joint you can use
-
-the website also has some great documentation on joints
-
-kumiki frames are written in code, and if you can 
-
-but I'm not writing code anymore these days so lets talk about how to use an AI agent
-
-kumiki ships with a built in agent for convenience, and you get some free tokens if you sign in, and you currently can't buy anymore.
-
-Even if you could, you should just bring your own agent. that's right, I'm not charging any scummy subscription here. I'd rather you just use the software and have a good experience.
-
-Now I'm using teh 20 dollar claude pro subscription, but gemini and chatgpt are great too.
-
-If you're in the standalone app you'll have your agent open the project folder on your desktop. IF you're working in the browser app, you'll skip this step.
-
-The next step is to connect your agent to the kigumi MCP. MCP stands for model context protocol and basically gives the agent a set of tools to interact with the kigumi app in this case, such as building your project, and taking screenshots.
-
-Once connected, you can prompt your agent. There a lot of ways you might do this and I'd encourage you to play around.
-
-"make me a 
-
-
-another cool thing that kumiki supports is making drawings. You can do this directly in the UI and you can also do it in code.
-
-3d drawings 
-
-you can also make 2d drawings manually by clicking the timbers you want and hit draw timbers
-
-but another maybe better way to do it is to ask your agent to add drawings to your frame. 
-
-It's not perfect yet, I need to improve teh agent skill for making drawings but the early results and workable and pretty promising.
-
-I wanted to showcase a few more features in the pipeline as well. 
-
-Changing varibles in code is great, but you can also hook up parameters in the "kiwari" panel that lets you quickly reconfigure your frames
-
-Using the same 3d engine, you can have kumiki generate 3d printing jigs. So here is the sawhores designed by paul discoe. And it's best made with hand tools but I wanted to 3d print some router jigs as well. This is done using a tool in kumiki which shows up in the kiwari panel. I'll be making a video about this soon btw so like and subscribe so you don't miss out!
-
-You can also export your designs as an stl, scale them down, and offset joint faces so they fit more easily.
-
-I guess there's this secret assembly feature that doesn't always work that lets you explode some of your designs 
+(kanawa tsugi, Rebated oblique and dadoed scarf joint)
+rebated oblique and dadoed scarf joint: general purpose splice joint that resists all types of loads.
 
 
 
 
 
-:: 11/28/2026 kumiki in 15 seconds
-
-kumiki is a parametric CAD program for timber framing and woodworking
-
-designs are made as PROGRAMS 
-
-you can cocreate them with your own AI agent
-
-pick the right joint for your design from dozens of fully modeled parametrics joints 
-
-generate blueprints and plans so you can build your frame
-
-parameterize your structure and watch them grooooooooooow
-
-and you can share your designs too :)
+:: 12/7/2026 hako tsugi
 
 
+cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+  arrangement: SpliceJointArrangement,
+  diagonal: TimberLongEdge, # FRONT_RIGHT and BACK_LEFT are the same etc
+  lap_length: Numeric
+  key_size: V2, # swap dimensions to change the key orientation
+  stub_tenon_width: Numeric,
+  stub_tenon_depth: Numeric,
+  stub_tenon_distance_from_timber_1_faces: Numeric,nn
 
+)
 
-Why programmatic CAD?
+# all measurements are done relative to the centerline of timber_1
+# assert timbers are parallel
 
-- AI agents are amazing at writing code and only just ok at using programs
-- CODE can be parameterized in any way you want so designs can be extremely customizable
-- patterns are much more expressive and flexible meaning changing something like the size of your tenons does not require resizing every tenon in your frame
-- AI agents can easily extend kumiki with things like custom joints and tools
+:: 12/6/2026 rex message
+Hi Rex, love your content. I started woodworking since around the time you started your channel so it's been fun to grow together with the channel :D.
 
 
 
+:: 12/6/2026 new reddit post
 
+kumiki - A Programmatic Timber Frame Design (CAD) Tool - New version and new features!
 
-:: 11/11/202
-screw joints
+Hi all, a while back I shared Kumiki here, the free, open-source programmatic timber frame CAD tool I've been building. Thanks for all the feedback. A lot of it went straight into this release.
 
-arrangement: ButtJointArrangement
+https://kumiki.build
 
-major_diameter OR minor diameter (use major to size to nut, use minor to size to bolt)
-thread_pitch: float, (in teeth per mm units I guess)
-nut_thread_length
-bolt_thread_length
-radial_clearance (equally substrocted fdrom both nut and bolt)
+And here's a playlist with some demos and tutorials: https://www.youtube.com/playlist?list=PLWKU1B561fyM
 
-how to do therad CSG hehe?? probably just smiluate it?or add spiral but don't allow any features to be selectable (i.e. no features)
+Last time I said the hardest part of Kumiki was installing it. That's fixed, two ways:
+
+- You can now try it right in your browser, no install at all
+- There's a desktop app for Mac Windows and Linux
+
+New fetaures include:
+
+- Shop drawings: create them either with your agent/in code or manually authored
+- Built-in AI agent: sign in to get some free tokens, you can't buy more, this is just for convenience.
+- New joints: you can see them all here https://kumiki.build/joints/
+- Better visualizations, preformance optimizations, and useability improvements
+
+As before, every joint is fully modeled parametric geometry, not just a rendering. Change a timber size and every mortise, tenon, and peg updates with it. You can write designs by hand or let the agent do it. If any joint geometry looks wrong to someone who actually cuts these, I'd really like to hear it. Questions and feedback welcome here.
 
 
 :: 11/09/2026 agent eval prompt collection
@@ -262,6 +206,19 @@ DONE/IGNORE-add sensibility checks to arrangement (so basically they intersect a
   -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
 DONE-finalize print clearances before promoting that feature
 
+DONE-perf stuff
+  DONE-base perf improvements
+  IGNORE-runner threads should not be blocked when doing deferred routines if possible (ugh web)
+  DONE-can we do one runner/pyiodid per open frame so that one frame running slowt doesn't stop others from running, that's probably esaier??
+  DONE-did you add the message indicating deferred stuff is running in a frame or no I thought we added it but I don't see it in the web versionyet
+
+-have agent finishy our joint authoring skill
+
+-rewrite drawing skill..
+-after sharing, the dialog box sohuld have both "copy link" and "open likn" buttons
+-prompt here should hav ea copy prompt for external agent button
+
+-figure out web sversion stl export story
 -make new version youtube shortt
 -maybe add kiwari to some other designs to make them more easy to customize.... and share them
 -msg youjin and steven RE website, steven for screenshots, youjin to do designs
@@ -2408,6 +2365,123 @@ IGNORE- you need a better system for determining timber orientation after each t
 
 
 :: ARCHIVE
+
+:: 12/4/2026 respond to starhill (need to fix perf issues)
+
+	-email starhill timberworks with learn ot timber frame shed example
+		Hey, apologies for the delayed response. I've been hard at work on kumiki improving its drawing capabilities and ease of use. 
+    
+    I added the parameterization features you suggested and also created a browser version of the app so it's just much easier to get started with. I made designs inspired by the shed from the "learn to timber frame" book with tuning parameters. You can try it out yourself in the browser here:  Note the frame is a little complex so it make take a few seconds to load.
+
+		to tune the parameters, open the "kiwari" tab. Try changing the "base length" to 8000.
+
+		It will also generate plans for the frame and each of the members. These get cerated in the background and once generated, they will show up in the "drawing" row in the tree view. I have not spent much time refining the drawings on this frame yet. It's mainly there just to give you an idea of what's possible rather than something intended to be used as is.
+
+		If you'd like, I can adapt one of your designs with tunable parameters in kumiki as an example. In return, you could let me include it as example (with credits) in the app.
+
+		Just sharing and appreciate you taking the time to look at it. I'm hoping to continue working this and making it even better. Building awareness has been by far the biggest challenge especially in the midst of all the new AI slop apps I have to distinguish myself from.
+
+
+:: 12/5/2026 kumiki overview bullet points
+
+kumiki is a programmatic CAD library for timber framing and that means designs are made as programs. 
+
+And this actually making kumiki especially suitable for cocreating designs with an AI agent as I'll show in this video
+
+To install, go to the website, and download the standalone app, or using the browser app is ok too though a little slower.
+
+BTW the app is called kigumi but the program as a whole is called kumiki, it is what is is, just don't worry about it :).
+
+Inside the app, you'll open a project folder which is just a folder on your desktop if you're using the standalone app
+
+on the left, you'll see the frames in your project, any frames that were shared with you, and you'll see some example frames that ship with kumiki, and the pattern book which showcases each joint you can use
+
+the website also has some great documentation on joints
+
+kumiki frames are written in code, and you can in fact see the code and make changes yourself
+
+but we'll be using an AI agent.
+
+kumiki ships with a built in agent for convenience, and you get some free tokens if you sign in,
+
+you currently can't buy anymore, and Even if you could, you should still just bring your own agent as you'll have a better experience
+
+Now I'm using teh 20/mo claude pro subscription, but gemini and chatgpt are great too.
+
+first thing you want to do though is create a project, which will be a folder on your machine somewhere if you're in the standalone app.
+
+THen If you're in the standalone app you'll have your agent open the project folder on your desktop. IF you're working in the browser app, you'll skip this step.
+
+The next step is to connect your agent to the kigumi MCP. MCP stands for model context protocol and basically gives the agent a set of tools to interact with the kigumi app in this case, such as building your project, and taking screenshots.
+
+Once connected, you can prompt your agent. There a lot of ways you might do this and I'd encourage you to play around.
+
+For the purpose of this demo, it's a little sloppy but I'll give a really vague prompt. If you'd like to learn how to prompt better check out my other videos.
+
+"make me a timber framed carport, it should have 4 8x8 posts, the back side is supported by 2 pairs of nuki, the left and right side have braces, and the front side has no support. Add some decoratinos on the rafters."
+
+another cool thing that kumiki supports is making drawings created through code. so lets ask the agent to create drawings for our carport.
+
+Now the agent created drawnigs aren't perfect yet. I would expect it to get better pretty  soon as the skill it uses to make the drawings has much room for improvement.
+
+If you don't like whaty ou seee, you can also go in and make some manual edits.
+
+Also you can make measurements in the 3d view as well which can be helpful for making quick measurements.
+
+I wanted to showcase a few more features in the pipeline as well. 
+
+Changing varibles in code is great, but you can also hook up parameters in the "kiwari" panel that lets you quickly reconfigure your frames
+
+Using the same 3d engine, you can have kumiki generate 3d printing jigs. So here is the sawhores designed by paul discoe. And it's best made with hand tools but I wanted to 3d print some router jigs as well. This is done using a tool in kumiki which shows up in the kiwari panel. I'll be making a video about this soon btw so like and subscribe so you don't miss out!
+
+I guess there's this secret assembly feature that doesn't always work that lets you explode some of your designs 
+
+kumiki is actively in development so there's a lot more to come. I hope you give it a try, and please like and subdscribe for more content.
+
+
+
+:: 11/28/2026 kumiki in 15 seconds
+
+kumiki is a parametric CAD program for timber framing and woodworking
+
+designs are made as PROGRAMS 
+
+you can cocreate them with your own AI agent
+
+pick the right joint for your design from dozens of fully modeled parametrics joints 
+
+generate blueprints and plans so you can build your frame
+
+parameterize your structure and watch them grooooooooooow
+
+and you can share your designs too :)
+
+
+
+
+Why programmatic CAD?
+
+- AI agents are amazing at writing code and only just ok at using programs
+- CODE can be parameterized in any way you want so designs can be extremely customizable
+- patterns are much more expressive and flexible meaning changing something like the size of your tenons does not require resizing every tenon in your frame
+- AI agents can easily extend kumiki with things like custom joints and tools
+
+
+
+
+
+:: 11/11/202
+screw joints
+
+arrangement: ButtJointArrangement
+
+major_diameter OR minor diameter (use major to size to nut, use minor to size to bolt)
+thread_pitch: float, (in teeth per mm units I guess)
+nut_thread_length
+bolt_thread_length
+radial_clearance (equally substrocted fdrom both nut and bolt)
+
+how to do therad CSG hehe?? probably just smiluate it?or add spiral but don't allow any features to be selectable (i.e. no features)
 
 
 

@@ -263,6 +263,7 @@ Joints parameters are almost always provided in local space of the timbers the j
 - Insets and depths are positive going into the timber. Typically default 0.
 - Use a fraction in [0, 1] when one amount of material is shared between two timbers (`cut_ratio`). Spell out what 0 and 1 mean.
 - Optional sizes default to `None` and are worked out from the timber.
+- face aligned and plane aligned joints may afford more measurements relative to faces, whereas generic versions may need to rely on measuring from the centerline e.g. `mortise_shoulder_distance_from_centerline_or_centerplane`
 
 ### Assertions
 
