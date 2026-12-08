@@ -2,6 +2,8 @@
 Kumiki - Four-face oblique scarf joint (Shiho Isuka Tsugi) construction function
 """
 
+from typing import List
+
 from kumiki.timber import *
 from kumiki.construction import *
 from kumiki.construction import arrangement_error
@@ -24,27 +26,31 @@ def cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     timber1_valley_position_from_timber1_end: Numeric,
 ) -> Joint:
     """
-    Cut a four-face oblique scarf (四方いすか継ぎ / Shiho Isuka Tsugi): the seam runs
-    diagonally across every face of the timbers.
+    Cut a four-face oblique scarf (四方いすか継ぎ / Shiho Isuka Tsugi): both timbers take the
+    same cut, turned end for end, and the seam runs diagonally across every face.
 
-    The timbers meet on two planes. Both contain the valley, a line across timber1's
-    cross-section from the edge between `arrangement.front_face_on_timber1` (FRONT if None)
-    and `arrangement.top_face_on_timber1` (front.rotate_right() if None) to the opposite
-    edge. Each plane rises `scarf_length` toward timber1's end, to one of the other two
-    edges. Timber1 keeps the material below both planes: a V-notch between two prongs.
-    Timber2 keeps the rest: a ridge along the valley.
+    Two opposite long edges of timber1 are deep valleys: the edge between
+    `arrangement.front_face_on_timber1` (FRONT if None) and
+    `arrangement.top_face_on_timber1` (front.rotate_right() if None), and the edge opposite
+    it. The other two edges are prongs, reaching `scarf_length` further toward timber1's
+    end. The centerline is the shallow valley between the prongs, halfway between. The
+    joint surface is four flat triangles, one per face, from the centerline to that face's
+    two edges. Timber1 keeps the material behind the surface and timber2 the rest, so
+    timber2's prongs fill timber1's deep valleys and the two scissor together.
 
     Along timber1 toward its joint end:
 
         |-------- scarf_length --------|
-        ^ valley (timber2's end)        ^ prong tips (timber1's end, cut here)
+        ^ deep valleys,                 ^ timber1's prong tips,
+          timber2's prong tips            timber1's end (cut here)
+                        ^ shallow valley
 
     Args:
         arrangement: Splice arrangement; the timbers must be coaxial and matched.
             front_face_on_timber1 and top_face_on_timber1, when set, must be adjacent.
-        scarf_length: Distance along the timbers from the valley to the prong tips.
+        scarf_length: Distance along the timbers from the deep valleys to the prong tips.
         timber1_valley_position_from_timber1_end: Distance from timber1's end inward to
-            the valley; at least scarf_length.
+            its deep valleys; at least scarf_length.
 
     Returns:
         Joint with both cut timbers.
@@ -74,32 +80,47 @@ def cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement,
     )
 
-    # Timber1-local cross-section: (x, y) with +x RIGHT and +y FRONT.
-    valley_corner = ((fx + tx) * W / scalar(2), (fy + ty) * H / scalar(2))
-    prong_corner = (valley_corner[0], -valley_corner[1])
-    # t = (n . q) / (n . prong_corner): 0 on the valley, +1 and -1 at the two prong edges.
-    nx, ny = -valley_corner[1], valley_corner[0]
-    n_dot_prong = nx * prong_corner[0] + ny * prong_corner[1]
-
     # u: distance along timber1 toward its joint end, 0 at that end.
     if arrangement.timber1_end == TimberEnd.TOP:
         u_sign, z_end = scalar(1), timber1.length
     else:
         u_sign, z_end = scalar(-1), scalar(0)
 
-    def above_plane(rising_toward: int) -> HalfSpace:
-        """Return u >= -V + s * t * rising_toward, in timber1-local coordinates."""
-        k = s * rising_toward / n_dot_prong
-        normal = create_v3(-k * nx, -k * ny, u_sign)
+    # Timber1-local cross-section corners, (x, y) with +x RIGHT and +y FRONT, in order around
+    # the timber, each with its height u on the joint surface.
+    valley_signs = (fx + tx, fy + ty)
+    corners = [(sx * W / scalar(2), sy * H / scalar(2), -V if (sx, sy) in (valley_signs, (-valley_signs[0], -valley_signs[1])) else -V + s)
+               for (sx, sy) in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
+    u_center = -V + s / scalar(2)
+
+    def above_triangle(a, b) -> HalfSpace:
+        """Return the material on the timber1-end side of the triangle (centerline, a, b)."""
+        # u = u_center + gx x + gy y through both corners.
+        det = a[0] * b[1] - a[1] * b[0]
+        da, db = a[2] - u_center, b[2] - u_center
+        gx = (da * b[1] - db * a[1]) / det
+        gy = (a[0] * db - b[0] * da) / det
+        normal = create_v3(-gx, -gy, u_sign)
         length = sqrt(safe_dot_product(normal, normal))
-        return HalfSpace(normal=normal / length, offset=(-V + u_sign * z_end) / length)
+        return HalfSpace(normal=normal / length, offset=(u_center + u_sign * z_end) / length)
 
     def below(half_space: HalfSpace) -> HalfSpace:
         return HalfSpace(normal=-half_space.normal, offset=-half_space.offset)
 
-    plane_a, plane_b = above_plane(1), above_plane(-1)
-    timber1_negative_local = with_print_clearance(Intersection(plane_a, plane_b, label=CutCSGLabel("scarf_cut")))
-    timber2_negative_in_timber1_local = SolidUnion([below(plane_a), below(plane_b)], label=CutCSGLabel("scarf_cut"))
+    # The surface is max over the two prongs of min over the two triangles beside that prong,
+    # so timber1 loses what is above either triangle at both prongs, and timber2 the rest.
+    # Print clearance: neither timber is the hole, so timber1's triangles take it.
+    timber1_terms: List[CutCSG] = []
+    timber2_terms: List[CutCSG] = []
+    for k, prong in enumerate(corners):
+        if prong[2] == -V:
+            continue
+        before, after = corners[k - 1], corners[(k + 1) % len(corners)]
+        planes = [above_triangle(before, prong), above_triangle(prong, after)]
+        timber1_terms.append(SolidUnion([with_print_clearance(plane) for plane in planes]))
+        timber2_terms.append(Intersection(below(planes[0]), below(planes[1])))
+    timber1_negative_local = Intersection(timber1_terms[0], timber1_terms[1], label=CutCSGLabel("scarf_cut"))
+    timber2_negative_in_timber1_local = SolidUnion(timber2_terms, label=CutCSGLabel("scarf_cut"))
     timber2_negative_local = adopt_csg(timber1.transform, timber2.transform, timber2_negative_in_timber1_local)
 
     u_dir = timber1.get_face_direction_global(arrangement.timber1_end)
