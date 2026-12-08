@@ -238,14 +238,23 @@ The best way to add drawings to to manually add them in code. Examples:
 - `patterns/structures/12x16_shed.py` for a large one whose views follow its joints
 - `hidden_structures/cat_corner_cot.py` for a large one with helpers):
 
-#### What to draw
+#### What Timbers to draw
+
+Drawings are made from Timber selections. A typical set of drawings include:
 
 - **One drawing per distinct piece.** `match_timbers(frame.cut_timbers)` groups identical, turned and mirrored pieces; draw the representative and put the count in the drawing's name ("Rafter ×7"). Viewport labels are not printed on the sheet, so a count belongs in the drawing's name.
 - **An overview sheet**: `View.world("front")`, `"right"` and `"top"` of the members (leave boards out), with the overall sizes and the heights that matter, from the ground.
-- **Only views that show something**: a long face for each face mortises open on, a face that peg holes open on if no other view looks into them, and an end view at 1:2 for a tenon's section. Not a fixed set of four.
-- **A scale that fits**: the largest standard scale that fits the piece's length in its column. On a long, slender piece the dimensions across a face get cramped; a detail view of the joint at a larger scale reads better.
+- **A sheet per slice**: Timbers may be grouped into slices which typically sets of coplanar timbers. These slices can hav their own drawings to give more detail than a single overview sheet can.
 
-#### Picking dimensions
+#### Setting up viewports
+
+- a typical slice drawing will contain front, side, top views, and a perspective view
+- a typical timber drawing will contain
+- size viewports so that the timber is well sized but there is still space to place measurements
+- you do not need every view of the timber, just enough to measure each features. a typical configuration of a single timber might consist of all 4 long faces stacked horizontally. End faces are usually not needed.
+- position viewports so as not to waste too much space, e.g. horizontal long timber views can be stacked vertically whereas on end views can be placed horizontally. Try a few configurations to find something that looks nice.
+
+#### Picking measurements
 
 - **One datum per piece**: its bottom end, or its bottom shoulder where a tenon takes the end. Every position along the piece is measured from it (baseline, not chained, so errors don't add up).
 - **Locate, then size.** A mortise gets its start from the datum and its length on its own; a tenon its length from its shoulder; the piece its overall length once.
@@ -257,7 +266,7 @@ The best way to add drawings to to manually add them in code. Examples:
 - **A plane at a slope** has no distance from a square end. Measure where it meets the faces: in the view that sees the slope, its long and short points, `cut.edge(shoulder, cut.face(side))` with the faces either side; in a view that doesn't, its line across that face, `cut.edge(shoulder, cut.face(viewed_face))`. A sloped member's mortises are measured the same way, at their mouths.
 - **Peg holes** are measured in the view that looks into them, to a round hole's `PEG_HOLE_AXIS` or a square hole's `PEG_HOLE_CENTERPLANE_LEFT_RIGHT` / `_FRONT_BACK` (the one crossing the piece for along, the other for across).
 
-#### Placing dimensions
+#### Placing measurements
 
 - **A side for each kind**: positions from the datum below the work; sizes (a mortise's length, a tenon's) above; positions across the face on the left or right, whichever end of the piece the feature is nearer.
 - **Lanes nest**: the shortest on lane 1, each longer one a lane further out, so their lines never cross. Overall lengths go outermost.
