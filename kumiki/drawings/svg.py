@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
+from ..csg.analysis import Analysis
 from ..csg.cross_sections import (PolygonRegions, cross_section_outline, cross_section_polygons,
                                   face_cross_section, subtract)
 from ..csg.curves import CylindricalPatch, EllipseArc, angular_roots, cylindrical_patches
@@ -64,8 +65,10 @@ def _planes(owner: CutCSG):
 class DrawingSolid:
     """One drawable member's geometry in local metres, shared by every viewport on a sheet."""
 
-    def __init__(self, root: CutCSG, placement: Transform, timber: PerfectTimberWithin | None = None):
+    def __init__(self, root: CutCSG, placement: Transform, timber: PerfectTimberWithin | None = None,
+                 analysis: Analysis | None = None):
         self.root = root
+        self.analysis = analysis
         self.placement = placement
         self.timber = timber
         self.lines: list[tuple[str, np.ndarray, np.ndarray]] = []
@@ -102,9 +105,10 @@ class DrawingSolid:
             for feature, plane in _planes(owner):
                 self.planes.append(plane)
                 if timber is None:
-                    section = face_cross_section(feature, owner, root, create_v3(*self.middle), self.reach)
+                    section = face_cross_section(feature, owner, root, create_v3(*self.middle), self.reach,
+                                                 analysis=analysis)
                 else:
-                    extent = extents_of(root, timber).of(feature, owner)
+                    extent = extents_of(root, timber, analysis=analysis).of(feature, owner)
                     section = extent.cross_section if extent is not None else None
                 if section is None:
                     continue
@@ -144,7 +148,8 @@ class DrawingSolid:
                     continue
             # A cutter's face outline can continue beyond a shoulder across coplanar stock.
             line = Line(point=create_v3(*((a + b) / 2)), direction=create_v3(*((b - a) / length)))
-            creases = crop_line_to_crease_segments_on_csg(line, self.root, length / 2, tolerance=1e-8)
+            creases = crop_line_to_crease_segments_on_csg(line, self.root, length / 2, tolerance=1e-8,
+                                                          analysis=self.analysis)
             pieces = [(a, b)] if creases is None else [(as_ndarray(c.start), as_ndarray(c.end)) for c in creases]
             for start, end in pieces:
                 if np.linalg.norm(end - start) < 1e-8:
@@ -402,14 +407,14 @@ def _curved_outline(solid: DrawingSolid, owner, feature, eye):
                 yield from zip(points, points[1:])
 
 
-def _xray_outlines(root, timber, solid):
+def _xray_outlines(root, timber, solid, analysis: Analysis | None = None):
     """Return finished feature outlines by side in timber-local coordinates."""
     lines = defaultdict(list)
     for owner, _ in walk_csg_with_parity(root):
         for feature in owner.get_declared_features():
             if not feature.real or not feature.properties.xray_from_faces:
                 continue
-            extent = extents_of(root, timber).of(feature, owner)
+            extent = extents_of(root, timber, analysis=analysis).of(feature, owner)
             for side in feature.properties.xray_from_faces:
                 eye = as_ndarray(side.get_direction())
                 if isinstance(feature, CurvedFaceFeature):
@@ -428,9 +433,10 @@ def _xray_outlines(root, timber, solid):
 
 
 def hidden_xray_lines(root: CutCSG, timber: PerfectTimberWithin, world_triangles: np.ndarray,
-                      solid: DrawingSolid | None = None):
+                      solid: DrawingSolid | None = None, analysis: Analysis | None = None):
     """Yield each allowed camera-side normal and the world segments hidden by the member itself."""
-    for side, outlines in _xray_outlines(root, timber, solid).items():
+    analysis = analysis or Analysis()
+    for side, outlines in _xray_outlines(root, timber, solid, analysis=analysis).items():
         if not outlines:
             continue
         rotation = np.asarray(timber.transform.orientation.matrix.tolist(), dtype=float)
@@ -540,12 +546,13 @@ def _shown(mode, feature: str, measured: set[str] | None) -> bool:
     return mode is True or mode == 'on'
 
 
-def _reference_overlays(timber, solid, styles, view, measured: set[str] | None = None):
+def _reference_overlays(timber, solid, styles, view, measured: set[str] | None = None,
+                        analysis: Analysis | None = None):
     """Yield the reference lines to draw; `measured` is the features this view's dimensions go to."""
     for center, mode in [(False, styles.perfect_faces), (True, styles.centerlines)]:
         if mode in (False, 'off'):
             continue
-        for outline in perfect_reference_outlines(timber, solid.root, center):
+        for outline in perfect_reference_outlines(timber, solid.root, center, analysis=analysis):
             if abs(np.dot(outline.normal, view.axes[:, 2])) < 1 - 1e-3 and _shown(mode, outline.feature, measured):
                 yield ('centerplane' if center else 'perfect-face',
                        _CENTER_COLOR if center else '#2f6fd0', outline.positions,
@@ -633,13 +640,14 @@ def render_svg_view(members: dict[str, DrawingSolid], ghosts: set[str], camera: 
                     width: float, height: float, styles: DrawingStyles = DrawingStyles(),
                     *, appearances: dict | None = None, edge_mode: str = 'noOverlay',
                     xray_members: set[str] | None = None, measured: set[str] | None = None,
-                    shading: bool = False) -> ET.Element:
+                    shading: bool = False, analysis: Analysis | None = None) -> ET.Element:
     """Render an orthographic viewport with camera dimensions in metres.
 
     The xray edge mode draws dashed edges through material beneath the solid visible edges. `measured`
     is what the view's dimensions go to, as "member|feature", for reference lines shown where measured.
     `shading` darkens filled faces that turn away from a light at the upper left.
     """
+    analysis = analysis or Analysis()
     view = _Viewport(camera, width, height)
     appearances = appearances or {}
     svg = ET.Element('svg', {'xmlns': 'http://www.w3.org/2000/svg', 'viewBox': f'0 0 {width} {height}'})
@@ -711,7 +719,8 @@ def render_svg_view(members: dict[str, DrawingSolid], ghosts: set[str], camera: 
         if edge_mode != 'none' and appearance.get('edgeOpacity', 1) > 0:
             if not ghost and solid.timber is not None and (xray_members is None or key in xray_members):
                 for normal, lines in hidden_xray_lines(solid.root, solid.timber,
-                                                       solid.triangles @ solid.rotation.T + solid.origin, solid):
+                                                       solid.triangles @ solid.rotation.T + solid.origin, solid,
+                                                       analysis=analysis):
                     if float(normal @ view.axes[:, 2]) < 1 - 1e-8:
                         continue
                     layer = ET.SubElement(group, 'g', {'class': 'feature-xray', 'stroke': '#554b60',
@@ -729,7 +738,8 @@ def render_svg_view(members: dict[str, DrawingSolid], ghosts: set[str], camera: 
         if styles.reference_faces:
             _fill_reference_faces(fills, key, solid, timber, view, faces, appearance.get('opacity', 1))
         own = {entry.split('|', 1)[1] for entry in measured or () if entry.split('|', 1)[0] == key}
-        for name, color, positions, dash, through in _reference_overlays(timber, solid, styles, view, own):
+        for name, color, positions, dash, through in _reference_overlays(timber, solid, styles, view, own,
+                                                                         analysis=analysis):
             lines = ET.SubElement(overlays, 'g', {'data-member': key, 'class': name, 'stroke': color,
                                                   'stroke-width': '1.5'})
             if dash:
@@ -740,8 +750,9 @@ def render_svg_view(members: dict[str, DrawingSolid], ghosts: set[str], camera: 
     return svg
 
 
-def render_svg_sheet(members: dict[str, DrawingSolid], sheet: dict) -> str:
+def render_svg_sheet(members: dict[str, DrawingSolid], sheet: dict, analysis: Analysis | None = None) -> str:
     """Compose the fitted sheet in physical millimetres from the viewer's printable snapshot."""
+    analysis = analysis or Analysis()
     page, paper = sheet['page'], sheet['paper']
     w, h = page['width'], page['height']
     root = ET.Element('svg', {'xmlns': 'http://www.w3.org/2000/svg', 'width': f"{1000 * paper['width']:.8g}mm",
@@ -759,7 +770,7 @@ def render_svg_sheet(members: dict[str, DrawingSolid], sheet: dict) -> str:
             element = render_svg_view(members, set(sheet['ghosts']), pane['camera'], width * w, height * h,
                                       styles, appearances=sheet.get('appearances'), edge_mode=sheet.get('edgeMode', 'noOverlay'),
                                       xray_members=set(pane['xrayMembers']) if 'xrayMembers' in pane else None,
-                                      measured=set(pane.get('measured') or ()))
+                                      measured=set(pane.get('measured') or ()), analysis=analysis)
             root.append(element)
         element.attrib.update(rect)
         element.set('data-viewport', str(pane['id']))

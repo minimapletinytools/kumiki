@@ -7,6 +7,7 @@ where they differ; material on both sides blocks a line of sight lying in the pl
 
 import math
 from typing import List, Optional, Sequence, Tuple
+from .analysis import Analysis
 
 import numpy as np
 
@@ -213,7 +214,7 @@ def _cylinder_cross_section(csg: Cylinder, frame: PlaneFrame, seed: PolygonRegio
     return _half_space_cross_section(caps, frame, region)
 
 
-def _sides(csg: CutCSG, frame: PlaneFrame, seed: PolygonRegions) -> Sides:
+def _sides(csg: CutCSG, frame: PlaneFrame, seed: PolygonRegions, analysis: Optional[Analysis] = None) -> Sides:
     """Return (front, back) for `csg` within `seed`: the regions of the frame's plane where it has
     material just on the normal's side of the plane (front), and just on the other side (back).
 
@@ -224,24 +225,24 @@ def _sides(csg: CutCSG, frame: PlaneFrame, seed: PolygonRegions) -> Sides:
         front: PolygonRegions = []
         back: PolygonRegions = []
         for child in csg.children:
-            child_front, child_back = _sides(child, frame, seed)
+            child_front, child_back = _sides(child, frame, seed, analysis=analysis)
             front, back = _union(front, child_front), _union(back, child_back)
         return front, back
     if isinstance(csg, Intersection):
-        left_front, left_back = _sides(csg.left, frame, seed)
+        left_front, left_back = _sides(csg.left, frame, seed, analysis=analysis)
         if not left_front and not left_back:
             return [], []
-        right_front, right_back = _sides(csg.right, frame, seed)
+        right_front, right_back = _sides(csg.right, frame, seed, analysis=analysis)
         return _intersect(left_front, right_front), _intersect(left_back, right_back)
     if isinstance(csg, Difference):
-        front, back = _sides(csg.base, frame, seed)
+        front, back = _sides(csg.base, frame, seed, analysis=analysis)
         for cut in csg.subtract:
             if not front and not back:
                 break  # nothing left to cut from
-            cut_front, cut_back = _sides(cut, frame, seed)
+            cut_front, cut_back = _sides(cut, frame, seed, analysis=analysis)
             front, back = _subtract(front, cut_front), _subtract(back, cut_back)
         return front, back
-    return csg.plane_sides(frame, seed)
+    return csg.plane_sides(frame, seed, analysis=analysis)
 
 
 # --- lines of sight ---------------------------------------------------------------------------
@@ -251,7 +252,8 @@ CannotCrossSection = _CannotCrossSection
 
 
 def material_crossing(root: CutCSG, frame: PlaneFrame, reach: float,
-                      across: Optional[Tuple[float, float]] = None) -> PolygonRegions:
+                      across: Optional[Tuple[float, float]] = None,
+                      analysis: Optional[Analysis] = None) -> PolygonRegions:
     """Return where `root` has material on both sides of the frame's plane: what blocks a line of
     sight lying in it.
 
@@ -260,7 +262,7 @@ def material_crossing(root: CutCSG, frame: PlaneFrame, reach: float,
     """
     seed = _square(reach) if across is None else [(across[0], -reach), (across[1], -reach),
                                                   (across[1], reach), (across[0], reach)]
-    front, back = _sides(root, frame, [seed])
+    front, back = _sides(root, frame, [seed], analysis=analysis)
     return _intersect(front, back)
 
 
@@ -324,11 +326,12 @@ def segments_outside(segments: Sequence[Segment2D], region: PolygonRegions) -> L
 CrossSection = Tuple[PlaneFrame, PolygonRegions]
 
 
-def plane_cross_section(plane: Plane, root: CutCSG, near: V3, reach: float) -> Optional[CrossSection]:
+def plane_cross_section(plane: Plane, root: CutCSG, near: V3, reach: float,
+                        analysis: Optional[Analysis] = None) -> Optional[CrossSection]:
     """Return `plane` cropped to the solid `root` (interior included), or None if it can't be cut."""
     frame = PlaneFrame(plane, near)
     try:
-        front, back = _sides(root, frame, [_square(reach)])
+        front, back = _sides(root, frame, [_square(reach)], analysis=analysis)
     except _CannotCrossSection:
         return None
     return frame, _union(front, back)
@@ -336,6 +339,7 @@ def plane_cross_section(plane: Plane, root: CutCSG, near: V3, reach: float) -> O
 
 def face_cross_section(
     face: FaceFeature, owner: CutCSG, root: Optional[CutCSG], near: V3, reach: float,
+    analysis: Optional[Analysis] = None,
 ) -> Optional[CrossSection]:
     """Return the part of `face` (declared on `owner`) on the finished surface of `root`.
 
@@ -346,11 +350,11 @@ def face_cross_section(
         return None
     frame = PlaneFrame(plane, near)
     try:
-        own_front, own_back = _sides(owner, frame, [_square(reach)])
+        own_front, own_back = _sides(owner, frame, [_square(reach)], analysis=analysis)
         own = own_front or own_back
         if not own or root is None:
             return frame, own
-        front, back = _sides(root, frame, own)
+        front, back = _sides(root, frame, own, analysis=analysis)
     except _CannotCrossSection:
         return None
     return frame, _intersect(own, _xor(front, back))

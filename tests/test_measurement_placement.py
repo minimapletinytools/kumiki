@@ -134,15 +134,20 @@ def test_the_material_grid_marks_every_cell_a_triangle_covers_large_small_or_off
     assert (grid.cells == _one_at_a_time(grid.shape, triangles)).all()
 
 
-def test_a_timbers_extent_and_mesh_are_worked_out_once_for_every_drawing_of_it(beam, monkeypatch):
+def test_a_timbers_extent_and_mesh_are_worked_out_once_for_an_analysis(beam, monkeypatch):
+    from kumiki.csg.analysis import Analysis
     from kumiki.drawings import auto_drawings, kigumi_drawing_view_helpers as helpers
     _, cut = beam
     calls = []
-    monkeypatch.setattr(helpers, "_work_out_cut_extent", lambda *args: calls.append("extent") or (0.0, 1.0))
-    monkeypatch.setattr(auto_drawings, "_triangulate_world", lambda *args: calls.append("mesh"))
-    monkeypatch.setattr(helpers, "_CUT_EXTENTS", type(helpers._CUT_EXTENTS)())
-    monkeypatch.setattr(auto_drawings, "_WORLD_MESHES", type(auto_drawings._WORLD_MESHES)())
+    monkeypatch.setattr(helpers, "_work_out_cut_extent", lambda *args, **kw: calls.append("extent") or (0.0, 1.0))
+    analysis = Analysis()
+    meshes = []
     for _ in range(3):
-        assert helpers.cut_extent(cut, 1.0) == (0.0, 1.0)
-        assert auto_drawings._world_mesh(cut) is None
-    assert calls == ["extent", "mesh"]
+        assert helpers.cut_extent(cut, 1.0, analysis) == (0.0, 1.0)
+        assert auto_drawings._world_mesh(cut, analysis) is not None
+        meshes.append(cut.get_triangle_mesh_global(analysis))
+    assert calls == ["extent"]
+    assert meshes[0] is meshes[1] is meshes[2]
+    assert cut.get_triangle_mesh_global() is not meshes[0]
+    helpers.cut_extent(cut, 1.0)
+    assert calls == ["extent", "extent"]

@@ -92,6 +92,7 @@ class Viewer:
         frame_ref = frame
 
         class Slot:
+            analysis = None
             mesh_cache = cache
             frame = frame_ref
 

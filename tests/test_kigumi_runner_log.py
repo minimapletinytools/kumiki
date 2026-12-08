@@ -41,7 +41,7 @@ class _Unmeshable:
 
 def test_timbers_that_fail_the_same_way_share_one_error(runner, capsys):
     frame = SimpleNamespace(cut_timbers=[_Unmeshable(f"board_{i}") for i in range(7)], accessories=[], footprints=[])
-    slot = SimpleNamespace(frame=frame, mesh_cache={})
+    slot = SimpleNamespace(frame=frame, mesh_cache={}, analysis=None)
 
     runner.build_real_geometry(SimpleNamespace(_active=slot), slot)
 

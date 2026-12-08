@@ -10,6 +10,8 @@ from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import TYPE_CHECKING, Dict, Mapping, Optional, Sequence, Tuple, Union
 
+from ..csg.analysis import Analysis
+
 from ..geometry import Line, Plane, Point, closest_stations, intersect_planes
 from ..identity import FeaturePath, MeasurementId
 if TYPE_CHECKING:
@@ -1052,7 +1054,7 @@ class Measure:
         return value if self.label is None else self.label.replace("{value}", value)
 
     def wire_anchors(
-        self, frame: 'Frame',
+        self, frame: 'Frame', analysis: Optional[Analysis] = None,
     ) -> Optional[Tuple[FeaturePath, FeaturePath, Optional[Offset]]]:
         """Return both anchors as wire paths in sorted order, with the placement to match (offset negated if
         swapped), or None if either isn't in `frame`. A placement not yet an `Offset` comes back as None.
@@ -1061,7 +1063,8 @@ class Measure:
         """
         from ..csg.feature_paths import to_feature_path
 
-        first, second = to_feature_path(self.anchor_a, frame), to_feature_path(self.anchor_b, frame)
+        first, second = to_feature_path(self.anchor_a, frame, analysis=analysis), to_feature_path(self.anchor_b, frame,
+                                                                                                  analysis=analysis)
         if first is None or second is None:
             return None
         placement = self.placement if isinstance(self.placement, Offset) else None
@@ -1071,9 +1074,9 @@ class Measure:
             placement = replace(placement, offset=-placement.offset)
         return second, first, placement
 
-    def pair_identity(self, frame: 'Frame') -> Optional[Tuple[Tuple, Tuple]]:
+    def pair_identity(self, frame: 'Frame', analysis: Optional[Analysis] = None) -> Optional[Tuple[Tuple, Tuple]]:
         """Return the two anchors' identities in wire order, or None if either isn't in `frame`."""
-        anchors = self.wire_anchors(frame)
+        anchors = self.wire_anchors(frame, analysis=analysis)
         return None if anchors is None else pair_identity(anchors[0], anchors[1])
 
     def identity(self, frame: 'Frame') -> Optional[Tuple[Tuple, Tuple, Tuple, str]]:

@@ -207,29 +207,29 @@ def _station(handle) -> float:
     return _dot(point, run) / run[2]
 
 
-def _all_named(joint: Joint, name: str, timber: Timber) -> list:
+def _all_named(joint: Joint, name: str, timber: Timber, analysis: Optional[Analysis] = None) -> list:
     """Every feature `name` of `joint` on `timber`, in the joint's order."""
     found = []
     for index in range(32):
         try:
-            found.append(joint.feature(name, index=index, on=timber))
+            found.append(joint.feature(name, index=index, on=timber, analysis=analysis))
         except (KeyError, ValueError):
             break
     if not found:
         try:
-            found.append(joint.feature(name, on=timber))
+            found.append(joint.feature(name, on=timber, analysis=analysis))
         except (KeyError, ValueError):
             pass
     return found
 
 
-def _planes(joint: Joint, timber: Timber, names) -> list:
+def _planes(joint: Joint, timber: Timber, names, analysis: Optional[Analysis] = None) -> list:
     """Every plane `joint` names `names` on `timber`."""
-    return [h for name in names for h in _all_named(joint, name, timber) if _is_plane(h)]
+    return [h for name in names for h in _all_named(joint, name, timber, analysis=analysis) if _is_plane(h)]
 
 
-def _has(joint: Joint, name: str, timber: Timber) -> bool:
-    return bool(_all_named(joint, name, timber))
+def _has(joint: Joint, name: str, timber: Timber, analysis: Optional[Analysis] = None) -> bool:
+    return bool(_all_named(joint, name, timber, analysis=analysis))
 
 
 def _other(joint: Joint, timber: Timber) -> Timber:
@@ -256,34 +256,35 @@ def top_of(timber: Timber) -> TimberFace:
 
 # --- What a joint cuts on a piece ---------------------------------------------------------------
 
-def tenon_end(frame: Frame, joint: Joint, timber: Timber) -> tuple:
+def tenon_end(frame: Frame, joint: Joint, timber: Timber, analysis: Optional[Analysis] = None) -> tuple:
     """`joint`'s tenon (or tongue, or lap) on `timber`: its shoulder, its tip, and whether it is at the
     top end. A tenon without a named tip ends at the joint's plane across the piece farthest out, which
     a tongue can carry past the timber's own end."""
-    shoulder = joint.feature(MT.SHOULDER, on=timber)
+    shoulder = joint.feature(MT.SHOULDER, on=timber, analysis=analysis)
     top = _station(shoulder) > float(timber.length) / 2
     named = MT.TENON_TOP if top else MT.TENON_BOTTOM
-    if _has(joint, named, timber):
-        return shoulder, joint.feature(named, on=timber), top
-    across = _crossing(_planes(joint, timber, [f"side.{i}" for i in range(6)]))
+    if _has(joint, named, timber, analysis=analysis):
+        return shoulder, joint.feature(named, on=timber, analysis=analysis), top
+    across = _crossing(_planes(joint, timber, [f"side.{i}" for i in range(6)], analysis=analysis))
     farthest = (max if top else min)(across, key=_station, default=None)
     beyond = farthest is not None and (_station(farthest) > _station(shoulder) if top else _station(farthest) < _station(shoulder))
-    tip = farthest if beyond else frame.cut_timber_of(timber).face(F.TOP if top else F.BOTTOM)
+    tip = farthest if beyond else frame.cut_timber_of(timber, analysis=analysis).face(
+        F.TOP if top else F.BOTTOM, analysis=analysis)
     return shoulder, tip, top
 
 
-def opening(frame: Frame, joint: Joint, timber: Timber):
+def opening(frame: Frame, joint: Joint, timber: Timber, analysis: Optional[Analysis] = None):
     """A mortise or housing `joint` cuts in `timber`: (near wall, far wall, the long face it opens on),
     the walls those crossing the piece, the near one nearer its bottom end. None if it cuts neither."""
     length = float(timber.length)
-    if _has(joint, MT.MORTISE_BOTTOM, timber):
-        near, far = sorted(_crossing(_planes(joint, timber, MORTISE_WALLS)), key=_station)
-        _, normal = _local(joint.feature(MT.MORTISE_BOTTOM, on=timber))
+    if _has(joint, MT.MORTISE_BOTTOM, timber, analysis=analysis):
+        near, far = sorted(_crossing(_planes(joint, timber, MORTISE_WALLS, analysis=analysis)), key=_station)
+        _, normal = _local(joint.feature(MT.MORTISE_BOTTOM, on=timber, analysis=analysis))
         axis = 0 if abs(normal[0]) > abs(normal[1]) else 1
         return near, far, _face_along(timber, axis, normal)
-    if _has(joint, MT.SHOULDER, timber):
+    if _has(joint, MT.SHOULDER, timber, analysis=analysis):
         return None
-    walls = _planes(joint, timber, [f"side.{i}" for i in range(6)])
+    walls = _planes(joint, timber, [f"side.{i}" for i in range(6)], analysis=analysis)
     across = _crossing(walls)
     if not across:
         return None
@@ -296,7 +297,8 @@ def opening(frame: Frame, joint: Joint, timber: Timber):
     far = max(inside, key=_station)
     if abs(_station(far) - _station(near)) < 1e-4:  # one wall: the housing runs out at the nearer end
         end = F.TOP if _station(near) > length / 2 else F.BOTTOM
-        near, far = sorted((near, frame.cut_timber_of(timber).face(end)), key=_station)
+        end_face = frame.cut_timber_of(timber, analysis=analysis).face(end, analysis=analysis)
+        near, far = sorted((near, end_face), key=_station)
     # It opens on the face no wall runs along, toward the other timber; else just toward it.
     lateral = [w for w in walls if abs(_local(w)[1][2]) < 0.02]
     free = [axis for axis in (0, 1) if not any(abs(_local(w)[1][axis]) > 0.98 for w in lateral)]
@@ -314,9 +316,9 @@ def _crossing(walls) -> list:
     return list(found.values())
 
 
-def housing_walls(joint: Joint, timber: Timber) -> list:
+def housing_walls(joint: Joint, timber: Timber, analysis: Optional[Analysis] = None) -> list:
     """Each housing a free housing joint cuts in `timber` (one per member it takes), as its walls."""
-    walls = [_all_named(joint, name, timber) for name in SIDES]
+    walls = [_all_named(joint, name, timber, analysis=analysis) for name in SIDES]
     return [[found[i] for found in walls if i < len(found)] for i in range(len(walls[0]))]
 
 
@@ -332,28 +334,28 @@ def _station_of_point(timber: Timber, point) -> float:
                       [float(v) for v in timber.get_length_direction_global()]))
 
 
-def peg_holes(joint: Joint, timber: Timber, face: TimberFace) -> list:
+def peg_holes(joint: Joint, timber: Timber, face: TimberFace, analysis: Optional[Analysis] = None) -> list:
     """`joint`'s peg holes in `timber` that `face` looks into, each as what locates it along the timber."""
-    return [axis for axis in _all_named(joint, MT.PEG_HOLE_AXIS, timber)
+    return [axis for axis in _all_named(joint, MT.PEG_HOLE_AXIS, timber, analysis=analysis)
             if abs(_dot(_local(axis)[1], _NORMALS[face])) > 0.9]
 
 
-def marks(frame: Frame, timber: Timber, handle, face: TimberFace) -> list:
+def marks(frame: Frame, timber: Timber, handle, face: TimberFace, analysis: Optional[Analysis] = None) -> list:
     """What to measure along `timber` to reach `handle` in a view of `face`: a plane square to the
     timber as it is; one at a slope where it meets the faces."""
     if not _is_plane(handle) or abs(_local(handle)[1][2]) > 0.9999:
         return [handle]
-    cut, normal = frame.cut_timber_of(timber), _local(handle)[1]
+    cut, normal = frame.cut_timber_of(timber, analysis=analysis), _local(handle)[1]
     if abs(_dot(normal, _NORMALS[face])) < 1e-6:
         beside = (F.FRONT, F.BACK) if face in (F.RIGHT, F.LEFT) else (F.RIGHT, F.LEFT)
-        return [cut.edge(handle, cut.face(side)) for side in beside]
-    return [cut.edge(handle, cut.face(face))]
+        return [cut.edge(handle, cut.face(side, analysis=analysis), analysis=analysis) for side in beside]
+    return [cut.edge(handle, cut.face(face, analysis=analysis), analysis=analysis)]
 
 
 # --- Views --------------------------------------------------------------------------------------
 
 def face_view(frame: Frame, label: str, timber: Timber, face: TimberFace, openings=(), tenons=(),
-              sizes: bool = True, pegged=(), notches=None) -> Viewport:
+              sizes: bool = True, pegged=(), notches=None, analysis: Optional[Analysis] = None) -> Viewport:
     """A long face of `timber`: the openings on it, its peg holes, and its tenons.
 
     Below, from the datum (the bottom end, or the bottom shoulder): where each opening starts and each
@@ -362,26 +364,29 @@ def face_view(frame: Frame, label: str, timber: Timber, face: TimberFace, openin
     `openings` are (near wall, far wall, joint). `notches` is a joint cutting a row of like housings:
     chained along lane 1 below, the first whole one's width above.
     """
-    cut = frame.cut_timber_of(timber)
+    cut = frame.cut_timber_of(timber, analysis=analysis)
     ends = {}
     for joint in tenons:
-        shoulder, tip, top = tenon_end(frame, joint, timber)
+        shoulder, tip, top = tenon_end(frame, joint, timber, analysis=analysis)
         ends[top] = (shoulder, tip)
     length = float(timber.length)
     # An end cut away by a fork or housing ends at the cut's far wall.
     past_bottom = [near for near, _, _ in openings if _station(near) <= 1e-4]
     past_top = [far for _, far, _ in openings if _station(far) >= length - 1e-4]
-    bottom = ends[False][1] if False in ends else min(past_bottom, key=_station) if past_bottom else cut.face(F.BOTTOM)
-    top = ends[True][1] if True in ends else max(past_top, key=_station) if past_top else cut.face(F.TOP)
-    mark = lambda handle: marks(frame, timber, handle, face)
+    bottom = (ends[False][1] if False in ends else min(past_bottom, key=_station) if past_bottom
+              else cut.face(F.BOTTOM, analysis=analysis))
+    top = (ends[True][1] if True in ends else max(past_top, key=_station) if past_top
+           else cut.face(F.TOP, analysis=analysis))
+    mark = lambda handle: marks(frame, timber, handle, face, analysis=analysis)
     datum = mark(ends[False][0])[0] if False in ends else bottom
 
     stops = [(_station(near), near) for near, _, _ in openings]
-    stops += [(_station(peg), peg) for joint in pegged for peg in peg_holes(joint, timber, face)]
+    stops += [(_station(peg), peg) for joint in pegged for peg in peg_holes(joint, timber, face, analysis=analysis)]
     measurements = []
     lane = 1
     if notches is not None:
-        row = sorted((sorted(_crossing(walls), key=_station) for walls in housing_walls(notches, timber)),
+        row = sorted((sorted(_crossing(walls), key=_station)
+                      for walls in housing_walls(notches, timber, analysis=analysis)),
                      key=lambda walls: _station(walls[0]))
         previous = datum
         for near, _ in row:
@@ -412,23 +417,25 @@ def face_view(frame: Frame, label: str, timber: Timber, face: TimberFace, openin
             measurements.append(Measure(bottom, target, placement=Beside(ABOVE, lane if ends or openings else 1)))
             lane += 1
     measurements += across_face(frame, timber, face, [joint for _, _, joint in openings
-                                                      if _has(joint, MT.MORTISE_BOTTOM, timber)])
+                                                      if _has(joint, MT.MORTISE_BOTTOM, timber, analysis=analysis)],
+                                                      analysis=analysis)
     return Viewport(label=label, camera=View.of_face(timber, face, scale=scale_to_fit(timber)),
                     measurements=measurements)
 
 
-def across_face(frame: Frame, timber: Timber, face: TimberFace, mortises) -> list:
+def across_face(frame: Frame, timber: Timber, face: TimberFace, mortises, analysis: Optional[Analysis] = None) -> list:
     """Where each mortise sits across `face`: from the first face beside it to the mortise's nearer long
     wall. Each on the side of the work nearer it, one lane further out each; an offset already given
     isn't given again."""
-    cut = frame.cut_timber_of(timber)
+    cut = frame.cut_timber_of(timber, analysis=analysis)
     side_face = F.FRONT if face in (F.RIGHT, F.LEFT) else F.RIGHT
     normal = _NORMALS[side_face]
     half = float(timber.size[0] if side_face in (F.RIGHT, F.LEFT) else timber.size[1]) / 2
     depth_from_face = lambda handle: half - _dot(_local(handle)[0], normal)
     targets = []
     for joint in mortises:
-        long_walls = [w for w in _planes(joint, timber, MORTISE_WALLS) if abs(_dot(_local(w)[1], normal)) > 0.9]
+        long_walls = [w for w in _planes(joint, timber, MORTISE_WALLS, analysis=analysis)
+                      if abs(_dot(_local(w)[1], normal)) > 0.9]
         if long_walls:
             targets.append(min(long_walls, key=depth_from_face))
     measurements, given, lanes = [], set(), {LEFT: 1, RIGHT: 1}
@@ -438,18 +445,20 @@ def across_face(frame: Frame, timber: Timber, face: TimberFace, mortises) -> lis
             continue  # flush with the face, or the same offset as one already given
         given.add(offset)
         side = RIGHT if _station(target) > float(timber.length) / 2 else LEFT
-        measurements.append(Measure(cut.face(side_face), target, placement=Beside(side, lanes[side])))
+        measurements.append(Measure(cut.face(side_face, analysis=analysis), target,
+                                    placement=Beside(side, lanes[side])))
         lanes[side] += 1
     return measurements
 
 
-def end_section(frame: Frame, label: str, timber: Timber, joint: Joint) -> Optional[Viewport]:
+def end_section(frame: Frame, label: str, timber: Timber, joint: Joint,
+                analysis: Optional[Analysis] = None) -> Optional[Viewport]:
     """The end a tenon (or tongue) leaves, at 1:2: its size across each way it is cut down, and where it
     sits from the faces. None if it is cut down neither way."""
-    cut = frame.cut_timber_of(timber)
-    _, _, top = tenon_end(frame, joint, timber)
+    cut = frame.cut_timber_of(timber, analysis=analysis)
+    _, _, top = tenon_end(frame, joint, timber, analysis=analysis)
     names = (MT.TENON_RIGHT, MT.TENON_LEFT, MT.TENON_FRONT, MT.TENON_BACK, "tongue_front", "tongue_back")
-    walls = [w for w in _planes(joint, timber, names) if abs(_local(w)[1][2]) < 0.02]
+    walls = [w for w in _planes(joint, timber, names, analysis=analysis) if abs(_local(w)[1][2]) < 0.02]
     measurements = []
     for axis, faces, size_side, offset_side in ((0, (F.LEFT, F.RIGHT), BELOW, BELOW), (1, (F.BACK, F.FRONT), RIGHT, RIGHT)):
         half = float(timber.size[axis]) / 2
@@ -463,17 +472,17 @@ def end_section(frame: Frame, label: str, timber: Timber, joint: Joint) -> Optio
             measurements.append(Measure(low, high, placement=Beside(size_side)))
         # From the face on the low side to the wall nearest it, unless flush (barefaced).
         if half + _local(low)[0][axis] > 1e-6:
-            measurements.append(Measure(cut.face(faces[0]), low, placement=Beside(offset_side, 2)))
+            measurements.append(Measure(cut.face(faces[0], analysis=analysis), low, placement=Beside(offset_side, 2)))
     if not measurements:
         return None
     return Viewport(label=label, camera=View.of_face(timber, F.TOP if top else F.BOTTOM, scale=1 / 2),
                     measurements=measurements)
 
 
-def slope_face(timber: Timber, tenons) -> TimberFace:
+def slope_face(timber: Timber, tenons, analysis: Optional[Analysis] = None) -> TimberFace:
     """The long face square to every sloped shoulder of `tenons`, which sees each slope edge-on."""
     for joint in tenons:
-        _, normal = _local(joint.feature(MT.SHOULDER, on=timber))
+        _, normal = _local(joint.feature(MT.SHOULDER, on=timber, analysis=analysis))
         if abs(normal[2]) < 0.9999:
             return F.RIGHT if abs(normal[0]) < 1e-6 else F.FRONT
     return F.RIGHT
@@ -485,41 +494,42 @@ def shop_drawing(name: str, timber: Timber, views: list) -> Drawing:
                    viewports=[covering_page(columns(rows(*views).taking(Share(3)), Viewport(label="Preview")))])
 
 
-def piece_drawing(frame: Frame, group: SymmetricTimberGroup) -> Drawing:
+def piece_drawing(frame: Frame, group: SymmetricTimberGroup, analysis: Optional[Analysis] = None) -> Drawing:
     """One distinct piece: a view of each long face its mortises and housings open on (the busiest first,
     with the sizes), a view of the peg holes no other view looks into, and the end of each tenon."""
     timber = group.representative.timber
     joints = [joint for joint in frame.source_joints
               if any(c.timber is timber and c.negative_csg is not None for c in joint.cuttings.values())]
-    tenons = [joint for joint in joints if _has(joint, MT.SHOULDER, timber)]
+    tenons = [joint for joint in joints if _has(joint, MT.SHOULDER, timber, analysis=analysis)]
     rows_of_housings = [joint for joint in joints if joint.ticket.joint_type == "free_house"]
     by_face = {}
     for joint in joints:
         if joint in rows_of_housings:
             continue
-        found = opening(frame, joint, timber)
+        found = opening(frame, joint, timber, analysis=analysis)
         if found is not None:
             near, far, face = found
             by_face.setdefault(face, []).append((near, far, joint))
     # Every view measures from the same datum, so each is given the tenons; the first gives the sizes.
     faces = sorted(by_face, key=lambda face: -len(by_face[face]))
     if not faces and not rows_of_housings:
-        faces = [slope_face(timber, tenons)]
+        faces = [slope_face(timber, tenons, analysis=analysis)]
     views = []
     for index, face in enumerate(faces):
         views.append(face_view(frame, f"{face.name.title()} face", timber, face, by_face[face] if face in by_face else [],
-                               tenons, sizes=index == 0, pegged=joints))
+                               tenons, sizes=index == 0, pegged=joints, analysis=analysis))
     for joint in rows_of_housings:
         views.append(face_view(frame, "Top face: housings", timber, top_of(timber), tenons=tenons, sizes=not views,
-                               notches=joint))
+                               notches=joint, analysis=analysis))
     shown = set(faces)
     for face, opposite in ((F.RIGHT, F.LEFT), (F.FRONT, F.BACK)):
-        if face not in shown and opposite not in shown and any(peg_holes(joint, timber, face) for joint in joints):
+        if face not in shown and opposite not in shown and any(peg_holes(joint, timber, face, analysis=analysis)
+                                                               for joint in joints):
             views.append(face_view(frame, f"{face.name.title()} face: peg holes", timber, face, tenons=tenons,
-                                   sizes=False, pegged=joints))
+                                   sizes=False, pegged=joints, analysis=analysis))
     for joint in tenons:
-        _, _, top = tenon_end(frame, joint, timber)
-        section = end_section(frame, "Top end" if top else "Bottom end", timber, joint)
+        _, _, top = tenon_end(frame, joint, timber, analysis=analysis)
+        section = end_section(frame, "Top end" if top else "Bottom end", timber, joint, analysis=analysis)
         if section is not None:
             views.append(section)
     count = 1 + len(group.matches)
@@ -530,8 +540,9 @@ def piece_drawing(frame: Frame, group: SymmetricTimberGroup) -> Drawing:
 class _Members:
     """The frame's members by path, and what the whole-frame drawings measure on them."""
 
-    def __init__(self, frame: Frame):
+    def __init__(self, frame: Frame, analysis: Optional[Analysis] = None):
         self.frame = frame
+        self.analysis = analysis
         self.by_path = {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
 
     def named(self, prefix: str) -> list:
@@ -542,16 +553,16 @@ class _Members:
     def facing(self, timber: Timber, x, y, z):
         """`timber`'s long face toward world (x, y, z)."""
         face = timber.get_closest_oriented_long_face_from_global_direction(create_v3(x, y, z))
-        return self.by_path[timber.ticket.path].face(face)
+        return self.by_path[timber.ticket.path].face(face, analysis=self.analysis)
 
     def end(self, timber: Timber, face: TimberFace):
-        return self.by_path[timber.ticket.path].face(face)
+        return self.by_path[timber.ticket.path].face(face, analysis=self.analysis)
 
     def centre(self, timber: Timber, x, y, z):
         """`timber`'s centre plane square to world (x, y, z)."""
         across_x = abs(_dot([float(v) for v in timber.get_face_direction_global(F.RIGHT)], (x, y, z))) > 0.9
         return self.by_path[timber.ticket.path].feature(
-            "ptw.centerplane_left_right" if across_x else "ptw.centerplane_front_back")
+            "ptw.centerplane_left_right" if across_x else "ptw.centerplane_front_back", analysis=self.analysis)
 
     def brace_corners(self, brace: Timber) -> tuple:
         """A knee brace's inner corners: (the post it leans from, the corner on the post, the beam it
@@ -562,11 +573,14 @@ class _Members:
             if any(c.timber is brace for c in joint.cuttings.values()):
                 other = _other(joint, brace)
                 vertical = abs(float(other.get_length_direction_global()[2])) > 0.9
-                ends["post" if vertical else "beam"] = (other, joint.feature(MT.SHOULDER, on=brace))
+                shoulder = joint.feature(MT.SHOULDER, on=brace, analysis=self.analysis)
+                ends["post" if vertical else "beam"] = (other, shoulder)
         post, beam = ends["post"][0], ends["beam"][0]
         arris = min(("rptw.front_left", "rptw.front_right", "rptw.back_left", "rptw.back_right"),
-                    key=lambda name: _to_axis(_arris_middle(cut, name), post) + _to_axis(_arris_middle(cut, name), beam))
-        return post, cut.corner(arris, ends["post"][1]), beam, cut.corner(arris, ends["beam"][1])
+                    key=lambda name: (_to_axis(_arris_middle(cut, name, analysis=self.analysis), post)
+                                      + _to_axis(_arris_middle(cut, name, analysis=self.analysis), beam)))
+        return (post, cut.corner(arris, ends["post"][1], analysis=self.analysis),
+                beam, cut.corner(arris, ends["beam"][1], analysis=self.analysis))
 
 
 def _middle(timber: Timber) -> list:
@@ -574,10 +588,10 @@ def _middle(timber: Timber) -> list:
     return [float(v) for v in middle]
 
 
-def _arris_middle(cut: CutTimber, name: str) -> list:
+def _arris_middle(cut: CutTimber, name: str, analysis: Optional[Analysis] = None) -> list:
     """The middle of a timber's arris `name`, in the world."""
     timber = cut.timber
-    point, run = _local(cut.feature(name))
+    point, run = _local(cut.feature(name, analysis=analysis))
     along = (float(timber.length) / 2 - point[2]) / run[2]
     local = [p + r * along for p, r in zip(point, run)]
     axes = [timber.get_face_direction_global(face) for face in (F.RIGHT, F.FRONT)] + [timber.get_length_direction_global()]
@@ -594,10 +608,10 @@ def _to_axis(point: list, timber: Timber) -> float:
     return math.sqrt(max(_dot(offset, offset) - along * along, 0.0))
 
 
-def overview_drawing(frame: Frame) -> Drawing:
+def overview_drawing(frame: Frame, analysis: Optional[Analysis] = None) -> Drawing:
     """The shed seen from the south, the east and above. Posts and rafters are spaced centreline to
     centreline, everything else from a face; a spacing that repeats is given once."""
-    m = _Members(frame)
+    m = _Members(frame, analysis)
     south_sill, north_sill = m.named("South Mudsill")[0], m.named("North Mudsill")[0]
     west_sill, east_sill = m.named("West Mudsill")[0], m.named("East Mudsill")[0]
     tie_beam, east_plate = m.named("South Tie Beam")[0], m.named("East Top Plate")[0]
@@ -642,9 +656,9 @@ def overview_drawing(frame: Frame) -> Drawing:
                    viewports=[covering_page(columns(rows(south, east), rows(plan, Viewport(label="Preview"))))])
 
 
-def floor_drawing(frame: Frame) -> Drawing:
+def floor_drawing(frame: Frame, analysis: Optional[Analysis] = None) -> Drawing:
     """The mudsills and floor joists from above: where the first joist is, and the joists' spacing."""
-    m = _Members(frame)
+    m = _Members(frame, analysis)
     south_sill, north_sill = m.named("South Mudsill")[0], m.named("North Mudsill")[0]
     west_sill, east_sill = m.named("West Mudsill")[0], m.named("East Mudsill")[0]
     joists = m.named("Floor Joist")
@@ -665,12 +679,15 @@ def floor_drawing(frame: Frame) -> Drawing:
 def draw_shed(frame: Frame, finishing: Finishing) -> None:
     """Add the shed's drawings, their dimensions placed: the whole frame, its floor, then a shop drawing
     per distinct piece. A finishing routine, so the frame shows before they are done."""
+    # What is worked out about the frame for one drawing is kept for the rest.
+    analysis = finishing.analysis
     groups = match_timbers(frame.cut_timbers)
-    steps = [("frame", lambda: overview_drawing(frame)), ("floor", lambda: floor_drawing(frame)),
-             *((group.representative.timber.ticket.path, partial(piece_drawing, frame, group)) for group in groups)]
+    steps = [("frame", lambda: overview_drawing(frame, analysis)), ("floor", lambda: floor_drawing(frame, analysis)),
+             *((group.representative.timber.ticket.path, partial(piece_drawing, frame, group, analysis))
+               for group in groups)]
     for done, (label, make) in enumerate(steps):
         finishing.progress(done, len(steps), label)
-        finishing.add_drawing(with_placed_dimensions(make(), frame))
+        finishing.add_drawing(with_placed_dimensions(make(), frame, analysis=analysis))
 
 
 @frame

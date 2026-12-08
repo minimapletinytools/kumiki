@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Callable, Iterator, List
+from typing import Optional, TYPE_CHECKING, Callable, Iterator, List
+from .analysis import Analysis
 
 from .cutcsg import (CSGFeature, CurvedFaceFeature, CutCSG, FaceFeature, FeatureMarkingStatus, FeaturePurpose,
                      OwnedFeatureHit, csg_children, measured_by_default)
@@ -16,10 +17,10 @@ if TYPE_CHECKING:
 FaceTest = Callable[[FeatureHandle[FaceFeature], CutCSG], bool]
 
 
-def on_finished_surface(face: FeatureHandle[FaceFeature], root: CutCSG) -> bool:
+def on_finished_surface(face: FeatureHandle[FaceFeature], root: CutCSG, analysis: Optional[Analysis] = None) -> bool:
     """Return whether a flat face shows on the finished surface of `root` (True if its extent
     can't be computed)."""
-    extent = extents_of(root, face.timber).of(face.feature, face.owner)
+    extent = extents_of(root, face.timber, analysis=analysis).of(face.feature, face.owner)
     return extent is None or not extent.is_empty
 
 

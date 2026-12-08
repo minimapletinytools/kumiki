@@ -11,6 +11,7 @@ from dataclasses import replace as dataclass_replace
 from .rule import *
 from .footprint import *
 from .csg.cutcsg import *
+from .csg.analysis import Analysis
 from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket
 from .drawings.drawing import Drawing
 from .finishing import Finishing, FinishingCancelled, Tool
@@ -2037,44 +2038,55 @@ class CutTimber:
         """The rough timber with every cut subtracted. Built once, at construction."""
         return self._rendered_csg_local_precomputed
 
-    def feature(self, name: str, index: Optional[int] = None) -> 'FeatureHandle':
+    def feature(self, name: str, index: Optional[int] = None,
+                analysis: Optional[Analysis] = None) -> 'FeatureHandle':
         """Return a handle to the declared feature `name` anywhere on this timber.
 
         `index` picks one of several features with that name, in the order of the timber's CSG tree.
         Raises KeyError, naming the closest names, if there is none, and ValueError if there are several
-        and no `index`.
+        and no `index`. With an `analysis`, the timber's features are listed once for every call.
         """
-        from .csg.feature_paths import FeatureHandle
-        root = self.render_timber_with_cuts_csg_local()
-        found = [(owner, feature) for owner, _ in walk_csg_with_parity(root)
-                 for feature in owner.get_declared_features() if feature.name == name]
-        owner, feature = _pick_named(found, name, index, f"timber {self.timber.ticket.path!r}",
-                                     lambda: [feature.name for owner, _ in walk_csg_with_parity(root)
-                                              for feature in owner.get_declared_features()])
-        return FeatureHandle(timber=self.timber, hit=OwnedFeatureHit(feature=feature, owner=owner))
+        from .csg.feature_paths import FeatureHandle, features_by_name
+        by_name = features_by_name(self.render_timber_with_cuts_csg_local(), analysis=analysis)
+        hit = _pick_named(by_name.get(name, []), name, index, f"timber {self.timber.ticket.path!r}",
+                          lambda: list(by_name))
+        return FeatureHandle(timber=self.timber, hit=hit)
 
-    def face(self, face: TimberFace) -> 'FeatureHandle':
+    def get_triangle_mesh_global(self, analysis: Optional[Analysis] = None) -> Any:
+        """Return the cut timber as a trimesh in world coordinates. Do not change it.
+
+        With an `analysis`, it is triangulated once.
+        """
+        def triangulate() -> Any:
+            from .csg.triangles import triangulate_cutcsg
+            return triangulate_cutcsg(
+                adopt_csg(self.timber.transform, Transform.identity(), self._rendered_csg_local_precomputed)).mesh
+        return triangulate() if analysis is None else analysis.world_meshes.get(self, triangulate)
+
+    def face(self, face: TimberFace, analysis: Optional[Analysis] = None) -> 'FeatureHandle':
         """Return a handle to one of this timber's own faces: `rptw.*`, or `ptw.*` inside rough stock."""
         name = face.name.lower()
         try:
-            return self.feature(RPTW_FACE_PREFIX + name)
+            return self.feature(RPTW_FACE_PREFIX + name, analysis=analysis)
         except KeyError:
-            return self.feature(PTW_FACE_PREFIX + name)
+            return self.feature(PTW_FACE_PREFIX + name, analysis=analysis)
 
-    def edge(self, a: Union['FeatureHandle', str], b: Union['FeatureHandle', str]) -> 'FeatureHandle':
+    def edge(self, a: Union['FeatureHandle', str], b: Union['FeatureHandle', str],
+             analysis: Optional[Analysis] = None) -> 'FeatureHandle':
         """Return a handle to the edge where faces `a` and `b` (handles, or names on this timber) meet.
 
         Raises ValueError if they don't meet in a line (not both faces, parallel, or one isn't there).
         """
         from .csg.feature_paths import FeatureHandle
-        first, second = (self.feature(one) if isinstance(one, str) else one for one in (a, b))
+        first, second = (self.feature(one, analysis=analysis) if isinstance(one, str) else one for one in (a, b))
         derived = DerivedEdgeFeature.derive(first.hit, second.hit, any_groups=True)
         if derived is None:
             raise ValueError(f"{first.feature.name} and {second.feature.name} don't meet in an edge")
         owner = shared_ancestor(self.render_timber_with_cuts_csg_local(), first.hit.owner, second.hit.owner)
         return FeatureHandle(timber=self.timber, hit=OwnedFeatureHit(feature=derived, owner=owner or first.hit.owner))
 
-    def corner(self, edge: Union['FeatureHandle', str], face: Union['FeatureHandle', str]) -> 'FeatureHandle':
+    def corner(self, edge: Union['FeatureHandle', str], face: Union['FeatureHandle', str],
+               analysis: Optional[Analysis] = None) -> 'FeatureHandle':
         """Return a handle to the point where a declared `edge` (an arris such as `rptw.front_left`) crosses
         `face` (handles, or names on this timber).
 
@@ -2082,7 +2094,8 @@ class CutTimber:
         the declared edge and face it lies on.
         """
         from .csg.feature_paths import FeatureHandle
-        line, plane = (self.feature(one) if isinstance(one, str) else one for one in (edge, face))
+        line, plane = (self.feature(one, analysis=analysis) if isinstance(one, str) else one
+                       for one in (edge, face))
         if isinstance(line.feature, DerivedEdgeFeature):
             raise ValueError(f"{line.feature.name} is a derived edge; a corner needs a declared one, such as an arris")
         derived = DerivedPointFeature.derive(line.hit, plane.hit)
@@ -2717,6 +2730,20 @@ def warn_joints_whose_timber_extended_rough_prisms_dont_touch(joints: Iterable['
                           FrameWarning, stacklevel=3)
 
         
+class _NoFeatureNamed(KeyError):
+    """No feature has the name asked for. Its message, with the closest names, is worked out when read."""
+
+    def __init__(self, name: str, where: str, names: Callable[[], List[str]]) -> None:
+        super().__init__(name)
+        self._name, self._where, self._names = name, where, names
+
+    def __str__(self) -> str:
+        import difflib
+        close = difflib.get_close_matches(self._name, sorted(set(self._names())), n=5, cutoff=0.4)
+        return repr(f"No feature named {self._name!r} on {self._where}"
+                    + (f"; did you mean {', '.join(repr(one) for one in close)}?" if close else ""))
+
+
 def _pick_named(found: List[Any], name: str, index: Optional[int], where: str,
                 names: Callable[[], List[str]]) -> Any:
     """Return the one of `found` (each a feature named `name` in `where`) that `index` picks.
@@ -2724,11 +2751,8 @@ def _pick_named(found: List[Any], name: str, index: Optional[int], where: str,
     Raises KeyError with the closest of `names()` if there is none, and ValueError if `index` is needed
     or out of range.
     """
-    import difflib
     if not found:
-        close = difflib.get_close_matches(name, sorted(set(names())), n=5, cutoff=0.4)
-        raise KeyError(f"No feature named {name!r} on {where}"
-                       + (f"; did you mean {', '.join(repr(one) for one in close)}?" if close else ""))
+        raise _NoFeatureNamed(name, where, names)
     if index is None:
         if len(found) > 1:
             raise ValueError(f"{len(found)} features are named {name!r} on {where}: pass an index from 0 to "
@@ -2754,29 +2778,27 @@ class Joint:
         ), f"Joint '{self.ticket.path}' has no cutting that removes anything"
 
     def feature(self, name: str, index: Optional[int] = None,
-                on: Optional['PerfectTimberWithin'] = None) -> 'FeatureHandle':
+                on: Optional['PerfectTimberWithin'] = None,
+                analysis: Optional[Analysis] = None) -> 'FeatureHandle':
         """Return a handle to this joint's declared feature `name`, on whichever timber it cuts, or on `on`.
 
         `index` picks one of several features with that name (pegs), in the order of the joint's
         cuttings. Raises KeyError, naming the closest names, if there is none, and ValueError if there
         are several and no `index`. The handle is checked when a drawing resolves it: one from a joint
         whose cuts were rebuilt before reaching the frame is warned about and skipped then.
+        With an `analysis`, each cutting's features are listed once for every call.
         """
-        from .csg.feature_paths import FeatureHandle
+        from .csg.feature_paths import FeatureHandle, features_by_name
 
-        def declared():
-            for cutting in self.cuttings.values():
-                if cutting.negative_csg is not None and (on is None or cutting.timber is on):
-                    for owner, _ in walk_csg_with_parity(cutting.negative_csg):
-                        for feature in owner.get_declared_features():
-                            yield cutting.timber, owner, feature
-
-        found = [(timber, owner, feature) for timber, owner, feature in declared() if feature.name == name]
+        declared = [(cutting.timber, features_by_name(cutting.negative_csg, analysis=analysis))
+                    for cutting in self.cuttings.values()
+                    if cutting.negative_csg is not None and (on is None or cutting.timber is on)]
+        found = [(timber, hit) for timber, by_name in declared for hit in by_name.get(name, ())]
         named = self.ticket.path if self.ticket.path != "[no-name]" else self.ticket.joint_type
         where = f"joint {named!r}" + (f" on {on.ticket.path!r}" if on is not None else "")
-        timber, owner, feature = _pick_named(found, name, index, where,
-                                             lambda: [feature.name for _, _, feature in declared()])
-        return FeatureHandle(timber=timber, hit=OwnedFeatureHit(feature=feature, owner=owner))
+        timber, hit = _pick_named(found, name, index, where,
+                                  lambda: [each for _, by_name in declared for each in by_name])
+        return FeatureHandle(timber=timber, hit=hit)
 
     def is_decorative(self) -> bool:
         return len(self.cuttings) == 1
@@ -2924,6 +2946,22 @@ def _timber_path_of(timber: 'PerfectTimberWithin') -> str:
     return getattr(timber, "name", None) or type(timber).__name__
 
 
+class _TimberIndex:
+    """A frame's cut timbers looked up by timber object and by name."""
+
+    def __init__(self, cut_timbers: Sequence['CutTimber']) -> None:
+        from .identity import ResolvedTimberPath
+
+        self.by_name: Dict[str, List[CutTimber]] = {}
+        #: id(timber) -> (its cut timber, its resolved path). The first cut timber holding a timber wins.
+        self.by_timber: Dict[int, Tuple[CutTimber, 'ResolvedTimberPath']] = {}
+        for cut in cut_timbers:
+            name = _timber_path_of(cut.timber)
+            same_name = self.by_name.setdefault(name, [])
+            self.by_timber.setdefault(id(cut.timber), (cut, ResolvedTimberPath(path=name, occurrence=len(same_name))))
+            same_name.append(cut)
+
+
 @dataclass(frozen=True)
 class Frame:
     """
@@ -2965,33 +3003,35 @@ class Frame:
 
     def _check_drawings_are_of_this_frame(self) -> None:
         """Raise if a drawing names a timber, or a measurement a feature, that isn't this frame's own object."""
+        analysis = Analysis()
         for drawing in self.drawings:
-            self._check_drawing_is_of_this_frame(drawing)
+            self._check_drawing_is_of_this_frame(drawing, analysis)
 
-    def _check_drawing_is_of_this_frame(self, drawing: Drawing) -> None:
+    def _check_drawing_is_of_this_frame(self, drawing: Drawing, analysis: Analysis) -> None:
         """Raise if `drawing` names a timber, or a measurement a feature, that isn't this frame's own object."""
         from .csg.feature_paths import to_feature_path
 
         for timber in drawing.timbers:
-            if self.cut_timber_of(timber) is None:
+            if self.cut_timber_of(timber, analysis=analysis) is None:
                 raise ValueError(f"Drawing {drawing.name!r}: {self._describe_missing(timber)}")
         for viewport_id, measures in drawing.measurements_by_viewport().items():
             for measure in measures:
                 for handle in (measure.anchor_a, measure.anchor_b):
                     where = f"Drawing {drawing.name!r}, viewport {viewport_id}"
-                    if self.cut_timber_of(handle.timber) is None:
+                    if self.cut_timber_of(handle.timber, analysis=analysis) is None:
                         raise ValueError(f"{where}: a measurement's {self._describe_missing(handle.timber)}")
-                    if to_feature_path(handle, self) is None:
+                    if to_feature_path(handle, self, analysis=analysis) is None:
                         raise ValueError(
                             f"{where}: a measurement's feature {handle.feature.name!r} is not on a node "
                             f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
                             "from this frame's cut timbers, not from another build.")
 
-    def with_drawings(self, drawings: Iterable[Drawing]) -> 'Frame':
+    def with_drawings(self, drawings: Iterable[Drawing], analysis: Optional[Analysis] = None) -> 'Frame':
         """Return this frame with `drawings` added after its own. Only the added ones are checked against it."""
         added = list(drawings)
+        analysis = analysis or Analysis()
         for drawing in added:
-            self._check_drawing_is_of_this_frame(drawing)
+            self._check_drawing_is_of_this_frame(drawing, analysis)
         return self._with_unchecked(drawings=(*self.drawings, *added))
 
     def _with_unchecked(self, **fields: Any) -> 'Frame':
@@ -3018,7 +3058,7 @@ class Frame:
         finishing = Finishing(on_drawing=drawings.append)
         for routine in self.finishing:
             routine(finishing)
-        return self.with_drawings(drawings)._with_unchecked(finishing=())
+        return self.with_drawings(drawings, finishing.analysis)._with_unchecked(finishing=())
 
     def resolve_timber_path(self, path: 'TimberPath') -> List['ResolvedTimberPath']:
         """Which timbers a name refers to, in this frame.
@@ -3055,22 +3095,31 @@ class Frame:
 
         return [TimberPath(_timber_path_of(cut.timber)) for cut in self.cut_timbers]
 
-    def cut_timber_of(self, timber: PerfectTimberWithin) -> Optional[CutTimber]:
+    def _timber_index(self, analysis: Optional[Analysis]) -> '_TimberIndex':
+        """This frame's cut timbers by timber object and by name: one for an analysis, a new one without."""
+        # Of the tuple, not the frame: with_drawings makes a new frame of the same cut timbers.
+        if analysis is None:
+            return _TimberIndex(self.cut_timbers)
+        return analysis.timber_indexes.get(self.cut_timbers, lambda: _TimberIndex(self.cut_timbers))
+
+    def cut_timber_of(self, timber: PerfectTimberWithin,
+                      analysis: Optional[Analysis] = None) -> Optional[CutTimber]:
         """The cut timber holding this exact timber object, or None."""
-        return next((cut for cut in self.cut_timbers if cut.timber is timber), None)
+        if analysis is None:
+            return next((cut for cut in self.cut_timbers if cut.timber is timber), None)
+        found = self._timber_index(analysis=analysis).by_timber.get(id(timber))
+        return None if found is None else found[0]
 
-    def resolved_timber_path_of(self, timber: PerfectTimberWithin) -> Optional['ResolvedTimberPath']:
+    def resolved_timber_path_of(self, timber: PerfectTimberWithin,
+                                analysis: Optional[Analysis] = None) -> Optional['ResolvedTimberPath']:
         """This exact timber's path in this frame, with its occurrence among timbers sharing the name."""
-        from .identity import ResolvedTimberPath
+        found = self._timber_index(analysis=analysis).by_timber.get(id(timber))
+        return None if found is None else found[1]
 
-        wanted = _timber_path_of(timber)
-        same_name = [cut for cut in self.cut_timbers if _timber_path_of(cut.timber) == wanted]
-        occurrence = next((i for i, cut in enumerate(same_name) if cut.timber is timber), None)
-        return None if occurrence is None else ResolvedTimberPath(path=wanted, occurrence=occurrence)
-
-    def cut_timber_at(self, path: 'ResolvedTimberPath') -> Optional[CutTimber]:
+    def cut_timber_at(self, path: 'ResolvedTimberPath',
+                      analysis: Optional[Analysis] = None) -> Optional[CutTimber]:
         """The cut timber a resolved path names in this frame, or None."""
-        same_name = [cut for cut in self.cut_timbers if _timber_path_of(cut.timber) == path.path]
+        same_name = self._timber_index(analysis=analysis).by_name.get(path.path, ())
         return same_name[path.occurrence] if path.occurrence < len(same_name) else None
 
     @classmethod

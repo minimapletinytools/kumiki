@@ -6,8 +6,10 @@ TODO rename this file to "FeatureHandle"
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Dict, Generic, List, Optional, Sequence, Tuple, Union
 
+from .analysis import Analysis
+
 from .cutcsg import (CSGFeature, CutCSG, CutCSGLabel, DerivedEdgeFeature, DerivedPointFeature, Difference, F_co, Intersection,
-                     OwnedFeatureHit, SolidUnion, csg_children, shared_ancestor)
+                     OwnedFeatureHit, SolidUnion, csg_children, shared_ancestor, walk_csg_with_parity)
 from ..identity import (DerivedFeaturePath, FeaturePath, FeatureRef, ResolvedJointPath,
                        ResolvedTimberPath, SingleFeaturePath)
 from kumiki.user_warnings import warn_user
@@ -132,8 +134,31 @@ def find_csg_by_labels(csg: CutCSG, labels: Sequence[str]) -> Optional[CutCSG]:
     return node if taken == len(remaining) else None
 
 
-def node_positions(root: CutCSG) -> Dict[int, Tuple[int, int, List[str]]]:
-    """Return every node under `root`, keyed by id, as (depth, document order, label path)."""
+def node_positions(root: CutCSG, analysis: Optional[Analysis] = None) -> Dict[int, Tuple[int, int, List[str]]]:
+    """Return every node under `root`, keyed by id, as (depth, document order, label path).
+
+    Worked out once for an analysis; do not change it.
+    """
+    if analysis is None:
+        return _work_out_node_positions(root)
+    return analysis.node_positions.get(root, lambda: _work_out_node_positions(root))
+
+
+def features_by_name(root: CutCSG, analysis: Optional[Analysis] = None) -> Dict[str, List[OwnedFeatureHit]]:
+    """Return every feature declared in the tree `root` by name, each name's in the tree's order.
+
+    Worked out once for an analysis; do not change it.
+    """
+    def work_out() -> Dict[str, List[OwnedFeatureHit]]:
+        by_name: Dict[str, List[OwnedFeatureHit]] = {}
+        for owner, _ in walk_csg_with_parity(root):
+            for feature in owner.get_declared_features():
+                by_name.setdefault(feature.name, []).append(OwnedFeatureHit(feature=feature, owner=owner))
+        return by_name
+    return work_out() if analysis is None else analysis.features_by_name.get(root, work_out)
+
+
+def _work_out_node_positions(root: CutCSG) -> Dict[int, Tuple[int, int, List[str]]]:
     positions: Dict[int, Tuple[int, int, List[str]]] = {}
     order = 0
 
@@ -241,13 +266,14 @@ def deserialize_feature_path(source: Any) -> Optional[FeaturePath]:
     )
 
 
-def to_feature_path(handle: FeatureHandle, frame: 'Frame') -> Optional[FeaturePath]:
+def to_feature_path(handle: FeatureHandle, frame: 'Frame',
+                    analysis: Optional[Analysis] = None) -> Optional[FeaturePath]:
     """Return the FeaturePath of a handle, or None if its timber or node isn't in `frame`."""
-    cut_timber = frame.cut_timber_of(handle.timber)
-    timber_path = frame.resolved_timber_path_of(handle.timber)
+    cut_timber = frame.cut_timber_of(handle.timber, analysis=analysis)
+    timber_path = frame.resolved_timber_path_of(handle.timber, analysis=analysis)
     if cut_timber is None or timber_path is None:
         return None
-    positions = node_positions(cut_timber.render_timber_with_cuts_csg_local())
+    positions = node_positions(cut_timber.render_timber_with_cuts_csg_local(), analysis=analysis)
 
     def ref(hit: OwnedFeatureHit) -> Optional[FeatureRef]:
         position = positions.get(id(hit.owner))
@@ -266,9 +292,10 @@ def to_feature_path(handle: FeatureHandle, frame: 'Frame') -> Optional[FeaturePa
     return SingleFeaturePath(timber=timber_path, ref=single, feature_type=feature.feature_type().name)
 
 
-def resolve_feature_path(path: FeaturePath, frame: 'Frame') -> Optional[FeatureHandle]:
+def resolve_feature_path(path: FeaturePath, frame: 'Frame',
+                         analysis: Optional[Analysis] = None) -> Optional[FeatureHandle]:
     """Return the handle `path` names in `frame`, or None. Derived features are re-derived from their parents."""
-    cut_timber = frame.cut_timber_at(path.timber)
+    cut_timber = frame.cut_timber_at(path.timber, analysis=analysis)
     if cut_timber is None:
         return None
     if isinstance(path, DerivedFeaturePath):

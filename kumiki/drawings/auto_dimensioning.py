@@ -9,6 +9,7 @@ Temporary, and expected to be renamed.
 import warnings
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+from ..csg.analysis import Analysis
 
 import numpy as np
 
@@ -20,7 +21,6 @@ from ..csg.cutcsg import (CutCSG, Datum, DerivedEdgeFeature, EdgeFeature, FaceFe
 from ..csg.feature_extent import FeatureExtent, extents_of
 from ..csg.feature_solving import Solve
 from ..csg.feature_paths import FeatureHandle, hit_identity
-from ..csg.identity_memo import memo_by_identity
 from ..geometry import Line, Plane
 from ..timber_features import TimberFeature
 from ..rule import as_ndarray, create_v3, unit_ndarray
@@ -87,7 +87,6 @@ def is_reference(handle: FeatureHandle) -> bool:
     return handle.feature.name.split(".", 1)[-1] in _reference_names(handle.timber)
 
 
-@memo_by_identity
 def _reference_names(timber) -> FrozenSet[str]:
     """Return the unprefixed names of a timber's reference faces and centerplanes."""
     names = set()
@@ -236,7 +235,6 @@ def _solving_carriers(handle: FeatureHandle, carriers: CarrierMap) -> FrozenSet[
                      if isinstance(part, CarrierRef))
 
 
-@memo_by_identity
 def _nearest_named(root: CutCSG, owner: int, name: str) -> List[OwnedFeatureHit]:
     """Return the features named `name` under the deepest ancestor of the node with id `owner` (in `root`)
     that has any."""
@@ -322,7 +320,6 @@ class AutoDimensioning:
     left_after: int
 
 
-@memo_by_identity
 def _key(handle: FeatureHandle) -> Tuple:
     return hit_identity(handle.feature, handle.owner)
 
@@ -494,7 +491,7 @@ def _across(line: SheetLine, look: np.ndarray) -> np.ndarray:
 
 
 def derived_edge_anchors(cut_timber: 'CutTimber', faces: Sequence[FeatureHandle],
-                         views: Mapping[str, ViewAxes]) -> List[FeatureHandle]:
+                         views: Mapping[str, ViewAxes], analysis: Optional[Analysis] = None) -> List[FeatureHandle]:
     """Return the edges where a face of `faces` that some view draws slanted (along neither sheet axis)
     meets another of `faces` on `cut_timber`, where their groups let them form one and some of it is on
     the timber: e.g. a sloped shoulder against the timber's faces.
@@ -513,7 +510,7 @@ def derived_edge_anchors(cut_timber: 'CutTimber', faces: Sequence[FeatureHandle]
                unit_ndarray(as_ndarray(axes.up))) for axes in views.values()]
     slanted = [hit for hit in hits if any(_drawn_slanted(FeatureHandle(timber=timber, hit=hit), *sheet)
                                           for sheet in sheets)]
-    extents = extents_of(root, timber)
+    extents = extents_of(root, timber, analysis=analysis)
     edges, seen = [], set()
     for one in slanted:
         for other in hits:
@@ -549,7 +546,7 @@ def _on_an_edge_on_face(handle: FeatureHandle, look: np.ndarray) -> bool:
 def measurable_targets(
     targets: Sequence[FeatureHandle], visible: Mapping[str, Sequence[FeatureHandle]],
     views: Mapping[str, ViewAxes], cut_timbers: Sequence['CutTimber'], faces: Sequence[FeatureHandle],
-    carriers: CarrierMap,
+    carriers: CarrierMap, analysis: Optional[Analysis] = None,
 ) -> Tuple[List[FeatureHandle], Dict[str, List[FeatureHandle]]]:
     """Return the targets that can be dimensioned, and `visible` (per view) plus the edges that let them be.
 
@@ -561,6 +558,7 @@ def measurable_targets(
     are used. Warns of the compound-angle faces no edge reaches, and of the edges on them left out
     because they are neither.
     """
+    analysis = analysis or Analysis()
     seen = {_key(handle) for handles in visible.values() for handle in handles}
     measurable = [handle for handle in targets if _key(handle) in seen]
     looks = [unit_ndarray(as_ndarray(axes.look)) for axes in views.values()]
@@ -580,9 +578,10 @@ def measurable_targets(
         for view, axes in views.items():
             look = unit_ndarray(as_ndarray(axes.look))
             lines = [edge for edge in edges if isinstance(_on_sheet(edge, look), SheetLine)
-                     and _present(edge, roots[id(edge.timber)])]
-            shown = visible_by_view(lines, {view: axes}, cut_timbers)[view]
-            shown += [edge for edge in lines if edge not in shown and _clear_in_front(edge, look, cut_timbers, roots)]
+                     and _present(edge, roots[id(edge.timber)], analysis=analysis)]
+            shown = visible_by_view(lines, {view: axes}, cut_timbers, analysis=analysis)[view]
+            shown += [edge for edge in lines if edge not in shown and _clear_in_front(edge, look, cut_timbers, roots,
+                                                                                      analysis=analysis)]
             shown = without_edges_on_faces({view: shown}, {view: axes})[view]
             shown_in.update(((id(edge.timber), view), edge.timber) for edge in shown)
             out.setdefault(view, []).extend(edge for edge in shown if _key(edge) not in seen)
@@ -603,13 +602,13 @@ def measurable_targets(
         corners = [edge for i, one in enumerate(mine) for other in mine[i + 1:]
                    for edge in [_pipeline_edge(one, other, roots[id(timber)], carriers)[0]]
                    if edge is not None and isinstance(_on_sheet(edge, look), SheetPoint)
-                   and _present(edge, roots[id(timber)])]
-        shown = visible_by_view(corners, {view: views[view]}, cut_timbers)[view]
+                   and _present(edge, roots[id(timber)], analysis=analysis)]
+        shown = visible_by_view(corners, {view: views[view]}, cut_timbers, analysis=analysis)[view]
         out[view].extend(edge for edge in shown if _key(edge) not in seen)
         seen.update(_key(edge) for edge in shown)
     underived_used = [edge for edge in underived.values()
                       if any(isinstance(_on_sheet(edge, look), SheetLine) for look in looks)
-                      and _present(edge, roots[id(edge.timber)])]
+                      and _present(edge, roots[id(edge.timber)], analysis=analysis)]
     if underived_used:
         warnings.warn(f"{len(underived_used)} edge(s) left out, neither declared nor derived: "
                       + ", ".join(f"{edge.timber.ticket.path}:{edge.feature.name}" for edge in underived_used),
@@ -673,19 +672,19 @@ def _normal_across(face: FeatureHandle, look: np.ndarray) -> float:
     return abs(float(normal @ look))
 
 
-def _present(edge: FeatureHandle, root: CutCSG) -> bool:
+def _present(edge: FeatureHandle, root: CutCSG, analysis: Optional[Analysis] = None) -> bool:
     """Return whether some of `edge` is on its cut timber."""
-    extent = extents_of(root, edge.timber).of(edge.feature, edge.owner)
+    extent = extents_of(root, edge.timber, analysis=analysis).of(edge.feature, edge.owner)
     return extent is not None and not extent.is_empty
 
 
 def _clear_in_front(edge: FeatureHandle, look: np.ndarray, cut_timbers: Sequence['CutTimber'],
-                    roots: Mapping[int, CutCSG]) -> bool:
+                    roots: Mapping[int, CutCSG], analysis: Optional[Analysis] = None) -> bool:
     """Return whether nothing of `cut_timbers` lies in front of the middle of `edge`, looking along `look`.
 
     For a line beside a face seen nearly edge-on, which visible_by_view reads as hidden behind it.
     """
-    extent = extents_of(roots[id(edge.timber)], edge.timber).of(edge.feature, edge.owner)
+    extent = extents_of(roots[id(edge.timber)], edge.timber, analysis=analysis).of(edge.feature, edge.owner)
     outline = list(extent.outline()) if extent is not None else []
     if not outline:
         return False
@@ -710,7 +709,8 @@ def without_edges_on_faces(visible: Mapping[str, Sequence[FeatureHandle]],
 
 
 def faces_to_edges(result: AutoDimensioning, cut_timbers: Sequence['CutTimber'], faces: Sequence[FeatureHandle],
-                   views: Mapping[str, ViewAxes], carriers: CarrierMap) -> AutoDimensioning:
+                   views: Mapping[str, ViewAxes], carriers: CarrierMap,
+                   analysis: Optional[Analysis] = None) -> AutoDimensioning:
     """Return `result` with each pick's face ends, seen edge-on, moved onto an edge of the face.
 
     The edge is along the face region's boundary nearest the camera in the pick's view, where it meets
@@ -718,6 +718,7 @@ def faces_to_edges(result: AutoDimensioning, cut_timbers: Sequence['CutTimber'],
     derived one, whatever their groups. The measurement keeps its value and, but for the tilt columns
     the sheet's assumptions fix, its row. A face with no such edge stays.
     """
+    analysis = analysis or Analysis()
     roots = {id(cut.timber): cut.render_timber_with_cuts_csg_local() for cut in cut_timbers}
     by_timber: Dict[int, List[FeatureHandle]] = {}
     for face in faces:
@@ -731,9 +732,9 @@ def faces_to_edges(result: AutoDimensioning, cut_timbers: Sequence['CutTimber'],
             root = roots.get(id(end.timber))
             look = unit_ndarray(as_ndarray(views[view].look))
             edge = None if root is None else _nearest_edge_of(
-                end, look, root, by_timber.get(id(end.timber), []), carriers)
+                end, look, root, by_timber.get(id(end.timber), []), carriers, analysis=analysis)
             if edge is not None and edge != end and xray_from_view(end.hit, end.timber, look):
-                if not visible_by_view([edge], {view: views[view]}, cut_timbers)[view]:
+                if not visible_by_view([edge], {view: views[view]}, cut_timbers, analysis=analysis)[view]:
                     edge = None
             memo[key] = edge or end
         return memo[key]
@@ -758,13 +759,13 @@ _ON_PLANE = 1e-7
 
 
 def _nearest_edge_of(end: FeatureHandle, look: np.ndarray, root: CutCSG, faces: Sequence[FeatureHandle],
-                     carriers: CarrierMap) -> FeatureHandle:
+                     carriers: CarrierMap, analysis: Optional[Analysis] = None) -> FeatureHandle:
     """Return the edge of face `end` along its region's boundary nearest the camera, else `end`."""
     plane = end.feature.locate_simple_unbounded(end.owner)
     if (end.feature.is_derived() or not isinstance(end.feature, FaceFeature) or not isinstance(plane, Plane)
             or not isinstance(_on_sheet(end, look), SheetLine)):
         return end
-    extent = extents_of(root, end.timber).of(end.feature, end.owner)
+    extent = extents_of(root, end.timber, analysis=analysis).of(end.feature, end.owner)
     if extent is None:
         return end
     local = unit_ndarray(as_ndarray(end.timber.transform.global_to_local_direction(create_v3(*look))))
@@ -791,7 +792,8 @@ def _nearest_edge_of(end: FeatureHandle, look: np.ndarray, root: CutCSG, faces: 
             continue
         # Where the other face's region has a boundary along the same stretch, the two meet at a crease;
         # elsewhere its plane only passes through a seam between `end` and a face in line with it.
-        shared = _shared_stretch(start, stop, extents_of(root, other.timber).of(other.feature, other.owner))
+        shared = _shared_stretch(start, stop, extents_of(root, other.timber,
+                                                         analysis=analysis).of(other.feature, other.owner))
         edge = None if shared is None else _edge_between(end, other, root, carriers)
         if edge is not None:
             return edge
@@ -833,12 +835,10 @@ def _edge_between(one: FeatureHandle, other: FeatureHandle, root: CutCSG,
         timber=one.timber, hit=OwnedFeatureHit(feature=derived, owner=owner))
 
 
-@memo_by_identity
 def _declared_edges(owner: CutCSG) -> List[EdgeFeature]:
     return [feature for feature in owner.get_declared_features() if isinstance(feature, EdgeFeature)]
 
 
-@memo_by_identity
 def _declared_meets(owner: CutCSG) -> List[Tuple[EdgeFeature, List[CarrierRef]]]:
     """Return each declared edge of `owner` with the carriers it is the meet of."""
     return [(feature, [part for part in (feature.solve_recipe(owner) or ()) if isinstance(part, CarrierRef)]

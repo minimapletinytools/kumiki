@@ -9,6 +9,22 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `Analysis`: what has been worked out about a frame's timbers and CSG, held by whoever is doing the work and passed
+  to the functions that take an `analysis`. A finishing routine gets one as `finishing.analysis`. Taking one, all
+  optional: `CutTimber.feature`, `.face`, `.edge` and `.corner`, `Joint.feature`, `Frame.cut_timber_of`,
+  `.resolved_timber_path_of`, `.cut_timber_at` and `.with_drawings`, `with_placed_dimensions`, `plan_drawing`,
+  `piece_drawing`, and the drawing, visibility and picking functions under them.
+- `CutTimber.get_triangle_mesh_global(analysis)`: the cut timber as a mesh in world coordinates.
+
+#### Changed
+- Nothing worked out about a frame is kept in module-level tables or on its objects any more: it is kept in an
+  `Analysis` or not at all. A function given none works out what it needs each call, so drawing code that makes many
+  calls should pass one. The 12x16 shed's drawings finish in 2.3 s in Kigumi, from 4.0 s.
+- A missing feature's "did you mean" list is worked out only when the error is read.
+
 ### kigumi
 
 #### Added
@@ -28,6 +44,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   clicked. A reset button beside it puts every option back to its default (save to keep it).
 
 #### Changed
+- The runner keeps one kumiki `Analysis` per loaded frame and passes it to every kumiki call, so the view's meshes,
+  the drawings and picking share what has been worked out. With a kumiki older than this, it passes none.
 - About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
 - The app and the browser no longer list Go to Kumiki Website in the explorer; About links to it. VS Code keeps it.
 

@@ -15,6 +15,7 @@ import itertools
 import math
 import re
 from typing import TYPE_CHECKING, Callable, ClassVar, Dict, Generic, Iterator, List, Optional, Sequence, Tuple, Type, TypeVar, Union, cast
+from .analysis import Analysis
 from dataclasses import dataclass, field, replace
 from abc import ABC, abstractmethod
 from enum import Enum, Flag
@@ -29,7 +30,6 @@ import numpy as np
 if TYPE_CHECKING:
     from .cross_sections import PolygonRegions, Sides, PlaneFrame
     from .edges_on_csg import AngleSpans, ConvexHull, Span
-from .identity_memo import memo_by_identity
 from .carriers import (Carrier, CarrierBarrel, CarrierLine, CarrierMap, CarrierPlane, CarrierRef, Midplane, Recipe,
                        merge_coincident_planes)
 from kumiki.user_warnings import warn_user
@@ -1897,10 +1897,7 @@ class HasFeatures:
     def get_declared_features(
         self, source: 'FeatureSource' = FeatureSource.BOTH,
     ) -> List['CSGFeature']:
-        """Return the features this node declares (defaults with overrides applied, plus extras), cached per node."""
-        return list(_declared_features(self, source))
-
-    def _work_out_declared_features(self, source: 'FeatureSource') -> List['CSGFeature']:
+        """Return the features this node declares (defaults with overrides applied, plus extras)."""
         defaults = self.default_features()
         if source is FeatureSource.DEFAULTS:
             return list(defaults.values())
@@ -1910,11 +1907,6 @@ class HasFeatures:
         if source is FeatureSource.OVERRIDES:
             return authored
         return authored + [feature for key, feature in defaults.items() if key not in overridden]
-
-
-@memo_by_identity
-def _declared_features(csg: 'HasFeatures', source: 'FeatureSource') -> List['CSGFeature']:
-    return csg._work_out_declared_features(source)
 
 
 def has_face_plane_carrier(csg: 'HasFeatures', key: FeatureKey) -> bool:
@@ -2210,7 +2202,8 @@ class CutCSG(ABC):
         """Return whether this primitive is exactly its get_convex_hull (no curved or twisted faces)."""
         return False
 
-    def exact_line_spans(self, line: Line, seed: 'Span', tolerance: float, removing: bool) -> Optional[List['Span']]:
+    def exact_line_spans(self, line: Line, seed: 'Span', tolerance: float, removing: bool,
+                         analysis: Optional[Analysis] = None) -> Optional[List['Span']]:
         """Return where `line` runs inside this primitive, or None if it can't be computed exactly.
 
         Args:
@@ -2226,13 +2219,13 @@ class CutCSG(ABC):
         from .edges_on_csg import _spans_within_primitive, convex_hull
         if not self.is_exactly_convex_hull():
             return None
-        hull = convex_hull(self)
+        hull = convex_hull(self, analysis=analysis)
         if hull.is_unknown:
             return None
         return [] if hull.is_empty else _spans_within_primitive(hull.require_faces(), line, seed, tolerance, removing)
 
     def angles_around_line(self, at: np.ndarray, direction: np.ndarray, basis: Tuple[np.ndarray, np.ndarray],
-                           tolerance: float) -> Optional['AngleSpans']:
+                           tolerance: float, analysis: Optional[Analysis] = None) -> Optional['AngleSpans']:
         """Return the directions around a line, at one point on it, in which this primitive has material.
 
         Looking along the line at `at`, the primitive fills some angles around it; they say whether the
@@ -2250,12 +2243,13 @@ class CutCSG(ABC):
         from .edges_on_csg import _plane_angles, convex_hull
         if not self.is_exactly_convex_hull():
             return None
-        hull = convex_hull(self)
+        hull = convex_hull(self, analysis=analysis)
         if hull.is_unknown:
             return None
         return [] if hull.is_empty else _plane_angles(hull.require_faces(), at, direction, basis, tolerance)
 
-    def line_crossings(self, origin: np.ndarray, direction: np.ndarray) -> List[float]:
+    def line_crossings(self, origin: np.ndarray, direction: np.ndarray,
+                       analysis: Optional[Analysis] = None) -> List[float]:
         """Return the parameters along the line `origin + t * direction` where it crosses this primitive's
         surfaces: the places the material around the line can change.
 
@@ -2263,12 +2257,12 @@ class CutCSG(ABC):
         crosses each face plane of the convex hull.
         """
         from .edges_on_csg import _plane_stations, convex_hull
-        hull = convex_hull(self)
+        hull = convex_hull(self, analysis=analysis)
         if hull.is_unknown or hull.is_empty:
             return []
         return _plane_stations(hull.require_faces(), origin, direction)
 
-    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions') -> 'Sides':
+    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions', analysis: Optional[Analysis] = None) -> 'Sides':
         """Return where this primitive cuts the plane of `frame`, as (front, back) regions within `seed`.
 
         front is where it has material just on the side the plane's normal points to, back just on the
@@ -2277,7 +2271,7 @@ class CutCSG(ABC):
         """
         from .cross_sections import _CannotCrossSection, _half_space_cross_section
         from .edges_on_csg import convex_hull
-        hull = convex_hull(self)
+        hull = convex_hull(self, analysis=analysis)
         if hull.is_empty:
             return [], []
         if hull.is_unknown:
@@ -3014,13 +3008,14 @@ class Cylinder(HasFeatures, CutCSG):
             faces.append((normal, self.position + normal * self.radius))
         return ConvexHull.of(faces + _extrusion_caps(axis, self.position, self.start_distance, self.end_distance))
 
-    def exact_line_spans(self, line: Line, seed: 'Span', tolerance: float, removing: bool) -> Optional[List['Span']]:
+    def exact_line_spans(self, line: Line, seed: 'Span', tolerance: float, removing: bool,
+                         analysis: Optional[Analysis] = None) -> Optional[List['Span']]:
         """Solved exactly: the barrel as a quadratic along the line, the caps as planes."""
         from .edges_on_csg import _cylinder_spans
         return _cylinder_spans(self, line, seed, tolerance, removing)
 
     def angles_around_line(self, at: np.ndarray, direction: np.ndarray, basis: Tuple[np.ndarray, np.ndarray],
-                           tolerance: float) -> Optional['AngleSpans']:
+                           tolerance: float, analysis: Optional[Analysis] = None) -> Optional['AngleSpans']:
         """Solved exactly: the caps, and half a turn about the barrel's tangent plane where `at` is on it."""
         from .edges_on_csg import _IN_PLANE_EPS, _angles_intersection, _extrusion_caps, _half_turn, _plane_angles
         axis = np.array([float(v) for v in unit_vector(self.axis_direction)])
@@ -3037,7 +3032,8 @@ class Cylinder(HasFeatures, CutCSG):
                 angles = _angles_intersection(angles, _half_turn(across, basis))
         return angles
 
-    def line_crossings(self, origin: np.ndarray, direction: np.ndarray) -> List[float]:
+    def line_crossings(self, origin: np.ndarray, direction: np.ndarray,
+                       analysis: Optional[Analysis] = None) -> List[float]:
         """Return the parameters along the line where it crosses the barrel and the finite caps."""
         from .edges_on_csg import _extrusion_caps, _plane_stations
         axis = np.array([float(v) for v in unit_vector(self.axis_direction)])
@@ -3052,7 +3048,7 @@ class Cylinder(HasFeatures, CutCSG):
         caps = _extrusion_caps(unit_vector(self.axis_direction), self.position, self.start_distance, self.end_distance)
         return found + _plane_stations(caps, origin, direction)
 
-    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions') -> 'Sides':
+    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions', analysis: Optional[Analysis] = None) -> 'Sides':
         """Cut exactly: an ellipse (or a strip, for a plane along the axis), then the caps."""
         from .cross_sections import _cylinder_cross_section
         return _cylinder_cross_section(self, frame, seed)
@@ -4095,11 +4091,11 @@ class ConvexPolygonSimpleLoft(HasFeatures, CutCSG):
         from .edges_on_csg import _loft_sides_are_planar
         return _loft_sides_are_planar(self)
 
-    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions') -> 'Sides':
+    def plane_sides(self, frame: 'PlaneFrame', seed: 'PolygonRegions', analysis: Optional[Analysis] = None) -> 'Sides':
         from .cross_sections import _CannotCrossSection
         if not self.is_exactly_convex_hull():
             raise _CannotCrossSection("a loft with twisted sides")
-        return super().plane_sides(frame, seed)
+        return super().plane_sides(frame, seed, analysis=analysis)
 
 
 # ============================================================================

@@ -1,9 +1,9 @@
 """Camera helpers for kigumi's drawing views: which way each view looks and how much of the model it shows. World space, as float lists."""
 
 import math
-import weakref
 from dataclasses import dataclass
 from typing import Optional, TYPE_CHECKING, Dict, List, NamedTuple, Sequence, Tuple
+from ..csg.analysis import Analysis
 
 from ..viewer.rule_at_home import FloatList3
 from kumiki.user_warnings import warn_user
@@ -72,20 +72,18 @@ def frame_from_look_and_up(look: FloatList3, up_hint: FloatList3) -> CameraFrame
 
 # --- what a view is fitted to -----------------------------------------------------------------
 
-# A cut timber's solid is built once, so its extent is worked out once: every view of it asks.
-_CUT_EXTENTS: 'weakref.WeakKeyDictionary[CutTimber, Dict[float, Tuple[float, float]]]' = weakref.WeakKeyDictionary()
-
-
-def cut_extent(cut_timber: 'CutTimber', stock_length: float) -> Tuple[float, float]:
+def cut_extent(cut_timber: 'CutTimber', stock_length: float,
+               analysis: Optional[Analysis] = None) -> Tuple[float, float]:
     """Return where the finished piece starts and ends along the timber's length (not its stock),
     including anything a joint carries past its ends, such as a tenon."""
-    known = _CUT_EXTENTS.setdefault(cut_timber, {})
-    if stock_length not in known:
-        known[stock_length] = _work_out_cut_extent(cut_timber, stock_length)
-    return known[stock_length]
+    if analysis is None:
+        return _work_out_cut_extent(cut_timber, stock_length)
+    return analysis.cut_extents.get(
+        cut_timber, lambda: _work_out_cut_extent(cut_timber, stock_length, analysis=analysis), also=stock_length)
 
 
-def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float) -> Tuple[float, float]:
+def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float,
+                         analysis: Optional[Analysis] = None) -> Tuple[float, float]:
     try:
         prism = cut_timber.get_perfect_timber_within_bounding_box_prism()
         start = float(prism.start_distance) if prism.start_distance is not None else 0.0
@@ -93,11 +91,12 @@ def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float) -> Tuple[
     except Exception as exc:
         warn_user(f"could not measure cut extent: {exc}")
         return 0.0, stock_length
-    reach = _reach_along_length(cut_timber, stock_length)
+    reach = _reach_along_length(cut_timber, stock_length, analysis=analysis)
     return (min(start, reach[0]), max(end, reach[1])) if reach is not None else (start, end)
 
 
-def _reach_along_length(cut_timber: 'CutTimber', stock_length: float) -> Optional[Tuple[float, float]]:
+def _reach_along_length(cut_timber: 'CutTimber', stock_length: float,
+                        analysis: Optional[Analysis] = None) -> Optional[Tuple[float, float]]:
     """Return how far the cut piece reaches along its length, on lines through a 3x3 grid across its
     section, or None if it can't be told."""
     from ..csg.edges_on_csg import crop_line_to_segments_on_csg
@@ -112,7 +111,7 @@ def _reach_along_length(cut_timber: 'CutTimber', stock_length: float) -> Optiona
         for y in (-0.45, 0.0, 0.45):
             line = Line(direction=create_v3(0, 0, 1), point=create_v3(x * half_width, y * half_height, stock_length / 2))
             try:
-                pieces = crop_line_to_segments_on_csg(line, root, seed_reach=4 * stock_length)
+                pieces = crop_line_to_segments_on_csg(line, root, seed_reach=4 * stock_length, analysis=analysis)
             except Exception:
                 return None
             for piece in pieces or ():
@@ -125,7 +124,7 @@ def _floats(vec) -> FloatList3:
     return [float(vec[i, 0]) for i in range(3)]
 
 
-def timber_world_corners(cut_timber: 'CutTimber') -> List[FloatList3]:
+def timber_world_corners(cut_timber: 'CutTimber', analysis: Optional[Analysis] = None) -> List[FloatList3]:
     """Return the 8 world corners of a timber's finished piece."""
     timber = cut_timber.timber
     origin = _floats(timber.get_bottom_position_global())
@@ -135,16 +134,18 @@ def timber_world_corners(cut_timber: 'CutTimber') -> List[FloatList3]:
     half_width = float(timber.size[0]) / 2.0
     half_height = float(timber.size[1]) / 2.0
     return [[origin[axis] + along[axis] * distance + across[axis] * width + up[axis] * height for axis in range(3)]
-            for distance in cut_extent(cut_timber, float(timber.length))
+            for distance in cut_extent(cut_timber, float(timber.length), analysis=analysis)
             for width in (-half_width, half_width) for height in (-half_height, half_height)]
 
 
-def world_bounds(cut_timbers: Sequence['CutTimber']) -> Tuple[FloatList3, FloatList3]:
+def world_bounds(cut_timbers: Sequence['CutTimber'],
+                 analysis: Optional[Analysis] = None) -> Tuple[FloatList3, FloatList3]:
     """Return (centre, half_size) of the finished pieces' world-aligned box; a unit box if there are none."""
+    analysis = analysis or Analysis()
     lows = [float("inf")] * 3
     highs = [float("-inf")] * 3
     for cut_timber in cut_timbers:
-        for corner in timber_world_corners(cut_timber):
+        for corner in timber_world_corners(cut_timber, analysis=analysis):
             for axis in range(3):
                 lows[axis] = min(lows[axis], corner[axis])
                 highs[axis] = max(highs[axis], corner[axis])
@@ -193,14 +194,14 @@ def world_box(centre: FloatList3, half_size: FloatList3) -> OrientedBox:
                        half_sizes=(half_size[0], half_size[1], half_size[2]))
 
 
-def timber_box(cut_timber: 'CutTimber') -> OrientedBox:
+def timber_box(cut_timber: 'CutTimber', analysis: Optional[Analysis] = None) -> OrientedBox:
     """Return a timber's own box: its axes, section and cut extent."""
     timber = cut_timber.timber
     along = _floats(timber.get_length_direction_global())
     across = _floats(timber.get_width_direction_global())
     up = _floats(timber.get_height_direction_global())
     origin = _floats(timber.get_bottom_position_global())
-    start, finish = cut_extent(cut_timber, float(timber.length))
+    start, finish = cut_extent(cut_timber, float(timber.length), analysis=analysis)
     middle = (start + finish) / 2.0
     return OrientedBox(centre=[origin[i] + along[i] * middle for i in range(3)], axes=(along, across, up),
                        half_sizes=((finish - start) / 2.0, float(timber.size[0]) / 2.0, float(timber.size[1]) / 2.0))

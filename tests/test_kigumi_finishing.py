@@ -167,7 +167,7 @@ def test_adding_a_drawing_checks_it_and_not_the_frames_others(slot, monkeypatch)
     checked = []
     check = type(frame)._check_drawing_is_of_this_frame
     monkeypatch.setattr(type(frame), "_check_drawing_is_of_this_frame",
-                        lambda self, drawing: checked.append(drawing.name) or check(self, drawing))
+                        lambda self, drawing, analysis: checked.append(drawing.name) or check(self, drawing, analysis))
 
     grown = frame.with_drawings([Drawing(name="one", timbers=[post])]).with_drawings([Drawing(name="two", timbers=[post])])
 

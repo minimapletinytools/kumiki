@@ -40,6 +40,8 @@ import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable, Iterable, List, Mapping, Optional, Tuple
 
+from .csg.analysis import Analysis
+
 if TYPE_CHECKING:
     from .drawings.drawing import Drawing
     from .kiwari import Kiwari
@@ -62,7 +64,10 @@ class Finishing:
     def __init__(self,
                  on_drawing: Callable[["Drawing"], None],
                  on_progress: Optional[Callable[[int, Optional[int], Optional[str]], None]] = None,
-                 should_cancel: Optional[Callable[[], bool]] = None) -> None:
+                 should_cancel: Optional[Callable[[], bool]] = None,
+                 analysis: Optional[Analysis] = None) -> None:
+        #: What the routine's work has found out, to pass to the functions that take an analysis.
+        self.analysis = analysis if analysis is not None else Analysis()
         self._on_drawing = on_drawing
         self._on_progress = on_progress
         self._should_cancel = should_cancel

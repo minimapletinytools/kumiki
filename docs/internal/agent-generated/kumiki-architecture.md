@@ -71,7 +71,7 @@ Current ordinary rectangular, round, and corner tenon basic recipes use stopped 
 | `feature_extent.py` | Locate the portion of a feature on the final cut solid |
 | `required_features.py` | Identify the actual features that need fabrication information |
 | `symmetry.py` | Compare pieces under identical, rotated, or mirrored configurations |
-| `identity_memo.py` | Identity-based memoization for repeated geometric work |
+| `analysis.py` | `Analysis`: values worked out from frame objects, one typed field per kind, held by the caller and passed down |
 
 The CSG tree is the modeled solid. A triangle mesh is a derived representation and does not replace the feature tree. `adopt_csg` handles coordinate adoption; a local primitive must be transformed into its parent's space correctly before composition.
 
