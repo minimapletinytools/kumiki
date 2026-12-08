@@ -1743,7 +1743,7 @@ class TestAnAngledBraceIntoARoughPost:
         post = Timber.from_perfect_timber_within(
             perfect_post,
             rough_half_sizes=(create_v2(inches(4), inches(7, 2)), create_v2(inches(7, 2), inches(7, 2))))
-        # Placed as learn_to_timber_frame_shed places its knee braces.
+        # Placed as the 12x16 shed places its knee braces.
         brace = attach_plane_aligned_timber(
             original_timber=post,
             size=create_v2(inches(5), inches(3)),

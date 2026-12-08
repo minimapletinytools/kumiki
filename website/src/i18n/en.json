@@ -72,8 +72,8 @@
       "madeWith": "Designs made with Kumiki",
       "frames": {
         "shed": {
-          "label": "Timber frame shed",
-          "caption": "Timber frame shed · 61 timbers, 62 pegs",
+          "label": "12x16 timber frame shed",
+          "caption": "Based on Jack Sobon's iconic 12x16 shed · 62 timbers, 56 pegs",
           "alt": "Interactive 3D model of a traditional timber frame shed with knee braces, rafters, floor joists, and pegged joinery"
         },
         "tinyhouse": {
@@ -623,7 +623,7 @@
             "body": "Before cutting a single stick of timber, inspect internal joinery in X-ray view, check the physical assembly sequence so no bent locks itself out, and export dimensioned shop drawings or STEP files.",
             "points": [
               "Automatic grouping of identical, rotated, and mirrored pieces with match_timbers so you only draw each distinct part once",
-              "Built-in example frames (Oscar's Shed and Learn to Timber Frame Shed) ready to open, modify, or hand to an AI coding agent"
+              "Built-in example frames (Oscar's Shed and the 12x16 Timber Frame Shed) ready to open, modify, or hand to an AI coding agent"
             ]
           }
         ],

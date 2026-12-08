@@ -113,6 +113,8 @@ class Declaration:
     choices: Optional[Type[Enum]] = None
     # A ratio's two parts, top then bottom, as their boxes are labelled.
     parts: Optional[Tuple[str, str]] = None
+    # Kept off the kiwari pane; the frame still reads its default.
+    hidden: bool = False
 
     def __post_init__(self) -> None:
         if self.kind not in _KINDS:
@@ -452,17 +454,18 @@ class Kiwari:
         return _write(declaration, self.values.get(key, declaration.default))
 
     def to_payload(self) -> Dict[str, Any]:
-        """The whole kiwari as JSON-able data, for the viewer."""
+        """The kiwari as JSON-able data, for the viewer, less its hidden parameters."""
+        shown = [key for key, declaration in self.declarations.items() if not declaration.hidden]
         return {
             "schema": [
-                _declaration_payload(key, declaration)
-                for key, declaration in self.declarations.items()
+                _declaration_payload(key, self.declarations[key])
+                for key in shown
             ],
             "applied": {
                 key: self.value_payload(key)
-                for key in self.declarations
+                for key in shown
             },
-            "changed": list(self.changed_from_defaults()),
+            "changed": [key for key in self.changed_from_defaults() if key in shown],
         }
 
     def value_payload(self, key: str) -> Dict[str, Any]:
@@ -532,43 +535,43 @@ class _KiwariFactory:
         return _kiwari(**declarations)
 
     @staticmethod
-    def length(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False) -> Declaration:
+    def length(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False, hidden: bool = False) -> Declaration:
         """A distance, in metres. Written and read as "450mm", "18in", "1 1/4"."""
-        return Declaration(LENGTH, _default_or_nothing(default, optional), about, optional, minimum, maximum)
+        return Declaration(LENGTH, _default_or_nothing(default, optional), about, optional, minimum, maximum, hidden=hidden)
 
 
     @staticmethod
-    def angle(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False) -> Declaration:
+    def angle(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False, hidden: bool = False) -> Declaration:
         """An angle, in radians. Written and read as "30deg", "1.5rad"."""
-        return Declaration(ANGLE, _default_or_nothing(default, optional), about, optional, minimum, maximum)
+        return Declaration(ANGLE, _default_or_nothing(default, optional), about, optional, minimum, maximum, hidden=hidden)
 
 
     @staticmethod
-    def count(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False) -> Declaration:
+    def count(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False, hidden: bool = False) -> Declaration:
         """A whole number of things -- legs, bays, pegs."""
-        return Declaration(COUNT, _default_or_nothing(default, optional), about, optional, minimum, maximum)
+        return Declaration(COUNT, _default_or_nothing(default, optional), about, optional, minimum, maximum, hidden=hidden)
 
 
     @staticmethod
-    def number(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False) -> Declaration:
+    def number(default=NOTHING, *, about: str = "", minimum=None, maximum=None, optional: bool = False, hidden: bool = False) -> Declaration:
         """A plain number with no dimension -- a ratio, a factor."""
-        return Declaration(NUMBER, _default_or_nothing(default, optional), about, optional, minimum, maximum)
+        return Declaration(NUMBER, _default_or_nothing(default, optional), about, optional, minimum, maximum, hidden=hidden)
 
 
     @staticmethod
-    def flag(default=NOTHING, *, about: str = "", optional: bool = False) -> Declaration:
+    def flag(default=NOTHING, *, about: str = "", optional: bool = False, hidden: bool = False) -> Declaration:
         """On or off."""
-        return Declaration(FLAG, _default_or_nothing(default, optional), about, optional)
+        return Declaration(FLAG, _default_or_nothing(default, optional), about, optional, hidden=hidden)
 
 
     @staticmethod
-    def text(default=NOTHING, *, about: str = "", optional: bool = False) -> Declaration:
+    def text(default=NOTHING, *, about: str = "", optional: bool = False, hidden: bool = False) -> Declaration:
         """Free text -- a name, a label."""
-        return Declaration(TEXT, _default_or_nothing(default, optional), about, optional)
+        return Declaration(TEXT, _default_or_nothing(default, optional), about, optional, hidden=hidden)
 
 
     @staticmethod
-    def choice(choices: Type[Enum], default=NOTHING, *, about: str = "", optional: bool = False) -> Declaration:
+    def choice(choices: Type[Enum], default=NOTHING, *, about: str = "", optional: bool = False, hidden: bool = False) -> Declaration:
         """One of an Enum's members.
 
         With no default: the first member declared, or nothing at all when the
@@ -578,30 +581,30 @@ class _KiwariFactory:
             raise ValueError("a choice must name the Enum class its options come from")
         if default is NOTHING:
             default = None if optional else next(iter(choices))
-        return Declaration(CHOICE, default, about, optional, choices=choices)
+        return Declaration(CHOICE, default, about, optional, choices=choices, hidden=hidden)
 
 
     @staticmethod
-    def point2(default=NOTHING, *, about: str = "", optional: bool = False) -> Declaration:
+    def point2(default=NOTHING, *, about: str = "", optional: bool = False, hidden: bool = False) -> Declaration:
         """Two lengths -- a cross section, a point on a face."""
-        return Declaration(POINT2, _default_or_nothing(default, optional), about, optional)
+        return Declaration(POINT2, _default_or_nothing(default, optional), about, optional, hidden=hidden)
 
 
     @staticmethod
-    def point3(default=NOTHING, *, about: str = "", optional: bool = False) -> Declaration:
+    def point3(default=NOTHING, *, about: str = "", optional: bool = False, hidden: bool = False) -> Declaration:
         """Three lengths -- a position, an offset."""
-        return Declaration(POINT3, _default_or_nothing(default, optional), about, optional)
+        return Declaration(POINT3, _default_or_nothing(default, optional), about, optional, hidden=hidden)
 
     @staticmethod
     def ratio(default=NOTHING, *, parts: Tuple[str, str] = ("rise", "run"), about: str = "",
-              minimum=None, maximum=None, optional: bool = False) -> Declaration:
+              minimum=None, maximum=None, optional: bool = False, hidden: bool = False) -> Declaration:
         """Two numbers read as one, the first over the second: a slope's rise over its run.
 
         The default is a pair, e.g. ``(1, 6)``. The viewer shows one box per part, labelled
         by `parts`; ``k.ratio(key)`` reads the quotient. `minimum` and `maximum` bound it.
         """
         return Declaration(RATIO, _default_or_nothing(default, optional), about, optional, minimum, maximum,
-                           parts=tuple(parts))
+                           parts=tuple(parts), hidden=hidden)
 
     def __repr__(self) -> str:
         return "<kiwari: declare with kiwari(key=kiwari.length(...), ...)>"

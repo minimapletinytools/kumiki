@@ -105,7 +105,8 @@ def test_the_beam_template_guides_all_the_way_round(sawhorse):
     module, frame, leg, joint = sawhorse
     beam = frame.cut_timbers[0].timber
     socket = joint.cuttings["receiving_timber"]
-    beam_template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve({}))
+    # No support strips: one would split the opening.
+    beam_template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve({"supports": 0}))
     mesh = mesh_cutcsg(beam_template).mesh
     dovetail = adopt_csg(beam.transform, None, socket.negative_csg)
     neck = {f.name: f for f in dovetail.get_declared_features()}["dovetail_neck"].locate_simple_unbounded(dovetail)
@@ -188,7 +189,7 @@ def test_the_two_sided_template_is_open_between_its_rails_down_to_the_cut(sawhor
               for s in np.linspace(-0.4, 0.4, 161)]
 
     def hits(sides):
-        template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve({"sides": {"value": sides}}))
+        template, _ = module._templates(beam, leg, socket, module.ROUTER_TEMPLATE.resolve({"sides": {"value": sides}, "supports": 0}))
         return sum(template.contains_point(create_v3(*p)) for p in probes)
 
     assert hits("2 sided, left and right") == 0

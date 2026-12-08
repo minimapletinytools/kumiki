@@ -39,6 +39,7 @@ export const PromptHereMixin = (Base) => class extends Base {
                 t,
                 about: () => this._promptHereAbout(),
                 send: ({ text, selection }) => vscode && vscode.postMessage({ type: 'promptAgent', text, selection }),
+                copy: ({ text, selection }) => vscode && vscode.postMessage({ type: 'copyAgentPrompt', text, selection }),
             });
         }
         const selected = offered ? this._promptHereSelection() : null;

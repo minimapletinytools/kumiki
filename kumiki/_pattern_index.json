@@ -6265,6 +6265,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/12x16_shed.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "shed_12x16",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 677,
+          "name": "shed_12x16"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_12x16_shed",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/12x16_shed.py",
+      "sha256": "98a04325c64bcfefc8d9c35b4663b83dc5d9c05bd0ac5f6044c590a2c8dd5165",
+      "title": {
+        "en": "12x16 timber frame shed",
+        "ja": "12x16 \u306e\u6728\u7d44\u307f\u306e\u5c0f\u5c4b"
+      },
+      "warnings": []
+    },
     "patterns/structures/coffee_table.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "coffee_table",
@@ -6324,7 +6346,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/dovetailed_sawhorse.py",
-      "sha256": "94829dee939538115e9eb64d7582e44f77d4b86648faea0841605c3370dc44ae",
+      "sha256": "9744ed2d1ce43d95199d9ce6fd9c39bfdcd8f60496184719169bf673b20e3613",
       "title": {
         "en": "Dovetailed sawhorse",
         "ja": "\u87fb\u3067\u7d44\u3093\u3060\u99ac"
@@ -6372,28 +6394,6 @@
       "title": {
         "en": "Ki (\u6728)",
         "ja": "\u300c\u6728\u300d\u306e\u5b57"
-      },
-      "warnings": []
-    },
-    "patterns/structures/learn_to_timber_frame_shed.py": {
-      "chosen_frame_kind": "function",
-      "chosen_frame_name": "learn_to_timber_frame_shed",
-      "frames": [
-        {
-          "kind": "function",
-          "lineno": 675,
-          "name": "learn_to_timber_frame_shed"
-        }
-      ],
-      "load_error": null,
-      "module_name": "giraffe_librarian_dynamic_structures_learn_to_timber_frame_shed",
-      "multiple_frames": false,
-      "patternbook": null,
-      "relative_path": "structures/learn_to_timber_frame_shed.py",
-      "sha256": "fe2ffa5b6ac7445e16014fdc5a3eebed6b703ea563371a0acd20d9dc8e3ec76a",
-      "title": {
-        "en": "Learn to timber frame shed",
-        "ja": "\u6728\u7d44\u307f\u306e\u5c0f\u5c4b"
       },
       "warnings": []
     },
@@ -6545,7 +6545,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-05T21:18:39.753014+00:00",
+  "generated_at": "2026-12-07T03:56:00.681916+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

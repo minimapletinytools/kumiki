@@ -12,14 +12,6 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- `with_print_clearance_on_contacts(joint)`: where a joint's cut face touches another of its timbers' uncut faces, or
-  an accessory, the cut face takes the print clearance, since the other side can't; a marked face that touches nothing
-  (a flush end) is unmarked. The cross laps, laps, tongue and fork, finger, dovetail, gooseneck and the rebated scarf
-  use it.
-- The mitered and keyed lap and the multi cross lap mark their faces for print clearance, and no longer warn on export.
-  The keyed lap's key slots take it too.
-- The plain butt joints and the plain butt splice take print clearance on the butting end.
-- `Frame.with_drawings(drawings)`: the frame with drawings added, checking only those against its timbers.
 - `Analysis`: what has been worked out about a frame's timbers and CSG, held by whoever is doing the work and passed
   to the functions that take an `analysis`. A finishing routine gets one as `finishing.analysis`. Taking one, all
   optional: `CutTimber.feature`, `.face`, `.edge` and `.corner`, `Joint.feature`, `Frame.cut_timber_of`,
@@ -28,27 +20,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `CutTimber.get_triangle_mesh_global(analysis)`: the cut timber as a mesh in world coordinates.
 
 #### Changed
-- **Breaking:** a `CutTimber` and a `Frame` can't be changed once made. A `CutTimber` refuses assignment to its
-  attributes, and `cuts`, `joints`, and a frame's `cut_timbers`, `accessories`, `footprints`, `drawings`, `tools` and
-  `source_joints` are tuples whatever sequence was passed in. Reading, indexing and iterating are as before; `.append`,
-  `== [...]` and `+ [...]` on them are not. Make a new one instead (`dataclasses.replace(frame, ...)`).
 - Nothing worked out about a frame is kept in module-level tables or on its objects any more: it is kept in an
   `Analysis` or not at all. A function given none works out what it needs each call, so drawing code that makes many
-  calls should pass one. The shed's 31 drawings finish in 2.1 s in Kigumi, from 3.6 s.
+  calls should pass one. The 12x16 shed's drawings finish in 2.3 s in Kigumi, from 4.0 s.
 - A missing feature's "did you mean" list is worked out only when the error is read.
-- A frame's finishing work no longer checks every earlier drawing again for each one added; the shed's 31 drawings
-  finish in 3.9 s in Kigumi, from 5.8 s.
-
-#### Fixed
-- Print clearance moved a marked extrusion's bottom cap inward instead of out, leaving faces such as one wall of a through
-  mortise without clearance.
-- An angled mortise and tenon's print clearance marked the box bounding its shoulder housing, so the mortise timber's
-  outside faces were marked too.
-
-#### Changed
-- The dovetailed sawhorse's beam router template guides all four sides by default, with its opening's corners
-  chamfered (`chamfer_exiting_corners`). `sides` picks 2 sided instead: open between the left and right rails down
-  to the bottom of the cut, so the bit can run past the ends without cutting it.
 
 ### kigumi
 
@@ -60,6 +35,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Kigumi in the browser loads each release from its own folder, so the browser cache never mixes two
   releases' files, and an open page shows the Update button when a newer one is deployed (reloading into it).
 - An example frame's tab has Duplicate to Workspace at the right of the tabs, in the app and the browser.
+- The popup after sharing a frame has Copy Link beside Open Link.
+- The prompt-here box has a copy prompt button: what you typed and what is selected, as a prompt for an agent outside Kigumi.
 - Duplicating an example or pattern with no project open copies it into the default project, setting that up the
   first time (the app and the browser).
 - While a frame's finishing routines (its drawings) run, "finishing design..." shows at the viewer's bottom right.
@@ -74,7 +51,48 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - In the browser, the Kumiki version row says it comes with Kigumi, rather than that a newer one couldn't be checked for.
+- A tool's extra accessories shown while the frame's meshes were still loading into the view were removed again once
+  they had loaded.
 - Closing a frame, or switching project, waits at most half a second for its runner to shut down, then ends it: one busy in a long finishing routine no longer holds the app up.
+
+## [kumiki 0.9.14] - 2026-12-06
+
+### kumiki
+
+#### Added
+- `with_print_clearance_on_contacts(joint)`: where a joint's cut face touches another of its timbers' uncut faces, or
+  an accessory, the cut face takes the print clearance, since the other side can't; a marked face that touches nothing
+  (a flush end) is unmarked. The cross laps, laps, tongue and fork, finger, dovetail, gooseneck and the rebated scarf
+  use it.
+- The mitered and keyed lap and the multi cross lap mark their faces for print clearance, and no longer warn on export.
+  The keyed lap's key slots take it too.
+- The plain butt joints and the plain butt splice take print clearance on the butting end.
+- `Frame.with_drawings(drawings)`: the frame with drawings added, checking only those against its timbers.
+- Any kiwari parameter takes `hidden=True`, which keeps it off the kiwari pane; the frame still reads it.
+- Dovetailed sawhorse router templates: `clamp_clearance` is hidden. New defaults: `top_depth` 7 mm,
+  `supports` 1, `clamp_depth` 9 mm, runouts 40 mm wide and 20 mm narrow, bushing offsets 1/4" (beam) and
+  7/16" (leg).
+
+#### Changed
+- The shed example is now "12x16 timber frame shed", based on Jack Sobon's iconic 12x16 shed: its top plates end at
+  the gable walls, its rafter pairs are evenly spaced, and the East wall has a second doorway.
+  Its file is now `patterns/structures/12x16_shed.py` (builder `shed_12x16`), and the corner posts' tenons into the
+  plates are narrower and set in from the plates' ends, which no longer overhang them.
+- **Breaking:** a `CutTimber` and a `Frame` can't be changed once made. A `CutTimber` refuses assignment to its
+  attributes, and `cuts`, `joints`, and a frame's `cut_timbers`, `accessories`, `footprints`, `drawings`, `tools` and
+  `source_joints` are tuples whatever sequence was passed in. Reading, indexing and iterating are as before; `.append`,
+  `== [...]` and `+ [...]` on them are not. Make a new one instead (`dataclasses.replace(frame, ...)`).
+- A frame's finishing work no longer checks every earlier drawing again for each one added; the shed's 31 drawings
+  finish in 3.9 s in Kigumi, from 5.8 s.
+- The dovetailed sawhorse's beam router template guides all four sides by default, with its opening's corners
+  chamfered (`chamfer_exiting_corners`). `sides` picks 2 sided instead: open between the left and right rails down
+  to the bottom of the cut, so the bit can run past the ends without cutting it.
+
+#### Fixed
+- Print clearance moved a marked extrusion's bottom cap inward instead of out, leaving faces such as one wall of a through
+  mortise without clearance.
+- An angled mortise and tenon's print clearance marked the box bounding its shoulder housing, so the mortise timber's
+  outside faces were marked too.
 
 ## [kumiki 0.9.13 / kigumi 0.9.16] - 2026-12-04
 

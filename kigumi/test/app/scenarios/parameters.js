@@ -51,7 +51,7 @@ module.exports = {
             .catch(() => '');
         await capture('03f-kiwari-tools');
         check('the Kiwari tab lists the frame\'s tools under its parameters, with their own, and runs one',
-            tab.includes('Kiwari') && tools === 'export router templates' && toolParameters === 'beam_bushing_offset|leg_bushing_offset|top_depth|bottom_depth|base_support_width|supports|support_thickness|sides|clamp_width|clamp_depth|clamp_clearance|tail_clamp_length|leg_template_wide_runout|leg_template_narrow_runout|chamfer_exiting_corners|add_jigs_and_accessories'
+            tab.includes('Kiwari') && tools === 'export router templates' && toolParameters === 'beam_bushing_offset|leg_bushing_offset|top_depth|bottom_depth|base_support_width|supports|support_thickness|sides|clamp_width|clamp_depth|tail_clamp_length|leg_template_wide_runout|leg_template_narrow_runout|chamfer_exiting_corners|add_jigs_and_accessories'
                 && output.startsWith('Wrote 4 router templates'),
             `tab "${tab}", tools "${tools}", its parameters "${toolParameters}", output "${output.split('\n')[0]}"`);
         await showTab('tree');
@@ -67,6 +67,19 @@ module.exports = {
         const shown = await waitFor(() => extras().then((text) => text.endsWith(' / 4') ? text : null), { timeoutMs: 60000 })
             .catch(() => extras());
         await capture('03g-extra-accessories');
+        // Shown while the frame's meshes are still being applied, they stay: those meshes were sent before them.
+        const throughGeometry = await inShell(`(async () => {
+            const app = ${app};
+            const shownNow = app._extraAccessoryMeshes;
+            const frame = { ...app._lastGeometryData, meshes: app._lastGeometryData.meshes.filter((mesh) => !mesh.extraAccessory) };
+            app.setExtraAccessories([]);
+            const applied = app.updateMeshScene(frame, app.activeRefreshToken);
+            app.setExtraAccessories(shownNow);
+            await applied;
+            return true;
+        })()`).then(extras, extras);
+        check('extra accessories shown while the frame\'s meshes are being applied stay',
+            throughGeometry === shown && shown.endsWith(' / 4'), throughGeometry);
         // How long the A leg template is, along the longest side of its box, in mm.
         const legTemplate = () => inShell(`(() => {
             const app = ${app};

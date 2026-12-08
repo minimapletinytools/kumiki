@@ -79,12 +79,20 @@ module.exports = {
             })()`), { timeoutMs: 15000 }).catch(() => null);
             await new Promise((resolve) => setTimeout(resolve, 300));
             await capture('shared-00b-shared-popup');
-            await inShell(`document.getElementById('confirm-cancel').click()`);
-            check('a popup says the frame is shared, with its link, and offers to open it',
-                shared && shared.message === 'Shared frame.py' && shared.detail.includes('https://kumiki.build/p/#PostedSharedFrameAbcde1')
-                    && shared.action === 'Open Link' && shared.cancel === 'Done', JSON.stringify(shared));
-            const link = await publishing;
             const pasted = await clipboard.readText();
+            // Its copy button copies the link again and leaves it open.
+            clipboard.writeText('');
+            await inShell(`document.getElementById('confirm-copy').click()`);
+            const copiedAgain = await waitFor(() => clipboard.readText() || null, { timeoutMs: 5000 }).catch(() => '');
+            const copyButton = await inShell(`(() => ({ label: document.getElementById('confirm-copy').textContent,
+                open: !document.getElementById('confirm').hidden }))()`);
+            await inShell(`document.getElementById('confirm-cancel').click()`);
+            check('a popup says the frame is shared, with its link, and offers to copy or open it',
+                shared && shared.message === 'Shared frame.py' && shared.detail.includes('https://kumiki.build/p/#PostedSharedFrameAbcde1')
+                    && shared.action === 'Open Link' && shared.cancel === 'Done'
+                    && copiedAgain === 'https://kumiki.build/p/#PostedSharedFrameAbcde1' && copyButton.label === 'Copied' && copyButton.open,
+                JSON.stringify({ shared, copiedAgain, copyButton }));
+            const link = await publishing;
             check('then uploads the frame alone, with its kumiki version, and copies the link',
                 link === 'https://kumiki.build/p/#PostedSharedFrameAbcde1' && pasted === link
                     && posted.length === 1 && posted[0].files.map((file) => file.path).join() === 'frame.py'

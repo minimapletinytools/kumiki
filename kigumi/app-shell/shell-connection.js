@@ -266,12 +266,15 @@ class ShellConnection {
     }
 
     // Asks a yes/no question in the shell, with an optional warning in red; resolves true for yes.
-    confirm({ message, detail, warning, action, cancel } = {}) {
+    // `copy` ({label, text, done, write}): a button that hands `text` to `write` (the host's clipboard).
+    confirm({ message, detail, warning, action, cancel, copy } = {}) {
         const requestId = this.nextPick++;
+        const copies = copy && copy.text && typeof copy.write === 'function' ? copy : null;
         return new Promise((resolve) => {
-            this.pendingPicks.set(requestId, { confirm: true, resolve });
+            this.pendingPicks.set(requestId, { confirm: true, resolve, copy: copies });
             this.send({ type: 'confirm:show', requestId, message: message || '', detail: detail || '', warning: warning || '',
-                action: action || 'OK', cancel: cancel || 'Cancel' });
+                action: action || 'OK', cancel: cancel || 'Cancel',
+                ...(copies ? { copy: { label: copies.label, done: copies.done || copies.label } } : {}) });
         });
     }
 
@@ -321,6 +324,11 @@ class ShellConnection {
             case 'panel:loaded':
                 if (panel) panel._loaded();
                 break;
+            case 'confirm:copy': {
+                const pending = this.pendingPicks.get(message.requestId);
+                if (pending && pending.copy) Promise.resolve(pending.copy.write(pending.copy.text)).catch(() => {});
+                break;
+            }
             case 'confirm:result': {
                 const pending = this.pendingPicks.get(message.requestId);
                 if (pending) {

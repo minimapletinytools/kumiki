@@ -1,7 +1,8 @@
 # Last checked on kumiki 0.9.12
 """Purpose
 -------
-Study a complete shed frame with floor framing, wall braces, and a paired-rafter roof.
+Based on Jack Sobon's iconic 12x16 shed. Study a complete shed frame with floor framing, wall
+braces, and a paired-rafter roof.
 
 Concepts demonstrated — overview
 -------------------------------
@@ -20,10 +21,11 @@ Kiwari counts.
 Recipe notes
 ------------
 A 12' x 16' shed on mudsills: floor joists between the East and West sills, 7x7 posts with top
-plates, tie beams in wedged half dovetails, girts and door posts, knee braces, and rafter pairs.
+plates ending at the gable walls, tie beams in wedged half dovetails, girts, knee braces, evenly
+spaced rafter pairs, and two doorways: one in the South gable, one in the East wall's north bay.
 """
 
-__title__ = {"en": "Learn to timber frame shed", "ja": "木組みの小屋"}
+__title__ = {"en": "12x16 timber frame shed", "ja": "12x16 の木組みの小屋"}
 
 import math
 from dataclasses import replace
@@ -100,9 +102,9 @@ def make_timber_imperfect_opposite_edge(
 # walls are the 12' gable ends; the door is in the South wall.
 #
 # Floor joists are evenly spaced with a gap at each end, clear of the corner-post mortises; the
-# middle one (or two) are pegged mortise and tenons, the rest drop-in housings. The two outer rafter
-# pairs at each end stay put (one flush with the plate's overhang, one over the gable bent's posts)
-# and the rest are spaced evenly between. Mid-wall posts split each long wall into equal bays.
+# middle one (or two) are pegged mortise and tenons, the rest drop-in housings. Rafter pairs are
+# evenly spaced, the end pairs flush with the gable walls. Mid-wall posts split each long wall into
+# equal bays.
 SHED = kiwari(
     base_width=kiwari.length(feet(12), minimum=0, about=(
         "East-West width: the roof's span. Widening it lengthens the rafters and tie beams but adds no "
@@ -113,7 +115,7 @@ SHED = kiwari(
     num_joists=kiwari.count(
         optional=True, minimum=1, about="Floor joists between the East and West mudsills; length in feet // 3 if off"),
     num_rafter_pairs=kiwari.count(
-        optional=True, minimum=4, about="Rafter pairs, at least 4; length in feet // 2 + 1 if off"),
+        optional=True, minimum=2, about="Rafter pairs, at least 2; length in feet // 2 + 1 if off"),
     num_ew_mid_posts=kiwari.count(
         optional=True, minimum=0, about="Mid-wall posts on each of the East and West walls; length in feet // 9 if off"),
 )
@@ -633,7 +635,8 @@ def overview_drawing(frame: Frame, analysis: Optional[Analysis] = None) -> Drawi
     ])
 
     # The East wall: its post bays, girts and braces, and the rafters along it.
-    wall_post, wall_brace_on_post, plate, wall_brace_on_beam = m.brace_corners(m.named("East SE Brace")[0])
+    wall_post, wall_brace_on_post, plate, wall_brace_on_beam = m.brace_corners(
+        (m.named("East SE Brace") or m.named("East NE Brace"))[0])
     east_girt = m.named("East Girt")[0]
     east = Viewport(label="East", camera=View.world("right", scale=1 / 48), measurements=[
         Measure(m.centre(east_posts[0], 0, 1, 0), m.centre(east_posts[1], 0, 1, 0), placement=Beside(BELOW)),
@@ -642,15 +645,14 @@ def overview_drawing(frame: Frame, analysis: Optional[Analysis] = None) -> Drawi
         Measure(sill_top, m.facing(east_girt, 0, 0, 1), placement=Beside(LEFT)),
         Measure(m.facing(plate, 0, 0, -1), wall_brace_on_post, placement=Beside(LEFT, 2)),
         Measure(m.facing(wall_post, 0, 1, 0), wall_brace_on_beam, placement=Beside(ABOVE)),
-        # The end pair to the gable pair, then one of the evenly spaced pairs between the gables.
+        # The pairs are evenly spaced, so one spacing says where all of them are.
         Measure(m.centre(rafters[0], 0, 1, 0), m.centre(rafters[1], 0, 1, 0), placement=Beside(ABOVE, 2)),
-        Measure(m.centre(rafters[1], 0, 1, 0), m.centre(rafters[2], 0, 1, 0), placement=Beside(ABOVE, 2)),
     ])
     plan = Viewport(label="Plan", camera=View.world("top", scale=1 / 48), measurements=[
         Measure(m.facing(west_sill, -1, 0, 0), m.facing(east_sill, 1, 0, 0), placement=Beside(BELOW)),
         Measure(m.facing(south_sill, 0, -1, 0), m.facing(north_sill, 0, 1, 0), placement=Beside(LEFT)),
     ])
-    return Drawing(name="Learn to timber frame shed", timbers=[cut.timber for cut in frame.cut_timbers],
+    return Drawing(name="12x16 timber frame shed", timbers=[cut.timber for cut in frame.cut_timbers],
                    viewports=[covering_page(columns(rows(south, east), rows(plan, Viewport(label="Preview"))))])
 
 
@@ -689,7 +691,7 @@ def draw_shed(frame: Frame, finishing: Finishing) -> None:
 
 
 @frame
-def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
+def shed_12x16(k: Optional[Kiwari] = None) -> Frame:
     """Build the whole shed: floor, walls and roof, with its drawings."""
     k = SHED.resolve(k)
     base_width = k.length("base_width")
@@ -1167,9 +1169,9 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     #    local Y          = +Y × +Z = +X_global  (size[1] = 7" across wall)
 
     plate_size         = create_v2(plate_height, plate_width)  # (8", 7")
-    plate_length       = base_length + scalar(2) * feet(1)     # 16' + 2×1' = 18'
+    plate_length       = base_length                            # ends flush with the gable walls
     plate_z_center     = post_height - plate_height / scalar(2)  # Z center of plate cross-section
-    plate_y_south_end  = -feet(1)                               # 1' south of Y=0
+    plate_y_south_end  = scalar(0)
 
     # West top plate (posts at X=0–7", center at X=3.5")
     plate_west = create_axis_aligned_timber(
@@ -1227,6 +1229,10 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
 
     top_tenon_width_relative_to_joint = inches(13, 2)
     top_tenon_height_relative_to_joint = inches(3, 2)
+    # The plates end flush with the corner posts, so a corner post's tenon is narrower and moved 1"
+    # toward the plate's middle: 2.5" of plate past it, not 1/4".
+    corner_top_tenon_width = inches(4)
+    corner_top_tenon_inset = inches(1)
 
     # West side post-to-plate joints
     # The aligned-plane normal = Z_post × Y_plate = +Z × +Y = −X_global.
@@ -1244,10 +1250,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.LEFT,   # −localX = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(scalar(0), corner_top_tenon_inset),   # +localY = north
         peg_parameters=top_peg_params,
     )
 
@@ -1277,10 +1284,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.BACK,   # −localY = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(corner_top_tenon_inset, scalar(0)),   # +localX = south
         peg_parameters=top_peg_params,
     )
 
@@ -1292,10 +1300,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.FRONT,  # +localY = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(corner_top_tenon_inset, scalar(0)),   # +localX = north
         peg_parameters=top_peg_params,
     )
 
@@ -1325,10 +1334,11 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             butt_timber_end=TimberEnd.TOP,
             front_face_on_butt_timber=TimberLongFace.RIGHT,  # +localX = −X_global
         ),
-        tenon_width_relative_to_joint=top_tenon_width_relative_to_joint,
+        tenon_width_relative_to_joint=corner_top_tenon_width,
         tenon_height_relative_to_joint=top_tenon_height_relative_to_joint,
         tenon_length=top_plate_tenon_length,
         mortise_depth=top_plate_mortise_depth,
+        tenon_position=create_v2(scalar(0), corner_top_tenon_inset),   # +localY = south
         peg_parameters=top_peg_params,
     )
 
@@ -1504,6 +1514,43 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     ]
     n_girt = make_timber_imperfect_opposite_edge(n_girt, TimberLongEdge.BACK_RIGHT)
 
+    # 9b. A doorway in the East wall's north bay, just north of the post that starts the bay.
+    #  Door posts are the South door's: 5" along the wall x 4", flush with the outside face, here
+    #  from the mudsill up to the plate. The bay's girt now runs from the north door post to the
+    #  corner post; the post starting the bay loses its brace into it (see 12).
+    east_door_post_size = create_v2(inches(5), inches(4))
+    east_door_opening = inches(42)  # 3'6" clear, as the South door
+    east_door_gap = inches(6)       # clear between the bay's first post and the door
+    east_door_bay_post = east_mid_posts[-1] if east_mid_posts else post_se
+    east_door_bay_start = east_door_bay_post.get_bottom_position_global()[1] + post_size[0] / scalar(2)
+    east_door_post_ys = [
+        east_door_bay_start + east_door_gap + east_door_post_size[0] / scalar(2),
+        east_door_bay_start + east_door_gap + east_door_post_size[0] * scalar(3, 2) + east_door_opening,
+    ]
+    # Length direction up, width along the wall (+Y): local y is -X, toward the inside.
+    east_door_posts = [
+        create_axis_aligned_timber(
+            bottom_position=create_v3(base_width - east_door_post_size[1] / scalar(2), y, mudsill_top),
+            length=post_height - plate_height - mudsill_top,
+            size=east_door_post_size,
+            length_direction=TimberFace.TOP,
+            width_direction=TimberFace.FRONT,
+            ticket=TimberTicket(path=f"East {side} Door Post", tags=("post", "door_post")),
+        )
+        for side, y in zip(("South", "North"), east_door_post_ys)
+    ]
+    north_door_face = east_door_post_ys[1] + east_door_post_size[0] / scalar(2)
+    ne_post_south_face = base_length - post_size[0]
+    east_door_girt = make_timber_imperfect_opposite_edge(create_axis_aligned_timber(
+        bottom_position=create_v3(base_width - girt_width / scalar(2), north_door_face, girt_centerline_z),
+        length=ne_post_south_face - north_door_face,
+        size=girt_size,
+        length_direction=TimberFace.FRONT,
+        width_direction=TimberFace.TOP,
+        ticket=east_girts[-1][0].ticket,
+    ), TimberLongEdge.RIGHT_FRONT)
+    east_girts = east_girts[:-1]
+
     # --- Barefaced Mortise & Tenon Joints with Round Pegs for Wall Girts ---
     #
     # Spec: 1.5" thick × 4" wide (Z axis) × 4" deep into post. Round pegs.
@@ -1536,6 +1583,9 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     girt_joint_specs.extend([
         (n_girt, post_nw, TimberEnd.BOTTOM, north_girt_tenon_pos),
         (n_girt, post_ne, TimberEnd.TOP, north_girt_tenon_pos),
+        # Centred in the door post, which is as thick as the girt: barefaced would open its inside face.
+        (east_door_girt, east_door_posts[1], TimberEnd.BOTTOM, create_v2(scalar(0), scalar(0))),
+        (east_door_girt, post_ne, TimberEnd.TOP, east_girt_tenon_pos),
     ])
 
     girt_joints = []
@@ -1651,6 +1701,20 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             tenon_position=dp_tenon_pos, peg_parameters=girt_peg_params,
         ),
     ]
+
+    # The East doorway's posts: the same joints, into the East mudsill and the East plate.
+    for door_post in east_door_posts:
+        for receiving, end, pegs in ((east_mudsill, TimberEnd.BOTTOM, None), (plate_east, TimberEnd.TOP, girt_peg_params)):
+            door_post_joints.append(cut_mortise_and_tenon_joint_on_face_aligned_timbers(
+                arrangement=ButtJointTimberArrangement(
+                    receiving_timber=receiving, butt_timber=door_post, butt_timber_end=end,
+                    front_face_on_butt_timber=TimberLongFace.FRONT,
+                ),
+                tenon_width_relative_to_joint=dp_tenon_width_relative_to_joint,
+                tenon_height_relative_to_joint=dp_tenon_height_relative_to_joint,
+                tenon_length=dp_tenon_length, mortise_depth=dp_mortise_depth,
+                tenon_position=dp_tenon_pos, peg_parameters=pegs,
+            ))
 
     # 11. South Wall Girts connecting corner posts to door posts.
     #
@@ -1816,6 +1880,14 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
         "East", "East SE Brace", "East NE Brace",
     )
 
+    # The East doorway's bay: no brace from the post starting it, which would cross the door, and none
+    # from the corner post if the door leaves it too little room.
+    brace_reach = inches(18) + inches(1)
+    dropped = {f"East Mid {len(east_mid_posts)} North Brace" if east_mid_posts else "East SE Brace"}
+    if ne_post_south_face - north_door_face < brace_reach:
+        dropped.add("East NE Brace")
+    east_brace_specs = [spec for spec in east_brace_specs if spec[6] not in dropped]
+
     brace_specs = west_brace_specs + east_brace_specs + [
         # South Wall (outside face at Y=0)
         (post_sw, TimberLongFace.RIGHT, south_tie_beam, tie_brace_length_pos, TimberFace.BACK, TimberLongFace.FRONT, "South SW Brace", TimberLongFace.FRONT, pos_neg),
@@ -1875,10 +1947,8 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     #  - 45° slope (rise = 1, run = 1). Rafters meet at roof peak X = base_width / 2 (Z = 188.5").
     #  - Rafters extend 18" beyond plate outside face. Total horizontal span = base_width/2 + 18" per side.
     #
-    #  Y-spacing (along base_length): the outer 2 pairs on each side keep their existing alignment —
-    #  the outermost pair flush with the top-plate overhang end, the 2nd pair aligned with the mudsill
-    #  end (the "gable bent", where the corner post / collar tie sits). The remaining pairs are evenly
-    #  spaced between the two gable-bent pairs.
+    #  Y-spacing (along base_length): evenly spaced, the end pairs flush with the gable walls (the
+    #  "gable bents", over the corner posts, where the collar ties sit).
     #
     #  Joints:
     #  - Peak Joint: Tongue and fork corner joint between West Rafter and East Rafter at top ends.
@@ -1891,24 +1961,18 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     )
     from kumiki.joints.workshop.free import cut_free_house_joint
 
-    if num_rafter_pairs < 4:
-        raise ValueError("num_rafter_pairs must be >= 4 (2 aligned rafter pairs on each side)")
+    if num_rafter_pairs < 2:
+        raise ValueError("num_rafter_pairs must be >= 2 (one over each gable wall)")
 
     rafter_size = create_v2(inches(5), inches(5))
     rafter_horizontal_half_span = base_width / scalar(2) + inches(18)
     rafter_length = rafter_horizontal_half_span * sqrt(2)
 
     rafter_half_width = rafter_size[1] / scalar(2)  # 2.5", half the rafter's Y-thickness
-    plate_y_north_end = plate_y_south_end + plate_length
-    gable_south_y = rafter_half_width               # aligned with south mudsill end
-    gable_north_y = base_length - rafter_half_width  # aligned with north mudsill end
-    num_middle_aligned = num_rafter_pairs - 2        # the 2 gable-bent pairs + interior pairs
-    interior_spacing = (gable_north_y - gable_south_y) / scalar(num_middle_aligned - 1)
-    y_centerlines = (
-        [plate_y_south_end + rafter_half_width]
-        + [gable_south_y + scalar(k) * interior_spacing for k in range(num_middle_aligned)]
-        + [plate_y_north_end - rafter_half_width]
-    )
+    gable_south_y = rafter_half_width               # flush with the South wall
+    gable_north_y = base_length - rafter_half_width  # flush with the North wall
+    rafter_spacing = (gable_north_y - gable_south_y) / scalar(num_rafter_pairs - 1)
+    y_centerlines = [gable_south_y + scalar(k) * rafter_spacing for k in range(num_rafter_pairs)]
 
     u_west = Matrix([sqrt(2) / scalar(2), scalar(0), sqrt(2) / scalar(2)])
     u_east = Matrix([-sqrt(2) / scalar(2), scalar(0), sqrt(2) / scalar(2)])
@@ -1969,7 +2033,7 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     )
     rafter_housing_joints = [j_west_housing, j_east_housing]
 
-    # 14. 3x5 Collar Ties on Rafter Pair 2 (South gable bent) and the 2nd-to-last Rafter Pair (North gable bent).
+    # 14. 3x5 Collar Ties on the end rafter pairs (the South and North gable bents).
     #
     #  Spec: 3" thick (in Y) × 5" high (in Z).
     #  Placement: Attached 3' (36") down from the rafter peak along the 45° rafter axis.
@@ -1983,10 +2047,10 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
     collar_size = create_v2(inches(5), inches(3))  # 5" high in Z, 3" thick in Y
     collar_length = feet(3) * sqrt(2)  # Exact horizontal span (50.912")
 
-    rw2 = west_rafters[1]                     # Rafter Pair 2 (South gable bent)
-    re2 = east_rafters[1]
-    rw8 = west_rafters[num_rafter_pairs - 2]  # 2nd-to-last Rafter Pair (North gable bent)
-    re8 = east_rafters[num_rafter_pairs - 2]
+    rw2 = west_rafters[0]    # the South gable bent's pair
+    re2 = east_rafters[0]
+    rw8 = west_rafters[-1]   # the North gable bent's pair
+    re8 = east_rafters[-1]
 
     collar_south = attach_plane_aligned_timber(
         original_timber=rw2, size=collar_size,
@@ -2081,7 +2145,7 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
             + collar_joints
         ),
         additional_unjointed_timbers=[],
-        name="Learn to timber frame shed",
+        name="12x16 timber frame shed",
         kiwari=k,
     )
 
@@ -2090,7 +2154,7 @@ def learn_to_timber_frame_shed(k: Optional[Kiwari] = None) -> Frame:
 
 
 if __name__ == "__main__":
-    frame = learn_to_timber_frame_shed()
+    frame = shed_12x16()
     print(f"Successfully built frame with {len(frame.cut_timbers)} timbers and {len(frame.accessories)} accessories:")
     for ct in frame.cut_timbers:
         print(f"  - {ct.timber.ticket.path} (Length: {float(ct.timber.length):.2f}m / {float(ct.timber.length) * 39.3701 / 12:.2f} ft)")

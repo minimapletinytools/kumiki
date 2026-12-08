@@ -29,7 +29,7 @@ def drawings():
     """The shed's drawings, serialized and resolved as the viewer gets them."""
     saved_modules = dict(sys.modules)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        slot = runner.load_slot_state(str(ROOT / "patterns" / "structures" / "learn_to_timber_frame_shed.py"))
+        slot = runner.load_slot_state(str(ROOT / "patterns" / "structures" / "12x16_shed.py"))
         # The drawings come from a finishing routine, after the frame is shown.
         assert slot.frame.drawings == ()
         slot.frame = slot.frame.finish()
@@ -40,8 +40,8 @@ def drawings():
 
 
 def test_the_frame_the_floor_and_one_drawing_per_distinct_piece(drawings):
-    assert [drawing["name"] for drawing in drawings[:2]] == ["Learn to timber frame shed", "Mudsills and floor joists"]
-    assert len(drawings) == 31
+    assert [drawing["name"] for drawing in drawings[:2]] == ["12x16 timber frame shed", "Mudsills and floor joists"]
+    assert len(drawings) == 36
 
 
 def test_every_dimension_resolves_and_settles(drawings):
