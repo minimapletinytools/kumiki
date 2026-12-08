@@ -3031,6 +3031,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
      * of those shown before. Ones already shown are kept as they are.
      */
     setExtraAccessories(meshes) {
+        this._extraAccessoryMeshes = meshes;
+        this._extraAccessorySets = (this._extraAccessorySets || 0) + 1;
         const geometryMode = (this.viewerOptions && this.viewerOptions.geometryMode) || 'actual';
         const keys = new Set(meshes.map((mesh) => mesh.memberKey));
         for (const [key, meta] of Array.from(this.memberMetadataByKey.entries())) {
@@ -3072,7 +3074,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         return true;
     }
 
-    async updateMeshScene(geometryData, refreshToken, onProgress) {
+    /** `extraAccessorySets` is `_extraAccessorySets` as it was when `geometryData` came. */
+    async updateMeshScene(geometryData, refreshToken, onProgress, extraAccessorySets = this._extraAccessorySets) {
         // Cache the last geometry payload so we can re-run mesh building when the
         // user toggles geometryMode without round-tripping to Python.
         this._lastGeometryData = geometryData;
@@ -3114,6 +3117,17 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             }
         }
 
+        // Extra accessories set since this geometry came are newer than its own: they are the ones shown.
+        if (this._extraAccessorySets !== extraAccessorySets) {
+            const extras = this._extraAccessoryMeshes || [];
+            for (const mesh of meshes) {
+                if (mesh.extraAccessory) nextKeys.delete(mesh.memberKey);
+            }
+            for (const mesh of extras) {
+                nextKeys.add(mesh.memberKey);
+            }
+            this._lastGeometryData = { ...geometryData, meshes: [...meshes.filter((mesh) => !mesh.extraAccessory), ...extras] };
+        }
         for (const existingKey of Array.from(this.sceneManager.keys())) {
             if (!nextKeys.has(existingKey)) {
                 this.memberMetadataByKey.delete(existingKey);
@@ -3122,7 +3136,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         }
 
         this.rebuildFootprints(geometryData && geometryData.footprints);
-        this.memberListPanel.rebuild(meshes);
+        this.memberListPanel.rebuild(this._lastGeometryData.meshes);
         this._syncExtraAccessoryRows();
         this.updateReflectionTransforms();
         // Rebuilt meshes come in at the origin; re-seat them at the current
@@ -3311,6 +3325,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         const profiling = payload.profiling || null;
         const uiState = this.normalizeUiState(payload.uiState || null);
         const hadExistingScene = this.sceneManager.size > 0;
+        const extraAccessorySets = this._extraAccessorySets;
 
         this.setKiwariFromFrame(frameData);
 
@@ -3337,7 +3352,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 refreshToken,
                 error: null,
             });
-        });
+        }, extraAccessorySets);
         if (!completed || this.isRefreshStale(refreshToken)) {
             return;
         }
