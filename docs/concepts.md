@@ -247,6 +247,7 @@ Arrangements contain check functions to ensure alignment assumptions needed by t
 - Timbers are *parallel* if their centerlines are parallel.
 - Boards are *parallel* if their FRONT/BACK faces are parallel.
 - Timbers are *coaxial* if their centerlines are aligned.
+- Timbers are *matched" if they have their sizes match when placed together (both dimension must matching in splice and corner arrangements but only 1 need to  match in butting arrangements)
 
 
 Some alignment assumptions are joint orientation specific:

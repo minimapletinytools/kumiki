@@ -11,8 +11,17 @@ rebated oblique and dadoed scarf joint: general purpose splice joint that resist
 
 
 
-
 :: 12/7/2026 hako tsugi
+
+cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointArrangement,
+    scarf_length: NUmeric
+    timber1_valley_position_from_timber1_end: Numeric
+)
+
+# assert timbers are coaxial 
+# assert timbers are matched (see concepts.md)
+
 
 
 cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
@@ -213,8 +222,8 @@ DONE-perf stuff
   DONE-did you add the message indicating deferred stuff is running in a frame or no I thought we added it but I don't see it in the web versionyet
 
 -have agent finishy our joint authoring skill
-
 -rewrite drawing skill..
+-update instructions for which splice joint to use yee
 -after sharing, the dialog box sohuld have both "copy link" and "open likn" buttons
 -prompt here should hav ea copy prompt for external agent button
 
