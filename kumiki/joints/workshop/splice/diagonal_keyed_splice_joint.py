@@ -127,7 +127,11 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     def z_of(u: Numeric) -> Numeric:
         return z_end + u_sign * u
 
-    def prism(points: List[Tuple[Numeric, Numeric]], u0: Numeric, u1: Numeric) -> CutCSG:
+    def cap_at(u0: Numeric, u1: Numeric) -> str:
+        """Return the name of the cap of prism(_, u0, u1) at u0."""
+        return "cap.0" if z_of(u0) < z_of(u1) else "cap.1"
+
+    def prism(points: List[Tuple[Numeric, Numeric]], u0: Numeric, u1: Numeric) -> ConvexPolygonExtrusion:
         z_lo, z_hi = sorted((z_of(u0), z_of(u1)))
         return ConvexPolygonExtrusion(
             points=[create_v2(x, y) for (x, y) in points],
@@ -166,18 +170,20 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
     nx, ny = -dy, dx
     t = key_size[1] / scalar(2)
     slot_points = [(dx * s * diag_length + nx * n, dy * s * diag_length + ny * n) for (s, n) in ((-1, -t), (1, -t), (1, t), (-1, t))]
-    key_slot = prism(ccw(slot_points), u_center - key_size[0] / scalar(2), u_center + key_size[0] / scalar(2))
+    key_slot = with_print_clearance(prism(ccw(slot_points), u_center - key_size[0] / scalar(2), u_center + key_size[0] / scalar(2)))
 
+    # Print clearance: each timber's mortise, shoulder and key slot move; the lap's split
+    # face moves on timber1 only.
     timber1_negative_local = SolidUnion([
         Difference(prism(big_rect, -D, scalar(0)), [stub_tenon(kept1, -D, scalar(0))], label=CutCSGLabel("stub_tenon_waste")),
-        prism(ccw(half_triangle(kept2)), -D - L, -D),
-        stub_tenon(kept2, -2 * D - L, -D - L),
+        with_print_clearance(prism(ccw(half_triangle(kept2)), -D - L, -D)),
+        with_print_clearance(stub_tenon(kept2, -2 * D - L, -D - L)),
         key_slot,
     ], label=CutCSGLabel("diagonal_splice"))
     timber2_negative_in_timber1_local = SolidUnion([
         Difference(prism(big_rect, -2 * D - L, -D - L), [stub_tenon(kept2, -2 * D - L, -D - L)], label=CutCSGLabel("stub_tenon_waste")),
-        prism(ccw(half_triangle(kept1)), -D - L, -D),
-        stub_tenon(kept1, -D, scalar(0)),
+        with_print_clearance(prism(ccw(half_triangle(kept1)), -D - L, -D), cap_at(-D, -D - L)),
+        with_print_clearance(stub_tenon(kept1, -D, scalar(0))),
         key_slot,
     ], label=CutCSGLabel("diagonal_splice"))
     timber2_negative_local = adopt_csg(timber1.transform, timber2.transform, timber2_negative_in_timber1_local)
@@ -226,7 +232,7 @@ def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
 
     return with_print_clearance_on_contacts(Joint(
         cuttings={
-            timber1.ticket.path: with_print_clearance(timber1_cut),
+            timber1.ticket.path: timber1_cut,
             timber2.ticket.path: timber2_cut,
         },
         ticket=JointTicket(joint_type="diagonal_keyed_splice"),

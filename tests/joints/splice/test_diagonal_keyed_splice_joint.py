@@ -152,3 +152,47 @@ def test_key_symmetric_stickout():
         cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
             _arrangement(timber1, timber2), LAP, KEY, TENON_W, D, TENON_INSET, key_symmetric_stickout=-stickout,
         )
+
+
+def test_print_clearance_moves_one_side_of_each_contact():
+    """Mortises, shoulders and key slots clear on both timbers; the split face on timber1 only."""
+    import warnings
+    from kumiki.blueprint import _cut_timber_to_trimesh
+    from kumiki.csg.feature_extent import timber_reach
+    from kumiki.csg.print_clearance import apply_print_clearance
+    timber1, timber2, joint = _cut()
+    clearance = inches(1, 32)
+
+    def cleared(timber):
+        local = CutTimber.from_joints(timber, [joint]).render_timber_with_cuts_csg_local()
+        return apply_print_clearance(local, clearance, create_v3(0, 0, timber.length / 2), timber_reach(timber))
+
+    end_dir = timber1.get_length_direction_global()
+    end = timber1.get_bottom_position_global() + end_dir * timber1.length
+    x_dir, y_dir = timber1.get_width_direction_global(), timber1.get_height_direction_global()
+    n = (x_dir * -H + y_dir * W) / sqrt(W * W + H * H)  # across the split plane, toward timber1's half
+
+    def cleared_contains(timber, csg, u, offset):
+        return csg.contains_point(timber.transform.global_to_local(end + end_dir * u + n * offset))
+
+    lap_u = -D - inches(2)
+    csg1, csg2 = cleared(timber1), cleared(timber2)
+    # The split face: timber1's moves back, timber2's stays.
+    assert not cleared_contains(timber1, csg1, lap_u, clearance / 2)
+    assert cleared_contains(timber1, csg1, lap_u, clearance * 2)
+    assert cleared_contains(timber2, csg2, lap_u, -clearance / 2)
+    # Each timber's shoulder moves back from the other's half end.
+    shoulder2_u = -D + clearance / 2   # just past timber2's shoulder, on timber1's side
+    assert not cleared_contains(timber2, csg2, shoulder2_u, inches(1))
+    assert cleared_contains(timber2, csg2, shoulder2_u + clearance * 2, inches(1))
+    shoulder1_u = -D - LAP - clearance / 2
+    assert not cleared_contains(timber1, csg1, shoulder1_u, -inches(1))
+    assert cleared_contains(timber1, csg1, shoulder1_u - clearance * 2, -inches(1))
+
+    for timber in (timber1, timber2):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            plain = _cut_timber_to_trimesh(CutTimber.from_joints(timber, [joint]), local=True)
+            loose = _cut_timber_to_trimesh(CutTimber.from_joints(timber, [joint]), local=True, clearance=clearance)
+        assert loose.volume < plain.volume
+        assert loose.is_watertight and len(loose.split(only_watertight=False)) == 1
