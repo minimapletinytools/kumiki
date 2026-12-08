@@ -2018,6 +2018,7 @@ class SpliceJointTimberArrangement:
     timber1_end: TimberEnd
     timber2_end: TimberEnd 
     front_face_on_timber1: Optional[TimberLongFace] = None
+    top_face_on_timber1: Optional[TimberLongFace] = None
 
     def check_face_aligned_and_parallel_axis(self) -> Optional[str]:
         """Return None if timbers are face-aligned and have parallel length axes, else an error message."""
