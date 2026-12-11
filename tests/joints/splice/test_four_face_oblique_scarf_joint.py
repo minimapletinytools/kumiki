@@ -1,5 +1,5 @@
 """
-Tests for cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+Tests for cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
 """
 
 import warnings
@@ -50,7 +50,7 @@ def _solids(timber1, timber2, joint, timber1_end):
 def test_prongs_valleys_and_identical_cuts(timber1_end):
     """Each timber's prongs fill the other's deep valleys; the shallow valley is at mid-scarf."""
     timber1, timber2 = _timbers(timber1_end)
-    joint = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+    joint = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         _arrangement(timber1, timber2, timber1_end, front=TimberLongFace.FRONT, top=TimberLongFace.RIGHT), SCARF, SCARF)
     in1, in2 = _solids(timber1, timber2, joint, timber1_end)
     # Front FRONT, top RIGHT: deep valleys at the (+x, +y) and (-x, -y) edges, prongs at the others.
@@ -77,7 +77,7 @@ def test_prongs_valleys_and_identical_cuts(timber1_end):
 def test_front_and_top_faces_pick_the_valleys():
     """With them unset, the deep valleys are at the FRONT/LEFT edge and its opposite (top is FRONT.rotate_right())."""
     timber1, timber2 = _timbers()
-    joint = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(_arrangement(timber1, timber2), SCARF, SCARF)
+    joint = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(_arrangement(timber1, timber2), SCARF, SCARF)
     in1, _ = _solids(timber1, timber2, joint, TimberEnd.TOP)
     inset = inches(1, 8)
     assert in1(-inches(1), W / 2 - inset, H / 2 - inset)
@@ -87,7 +87,7 @@ def test_front_and_top_faces_pick_the_valleys():
 def test_valley_position_moves_the_joint_in():
     timber1, timber2 = _timbers()
     back = inches(2)
-    joint = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(_arrangement(timber1, timber2), SCARF, SCARF + back)
+    joint = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(_arrangement(timber1, timber2), SCARF, SCARF + back)
     in1, in2 = _solids(timber1, timber2, joint, TimberEnd.TOP)
     assert not in1(-back / 2, scalar(0), scalar(0)) and in2(-back / 2, scalar(0), scalar(0))
     assert in1(-SCARF - back - inches(1, 2), scalar(0), scalar(0))
@@ -95,7 +95,7 @@ def test_valley_position_moves_the_joint_in():
 
 def test_parameter_validation():
     timber1, timber2 = _timbers()
-    cut = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+    cut = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
     with pytest.raises(ValueError):
         cut(_arrangement(timber1, timber2), scalar(0), SCARF)
     with pytest.raises(ValueError):
@@ -115,7 +115,7 @@ def test_print_clearance_exports_whole_timbers():
     """Timber1's scarf faces take the clearance; both exports stay one watertight piece."""
     from kumiki.blueprint import _cut_timber_to_trimesh
     timber1, timber2 = _timbers()
-    joint = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(_arrangement(timber1, timber2), SCARF, SCARF)
+    joint = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(_arrangement(timber1, timber2), SCARF, SCARF)
     volumes = {}
     for timber in (timber1, timber2):
         cut = CutTimber.from_joints(timber, [joint])

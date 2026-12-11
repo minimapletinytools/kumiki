@@ -16,7 +16,7 @@ from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
 from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
-    cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
 )
 from kumiki.timber import CSGAccessory
@@ -440,7 +440,7 @@ def offset_shiho_example():
     """Cut the basic four-face scarf with its deep valleys inset a timber depth past the scarf."""
     arrangement = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(arrangement.timber1.size)
-    return cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+    return cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement, scarf_length=scarf_length,
         timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
     )
