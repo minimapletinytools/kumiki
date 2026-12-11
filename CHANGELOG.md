@@ -24,6 +24,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Analysis` or not at all. A function given none works out what it needs each call, so drawing code that makes many
   calls should pass one. The 12x16 shed's drawings finish in 2.3 s in Kigumi, from 4.0 s.
 - A missing feature's "did you mean" list is worked out only when the error is read.
+- Meshing a cut timber is about a fifth quicker: readying cutters whose faces coincide works out each one's face planes
+  once, and skips cutters that coincide with nothing. The meshes are the same.
 
 ### kigumi
 
