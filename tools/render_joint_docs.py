@@ -17,6 +17,7 @@ from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
 )
 from kumiki.timber import CSGAccessory
@@ -550,6 +551,44 @@ def dovetail(joint):
     return root
 
 
+def offset_isuka_example():
+    """Cut the basic double-faced halved scarf with its valleys inset a timber depth past the scarf."""
+    arrangement = create_canonical_example_splice_joint_timbers()
+    scarf_length = 3 * max(arrangement.timber1.size)
+    return cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
+        arrangement, scarf_length=scarf_length,
+        timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
+    )
+
+
+def isuka(joint, scarf_length, valley_position):
+    """Draw both cut ends of the double-faced halved scarf, with timber 1's scarf along a tip's edge."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    half_w, half_h = float(timber.size[0]) / 2, float(timber.size[1]) / 2
+    s, v = float(scarf_length), float(valley_position)
+
+    def at(u, x, y):
+        return nominal_end + u * axis + x * across + y * up
+
+    # Timber 1 keeps its tips' edges just short of the tips; dimension the tip nearer the camera.
+    solid = first.render_timber_with_cuts_csg_local()
+    corners = [(sx * half_w, sy * half_h) for sx in (1, -1) for sy in (1, -1)]
+    tips = [c for c in corners if solid.contains_point(timber.transform.global_to_local(
+        create_v3(*at(-v + 0.9 * s, *(0.98 * np.array(c))))))]
+    tip = max(tips, key=lambda c: at(0, *c) @ np.array(FRONT_LEFT))
+    root = sheet('Double-faced halved oblique scarf', 'Both cut ends: each half is cut on the opposite diagonal.', rows=2)
+    center = at(-v + s / 2, 0, 0)
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    annotate(view, 'scarf_length', (at(-v, *tip), at(-v + s, *tip)), project, -40)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    return root
+
+
 if __name__ == '__main__':
     save(mortise_and_tenon(offset_tenon_example()), 'mortise-and-tenon.svg')
     save(tongue_and_fork(example_basic_tongue_and_fork_joint()), 'tongue-and-fork.svg')
@@ -558,6 +597,8 @@ if __name__ == '__main__':
     scarf_length = 3 * max(create_canonical_example_splice_joint_timbers().timber1.size)
     save(shiho(offset_shiho_example(), scarf_length, scarf_length + create_canonical_example_splice_joint_timbers().timber1.size[1]),
          'shiho-isuka-tsugi.svg')
+    save(isuka(offset_isuka_example(), scarf_length, scarf_length + create_canonical_example_splice_joint_timbers().timber1.size[1]),
+         'isuka-tsugi.svg')
     save(dovetail(example_basic_dropin_dovetail_butt_joint()), 'drop-in-dovetail.svg')
     from tools.joint_doc_patterns import CATALOG, render_entry
     for entry in CATALOG:
