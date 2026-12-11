@@ -387,3 +387,24 @@ class TestAPathFeatureSaysWhetherItIsCurved:
             SimplePathExtrusionFeature("knee", key=CurvedSide(1))
         with pytest.raises(ValueError):
             SimplePathExtrusionCurvedFeature("foot", key=FlatSide(0))
+
+
+def test_float_arc_pole_crossing_lands_on_the_pole():
+    """A band edge through an arc's pole crosses it at the pole, not a float hair inside the arc.
+
+    The hair put a sliver vertex in the mesh wall the caps didn't share, and manifold3d 4 rejects the
+    result (decorative/path_extrusion_corner_end).
+    """
+    import math
+    inch = 0.0254
+    tuck = ArcSegment(center=create_v2(2 * inch, 2 * inch), radius=inch, start_angle=math.pi / 2, sweep_angle=math.pi / 2)
+    assert tuck.ray_crossings(3 * inch, inclusive=True) == [2 * inch]
+    path = FancyPath(segments=[
+        StraightSegment(create_v2(0.0, 3 * inch), create_v2(0.0, 0.0)),
+        StraightSegment(create_v2(0.0, 0.0), create_v2(4 * inch, 0.0)),
+        StraightSegment(create_v2(4 * inch, 0.0), tuck.start),
+        tuck,
+        ArcSegment(center=create_v2(inch, 3 * inch), radius=inch, start_angle=3 * math.pi / 2, sweep_angle=-math.pi / 2),
+    ])
+    extrusion = PathExtrusion(path=path, transform=Transform.identity(), start_distance=scalar(0), end_distance=scalar(1, 10))
+    assert mesh_cutcsg(extrusion).mesh.is_watertight

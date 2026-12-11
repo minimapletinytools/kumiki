@@ -325,7 +325,10 @@ class ArcSegment(PathSegment):
             # picking. The gate has already established y lies on this
             # subrange, so clamp instead of failing on the noise.
             sin_theta = min(scalar(1), max(scalar(-1), sin_theta))
-            cos_theta = cos_sign * sym_sqrt(scalar(1) - sin_theta ** 2)
+            # At a pole, float noise in sin_theta leaves cos_theta ~1e-8 rather than 0, which puts the
+            # crossing a hair inside the arc and adds a sliver vertex to the mesh wall.
+            cos_sq = scalar(1) - sin_theta ** 2
+            cos_theta = scalar(0) if safe_zero_test(cos_sq, eps=1e-14) else cos_sign * sym_sqrt(cos_sq)
             results.append(self.center[0] + self.radius * cos_theta)
         return results
 
