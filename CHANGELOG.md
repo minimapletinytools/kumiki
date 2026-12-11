@@ -30,7 +30,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Meshing a cut timber is about a fifth quicker: readying cutters whose faces coincide works out each one's face planes
   once, and skips cutters that coincide with nothing. The meshes are the same.
 - Placing a drawing's dimensions marks where the work is on the sheet from one side of each mesh, not both; the
-  12x16 shed's drawings finish in 2.1 s in Kigumi, from 2.3 s.
+  12x16 shed's drawings finish in 1.75 s in Kigumi, from 1.95 s.
 
 ### kigumi
 
