@@ -260,6 +260,7 @@ def _spans_within_primitive(
         # Keep where dot(normal, p - point) <= 0, with p = origin + s * direction.
         nx, ny, nz = normal
         px, py, pz = point
+        # along = normal.T * direction, and offset = normal.T * (origin - point), written out.
         along = nx * dx + ny * dy + nz * dz
         offset = nx * (ox - px) + ny * (oy - py) + nz * (oz - pz)
         if abs(along) < 1e-12:
