@@ -39,6 +39,7 @@ from .mixed import (
     TuskParameters,
 )
 from .splice import (
+    SpliceLapStubTenonParameters,
     cut_uniform_finger_splice_joint,
     cut_plain_butt_splice_joint_on_aligned_timbers,
     cut_plain_splice_lap_joint_on_aligned_timbers,
@@ -570,7 +571,7 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
         scarf_length=scarf_length,
         dado_depth=dado_depth,
         dado_height=dado_height,
-        stub_tenon_width=stub_tenon_width,
+        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(stub_tenon_width),
     )
 
 

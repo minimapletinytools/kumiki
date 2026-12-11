@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.0
+# Last checked on kumiki 0.9.16
 """
 Rebated Oblique and Dadoed Scarf Joint Patterns (Kanawa Tsugi / 金輪継ぎ)
 """
@@ -23,7 +23,17 @@ SCARF = kiwari(
     dado_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
     dado_height=kiwari.length(inches(3, 2), minimum=inches(1, 4)),
     tenon_width=kiwari.length(inches(3, 2), minimum=inches(1, 4)),
+    tenon_count=kiwari.count(1, minimum=0, about="Stub tenons in each dado; 0 for none"),
+    tenon_spacing=kiwari.length(inches(2), minimum=inches(1, 4), about="Center to center, when there is more than one"),
 )
+
+
+def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
+    """Return the stub tenons the kiwari asks for, or None for none."""
+    count = k.count("tenon_count")
+    if count == 0:
+        return None
+    return SpliceLapStubTenonParameters.multi_stub_tenon(k.length("tenon_width"), count, k.length("tenon_spacing"))
 
 
 @pattern('splice/rebated_oblique_and_dadoed_scarf_joint', name={"en": "Half-blind tenoned dadoed rabbeted scarf", "ja": "金輪継ぎ"}, kiwari=SCARF)
@@ -69,7 +79,7 @@ def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, 
         scarf_length=k.length("length"),
         dado_depth=k.length("dado_depth"),
         dado_height=k.length("dado_height"),
-        stub_tenon_width=k.length("tenon_width"),
+        stub_tenons=stub_tenons(k),
         joint_center_relative_to_timber1_end=overlap,
     )
 

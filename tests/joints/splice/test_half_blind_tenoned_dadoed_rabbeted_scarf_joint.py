@@ -56,7 +56,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
             arrangement=arrangement,
             rebated_shoulder_depth=RSD, scarf_length=SL, dado_depth=DD, dado_height=DH,
-            stub_tenon_width=STW, joint_center_relative_to_timber1_end=overlap,
+            stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(STW), joint_center_relative_to_timber1_end=overlap,
         )
 
         assert len(joint.cuttings) == 2
@@ -162,11 +162,12 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         SL, DD, DH, SSD, STW = inches(10), inches(1), inches(1.5), inches(1), inches(1.5)
 
         # 1. Backward-compatible function name with old argument name stepped_shoulder_depth
-        joint_old = cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
-            arrangement=arrangement,
-            stepped_shoulder_depth=SSD, scarf_length=SL, dado_depth=DD, dado_height=DH,
-            stub_tenon_width=STW, joint_center_relative_to_timber1_end=overlap,
-        )
+        with pytest.warns(FutureWarning, match="stub_tenon_width is deprecated"):
+            joint_old = cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
+                arrangement=arrangement,
+                stepped_shoulder_depth=SSD, scarf_length=SL, dado_depth=DD, dado_height=DH,
+                stub_tenon_width=STW, joint_center_relative_to_timber1_end=overlap,
+            )
         assert len(joint_old.cuttings) == 2
 
         # 2. Japanese aliases

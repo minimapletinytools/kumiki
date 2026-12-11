@@ -2,6 +2,7 @@
 Kumiki - Splice joint construction functions
 """
 
+from .splice_lap_stub_tenon_parameters import SpliceLapStubTenonParameters
 from .finger_splice_joint import cut_uniform_finger_splice_joint
 from .plain_butt_splice_joint import (
     cut_plain_butt_splice_joint_on_aligned_timbers,
@@ -47,6 +48,7 @@ __all__ = [
     "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
     "cut_shiho_kama_tsugi",
     "cut_四方鎌継ぎ",
+    "SpliceLapStubTenonParameters",
     "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
     "cut_isuka_tsugi",
     "cut_いすか継ぎ",

@@ -6451,7 +6451,7 @@
         ]
       },
       "relative_path": "splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns.py",
-      "sha256": "3f39a103b3342083c6644b785e34e7095511a42d85f61219dfea5e3c968e89ac",
+      "sha256": "3b5307fc6d5ea91489bcee4c0a01c9f1426b4c736970925e8dd7647069fee024",
       "title": {
         "en": "Half-blind tenoned dadoed rabbeted scarf",
         "ja": "\u91d1\u8f2a\u7d99\u304e"
@@ -6616,7 +6616,7 @@
         ]
       },
       "relative_path": "splice/lapped_gooseneck_joint_patterns.py",
-      "sha256": "9ec0b1112c825abfc082c5cbe9184ee2d7a63e9b13e54c6057a617707a66773a",
+      "sha256": "951cf61780be79d2e871b555dae220fe4a707aca34529af8770df5a3f1591367",
       "title": {
         "en": "Lapped gooseneck splice",
         "ja": "\u8170\u639b\u938c\u7d99\u304e"
@@ -7235,7 +7235,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-11T03:49:32.367398+00:00",
+  "generated_at": "2026-12-11T03:52:43.799716+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
