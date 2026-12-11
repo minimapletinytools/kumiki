@@ -50,6 +50,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
     cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers,
     cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
+    cut_basic_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_basic_practice_nuki_joint_on_plane_aligned_timbers,
     cut_basic_nuki_end_joint_on_face_aligned_timbers,
@@ -427,6 +428,17 @@ def example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint(position=None) 
         )
     )
     return joint
+
+
+@pattern("basic_joints/four_face_oblique_scarf_joint", name={"en": "Four-face oblique scarf", "ja": "四方いすか継ぎ"})
+def example_basic_four_face_oblique_scarf_joint(position=None) -> Joint:
+    """
+    Create a basic four-face oblique scarf (四方いすか継ぎ / Shiho Isuka Tsugi) using canonical
+    splice joint timbers.
+    """
+    return cut_basic_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+        create_canonical_example_splice_joint_timbers(position)
+    )
 
 
 @pattern("basic_joints/tusked_mortise_and_tenon", name={"en": "Tusked through mortise and tenon", "ja": "割り楔の通し枘"})

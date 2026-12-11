@@ -38,12 +38,25 @@ def cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     two edges. Timber1 keeps the material behind the surface and timber2 the rest, so
     timber2's prongs fill timber1's deep valleys and the two scissor together.
 
-    Along timber1 toward its joint end:
+    One face, seen square on: the seam runs from a deep valley on one edge to a prong tip on
+    the other. Timber1's end, as it was before the cut, is the datum; timber1 is cut back to its
+    prong tips.
 
-        |-------- scarf_length --------|
-        ^ deep valleys,                 ^ timber1's prong tips,
-          timber2's prong tips            timber1's end (cut here)
-                        ^ shallow valley
+                                                v prong tip
+        ========================================+===========================:====
+                                           ___/                             :
+                                       ___/                                 :
+           timber1                 ___/                 timber2             :
+                               ___/                                         :
+                           ___/                                             :
+                       ___/                                                 :
+        ================+===================================================:====
+                        ^ deep valley                                       ^ timber1's end
+
+                        |<--- scarf_length ---->|
+                        |<--- timber1_valley_position_from_timber1_end ---->|
+
+    [![Four-face oblique scarf, both cut ends and timber 1's deep valleys from its nominal end](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)
 
     Args:
         arrangement: Splice arrangement; the timbers must be coaxial and matched.

@@ -129,6 +129,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
         'example_basic_lapped_gooseneck_joint': 'lapped-gooseneck',
         'example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint': 'kanawa-tsugi',
         'example_basic_dropin_dovetail_butt_joint': 'drop-in-dovetail',
+        'example_basic_four_face_oblique_scarf_joint': 'shiho-isuka-tsugi',
     }
     definitions = ast.parse(Path(basic_joints_patterns.__file__).read_text())
     basic = {fn.name for fn in definitions.body if isinstance(fn, ast.FunctionDef)

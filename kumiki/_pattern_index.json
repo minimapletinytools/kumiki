@@ -453,6 +453,7 @@
           "dropin_housed_butt_joint",
           "mitered_and_keyed_lap_joint",
           "half_blind_tenoned_dadoed_rabbeted_scarf_joint",
+          "four_face_oblique_scarf_joint",
           "tusked_mortise_and_tenon",
           "nuki_joint",
           "nuki_end_joint",
@@ -678,6 +679,15 @@
           },
           {
             "names": {
+              "en": "Four-face oblique scarf",
+              "ja": "\u56db\u65b9\u3044\u3059\u304b\u7d99\u304e"
+            },
+            "path": "basic_joints/four_face_oblique_scarf_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Tusked through mortise and tenon",
               "ja": "\u5272\u308a\u6954\u306e\u901a\u3057\u6798"
             },
@@ -832,7 +842,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "f98ee946e5e5b362373f147581d5848d390e3bce5c222dfe135af53378e8e5b8",
+      "sha256": "9b7df5d4fca22f8c3f2bde830c17472a26f3552f763ed60d1730d568fe7d7dba",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -6875,7 +6885,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-08T06:11:33.148787+00:00",
+  "generated_at": "2026-12-11T02:09:12.650583+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
