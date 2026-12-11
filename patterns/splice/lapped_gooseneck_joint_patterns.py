@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.0
+# Last checked on kumiki 0.9.16
 """
 Lapped Gooseneck Joint Patterns (腰掛鎌継ぎ / Koshikake Kama Tsugi)
 """
@@ -21,7 +21,18 @@ OPTIONS = kiwari(
     gooseneck_head_length=kiwari.length(inches(2)),
     lap_length=kiwari.length(inches(3)),
     gooseneck_depth=kiwari.length(inches(2)),
+    stub_tenon_count=kiwari.count(0, minimum=0, about="Stub tenons in the lap (koshikake mechigai kama tsugi); 0 for none"),
+    stub_tenon_width=kiwari.length(inches(1), minimum=inches(1, 4)),
+    stub_tenon_spacing=kiwari.length(inches(3, 2), minimum=inches(1, 4), about="Center to center, when there is more than one"),
 )
+
+
+def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
+    """Return the stub tenons the kiwari asks for, or None for none."""
+    count = k.count("stub_tenon_count")
+    if count == 0:
+        return None
+    return SpliceLapStubTenonParameters.multi_stub_tenon(k.length("stub_tenon_width"), count, k.length("stub_tenon_spacing"))
 
 
 @pattern('splice/lapped_gooseneck_splice_joint', name={"en": "Lapped gooseneck splice", "ja": "腰掛鎌継ぎ"}, kiwari=OPTIONS)
@@ -49,6 +60,7 @@ def create_simple_gooseneck_example(k: Optional[Kiwari] = None, *, position: Opt
         gooseneck_head_length=k.length("gooseneck_head_length"),
         lap_length=k.length("lap_length"),
         gooseneck_depth=k.length("gooseneck_depth"),
+        stub_tenons=stub_tenons(k),
     )
 
     frame = Frame.from_joints(

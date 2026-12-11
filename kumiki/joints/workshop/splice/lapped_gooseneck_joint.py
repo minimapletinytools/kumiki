@@ -3,7 +3,7 @@ Kumiki - Lapped gooseneck joint (Koshikake Kama Tsugi) construction functions
 """
 
 from kumiki.construction import arrangement_error
-from typing import Optional
+from typing import List, Optional
 
 from kumiki.timber import *
 from kumiki.construction import *
@@ -25,10 +25,11 @@ from ..shavings.shavings import (
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 from kumiki.user_warnings import warn_user
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
+from .splice_lap_stub_tenon_parameters import SpliceLapStubTenonParameters, splice_lap_stub_tenon_prisms
 
 
 # TODO rename this half_lapped_japanese_splice_joints or osmething
-# TODO add support for stub tenno on the half lap and rename to  half_lapped_gooseneck_splice_joint_with_stub_tenon / koshikake_mechigai_kama_tsugi
+# TODO rename to half_lapped_gooseneck_splice_joint_with_stub_tenon / koshikake_mechigai_kama_tsugi now it takes stub tenons
 # TODO add ari tsugi variant in this file
 # you can keep the current alias that cuts it with out the lap
 
@@ -41,6 +42,7 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
     lap_length: Numeric = scalar(0),
     gooseneck_lateral_offset: Numeric = scalar(0),
     gooseneck_depth: Optional[Numeric] = None,
+    stub_tenons: Optional[SpliceLapStubTenonParameters] = None,
 ) -> Joint:
     """
     Creates a lapped gooseneck joint (腰掛鎌継ぎ / Koshikake Kama Tsugi) between two timbers.
@@ -64,6 +66,10 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
         gooseneck_lateral_offset: Lateral offset of gooseneck profile
         gooseneck_depth: Optional depth of the gooseneck cut. If None, defaults to half the timber dimension
                         perpendicular to arrangement.front_face_on_timber1
+        stub_tenons: Stub tenons standing in the gooseneck timber's lap, slotting through the receiving timber's
+            lap. The lap fixes their length (lap_length) and depth (the timber's size less gooseneck_depth). Positions run along
+            front_face_on_timber1.rotate_right(), from the gooseneck timber's centerline. None means no stub
+            tenons; they need a lap_length above 0.
 
     Returns:
         Joint object containing the two CutTimbers with the gooseneck cuts applied
@@ -98,6 +104,10 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
 
     if gooseneck_depth is not None and gooseneck_depth <= 0:
         raise ValueError(f"gooseneck_depth must be positive if provided, got {gooseneck_depth}")
+    if stub_tenons is not None:
+        if lap_length <= 0:
+            raise ValueError("stub_tenons need a lap: lap_length must be positive")
+        stub_tenons.check_fits(gooseneck_timber.get_size_in_face_normal_axis(gooseneck_timber_face.rotate_right()))
 
     overlap_error = check_timber_overlap_for_splice_joint_is_sensible(
         gooseneck_timber, receiving_timber, gooseneck_timber_end, receiving_timber_end
@@ -181,6 +191,31 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
         label=CutCSGLabel("gooseneck_lap"),
     )
 
+    # Stubs stand in the gooseneck timber's lap, the side away from its gooseneck face, beside its shoulder,
+    # and slot through the receiving timber's lap.
+    stub_prisms_on_receiving_timber: List[CutCSG] = []
+    if stub_tenons is not None:
+        gooseneck_face_size = gooseneck_timber.get_size_in_face_normal_axis(gooseneck_timber_face)
+        centerline_point = (
+            gooseneck_timber.get_bottom_position_global()
+            + gooseneck_timber.get_length_direction_global() * gooseneck_lap_start_on_gooseneck_timber
+            + gooseneck_direction_global * lap_length / scalar(2)
+            - gooseneck_timber.get_face_direction_global(gooseneck_timber_face) * gooseneck_face_size / scalar(2)
+        )
+        stub_prisms, stub_prisms_named = splice_lap_stub_tenon_prisms(
+            stub_tenons, centerline_point,
+            into_stub_timber=-gooseneck_direction_global,
+            into_lap=gooseneck_timber.get_face_direction_global(gooseneck_timber_face),
+            lateral=gooseneck_timber.get_face_direction_global(gooseneck_timber_face.rotate_right()),
+            lap_length=lap_length, lap_depth=gooseneck_face_size - gooseneck_depth,
+        )
+        gooseneck_timber_lap_prism = Difference(
+            gooseneck_timber_lap_prism,
+            [adopt_csg(None, gooseneck_timber.transform, prism) for prism in stub_prisms_named],
+            label=CutCSGLabel("gooseneck_lap_waste"),
+        )
+        stub_prisms_on_receiving_timber = [adopt_csg(None, receiving_timber.transform, prism) for prism in stub_prisms]
+
     gooseneck_profile_y_position = gooseneck_timber_lap_shoulder_from_end + lap_length
 
     gooseneck_profile_csg = chop_profile_on_timber_face(
@@ -227,7 +262,9 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
     gooseneck_csg_on_receiving_timber = adopt_csg(gooseneck_timber.transform, receiving_timber.transform, gooseneck_profile_csg)
 
     if lap_length > 0:
-        receiving_timber_negative_csg: CutCSG = SolidUnion([receiving_timber_lap_prism, gooseneck_csg_on_receiving_timber])
+        receiving_timber_negative_csg: CutCSG = SolidUnion(
+            [receiving_timber_lap_prism, gooseneck_csg_on_receiving_timber, *stub_prisms_on_receiving_timber]
+        )
     else:
         receiving_timber_negative_csg = gooseneck_csg_on_receiving_timber
 
