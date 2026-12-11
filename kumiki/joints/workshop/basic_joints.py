@@ -47,6 +47,7 @@ from .splice import (
     cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
 )
 from .cross import (
     cut_plain_cross_lap_joint,
@@ -623,6 +624,41 @@ def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_co
 
 cut_basic_isuka_tsugi = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
 cut_basic_いすか継ぎ = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+
+
+def cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a four-sided gooseneck splice (四方鎌継ぎ / Shiho Kama Tsugi) with default proportions and no stubs.
+
+    The goosenecks are 2 times the front face's width long with their tips at timber1's end. The
+    neck is 1/4 of that width, the head 1/2 of it wide and 1/3 of the gooseneck long.
+
+    [![Four-sided gooseneck splice](../../../assets/joint-drawings/shiho-kama-tsugi.svg)](../../../assets/joint-drawings/shiho-kama-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    face_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    gooseneck_length = face_width * scalar(2)
+    return cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+        arrangement,
+        gooseneck_length=gooseneck_length,
+        timber1_shoulder_position_from_timber1_end=gooseneck_length,
+        gooseneck_small_width=face_width / scalar(4),
+        gooseneck_large_width=face_width / scalar(2),
+        gooseneck_head_length=gooseneck_length / scalar(3),
+    )
+
+
+cut_basic_shiho_kama_tsugi = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
+cut_basic_四方鎌継ぎ = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
 
 
 cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers

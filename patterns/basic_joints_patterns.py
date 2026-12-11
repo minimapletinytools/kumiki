@@ -52,6 +52,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_basic_practice_nuki_joint_on_plane_aligned_timbers,
     cut_basic_nuki_end_joint_on_face_aligned_timbers,
@@ -449,6 +450,17 @@ def example_basic_double_faced_halved_oblique_scarf_joint(position=None) -> Join
     canonical splice joint timbers.
     """
     return cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
+        create_canonical_example_splice_joint_timbers(position)
+    )
+
+
+@pattern("basic_joints/four_sided_gooseneck_splice_joint", name={"en": "Four-sided gooseneck splice", "ja": "四方鎌継ぎ"})
+def example_basic_four_sided_gooseneck_splice_joint(position=None) -> Joint:
+    """
+    Create a basic four-sided gooseneck splice (四方鎌継ぎ / Shiho Kama Tsugi) using canonical
+    splice joint timbers.
+    """
+    return cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
         create_canonical_example_splice_joint_timbers(position)
     )
 

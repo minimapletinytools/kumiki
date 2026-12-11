@@ -12,6 +12,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
+  a gooseneck on every face, sliding together across the section's diagonal, with an optional stub. Also `cut_basic_practice_...`,
+  and the aliases `cut_shiho_kama_tsugi` and `cut_四方鎌継ぎ`.
+- `extrude_profile_obliquely` in the shavings: convex polygons drawn on one plane and swept along a direction not square to it.
 - `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers` (いすか継ぎ / Isuka Tsugi):
   a scarf halved through its thickness with each half cut on the opposite diagonal. Also `cut_basic_practice_...`,
   and the aliases `cut_isuka_tsugi` and `cut_いすか継ぎ`.
