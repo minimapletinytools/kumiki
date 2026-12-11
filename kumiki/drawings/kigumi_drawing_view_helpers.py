@@ -84,40 +84,21 @@ def cut_extent(cut_timber: 'CutTimber', stock_length: float,
 
 def _work_out_cut_extent(cut_timber: 'CutTimber', stock_length: float,
                          analysis: Optional[Analysis] = None) -> Tuple[float, float]:
+    """The cut timber's mesh, measured along its length; the stock's own ends if it has no mesh."""
+    timber = cut_timber.timber
     try:
-        prism = cut_timber.get_perfect_timber_within_bounding_box_prism()
-        start = float(prism.start_distance) if prism.start_distance is not None else 0.0
-        end = float(prism.end_distance) if prism.end_distance is not None else stock_length
+        vertices = cut_timber.get_triangle_mesh_global(analysis).vertices
     except Exception as exc:
         warn_user(f"could not measure cut extent: {exc}")
         return 0.0, stock_length
-    reach = _reach_along_length(cut_timber, stock_length, analysis=analysis)
-    return (min(start, reach[0]), max(end, reach[1])) if reach is not None else (start, end)
-
-
-def _reach_along_length(cut_timber: 'CutTimber', stock_length: float,
-                        analysis: Optional[Analysis] = None) -> Optional[Tuple[float, float]]:
-    """Return how far the cut piece reaches along its length, on lines through a 3x3 grid across its
-    section, or None if it can't be told."""
-    from ..csg.edges_on_csg import crop_line_to_segments_on_csg
-    from ..geometry import Line
-    from ..rule import create_v3
-
-    timber = cut_timber.timber
-    root = cut_timber.render_timber_with_cuts_csg_local()
-    half_width, half_height = float(timber.size[0]) / 2, float(timber.size[1]) / 2
-    low, high = float("inf"), float("-inf")
-    for x in (-0.45, 0.0, 0.45):
-        for y in (-0.45, 0.0, 0.45):
-            line = Line(direction=create_v3(0, 0, 1), point=create_v3(x * half_width, y * half_height, stock_length / 2))
-            try:
-                pieces = crop_line_to_segments_on_csg(line, root, seed_reach=4 * stock_length, analysis=analysis)
-            except Exception:
-                return None
-            for piece in pieces or ():
-                for end in (piece.start, piece.end):
-                    low, high = min(low, float(end[2, 0])), max(high, float(end[2, 0]))
-    return (low, high) if low <= high else None
+    if len(vertices) == 0:
+        return 0.0, stock_length
+    along = [sum(vertex[axis] * direction for axis, direction in enumerate(_floats(timber.get_length_direction_global())))
+             for vertex in vertices.tolist()]
+    start = sum(a * b for a, b in zip(_floats(timber.get_bottom_position_global()),
+                                      _floats(timber.get_length_direction_global())))
+    # Rounded to a nanometre: the mesh is in world coordinates, so an end at 0 comes back as 1e-17.
+    return round(min(along) - start, 9) + 0.0, round(max(along) - start, 9) + 0.0
 
 
 def _floats(vec) -> FloatList3:
