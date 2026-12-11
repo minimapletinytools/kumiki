@@ -24,6 +24,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Analysis` or not at all. A function given none works out what it needs each call, so drawing code that makes many
   calls should pass one. The 12x16 shed's drawings finish in 2.3 s in Kigumi, from 4.0 s.
 - A missing feature's "did you mean" list is worked out only when the error is read.
+- Placing a drawing's dimensions marks where the work is on the sheet from one side of each mesh, not both; the
+  12x16 shed's drawings finish in 2.1 s in Kigumi, from 2.3 s.
 
 ### kigumi
 
