@@ -9,6 +9,17 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.16] - 2026-12-10
+
+### kumiki
+
+#### Changed
+- Renamed `cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons` to
+  `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`, and
+  `cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` to
+  `cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` (its basic version to `cut_basic_practice_...`).
+  The old names are gone.
+
 ## [kumiki 0.9.15 / kigumi 0.9.17] - 2026-12-10
 
 ### kumiki
