@@ -252,13 +252,16 @@ def _spans_within_primitive(
     A line lying on a boundary is kept: `removing` flips the comparison so that holds for a
     subtracted solid too.
     """
-    direction = unit_vector(line.direction)
-    origin = line.point
+    # Plain floats: this runs for every face of every primitive a line is tested against.
+    dx, dy, dz = unit_vector(line.direction)
+    ox, oy, oz = line.point
     low, high = seed
     for normal, point in faces:
         # Keep where dot(normal, p - point) <= 0, with p = origin + s * direction.
-        along = float((normal.T * direction)[0, 0])
-        offset = float((normal.T * (origin - point))[0, 0])
+        nx, ny, nz = normal
+        px, py, pz = point
+        along = nx * dx + ny * dy + nz * dz
+        offset = nx * (ox - px) + ny * (oy - py) + nz * (oz - pz)
         if abs(along) < 1e-12:
             # Parallel to the line: keeps all of it or none.
             if (offset >= tolerance - _IN_PLANE_EPS if removing
