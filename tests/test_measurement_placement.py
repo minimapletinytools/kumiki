@@ -151,3 +151,18 @@ def test_a_timbers_extent_and_mesh_are_worked_out_once_for_an_analysis(beam, mon
     assert cut.get_triangle_mesh_global() is not meshes[0]
     helpers.cut_extent(cut, 1.0)
     assert calls == ["extent", "extent"]
+
+
+def test_a_cut_extent_is_the_cut_timbers_own_reach_along_its_length(beam):
+    from kumiki.drawings import kigumi_drawing_view_helpers as helpers
+    from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers
+    from kumiki.joints.workshop.basic_joints import cut_basic_plain_miter_joint
+
+    _, cut = beam
+    assert helpers.cut_extent(cut, 1.0) == (0.0, 1.0)
+    # A miter's long point runs past the timber's bottom by half its height.
+    mitered = Frame.from_joints(
+        [cut_basic_plain_miter_joint(create_canonical_example_right_angle_corner_joint_timbers())]).cut_timbers[0]
+    start, end = helpers.cut_extent(mitered, float(mitered.timber.length))
+    assert start == pytest.approx(-float(mitered.timber.size[1]) / 2, abs=1e-9)
+    assert end == pytest.approx(float(mitered.timber.length), abs=1e-9)

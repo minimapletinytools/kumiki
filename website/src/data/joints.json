@@ -9,7 +9,7 @@
     "kind": "main",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_mortise_and_tenon_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L371"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L375"
   },
   {
     "id": "angled-tenon",
@@ -21,7 +21,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_mortise_and_tenon_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L371"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L375"
   },
   {
     "id": "angled-round-tenon",
@@ -33,7 +33,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_round_mortise_and_tenon_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1215"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1235"
   },
   {
     "id": "tusked-tenon",
@@ -45,7 +45,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1396"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1416"
   },
   {
     "id": "wedged-half-dovetail",
@@ -69,7 +69,7 @@
     "kind": "variant",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1272"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1292"
   },
   {
     "id": "rice-dumpling",
@@ -165,7 +165,7 @@
     "kind": "main",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_plain_butt_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/plain_butt_joint.py#L169"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/plain_butt_joint.py#L170"
   },
   {
     "id": "angled-butt",
@@ -177,7 +177,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_plain_butt_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/plain_butt_joint.py#L49"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/plain_butt_joint.py#L50"
   },
   {
     "id": "butt-splice",
@@ -189,7 +189,7 @@
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plain_butt_splice_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_butt_splice_joint.py#L14"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_butt_splice_joint.py#L16"
   },
   {
     "id": "lapped-gooseneck",
@@ -214,6 +214,18 @@
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint.py#L32"
+  },
+  {
+    "id": "shiho-isuka-tsugi",
+    "exploded": true,
+    "function": "cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "signature": "cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    timber1_valley_position_from_timber1_end: Union[float, int],\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_face_oblique_scarf_joint.py#L23"
   },
   {
     "id": "cross-lap",
@@ -249,7 +261,7 @@
     "kind": "main",
     "arrangement": "cross",
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_practice_nuki_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/nuki_joint.py#L52"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/nuki_joint.py#L51"
   },
   {
     "id": "nuki-end",

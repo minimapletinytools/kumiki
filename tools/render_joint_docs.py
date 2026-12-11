@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-from kumiki import CutTimber, Frame, Measure, TimberLongFace, create_v2, mm
+from kumiki import CutTimber, Frame, Measure, TimberLongFace, create_v2, create_v3, mm
 from kumiki.csg.cutcsg import OwnedFeatureHit, SolidUnion, adopt_csg
 from kumiki.csg.feature_paths import FeatureHandle, find_csg_by_labels, find_feature
 from kumiki.drawings.kigumi_measuring_helpers import world_geometry
@@ -15,7 +15,10 @@ from kumiki.example_shavings import create_canonical_example_butt_joint_timbers,
 from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
 from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
-from kumiki.joints.workshop.splice import cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+from kumiki.joints.workshop.splice import (
+    cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
+)
 from kumiki.timber import CSGAccessory
 from kumiki.rule import as_ndarray, format_angle, format_length
 from patterns.basic_joints_patterns import (
@@ -433,6 +436,63 @@ def scarf(joint):
     return root
 
 
+def offset_shiho_example():
+    """Cut the basic four-face scarf with its deep valleys inset a timber depth past the scarf."""
+    arrangement = create_canonical_example_splice_joint_timbers()
+    scarf_length = 3 * max(arrangement.timber1.size)
+    return cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+        arrangement, scarf_length=scarf_length,
+        timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
+    )
+
+
+def shiho(joint, scarf_length, valley_position):
+    """Draw both cut ends of the four-face scarf and timber 1's valleys from its nominal end."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    bottom = as_ndarray(timber.get_bottom_position_global())
+    nominal_end = bottom + float(timber.length) * axis
+    half_w, half_h = float(timber.size[0]) / 2, float(timber.size[1]) / 2
+    s, v = float(scarf_length), float(valley_position)
+
+    def at(u, x, y):
+        return nominal_end + u * axis + x * across + y * up
+
+    # Timber 1 keeps its prong edges just short of the tips; dimension the prong nearer the camera.
+    solid = first.render_timber_with_cuts_csg_local()
+    corners = [(sx * half_w, sy * half_h) for sx in (1, -1) for sy in (1, -1)]
+    prongs = [c for c in corners if solid.contains_point(timber.transform.global_to_local(
+        create_v3(*at(-v + 0.9 * s, *(0.98 * np.array(c))))))]
+    prong = max(prongs, key=lambda c: at(0, *c) @ np.array(FRONT_LEFT))
+    root = sheet('Four-face oblique scarf', 'Both cut ends, and timber 1 with its deep valleys located from the nominal end.', rows=2)
+    center = at(-v + s / 2, 0, 0)
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    annotate(view, 'scarf_length', (at(-v, *prong), at(-v + s, *prong)), project, -40)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    far_end = bottom
+    valley = at(-v, -prong[0], prong[1])
+    extent = np.array([far_end, nominal_end])
+    midpoint = (extent.min(axis=0) + extent.max(axis=0)) / 2
+    view, project = panel(root, 2, 'Timber 1 · deep valleys from the nominal end', first, SIDE, midpoint, [],
+                          field_width=np.ptp(extent @ axis) * 1.14, pixel_width=2 * WIDTH)
+    height = half_h * 1.6
+    rise = up if abs(up[2]) > 0.5 else across
+    for point, caption, color, level in ((valley, 'Deep valley', '#346979', 0), (nominal_end, 'Nominal end', '#756a5a', 1)):
+        point = point - (point - midpoint) @ rise * rise
+        guide(view, project, point - rise * height, point + rise * height, color)
+        x, y = project(point + rise * height)
+        ET.SubElement(view, 'text', x=f'{x:.2f}', y=f'{y - 8 - 19 * level:.2f}', fill=color,
+                      attrib={'text-anchor': 'middle', 'font-size': '15'}).text = caption
+    level = midpoint - (midpoint @ rise) * rise + (midpoint @ rise - height) * rise
+    annotate(view, 'timber1_valley_position_from_timber1_end',
+             (valley - (valley - level) @ rise * rise, nominal_end - (nominal_end - level) @ rise * rise),
+             project, -30)
+    return root
+
+
 def annotate_plan_angle(view, measure, vertex, reference, flank, caption, *, project=None):
     """Draw a plan angle from a reference ray to a flank on the same face."""
     run, side = reference - vertex, flank - vertex
@@ -495,6 +555,9 @@ if __name__ == '__main__':
     save(tongue_and_fork(example_basic_tongue_and_fork_joint()), 'tongue-and-fork.svg')
     save(gooseneck(example_basic_lapped_gooseneck_joint()), 'lapped-gooseneck.svg')
     save(scarf(offset_scarf_example()), 'kanawa-tsugi.svg')
+    scarf_length = 3 * max(create_canonical_example_splice_joint_timbers().timber1.size)
+    save(shiho(offset_shiho_example(), scarf_length, scarf_length + create_canonical_example_splice_joint_timbers().timber1.size[1]),
+         'shiho-isuka-tsugi.svg')
     save(dovetail(example_basic_dropin_dovetail_butt_joint()), 'drop-in-dovetail.svg')
     from tools.joint_doc_patterns import CATALOG, render_entry
     for entry in CATALOG:

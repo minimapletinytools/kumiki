@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg font-family="system-ui, sans-serif" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 856">
+  <title>Four-face oblique scarf</title>
+  <desc>Both cut ends, and timber 1 with its deep valleys located from the nominal end.</desc>
+  <rect width="100%" height="100%" fill="white" />
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" x="0" y="47" width="560" height="380" overflow="hidden">
+    <g class="member-fills">
+      <path data-member="Timber 1" fill="#f0dfbf" fill-opacity="1" d="M-273.18378 519.05901 L-356.9995 470.66798 L363.81572 54.505114 Z M196.18428 248.06924 L-273.18378 519.05901 L363.81572 54.505114 Z M447.63145 180.32179 L-273.18378 596.48466 L-356.9995 548.09363 Z M447.63145 180.32179 L-356.9995 548.09363 L112.36855 277.10386 Z M321.90786 214.19552 L447.63145 180.32179 L196.18428 325.49489 Z M196.18428 325.49489 L-273.18378 596.48466 L-273.18378 519.05901 Z M321.90786 214.19552 L196.18428 325.49489 L-273.18378 519.05901 Z M196.18428 248.06924 L321.90786 214.19552 L-273.18378 519.05901 Z M238.09214 165.80448 L112.36855 277.10386 L-356.9995 548.09363 Z M238.09214 165.80448 L-356.9995 548.09363 L-356.9995 470.66798 Z M238.09214 165.80448 L-356.9995 470.66798 L112.36855 199.67821 Z M238.09214 165.80448 L112.36855 199.67821 L363.81572 54.505114 Z M-273.18378 596.48466 L-356.9995 548.09363 L-356.9995 470.66798 Z M-273.18378 519.05901 L-273.18378 596.48466 L-356.9995 470.66798 Z M280 190 L447.63145 180.32179 L196.18428 248.06924 Z M112.36855 277.10386 L280 190 L447.63145 180.32179 Z M112.36855 277.10386 L238.09214 165.80448 L280 190 Z M363.81572 54.505114 L280 190 L238.09214 165.80448 Z M280 190 L196.18428 248.06924 L280 151.28718 Z M280 190 L280 151.28718 L363.81572 54.505114 Z" />
+    </g>
+    <g class="member-shading">
+      <path data-member="Timber 1" fill="#000000" fill-opacity="0.06" d="M-273.18378 519.05901 L-356.9995 470.66798 L363.81572 54.505114 Z M196.18428 248.06924 L-273.18378 519.05901 L363.81572 54.505114 Z" />
+      <path data-member="Timber 1" fill="#000000" fill-opacity="0.18" d="M-273.18378 596.48466 L-356.9995 548.09363 L-356.9995 470.66798 Z M-273.18378 519.05901 L-273.18378 596.48466 L-356.9995 470.66798 Z" />
+      <path data-member="Timber 1" fill="#000000" fill-opacity="0.3" d="M321.90786 214.19552 L447.63145 180.32179 L196.18428 325.49489 Z M196.18428 325.49489 L-273.18378 596.48466 L-273.18378 519.05901 Z M321.90786 214.19552 L196.18428 325.49489 L-273.18378 519.05901 Z M196.18428 248.06924 L321.90786 214.19552 L-273.18378 519.05901 Z M380.45892 184.2 L447.6313 180.3218 L447.6313 180.32183 L447.6313 180.32183 L380.45885 184.20004 Z M354.06971 185.72358 L380.45892 184.2 L380.45885 184.20004 L354.06967 185.72362 Z M298.62572 188.92464 L354.06971 185.72358 L354.06967 185.72362 L298.62565 188.92468 Z M280 190 L298.62572 188.92464 L298.62565 188.92468 L279.99995 190.00004 Z" />
+    </g>
+    <g class="face-fills" />
+    <g class="edges" fill="none" stroke-linejoin="round">
+      <g data-member="Timber 1" stroke="#5d4b36" stroke-opacity="1" stroke-width="1.5">
+        <path data-feature="rptw.right" d="M363.81572 54.505114 L-356.9995 470.66798" />
+        <path data-feature="rptw.right" d="M-356.9995 470.66798 L-273.18378 519.05901" />
+        <path data-feature="rptw.right" d="M-273.18378 519.05901 L196.18428 248.06924" />
+        <path data-feature="rptw.right" d="M196.18428 248.06924 L363.81572 54.505114" />
+        <path data-feature="rptw.left" d="M447.63145 180.32179 L-273.18378 596.48466" />
+        <path data-feature="rptw.left" d="M-273.18378 596.48466 L-356.9995 548.09363" />
+        <path data-feature="rptw.front" d="M196.18428 325.49489 L447.63145 180.32179" />
+        <path data-feature="rptw.front" d="M447.63145 180.32179 L321.90786 214.19552" />
+        <path data-feature="rptw.front" d="M-273.18378 519.05901 L-273.18378 596.48466" />
+        <path data-feature="rptw.front" d="M-273.18378 596.48466 L196.18428 325.49489" />
+        <path data-feature="rptw.front" d="M321.90786 214.19552 L196.18428 248.06924" />
+        <path data-feature="rptw.back" d="M-356.9995 548.09363 L-356.9995 470.66798" />
+        <path data-feature="rptw.back" d="M-356.9995 470.66798 L112.36855 199.67821" />
+        <path data-feature="rptw.back" d="M112.36855 199.67821 L363.81572 54.505114" />
+        <path data-feature="side.0" d="M280 190 L447.63145 180.32179" />
+        <path data-feature="side.0" d="M447.63145 180.32179 L196.18428 248.06924" />
+        <path data-feature="side.0" d="M196.18428 248.06924 L280 190" />
+        <path data-feature="side.0" d="M280 190 L363.81572 54.505114" />
+        <path data-feature="side.0" d="M196.18428 248.06924 L280 151.28718" />
+        <path data-feature="side.0" d="M280 151.28718 L363.81572 54.505114" />
+      </g>
+    </g>
+    <g class="references" fill="none" />
+    <g class="dimension" stroke-width="1.3" fill="#174e8c" stroke="#174e8c">
+      <line stroke="#2677bc" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="198.18" y1="328.96" x2="218.18" y2="363.60" />
+      <line x1="215.09" y1="364.23" x2="217.28" y2="356.04" />
+      <line stroke="#2677bc" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="449.63" y1="183.79" x2="469.63" y2="218.43" />
+      <line x1="466.53" y1="219.06" x2="468.73" y2="210.86" />
+      <line x1="216.18" y1="360.14" x2="467.63" y2="214.96" />
+      <text text-anchor="middle" font-size="15" stroke="white" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(339.41 283.22) rotate(-30.00)">scarf_length</text>
+    </g>
+  </svg>
+  <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Timber 1</text>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" x="560" y="47" width="560" height="380" overflow="hidden">
+    <g class="member-fills">
+      <path data-member="Timber 2" fill="#f0dfbf" fill-opacity="1" d="M196.18428 248.06924 L363.81572 54.505114 L1252.2624 -458.43981 Z M1336.0781 -410.04878 L196.18428 248.06924 L1252.2624 -458.43981 Z M112.36855 277.10386 L1252.2624 -381.01416 L1336.0781 -332.62313 Z M112.36855 277.10386 L1336.0781 -332.62313 L447.63145 180.32179 Z M1336.0781 -410.04878 L1336.0781 -332.62313 L447.63145 180.32179 Z M196.18428 248.06924 L1336.0781 -410.04878 L447.63145 180.32179 Z M1252.2624 -381.01416 L112.36855 277.10386 L363.81572 54.505114 Z M1252.2624 -381.01416 L363.81572 54.505114 L1252.2624 -458.43981 Z M1336.0781 -332.62313 L1252.2624 -381.01416 L1252.2624 -458.43981 Z M1336.0781 -332.62313 L1252.2624 -458.43981 L1336.0781 -410.04878 Z M447.63145 180.32179 L321.90786 214.19552 L280 190 Z M321.90786 214.19552 L196.18428 248.06924 L280 190 Z M447.63145 180.32179 L112.36855 277.10386 L280 190 Z M280 190 L238.09214 165.80448 L363.81572 54.505114 Z M238.09214 165.80448 L280 190 L112.36855 277.10386 Z M280 151.28718 L363.81572 54.505114 L280 190 Z M280 151.28718 L280 190 L196.18428 248.06924 Z" />
+    </g>
+    <g class="member-shading">
+      <path data-member="Timber 2" fill="#000000" fill-opacity="0.06" d="M196.18428 248.06924 L363.81572 54.505114 L1252.2624 -458.43981 Z M1336.0781 -410.04878 L196.18428 248.06924 L1252.2624 -458.43981 Z M447.63145 180.32179 L321.90795 214.19549 L321.90791 214.19547 L447.6313 180.3218 Z M321.90786 214.19552 L196.18442 248.0692 L196.18438 248.06918 L321.90782 214.19549 Z" />
+      <path data-member="Timber 2" fill="#000000" fill-opacity="0.3" d="M1336.0781 -410.04878 L1336.0781 -332.62313 L447.63145 180.32179 Z M196.18428 248.06924 L1336.0781 -410.04878 L447.63145 180.32179 Z M280 151.28718 L363.81572 54.505114 L363.81563 54.505268 L280 151.28722 Z M280 151.28718 L280 151.28722 L244.70921 192.03751 L244.70917 192.03752 Z M244.70921 192.03751 L196.18437 248.06917 L196.18428 248.06924 L196.18428 248.06924 L244.70917 192.03752 Z" />
+    </g>
+    <g class="face-fills" />
+    <g class="edges" fill="none" stroke-linejoin="round">
+      <g data-member="Timber 2" stroke="#5d4b36" stroke-opacity="1" stroke-width="1.5">
+        <path data-feature="rptw.right" d="M1252.2624 -458.43981 L363.81572 54.505114" />
+        <path data-feature="rptw.right" d="M363.81572 54.505114 L196.18428 248.06924" />
+        <path data-feature="rptw.right" d="M196.18428 248.06924 L1336.0781 -410.04878" />
+        <path data-feature="rptw.right" d="M1336.0781 -410.04878 L1252.2624 -458.43981" />
+        <path data-feature="rptw.left" d="M1336.0781 -332.62313 L447.63145 180.32179" />
+        <path data-feature="rptw.left" d="M447.63145 180.32179 L112.36855 277.10386" />
+        <path data-feature="rptw.front" d="M1336.0781 -332.62313 L1336.0781 -410.04878" />
+        <path data-feature="rptw.front" d="M196.18428 248.06924 L447.63145 180.32179" />
+        <path data-feature="rptw.back" d="M112.36855 277.10386 L363.81572 54.505114" />
+        <path data-feature="side.0" d="M321.90786 214.19552 L447.63145 180.32179" />
+        <path data-feature="side.0" d="M196.18428 248.06924 L321.90786 214.19552" />
+        <path data-feature="side.0" d="M112.36855 277.10386 L219.04311 221.67413" />
+        <path data-feature="side.0" d="M238.09214 165.80448 L363.81572 54.505114" />
+        <path data-feature="side.0" d="M112.36855 277.10386 L238.09214 165.80448" />
+        <path data-feature="side.0" d="M363.81572 54.505114 L280 151.28718" />
+        <path data-feature="side.0" d="M280 151.28718 L196.18428 248.06924" />
+      </g>
+    </g>
+    <g class="references" fill="none" />
+  </svg>
+  <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Timber 2</text>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 380" x="0" y="475" width="1120" height="380" overflow="hidden">
+    <g class="member-fills">
+      <path data-member="Timber 1 · deep valleys from the nominal end" fill="#f0dfbf" fill-opacity="1" d="M795.38012 190 L948.88889 230.93567 L641.87135 230.93567 Z M641.87135 230.93567 L68.77193 230.93567 L68.77193 149.06433 Z M795.38012 190 L641.87135 230.93567 L68.77193 149.06433 Z M641.87135 149.06433 L795.38012 190 L68.77193 149.06433 Z M795.38012 190 L641.87135 230.93567 L68.77193 230.93567 Z M795.38012 190 L68.77193 230.93567 L68.77193 149.06433 Z M795.38012 190 L68.77193 149.06433 L641.87135 149.06433 Z M795.38012 190 L641.87135 149.06433 L948.88889 149.06433 Z M641.87135 230.93567 L795.38012 190 L948.88889 230.93567 Z M795.38012 190 L641.87135 149.06433 L795.38012 149.06433 Z M795.38012 190 L795.38012 149.06433 L948.88889 149.06433 Z" />
+    </g>
+    <g class="member-shading">
+      <path data-member="Timber 1 · deep valleys from the nominal end" fill="#000000" fill-opacity="0.12" d="M795.38012 190 L948.88889 230.93567 L641.87135 230.93567 Z M641.87135 230.93567 L68.77193 230.93567 L68.77193 149.06433 Z M795.38012 190 L641.87135 230.93567 L68.77193 149.06433 Z M641.87135 149.06433 L795.38012 190 L68.77193 149.06433 Z" />
+    </g>
+    <g class="face-fills" />
+    <g class="edges" fill="none" stroke-linejoin="round">
+      <g data-member="Timber 1 · deep valleys from the nominal end" stroke="#5d4b36" stroke-opacity="1" stroke-width="1.5">
+        <path data-feature="rptw.right" d="M948.88889 149.06433 L68.77193 149.06433" />
+        <path data-feature="rptw.right" d="M68.77193 149.06433 L641.87135 149.06433" />
+        <path data-feature="rptw.right" d="M641.87135 149.06433 L948.88889 149.06433" />
+        <path data-feature="rptw.left" d="M948.88889 230.93567 L68.77193 230.93567" />
+        <path data-feature="rptw.left" d="M68.77193 230.93567 L641.87135 230.93567" />
+        <path data-feature="rptw.left" d="M641.87135 230.93567 L948.88889 230.93567" />
+        <path data-feature="rptw.front" d="M641.87135 230.93567 L948.88889 230.93567" />
+        <path data-feature="rptw.front" d="M948.88889 230.93567 L795.38012 190" />
+        <path data-feature="rptw.front" d="M68.77193 149.06433 L68.77193 230.93567" />
+        <path data-feature="rptw.front" d="M68.77193 230.93567 L641.87135 230.93567" />
+        <path data-feature="rptw.front" d="M795.38012 190 L641.87135 149.06433" />
+        <path data-feature="side.0" d="M948.88889 230.93567 L641.87135 149.06433" />
+        <path data-feature="side.0" d="M641.87135 149.06433 L710.09747 167.25796" />
+        <path data-feature="side.0" d="M795.38012 190 L948.88889 149.06433" />
+        <path data-feature="side.0" d="M641.87135 149.06433 L795.38012 149.06433" />
+        <path data-feature="side.0" d="M795.38012 149.06433 L948.88889 149.06433" />
+      </g>
+    </g>
+    <g class="references" fill="none" />
+    <line stroke-dasharray="8 3 2 3" stroke-width="1.4" x1="641.87" y1="271.87" x2="641.87" y2="108.13" stroke="#346979" />
+    <text text-anchor="middle" font-size="15" x="641.87" y="100.13" fill="#346979">Deep valley</text>
+    <line stroke-dasharray="8 3 2 3" stroke-width="1.4" x1="1051.23" y1="271.87" x2="1051.23" y2="108.13" stroke="#756a5a" />
+    <text text-anchor="middle" font-size="15" x="1051.23" y="81.13" fill="#756a5a">Nominal end</text>
+    <g class="dimension" stroke-width="1.3" fill="#174e8c" stroke="#174e8c">
+      <line stroke="#2677bc" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="641.87" y1="275.87" x2="641.87" y2="305.87" />
+      <line x1="638.87" y1="304.87" x2="644.87" y2="298.87" />
+      <line stroke="#2677bc" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="1051.23" y1="275.87" x2="1051.23" y2="305.87" />
+      <line x1="1048.23" y1="304.87" x2="1054.23" y2="298.87" />
+      <line x1="641.87" y1="301.87" x2="1051.23" y2="301.87" />
+      <text text-anchor="middle" font-size="15" stroke="white" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(846.55 296.87) rotate(0.00)">timber1_valley_position_from_timber1_end</text>
+    </g>
+  </svg>
+  <text font-size="20" font-weight="600" x="19" y="459" fill="#463a2c">Timber 1 · deep valleys from the nominal end</text>
+  <path d="M0 46H1120 M0 428H1120 M0 474H1120 M560 0v428" stroke="#d1c8b8" />
+</svg>
