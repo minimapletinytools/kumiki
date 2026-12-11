@@ -85,3 +85,33 @@ def test_a_timber_open_past_its_end_cut_meshes_only_that_far(monkeypatch):
     monkeypatch.setattr(triangles, "TRIANGLES_END_OPEN_BASE_AT_END_CUTS", False)
     for mesh, far_mesh in zip(near, _meshes(source, path)):
         assert mesh.volume == pytest.approx(far_mesh.volume, rel=1e-9)
+
+
+def _box(low, high):
+    import trimesh
+    box = trimesh.creation.box(extents=np.subtract(high, low))
+    box.apply_translation(np.add(low, high) / 2)
+    return box
+
+
+def test_cutters_that_coincide_with_nothing_are_left_as_they_are():
+    from kumiki.csg.coplanar_cuts import detach_coplanar_cuts
+
+    base = _box((0, 0, 0), (1, 1, 1))
+    through = [_box((0.2, 0.2, -1), (0.4, 0.4, 2)), _box((0.6, 0.6, -1), (0.8, 0.8, 2))]
+    assert all(after is before for after, before in zip(detach_coplanar_cuts(base, through), through))
+    # One lying in the base's top face is swept out past it; of two back to back, one is swept into the other.
+    flush = _box((0.2, 0.2, 0.5), (0.4, 0.4, 1))
+    assert detach_coplanar_cuts(base, [flush])[0].bounds[1][2] > 1.5
+    left, _ = detach_coplanar_cuts(base, [_box((0.2, 0.2, -1), (0.4, 0.4, 2)), _box((0.4, 0.2, -1), (0.6, 0.4, 2))])
+    assert left.bounds[1][0] > 0.4
+
+
+def test_a_cutter_of_two_bodies_is_told_from_one():
+    import trimesh
+    from kumiki.csg.coplanar_cuts import _is_one_body
+
+    one, other = _box((0, 0, 0), (1, 1, 1)), _box((2, 0, 0), (3, 1, 1))
+    assert _is_one_body(one)
+    assert not _is_one_body(trimesh.util.concatenate([one, other]))
+    assert _is_one_body(trimesh.creation.cylinder(radius=1, height=2, sections=64))

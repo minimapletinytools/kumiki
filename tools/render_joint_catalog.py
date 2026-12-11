@@ -123,6 +123,8 @@ ENTRIES = [
       "cut_lapped_gooseneck_joint_on_aligned_timbers", "scarf", "main", "splice"),
     E("kanawa-tsugi", offset_scarf_example,
       "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
+    E("shiho-isuka-tsugi", basic.example_basic_four_face_oblique_scarf_joint,
+      "cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("cross-lap", basic.example_basic_cross_lap_joint, "cut_plain_cross_lap_joint", "lap", "main", "cross"),
     E("cross-lap-house", basic.example_basic_house_joint, "cut_plain_cross_lap_house_joint", "lap", "variant", "cross"),
     E("nuki", basic.example_basic_nuki_joint, "cut_practice_nuki_joint_on_plane_aligned_timbers", "nuki", "main", "cross"),
