@@ -32,8 +32,16 @@ from .four_face_oblique_scarf_joint import (
     cut_shiho_isuka_tsugi,
     cut_四方いすか継ぎ,
 )
+from .double_faced_halved_oblique_scarf_joint import (
+    cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_isuka_tsugi,
+    cut_いすか継ぎ,
+)
 
 __all__ = [
+    "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "cut_isuka_tsugi",
+    "cut_いすか継ぎ",
     "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
     "cut_shiho_isuka_tsugi",
     "cut_四方いすか継ぎ",
