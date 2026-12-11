@@ -27,6 +27,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - A drawing view is fitted to each timber's mesh, not to lines sampled through it: a brace's or a miter's long point is
   no longer left a few millimetres outside, and the mesh is one the drawing already makes. The 12x16 shed's drawings
   finish in 1.95 s in Kigumi, from 2.3 s.
+- Meshing a cut timber is about a fifth quicker: readying cutters whose faces coincide works out each one's face planes
+  once, and skips cutters that coincide with nothing. The meshes are the same.
 
 ### kigumi
 

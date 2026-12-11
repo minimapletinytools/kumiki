@@ -15,7 +15,7 @@ Turn it off with `triangles.TRIANGLES_DETACH_COPLANAR_CUTS`.
 
 from __future__ import annotations
 
-from typing import Sequence
+from typing import Optional, Sequence
 
 import numpy as np
 import trimesh
@@ -28,6 +28,16 @@ _PLANE_GAP = 1e-8
 _NEIGHBOUR_DEPTH_SHARE = 0.5
 
 
+class _Body:
+    """A mesh with its faces' planes, worked out once. Neither is changed after."""
+
+    __slots__ = ("mesh", "normals", "offsets")
+
+    def __init__(self, mesh: trimesh.Trimesh) -> None:
+        self.mesh = mesh
+        self.normals, self.offsets = _planes(mesh)
+
+
 def detach_coplanar_cuts(base: trimesh.Trimesh, cutters: Sequence[trimesh.Trimesh]) -> list[trimesh.Trimesh]:
     """Return cutters to subtract from `base` instead of `cutters`, with the same result.
 
@@ -36,60 +46,100 @@ def detach_coplanar_cuts(base: trimesh.Trimesh, cutters: Sequence[trimesh.Trimes
     """
     if not _is_convex(base):
         return list(cutters)
+    base_body = _Body(base)
+    whole = [_Body(cutter) for cutter in cutters]
+    if not _any_coincide(base_body, whole):
+        return list(cutters)
     reach = _diagonal(base) + max((_diagonal(cutter) for cutter in cutters if len(cutter.faces)), default=0.0)
-    bodies = [body for cutter in cutters for body in _bodies(cutter)]
-    convex = [_is_convex(body) for body in bodies]
+    bodies = [body for cutter in whole for body in _bodies(cutter)]
+    convex = [_is_convex(body.mesh, body) for body in bodies]
     # Into neighbours first: a body swept out past the base no longer fits inside its neighbours.
     bodies = _sweep_into_neighbours(bodies, convex)
-    return [_sweep_out_of(base, body, reach) if is_convex else body for body, is_convex in zip(bodies, convex)]
+    return [_sweep_out_of(base_body, body, reach).mesh if is_convex else body.mesh
+            for body, is_convex in zip(bodies, convex)]
 
 
-def _bodies(cutter: trimesh.Trimesh) -> list[trimesh.Trimesh]:
+def _any_coincide(base: _Body, cutters: Sequence[_Body]) -> bool:
+    """Return whether any cutter face lies in a face of `base`, or against a face of another cutter."""
+    cutters = [cutter for cutter in cutters if len(cutter.offsets)]
+    if not cutters:
+        return False
+    normals = np.concatenate([cutter.normals for cutter in cutters])
+    offsets = np.concatenate([cutter.offsets for cutter in cutters])
+    if ((normals @ base.normals.T > _SAME_DIRECTION)
+            & (np.abs(offsets[:, None] - base.offsets[None, :]) < _PLANE_GAP)).any():
+        return True
+    if len(cutters) == 1:
+        return False
+    # Faces back to back. A cutter's own are compared too: a match there only costs the full pass.
+    return bool(((normals @ normals.T < -_SAME_DIRECTION)
+                 & (np.abs(offsets[:, None] + offsets[None, :]) < _PLANE_GAP)).any())
+
+
+def _bodies(cutter: _Body) -> list[_Body]:
     """Return a closed cutter's separate bodies, or the cutter itself if any is open or flat."""
-    if len(cutter.faces) == 0 or not cutter.is_watertight:
+    mesh = cutter.mesh
+    if len(mesh.faces) == 0 or not mesh.is_watertight or _is_one_body(mesh):
         return [cutter]
-    parts = cutter.split(only_watertight=False)
+    parts = mesh.split(only_watertight=False)
     if len(parts) > 1 and all(part.is_watertight and _volume(part) > 0 for part in parts):
-        return list(parts)
+        return [_Body(part) for part in parts]
     return [cutter]
 
 
-def _sweep_out_of(base: trimesh.Trimesh, cutter: trimesh.Trimesh, reach: float) -> trimesh.Trimesh:
+def _is_one_body(mesh: trimesh.Trimesh) -> bool:
+    """Return whether every face of `mesh` is joined to every other through shared edges."""
+    first, second = np.asarray(mesh.face_adjacency).T
+    labels = np.arange(len(mesh.faces))
+    while True:
+        lowest = np.minimum(labels[first], labels[second])
+        spread = labels.copy()
+        np.minimum.at(spread, first, lowest)
+        np.minimum.at(spread, second, lowest)
+        spread = spread[spread]
+        if (spread == labels).all():
+            return not labels.any()
+        labels = spread
+
+
+def _sweep_out_of(base: _Body, cutter: _Body, reach: float) -> _Body:
     """Sweep each face of `cutter` that lies in a face of convex `base` out by `reach`."""
-    base_normals, base_offsets = _planes(base)
-    for _ in range(len(base.faces) + 1):
-        normals, offsets = _planes(cutter)
-        on_base = ((normals @ base_normals.T > _SAME_DIRECTION)
-                   & (np.abs(offsets[:, None] - base_offsets[None, :]) < _PLANE_GAP)).any(axis=1)
+    for _ in range(len(base.mesh.faces) + 1):
+        normals, offsets = cutter.normals, cutter.offsets
+        on_base = ((normals @ base.normals.T > _SAME_DIRECTION)
+                   & (np.abs(offsets[:, None] - base.offsets[None, :]) < _PLANE_GAP)).any(axis=1)
         if not on_base.any():
             break
         face = int(np.argmax(on_base))
-        cutter = _sweep(cutter, _patch(normals, offsets, face), normals[face], reach)
+        cutter = _Body(_sweep(cutter.mesh, _patch(normals, offsets, face), normals[face], reach))
     return cutter
 
 
-def _sweep_into_neighbours(bodies: list[trimesh.Trimesh], convex: list[bool]) -> list[trimesh.Trimesh]:
+def _sweep_into_neighbours(bodies: list[_Body], convex: list[bool]) -> list[_Body]:
     """Sweep each face of a body lying against a convex body partway into it.
 
     A body that is not convex is swept only into a neighbour it touches without overlapping, so the
     swept part cannot run into the rest of it.
     """
+    closed = [bool(body.mesh.is_watertight) for body in bodies]
     for i in range(len(bodies)):
         for j in range(len(bodies)):
-            if i == j or not convex[j] or not bodies[i].is_watertight:
+            if i == j or not convex[j] or not closed[i]:
                 continue
-            for _ in range(len(bodies[j].faces) + 1):
-                normals, offsets = _planes(bodies[i])
-                other_normals, other_offsets = _planes(bodies[j])
-                touching = ((normals @ other_normals.T < -_SAME_DIRECTION)
-                            & (np.abs(offsets[:, None] + other_offsets[None, :]) < _PLANE_GAP)).any(axis=1)
+            other = bodies[j]
+            for _ in range(len(other.mesh.faces) + 1):
+                normals, offsets = bodies[i].normals, bodies[i].offsets
+                touching = ((normals @ other.normals.T < -_SAME_DIRECTION)
+                            & (np.abs(offsets[:, None] + other.offsets[None, :]) < _PLANE_GAP)).any(axis=1)
                 swept = False
                 for face in np.flatnonzero(touching):
                     patch = _patch(normals, offsets, int(face))
-                    points = bodies[i].vertices[np.unique(bodies[i].faces[patch])]
-                    depth = _NEIGHBOUR_DEPTH_SHARE * _depth_inside(points, normals[face], bodies[j])
-                    if depth > 1e3 * _PLANE_GAP and (convex[i] or not _overlap(bodies[i], bodies[j])):
-                        bodies[i] = _sweep(bodies[i], patch, normals[face], depth)
+                    mesh = bodies[i].mesh
+                    points = mesh.vertices[np.unique(mesh.faces[patch])]
+                    depth = _NEIGHBOUR_DEPTH_SHARE * _depth_inside(points, normals[face], other)
+                    if depth > 1e3 * _PLANE_GAP and (convex[i] or not _overlap(mesh, other.mesh)):
+                        bodies[i] = _Body(_sweep(mesh, patch, normals[face], depth))
+                        closed[i] = bool(bodies[i].mesh.is_watertight)
                         swept = True
                         break
                 if not swept:
@@ -103,12 +153,12 @@ def _overlap(first: trimesh.Trimesh, second: trimesh.Trimesh) -> bool:
     return len(shared.faces) > 0 and abs(_volume(shared)) > 1e-9 * min(_volume(first), _volume(second))
 
 
-def _depth_inside(points: np.ndarray, direction: np.ndarray, body: trimesh.Trimesh) -> float:
+def _depth_inside(points: np.ndarray, direction: np.ndarray, body: _Body) -> float:
     """Return how far `points` can all move along `direction` and stay in convex `body`.
 
     Returns 0 when a point starts outside it.
     """
-    normals, offsets = _planes(body)
+    normals, offsets = body.normals, body.offsets
     outside = points @ normals.T - offsets
     if (outside > _PLANE_GAP).any():
         return 0.0
@@ -156,11 +206,11 @@ def _planes(mesh: trimesh.Trimesh) -> tuple[np.ndarray, np.ndarray]:
     return normals, np.einsum("ij,ij->i", normals, mesh.triangles_center)
 
 
-def _is_convex(mesh: trimesh.Trimesh) -> bool:
-    """Return whether a closed mesh has every vertex behind every face's plane."""
+def _is_convex(mesh: trimesh.Trimesh, body: Optional[_Body] = None) -> bool:
+    """Return whether a closed mesh has every vertex behind every face's plane. `body` is `mesh` with its planes."""
     if len(mesh.faces) == 0 or not mesh.is_watertight or _volume(mesh) <= 0:
         return False
-    normals, offsets = _planes(mesh)
+    normals, offsets = (body.normals, body.offsets) if body is not None else _planes(mesh)
     return bool((mesh.vertices @ normals.T - offsets <= _PLANE_GAP).all())
 
 
