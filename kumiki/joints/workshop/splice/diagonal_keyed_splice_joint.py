@@ -20,7 +20,7 @@ _FACE_SIGNS = {
 }
 
 
-def cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     lap_length: Numeric,
     key_size: V2,

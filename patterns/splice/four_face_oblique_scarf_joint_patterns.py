@@ -44,7 +44,7 @@ def create_four_face_oblique_scarf_example(k: Optional[Kiwari] = None, *, positi
         ticket="scarf_timber2",
     )
 
-    joint = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+    joint = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement=SpliceJointTimberArrangement(
             timber1=timber1,
             timber2=timber2,

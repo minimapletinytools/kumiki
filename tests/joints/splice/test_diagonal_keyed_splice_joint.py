@@ -1,5 +1,5 @@
 """
-Tests for cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons
+Tests for cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
 """
 
 import pytest
@@ -34,7 +34,7 @@ def _arrangement(timber1, timber2, timber1_end=TimberEnd.TOP, front=TimberLongFa
 
 def _cut(timber1_end=TimberEnd.TOP, front=TimberLongFace.FRONT, top=TimberLongFace.LEFT, shoulder=None):
     timber1, timber2 = _timbers(timber1_end)
-    joint = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+    joint = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(
         _arrangement(timber1, timber2, timber1_end, front, top), LAP, KEY, TENON_W, D, TENON_INSET,
         timber1_shoulder_position_from_timber1_end=shoulder,
     )
@@ -123,7 +123,7 @@ def test_front_and_top_faces_pick_timber1_half():
 def test_parameter_validation():
     timber1, timber2 = _timbers(TimberEnd.TOP)
     arrangement = _arrangement(timber1, timber2)
-    cut = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons
+    cut = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
     with pytest.raises(ValueError):
         cut(arrangement, LAP, KEY, inches(2), D, inches(1))
     with pytest.raises(ValueError):
@@ -139,7 +139,7 @@ def test_key_symmetric_stickout():
     """The key reaches past each diagonal edge by key_symmetric_stickout."""
     timber1, timber2 = _timbers(TimberEnd.TOP)
     stickout = inches(1)
-    joint = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+    joint = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(
         _arrangement(timber1, timber2), LAP, KEY, TENON_W, D, TENON_INSET, key_symmetric_stickout=stickout,
     )
     key = joint.jointAccessories["key"]
@@ -150,7 +150,7 @@ def test_key_symmetric_stickout():
     assert safe_equality_test(prism.end_distance, half_diagonal + stickout)
     assert safe_equality_test(prism.start_distance, -half_diagonal - stickout)
     with pytest.raises(ValueError):
-        cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+        cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(
             _arrangement(timber1, timber2), LAP, KEY, TENON_W, D, TENON_INSET, key_symmetric_stickout=-stickout,
         )
 

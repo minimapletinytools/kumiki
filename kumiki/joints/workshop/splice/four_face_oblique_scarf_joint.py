@@ -20,7 +20,7 @@ _FACE_SIGNS = {
 }
 
 
-def cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement,
     scarf_length: Numeric,
     timber1_valley_position_from_timber1_end: Numeric,
@@ -168,5 +168,5 @@ def cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
 
 
 # Aliases for Japanese joint functions
-cut_shiho_isuka_tsugi = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_四方いすか継ぎ = cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_shiho_isuka_tsugi = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_四方いすか継ぎ = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers

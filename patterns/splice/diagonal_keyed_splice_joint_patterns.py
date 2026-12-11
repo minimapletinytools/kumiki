@@ -50,7 +50,7 @@ def create_diagonal_keyed_splice_example(k: Optional[Kiwari] = None, *, position
         ticket="splice_timber2",
     )
 
-    joint = cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+    joint = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(
         arrangement=SpliceJointTimberArrangement(
             timber1=timber1,
             timber2=timber2,

@@ -9,9 +9,27 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.16] - 2026-12-10
+
+### kumiki
+
+#### Changed
+- Renamed `cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons` to
+  `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`, and
+  `cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` to
+  `cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` (its basic version to `cut_basic_practice_...`).
+  The old names are gone.
+
+## [kumiki 0.9.15 / kigumi 0.9.17] - 2026-12-10
+
 ### kumiki
 
 #### Added
+- `cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons`: a half-lap splice split along the diagonal, locked
+  by a key through the lap and blind L-shaped stub tenons.
+- `cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` (四方いすか継ぎ / Shiho Isuka Tsugi): both timbers take
+  the same cut, oblique on all four faces, and their prongs scissor together. `cut_basic_...` sizes it from the timbers.
+- `SpliceJointTimberArrangement.top_face_on_timber1`, and `check_coaxial_and_matched()`.
 - `Analysis`: what has been worked out about a frame's timbers and CSG, held by whoever is doing the work and passed
   to the functions that take an `analysis`. A finishing routine gets one as `finishing.analysis`. Taking one, all
   optional: `CutTimber.feature`, `.face`, `.edge` and `.corner`, `Joint.feature`, `Frame.cut_timber_of`,
@@ -32,6 +50,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Placing a drawing's dimensions marks where the work is on the sheet from one side of each mesh, not both; the
   12x16 shed's drawings finish in 1.75 s in Kigumi, from 1.95 s.
 
+#### Fixed
+- A band edge through an arc's pole crosses it at the pole, not a float hair inside: a path extrusion's mesh no longer
+  has a sliver in its wall, which manifold3d 4 refuses (the profiled corner end failed to mesh).
+
 ### kigumi
 
 #### Added
@@ -51,6 +73,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   clicked. A reset button beside it puts every option back to its default (save to keep it).
 
 #### Changed
+- Needs kumiki 0.9.15 or newer, and upgrades an older one, for the arc mesh fix.
 - The runner keeps one kumiki `Analysis` per loaded frame and passes it to every kumiki call, so the view's meshes,
   the drawings and picking share what has been worked out. With a kumiki older than this, it passes none.
 - About says Kigumi is under the Elastic License 2.0; the app's said MPL-2.0.
