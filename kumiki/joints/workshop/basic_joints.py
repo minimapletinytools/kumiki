@@ -47,6 +47,7 @@ from .splice import (
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
     cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
 )
 from .cross import (
     cut_plain_cross_lap_joint,
@@ -597,6 +598,32 @@ def cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
 
 cut_basic_shiho_isuka_tsugi = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
 cut_basic_四方いすか継ぎ = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+
+
+def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a double-faced halved, rebated and oblique scarf (いすか継ぎ / Isuka Tsugi) with default proportions.
+
+    The scarf is 3 times timber1's larger side, and timber1's tips are at its end.
+
+    [![Double-faced halved oblique scarf](../../../assets/joint-drawings/isuka-tsugi.svg)](../../../assets/joint-drawings/isuka-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers.
+    """
+    scarf_length = max(arrangement.timber1.size[0], arrangement.timber1.size[1]) * scalar(3)
+    return cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
+        arrangement, scarf_length=scarf_length, timber1_valley_position_from_timber1_end=scarf_length,
+    )
+
+
+cut_basic_isuka_tsugi = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_いすか継ぎ = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
 
 
 cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers

@@ -228,6 +228,18 @@
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_face_oblique_scarf_joint.py#L23"
   },
   {
+    "id": "isuka-tsugi",
+    "exploded": true,
+    "function": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "signature": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    timber1_valley_position_from_timber1_end: Union[float, int],\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/double_faced_halved_oblique_scarf_joint.py#L20"
+  },
+  {
     "id": "cross-lap",
     "exploded": true,
     "function": "cut_plain_cross_lap_joint",
