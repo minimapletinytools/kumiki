@@ -134,6 +134,18 @@ def test_the_material_grid_marks_every_cell_a_triangle_covers_large_small_or_off
     assert (grid.cells == _one_at_a_time(grid.shape, triangles)).all()
 
 
+def test_the_material_grid_of_a_closed_mesh_told_so_is_that_of_all_its_triangles(beam):
+    from kumiki.drawings.auto_drawings import CELL_MM, MaterialGrid, _world_mesh
+    _, cut = beam
+    _, view = _placed(beam, Auto())
+    mesh = _world_mesh(cut)
+    assert mesh is not None
+    vertices, faces = mesh
+    grid = MaterialGrid(view, [mesh], closed=True)
+    every = (view.to_sheet(vertices) - grid.origin)[faces] / CELL_MM
+    assert grid.cells.any() and (grid.cells == _one_at_a_time(grid.shape, every)).all()
+
+
 def test_a_timbers_extent_and_mesh_are_worked_out_once_for_an_analysis(beam, monkeypatch):
     from kumiki.csg.analysis import Analysis
     from kumiki.drawings import auto_drawings, kigumi_drawing_view_helpers as helpers

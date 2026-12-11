@@ -556,9 +556,12 @@ class SheetView:
 
 
 class MaterialGrid:
-    """Which sheet cells around a viewport have a drawn member on them."""
+    """Which sheet cells around a viewport have a drawn member on them.
 
-    def __init__(self, view: SheetView, meshes: Sequence[Mesh]):
+    `closed` says every mesh is closed, which lets half their triangles stand for all of them.
+    """
+
+    def __init__(self, view: SheetView, meshes: Sequence[Mesh], closed: bool = False):
         x0, y0, x1, y1 = view.rect_mm()
         margin = 60.0
         self.origin = np.array([x0 - margin, y0 - margin])
@@ -567,7 +570,12 @@ class MaterialGrid:
         for vertices, faces in meshes:
             if len(faces):
                 sheet = (view.to_sheet(vertices) - self.origin) / CELL_MM
-                self._fill(sheet[np.asarray(faces)])
+                triangles = sheet[np.asarray(faces)]
+                if closed:
+                    # The triangles wound one way on the sheet cover all a closed mesh does.
+                    first, second = triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]
+                    triangles = triangles[first[:, 0] * second[:, 1] > first[:, 1] * second[:, 0]]
+                self._fill(triangles)
 
     def _fill(self, triangles: np.ndarray) -> None:
         """Mark the cells whose centres any of `triangles` (n, 3, 2, in cells) covers.
@@ -789,16 +797,16 @@ def _try(dim: Dim, along, offset, a, b, grid: MaterialGrid, placed: List[Placed]
 
 
 def place(dims: Sequence[Dim], view: SheetView, meshes: Sequence[Mesh], beside: Mapping[int, Beside] = {},
-          grid: Optional[MaterialGrid] = None) -> Dict[int, Offset]:
+          grid: Optional[MaterialGrid] = None, closed: bool = False) -> Dict[int, Offset]:
     """Return a placement for each of `dims`, by its index, with the offset as the viewer reads it
     for the ends in the order given (positive along `Dim.away`).
 
     A dim whose index is in `beside` goes in that lane, if it can lie on that side; the rest are placed
-    clear of the work and of each other.
+    clear of the work and of each other. `closed` says every mesh is closed (see MaterialGrid).
     """
     if not dims:
         return {}
-    grid = grid or MaterialGrid(view, meshes)
+    grid = grid or MaterialGrid(view, meshes, closed)
     rect = view.rect_mm()
     placed: List[Placed] = []
     free = []
@@ -960,6 +968,7 @@ def with_placed_dimensions(drawing: Drawing, frame: 'Frame', page: Page = SHEET,
                                                 analysis=analysis) for timber in drawing.timbers) if cut is not None]
     views = sheet_views(drawing, cuts, page, analysis=analysis)
     meshes = [mesh for mesh in (_world_mesh(cut, analysis=analysis) for cut in cuts) if mesh is not None]
+    closed = all(cut.get_triangle_mesh_global(analysis).is_watertight for cut in cuts)
     measurements = {}
     for viewport_id, measures in by_viewport.items():
         measures = list(measures)
@@ -975,7 +984,8 @@ def with_placed_dimensions(drawing: Drawing, frame: 'Frame', page: Page = SHEET,
                 found[index] = one
         beside = {index: measures[index].placement for index in found
                   if isinstance(measures[index].placement, Beside)}
-        for index, placement in place([dim for dim, _ in found.values()], view, meshes, beside).items():
+        for index, placement in place([dim for dim, _ in found.values()], view, meshes, beside,
+                                      closed=closed).items():
             if found[index][1] and placement.offset is not None:
                 # The measure's own order runs the other way: wire_anchors negates it back.
                 placement = replace(placement, offset=-placement.offset)
