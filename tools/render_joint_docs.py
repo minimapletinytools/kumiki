@@ -16,6 +16,7 @@ from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
 from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
+    SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
@@ -372,7 +373,7 @@ def offset_scarf_example():
     width = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right())
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement, scarf_length=4 * width, rebated_shoulder_depth=width / 5, dado_height=width / 5,
-        dado_depth=width / 5, stub_tenon_width=width / 5, joint_center_relative_to_timber1_end=width,
+        dado_depth=width / 5, stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width / 5), joint_center_relative_to_timber1_end=width,
     )
 
 
@@ -411,7 +412,7 @@ def scarf(joint):
     detail_center = as_ndarray(plane_of(ends[0]).point)
     panel(root, 1, 'Dado and stub tenon', first, BACK_RIGHT, detail_center, [
         (Measure(feature(first, stub, 'stub_tenon_right'), feature(first, stub, 'stub_tenon_left'),
-                 label='stub_tenon_width'), 44, (324, 76)),
+                 label='stub_tenons'), 44, (324, 76)),
         (Measure(ends[0], feature(first, stub, 'side.1'), label='dado_depth'), -41, (179, 321)),
     ])
     timber = first.timber

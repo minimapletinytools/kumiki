@@ -4,29 +4,17 @@ Kumiki - Rebated oblique and dadoed scarf joint (Kanawa Tsugi) construction func
 
 from kumiki.construction import arrangement_error
 from dataclasses import replace
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 from kumiki.timber import *
 from kumiki.construction import *
 from kumiki.rule import *
 from kumiki.measuring import locate_top_center_position
-from kumiki.csg.cutcsg import (
-    FeatureGroup,
-    measured_against,
-    FeatureOverride,
-    FeatureProperties,
-    PrismFace,
-    prism_face_key,
-)
+from kumiki.user_warnings import warn_user
 from ..shavings import decompose_simple_polygon_into_convex_pieces
 from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
-
-
-#: A stub tenon face is named and measurable. This joint has no shoulder plane, so the
-#: group pairs with nothing here -- it is what makes the stub a tenon to a drawing, and
-#: the same group the mortise and tenon joint gives its tenon faces.
-_STUB_TENON_FACE = FeatureProperties(group=FeatureGroup.TENON)
+from .splice_lap_stub_tenon_parameters import SpliceLapStubTenonParameters, splice_lap_stub_tenon_prisms
 
 
 def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
@@ -35,10 +23,11 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     scarf_length: Numeric,
     dado_depth: Numeric,
     dado_height: Numeric,
-    stub_tenon_width: Numeric,
+    stub_tenon_width: Optional[Numeric] = None,
     rebated_shoulder_length: Optional[Numeric] = None,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
     lateral_offset_from_midline: Numeric = scalar(0),
+    stub_tenons: Optional[SpliceLapStubTenonParameters] = None,
 ) -> Joint:
     """
     Creates a rebated oblique and dadoed scarf joint (金輪継ぎ / Kanawa Tsugi).
@@ -54,10 +43,13 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         scarf_length: determines the length of the scarf cut on each timber, it is measured from the corner that lies on the midline of the scarf joint of the opposite dadoes of the joint when fully assembled
         dado_depth: the "depth" of both dadoes (measured in the length axis of the timbers)
         dado_height: the "height" of both dadoes (measured in the long face axis of the long face adjacent front_face_on_timber1), the dado width is always the entire size of the timber in the front_face_on_timber1 axis
-        stub_tenon_width: the "width" of the stub tenon (measured in the long face axis of the long face adjacent front_face_on_timber1), the stub tenon depth is always the distance from the surface to the dado wall.
+        stub_tenon_width: Deprecated, use stub_tenons. One stub tenon of this width on the profile's centerline.
         rebated_shoulder_length: determines the length of the rebated shoulder cut in the scarf joint, if None, defaults to rebated_shoulder_depth (forming a rectangular peg hole). Note this measures the width of the rectangular hole that gets created by the rebated shoulder, rather than the width from corner to corner of the rectangular hole which is how you might draw this joint by hand.
         joint_center_relative_to_timber1_end: determines the "center" of the joint (right in the middle of the rectangular peg hole) measured inward from the joint end of timber1. (positive means the joint center is further into timber1)
         lateral_offset_from_midline: determines the lateral offset of the joint profiles centerline from the midline of front_face_on_timber1
+        stub_tenons: Stub tenons standing in each timber's dado, slotting through the other timber's end. The dado
+            fixes their length and depth. Positions run along front_face_on_timber1's normal, positive toward
+            that face, from timber1's centerline. None means no stub tenons.
 
     Returns:
         Joint object containing both cut timbers and the peg accessory.
@@ -86,7 +78,12 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     DH = dado_height
     SSD = rebated_shoulder_depth
     SSL = rebated_shoulder_length
-    STW = stub_tenon_width
+    if stub_tenon_width is not None:
+        warn_user("stub_tenon_width is deprecated: pass stub_tenons, e.g. "
+                  "SpliceLapStubTenonParameters.single_stub_tenon(width)", FutureWarning)
+        arrangement_check(None if stub_tenons is None else "pass stub_tenons or stub_tenon_width, not both")
+        arrangement_check(None if stub_tenon_width > 0 else "stub_tenon_width must be positive")
+        stub_tenons = SpliceLapStubTenonParameters([(lateral_offset_from_midline, stub_tenon_width)])
 
     arrangement_check(
         None if SSL == SSD
@@ -99,7 +96,6 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     arrangement_check(None if DH > 0 else "dado_height must be positive")
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
     arrangement_check(None if SL > 0 else "scarf_length must be positive")
-    arrangement_check(None if STW > 0 else "stub_tenon_width must be positive")
 
     some_var_x = sqrt((SL / scalar(2)) ** 2 - (SSD / scalar(2)) ** 2)
     scarf_hypotneuse = some_var_x + SSL / scalar(2)
@@ -110,7 +106,8 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     H = timber1.get_size_in_face_normal_axis(v_face)
     depth_size = timber1.get_size_in_face_normal_axis(front_face)
 
-    arrangement_check(None if STW < depth_size else "stub_tenon_width must be less than the timber's dimension in the front_face_on_timber1 normal axis")
+    if stub_tenons is not None:
+        stub_tenons.check_fits(depth_size)
     arrangement_check(None if DH < H / scalar(2) else "dado_height must be less than half the timber's dimension in the front_face_on_timber1-adjacent axis")
     arrangement_check(None if DD < (SL - SSD) / scalar(2) else "dado_depth must be less than (scarf_length - rebated_shoulder_depth) / 2")
     arrangement_check(None if DH >= SSD else "dado_height must be at least rebated_shoulder_depth")
@@ -199,67 +196,32 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
 
     timber2_profile_csg_global = SolidUnion(convex_pieces_2, label=CutCSGLabel("scarf_profile"))
 
-    v_face_size = timber1.get_size_in_face_normal_axis(v_face)
-    timber1_stub_tenon_middle_surface_outer_edge_point = scarf_joint_center_global - scarf_length / scalar(2) * u_dir - v_dir * v_face_size / scalar(2)
-    timber1_stub_tenon_middle_surface_inner_edge_point = timber1_stub_tenon_middle_surface_outer_edge_point + u_dir * dado_depth
-    timber1_stub_tenon_start = (timber1_stub_tenon_middle_surface_outer_edge_point + timber1_stub_tenon_middle_surface_inner_edge_point) / scalar(2)
-    timber1_stub_tenon_prism = RectangularPrism(
-        transform=Transform(position=timber1_stub_tenon_start, orientation=Orientation.from_z_and_y(v_dir, u_dir)),
-        start_distance=0,
-        end_distance=v_face_size / scalar(2) - dado_depth,
-        size=create_v2(stub_tenon_width, dado_depth),
-        label=CutCSGLabel("stub_tenon"),
-    )
-
-    def reflect_about_joint_center(point: V3):
-        relative = point - scarf_joint_center_global
-        reflected = -relative
-        return reflected + scarf_joint_center_global
-
-    timber2_stub_tenon_prism = RectangularPrism(
-        transform=Transform(position=reflect_about_joint_center(timber1_stub_tenon_start), orientation=Orientation.from_z_and_y(-v_dir, -u_dir)),
-        start_distance=0,
-        end_distance=v_face_size / scalar(2) - dado_depth,
-        size=create_v2(stub_tenon_width, dado_depth),
-        label=CutCSGLabel("stub_tenon"),
-    )
-
-    # A stub tenon is the material the scarf cut leaves standing, so these faces are the
-    # stub's own: its two cheeks and the face it turns to the end of its timber. Its
-    # front face looks back into the standing timber, and its start cap lies in the
-    # timber's own long face, so neither is named -- a name there is one nothing can
-    # pick, or one the body's own face already answers for.
-    #
-    # Each stub is also the socket the other timber is cut with, so only the copy that
-    # stays is named: the plain prisms these are copied from still cut the sockets, and a
-    # socket wall is the receiving timber's surface, not a face of the stub.
-    stub_tenon_overrides = [
-        FeatureOverride(prism_face_key(PrismFace.RIGHT), "stub_tenon_right", measured_against(_STUB_TENON_FACE, "stub_tenon_left")),
-        FeatureOverride(prism_face_key(PrismFace.LEFT), "stub_tenon_left", measured_against(_STUB_TENON_FACE, "stub_tenon_right")),
-        FeatureOverride(prism_face_key(PrismFace.BACK), "stub_tenon_back", _STUB_TENON_FACE),
-    ]
-    timber1_stub_tenon_standing = replace(
-        timber1_stub_tenon_prism, feature_overrides=stub_tenon_overrides,
-    )
-    timber2_stub_tenon_standing = replace(
-        timber2_stub_tenon_prism, feature_overrides=stub_tenon_overrides,
-    )
+    # Each timber's dado is its lap: a stub stands in it the dado's length and depth, and slots through the
+    # end of the other timber, which fills the dado.
+    timber1_stubs: List[CutCSG] = []
+    timber1_stubs_named: List[CutCSG] = []
+    timber2_stubs: List[CutCSG] = []
+    timber2_stubs_named: List[CutCSG] = []
+    if stub_tenons is not None:
+        centerline_center = timber1_end_position_global + u_dir * joint_center_relative_to_timber1_end
+        dado_middle = u_dir * (SL / scalar(2) - DD / scalar(2)) + v_dir * H / scalar(2)
+        for stubs, named, sign in ((timber1_stubs, timber1_stubs_named, -1), (timber2_stubs, timber2_stubs_named, 1)):
+            plain_prisms, named_prisms = splice_lap_stub_tenon_prisms(
+                stub_tenons, centerline_center + dado_middle * sign, -u_dir * sign, -v_dir * sign, lateral_dir,
+                lap_length=DD, lap_depth=H / scalar(2) - DH,
+            )
+            stubs.extend(plain_prisms)
+            named.extend(named_prisms)
 
     timber1_with_stubs_global = SolidUnion([
-        Difference(
-            timber1_profile_csg_global, [timber1_stub_tenon_standing],
-            label=CutCSGLabel("scarf_waste"),
-        ),
-        timber2_stub_tenon_prism,
+        Difference(timber1_profile_csg_global, timber1_stubs_named, label=CutCSGLabel("scarf_waste")),
+        *timber2_stubs,
     ])
     timber1_negative_csg_local = adopt_csg(None, timber1.transform, timber1_with_stubs_global)
 
     timber2_with_stubs_global = SolidUnion([
-        Difference(
-            timber2_profile_csg_global, [timber2_stub_tenon_standing],
-            label=CutCSGLabel("scarf_waste"),
-        ),
-        timber1_stub_tenon_prism,
+        Difference(timber2_profile_csg_global, timber2_stubs_named, label=CutCSGLabel("scarf_waste")),
+        *timber1_stubs,
     ])
     timber2_negative_csg_local = adopt_csg(None, timber2.transform, timber2_with_stubs_global)
 
@@ -342,7 +304,6 @@ def cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     assert scarf_length is not None, "scarf_length must be provided"
     assert dado_depth is not None, "dado_depth must be provided"
     assert dado_height is not None, "dado_height must be provided"
-    assert stub_tenon_width is not None, "stub_tenon_width must be provided"
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement=arrangement,
         rebated_shoulder_depth=actual_depth,
