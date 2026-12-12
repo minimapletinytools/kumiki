@@ -95,20 +95,50 @@ export class Conversation {
         this.endThinking();
     }
 
-    /** A request as the user sees it: its text, and thumbnails of images sent with it (or how many). */
-    userBubble(text, imageUrls = [], imageCount = 0) {
+    /**
+     * A request as the user sees it: its text, and a pill for each thing sent with it, which opens to show it:
+     * what was selected (`about`, {label, detail}), and its images (`imageUrls`; `imageCount` alone when
+     * they are no longer to hand, a pill that opens nothing).
+     */
+    userBubble(text, { imageUrls = [], imageCount = 0, about = null } = {}) {
         this.endThinking();
         // A new request: back to the end, to follow its answer.
         this.following = true;
         const bubble = this.add('message-bubble user', text);
-        if (imageUrls.length) {
-            const row = Object.assign(document.createElement('div'), { className: 'bubble-images' });
-            for (const url of imageUrls) row.appendChild(Object.assign(document.createElement('img'), { src: url, alt: '' }));
-            bubble.appendChild(row);
-        } else if (imageCount) {
-            bubble.appendChild(Object.assign(document.createElement('div'), { className: 'bubble-images-note',
-                textContent: t('agent.images.count', { count: imageCount }) }));
+        const pills = Object.assign(document.createElement('div'), { className: 'context-pills' });
+        const pill = (kind, label, title, detail) => {
+            const button = Object.assign(document.createElement('button'), { type: 'button', className: `context-pill is-${kind}`, title });
+            button.append(Object.assign(document.createElement('span'), { className: 'context-pill-icon', textContent: kind === 'images' ? '🖼' : '🤖' }),
+                Object.assign(document.createElement('span'), { className: 'context-pill-label', textContent: label }));
+            pills.appendChild(button);
+            if (!detail) {
+                button.disabled = true;
+                return;
+            }
+            detail.hidden = true;
+            button.setAttribute('aria-expanded', 'false');
+            button.addEventListener('click', () => {
+                detail.hidden = !detail.hidden;
+                button.setAttribute('aria-expanded', String(!detail.hidden));
+                this.scrollToEnd();
+            });
+            bubble.appendChild(detail);
+        };
+        bubble.appendChild(pills);
+        if (about && about.label) {
+            pill('selection', about.label, t('agent.context.selection'), about.detail
+                ? Object.assign(document.createElement('pre'), { className: 'context-detail', textContent: about.detail }) : null);
         }
+        const count = imageUrls.length || imageCount;
+        if (count) {
+            let row = null;
+            if (imageUrls.length) {
+                row = Object.assign(document.createElement('div'), { className: 'bubble-images' });
+                for (const url of imageUrls) row.appendChild(Object.assign(document.createElement('img'), { src: url, alt: '' }));
+            }
+            pill('images', t('agent.context.images', { count }), t('agent.images.count', { count }), row);
+        }
+        if (!pills.childElementCount) pills.remove();
         return bubble;
     }
 

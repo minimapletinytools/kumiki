@@ -4,6 +4,7 @@ const path = require('path');
 
 const { MockLanguageModelV4, convertArrayToReadableStream } = require('ai/test');
 const { runTurn, languageModelFor, toModelContent } = require('../agent/agent-loop');
+const { renderLog } = require('../agent/conversation');
 const { cacheMarked, trimOldToolResults, estimateTokens, logMessages, isMessage } = require('../agent/request');
 const { MODELS, HARNESS, findModel, harnessOf, createModelList, routeModel } = require('../agent/models');
 
@@ -895,16 +896,18 @@ describe('the agent session', () => {
         agent.handle({ type: 'agent:prompt', text: 'third' });
         const third = posted.filter((message) => message.type === 'agent:queued')[1];
         agent.handle({ type: 'agent:unqueue', id: third.id });
-        agent.askFor('fourth', promptAbout('fourth', 'Timber "post"'));
+        const about = { label: 'post', detail: 'Timber "post"' };
+        agent.askFor('fourth', promptAbout('fourth', about.detail), about);
         release();
         await first;
         await new Promise((resolve) => setTimeout(resolve, 50));
 
-        // What was selected for a request goes with it, but is not shown.
+        // What was selected for a request goes with it; the panel is told what it was.
         expect(prompts.slice(0, 2)).toEqual(['first', 'second']);
         expect(prompts).toHaveLength(3);
         expect(prompts[2]).toMatch(/^The user wants you to do the following:\n\nfourth\n\n[^]*Timber "post"$/);
-        expect(posted).toContainEqual({ type: 'agent:userMessage', text: 'fourth', images: 0 });
+        expect(posted).toContainEqual({ type: 'agent:userMessage', text: 'fourth', images: 0, about });
+        expect(agent.conversation.render()).toContainEqual({ type: 'agent:userMessage', text: 'fourth', images: 0, about });
         expect(posted).toContainEqual({ type: 'agent:userMessage', text: 'second', images: 0 });
         expect(posted).toContainEqual({ type: 'agent:dequeued', id: third.id });
     });
@@ -998,6 +1001,8 @@ describe('the agent session', () => {
         const [seen] = await promptEntries({ ...common, images: [{ mediaType: 'image/jpeg', data: 'AAAA' }], modelSeesImages: true });
         expect(seen.content[1]).toEqual({ type: 'image', image: 'AAAA', mediaType: 'image/jpeg' });
         expect(seen.shown).toEqual({ text: 'this joint', images: 1 });
+        expect(renderLog([seen])).toEqual([{ type: 'agent:userMessage', text: 'this joint', images: 1,
+            pictures: [{ mediaType: 'image/jpeg', data: 'AAAA' }] }]);
 
         const [unseen] = await promptEntries({ ...common, images: [{ mediaType: 'image/png', data: 'AAAA' }], modelSeesImages: false });
         expect(unseen.content).toContain("1 image attached, which this model can't see");

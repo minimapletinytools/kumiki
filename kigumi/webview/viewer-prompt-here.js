@@ -38,7 +38,7 @@ export const PromptHereMixin = (Base) => class extends Base {
             this._promptHere = new PromptHere(this.renderRoot.querySelector('#viewport'), {
                 t,
                 about: () => this._promptHereAbout(),
-                send: ({ text, selection }) => vscode && vscode.postMessage({ type: 'promptAgent', text, selection }),
+                send: ({ text, selection, label }) => vscode && vscode.postMessage({ type: 'promptAgent', text, selection, label }),
                 copy: ({ text, selection }) => vscode && vscode.postMessage({ type: 'copyAgentPrompt', text, selection }),
             });
         }
