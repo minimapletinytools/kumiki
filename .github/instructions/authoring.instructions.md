@@ -173,7 +173,7 @@ A joint with an established Japanese name gets aliases for it, so it can be call
 - Only alias a name found in a source (a carpentry text, a dictionary such as JAANUS). Don't make one up or translate the English name.
 - Put the aliases at the bottom of the joint's file, under `# Aliases for Japanese joint functions`: each in Japanese script and romanized.
 - The full alias swaps the Japanese name in for the descriptive part of the function name, and keeps the rest: `practice_` and the arrangement postfix. E.g. `cut_金輪継ぎ_on_aligned_timbers` and `cut_kanawa_tsugi_on_aligned_timbers`.
-- Add `_joint` after a name that doesn't end in `継ぎ` / `tsugi`: `cut_ari_otoshi_joint_on_face_aligned_timbers`, but `cut_kanawa_tsugi_on_aligned_timbers`.
+- Add `_joint` after a name that doesn't end in `継ぎ` / `tsugi`: `cut_ari_otoshi_joint_on_face_aligned_timbers`, but `cut_kanawa_tsugi_on_aligned_timbers`. Don't add `tsugi` to such a name: `継ぎ` means a splice, and a joint where timbers meet at an angle is a `仕口` (shiguchi).
 - Also add the short alias, `cut_` and the name only: `cut_金輪継ぎ` and `cut_kanawa_tsugi`.
 - Japanese script: as carpenters usually write it, with okurigana (`継ぎ`, not `継`); kana where the name is usually written in kana (`いすか継ぎ`).
 - Romanized: Hepburn in snake_case, one word per part of the name, no macrons or doubled long vowels (`shiho`, not `shihou`); `継ぎ` is `tsugi` and `仕口` is `shiguchi`.

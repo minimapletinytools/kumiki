@@ -233,7 +233,7 @@ Always reach for `cut_basic_*` variants first—they compute sensible default pr
 | **Cross Housing (Dado / Watari-ago)** | `cut_basic_plain_house_joint_on_face_aligned_timbers(arrangement: CrossJointTimberArrangement)` |
 | **Splice Half-Lap** | `cut_basic_plain_splice_lap_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement)` |
 | **Lapped Gooseneck Splice (Koshikake Kama Tsugi / 腰掛鎌継ぎ)** | `cut_basic_lapped_gooseneck_joint_on_aligned_timbers(gooseneck_timber, receiving_timber, receiving_timber_end, gooseneck_timber_face)` |
-| **Kanawa Tsugi Scarf (金輪継ぎ)** | `cut_basic_kanawa_tsugi_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement)` |
+| **Kanawa Tsugi Scarf (金輪継ぎ)** | `cut_basic_kanawa_tsugi_on_aligned_timbers(arrangement: SpliceJointTimberArrangement)` |
 
 ---
 

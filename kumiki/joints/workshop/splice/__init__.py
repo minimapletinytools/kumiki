@@ -30,6 +30,7 @@ from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
     cut_金輪継ぎ,
     cut_かなわつぎ_joint_on_aligned_timbers,
     cut_かなわつぎ,
+    cut_かなわつぎ_on_aligned_timbers,
 )
 from .diagonal_keyed_splice_joint import (
     cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers,
@@ -94,4 +95,5 @@ __all__ = [
     "cut_金輪継ぎ",
     "cut_かなわつぎ_joint_on_aligned_timbers",
     "cut_かなわつぎ",
+    "cut_かなわつぎ_on_aligned_timbers",
 ]

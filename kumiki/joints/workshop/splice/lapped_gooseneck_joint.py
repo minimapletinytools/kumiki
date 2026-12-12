@@ -3,6 +3,7 @@ Kumiki - Lapped gooseneck joint (Koshikake Kama Tsugi) construction functions
 """
 
 from kumiki.construction import arrangement_error
+from typing_extensions import deprecated
 from typing import List, Optional
 
 from kumiki.timber import *
@@ -299,8 +300,8 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
 
 
 # Aliases for Japanese joint functions
-cut_腰掛鎌継ぎ_joint_on_aligned_timbers = cut_lapped_gooseneck_joint_on_aligned_timbers
-cut_koshikake_kama_tsugi_joint_on_aligned_timbers = cut_lapped_gooseneck_joint_on_aligned_timbers
+cut_腰掛鎌継ぎ_joint_on_aligned_timbers = deprecated("use cut_腰掛鎌継ぎ_on_aligned_timbers instead")(cut_lapped_gooseneck_joint_on_aligned_timbers)
+cut_koshikake_kama_tsugi_joint_on_aligned_timbers = deprecated("use cut_koshikake_kama_tsugi_on_aligned_timbers instead")(cut_lapped_gooseneck_joint_on_aligned_timbers)
 cut_腰掛鎌継ぎ = cut_lapped_gooseneck_joint_on_aligned_timbers
 cut_koshikake_kama_tsugi = cut_lapped_gooseneck_joint_on_aligned_timbers
 cut_腰掛鎌継ぎ_on_aligned_timbers = cut_lapped_gooseneck_joint_on_aligned_timbers

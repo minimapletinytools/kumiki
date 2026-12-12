@@ -30,3 +30,17 @@ def test_joint_and_its_basic_version_answer_to_both_names(function):
         for alias in (name, practice + name + joint + postfix):
             assert getattr(kumiki, "cut_" + alias) is getattr(kumiki, function)
             assert getattr(kumiki, "cut_basic_" + alias) is getattr(kumiki, basic)
+
+
+@pytest.mark.parametrize("old", [
+    "cut_kanawa_tsugi_joint_on_aligned_timbers",
+    "cut_金輪継ぎ_joint_on_aligned_timbers",
+    "cut_かなわつぎ_joint_on_aligned_timbers",
+    "cut_basic_kanawa_tsugi_joint_on_aligned_timbers",
+    "cut_koshikake_kama_tsugi_joint_on_aligned_timbers",
+    "cut_腰掛鎌継ぎ_joint_on_aligned_timbers",
+])
+def test_tsugi_joint_alias_is_deprecated_for_the_one_without_joint(old):
+    new = old.replace("_joint_on_", "_on_")
+    assert getattr(kumiki, old).__deprecated__ == f"use {new} instead"
+    assert getattr(kumiki, old).__wrapped__ is getattr(kumiki, new)
