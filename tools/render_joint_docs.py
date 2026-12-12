@@ -23,7 +23,8 @@ from kumiki.joints.workshop.splice import (
     SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
-    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
 )
 from kumiki.timber import CSGAccessory
@@ -718,9 +719,10 @@ def offset_shiho_kama_example():
     """Cut the basic four-sided gooseneck with its shoulder inset a timber depth past the goosenecks."""
     arrangement = create_canonical_example_splice_joint_timbers()
     width = arrangement.timber1.size[0]
-    return cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+    return cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
         arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + arrangement.timber1.size[1],
         gooseneck_small_width=width / 4, gooseneck_large_width=width / 2, gooseneck_head_length=2 * width / 3,
+        dado_depth=width / 4, dado_width=width / 8,
     )
 
 
@@ -742,12 +744,63 @@ def shiho_kama(joint, faces=()):
     def on_face(u, y):
         return nominal_end + u * axis + side * width / 2 * across + y * up
 
-    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face.', rows=2)
+    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face, a dado at every long edge.', rows=2)
     center = nominal_end + (-shoulder + length / 2) * axis
     view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
     annotate(view, 'gooseneck_length', (on_face(-shoulder, -small / 2), on_face(-shoulder + length, -small / 2)), project, -60)
     annotate(view, 'gooseneck_head_length', (on_face(-shoulder + length - head, large / 2), on_face(-shoulder + length, large / 2)), project, 50)
+    # A dado stands at every long edge; measure the one nearest the camera.
+    lift = max((1, -1), key=lambda sign: sign * up @ np.array(FRONT_LEFT))
+    annotate(view, 'dado_depth', (on_face(-shoulder, lift * depth / 2), on_face(-shoulder + width / 4, lift * depth / 2)), project, 40)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
+    return root
+
+
+def offset_sumi_niho_kama_example():
+    """Cut the basic diagonal gooseneck with its shoulder inset a timber depth past the gooseneck."""
+    arrangement = create_canonical_example_splice_joint_timbers()
+    width, depth = arrangement.timber1.size[0], arrangement.timber1.size[1]
+    span = 2 * width * depth / float(np.hypot(float(width), float(depth)))
+    return cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
+        arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + depth,
+        gooseneck_small_width=span / 4, gooseneck_large_width=span / 2, gooseneck_head_length=2 * width / 3,
+        dado_depth=width / 4, dado_width=span / 8,
+    )
+
+
+def sumi_niho_kama(joint, faces=()):
+    """Draw both cut ends of the diagonal gooseneck, with the lengths measured along the long edge it wraps."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.rotate_right().to.face()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    width = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right().to.face()))
+    depth = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.to.face()))
+    length, shoulder = 2 * width, 2 * width + depth
+    head = length / 3
+    # The gooseneck's centerline leaves the timber along two long edges; measure on the one nearer the camera.
+    edge = depth / 2 * front + width / 2 * top
+    edge = edge if edge @ np.array(FRONT_LEFT) > 0 else -edge
+
+    def on_edge(u):
+        return nominal_end + u * axis + edge
+
+    root = sheet('Diagonal gooseneck splice', 'Both cut ends: one gooseneck runs through the timber from long edge to long edge, a dado at each of the other two.', rows=2)
+    center = nominal_end + (-shoulder + length / 2) * axis
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'gooseneck_length', (on_edge(-shoulder), on_edge(-shoulder + length)), project, -70)
+    annotate(view, 'gooseneck_head_length', (on_edge(-shoulder + length - head), on_edge(-shoulder + length)), project, 60)
+    # The dadoes stand at the other two long edges; measure the one nearer the camera.
+    dado_edge = depth / 2 * front - width / 2 * top
+    dado_edge = dado_edge if dado_edge @ np.array(FRONT_LEFT) > 0 else -dado_edge
+    dado_foot = nominal_end - shoulder * axis + dado_edge
+    annotate(view, 'dado_depth', (dado_foot, dado_foot + width / 4 * axis), project, 75)
     panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
           labels=feature_labels(second, faces))
     return root
@@ -771,6 +824,7 @@ if __name__ == '__main__':
     save(shiho(offset_shiho_example(), scarf_length, valley, splice_faces), 'shiho-isuka-tsugi.svg')
     save(isuka(offset_isuka_example(), scarf_length, valley, splice_faces), 'isuka-tsugi.svg')
     save(shiho_kama(offset_shiho_kama_example(), splice_faces), 'shiho-kama-tsugi.svg')
+    save(sumi_niho_kama(offset_sumi_niho_kama_example(), splice_faces), 'sumi-niho-kama-tsugi.svg')
     save(dovetail(example_basic_dropin_dovetail_butt_joint(),
                   given(replace(butt, front_face_on_butt_timber=TimberLongFace.RIGHT), 'butt_timber_end', 'front_face_on_butt_timber')),
          'drop-in-dovetail.svg')

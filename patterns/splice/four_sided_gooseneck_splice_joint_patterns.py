@@ -20,15 +20,15 @@ GOOSENECK = dict(
     gooseneck_large_width=kiwari.length(inches(2), minimum=inches(1, 2)),
     gooseneck_head_length=kiwari.length(inches(3), minimum=inches(1, 2)),
 )
-WITHOUT_STUBS = kiwari(**GOOSENECK)
-WITH_STUBS = kiwari(
+WITHOUT_DADOES = kiwari(**GOOSENECK)
+WITH_DADOES = kiwari(
     **GOOSENECK,
-    stub_depth=kiwari.length(inches(1), minimum=inches(1, 8)),
-    stub_width=kiwari.length(inches(1, 2), minimum=inches(1, 8)),
+    dado_depth=kiwari.length(inches(1), minimum=inches(1, 8)),
+    dado_width=kiwari.length(inches(1, 2), minimum=inches(1, 8)),
 )
 
 
-def _four_sided_gooseneck_splice(k: Kiwari, position: Optional[V3], with_stubs: bool) -> Frame:
+def _four_sided_gooseneck_splice(k: Kiwari, position: Optional[V3], with_dadoes: bool) -> Frame:
     """Build the splice between two 4"x4" posts standing end to end."""
     if position is None:
         position = create_v3(scalar(0), scalar(0), scalar(0))
@@ -51,7 +51,7 @@ def _four_sided_gooseneck_splice(k: Kiwari, position: Optional[V3], with_stubs: 
         ticket="gooseneck_timber2",
     )
 
-    joint = cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+    joint = cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
         arrangement=SpliceJointTimberArrangement(
             timber1=timber1,
             timber2=timber2,
@@ -63,22 +63,22 @@ def _four_sided_gooseneck_splice(k: Kiwari, position: Optional[V3], with_stubs: 
         gooseneck_small_width=k.length("gooseneck_small_width"),
         gooseneck_large_width=k.length("gooseneck_large_width"),
         gooseneck_head_length=k.length("gooseneck_head_length"),
-        stub_depth=k.length("stub_depth") if with_stubs else scalar(0),
-        stub_width=k.length("stub_width") if with_stubs else scalar(0),
+        dado_depth=k.length("dado_depth") if with_dadoes else scalar(0),
+        dado_width=k.length("dado_width") if with_dadoes else scalar(0),
     )
 
     return Frame.from_joints([joint], name="Four-Sided Gooseneck Splice Joint")
 
 
-@pattern('splice/four_sided_gooseneck_splice_joint/without_stubs',
-         name={"en": "Four-sided gooseneck splice", "ja": "四方鎌継ぎ"}, kiwari=WITHOUT_STUBS)
+@pattern('splice/four_sided_gooseneck_splice_joint/without_dadoes',
+         name={"en": "Four-sided gooseneck splice", "ja": "四方鎌継ぎ"}, kiwari=WITHOUT_DADOES)
 def create_four_sided_gooseneck_splice_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
     """Create a four-sided gooseneck splice (Shiho Kama Tsugi) with a flat shoulder."""
-    return _four_sided_gooseneck_splice(WITHOUT_STUBS.resolve(k), position, with_stubs=False)
+    return _four_sided_gooseneck_splice(WITHOUT_DADOES.resolve(k), position, with_dadoes=False)
 
 
-@pattern('splice/four_sided_gooseneck_splice_joint/with_stubs',
-         name={"en": "Four-sided gooseneck splice with stubs", "ja": "四方鎌継ぎ（目違い付き）"}, kiwari=WITH_STUBS)
-def create_four_sided_gooseneck_splice_with_stubs_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
-    """Create a four-sided gooseneck splice (Shiho Kama Tsugi) with a stub at each long edge."""
-    return _four_sided_gooseneck_splice(WITH_STUBS.resolve(k), position, with_stubs=True)
+@pattern('splice/four_sided_gooseneck_splice_joint/with_dadoes',
+         name={"en": "Four-sided gooseneck splice with dadoes", "ja": "四方鎌継ぎ（目違い付き）"}, kiwari=WITH_DADOES)
+def create_four_sided_gooseneck_splice_with_dadoes_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
+    """Create a four-sided gooseneck splice (Shiho Kama Tsugi) with a dado at each long edge."""
+    return _four_sided_gooseneck_splice(WITH_DADOES.resolve(k), position, with_dadoes=True)

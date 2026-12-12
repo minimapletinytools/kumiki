@@ -21,8 +21,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   (`cut_kanawa_tsugi_joint_on_aligned_timbers`, `cut_koshikake_kama_tsugi_joint_on_aligned_timbers`), the ones without a postfix
   (`cut_kanawa_tsugi`, `cut_shiho_isuka_tsugi`, `cut_箱相欠き車知栓仕口`), `cut_ari_shiguchi` / `cut_蟻仕口`, and the
   `cut_hako_aikaki_shachi_sen_shikuchi` spelling.
-- `cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
-  a gooseneck on every face, sliding together across the section's diagonal, with optional stubs at the long edges. Also `cut_basic_practice_...`,
+- `cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers` (隅二方鎌継ぎ / Sumi Niho Kama Tsugi):
+  one gooseneck running through the timber from long edge to long edge, sliding together along that diagonal, with optional dadoes
+  at the other two long edges. Also `cut_basic_practice_...`, and the aliases `cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers`
+  and `cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers`.
+- `cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
+  a gooseneck on every face, sliding together across the section's diagonal, with optional dadoes at the long edges. Also `cut_basic_practice_...`,
   and the aliases `cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers` and `cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers`.
 - `extrude_profile_obliquely` in the shavings: convex polygons drawn on one plane and swept along a direction not square to it.
 - `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers` (いすか継ぎ / Isuka Tsugi):
