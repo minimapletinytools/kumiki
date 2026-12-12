@@ -1,3 +1,11 @@
+SpliceLapStubTenonParameters
+  position_and_widths: List[Tuple[Numeric, Numeric]]. # positions measured from centerline
+
+  single_stub_tenon(width) # returns a single stub tenon in the center 
+  multi_stub_tenon(width, count, spacing) # returns a series of gstub tenons uniformaly spaced around center 
+
+
+
 :: 12/7/2026 joint usage notes
 (hako tsugi)
 diagonal_keyed_splice_joint_with_blind_stub_tenons: used for splicing posts, and in "ne tsugi" a technique used for repairing the rotted bases of posts. Resists axial, shear and twisting forces
@@ -8,35 +16,58 @@ half-lap gooseneck splice joint: used for splicing horizontal timbers, often mud
 (kanawa tsugi, Rebated oblique and dadoed scarf joint)
 rebated oblique and dadoed scarf joint: general purpose splice joint that resists all types of loads.
 
-
+daimochi tsugi: often used on wall plate,s and tie beams
 
 
 :: 12/7/2026 hako tsugi
 
-cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
-    arrangement: SpliceJointArrangement,
-    scarf_length: NUmeric
-    timber1_valley_position_from_timber1_end: Numeric
-)
+Sumi nihō kama-tsugi (隅二方鎌継ぎ)
+diagonal gooseneck splice joint
+exact same parameters as the 4 sided one, the stub only shows up on the outer diagonals where the gooseneck profile is note. the gooseneck profile is cut diagonally but still measured in its own profile plane
+
+kakushi kanawa tsugi
+blind dadoed and rebated scarf joint
+
+arrangement: SpliceJointArrangement,
+scarf_length: # measured from shoulder to shoulder (does not include the "stubs")
+timber1_shoulder_position_from_timhber1_end
+stub_start_distance_from_outside # the distance from the outside face where the stub starts,
+diagonal_end_from_top_face # where the start of the diagonal cut is made from the top face measured at the shoulder, symmetric
+
+# timber1 has the pointy half and timber2 has the "Housing" half.
+#front face on timber 1 has the diagonal cut, and top face has the lengthwise parallel cut,
+# the top cut is always on the centerline
+
+shiho kama tsugi
+cut_practice_four_sided_gooseneck_with_stubs_splice_joint(
+  arrangement: SpliceJointArrangement,
+  gooseneck_length: Numeric # measured from shoulder to tip of gooseneck)
+  timber1_shouder_position_from_timber1_end: Numeric
+  gooseneck_small_width: Numeric,
+  gooseneck_large_width: Numeric,
+  gooseneck_depth: NUmeric
+  stub_depth: Numeric
+  stub_width: Numeric # measured in the face axis and identical width on all faces, buth the acutal width is going to be wider than this as these "stubs" run diagonally from corner to corner
+
+
 
 # assert timbers are coaxial 
 # assert timbers are matched (see concepts.md)
+# assert gooseneck depth is smaller than gooseneck length, small width smaller than large width, large width smaller than timber dimensions
+# determhine gooseneck orientation based of front/top face on timebr 1
 
 
 
-cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
-  arrangement: SpliceJointArrangement,
-  diagonal: TimberLongEdge, # FRONT_RIGHT and BACK_LEFT are the same etc
-  lap_length: Numeric
-  key_size: V2, # swap dimensions to change the key orientation
-  stub_tenon_width: Numeric,
-  stub_tenon_depth: Numeric,
-  stub_tenon_distance_from_timber_1_faces: Numeric,nn
+isuka tusgi
 
-)
+cut_pracitce_double_faced_halved rebated and obilque_scarf_joint_on_coaxial_matched_timbers(
+    ;arrangement: SpliceJointArrangement,
+    scarf_length: NUmeric,
+    timber1_valley_position_from_timber1_end: Numeric
+# assert timbers are coaxial 
+# assert timbers are matched (see concepts.md)
+# the diagonal cut is on front_Sface_on_timber1 and the longer side of the diagonal cut is towards top_face_on_timber1
 
-# all measurements are done relative to the centerline of timber_1
-# assert timbers are parallel
 
 :: 12/6/2026 rex message
 Hi Rex, love your content. I started woodworking since around the time you started your channel so it's been fun to grow together with the channel :D.
@@ -207,20 +238,45 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
 DONE-app fixes
   DOwNE-what exactly did we do with the default project thing? if you duplicate a project to workspace when no workspace is open it errors and says open a workspace folder first. I thought we had it opne the dauflt porject by defalu.t what exactly does the default project do?
   DONE-when opening exahple frames it should hav ea "duplicate to workspace" button in the upper right. same spot as the "open in desktop" button that shared frames have.
-  DONE-in the standalone app and web version, we can get rid the "go to kumiki website" button. they should stay in the vscode extension.
+  DONE-in the standalone app and web version, we can get rid the "go to kumiki website" button. they should stay in the vscode extension. 
 DONE-for example section should include a screenshot, maybe include a few other prompt examples including one that took several promptsh
 DONE-do tagging for 3d printer mode allowing you to offset tenons (for eaxmple) so they fit
 DONE-save options button should say "option saved" next ot it when you click it, greyed out if no chages, maybe add reset option?
 DONE/IGNORE-add sensibility checks to arrangement (so basically they intersect at least a little bit)
-  -maybe add a generic check intersection function so we can get more precise about it within the joit fuctions.
+  -maybe add a generic check intersection function so we c  an get more precise about it within the joit fuctions.
 DONE-finalize print clearances before promoting that feature
-
 DONE-perf stuff
   DONE-base perf improvements
   IGNORE-runner threads should not be blocked when doing deferred routines if possible (ugh web)
   DONE-can we do one runner/pyiodid per open frame so that one frame running slowt doesn't stop others from running, that's probably esaier??
   DONE-did you add the message indicating deferred stuff is running in a frame or no I thought we added it but I don't see it in the web versionyet
+DONE-cut_uniform_finger_splice_joint -> cut_uniform_finger_splice_joint_on_coaxial_matched_timbers
+DONE-update Lapped gooseneck website docs to have non trivial lap
+DONE-add front/top face labels onto the joint docs site
+DONE-restyle the joint docs so they look prettier
+DONE-do the japanese joint rename and documentation thingy
+DONE-do one more splice joint
+DONE-makwe gooseneck example less phallic (website docs too)
+DONE-reply to reddit friend
 
+
+-share japanese joints on reddit
+
+-fix image on github readme...
+-mobile
+  -Tree view should be more compact in mobile , needs a back button
+  -Prompt agent box should have a little x for mobile
+  -Print agent box should have a little (context) thingy when it shows up in chat, do that for images too
+  -Allow resizing the agent panel
+  -Maybe some way to jump to last user prompt
+  -Make chat Ui more compact somehow?? Taking up lots of vertical space
+-add stub tenons to half lapped splice joints (create a helper class for configuring and allow multiple stub tenons)
+-nuki end joint should be renamed to otoshi kama or half dovetalied and wedged mortise and tenon joint
+-do the yose ari hozo shiguchi or blind housed dovetail joint
+-maybe do some gable board demos or whatever
+
+
+-rename new spilce joints you added to be consistent
 -have agent finishy our joint authoring skill
 -rewrite drawing skill..
 -update instructions for which splice joint to use yee
