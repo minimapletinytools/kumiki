@@ -14,12 +14,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - Japanese name aliases: `cut_koshikake_kama_tsugi` / `cut_腰掛鎌継ぎ` (lapped gooseneck), `cut_ari_otoshi` / `cut_蟻落し`
   (drop-in dovetail), `cut_oire_shiguchi` / `cut_大入れ仕口` (drop-in housing), `cut_sage_kama` / `cut_下げ鎌` (nuki end),
-  and `cut_hako_aikaki_shachi_sen_shiguchi` beside the `shikuchi` spelling. Each has a `cut_basic_` form.
+  and `cut_hako_aikaki_shachi_sen_shiguchi`. Each has a `cut_basic_` form.
 - Every Japanese-named joint also has a full alias that keeps `practice_` and the arrangement postfix, with `_joint` after a
   name that doesn't end in tsugi: `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
   `cut_practice_isuka_tsugi_on_coaxial_matched_timbers`.
 - Deprecated the `_tsugi_joint_` aliases (`cut_kanawa_tsugi_joint_on_aligned_timbers`, `cut_koshikake_kama_tsugi_joint_on_aligned_timbers`
   and their Japanese-script and `cut_basic_` forms): use the same name without `_joint`.
+- Deprecated `cut_ari_shiguchi` / `cut_蟻仕口` (use `cut_ari_otoshi` / `cut_蟻落し`) and the `cut_hako_aikaki_shachi_sen_shikuchi`
+  spelling (use `..._shiguchi`).
 - `cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
   a gooseneck on every face, sliding together across the section's diagonal, with optional stubs at the long edges. Also `cut_basic_practice_...`,
   and the aliases `cut_shiho_kama_tsugi` and `cut_四方鎌継ぎ`.

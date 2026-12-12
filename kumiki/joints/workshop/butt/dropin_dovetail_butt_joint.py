@@ -6,6 +6,7 @@ from __future__ import annotations
 from kumiki.construction import arrangement_check, arrangement_error
 
 from dataclasses import replace
+from typing_extensions import deprecated
 from typing import Optional, Union
 
 from kumiki.timber import (
@@ -268,8 +269,8 @@ def cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
 
 
 # Aliases for Japanese joint functions
-cut_蟻仕口 = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
-cut_ari_shiguchi = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
+cut_蟻仕口 = deprecated("use cut_蟻落し instead")(cut_dropin_dovetail_butt_joint_on_face_aligned_timbers)
+cut_ari_shiguchi = deprecated("use cut_ari_otoshi instead")(cut_dropin_dovetail_butt_joint_on_face_aligned_timbers)
 cut_蟻落し = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_ari_otoshi = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_蟻落し_joint_on_face_aligned_timbers = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers

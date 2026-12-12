@@ -4,6 +4,7 @@ Kumiki - Mitered and keyed lap joint (Hako Aikaki Shachi Sen Shiguchi) construct
 
 from kumiki.construction import arrangement_error
 from dataclasses import replace
+from typing_extensions import deprecated
 from typing import Optional, List
 
 from kumiki.timber import *
@@ -496,4 +497,4 @@ cut_箱相欠き車知栓仕口 = cut_mitered_and_keyed_lap_joint_on_plane_align
 cut_hako_aikaki_shachi_sen_shiguchi = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 cut_箱相欠き車知栓仕口_joint_on_plane_aligned_timbers = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 cut_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
-cut_hako_aikaki_shachi_sen_shikuchi = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_hako_aikaki_shachi_sen_shikuchi = deprecated("use cut_hako_aikaki_shachi_sen_shiguchi instead")(cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers)

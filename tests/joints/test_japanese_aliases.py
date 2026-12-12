@@ -41,6 +41,18 @@ def test_joint_and_its_basic_version_answer_to_both_names(function):
     "cut_腰掛鎌継ぎ_joint_on_aligned_timbers",
 ])
 def test_tsugi_joint_alias_is_deprecated_for_the_one_without_joint(old):
-    new = old.replace("_joint_on_", "_on_")
+    assert_deprecated_for(old, old.replace("_joint_on_", "_on_"))
+
+
+@pytest.mark.parametrize("old, new", [
+    ("cut_ari_shiguchi", "cut_ari_otoshi"),
+    ("cut_蟻仕口", "cut_蟻落し"),
+    ("cut_hako_aikaki_shachi_sen_shikuchi", "cut_hako_aikaki_shachi_sen_shiguchi"),
+])
+def test_superseded_name_is_deprecated_for_the_current_one(old, new):
+    assert_deprecated_for(old, new)
+
+
+def assert_deprecated_for(old, new):
     assert getattr(kumiki, old).__deprecated__ == f"use {new} instead"
     assert getattr(kumiki, old).__wrapped__ is getattr(kumiki, new)

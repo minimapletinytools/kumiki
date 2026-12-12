@@ -1,6 +1,6 @@
 # Last checked on kumiki 0.9.0
 """
-Drop-in Dovetail Butt Joint Patterns (蟻仕口 / Ari Shiguchi)
+Drop-in Dovetail Butt Joint Patterns (蟻落し / Ari Otoshi)
 """
 
 __title__ = {"en": "Drop-in dovetail butt joint", "ja": "蟻落し"}
@@ -41,7 +41,7 @@ OPTIONS = kiwari(
 @pattern('butt/cut_dropin_dovetail_butt_joint_on_face_aligned_timbers', name={"en": "Drop-in dovetail butt joint", "ja": "蟻落し"}, kiwari=OPTIONS)
 def create_dovetail_butt_joint_example(k: Optional[Kiwari]=None, *, position: Optional[V3]=None) -> Frame:
     """
-    Create a dovetail butt joint (蟻仕口 / Ari Shiguchi) using canonical 4"x5"x4' timbers.
+    Create a dovetail butt joint (蟻落し / Ari Otoshi) using canonical 4"x5"x4' timbers.
     """
     k = OPTIONS.resolve(k)
     use_round_timbers = k.flag("round_timbers")
@@ -68,7 +68,7 @@ def create_dovetail_butt_joint_example(k: Optional[Kiwari]=None, *, position: Op
 
     frame = Frame.from_joints(
         [joint],
-        name="Dovetail Butt Joint Example (蟻仕口 / Ari Shiguchi)"
+        name="Dovetail Butt Joint Example (蟻落し / Ari Otoshi)"
     )
 
     return frame
