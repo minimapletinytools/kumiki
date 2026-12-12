@@ -882,7 +882,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "e30ba6425bf030d44fcf449453baac8eb7c47e1ec848f2f6d1da4c9e1ba815fe",
+      "sha256": "b931a85dbd60334e42c667363ba8ec5e8e8bdf9fc86e92fd701c8c69dead02a0",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -5646,7 +5646,7 @@
         ]
       },
       "relative_path": "splice/blind_dadoed_and_rebated_scarf_joint_patterns.py",
-      "sha256": "b0635e8db70f23725318e2d5fcb872720ac87155cfee257e1a43481f4c2cd3d0",
+      "sha256": "9f9a07bf3a089d50e0ef7387211b51b6f351a60a63761203f579e1c678397ca1",
       "title": {
         "en": "Blind dadoed and rebated scarf",
         "ja": "\u96a0\u3057\u91d1\u8f2a\u7d99\u304e"
@@ -7615,7 +7615,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-12T18:14:50.961484+00:00",
+  "generated_at": "2026-12-12T21:49:58.387007+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

@@ -6,7 +6,7 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
-from kumiki import CutTimber, FeatureLabel, Frame, Measure, TimberFace, TimberLongFace, create_v2, create_v3, mm
+from kumiki import CutTimber, FeatureLabel, Frame, Measure, TimberFace, TimberLongFace, create_v2, create_v3, inches, mm
 from kumiki.csg.cutcsg import OwnedFeatureHit, SolidUnion, adopt_csg
 from kumiki.csg.feature_paths import FeatureHandle, find_csg_by_labels, find_feature, nominal_face_feature
 from kumiki.drawings.kigumi_measuring_helpers import world_geometry
@@ -808,18 +808,19 @@ def sumi_niho_kama(joint, faces=()):
     return root
 
 def kakushi_arrangement():
-    """Return the canonical splice timbers with the scarf showing on the front and upward faces."""
-    return replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT,
-                   top_face_on_timber1=TimberLongFace.RIGHT)
+    """Return 3.5"x5.5" splice timbers with the scarf showing on the 5.5" front face and the 3.5" upward face."""
+    timbers = create_canonical_example_splice_joint_timbers(timber_size=create_v2(inches(11, 2), inches(7, 2)))
+    return replace(timbers, front_face_on_timber1=TimberLongFace.FRONT, top_face_on_timber1=TimberLongFace.RIGHT)
 
 
 def offset_kakushi_example():
     """Cut the basic blind scarf proportions with the joint center inset and the middle cut off the centerline."""
     arrangement = kakushi_arrangement()
     height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
+    depth = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT)
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         arrangement, rebated_shoulder_depth=height / 5, scarf_length=4 * height, dado_depth=height / 5,
-        joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=height / 8,
+        joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=depth / 8,
     )
 
 
@@ -844,7 +845,9 @@ def kakushi(joint, faces=()):
 
     root = sheet('Blind dadoed and rebated scarf', 'Scarf profile on the front face, middle cut on the top face, and both cut ends.', rows=2)
     face = depth / 2
-    view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+    # The scarf is four heights long; leave a height of timber either side.
+    field = 6 * height
+    view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=field,
                           labels=feature_labels(first, faces))
     annotate(view, 'scarf_length', (at(-half, 0, face), at(half, 0, face)), project, 96)
     annotate(view, 'dado_depth', (at(-half, height / 2, face), at(-half + dado, height / 2, face)), project, 24, (500, 160))
@@ -855,13 +858,13 @@ def kakushi(joint, faces=()):
     annotate(view, 'rebated_shoulder_depth', (at(near[0], near[1], face), at(far[0], far[1], face)), project, -30, (190, 120))
     annotate(view, 'joint_center_relative_to_timber1_end', (at(0, -height / 2, face), at(-height, -height / 2, face)),
              project, -40, (330, 350))
-    view, project = panel(root, 1, 'Middle cut · top face', first, PLAN, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+    view, project = panel(root, 1, 'Middle cut · top face', first, PLAN, center, [], field_width=field,
                           up_hint=(0, 1, 0), labels=feature_labels(first, faces))
     annotate(view, 'middle_cut_lateral_offset', (at(half / 2, height / 2, 0), at(half / 2, height / 2, -offset)), project, 30,
              (150, 110))
-    panel(root, 2, 'Timber 1 · from behind and below', first, BELOW, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+    panel(root, 2, 'Timber 1 · from behind and below', first, BELOW, center, [], field_width=field,
           labels=feature_labels(first, faces))
-    panel(root, 3, 'Timber 2 · housing', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+    panel(root, 3, 'Timber 2 · housing', second, FRONT_LEFT, center, [], field_width=field,
           labels=feature_labels(second, faces))
     return root
 
