@@ -24,21 +24,74 @@ daimochi tsugi: often used on wall plate,s and tie beams
 Sumi nihō kama-tsugi (隅二方鎌継ぎ)
 diagonal gooseneck splice joint
 exact same parameters as the 4 sided one, the stub only shows up on the outer diagonals where the gooseneck profile is note. the gooseneck profile is cut diagonally but still measured in its own profile plane
-
+-------
 kakushi kanawa tsugi
 blind dadoed and rebated scarf joint
 
 the arguments for this one should be very similar to the regular kanawi tsugi arguments.
-
-arrangement: SpliceJointArrangement,
-scarf_length: # measured from shoulder to shoulder (does not include the "stubs")
-timber1_shoulder_position_from_timhber1_end
-stub_start_distance_from_outside # the distance from the outside face where the stub starts,
-diagonal_end_from_top_face # where the start of the diagonal cut is made from the top face measured at the shoulder, symmetric
-
+the dado depth is once again determined by the scarf angle, and we use a uniform dado thickness for both sides
+the dado depth can not be override that was mistake, so there is only the rebated shoulder depth that determines the daded depth
+by default the middle cut on the top face is on the centerline but it can be adjusted laterally with an argument, in this case + is away from front face and - is towards front face
 # timber1 has the pointy half and timber2 has the "Housing" half.
 #front face on timber 1 has the diagonal cut, and top face has the lengthwise parallel cut,
-# the top cut is always on the centerline
+
+arrangement: SpliceJointArrangement
+
+
+------
+shiho kama tsugi
+cut_practice_four_sided_gooseneck_with_stubs_splice_joint(
+  arrangement: SpliceJointArrangement,
+  gooseneck_length: Numeric # measured from shoulder to tip of gooseneck)
+  timber1_shouder_position_from_timber1_end: Numeric
+  gooseneck_small_width: Numeric,
+  gooseneck_large_width: Numeric,
+  gooseneck_depth: NUmeric
+  stub_depth: Numeric
+  stub_width: Numeric # measured in the face axis and identical width on all faces, buth the acutal width is going to be wider than this as these "stubs" run diagonally from corner to corner
+
+# assert timbers are coaxial 
+# assert timbers are matched (see concepts.md)
+# assert gooseneck depth is smaller than gooseneck length, small width smaller than large width, large width smaller than timber dimensions
+# determhine gooseneck orientation based of front/top face on timebr 1
+
+--------
+
+isuka tusgi
+
+cut_pracitce_double_faced_halved rebated and obilque_scarf_joint_on_coaxial_matched_timbers(
+    ;arrangement: SpliceJointArrangement,
+    scarf_length: NUmeric,
+    timber1_valley_position_from_timber1_end: Numeric
+# assert timbers are coaxial 
+# assert timbers are matched (see concepts.md)
+# the diagonal cut is on front_Sface_on_timber1 and the longer side of the diagonal cut is towards top_face_on_timber1
+
+------
+cut_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointArrangement,
+    scarf_length: NUmeric
+    timber1_valley_position_from_timber1_end: Numeric
+)
+
+# assert timbers are coaxial 
+# assert timbers are matched (see concepts.md)
+
+
+-------
+cut_practice_diagonal_keyed_splice_joint_with_blind_stub_tenons(
+  arrangement: SpliceJointArrangement,
+  diagonal: TimberLongEdge, # FRONT_RIGHT and BACK_LEFT are the same etc
+  lap_length: Numeric
+  key_size: V2, # swap dimensions to change the key orientation
+  stub_tenon_width: Numeric,
+  stub_tenon_depth: Numeric,
+  stub_tenon_distance_from_timber_1_faces: Numeric,nn
+
+)
+
+# all measurements are done relative to the centerline of timber_1
+# assert timbers are parallel
 
 
 :: 12/6/2026 rex message
@@ -231,8 +284,8 @@ DONE-do one more splice joint
 DONE-makwe gooseneck example less phallic (website docs too)
 DONE-reply to reddit friend
 
--update japanese splice joints to be measured relative to splice center
--update kanawa tsugi dado_depth to be based on rebate depth
+DONE-update japanese splice joints to be measured relative to splice center
+DONE-update kanawa tsugi dado_depth to be based on rebate depth
 -share japanese joints on reddit
 
 -fix image on github readme...
