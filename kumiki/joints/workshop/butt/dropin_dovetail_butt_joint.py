@@ -1,5 +1,5 @@
 """
-Kumiki - Drop-in dovetail butt joint construction functions (蟻仕口 / Ari Shiguchi)
+Kumiki - Drop-in dovetail butt joint construction functions (蟻落し / Ari Otoshi)
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ def cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     dovetail_depth: Optional[Numeric] = None,
 ) -> Joint:
     """
-    Creates a dovetail butt joint (蟻継ぎ / Ari Tsugi) between two orthogonal timbers.
+    Creates a drop-in dovetail butt joint (蟻落し / Ari Otoshi) between two orthogonal timbers.
 
     This is a traditional Japanese timber joint where a dovetail-shaped tenon on one timber
     fits into a matching dovetail socket on another timber. The dovetail shape provides
@@ -270,3 +270,5 @@ def cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
 # Aliases for Japanese joint functions
 cut_蟻仕口 = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_ari_shiguchi = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
+cut_蟻落し = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
+cut_ari_otoshi = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers

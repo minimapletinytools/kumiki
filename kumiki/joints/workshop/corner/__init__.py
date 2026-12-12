@@ -21,6 +21,7 @@ from .plain_corner_lap_joint import (
 from .mitered_and_keyed_lap_joint import (
     cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
     cut_箱相欠き車知栓仕口,
+    cut_hako_aikaki_shachi_sen_shiguchi,
     cut_hako_aikaki_shachi_sen_shikuchi,
 )
 from .dovetail_corner_joint import (
@@ -40,6 +41,7 @@ __all__ = [
     "cut_plain_corner_lap_joint_on_plane_aligned_timbers",
     "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers",
     "cut_箱相欠き車知栓仕口",
+    "cut_hako_aikaki_shachi_sen_shiguchi",
     "cut_hako_aikaki_shachi_sen_shikuchi",
     "SingleDovetailSizeParameter",
     "cut_dovetail_corner_joint",

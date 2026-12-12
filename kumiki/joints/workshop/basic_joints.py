@@ -771,7 +771,7 @@ def cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbe
 
 def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimberArrangement) -> Joint:
     """
-    Cut the end of a nuki into a post as a wedged half dovetail, sized from the timbers.
+    Cut the end of a nuki into a post as a wedged half dovetail (下げ鎌 / Sage Kama), sized from the timbers.
 
     The nuki goes 2/3 of the way into the post and is undercut by 1/5 of its height. The wedge
     tapers at the undercut's slope and sticks out the back by 1/5 of the nuki's height. If
@@ -802,6 +802,10 @@ def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimbe
 # ============================================================================
 # Japanese Joint Wrappers
 # ============================================================================
+
+cut_basic_下げ鎌 = cut_basic_nuki_end_joint_on_face_aligned_timbers
+cut_basic_sage_kama = cut_basic_nuki_end_joint_on_face_aligned_timbers
+
 
 def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     gooseneck_timber: TimberLike,
@@ -853,6 +857,10 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     )
 
 
+cut_basic_腰掛鎌継ぎ = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
+cut_basic_koshikake_kama_tsugi = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
+
+
 def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     arrangement: ButtJointTimberArrangement, *, receiving_timber_shoulder_inset: Numeric = scalar(0),
 ) -> Joint:
@@ -866,6 +874,10 @@ def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     return cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
         arrangement, receiving_timber_shoulder_inset=receiving_timber_shoulder_inset,
         dovetail_length=width / 2, dovetail_small_width=width / 2, dovetail_angle=atan(scalar(1, 6)))
+
+
+cut_basic_蟻落し = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
+cut_basic_ari_otoshi = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
 
 
 def cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(
@@ -915,11 +927,15 @@ def cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(
     )
 
 
+cut_basic_大入れ仕口 = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
+cut_basic_oire_shiguchi = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
+
+
 def cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     arrangement: CornerJointTimberArrangement,
 ) -> Joint:
     """
-    Creates a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi) with default proportions.
+    Creates a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi) with default proportions.
 
     Combines a miter cut with interlocking finger laps on the inside of the corner for
     mechanical strength. All lap and key dimensions are auto-calculated. For full control,
@@ -939,6 +955,10 @@ def cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     return cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         arrangement=arrangement
     )
+
+
+cut_basic_箱相欠き車知栓仕口 = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_basic_hako_aikaki_shachi_sen_shiguchi = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 
 
 def cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(

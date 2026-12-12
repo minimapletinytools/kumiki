@@ -189,3 +189,8 @@ def cut_dropin_housed_butt_joint_on_face_aligned_timbers(
         ticket=JointTicket(joint_type="housed_butt"),
         jointAccessories={},
     )
+
+
+# Aliases for Japanese joint functions
+cut_大入れ仕口 = cut_dropin_housed_butt_joint_on_face_aligned_timbers
+cut_oire_shiguchi = cut_dropin_housed_butt_joint_on_face_aligned_timbers

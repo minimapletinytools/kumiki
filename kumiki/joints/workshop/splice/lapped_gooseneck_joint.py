@@ -301,3 +301,5 @@ def cut_lapped_gooseneck_joint_on_aligned_timbers(
 # Aliases for Japanese joint functions
 cut_腰掛鎌継ぎ_joint_on_aligned_timbers = cut_lapped_gooseneck_joint_on_aligned_timbers
 cut_koshikake_kama_tsugi_joint_on_aligned_timbers = cut_lapped_gooseneck_joint_on_aligned_timbers
+cut_腰掛鎌継ぎ = cut_lapped_gooseneck_joint_on_aligned_timbers
+cut_koshikake_kama_tsugi = cut_lapped_gooseneck_joint_on_aligned_timbers
