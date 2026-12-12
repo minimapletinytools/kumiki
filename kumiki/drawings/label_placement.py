@@ -7,7 +7,7 @@ Any other plane is marked where a dimension would attach to it.
 """
 
 from dataclasses import dataclass
-from typing import Callable, Optional, Sequence, Tuple
+from typing import Callable, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -114,7 +114,7 @@ def _hits(box: Box, points) -> bool:
 def place_label(
     label: FeatureLabel,
     project: Callable[[np.ndarray], np.ndarray],
-    toward: Sequence[float],
+    toward: Union[Sequence[float], np.ndarray],
     bounds: Box,
     *,
     body: Optional[CutCSG] = None,

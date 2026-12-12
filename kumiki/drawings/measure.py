@@ -1094,7 +1094,8 @@ class FeatureLabel:
 
     anchor: 'FeatureHandle'
     text: str
-    placement: Placement = field(default_factory=Auto)
+    #: Always `Auto`; None means the same.
+    placement: Optional[Placement] = field(default_factory=Auto)
 
     def __post_init__(self):
         if self.placement is None:

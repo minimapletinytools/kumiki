@@ -103,6 +103,8 @@ def render_view(members, ghosts, camera, width, height, *args, appearances=None,
             color = _hex(_rgb(CUT_SURFACE if cut else STOCK_SURFACE) * (1 - SHADE * (1 - lit)))
             ET.SubElement(group, "path", d=path, fill=color, stroke=color, attrib={"stroke-width": "0.5"})
     edges = base.find("g[@class='edges']")
+    if edges is None:
+        raise ValueError("render_svg_view drew no edges group")
     for group in edges.iter("g"):
         if "stroke" in group.attrib:
             group.set("stroke", INK)
