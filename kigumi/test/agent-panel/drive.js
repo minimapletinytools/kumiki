@@ -197,13 +197,15 @@ app.whenReady().then(async () => {
             window.postMessage({ type: 'shell-ui:form', form: 'phone' }, '*');
             await sheet(true);
             messages.scrollTop = messages.scrollHeight;
+            messages.dispatchEvent(new Event('scroll'));
             await tick();
             await sheet(false);
             await sheet(true);
             const atEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
             messages.scrollTop = 500;
-            // The scroll is heard a frame or more later.
-            for (let waited = 0; button.hidden && waited < 2000; waited += 50) await new Promise((resolve) => setTimeout(resolve, 50));
+            // A hidden window may not draw a frame, so may not say it scrolled.
+            messages.dispatchEvent(new Event('scroll'));
+            await tick();
             await sheet(false);
             await sheet(true);
             const kept = { top: messages.scrollTop, button: !button.hidden };
