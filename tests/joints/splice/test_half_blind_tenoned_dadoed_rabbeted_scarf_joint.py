@@ -52,10 +52,10 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         front_face_on_timber1 = arrangement.front_face_on_timber1
         assert front_face_on_timber1 is not None
 
-        SL, DD, DH, RSD, STW = inches(10), inches(1), inches(1.5), inches(1), inches(1.5)
+        SL, DD, RSD, STW = inches(10), inches(1), inches(1), inches(1.5)
         joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
             arrangement=arrangement,
-            rebated_shoulder_depth=RSD, scarf_length=SL, dado_depth=DD, dado_height=DH,
+            rebated_shoulder_depth=RSD, scarf_length=SL, dado_depth=DD,
             stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(STW), joint_center_relative_to_timber1_end=overlap,
         )
 
@@ -159,13 +159,13 @@ class TestRebatedObliqueAndDadoedScarfJoint:
             front_face_on_timber1=TimberLongFace.RIGHT,
         )
 
-        SL, DD, DH, SSD, STW = inches(10), inches(1), inches(1.5), inches(1), inches(1.5)
+        SL, DD, SSD, STW = inches(10), inches(1), inches(1), inches(1.5)
 
         # 1. Backward-compatible function name with old argument name stepped_shoulder_depth
         with pytest.warns(FutureWarning, match="stub_tenon_width is deprecated"):
             joint_old = cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
                 arrangement=arrangement,
-                stepped_shoulder_depth=SSD, scarf_length=SL, dado_depth=DD, dado_height=DH,
+                stepped_shoulder_depth=SSD, scarf_length=SL, dado_depth=DD,
                 stub_tenon_width=STW, joint_center_relative_to_timber1_end=overlap,
             )
         assert len(joint_old.cuttings) == 2
@@ -231,3 +231,13 @@ class TestRebatedObliqueAndDadoedScarfJoint:
 
         assert timber2_has(expected_height - eps)
         assert not timber2_has(expected_height + eps)
+
+    def test_dado_height_is_deprecated(self):
+        from dataclasses import replace
+        from kumiki.example_shavings import create_canonical_example_splice_joint_timbers
+        arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
+        with pytest.warns(FutureWarning, match="dado_height is deprecated"):
+            cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+                arrangement, rebated_shoulder_depth=inches(1), scarf_length=inches(10),
+                dado_depth=inches(1), dado_height=inches(3, 2),
+            )

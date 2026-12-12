@@ -9,7 +9,9 @@ import pytest
 from kumiki import *
 from kumiki.example_shavings import create_canonical_example_splice_joint_timbers
 
-SL, DD, DH = inches(10), inches(1), inches(3, 2)
+SL, DD = inches(10), inches(1)
+# The default dado height: the rebate, 1", over cos(scarf angle).
+DH = inches(1) * SL / (2 * sqrt((SL / 2) ** 2 - (inches(1) / 2) ** 2))
 
 
 def test_single_and_multi_stub_tenon_positions():
@@ -39,7 +41,7 @@ def _owners(joint, point):
 def _kanawa(stubs=None, **kwargs):
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-        arrangement, rebated_shoulder_depth=inches(1), scarf_length=SL, dado_depth=DD, dado_height=DH,
+        arrangement, rebated_shoulder_depth=inches(1), scarf_length=SL, dado_depth=DD,
         stub_tenons=stubs, **kwargs)
     return arrangement, joint
 

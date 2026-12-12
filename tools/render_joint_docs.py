@@ -491,7 +491,7 @@ def offset_scarf_example():
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     width = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right())
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-        arrangement, scarf_length=4 * width, rebated_shoulder_depth=width / 5, dado_height=width / 5,
+        arrangement, scarf_length=4 * width, rebated_shoulder_depth=width / 5,
         dado_depth=width / 5, stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width / 5), joint_center_relative_to_timber1_end=width,
     )
 
