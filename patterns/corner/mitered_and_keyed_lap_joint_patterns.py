@@ -1,6 +1,6 @@
 # Last checked on kumiki 0.9.0
 """
-Mitered and Keyed Lap Joint Patterns (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi)
+Mitered and Keyed Lap Joint Patterns (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi)
 """
 
 __title__ = {"en": "Mitered and keyed lap joints", "ja": "箱相欠き車知栓仕口"}
@@ -20,7 +20,7 @@ pattern_folders(KUMIKI_PATTERN_FOLDERS)
 @pattern('corner/mitered_and_keyed_lap_joint/cut_mitered_and_keyed_lap_joint_90', name={"en": "At 90°", "ja": "90°"})
 def create_mitered_and_keyed_lap_joint_example(position: Optional[V3]=None) -> Frame:
     """
-    Create a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi)
+    Create a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi)
     using canonical 4"x5"x4' timbers at 90 degrees.
     """
     arrangement = create_canonical_example_right_angle_corner_joint_timbers(position=position)
@@ -44,7 +44,7 @@ def create_mitered_and_keyed_lap_joint_example(position: Optional[V3]=None) -> F
     
     frame = Frame.from_joints(
         [joint],
-        name="Mitered and Keyed Lap Joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi)"
+        name="Mitered and Keyed Lap Joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi)"
     )
     
     return frame
@@ -77,7 +77,7 @@ def create_mitered_and_keyed_lap_joint_130deg_example(position: Optional[V3]=Non
     
     frame = Frame.from_joints(
         [joint],
-        name="Mitered and Keyed Lap Joint - 130° (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi)"
+        name="Mitered and Keyed Lap Joint - 130° (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi)"
     )
     
     return frame

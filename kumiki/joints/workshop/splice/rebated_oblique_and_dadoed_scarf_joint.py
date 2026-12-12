@@ -11,6 +11,9 @@ from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
     cut_金輪継ぎ,
     cut_かなわつぎ_joint_on_aligned_timbers,
     cut_かなわつぎ,
+    cut_kanawa_tsugi_on_aligned_timbers,
+    cut_金輪継ぎ_on_aligned_timbers,
+    cut_かなわつぎ_on_aligned_timbers,
 )
 
 __all__ = [
@@ -22,4 +25,7 @@ __all__ = [
     "cut_金輪継ぎ",
     "cut_かなわつぎ_joint_on_aligned_timbers",
     "cut_かなわつぎ",
+    "cut_kanawa_tsugi_on_aligned_timbers",
+    "cut_金輪継ぎ_on_aligned_timbers",
+    "cut_かなわつぎ_on_aligned_timbers",
 ]

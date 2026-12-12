@@ -1248,7 +1248,7 @@ if __name__ == "__main__":
     print(f"  - Spacing: Evenly spaced with equal gaps")
     print(f"  - Position: Tops flush with tops of mudsills")
     print(f"  - No stickout (flush with mudsills lengthwise)")
-    print(f"  - Joined with lapped dovetail butt joints (蟻仕口) at both ends")
+    print(f"  - Joined with lapped dovetail butt joints (蟻落し) at both ends")
     print(f"    - Dovetail: 1.5\" to 2\" wide, 2\" long, 2\" deep")
     print(f"    - Shoulder inset: 0.5\" on mudsills")
     print(f"Rafters: 5 (running from back to front on top plates)")
