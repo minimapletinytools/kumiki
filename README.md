@@ -22,7 +22,7 @@
   <a href="https://discord.gg/cQhUG7WJ8"><img alt="Discord" src="https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
-![A tiny house frame designed in Kumiki](tinyhouse120.png)
+![A timber frame designed in Kumiki](docs/assets/readme-frame.jpg)
 
 kumiki is a **programmatic** CAD library for timber framing and woodworking. Designs are written as programs which are flexible, parametric, and precise.
 
