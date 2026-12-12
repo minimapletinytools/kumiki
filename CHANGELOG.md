@@ -12,23 +12,22 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- Japanese name aliases: `cut_koshikake_kama_tsugi` / `cut_腰掛鎌継ぎ` (lapped gooseneck), `cut_ari_otoshi` / `cut_蟻落し`
-  (drop-in dovetail), `cut_oire_shiguchi` / `cut_大入れ仕口` (drop-in housing), `cut_sage_kama` / `cut_下げ鎌` (nuki end),
-  and `cut_hako_aikaki_shachi_sen_shiguchi`. Each has a `cut_basic_` form.
-- Every Japanese-named joint also has a full alias that keeps `practice_` and the arrangement postfix, with `_joint` after a
-  name that doesn't end in tsugi: `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
-  `cut_practice_isuka_tsugi_on_coaxial_matched_timbers`.
-- Deprecated the `_tsugi_joint_` aliases (`cut_kanawa_tsugi_joint_on_aligned_timbers`, `cut_koshikake_kama_tsugi_joint_on_aligned_timbers`
-  and their Japanese-script and `cut_basic_` forms): use the same name without `_joint`.
-- Deprecated `cut_ari_shiguchi` / `cut_蟻仕口` (use `cut_ari_otoshi` / `cut_蟻落し`) and the `cut_hako_aikaki_shachi_sen_shikuchi`
-  spelling (use `..._shiguchi`).
+- Japanese name aliases that keep `practice_` and the arrangement postfix, with `_joint` after a name that doesn't end in tsugi:
+  `cut_koshikake_kama_tsugi_on_aligned_timbers`, `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
+  `cut_oire_shiguchi_joint_on_face_aligned_timbers`, `cut_sage_kama_joint_on_face_aligned_timbers`,
+  `cut_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers`, `cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers`.
+  Each also in Japanese script and with a `cut_basic_` form.
+- Deprecated the Japanese aliases that don't follow that form; each names its replacement: the `_tsugi_joint_` ones
+  (`cut_kanawa_tsugi_joint_on_aligned_timbers`, `cut_koshikake_kama_tsugi_joint_on_aligned_timbers`), the ones without a postfix
+  (`cut_kanawa_tsugi`, `cut_shiho_isuka_tsugi`, `cut_箱相欠き車知栓仕口`), `cut_ari_shiguchi` / `cut_蟻仕口`, and the
+  `cut_hako_aikaki_shachi_sen_shikuchi` spelling.
 - `cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
   a gooseneck on every face, sliding together across the section's diagonal, with optional stubs at the long edges. Also `cut_basic_practice_...`,
-  and the aliases `cut_shiho_kama_tsugi` and `cut_四方鎌継ぎ`.
+  and the aliases `cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers` and `cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers`.
 - `extrude_profile_obliquely` in the shavings: convex polygons drawn on one plane and swept along a direction not square to it.
 - `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers` (いすか継ぎ / Isuka Tsugi):
   a scarf halved through its thickness with each half cut on the opposite diagonal. Also `cut_basic_practice_...`,
-  and the aliases `cut_isuka_tsugi` and `cut_いすか継ぎ`.
+  and the aliases `cut_practice_isuka_tsugi_on_coaxial_matched_timbers` and `cut_practice_いすか継ぎ_on_coaxial_matched_timbers`.
 
 ## [kumiki 0.9.16] - 2026-12-10
 

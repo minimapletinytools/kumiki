@@ -269,9 +269,7 @@ def cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
 
 
 # Aliases for Japanese joint functions
-cut_蟻仕口 = deprecated("use cut_蟻落し instead")(cut_dropin_dovetail_butt_joint_on_face_aligned_timbers)
-cut_ari_shiguchi = deprecated("use cut_ari_otoshi instead")(cut_dropin_dovetail_butt_joint_on_face_aligned_timbers)
-cut_蟻落し = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
-cut_ari_otoshi = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
+cut_蟻仕口 = deprecated("use cut_蟻落し_joint_on_face_aligned_timbers instead")(cut_dropin_dovetail_butt_joint_on_face_aligned_timbers)
+cut_ari_shiguchi = deprecated("use cut_ari_otoshi_joint_on_face_aligned_timbers instead")(cut_dropin_dovetail_butt_joint_on_face_aligned_timbers)
 cut_蟻落し_joint_on_face_aligned_timbers = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_ari_otoshi_joint_on_face_aligned_timbers = cut_dropin_dovetail_butt_joint_on_face_aligned_timbers

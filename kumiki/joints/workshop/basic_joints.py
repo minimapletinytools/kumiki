@@ -597,10 +597,10 @@ def cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     )
 
 
-cut_basic_shiho_isuka_tsugi = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_shiho_isuka_tsugi = deprecated("use cut_basic_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers instead")(cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers)
 cut_basic_practice_四方いすか継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
 cut_basic_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_basic_四方いすか継ぎ = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_四方いすか継ぎ = deprecated("use cut_basic_practice_四方いすか継ぎ_on_coaxial_matched_timbers instead")(cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers)
 
 
 def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
@@ -625,10 +625,8 @@ def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_co
     )
 
 
-cut_basic_isuka_tsugi = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
 cut_basic_practice_いすか継ぎ_on_coaxial_matched_timbers = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
 cut_basic_practice_isuka_tsugi_on_coaxial_matched_timbers = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_basic_いすか継ぎ = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
 
 
 def cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
@@ -662,22 +660,20 @@ def cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_m
     )
 
 
-cut_basic_shiho_kama_tsugi = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
 cut_basic_practice_四方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
 cut_basic_practice_shiho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
-cut_basic_四方鎌継ぎ = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
 
 
 cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
 cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_kanawa_tsugi = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
 cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
 cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
 cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
 cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
 cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
 
 
 # ============================================================================
@@ -812,8 +808,6 @@ def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimbe
 # Japanese Joint Wrappers
 # ============================================================================
 
-cut_basic_下げ鎌 = cut_basic_nuki_end_joint_on_face_aligned_timbers
-cut_basic_sage_kama = cut_basic_nuki_end_joint_on_face_aligned_timbers
 cut_basic_下げ鎌_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
 cut_basic_sage_kama_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
 
@@ -868,8 +862,6 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     )
 
 
-cut_basic_腰掛鎌継ぎ = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
-cut_basic_koshikake_kama_tsugi = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
 cut_basic_腰掛鎌継ぎ_on_aligned_timbers = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
 cut_basic_koshikake_kama_tsugi_on_aligned_timbers = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
 
@@ -889,8 +881,6 @@ def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
         dovetail_length=width / 2, dovetail_small_width=width / 2, dovetail_angle=atan(scalar(1, 6)))
 
 
-cut_basic_蟻落し = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
-cut_basic_ari_otoshi = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_basic_蟻落し_joint_on_face_aligned_timbers = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_basic_ari_otoshi_joint_on_face_aligned_timbers = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
 
@@ -942,8 +932,6 @@ def cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(
     )
 
 
-cut_basic_大入れ仕口 = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
-cut_basic_oire_shiguchi = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
 cut_basic_大入れ仕口_joint_on_face_aligned_timbers = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
 cut_basic_oire_shiguchi_joint_on_face_aligned_timbers = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
 
@@ -974,8 +962,6 @@ def cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     )
 
 
-cut_basic_箱相欠き車知栓仕口 = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
-cut_basic_hako_aikaki_shachi_sen_shiguchi = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 cut_basic_箱相欠き車知栓仕口_joint_on_plane_aligned_timbers = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 cut_basic_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 

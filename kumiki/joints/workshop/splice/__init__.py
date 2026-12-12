@@ -14,8 +14,6 @@ from .lapped_gooseneck_joint import (
     cut_lapped_gooseneck_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_joint_on_aligned_timbers,
     cut_koshikake_kama_tsugi_joint_on_aligned_timbers,
-    cut_腰掛鎌継ぎ,
-    cut_koshikake_kama_tsugi,
     cut_腰掛鎌継ぎ_on_aligned_timbers,
     cut_koshikake_kama_tsugi_on_aligned_timbers,
 )
@@ -44,31 +42,23 @@ from .four_face_oblique_scarf_joint import (
 )
 from .double_faced_halved_oblique_scarf_joint import (
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
-    cut_isuka_tsugi,
     cut_practice_いすか継ぎ_on_coaxial_matched_timbers,
     cut_practice_isuka_tsugi_on_coaxial_matched_timbers,
-    cut_いすか継ぎ,
 )
 from .four_sided_gooseneck_splice_joint import (
     cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
-    cut_shiho_kama_tsugi,
     cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers,
     cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers,
-    cut_四方鎌継ぎ,
 )
 
 __all__ = [
     "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
-    "cut_shiho_kama_tsugi",
     "cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers",
     "cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers",
-    "cut_四方鎌継ぎ",
     "SpliceLapStubTenonParameters",
     "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "cut_isuka_tsugi",
     "cut_practice_いすか継ぎ_on_coaxial_matched_timbers",
     "cut_practice_isuka_tsugi_on_coaxial_matched_timbers",
-    "cut_いすか継ぎ",
     "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
     "cut_shiho_isuka_tsugi",
     "cut_practice_四方いすか継ぎ_on_coaxial_matched_timbers",
@@ -81,8 +71,6 @@ __all__ = [
     "cut_lapped_gooseneck_joint_on_aligned_timbers",
     "cut_腰掛鎌継ぎ_joint_on_aligned_timbers",
     "cut_koshikake_kama_tsugi_joint_on_aligned_timbers",
-    "cut_腰掛鎌継ぎ",
-    "cut_koshikake_kama_tsugi",
     "cut_腰掛鎌継ぎ_on_aligned_timbers",
     "cut_koshikake_kama_tsugi_on_aligned_timbers",
     "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",

@@ -2,6 +2,7 @@
 Kumiki - Four-face oblique scarf joint (Shiho Isuka Tsugi) construction function
 """
 
+from typing_extensions import deprecated
 from typing import List
 
 from kumiki.timber import *
@@ -168,7 +169,7 @@ def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
 
 
 # Aliases for Japanese joint functions
-cut_shiho_isuka_tsugi = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_shiho_isuka_tsugi = deprecated("use cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers instead")(cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers)
 cut_practice_四方いすか継ぎ_on_coaxial_matched_timbers = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
 cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_四方いすか継ぎ = cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_四方いすか継ぎ = deprecated("use cut_practice_四方いすか継ぎ_on_coaxial_matched_timbers instead")(cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers)

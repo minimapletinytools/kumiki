@@ -172,19 +172,16 @@ class TestRebatedObliqueAndDadoedScarfJoint:
 
         # 2. Japanese aliases
         assert cut_kanawa_tsugi_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_kanawa_tsugi is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_金輪継ぎ_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_金輪継ぎ is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_かなわつぎ_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_かなわつぎ is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
 
         # 3. Basic joint wrapper and aliases
         joint_basic = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(arrangement)
         assert len(joint_basic.cuttings) == 2
         assert cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_basic_kanawa_tsugi is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_basic_金輪継ぎ is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_basic_かなわつぎ is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_basic_kanawa_tsugi_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_basic_金輪継ぎ_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_basic_かなわつぎ_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
 
 
 
