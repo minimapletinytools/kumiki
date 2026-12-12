@@ -56,6 +56,7 @@
   "viewer.promptHere.copy": "コピー",
   "viewer.promptHere.copyTitle": "Kigumi の外のエージェント用にプロンプトをコピー",
   "viewer.promptHere.copied": "コピーしました",
+  "viewer.promptHere.close": "頼まずに閉じる",
   "viewer.options.leftClickRotate": "左クリックドラッグでカメラを回転",
   "viewer.options.navigationHint": "マウス操作の説明を表示",
   "viewer.options.trackpadScrollOrbits": "トラックパッド：2本指スクロールで回転",
