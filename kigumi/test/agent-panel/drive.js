@@ -202,7 +202,8 @@ app.whenReady().then(async () => {
             await sheet(true);
             const atEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
             messages.scrollTop = 500;
-            await tick();
+            // The scroll is heard a frame or more later.
+            for (let waited = 0; button.hidden && waited < 2000; waited += 50) await new Promise((resolve) => setTimeout(resolve, 50));
             await sheet(false);
             await sheet(true);
             const kept = { top: messages.scrollTop, button: !button.hidden };
