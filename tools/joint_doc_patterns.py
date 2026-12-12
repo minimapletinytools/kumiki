@@ -19,6 +19,7 @@ from patterns.board.board_joints_patterns import example_board_in_grooved_frame
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
 from tools.render_joint_docs import (
     INK,
+    BELOW,
     BACK_RIGHT,
     FRONT_LEFT,
     PLAN,
@@ -44,7 +45,6 @@ from tools.render_joint_docs import (
 )
 
 FRONT_RIGHT = (1, -1, 1)
-BELOW = (1, 1, -1)
 END = (1, 0, 0)
 # Off the 45 degree line, so the view doesn't look straight along a lap's mitered diagonals.
 OFF_DIAGONAL = (-2, -1, 1)

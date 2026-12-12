@@ -55,8 +55,16 @@ from .diagonal_gooseneck_splice_joint import (
     cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers,
     cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers,
 )
+from .blind_dadoed_and_rebated_scarf_joint import (
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_隠し金輪継ぎ_on_aligned_timbers,
+    cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers,
+)
 
 __all__ = [
+    "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
+    "cut_practice_隠し金輪継ぎ_on_aligned_timbers",
+    "cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers",
     "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers",
     "cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers",

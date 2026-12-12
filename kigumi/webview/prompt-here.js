@@ -98,6 +98,13 @@ export class PromptHere {
         this.box.hidden = true;
         this.label = document.createElement('div');
         this.label.className = 'prompt-here-label';
+        this.closeButton = document.createElement('button');
+        this.closeButton.type = 'button';
+        this.closeButton.className = 'prompt-here-close';
+        this.closeButton.textContent = '×';
+        this.closeButton.title = t('viewer.promptHere.close');
+        this.closeButton.setAttribute('aria-label', t('viewer.promptHere.close'));
+        this.closeButton.addEventListener('click', () => this.close());
         this.input = document.createElement('textarea');
         this.input.rows = 2;
         this.input.placeholder = t('viewer.promptHere.placeholder');
@@ -113,7 +120,7 @@ export class PromptHere {
         const actions = document.createElement('div');
         actions.className = 'prompt-here-actions';
         actions.append(this.sendButton, this.copyButton);
-        this.box.append(this.label, this.input, actions);
+        this.box.append(this.label, this.closeButton, this.input, actions);
         this.box.addEventListener('submit', (event) => {
             event.preventDefault();
             this.submit();

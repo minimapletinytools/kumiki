@@ -21,6 +21,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   (`cut_kanawa_tsugi_joint_on_aligned_timbers`, `cut_koshikake_kama_tsugi_joint_on_aligned_timbers`), the ones without a postfix
   (`cut_kanawa_tsugi`, `cut_shiho_isuka_tsugi`, `cut_箱相欠き車知栓仕口`), `cut_ari_shiguchi` / `cut_蟻仕口`, and the
   `cut_hako_aikaki_shachi_sen_shikuchi` spelling.
+- `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers` (隠し金輪継ぎ / Kakushi Kanawa Tsugi): a kanawa tsugi
+  whose scarf turns a corner, so it shows on the front and top faces and the other two show one square line. Timber1 is the
+  tongue and timber2 houses it; the peg hole is blind. Also `cut_basic_practice_...`, and the aliases
+  `cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers` and `cut_practice_隠し金輪継ぎ_on_aligned_timbers`.
 - `cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers` (隅二方鎌継ぎ / Sumi Niho Kama Tsugi):
   one gooseneck running through the timber from long edge to long edge, sliding together along that diagonal, with optional dadoes
   at the other two long edges. Also `cut_basic_practice_...`, and the aliases `cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers`
@@ -59,6 +63,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
   labeled Back button at the header's right.
+- The prompt-here box has a close button (×) at its top right.
 - Agent panel: a request shows a pill for what it was sent with (the selection of a prompt-here request, or its images); a
   click on the pill shows it. Images stay viewable in a conversation opened again.
 

@@ -50,6 +50,7 @@ from .splice import (
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
 )
 from .cross import (
     cut_plain_cross_lap_joint,
@@ -1430,3 +1431,36 @@ def cut_basic_practice_rafter_tail_scallop_corner_end_decoration(
     depth = timber.get_size_in_face_normal_axis(short_edge.long_face)
     return cut_practice_rafter_tail_scallop_corner_end_decoration(
         timber, short_edge, scallop_height=depth / 4, scallop_length=min(depth, timber.length))
+
+
+def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi) with default proportions.
+
+    The scarf is 4 times timber1's size toward the top face, centered on timber1's end. The rebated
+    shoulders and the dadoes' depth are 1/5 of that size. The middle cut is on the centerline. An unset
+    front face defaults to FRONT.
+
+    [![Blind dadoed and rebated scarf](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be face-aligned with parallel axes.
+
+    Returns:
+        Joint object containing the two CutTimbers and the peg.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    height = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+        replace(arrangement, front_face_on_timber1=front_face),
+        rebated_shoulder_depth=height / scalar(5),
+        scarf_length=height * scalar(4),
+        dado_depth=height / scalar(5),
+    )
+
+
+cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
