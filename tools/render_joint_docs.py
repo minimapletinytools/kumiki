@@ -722,6 +722,7 @@ def offset_shiho_kama_example():
     return cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
         arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + arrangement.timber1.size[1],
         gooseneck_small_width=width / 4, gooseneck_large_width=width / 2, gooseneck_head_length=2 * width / 3,
+        dado_depth=width / 4, dado_width=width / 8,
     )
 
 
@@ -743,12 +744,15 @@ def shiho_kama(joint, faces=()):
     def on_face(u, y):
         return nominal_end + u * axis + side * width / 2 * across + y * up
 
-    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face.', rows=2)
+    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face, a dado at every long edge.', rows=2)
     center = nominal_end + (-shoulder + length / 2) * axis
     view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
     annotate(view, 'gooseneck_length', (on_face(-shoulder, -small / 2), on_face(-shoulder + length, -small / 2)), project, -60)
     annotate(view, 'gooseneck_head_length', (on_face(-shoulder + length - head, large / 2), on_face(-shoulder + length, large / 2)), project, 50)
+    # A dado stands at every long edge; measure the one nearest the camera.
+    lift = max((1, -1), key=lambda sign: sign * up @ np.array(FRONT_LEFT))
+    annotate(view, 'dado_depth', (on_face(-shoulder, lift * depth / 2), on_face(-shoulder + width / 4, lift * depth / 2)), project, 40)
     panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
           labels=feature_labels(second, faces))
     return root
@@ -762,6 +766,7 @@ def offset_sumi_niho_kama_example():
     return cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
         arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + depth,
         gooseneck_small_width=span / 4, gooseneck_large_width=span / 2, gooseneck_head_length=2 * width / 3,
+        dado_depth=width / 4, dado_width=span / 8,
     )
 
 
@@ -785,12 +790,17 @@ def sumi_niho_kama(joint, faces=()):
     def on_edge(u):
         return nominal_end + u * axis + edge
 
-    root = sheet('Diagonal gooseneck splice', 'Both cut ends: one gooseneck runs through the timber from long edge to long edge.', rows=2)
+    root = sheet('Diagonal gooseneck splice', 'Both cut ends: one gooseneck runs through the timber from long edge to long edge, a dado at each of the other two.', rows=2)
     center = nominal_end + (-shoulder + length / 2) * axis
     view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
     annotate(view, 'gooseneck_length', (on_edge(-shoulder), on_edge(-shoulder + length)), project, -70)
     annotate(view, 'gooseneck_head_length', (on_edge(-shoulder + length - head), on_edge(-shoulder + length)), project, 60)
+    # The dadoes stand at the other two long edges; measure the one nearer the camera.
+    dado_edge = depth / 2 * front - width / 2 * top
+    dado_edge = dado_edge if dado_edge @ np.array(FRONT_LEFT) > 0 else -dado_edge
+    dado_foot = nominal_end - shoulder * axis + dado_edge
+    annotate(view, 'dado_depth', (dado_foot, dado_foot + width / 4 * axis), project, 75)
     panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
           labels=feature_labels(second, faces))
     return root
