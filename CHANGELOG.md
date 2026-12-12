@@ -20,6 +20,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   a scarf halved through its thickness with each half cut on the opposite diagonal. Also `cut_basic_practice_...`,
   and the aliases `cut_isuka_tsugi` and `cut_いすか継ぎ`.
 - Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
+- `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
+  (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
 
 #### Changed
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,

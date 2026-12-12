@@ -221,6 +221,17 @@ def find_feature(cut_timber: 'CutTimber', csg_path: Sequence[str], feature: str)
     return None if hit is None else FeatureHandle(timber=cut_timber.timber, hit=hit)
 
 
+def nominal_face_feature(timber: 'PerfectTimberWithin', face) -> FeatureHandle:
+    """Return a handle to a face of the timber's nominal body, a long face or an end, even where cuts extend it.
+
+    `face` is a TimberFace, TimberLongFace or TimberEnd.
+    """
+    body = timber.get_perfect_timber_within_csg_local()
+    name = "ptw." + face.name.lower()
+    feature = next(f for f in body.get_declared_features() if f.name == name)
+    return FeatureHandle(timber=timber, hit=OwnedFeatureHit(feature=feature, owner=body))
+
+
 def serialize_feature_path(path: FeaturePath) -> Dict[str, Any]:
     """Return the JSON form of a FeaturePath."""
     if isinstance(path, DerivedFeaturePath):
