@@ -73,7 +73,7 @@ export class PromptHere {
      * @param {object} options
      * @param {(key: string) => string} options.t
      * @param {() => {label: string, selection: object}} options.about  what is selected now
-     * @param {(request: {text: string, selection: object}) => void} options.send
+     * @param {(request: {text: string, selection: object, label: string}) => void} options.send
      * @param {(request: {text: string, selection: object}) => void} options.copy  copy it as a prompt for another agent
      */
     constructor(view, { t, about, send, copy }) {
@@ -183,8 +183,8 @@ export class PromptHere {
     submit() {
         const text = this.input.value.trim();
         if (!text || !this.asked) return;
-        const { selection } = this.asked;
+        const { selection, label } = this.asked;
         this.close();
-        this.send({ text, selection });
+        this.send({ text, selection, label });
     }
 }

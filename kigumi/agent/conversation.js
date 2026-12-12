@@ -4,7 +4,7 @@
  * the log.
  *
  * Log entries:
- *   a model message  { role, content }; a user's request also has `shown: { text, images }`
+ *   a model message  { role, content }; a user's request also has `shown: { text, images, about? }`
  *   a note           { note, text }: something Kigumi told the model (agent-loop.js NOTES)
  *   a summary        { summary }: the conversation before it, summarised; requests start from it
  *   a panel event    { event }: what the panel showed that the messages don't hold
@@ -34,7 +34,10 @@ function renderLog(entries) {
         if (entry.event) {
             events.push(entry.event);
         } else if (entry.role === 'user' && entry.shown) {
-            events.push({ type: 'agent:userMessage', text: entry.shown.text, images: entry.shown.images || 0 });
+            const pictures = Array.isArray(entry.content)
+                ? entry.content.filter((part) => part.type === 'image').map((part) => ({ mediaType: part.mediaType, data: part.image })) : [];
+            events.push({ type: 'agent:userMessage', text: entry.shown.text, images: entry.shown.images || 0,
+                ...(entry.shown.about ? { about: entry.shown.about } : {}), ...(pictures.length ? { pictures } : {}) });
         } else if (entry.role === 'assistant') {
             const parts = typeof entry.content === 'string' ? [{ type: 'text', text: entry.content }] : entry.content;
             for (const part of parts) {

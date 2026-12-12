@@ -589,6 +589,8 @@
   "agent.undo.conflict": "エージェントの後に変更されています: {files}。元に戻すと以前の版に戻り、その変更は失われます。",
   "agent.undo.anyway": "それでも元に戻す",
   "agent.images.count": "添付した画像: {count}",
+  "agent.context.images": "画像: {count}",
+  "agent.context.selection": "この依頼で選択していたもの",
   "agent.remove": "削除",
   "agent.mention.selection": "@selection — ビューで選択しているもの",
   "agent.diff.wholeFile": "{file}（ファイル全体）",

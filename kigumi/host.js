@@ -57,8 +57,8 @@
  *   choose one, and its recent ones (the standalone app's folders, the browser's projects); a recent one's folder,
  *   where a frame can be copied into it while it is closed; and the default project, made the first time
  * @property {boolean} [agentPanel]  the host has Kigumi's agent panel, turned on by `agent.enabled`
- * @property {(request: {text: string, full: string, draft: string}) => void} [promptAgent]  show the agent panel and ask it
- *   `full`, shown as `text`; `draft` is left in its box when there is no way to ask
+ * @property {(request: {text: string, full: string, draft: string, about?: {label: string, detail: string}}) => void} [promptAgent]  show the agent panel and ask it
+ *   `full`, shown as `text`; `draft` is left in its box when there is no way to ask; `about` is what was selected for it
  * @property {boolean} [bundlesKumiki]  kumiki comes with the host and can't be updated on its own (the browser)
  * @property {boolean} [aboutLinksWebsite]  the host's own About links to the website, so the explorer has no row for it
  * @property {boolean} [showsFileBrowser]  the explorer lists the workspace's files ("All files"); off where the host has its own

@@ -98,6 +98,13 @@ const canRun = typeof electron === 'string' && fs.existsSync(electron) && (proce
         expect(link).toBe('https://kumiki.build');
     });
 
+    test('what a request was sent with is a pill, which opens to show it', () => {
+        expect(result.pills).toEqual({
+            labels: ['Left Side', 'Images: 1', 'Images: 2'], closed: true, disabled: [false, false, true],
+            detail: 'Frame "My Cute Frame"\n- Timber "Left Side" (member key t1)', images: 1,
+        });
+    });
+
     test('a replayed conversation is drawn', () => {
         expect(result.drawn).toContain('a sawhorse please');
         expect(result.drawn).toContain('Here is a sawhorse.');

@@ -589,6 +589,8 @@
   "agent.undo.conflict": "Changed since the agent left them: {files}. Undoing puts back the earlier version and loses those changes.",
   "agent.undo.anyway": "Undo anyway",
   "agent.images.count": "Images attached: {count}",
+  "agent.context.images": "Images: {count}",
+  "agent.context.selection": "What was selected for this request",
   "agent.remove": "Remove",
   "agent.mention.selection": "@selection — what is selected in the view",
   "agent.diff.wholeFile": "{file} (whole file)",

@@ -12,7 +12,7 @@
  *                   agent:permission {requestId, toolName, input}, agent:done {isError, error?, costUsd?},
  *                   agent:error {message, key?, params?}, agent:conversations {items, current}, agent:replay {events},
  *                   agent:checkpoint {turn, files}, agent:restored {turn}, agent:restoreConflict {turn, files},
- *                   agent:queued {id, text}, agent:dequeued {id}, agent:userMessage {text, images},
+ *                   agent:queued {id, text}, agent:dequeued {id}, agent:userMessage {text, images, about?, pictures?},
  *                   agent:todos {items}, agent:files {files}, agent:mcp {state}
  *
  * Requests go where agent/models.js routeModel says: the OpenRouter key from settings, else
@@ -364,13 +364,13 @@ class AgentSession {
     }
 
     /** A request from the panel: run now, or after the turn running, in the order asked. */
-    ask(text, images = [], full = null) {
+    ask(text, images = [], full = null, about = null) {
         if (!this.busy) {
-            void this.prompt(text, images, full);
+            void this.prompt(text, images, full, about);
             return;
         }
         const id = this.nextQueued++;
-        this.queue.push({ id, text, images, full });
+        this.queue.push({ id, text, images, full, about });
         this.postRaw({ type: 'agent:queued', id, text });
     }
 
@@ -379,10 +379,13 @@ class AgentSession {
         return Boolean(this.route());
     }
 
-    /** A request made elsewhere than the panel's box: `text` is shown in the panel, `full` is sent. */
-    askFor(text, full) {
-        if (!this.busy) this.postRaw({ type: 'agent:userMessage', text, images: 0 });
-        this.ask(text, [], full);
+    /**
+     * A request made elsewhere than the panel's box: `text` is shown in the panel, `full` is sent.
+     * `about` ({label, detail}) is what was selected for it, shown with it.
+     */
+    askFor(text, full, about = null) {
+        if (!this.busy) this.postRaw({ type: 'agent:userMessage', text, images: 0, ...(about ? { about } : {}) });
+        this.ask(text, [], full, about);
     }
 
     /** What the user is charged for `costUsd` of model use: through the account, with its markup. */
@@ -393,9 +396,9 @@ class AgentSession {
     }
 
     /** Run `text` (sending `full` in its place, if given) as a turn of the current conversation (agent/turn.js), then the next request queued. */
-    async prompt(text, images = [], full = null) {
+    async prompt(text, images = [], full = null, about = null) {
         if (this.busy) {
-            this.ask(text, images, full);
+            this.ask(text, images, full, about);
             return;
         }
         const route = this.route();
@@ -414,7 +417,7 @@ class AgentSession {
         this.post({ type: 'agent:busy', busy: true });
         try {
             await runPanelTurn({
-                conversation, text, images, full, host: this.host, tools: this.tools, profile: this.model,
+                conversation, text, images, full, about, host: this.host, tools: this.tools, profile: this.model,
                 createModel: () => this.createModel(route, { fetch: route.via === 'backend' ? this.account.fetchWithToken : undefined }),
                 settings: { maxOutputTokens: this.panelSetting('agent.maxOutputTokens'), planMode: this.panelSetting('agent.planMode') },
                 askPermission: (toolName, input) => this.permissions.ask(toolName, input),
@@ -434,8 +437,9 @@ class AgentSession {
             const next = this.queue.shift();
             if (next) {
                 this.postRaw({ type: 'agent:dequeued', id: next.id });
-                this.postRaw({ type: 'agent:userMessage', text: next.text, images: next.images.length });
-                void this.prompt(next.text, next.images, next.full);
+                this.postRaw({ type: 'agent:userMessage', text: next.text, images: next.images.length,
+                    ...(next.about ? { about: next.about } : {}) });
+                void this.prompt(next.text, next.images, next.full, next.about);
             }
         }
     }
