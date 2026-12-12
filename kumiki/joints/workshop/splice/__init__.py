@@ -46,13 +46,21 @@ from .double_faced_halved_oblique_scarf_joint import (
     cut_practice_isuka_tsugi_on_coaxial_matched_timbers,
 )
 from .four_sided_gooseneck_splice_joint import (
-    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers,
     cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers,
 )
+from .diagonal_gooseneck_splice_joint import (
+    cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers,
+    cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers,
+)
 
 __all__ = [
-    "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
+    "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers",
+    "cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers",
+    "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers",
     "cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers",
     "SpliceLapStubTenonParameters",
