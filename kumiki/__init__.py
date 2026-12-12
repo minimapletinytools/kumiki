@@ -40,7 +40,7 @@ from .drawings.drawing import (Drawing, ELEVATION_IDS, Length, Page, Portion, Sh
                       SHOP_DRAWING_IDS, SplitDirection, Subdivision, Viewport,
                       columns, covering_page, default_viewports_for,
                       elevation_viewports, rows, shop_drawing_viewports,
-                      Measure, MeasurementDirection, MeasurementFeature,
+                      FeatureLabel, Measure, MeasurementDirection, MeasurementFeature,
                       MeasurementKind, MeasurementOperation, MeasurementPlacement,
                       MeasurementSpace, kinds_for, Placement, Auto, Offset, Beside, DimensionSide)
 from .timber import *
