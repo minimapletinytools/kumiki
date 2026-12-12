@@ -1085,6 +1085,25 @@ class Measure:
         return None if pair is None else measurement_identity(pair, self.kind, self.measure_id)
 
 
+@dataclass(frozen=True)
+class FeatureLabel:
+    """Text naming one feature in a viewport, drawn at the end of an arrow out of it.
+
+    Only `Auto` placement for now; label_placement.place_label picks where the arrow goes.
+    """
+
+    anchor: 'FeatureHandle'
+    text: str
+    #: Always `Auto`; None means the same.
+    placement: Optional[Placement] = field(default_factory=Auto)
+
+    def __post_init__(self):
+        if self.placement is None:
+            object.__setattr__(self, "placement", Auto())
+        if not isinstance(self.placement, Auto):
+            raise ValueError(f"A feature label is placed automatically, got {type(self.placement).__name__}")
+
+
 def pair_identity(a: Optional[FeaturePath], b: Optional[FeaturePath]) -> Tuple[Tuple, Tuple]:
     """Return two anchors' identities, sorted by sort_key; a missing anchor is () and sorts first."""
     first, second = sorted((a, b), key=lambda path: ("",) if path is None else path.sort_key)

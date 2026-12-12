@@ -6,7 +6,10 @@ from functools import partial
 import numpy as np
 from xml.etree import ElementTree as ET
 
-from kumiki import Frame, TimberEnd, TimberLongFace
+from dataclasses import replace
+
+from kumiki import CutTimber, Frame, TimberEnd, TimberFace, TimberLongFace
+import kumiki.example_shavings as canonical
 from kumiki.csg.cutcsg import csg_children
 from kumiki.measuring import get_center_point_on_face_global
 from kumiki.geometry import Line, Plane, intersect_planes
@@ -22,12 +25,15 @@ from tools.render_joint_docs import (
     SIDE,
     STOCK,
     FIELD_WIDTH,
+    Face,
     HEIGHT,
     WIDTH,
     annotate,
     annotate_plan_angle,
     crossing,
     feature,
+    feature_labels,
+    given,
     foot_on_plane,
     panel,
     plane_of,
@@ -97,15 +103,28 @@ def stock_plane(cut, side):
 class Plate:
     """Place member views and model-space dimensions on a two-column sheet."""
 
-    def __init__(self, joint, title, panels):
+    def __init__(self, joint, title, panels, faces=()):
         self.root = sheet(title, title, rows=(panels + 1) // 2, columns=min(panels, 2))
         frame = joint if isinstance(joint, Frame) else Frame.from_joints([joint])
         self.cuts = {c.timber.ticket.path: c for c in frame.cut_timbers}
         self.accessories = {} if isinstance(joint, Frame) else joint.jointAccessories
         self.slot = 0
+        self.panels = panels
+        self.faces = tuple(faces)
+        self.labelled = set()
+
+    def labels(self, *cuts):
+        """Label each timber's faces once, on the first view of it."""
+        labels = []
+        for cut in cuts:
+            if isinstance(cut, CutTimber) and cut.timber.ticket.path not in self.labelled:
+                self.labelled.add(cut.timber.ticket.path)
+                labels.extend(feature_labels(cut, self.faces))
+        return labels
 
     def view(
-        self, title, cut, preset, center, *spans, width=FIELD_WIDTH, xray=False, companions=(), mesh_outline=False
+        self, title, cut, preset, center, *spans, width=FIELD_WIDTH, xray=False, companions=(), mesh_outline=False,
+        labels=None,
     ):
         view, project = panel(
             self.root,
@@ -120,6 +139,7 @@ class Plate:
             companions=companions,
             mesh_outline=mesh_outline,
             up_hint=(0, 1, 0) if preset == PLAN else (0, 0, 1),
+            labels=self.labels(cut) if labels is None else labels,
         )
         self.slot += 1
         # Place captions in the same order as their anchors across the sheet.
@@ -156,7 +176,9 @@ class Plate:
             (c.timber.ticket.path, c.render_timber_with_cuts_csg_local(), c.timber.transform) for c in others
         ]
         bodies.extend((k, a.get_csg_local(), a.transform, "accessory") for k, a in (self.accessories or {}).items())
-        return self.view("Assembled joint", cut, preset, center, width=width, companions=bodies)
+        # A sheet of the assembly alone labels every timber on it.
+        labels = self.labels(*self.cuts.values()) if self.panels == 1 else None
+        return self.view("Assembled joint", cut, preset, center, width=width, companions=bodies, labels=labels)
 
 
 def plain(plate, *, brace=False, miter=False):
@@ -927,10 +949,62 @@ CATALOG = [
 ]
 
 
+def _corner(factory):
+    return given(factory(), "timber1_end", "timber2_end", "front_face_on_timber1")
+
+
+def _splice(front=None):
+    arrangement = canonical.create_canonical_example_splice_joint_timbers()
+    if front is not None:
+        arrangement = replace(arrangement, front_face_on_timber1=front)
+    return given(arrangement, "timber1_end", "timber2_end", "front_face_on_timber1")
+
+
+def _butt():
+    return given(canonical.create_canonical_example_butt_joint_timbers(), "butt_timber_end", "front_face_on_butt_timber")
+
+
+# The faces and ends each basic pattern gives its joint function, named as the function's arguments.
+FACES = {
+    "rice-dumpling": lambda: given(canonical.create_canonical_example_tri_corner_timbers(),
+                                   "timber1_end", "timber2_end"),
+    "angled-miter": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
+    "right-angle-miter": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "plain-butt": _butt,
+    "angled-butt": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
+    "butt-splice": _splice,
+    "finger-corner": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "finger-splice": lambda: _splice(TimberLongFace.FRONT),
+    "corner-lap": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
+    "splice-lap": lambda: _splice(TimberLongFace.FRONT),
+    "splined-double-butt": lambda: given(canonical.create_canonical_example_opposing_double_butt_joint_timbers(),
+                                         "butt_timber_1_end", "front_face_on_butt_timber_1"),
+    "splined-stub-tenons": lambda: given(canonical.create_canonical_example_opposing_double_butt_joint_timbers(),
+                                         "butt_timber_1_end", "front_face_on_butt_timber_1"),
+    "wedged-half-dovetail": lambda: (Face("butt_timber", TimberEnd.TOP, "tenon_end"),),
+    "drop-in-housing": lambda: (Face("butt_timber", TimberEnd.TOP, "housed_timber_end"),
+                                Face("butt_timber", TimberLongFace.RIGHT, "housed_timber_face")),
+    "tusked-tenon": _butt,
+    "nuki-end": lambda: (Face("nuki", TimberEnd.BOTTOM, "butt_timber_end"),),
+    "fork-butt": _butt,
+    "angled-tenon": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
+    "angled-round-tenon": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
+    "corner-tenon": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
+    "through-dovetails": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "half-blind-dovetails": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "sliding-dovetail": lambda: given(canonical.create_canonical_example_board_butt_joint_boards_side_to_face(),
+                                      "butt_timber_face", "front_face_on_butt_timber"),
+    "rounded-end": lambda: (Face("timber", TimberFace.RIGHT, "rounded_face"), Face("timber", TimberFace.TOP, "rounded_end")),
+}
+
+
 def render_entry(entry):
     pattern, filename, title, layout, panels = entry
-    plate = Plate(pattern(), title, panels)
+    plate = Plate(pattern(), title, panels, FACES.get(filename, lambda: ())())
     layout(plate)
     if plate.slot != panels:
         raise ValueError(f"{title} has an empty panel")
+    missed = {f.timber for f in plate.faces} - plate.labelled
+    if missed:
+        raise ValueError(f"{title}: no view labels {sorted(missed)}")
     save(plate.root, filename + ".svg")
