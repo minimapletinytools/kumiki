@@ -156,9 +156,9 @@ export class CompactChrome {
         return html`
             <section id="compact-list" data-list=${this.sheet} aria-label=${title}>
                 <header class="compact-list-header">
-                    ${back ? html`<button class="compact-list-back" type="button" aria-label=${t('viewer.compact.up')}
-                        @click=${go(back)}>‹</button>` : nothing}
                     <span class="compact-list-title">${title}</span>
+                    ${back ? html`<button class="compact-list-back" type="button" title=${t('viewer.compact.up')}
+                        @click=${go(back)}><span aria-hidden="true">‹</span>${t('viewer.compact.back')}</button>` : nothing}
                 </header>
                 <div class="compact-list-rows">
                     ${rows.map((row) => html`
