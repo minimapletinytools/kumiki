@@ -38,18 +38,9 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
     `arrangement.front_face_on_timber1` (FRONT if None) to the middle of
     `arrangement.top_face_on_timber1` (front.rotate_right() if None), the other from the middle of
     the face opposite the front to the middle of the face opposite the top. Both run along the
-    slide direction, so each face shows one gooseneck, drawn on the front face as:
+    slide direction, so each face shows one gooseneck.
 
-                 shoulder                             tip
-        ============:==================================:==========
-                    :                  ________        :
-                    :_________________/        \\_____ :  ^ gooseneck_large_width
-           timber1  :_________________          _____| :  v     (gooseneck_small_width
-                    :                 \\________/      :         at the neck and tip)
-                    :                                  :
-        ============:==================================:==========
-                    |<------- gooseneck_length ------->|
-                                       |<------------->| gooseneck_head_length
+    [![Four-sided gooseneck splice, both cut ends](../../../assets/joint-drawings/shiho-kama-tsugi.svg)](../../../assets/joint-drawings/shiho-kama-tsugi.svg)
 
     The widths are as seen on the front face and the face opposite it. On timbers that are not
     square the other two faces show them scaled by front depth / top depth.

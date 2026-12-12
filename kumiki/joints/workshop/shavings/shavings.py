@@ -944,10 +944,11 @@ def extrude_profile_obliquely(
     label: CutCSGLabel = CutCSGLabel("profile_cut"),
 ) -> CutCSG:
     """
-    Return convex polygons, drawn in the plane through `origin` spanned by the profile directions,
-    swept without end both ways along `extrusion_direction`, which need not be square to that plane.
+    Extrude convex polygons along a direction that need not be perpendicular to the plane they are drawn in.
 
-    Each polygon is extruded as its shadow on the plane square to `extrusion_direction`.
+    The polygons are drawn in the plane through `origin` spanned by the profile directions. Each is
+    projected along `extrusion_direction` onto the plane perpendicular to it, and that projection is
+    extruded infinitely in both directions.
     """
     z = safe_normalize_vector(extrusion_direction)
 

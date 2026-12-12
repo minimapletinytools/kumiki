@@ -6271,7 +6271,8 @@
           }
         },
         "pattern_names": [
-          "four_sided_gooseneck_splice_joint"
+          "without_stubs",
+          "with_stubs"
         ],
         "patterns": [
           {
@@ -6279,14 +6280,23 @@
               "en": "Four-sided gooseneck splice",
               "ja": "\u56db\u65b9\u938c\u7d99\u304e"
             },
-            "path": "splice/four_sided_gooseneck_splice_joint",
+            "path": "splice/four_sided_gooseneck_splice_joint/without_stubs",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Four-sided gooseneck splice with stubs",
+              "ja": "\u56db\u65b9\u938c\u7d99\u304e\uff08\u76ee\u9055\u3044\u4ed8\u304d\uff09"
+            },
+            "path": "splice/four_sided_gooseneck_splice_joint/with_stubs",
             "pattern_type": "frame",
             "tags": []
           }
         ]
       },
       "relative_path": "splice/four_sided_gooseneck_splice_joint_patterns.py",
-      "sha256": "48caa770684b47c93acd10ed5192901b9ab2db19b36afab4647a8679bbecd8ac",
+      "sha256": "e2876d088a07ad7016210738b277df85594114d12e6c064c54615c17cfd19782",
       "title": {
         "en": "Four-sided gooseneck splice",
         "ja": "\u56db\u65b9\u938c\u7d99\u304e"
@@ -7235,7 +7245,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-11T03:52:43.799716+00:00",
+  "generated_at": "2026-12-12T01:31:18.806994+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
