@@ -6988,7 +6988,7 @@
         ]
       },
       "relative_path": "splice/plain_butt_splice_joint_patterns.py",
-      "sha256": "f17b174a8d83036bc9aeab6c709e0217bda5f249d5c38bfc9b58b86ec453f15b",
+      "sha256": "037e073fe78c838531562013318556e21187c74bbe4824138874c5c53e97cc0c",
       "title": {
         "en": "Butt splice",
         "ja": "\u7a81\u304d\u4ed8\u3051\u7d99\u304e"
@@ -7440,7 +7440,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-12T17:10:06.008452+00:00",
+  "generated_at": "2026-12-12T17:25:17.106563+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

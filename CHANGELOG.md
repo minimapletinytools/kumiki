@@ -48,6 +48,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
     tenon tip at its end to the lap centered on its end.
   - `cut_plain_splice_lap_joint_on_aligned_timbers`: new keyword `joint_center_relative_to_timber1_end`;
     `top_lap_shoulder_position_from_top_lap_shoulder_timber_end` is deprecated and now optional.
+  - `cut_plain_butt_splice_joint_on_aligned_timbers`, `cut_uniform_finger_splice_joint` and `cut_basic_finger_splice_joint`:
+    new keyword `joint_center_relative_to_timber1_end`; `splice_point` is deprecated. With neither, the joint is still at the
+    midpoint between the two timber ends.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
 

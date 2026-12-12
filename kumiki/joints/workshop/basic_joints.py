@@ -116,11 +116,13 @@ def cut_basic_finger_corner_joint(arrangement: CornerJointTimberArrangement) -> 
 
 def cut_basic_finger_splice_joint(
     arrangement: SpliceJointTimberArrangement, *, splice_point: Optional[V3] = None,
+    joint_center_relative_to_timber1_end: Optional[Numeric] = None,
 ) -> Joint:
     """Cut a tapered splice with fingers about one board thickness wide and twice that width long.
 
     Measure finger width halfway along the overlap. Start from the specified front face,
-    or lay out across the wider section axis. splice_point sets the overlap center in world space.
+    or lay out across the wider section axis. joint_center_relative_to_timber1_end sets the overlap
+    center in from timber1's end; splice_point is deprecated.
 
     [![Tapered finger splice](../../../assets/joint-drawings/finger-splice.svg)](../../../assets/joint-drawings/finger-splice.svg)
     """
@@ -132,7 +134,8 @@ def cut_basic_finger_splice_joint(
     span = first.get_size_in_face_normal_axis(face)
     count = _square_finger_count(span, first.get_size_in_face_normal_axis(face.rotate_right()))
     return cut_uniform_finger_splice_joint(arrangement, finger_length=2 * span / count, finger_count=count,
-                                          splice_point=splice_point)
+                                          splice_point=splice_point,
+                                          joint_center_relative_to_timber1_end=joint_center_relative_to_timber1_end)
 
 
 def cut_basic_plain_miter_joint(arrangement: CornerJointTimberArrangement) -> Joint:
