@@ -83,10 +83,11 @@
       </text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="247.69" y1="190.00" x2="291.69" y2="190.00" />
-      <circle cx="247.69" cy="190.00" r="2.6" stroke="none" />
-      <polygon stroke="none" points="293.69,190.00 282.69,186.60 282.69,193.40" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="173.49" y="195.00" stroke="#f3f1ea">timber1_end = TOP</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,9.08 280.00,9.08 280.00,370.92 280.00,370.92" />
+      <line x1="352.37" y1="45.26" x2="396.37" y2="45.26" />
+      <circle cx="352.37" cy="45.26" r="2.6" stroke="none" />
+      <polygon stroke="none" points="398.37,45.26 387.37,41.86 387.37,48.66" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="402.37" y="50.26" stroke="#f3f1ea">timber1_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Finger pitch at mid-length</text>
@@ -158,10 +159,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,9.08 280.00,9.08 280.00,370.92 280.00,370.92" />
-      <line x1="280.00" y1="190.00" x2="236.00" y2="190.00" />
-      <circle cx="280.00" cy="190.00" r="2.6" stroke="none" />
-      <polygon stroke="none" points="234.00,190.00 245.00,193.40 245.00,186.60" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="98.00" y="195.00" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="207.63" y1="117.63" x2="163.63" y2="117.63" />
+      <circle cx="207.63" cy="117.63" r="2.6" stroke="none" />
+      <polygon stroke="none" points="161.63,117.63 172.63,121.03 172.63,114.23" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="85.03" y="122.63" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Taper at the flank</text>

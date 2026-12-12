@@ -54,18 +54,18 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="220.73,190.00 220.73,190.00 339.27,190.00 339.27,190.00" />
-      <line x1="280.00" y1="190.00" x2="280.00" y2="234.00" />
-      <circle cx="280.00" cy="190.00" r="2.6" stroke="none" />
-      <polygon stroke="none" points="280.00,236.00 283.40,225.00 276.60,225.00" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="286.00" y="249.00" stroke="#f3f1ea">timber1_end = BOTTOM</text>
-      <circle cx="280.00" cy="76.21" r="6" fill="#f3f1ea" />
-      <circle cx="280.00" cy="76.21" r="2" stroke="none" />
-      <line x1="284.24" y1="71.97" x2="311.11" y2="45.10" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="317.11" y="40.10" stroke="#f3f1ea">front_face_on_timber1 = RIGHT</text>
-      <line x1="464.91" y1="190.00" x2="388.91" y2="190.00" />
+      <line x1="232.59" y1="237.41" x2="232.59" y2="281.41" />
+      <circle cx="232.59" cy="237.41" r="2.6" stroke="none" />
+      <polygon stroke="none" points="232.59,283.41 235.99,272.41 229.19,272.41" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="238.59" y="296.41" stroke="#f3f1ea">timber1_end</text>
+      <circle cx="280.00" cy="61.98" r="6" fill="#f3f1ea" />
+      <circle cx="280.00" cy="61.98" r="2" stroke="none" />
+      <line x1="284.24" y1="57.74" x2="311.11" y2="30.87" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="317.11" y="45.87" stroke="#f3f1ea">front_face_on_timber1</text>
+      <line x1="464.91" y1="190.00" x2="420.91" y2="190.00" />
       <circle cx="464.91" cy="190.00" r="2.6" stroke="none" />
-      <polygon stroke="none" points="386.91,190.00 397.91,193.40 397.91,186.60" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="394.91" y="195.00" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <polygon stroke="none" points="418.91,190.00 429.91,193.40 429.91,186.60" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="342.31" y="195.00" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Assembled joint</text>

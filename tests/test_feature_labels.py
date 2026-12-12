@@ -43,15 +43,20 @@ def test_a_face_is_marked_on_its_material_pointing_outward(cuts):
     assert not spots.outline
 
 
-def test_an_end_cut_past_is_still_outlined_at_its_nominal_end(cuts):
-    timber = cuts["butt_timber"].timber
-    label = FeatureLabel(nominal_face_feature(timber, TimberEnd.TOP), "top")
-    spots = label_spots(label, cuts["butt_timber"].render_timber_with_cuts_csg_local())
-    top = np.array(timber.get_bottom_position_global(), dtype=float).ravel() + np.array(
-        timber.get_length_direction_global(), dtype=float).ravel() * float(timber.length)
-    assert np.allclose(spots.points[0], top)
-    assert len(spots.outline) == 4
-    assert len(spots.points) > 1
+def test_an_end_is_marked_on_the_tenon_tip_and_outlined_at_its_nominal_end(cuts):
+    cut = cuts["butt_timber"]
+    timber = cut.timber
+    body = cut.render_timber_with_cuts_csg_local()
+    spots = label_spots(FeatureLabel(nominal_face_feature(timber, TimberEnd.TOP), "top"), body)
+    along = np.array(timber.get_length_direction_global(), dtype=float).ravel()
+    assert np.allclose(spots.direction, along)
+    assert len(spots.outline) == 4 and spots.tiers[0] == 0
+    # The first spot is on material facing the end, and no material lies just past it.
+    first = spots.points[0]
+    assert body.contains_point(timber.transform.global_to_local(create_v3(*(first - along * 1e-3))))
+    assert not body.contains_point(timber.transform.global_to_local(create_v3(*(first + along * 1e-3))))
+    # The tenon tip reaches furthest toward the nominal end.
+    assert max(float(p @ along) for p, tier in zip(spots.points, spots.tiers) if tier < 2) == float(first @ along)
 
 
 def test_placement_keeps_the_label_inside_and_clear_of_other_text(cuts):

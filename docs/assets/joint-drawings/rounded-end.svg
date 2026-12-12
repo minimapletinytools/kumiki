@@ -123,15 +123,15 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="339.16" y1="300.38" x2="377.27" y2="322.38" />
-      <circle cx="339.16" cy="300.38" r="2.6" stroke="none" />
-      <polygon stroke="none" points="379.00,323.38 371.17,314.94 367.77,320.83" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="383.27" y="337.38" stroke="#f3f1ea">rounded_face = RIGHT</text>
+      <line x1="339.16" y1="320.88" x2="377.27" y2="342.88" />
+      <circle cx="339.16" cy="320.88" r="2.6" stroke="none" />
+      <polygon stroke="none" points="379.00,343.88 371.17,335.43 367.77,341.32" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="383.27" y="337.88" stroke="#f3f1ea">rounded_face</text>
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="132.09,139.84 250.42,208.16 427.91,105.68 309.58,37.36" />
       <line x1="280.00" y1="122.76" x2="280.00" y2="78.76" />
       <circle cx="280.00" cy="122.76" r="2.6" stroke="none" />
       <polygon stroke="none" points="280.00,76.76 276.60,87.76 283.40,87.76" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="286.00" y="73.76" stroke="#f3f1ea">rounded_end = TOP</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="286.00" y="73.76" stroke="#f3f1ea">rounded_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Finished end</text>

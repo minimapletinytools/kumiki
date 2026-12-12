@@ -67,10 +67,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="245.14,345.72 245.14,11.04 245.14,11.04 245.14,345.72" />
-      <line x1="245.14" y1="178.38" x2="201.14" y2="178.38" />
-      <circle cx="245.14" cy="178.38" r="2.6" stroke="none" />
-      <polygon stroke="none" points="199.14,178.38 210.14,181.78 210.14,174.98" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="63.14" y="183.38" stroke="#f3f1ea">timber1_end = BOTTOM</text>
+      <line x1="210.27" y1="245.32" x2="166.27" y2="245.32" />
+      <circle cx="210.27" cy="245.32" r="2.6" stroke="none" />
+      <polygon stroke="none" points="164.27,245.32 175.27,248.72 175.27,241.92" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="87.67" y="250.32" stroke="#f3f1ea">timber1_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tail layout</text>
@@ -142,10 +142,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="230.70,288.68 230.70,15.41 378.61,100.81 378.61,374.08" />
-      <line x1="304.65" y1="194.74" x2="266.55" y2="216.74" />
-      <circle cx="304.65" cy="194.74" r="2.6" stroke="none" />
-      <polygon stroke="none" points="264.81,217.74 276.04,215.19 272.64,209.30" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="128.55" y="231.74" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="260.28" y1="254.52" x2="222.17" y2="276.52" />
+      <circle cx="260.28" cy="254.52" r="2.6" stroke="none" />
+      <polygon stroke="none" points="220.44,277.52 231.67,274.97 228.27,269.08" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="143.57" y="291.52" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Blind socket</text>

@@ -117,10 +117,11 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(466.67 355.00) rotate(0.00)">tenon_length</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="462.36" y1="101.68" x2="434.53" y2="135.76" />
-      <circle cx="462.36" cy="101.68" r="2.6" stroke="none" />
-      <polygon stroke="none" points="433.26,137.31 442.85,130.94 437.59,126.64" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="270.13" y="150.76" stroke="#f3f1ea">butt_timber_end = BOTTOM</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="162.88,274.79 162.88,122.03 361.33,149.04 361.33,301.80" />
+      <line x1="251.12" y1="225.37" x2="223.29" y2="259.45" />
+      <circle cx="251.12" cy="225.37" r="2.6" stroke="none" />
+      <polygon stroke="none" points="222.03,261.00 231.62,254.63 226.35,250.33" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="118.29" y="274.45" stroke="#f3f1ea">butt_timber_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tenon and shoulder</text>

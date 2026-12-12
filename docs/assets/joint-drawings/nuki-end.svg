@@ -124,7 +124,7 @@
       <line stroke-dasharray="4 3" x1="376.39" y1="269.85" x2="338.28" y2="247.85" />
       <circle cx="376.39" cy="269.85" r="2.6" stroke="none" />
       <polygon stroke="none" points="336.55,246.85 344.38,255.29 347.78,249.40" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="173.88" y="242.85" stroke="#f3f1ea">butt_timber_end = BOTTOM</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="233.28" y="242.85" stroke="#f3f1ea">butt_timber_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Assembled joint</text>

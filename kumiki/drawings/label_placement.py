@@ -29,8 +29,10 @@ class LabelSpots:
 
     points: Tuple[np.ndarray, ...]
     direction: np.ndarray
-    #: The nominal end's cross-section, drawn only when the first point is used.
+    #: The nominal end's cross-section, drawn when one of the end's faces is used.
     outline: Tuple[np.ndarray, ...] = ()
+    #: How good each point is, lower better: for an end, 0 on its tip, 1 on other end faces, 2 beside it.
+    tiers: Tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -85,11 +87,15 @@ def label_spots(label: FeatureLabel, body: Optional[CutCSG] = None) -> LabelSpot
     if abs(abs(normal @ along) - 1) < 1e-6 and min(abs(station), abs(station - length)) < 1e-6:
         outward = along if station > length / 2 else -along
         outline = tuple(axis_point + sides[0] * a + sides[1] * b for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
-        # Along each long face, nearest the labelled end first.
+        ends, tips = _end_faces(body, timber.transform, axis_point, outward, sides, length) if body is not None else ([], [])
+        if not ends:
+            ends, tips = [axis_point], [True]
+        # Failing those, along each long face, nearest the labelled end first.
         faces = [s * sign for s in sides for sign in (1, -1)]
         inward = [bottom + along * t + face for t in sorted(clear or stations, key=lambda t: abs(t - station)) for face in faces
                   if solid(bottom + along * t + face, -face / np.linalg.norm(face))]
-        return LabelSpots((axis_point, *inward), outward, outline)
+        tiers = [0 if tip else 1 for tip in tips] + [2] * len(inward)
+        return LabelSpots((*ends, *inward), outward, outline, tuple(tiers))
 
     outward = normal * (1 if offset >= 0 else -1)
     half = abs(offset)
@@ -104,6 +110,60 @@ def label_spots(label: FeatureLabel, body: Optional[CutCSG] = None) -> LabelSpot
 
 def _overlap(a: Box, b: Box, pad: float = 4.0) -> bool:
     return a[0] - pad < b[2] and b[0] - pad < a[2] and a[1] - pad < b[3] and b[1] - pad < a[3]
+
+
+def _end_faces(body: CutCSG, transform: Transform, end, outward, sides, length, across: int = 5):
+    """Return where material facing `outward` first meets lines run in along the timber from past its end, and
+    which of those are on its tip.
+
+    The lines start on a grid across the section. A tip juts out: it reaches further than every neighbouring line's
+    face, and further than one by more than a steep slope would, so an oblique shoulder or scarf is not one. With
+    no such face, the outermost is the tip. The middle of the section comes first.
+    """
+    step = length / 200
+    grid = np.linspace(-0.8, 0.8, across)
+    found = {}
+    for i, a in enumerate(grid):
+        for j, b in enumerate(grid):
+            start = end + outward * step + sides[0] * a + sides[1] * b
+            # March coarsely to the face: inward from past the end, or outward where material reaches past it.
+            outside, inside = 0.0, None
+            if _inside(body, transform, start):
+                for t in np.arange(step, length, step):
+                    if not _inside(body, transform, start + outward * t):
+                        outside, inside = -t, -t + step
+                        break
+            else:
+                for t in np.arange(step, length, step):
+                    if _inside(body, transform, start - outward * t):
+                        inside = t
+                        break
+                    outside = t
+            if inside is None:
+                continue
+            for _ in range(12):
+                middle = (outside + inside) / 2
+                if _inside(body, transform, start - outward * middle):
+                    inside = middle
+                else:
+                    outside = middle
+            point = start - outward * outside
+            found[i, j] = (point, float((point - end) @ outward))
+    if not found:
+        return [], []
+    spacing = min(float(np.linalg.norm(s)) for s in sides) * (grid[1] - grid[0])
+
+    def juts(i, j) -> bool:
+        reach = found[i, j][1]
+        # A line inside the section that met nothing counts as far in; the section's own edge doesn't count.
+        near = [found.get((i + di, j + dj), (None, -np.inf))[1] for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                if 0 <= i + di < across and 0 <= j + dj < across]
+        return all(reach >= n - 1e-6 for n in near) and any(reach - n > 2 * spacing for n in near)
+
+    jutting = [key for key in found if juts(*key)]
+    best = max(found[key][1] for key in (jutting or found))
+    keys = sorted(found, key=lambda key: float(np.hypot(grid[key[0]], grid[key[1]])))
+    return [found[k][0] for k in keys], [k in jutting or not jutting and found[k][1] > best - 1e-3 for k in keys]
 
 
 def _hits(box: Box, points) -> bool:
@@ -143,14 +203,17 @@ def place_label(
     # Steps toward the viewer, finest near the feature, to find anything drawn in front of it.
     ray = np.geomspace(2e-3, 2.0, 40)
 
-    def layout(point, flip=False, reach=reaches[0]):
-        """The arrow, and the text on the side the arrow points (or the other side, flipped)."""
+    def layout(point, flip=0, reach=reaches[0]):
+        """The arrow, and the text beside its head: on the side it points, unless `flip` & 1 puts it on the other;
+        level with a flat arrow, else past the head, unless `flip` & 2 puts it on the near side."""
         start = project(point)
         head = start + run * reach
-        gap = 6 if (run[0] >= 0) != flip else -6
+        gap = 6 if (run[0] >= 0) != bool(flip & 1) else -6
         x0, x1 = sorted((head[0] + gap, head[0] + gap + np.sign(gap) * text_width))
-        # Level with a flat arrow's head, else past it.
-        y0 = head[1] - text_height / 2 if abs(run[1]) < 0.3 else head[1] + 2 if run[1] > 0 else head[1] - 2 - text_height
+        below = run[1] > 0 if abs(run[1]) >= 0.3 else None
+        if below is not None and flip & 2:
+            below = not below
+        y0 = head[1] - text_height / 2 if below is None else head[1] + 2 if below else head[1] - 2 - text_height
         return start, head, (x0, y0, x1, y0 + text_height)
 
     def overflow(point, flip, reach) -> float:
@@ -170,14 +233,18 @@ def place_label(
         return not any(_inside(solid, pose, point + toward * d) for d in ray for pose, solid in occluders)
 
     hidden = facing < -1e-6
+
+    def tier(i) -> int:
+        return spots.tiers[i] if spots.tiers else 0
     # In the view first, then in sight, then with the fewest overlaps, then earliest, shortest, text on the arrow's side.
-    options = [(i, reach, flip) for i in range(len(spots.points)) for reach in reaches for flip in (False, True)]
+    options = [(i, reach, flip) for i in range(len(spots.points)) for reach in reaches for flip in range(4)]
     spills = {o: overflow(spots.points[o[0]], o[2], o[1]) for o in options}
     fitting = [o for o in options if spills[o] == 0]
     if fitting:
-        index, reach, flip = min(fitting, key=lambda o: (not seen(spots.points[o[0]]), overlaps(spots.points[o[0]], o[2], o[1]), o))
+        index, reach, flip = min(fitting, key=lambda o: (not seen(spots.points[o[0]]), tier(o[0]),
+                                                          overlaps(spots.points[o[0]], o[2], o[1]), o))
     else:
         index, reach, flip = min(options, key=lambda o: (spills[o], o))
     start, head, text = layout(spots.points[index], flip, reach)
-    outline = tuple(project(p) for p in spots.outline) if index == 0 else ()
+    outline = tuple(project(p) for p in spots.outline) if tier(index) < 2 else ()
     return PlacedLabel(start, head, outline, hidden, end_on, text, bool(fitting))

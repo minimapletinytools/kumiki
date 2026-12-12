@@ -92,14 +92,15 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 37.00) rotate(0.00)">housing_width</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="305.14" y1="170.36" x2="343.25" y2="192.36" />
-      <circle cx="305.14" cy="170.36" r="2.6" stroke="none" />
-      <polygon stroke="none" points="344.98,193.36 337.16,184.91 333.76,190.80" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="349.25" y="207.36" stroke="#f3f1ea">housed_timber_end = TOP</text>
-      <line x1="163.15" y1="88.38" x2="163.15" y2="44.38" />
-      <circle cx="163.15" cy="88.38" r="2.6" stroke="none" />
-      <polygon stroke="none" points="163.15,42.38 159.75,53.38 166.55,53.38" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="169.15" y="39.38" stroke="#f3f1ea">housed_timber_face = RIGHT</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="1071.32,663.95 1071.32,527.31 923.41,612.71 923.41,749.34" />
+      <line x1="316.98" y1="245.51" x2="355.08" y2="267.51" />
+      <circle cx="316.98" cy="245.51" r="2.6" stroke="none" />
+      <polygon stroke="none" points="356.82,268.51 348.99,260.06 345.59,265.95" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="361.08" y="282.51" stroke="#f3f1ea">housed_timber_end</text>
+      <line x1="145.40" y1="78.13" x2="145.40" y2="34.13" />
+      <circle cx="145.40" cy="78.13" r="2.6" stroke="none" />
+      <polygon stroke="none" points="145.40,32.13 142.00,43.13 148.80,43.13" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="151.40" y="49.13" stroke="#f3f1ea">housed_timber_face</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Housed end</text>

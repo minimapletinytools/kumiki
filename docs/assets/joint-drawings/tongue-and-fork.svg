@@ -87,10 +87,14 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="220.02,309.08 220.02,172.45 367.93,87.05 367.93,223.69" />
-      <line x1="293.98" y1="198.07" x2="332.08" y2="220.07" />
-      <circle cx="293.98" cy="198.07" r="2.6" stroke="none" />
-      <polygon stroke="none" points="333.81,221.07 325.99,212.62 322.59,218.51" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="338.08" y="235.07" stroke="#f3f1ea">timber1_end = BOTTOM</text>
+      <line x1="367.93" y1="240.77" x2="406.04" y2="262.77" />
+      <circle cx="367.93" cy="240.77" r="2.6" stroke="none" />
+      <polygon stroke="none" points="407.77,263.77 399.94,255.32 396.54,261.21" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="412.04" y="277.77" stroke="#f3f1ea">timber1_end</text>
+      <line x1="187.48" y1="68.27" x2="187.48" y2="24.27" />
+      <circle cx="187.48" cy="68.27" r="2.6" stroke="none" />
+      <polygon stroke="none" points="187.48,22.27 184.08,33.27 190.88,33.27" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="193.48" y="39.27" stroke="#f3f1ea">front_face_on_timber1</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tongue</text>
@@ -180,10 +184,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="192.07,223.69 192.07,87.05 339.98,172.45 339.98,309.08" />
-      <line x1="266.02" y1="198.07" x2="227.92" y2="220.07" />
-      <circle cx="266.02" cy="198.07" r="2.6" stroke="none" />
-      <polygon stroke="none" points="226.19,221.07 237.41,218.51 234.01,212.62" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="89.92" y="235.07" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="192.07" y1="268.09" x2="153.96" y2="290.09" />
+      <circle cx="192.07" cy="268.09" r="2.6" stroke="none" />
+      <polygon stroke="none" points="152.23,291.09 163.46,288.54 160.06,282.65" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="75.36" y="305.09" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Fork · centered tongue</text>

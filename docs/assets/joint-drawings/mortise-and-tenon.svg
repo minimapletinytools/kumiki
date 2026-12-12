@@ -105,14 +105,15 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(369.95 246.70) rotate(-30.00)">tenon_size[1]</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="146.42" y1="198.27" x2="184.52" y2="220.27" />
-      <circle cx="146.42" cy="198.27" r="2.6" stroke="none" />
-      <polygon stroke="none" points="186.25,221.27 178.43,212.83 175.03,218.72" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="39.92" y="235.27" stroke="#f3f1ea">butt_timber_end = TOP</text>
-      <line x1="220.37" y1="87.26" x2="220.37" y2="43.26" />
-      <circle cx="220.37" cy="87.26" r="2.6" stroke="none" />
-      <polygon stroke="none" points="220.37,41.26 216.97,52.26 223.77,52.26" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="226.37" y="38.26" stroke="#f3f1ea">front_face_on_butt_timber = RIGHT</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="1093.04,642.33 1093.04,505.70 945.13,591.09 945.13,727.73" />
+      <line x1="346.09" y1="200.83" x2="384.20" y2="222.83" />
+      <circle cx="346.09" cy="200.83" r="2.6" stroke="none" />
+      <polygon stroke="none" points="385.93,223.83 378.11,215.39 374.71,221.28" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="390.20" y="237.83" stroke="#f3f1ea">butt_timber_end</text>
+      <line x1="202.62" y1="77.01" x2="202.62" y2="33.01" />
+      <circle cx="202.62" cy="77.01" r="2.6" stroke="none" />
+      <polygon stroke="none" points="202.62,31.01 199.22,42.01 206.02,42.01" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="208.62" y="48.01" stroke="#f3f1ea">front_face_on_butt_timber</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tenon</text>

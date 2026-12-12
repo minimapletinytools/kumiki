@@ -67,10 +67,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,339.91 280.00,5.23 280.00,5.23 280.00,339.91" />
-      <line x1="280.00" y1="172.57" x2="236.00" y2="172.57" />
-      <circle cx="280.00" cy="172.57" r="2.6" stroke="none" />
-      <polygon stroke="none" points="234.00,172.57 245.00,175.97 245.00,169.17" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="98.00" y="177.57" stroke="#f3f1ea">timber1_end = BOTTOM</text>
+      <line x1="175.41" y1="239.51" x2="131.41" y2="239.51" />
+      <circle cx="175.41" cy="239.51" r="2.6" stroke="none" />
+      <polygon stroke="none" points="129.41,239.51 140.41,242.91 140.41,236.11" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="52.81" y="244.51" stroke="#f3f1ea">timber1_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tail layout</text>
@@ -144,10 +144,10 @@
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="206.04,269.70 206.04,-3.56 353.96,81.83 353.96,355.10" />
-      <line x1="280.00" y1="175.77" x2="241.89" y2="197.77" />
-      <circle cx="280.00" cy="175.77" r="2.6" stroke="none" />
-      <polygon stroke="none" points="240.16,198.77 251.39,196.21 247.99,190.32" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="103.89" y="212.77" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="206.04" y1="327.77" x2="167.94" y2="349.77" />
+      <circle cx="206.04" cy="327.77" r="2.6" stroke="none" />
+      <polygon stroke="none" points="166.21,350.77 177.43,348.22 174.03,342.33" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="89.34" y="344.77" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Through socket</text>

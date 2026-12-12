@@ -79,14 +79,14 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="294.79,420.57 294.79,283.94 146.88,198.54 146.88,335.17" />
-      <line x1="220.84" y1="309.55" x2="182.73" y2="331.55" />
-      <circle cx="220.84" cy="309.55" r="2.6" stroke="none" />
-      <polygon stroke="none" points="181.00,332.55 192.23,330.00 188.83,324.11" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="64.53" y="346.55" stroke="#f3f1ea">timber1_end = TOP</text>
-      <line stroke-dasharray="4 3" x1="484.12" y1="72.15" x2="446.01" y2="50.15" />
-      <circle cx="484.12" cy="72.15" r="2.6" stroke="none" />
-      <polygon stroke="none" points="444.28,49.15 452.11,57.60 455.51,51.71" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="248.61" y="45.15" stroke="#f3f1ea">front_face_on_timber1 = FRONT</text>
+      <line x1="191.25" y1="292.48" x2="153.15" y2="314.48" />
+      <circle cx="191.25" cy="292.48" r="2.6" stroke="none" />
+      <polygon stroke="none" points="151.42,315.48 162.64,312.92 159.24,307.03" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="74.55" y="329.48" stroke="#f3f1ea">timber1_end</text>
+      <line stroke-dasharray="4 3" x1="519.61" y1="51.66" x2="481.51" y2="29.66" />
+      <circle cx="519.61" cy="51.66" r="2.6" stroke="none" />
+      <polygon stroke="none" points="479.78,28.66 487.60,37.10 491.00,31.21" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="336.91" y="44.66" stroke="#f3f1ea">front_face_on_timber1</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">First lap</text>
@@ -152,10 +152,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="87.72,352.25 87.72,215.62 235.63,130.22 235.63,266.86" />
-      <line x1="161.67" y1="241.24" x2="199.78" y2="263.24" />
-      <circle cx="161.67" cy="241.24" r="2.6" stroke="none" />
-      <polygon stroke="none" points="201.51,264.24 193.68,255.79 190.28,261.68" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="205.78" y="278.24" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="309.58" y1="326.63" x2="347.69" y2="348.63" />
+      <circle cx="309.58" cy="326.63" r="2.6" stroke="none" />
+      <polygon stroke="none" points="349.42,349.63 341.59,341.19 338.19,347.08" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="353.69" y="343.63" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Mating lap</text>

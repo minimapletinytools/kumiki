@@ -109,10 +109,11 @@
       </text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="275.62" y1="39.75" x2="313.73" y2="61.75" />
-      <circle cx="275.62" cy="39.75" r="2.6" stroke="none" />
-      <polygon stroke="none" points="315.46,62.75 307.63,54.30 304.23,60.19" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="319.73" y="76.75" stroke="#f3f1ea">timber1_end = BOTTOM</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="252.59,353.55 252.59,58.10 307.41,26.45 307.41,321.90" />
+      <line x1="307.41" y1="324.01" x2="345.52" y2="346.01" />
+      <circle cx="307.41" cy="324.01" r="2.6" stroke="none" />
+      <polygon stroke="none" points="347.25,347.01 339.43,338.56 336.03,344.45" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="351.52" y="341.01" stroke="#f3f1ea">timber1_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">First board</text>
@@ -218,10 +219,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="252.59,321.90 252.59,26.45 307.41,58.10 307.41,353.55" />
-      <line x1="280.00" y1="190.00" x2="241.89" y2="212.00" />
-      <circle cx="280.00" cy="190.00" r="2.6" stroke="none" />
-      <polygon stroke="none" points="240.16,213.00 251.39,210.44 247.99,204.56" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="103.89" y="227.00" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="252.59" y1="264.92" x2="214.48" y2="286.92" />
+      <circle cx="252.59" cy="264.92" r="2.6" stroke="none" />
+      <polygon stroke="none" points="212.75,287.92 223.97,285.36 220.57,279.47" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="135.88" y="301.92" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Mating board</text>

@@ -138,14 +138,15 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line stroke-dasharray="4 3" x1="373.19" y1="205.09" x2="335.08" y2="183.09" />
-      <circle cx="373.19" cy="205.09" r="2.6" stroke="none" />
-      <polygon stroke="none" points="333.35,182.09 341.18,190.53 344.58,184.64" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="190.48" y="178.09" stroke="#f3f1ea">butt_timber_end = TOP</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="-121.33,45.40 -121.33,-32.03 -37.51,-80.42 -37.51,-2.99" />
+      <line stroke-dasharray="4 3" x1="163.65" y1="161.54" x2="125.54" y2="139.54" />
+      <circle cx="163.65" cy="161.54" r="2.6" stroke="none" />
+      <polygon stroke="none" points="123.81,138.54 131.64,146.98 135.04,141.09" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="131.54" y="134.54" stroke="#f3f1ea">butt_timber_end</text>
       <line x1="534.11" y1="298.00" x2="534.11" y2="254.00" />
       <circle cx="534.11" cy="298.00" r="2.6" stroke="none" />
       <polygon stroke="none" points="534.11,252.00 530.71,263.00 537.51,263.00" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="310.31" y="249.00" stroke="#f3f1ea">front_face_on_butt_timber = RIGHT</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="363.11" y="249.00" stroke="#f3f1ea">front_face_on_butt_timber</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Assembled joint</text>

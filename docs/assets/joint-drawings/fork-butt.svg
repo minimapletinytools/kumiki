@@ -199,14 +199,15 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(280.00 37.00) rotate(0.00)">(stock thickness − tongue_thickness) / 2</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="351.00" y1="162.67" x2="389.10" y2="184.67" />
-      <circle cx="351.00" cy="162.67" r="2.6" stroke="none" />
-      <polygon stroke="none" points="390.83,185.67 383.01,177.23 379.61,183.12" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="395.10" y="199.67" stroke="#f3f1ea">butt_timber_end = TOP</text>
-      <line x1="262.25" y1="111.44" x2="262.25" y2="67.44" />
-      <circle cx="262.25" cy="111.44" r="2.6" stroke="none" />
-      <polygon stroke="none" points="262.25,65.44 258.85,76.44 265.65,76.44" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="268.25" y="62.44" stroke="#f3f1ea">front_face_on_butt_timber = RIGHT</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="1063.92,625.52 1063.92,488.89 916.01,574.28 916.01,710.92" />
+      <line x1="353.96" y1="260.03" x2="392.06" y2="282.03" />
+      <circle cx="353.96" cy="260.03" r="2.6" stroke="none" />
+      <polygon stroke="none" points="393.79,283.03 385.97,274.58 382.57,280.47" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="398.06" y="297.03" stroke="#f3f1ea">butt_timber_end</text>
+      <line x1="226.75" y1="90.94" x2="226.75" y2="46.94" />
+      <circle cx="226.75" cy="90.94" r="2.6" stroke="none" />
+      <polygon stroke="none" points="226.75,44.94 223.35,55.94 230.15,55.94" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="232.75" y="61.94" stroke="#f3f1ea">front_face_on_butt_timber</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Mating fork</text>

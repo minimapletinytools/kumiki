@@ -106,14 +106,14 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="235.40,317.96 235.40,181.33 383.31,95.93 383.31,232.57" />
-      <line x1="309.35" y1="206.95" x2="347.46" y2="228.95" />
-      <circle cx="309.35" cy="206.95" r="2.6" stroke="none" />
-      <polygon stroke="none" points="349.19,229.95 341.37,221.50 337.97,227.39" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="353.46" y="243.95" stroke="#f3f1ea">timber1_end = BOTTOM</text>
-      <line x1="220.61" y1="87.39" x2="220.61" y2="43.39" />
-      <circle cx="220.61" cy="87.39" r="2.6" stroke="none" />
-      <polygon stroke="none" points="220.61,41.39 217.21,52.39 224.01,52.39" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="226.61" y="38.39" stroke="#f3f1ea">front_face_on_timber1 = RIGHT</text>
+      <line x1="336.04" y1="222.36" x2="374.15" y2="244.36" />
+      <circle cx="336.04" cy="222.36" r="2.6" stroke="none" />
+      <polygon stroke="none" points="375.88,245.36 368.05,236.91 364.65,242.80" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="380.15" y="259.36" stroke="#f3f1ea">timber1_end</text>
+      <line x1="202.86" y1="77.15" x2="202.86" y2="33.15" />
+      <circle cx="202.86" cy="77.15" r="2.6" stroke="none" />
+      <polygon stroke="none" points="202.86,31.15 199.46,42.15 206.26,42.15" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="208.86" y="48.15" stroke="#f3f1ea">front_face_on_timber1</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tenon and shoulder</text>
@@ -230,10 +230,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="277.71,299.70 277.71,163.06 223.58,46.41 223.58,183.04" />
-      <line stroke-dasharray="4 3" x1="250.65" y1="173.05" x2="294.13" y2="166.33" />
-      <circle cx="250.65" cy="173.05" r="2.6" stroke="none" />
-      <polygon stroke="none" points="296.10,166.02 284.71,164.34 285.75,171.06" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="300.13" y="171.33" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line stroke-dasharray="4 3" x1="177.74" y1="184.33" x2="221.22" y2="177.60" />
+      <circle cx="177.74" cy="184.33" r="2.6" stroke="none" />
+      <polygon stroke="none" points="223.20,177.30 211.81,175.62 212.85,182.34" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="227.22" y="182.60" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Mortise along insertion axis</text>

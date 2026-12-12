@@ -81,14 +81,14 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="447.63,83.54 447.63,6.11 531.45,54.51 531.45,131.93" />
-      <line stroke-dasharray="4 3" x1="489.54" y1="69.02" x2="527.64" y2="47.02" />
-      <circle cx="489.54" cy="69.02" r="2.6" stroke="none" />
-      <polygon stroke="none" points="529.38,46.02 518.15,48.58 521.55,54.47" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="409.44" y="42.02" stroke="#f3f1ea">timber1_end = TOP</text>
+      <line stroke-dasharray="4 3" x1="347.05" y1="112.57" x2="385.16" y2="90.57" />
+      <circle cx="347.05" cy="112.57" r="2.6" stroke="none" />
+      <polygon stroke="none" points="386.89,89.57 375.66,92.13 379.06,98.02" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="391.16" y="85.57" stroke="#f3f1ea">timber1_end</text>
       <line x1="26.88" y1="297.43" x2="26.88" y2="253.43" />
       <circle cx="26.88" cy="297.43" r="2.6" stroke="none" />
       <polygon stroke="none" points="26.88,251.43 23.48,262.43 30.28,262.43" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="32.88" y="248.43" stroke="#f3f1ea">front_face_on_timber1 = RIGHT</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="32.88" y="248.43" stroke="#f3f1ea">front_face_on_timber1</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Timber 1</text>
@@ -155,10 +155,10 @@
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="447.63,83.54 447.63,6.11 531.45,54.51 531.45,131.93" />
-      <line x1="489.54" y1="69.02" x2="451.43" y2="91.02" />
-      <circle cx="489.54" cy="69.02" r="2.6" stroke="none" />
-      <polygon stroke="none" points="449.70,92.02 460.93,89.47 457.53,83.58" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="313.43" y="106.02" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <line x1="145.89" y1="228.71" x2="107.79" y2="250.71" />
+      <circle cx="145.89" cy="228.71" r="2.6" stroke="none" />
+      <polygon stroke="none" points="106.06,251.71 117.28,249.16 113.88,243.27" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="29.19" y="265.71" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Timber 2</text>

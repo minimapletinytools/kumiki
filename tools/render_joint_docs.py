@@ -157,7 +157,7 @@ def feature_labels(cut, faces):
     """Return labels for the faces on `cut`'s timber."""
     if not isinstance(cut, CutTimber):
         return []
-    return [FeatureLabel(nominal_face_feature(cut.timber, f.value), f"{f.argument} = {f.value.name}")
+    return [FeatureLabel(nominal_face_feature(cut.timber, f.value), f.argument)
             for f in faces if f.timber == cut.timber.ticket.path]
 
 

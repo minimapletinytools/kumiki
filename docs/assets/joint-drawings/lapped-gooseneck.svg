@@ -220,10 +220,10 @@
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="270.76,406.69 270.76,270.06 122.85,184.66 122.85,321.30" />
-      <line x1="196.80" y1="295.68" x2="158.70" y2="317.68" />
+      <line x1="196.80" y1="295.68" x2="158.69" y2="317.68" />
       <circle cx="196.80" cy="295.68" r="2.6" stroke="none" />
       <polygon stroke="none" points="156.96,318.68 168.19,316.12 164.79,310.23" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="164.70" y="332.68" stroke="#f3f1ea">receiving_timber_end = TOP</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="164.69" y="332.68" stroke="#f3f1ea">receiving_timber_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Receiving socket</text>

@@ -459,14 +459,15 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 37.00) rotate(0.00)">slot_depth</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <line x1="341.90" y1="187.03" x2="380.01" y2="209.03" />
-      <circle cx="341.90" cy="187.03" r="2.6" stroke="none" />
-      <polygon stroke="none" points="381.74,210.03 373.92,201.58 370.52,207.47" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="222.21" y="224.03" stroke="#f3f1ea">butt_timber_1_end = TOP</text>
-      <line x1="211.15" y1="111.54" x2="211.15" y2="67.54" />
-      <circle cx="211.15" cy="111.54" r="2.6" stroke="none" />
-      <polygon stroke="none" points="211.15,65.54 207.75,76.54 214.55,76.54" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="217.15" y="62.54" stroke="#f3f1ea">front_face_on_butt_timber_1 = RIGHT</text>
+      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="836.42,501.57 836.42,424.14 752.60,472.54 752.60,549.96" />
+      <line x1="316.76" y1="265.42" x2="354.87" y2="287.42" />
+      <circle cx="316.76" cy="265.42" r="2.6" stroke="none" />
+      <polygon stroke="none" points="356.60,288.42 348.77,279.98 345.37,285.87" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="360.87" y="302.42" stroke="#f3f1ea">butt_timber_1_end</text>
+      <line x1="170.92" y1="88.31" x2="170.92" y2="44.31" />
+      <circle cx="170.92" cy="88.31" r="2.6" stroke="none" />
+      <polygon stroke="none" points="170.92,42.31 167.52,53.31 174.32,53.31" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="176.92" y="59.31" stroke="#f3f1ea">front_face_on_butt_timber_1</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Spline slot in butt timber</text>

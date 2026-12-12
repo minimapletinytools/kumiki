@@ -274,10 +274,10 @@
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,190.00 161.67,121.68 280.00,53.37 398.33,121.68" />
-      <line x1="280.00" y1="121.68" x2="280.00" y2="77.68" />
-      <circle cx="280.00" cy="121.68" r="2.6" stroke="none" />
-      <polygon stroke="none" points="280.00,75.68 276.60,86.68 283.40,86.68" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="286.00" y="72.68" stroke="#f3f1ea">timber1_end = BOTTOM</text>
+      <line x1="209.00" y1="108.02" x2="209.00" y2="64.02" />
+      <circle cx="209.00" cy="108.02" r="2.6" stroke="none" />
+      <polygon stroke="none" points="209.00,62.02 205.60,73.02 212.40,73.02" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="215.00" y="59.02" stroke="#f3f1ea">timber1_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Assembled joint</text>
@@ -664,7 +664,7 @@
       <line x1="234.35" y1="198.34" x2="196.24" y2="220.34" />
       <circle cx="234.35" cy="198.34" r="2.6" stroke="none" />
       <polygon stroke="none" points="194.51,221.34 205.73,218.78 202.33,212.89" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="58.24" y="235.34" stroke="#f3f1ea">timber2_end = BOTTOM</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="117.64" y="235.34" stroke="#f3f1ea">timber2_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="459" fill="#463a2c">Rail tenon</text>

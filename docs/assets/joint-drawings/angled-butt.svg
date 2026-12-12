@@ -73,7 +73,7 @@
       <line x1="385.41" y1="149.53" x2="341.41" y2="149.53" />
       <circle cx="385.41" cy="149.53" r="2.6" stroke="none" />
       <polygon stroke="none" points="339.41,149.53 350.41,152.93 350.41,146.13" />
-      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="177.01" y="154.53" stroke="#f3f1ea">butt_timber_end = BOTTOM</text>
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="236.41" y="154.53" stroke="#f3f1ea">butt_timber_end</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Assembled joint</text>
