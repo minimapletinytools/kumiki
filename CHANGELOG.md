@@ -59,6 +59,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
   labeled Back button at the header's right.
+- The prompt-here box has a close button (×) at its top right.
 
 ## [kumiki 0.9.16] - 2026-12-10
 

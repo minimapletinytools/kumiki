@@ -121,7 +121,7 @@
     font: 12px 'Segoe UI', sans-serif;
 }
 .prompt-here-label {
-    grid-column: 1 / -1;
+    align-self: center;
     overflow: hidden;
     color: var(--hv-dim);
     font-size: 10px;
@@ -152,4 +152,23 @@
     color: var(--hv-strong);
     font: 600 11px 'Segoe UI', sans-serif;
     cursor: pointer;
+}
+/* Closes the box, at its top right. */
+#prompt-here-box .prompt-here-close {
+    justify-self: end;
+    width: 18px;
+    height: 18px;
+    margin: -3px -3px 0 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--hv-dim);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1;
+}
+#prompt-here-box .prompt-here-close:hover,
+#prompt-here-box .prompt-here-close:focus-visible {
+    background: var(--hv-control-bg-solid-hover);
+    color: var(--hv-strong);
 }
