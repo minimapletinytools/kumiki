@@ -23,6 +23,10 @@ BASIC = {"cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers":
 @pytest.mark.parametrize("function", sorted(ALIASES))
 def test_joint_and_its_basic_version_answer_to_both_names(function):
     basic = BASIC.get(function, "cut_basic_" + function[4:])
+    practice = "practice_" if function.startswith("cut_practice_") else ""
+    postfix = function[function.index("_on_"):]
     for name in ALIASES[function]:
-        assert getattr(kumiki, "cut_" + name) is getattr(kumiki, function)
-        assert getattr(kumiki, "cut_basic_" + name) is getattr(kumiki, basic)
+        joint = "" if name.endswith(("tsugi", "継ぎ")) else "_joint"
+        for alias in (name, practice + name + joint + postfix):
+            assert getattr(kumiki, "cut_" + alias) is getattr(kumiki, function)
+            assert getattr(kumiki, "cut_basic_" + alias) is getattr(kumiki, basic)

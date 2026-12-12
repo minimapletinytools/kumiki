@@ -171,11 +171,13 @@ Use nested functions to create local variable scopes where helpful (especially t
 A joint with an established Japanese name gets aliases for it, so it can be called by that name.
 
 - Only alias a name found in a source (a carpentry text, a dictionary such as JAANUS). Don't make one up or translate the English name.
-- Put two aliases at the bottom of the joint's file, under `# Aliases for Japanese joint functions`: one in Japanese script and one romanized, e.g. `cut_金輪継ぎ` and `cut_kanawa_tsugi`.
-- The alias is `cut_` and the name only: no `practice_`, and no arrangement postfix.
+- Put the aliases at the bottom of the joint's file, under `# Aliases for Japanese joint functions`: each in Japanese script and romanized.
+- The full alias swaps the Japanese name in for the descriptive part of the function name, and keeps the rest: `practice_` and the arrangement postfix. E.g. `cut_金輪継ぎ_on_aligned_timbers` and `cut_kanawa_tsugi_on_aligned_timbers`.
+- Add `_joint` after a name that doesn't end in `継ぎ` / `tsugi`: `cut_ari_otoshi_joint_on_face_aligned_timbers`, but `cut_kanawa_tsugi_on_aligned_timbers`.
+- Also add the short alias, `cut_` and the name only: `cut_金輪継ぎ` and `cut_kanawa_tsugi`.
 - Japanese script: as carpenters usually write it, with okurigana (`継ぎ`, not `継`); kana where the name is usually written in kana (`いすか継ぎ`).
 - Romanized: Hepburn in snake_case, one word per part of the name, no macrons or doubled long vowels (`shiho`, not `shihou`); `継ぎ` is `tsugi` and `仕口` is `shiguchi`.
-- The basic variant gets the same pair with `cut_basic_` in front.
+- The basic variant gets the same aliases with `cut_basic_` in front.
 - Export the aliases from the folder's `__init__.py` beside the function.
 - Give the name once in the docstring's first line as `(金輪継ぎ / Kanawa Tsugi)`, and use the same Japanese for the `ja` name of the joint's patterns.
 

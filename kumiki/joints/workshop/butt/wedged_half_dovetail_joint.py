@@ -308,3 +308,5 @@ def cut_nuki_end_joint_on_face_aligned_timbers(
 # Aliases for Japanese joint functions
 cut_下げ鎌 = cut_nuki_end_joint_on_face_aligned_timbers
 cut_sage_kama = cut_nuki_end_joint_on_face_aligned_timbers
+cut_下げ鎌_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
+cut_sage_kama_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
