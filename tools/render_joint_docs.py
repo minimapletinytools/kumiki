@@ -19,6 +19,7 @@ from kumiki.joints.workshop.splice import (
     SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
 )
 from kumiki.timber import CSGAccessory
@@ -590,6 +591,42 @@ def isuka(joint, scarf_length, valley_position):
     return root
 
 
+def offset_shiho_kama_example():
+    """Cut the basic four-sided gooseneck with its shoulder inset a timber depth past the goosenecks."""
+    arrangement = create_canonical_example_splice_joint_timbers()
+    width = arrangement.timber1.size[0]
+    return cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+        arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + arrangement.timber1.size[1],
+        gooseneck_small_width=width / 4, gooseneck_large_width=width / 2, gooseneck_head_length=2 * width / 3,
+    )
+
+
+def shiho_kama(joint):
+    """Draw both cut ends of the four-sided gooseneck, with the lengths measured on timber 1's upper face."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    width, depth = float(timber.size[0]), float(timber.size[1])
+    length, shoulder = 2 * width, 2 * width + depth
+    head = length / 3
+    # The face across the width shows the widths scaled by depth / width.
+    small, large = width / 4 * depth / width, width / 2 * depth / width
+    side = max((1, -1), key=lambda sign: sign * across @ np.array(FRONT_LEFT))
+
+    def on_face(u, y):
+        return nominal_end + u * axis + side * width / 2 * across + y * up
+
+    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face.', rows=2)
+    center = nominal_end + (-shoulder + length / 2) * axis
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    annotate(view, 'gooseneck_length', (on_face(-shoulder, -small / 2), on_face(-shoulder + length, -small / 2)), project, -60)
+    annotate(view, 'gooseneck_head_length', (on_face(-shoulder + length - head, large / 2), on_face(-shoulder + length, large / 2)), project, 50)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    return root
+
 if __name__ == '__main__':
     save(mortise_and_tenon(offset_tenon_example()), 'mortise-and-tenon.svg')
     save(tongue_and_fork(example_basic_tongue_and_fork_joint()), 'tongue-and-fork.svg')
@@ -600,6 +637,7 @@ if __name__ == '__main__':
          'shiho-isuka-tsugi.svg')
     save(isuka(offset_isuka_example(), scarf_length, scarf_length + create_canonical_example_splice_joint_timbers().timber1.size[1]),
          'isuka-tsugi.svg')
+    save(shiho_kama(offset_shiho_kama_example()), 'shiho-kama-tsugi.svg')
     save(dovetail(example_basic_dropin_dovetail_butt_joint()), 'drop-in-dovetail.svg')
     from tools.joint_doc_patterns import CATALOG, render_entry
     for entry in CATALOG:

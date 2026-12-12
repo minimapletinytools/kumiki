@@ -933,3 +933,40 @@ def draw_gooseneck_polygon_CONVEX(length: Numeric, small_width: Numeric, large_w
 
 # Alias for convenience
 draw_gooseneck_polygon = draw_gooseneck_polygon_CONVEX
+
+
+def extrude_profile_obliquely(
+    profile: List[List[V2]],
+    origin: V3,
+    profile_x_direction: Direction3D,
+    profile_y_direction: Direction3D,
+    extrusion_direction: Direction3D,
+    label: CutCSGLabel = CutCSGLabel("profile_cut"),
+) -> CutCSG:
+    """
+    Extrude convex polygons along a direction that need not be perpendicular to the plane they are drawn in.
+
+    The polygons are drawn in the plane through `origin` spanned by the profile directions. Each is
+    projected along `extrusion_direction` onto the plane perpendicular to it, and that projection is
+    extruded infinitely in both directions.
+    """
+    z = safe_normalize_vector(extrusion_direction)
+
+    def shadow(direction: Direction3D) -> V3:
+        return direction - z * safe_dot_product(direction, z)
+
+    x_shadow, y_shadow = shadow(profile_x_direction), shadow(profile_y_direction)
+    e_y = safe_normalize_vector(y_shadow)
+    orientation = Orientation.from_z_and_y(z, e_y)
+    e_x = cross_product(e_y, z)
+    pieces: List[CutCSG] = [
+        ConvexPolygonExtrusion(
+            points=[create_v2(
+                point[0] * safe_dot_product(x_shadow, e_x) + point[1] * safe_dot_product(y_shadow, e_x),
+                point[0] * safe_dot_product(x_shadow, e_y) + point[1] * safe_dot_product(y_shadow, e_y),
+            ) for point in polygon],
+            transform=Transform(position=origin, orientation=orientation),
+        )
+        for polygon in profile
+    ]
+    return SolidUnion(pieces, label=label)
