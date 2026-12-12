@@ -1226,7 +1226,7 @@
         ]
       },
       "relative_path": "butt/dropin_dovetail_butt_joint_patterns.py",
-      "sha256": "bd77e7cc010982ee32b248006fda93acedfdb6236502713a85d40cf7b81ecdce",
+      "sha256": "77fb3ddee0b7078159156897dbcb25da2c329b7925508ea465806354815de2ff",
       "title": {
         "en": "Drop-in dovetail butt joint",
         "ja": "\u87fb\u843d\u3057"
@@ -3064,7 +3064,7 @@
         ]
       },
       "relative_path": "corner/mitered_and_keyed_lap_joint_patterns.py",
-      "sha256": "7a7435ec373393567cc15fbf4c3d27236f741e0090e9abd61509f28457e99252",
+      "sha256": "4746936cd35c00d2bdd79947987446694fcfbae3c07c2f3ff93ec56fc0c6a93e",
       "title": {
         "en": "Mitered and keyed lap joints",
         "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
@@ -7193,7 +7193,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/oscarshed.py",
-      "sha256": "9b40acb058c4fbd75c55c628c83f34160ba127fdc8ccc40b81f612261398f307",
+      "sha256": "e4fa55f632951db02307e32e1c806a78625a90d3475c7ea202846b9be9fe5451",
       "title": {
         "en": "Oscar's shed",
         "ja": "\u30aa\u30b9\u30ab\u30fc\u306e\u5c0f\u5c4b"
@@ -7245,7 +7245,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-12T01:31:18.806994+00:00",
+  "generated_at": "2026-12-12T04:01:00.482573+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

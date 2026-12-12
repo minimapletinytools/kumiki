@@ -171,11 +171,11 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         assert len(joint_old.cuttings) == 2
 
         # 2. Japanese aliases
-        assert cut_kanawa_tsugi_joint_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_kanawa_tsugi_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_kanawa_tsugi is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_金輪継ぎ_joint_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_金輪継ぎ_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_金輪継ぎ is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_かなわつぎ_joint_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_かなわつぎ_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_かなわつぎ is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
 
         # 3. Basic joint wrapper and aliases

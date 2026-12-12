@@ -1,9 +1,10 @@
 """
-Kumiki - Mitered and keyed lap joint (Hako Aikaki Shachi Sen Shikuchi) construction functions
+Kumiki - Mitered and keyed lap joint (Hako Aikaki Shachi Sen Shiguchi) construction functions
 """
 
 from kumiki.construction import arrangement_error
 from dataclasses import replace
+from typing_extensions import deprecated
 from typing import Optional, List
 
 from kumiki.timber import *
@@ -28,7 +29,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     key_thickness: Optional[Numeric] = None,
 ) -> Joint:
     """
-    Creates a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi)
+    Creates a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi)
     between two timbers.
 
     This is a traditional Japanese timber joint that combines a miter joint with interlocking
@@ -493,4 +494,7 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
 
 # Aliases for Japanese joint functions
 cut_箱相欠き車知栓仕口 = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
-cut_hako_aikaki_shachi_sen_shikuchi = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_hako_aikaki_shachi_sen_shiguchi = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_箱相欠き車知栓仕口_joint_on_plane_aligned_timbers = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_hako_aikaki_shachi_sen_shikuchi = deprecated("use cut_hako_aikaki_shachi_sen_shiguchi instead")(cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers)
