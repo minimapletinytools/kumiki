@@ -36,11 +36,10 @@ def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
     return SpliceLapStubTenonParameters.multi_stub_tenon(k.length("tenon_width"), count, k.length("tenon_spacing"))
 
 
-UNEVEN_STUBS = kiwari(
-    narrow_tenon_position=kiwari.length(-inches(5, 4), about="From the centerline"),
-    narrow_tenon_width=kiwari.length(inches(1, 2), minimum=inches(1, 4)),
-    wide_tenon_position=kiwari.length(inches(1, 2), about="From the centerline"),
-    wide_tenon_width=kiwari.length(inches(1), minimum=inches(1, 4)),
+STUBS = kiwari(
+    tenon_width=kiwari.length(inches(3, 4), minimum=inches(1, 4)),
+    tenon_count=kiwari.count(2, minimum=1),
+    tenon_spacing=kiwari.length(inches(2), minimum=inches(1, 4), about="Center to center"),
 )
 
 
@@ -54,16 +53,14 @@ def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, 
     return scarf_frame(k, stub_tenons(k), position)
 
 
-@pattern('splice/rebated_oblique_and_dadoed_scarf_joint_with_uneven_stub_tenons',
-         name={"en": "Half-blind tenoned dadoed rabbeted scarf, uneven stub tenons", "ja": "金輪継ぎ（不揃いの目違い）"},
-         kiwari=UNEVEN_STUBS)
-def create_rebated_oblique_and_dadoed_scarf_with_uneven_stub_tenons_example(k: Optional[Kiwari] = None, *,
-                                                                             position: Optional[V3] = None) -> Frame:
-    """Create the Kanawa Tsugi with a narrow and a wide stub tenon in each dado, both off center."""
-    k = UNEVEN_STUBS.resolve(k)
-    stubs = SpliceLapStubTenonParameters([(k.length("narrow_tenon_position"), k.length("narrow_tenon_width")),
-                                          (k.length("wide_tenon_position"), k.length("wide_tenon_width"))])
-    return scarf_frame(SCARF.resolve(None), stubs, position)
+@pattern('splice/rebated_oblique_and_dadoed_scarf_joint_with_two_stub_tenons',
+         name={"en": "Half-blind tenoned dadoed rabbeted scarf, two stub tenons", "ja": "金輪継ぎ（目違い二枚）"},
+         kiwari=STUBS)
+def create_rebated_oblique_and_dadoed_scarf_with_two_stub_tenons_example(k: Optional[Kiwari] = None, *,
+                                                                          position: Optional[V3] = None) -> Frame:
+    """Create the Kanawa Tsugi with two evenly spaced stub tenons in each dado."""
+    k = STUBS.resolve(k)
+    return scarf_frame(SCARF.resolve(None), stub_tenons(k), position)
 
 
 def scarf_frame(k: Kiwari, stubs: Optional[SpliceLapStubTenonParameters], position: Optional[V3]) -> Frame:

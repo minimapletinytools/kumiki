@@ -35,11 +35,10 @@ def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
     return SpliceLapStubTenonParameters.multi_stub_tenon(k.length("stub_tenon_width"), count, k.length("stub_tenon_spacing"))
 
 
-UNEVEN_STUBS = kiwari(
-    narrow_stub_position=kiwari.length(-inches(5, 4), about="From the centerline"),
-    narrow_stub_width=kiwari.length(inches(1, 2), minimum=inches(1, 4)),
-    wide_stub_position=kiwari.length(inches(1, 2), about="From the centerline"),
-    wide_stub_width=kiwari.length(inches(1), minimum=inches(1, 4)),
+STUBS = kiwari(
+    stub_tenon_count=kiwari.count(3, minimum=1),
+    stub_tenon_width=kiwari.length(inches(3, 4), minimum=inches(1, 4)),
+    stub_tenon_spacing=kiwari.length(inches(5, 4), minimum=inches(1, 4), about="Center to center"),
 )
 
 
@@ -52,14 +51,12 @@ def create_simple_gooseneck_example(k: Optional[Kiwari] = None, *, position: Opt
     return gooseneck_frame(k, stub_tenons(k), position)
 
 
-@pattern('splice/lapped_gooseneck_splice_joint_with_uneven_stub_tenons',
-         name={"en": "Lapped gooseneck splice, uneven stub tenons", "ja": "腰掛目違い鎌継ぎ"}, kiwari=UNEVEN_STUBS)
-def create_gooseneck_with_uneven_stub_tenons_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
-    """Create the gooseneck with a narrow and a wide stub tenon, both off center."""
-    k = UNEVEN_STUBS.resolve(k)
-    stubs = SpliceLapStubTenonParameters([(k.length("narrow_stub_position"), k.length("narrow_stub_width")),
-                                          (k.length("wide_stub_position"), k.length("wide_stub_width"))])
-    return gooseneck_frame(OPTIONS.resolve(None), stubs, position)
+@pattern('splice/lapped_gooseneck_splice_joint_with_stub_tenons',
+         name={"en": "Lapped gooseneck splice with stub tenons", "ja": "腰掛目違い鎌継ぎ"}, kiwari=STUBS)
+def create_gooseneck_with_stub_tenons_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
+    """Create the gooseneck with evenly spaced stub tenons in its lap."""
+    k = STUBS.resolve(k)
+    return gooseneck_frame(OPTIONS.resolve(None), stub_tenons(k), position)
 
 
 def gooseneck_frame(k: Kiwari, stubs: Optional[SpliceLapStubTenonParameters], position: Optional[V3]) -> Frame:
