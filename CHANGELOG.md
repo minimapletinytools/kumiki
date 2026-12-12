@@ -28,6 +28,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers` (いすか継ぎ / Isuka Tsugi):
   a scarf halved through its thickness with each half cut on the opposite diagonal. Also `cut_basic_practice_...`,
   and the aliases `cut_practice_isuka_tsugi_on_coaxial_matched_timbers` and `cut_practice_いすか継ぎ_on_coaxial_matched_timbers`.
+- Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
+- `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
+  (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
+
+#### Changed
+- `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
+  head_length = 3/4×width), and a lap of 1/2×width.
 
 ## [kumiki 0.9.16] - 2026-12-10
 
