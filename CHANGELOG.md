@@ -66,6 +66,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - The prompt-here box has a close button (×) at its top right.
 - Agent panel: a request shows a pill for what it was sent with (the selection of a prompt-here request, or its images); a
   click on the pill shows it. Images stay viewable in a conversation opened again.
+- Phone layout: the open agent sheet has a handle at its top: dragged, the sheet is made taller or shorter (dragged to the
+  bottom, it folds); tapped, it goes as tall as it can, or back.
 
 ## [kumiki 0.9.16] - 2026-12-10
 
