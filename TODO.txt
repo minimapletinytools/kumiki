@@ -28,6 +28,8 @@ exact same parameters as the 4 sided one, the stub only shows up on the outer di
 kakushi kanawa tsugi
 blind dadoed and rebated scarf joint
 
+the arguments for this one should be very similar to the regular kanawi tsugi arguments.
+
 arrangement: SpliceJointArrangement,
 scarf_length: # measured from shoulder to shoulder (does not include the "stubs")
 timber1_shoulder_position_from_timhber1_end
@@ -37,36 +39,6 @@ diagonal_end_from_top_face # where the start of the diagonal cut is made from th
 # timber1 has the pointy half and timber2 has the "Housing" half.
 #front face on timber 1 has the diagonal cut, and top face has the lengthwise parallel cut,
 # the top cut is always on the centerline
-
-shiho kama tsugi
-cut_practice_four_sided_gooseneck_with_stubs_splice_joint(
-  arrangement: SpliceJointArrangement,
-  gooseneck_length: Numeric # measured from shoulder to tip of gooseneck)
-  timber1_shouder_position_from_timber1_end: Numeric
-  gooseneck_small_width: Numeric,
-  gooseneck_large_width: Numeric,
-  gooseneck_depth: NUmeric
-  stub_depth: Numeric
-  stub_width: Numeric # measured in the face axis and identical width on all faces, buth the acutal width is going to be wider than this as these "stubs" run diagonally from corner to corner
-
-
-
-# assert timbers are coaxial 
-# assert timbers are matched (see concepts.md)
-# assert gooseneck depth is smaller than gooseneck length, small width smaller than large width, large width smaller than timber dimensions
-# determhine gooseneck orientation based of front/top face on timebr 1
-
-
-
-isuka tusgi
-
-cut_pracitce_double_faced_halved rebated and obilque_scarf_joint_on_coaxial_matched_timbers(
-    ;arrangement: SpliceJointArrangement,
-    scarf_length: NUmeric,
-    timber1_valley_position_from_timber1_end: Numeric
-# assert timbers are coaxial 
-# assert timbers are matched (see concepts.md)
-# the diagonal cut is on front_Sface_on_timber1 and the longer side of the diagonal cut is towards top_face_on_timber1
 
 
 :: 12/6/2026 rex message
@@ -259,7 +231,8 @@ DONE-do one more splice joint
 DONE-makwe gooseneck example less phallic (website docs too)
 DONE-reply to reddit friend
 
-
+-update japanese splice joints to be measured relative to splice center
+-update kanawa tsugi dado_depth to be based on rebate depth
 -share japanese joints on reddit
 
 -fix image on github readme...
