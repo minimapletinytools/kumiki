@@ -540,8 +540,8 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     with default proportions.
 
     Timber width is timber1's dimension normal to front_face_on_timber1.rotate_right().
-    Rebated shoulder depth, dado depth and height, and stub tenon width are 1/5 of
-    that width. Scarf length is 4 times that width. An unset front face defaults
+    Rebated shoulder depth, dado depth, and stub tenon width are 1/5 of that
+    width. Scarf length is 4 times that width. Dado height is left to its default. An unset front face defaults
     to FRONT.
 
     [![Kanawa-tsugi scarf, dado and stub tenon with the joint center located on timber 1](../../../assets/joint-drawings/kanawa-tsugi.svg)](../../../assets/joint-drawings/kanawa-tsugi.svg)
@@ -567,7 +567,6 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     rebated_shoulder_depth = timber_width * scalar(1, 5)
     scarf_length = timber_width * scalar(4)
     dado_depth = timber_width * scalar(1, 5)
-    dado_height = timber_width * scalar(1, 5)
     stub_tenon_width = timber_width * scalar(1, 5)
 
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
@@ -575,7 +574,6 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
         rebated_shoulder_depth=rebated_shoulder_depth,
         scarf_length=scarf_length,
         dado_depth=dado_depth,
-        dado_height=dado_height,
         stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(stub_tenon_width),
     )
 

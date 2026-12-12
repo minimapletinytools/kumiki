@@ -23,7 +23,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     rebated_shoulder_depth: Numeric,
     scarf_length: Numeric,
     dado_depth: Numeric,
-    dado_height: Numeric,
+    dado_height: Optional[Numeric] = None,
     stub_tenon_width: Optional[Numeric] = None,
     rebated_shoulder_length: Optional[Numeric] = None,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
@@ -43,7 +43,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         rebated_shoulder_depth: (Tsuki-tsuke (突付)) determines the depth of the rebated shoulder cut in the scarf joint, the 2 rebated shoulders form the pin hole for the square peg forming the Kusabi-ana (楔穴)
         scarf_length: determines the length of the scarf cut on each timber, it is measured from the corner that lies on the midline of the scarf joint of the opposite dadoes of the joint when fully assembled
         dado_depth: the "depth" of both dadoes (measured in the length axis of the timbers)
-        dado_height: the "height" of both dadoes (measured in the long face axis of the long face adjacent front_face_on_timber1), the dado width is always the entire size of the timber in the front_face_on_timber1 axis
+        dado_height: Deprecated, leave unset. The "height" of both dadoes (measured in the long face axis of the long face adjacent front_face_on_timber1), the dado width is always the entire size of the timber in the front_face_on_timber1 axis. If None, rebated_shoulder_depth / cos(scarf angle), so each extended scarf line meets a dado corner at a timber end
         stub_tenon_width: Deprecated, use stub_tenons. One stub tenon of this width on the profile's centerline.
         rebated_shoulder_length: determines the length of the rebated shoulder cut in the scarf joint, if None, defaults to rebated_shoulder_depth (forming a rectangular peg hole). Note this measures the width of the rectangular hole that gets created by the rebated shoulder, rather than the width from corner to corner of the rectangular hole which is how you might draw this joint by hand.
         joint_center_relative_to_timber1_end: determines the "center" of the joint (right in the middle of the rectangular peg hole) measured inward from the joint end of timber1. (positive means the joint center is further into timber1)
@@ -76,7 +76,6 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
 
     SL = scarf_length
     DD = dado_depth
-    DH = dado_height
     SSD = rebated_shoulder_depth
     SSL = rebated_shoulder_length
     if stub_tenon_width is not None:
@@ -94,7 +93,6 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     )
     arrangement_check(None if SL >= SSD else "rebated_shoulder_depth must be less than scarf_length")
     arrangement_check(None if DD > 0 else "dado_depth must be positive")
-    arrangement_check(None if DH > 0 else "dado_height must be positive")
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
     arrangement_check(None if SL > 0 else "scarf_length must be positive")
 
@@ -103,6 +101,13 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     scarf_angle = atan2(SSD / scalar(2), some_var_x)
     sin_scarf_angle = sin(scarf_angle)
     cos_scarf_angle = cos(scarf_angle)
+
+    # SSD / cos(scarf_angle): the scarf lines' separation measured across the timber.
+    if dado_height is not None:
+        warn_user("dado_height is deprecated: leave it unset and it follows from rebated_shoulder_depth "
+                  "and scarf_length", FutureWarning)
+    DH = dado_height if dado_height is not None else SSD * SL / (scalar(2) * some_var_x)
+    arrangement_check(None if DH > 0 else "dado_height must be positive")
 
     H = timber1.get_size_in_face_normal_axis(v_face)
     depth_size = timber1.get_size_in_face_normal_axis(front_face)
@@ -304,7 +309,6 @@ def cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     assert actual_depth is not None, "rebated_shoulder_depth (or stepped_shoulder_depth) must be provided"
     assert scarf_length is not None, "scarf_length must be provided"
     assert dado_depth is not None, "dado_depth must be provided"
-    assert dado_height is not None, "dado_height must be provided"
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement=arrangement,
         rebated_shoulder_depth=actual_depth,
