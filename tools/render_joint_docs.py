@@ -818,7 +818,7 @@ def offset_kakushi_example():
     arrangement = kakushi_arrangement()
     height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
-        arrangement, rebated_shoulder_depth=height / 5, scarf_length=4 * height, dado_height=height / 5,
+        arrangement, rebated_shoulder_depth=height / 5, scarf_length=4 * height, dado_depth=height / 5,
         joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=height / 8,
     )
 
@@ -847,7 +847,7 @@ def kakushi(joint, faces=()):
     view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
     annotate(view, 'scarf_length', (at(-half, 0, face), at(half, 0, face)), project, 96)
-    annotate(view, 'dado_height', (at(-half, 0, face), at(-half, dado, face)), project, 30, (505, 160))
+    annotate(view, 'dado_depth', (at(-half, height / 2, face), at(-half + dado, height / 2, face)), project, 24, (500, 160))
     # The rebated shoulder stands square to the scarf, across the peg hole.
     run = np.sqrt(1 - lean ** 2)
     near = np.array([half - run * (half * run + shoulder / 2), lean * (half * run + shoulder / 2)])

@@ -18,7 +18,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     rebated_shoulder_depth: Numeric,
     scarf_length: Numeric,
-    dado_height: Numeric,
+    dado_depth: Numeric,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
     middle_cut_lateral_offset: Numeric = scalar(0),
 ) -> Joint:
@@ -41,7 +41,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         rebated_shoulder_depth: Depth of the rebated shoulders; the two form the square peg hole.
             With scarf_length it sets the scarf angle.
         scarf_length: Length of the scarf between its tips, as in the kanawa tsugi.
-        dado_height: Thickness of the tip tongues and their dadoes, on both faces of the scarf.
+        dado_depth: Length of the tip tongues and their dadoes, along the timbers.
         joint_center_relative_to_timber1_end: Distance from timber1's end inward to the middle of the
             peg hole.
         middle_cut_lateral_offset: Distance of the middle cut from timber1's centerline, positive away
@@ -51,8 +51,8 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         Joint with both cut timbers and the peg.
 
     Notes:
-        The dadoes are as deep as the timbers close along their length when the peg hole opens:
-        rebated_shoulder_depth * cos(scarf angle).
+        The tip tongues are rebated_shoulder_depth / cos(scarf angle) thick on both faces of the scarf,
+        as in the kanawa tsugi: each extended scarf line meets a dado corner at a timber end.
         The peg hole is blind: it stops at the middle cut.
     """
     arrangement_check(arrangement.check_face_aligned_and_parallel_axis(), arrangement)
@@ -75,7 +75,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     top_sign = 1 if top_face == v_face else -1
 
     SL = scarf_length
-    DH = dado_height
+    DD = dado_depth
     SSD = rebated_shoulder_depth
     H = timber1.get_size_in_face_normal_axis(v_face)
     depth_size = timber1.get_size_in_face_normal_axis(front_face)
@@ -83,20 +83,21 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
 
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
     arrangement_check(None if SL > SSD else "rebated_shoulder_depth must be less than scarf_length")
-    arrangement_check(None if DH >= SSD else "dado_height must be at least rebated_shoulder_depth")
-    arrangement_check(None if DH < H / scalar(2) else "dado_height must be less than half the timber's dimension toward the top face")
-    arrangement_check(
-        None if abs(middle_cut_lateral_offset) + DH < depth_size / scalar(2)
-        else "middle_cut_lateral_offset must leave dado_height of timber on both sides of the middle cut"
-    )
+    arrangement_check(None if DD > 0 else "dado_depth must be positive")
+    arrangement_check(None if DD < (SL - SSD) / scalar(2) else "dado_depth must be less than (scarf_length - rebated_shoulder_depth) / 2")
 
     half_run = sqrt((SL / scalar(2)) ** 2 - (SSD / scalar(2)) ** 2)
     scarf_hypotenuse = half_run + SSD / scalar(2)
     scarf_angle = atan2(SSD / scalar(2), half_run)
     sin_scarf_angle = sin(scarf_angle)
     cos_scarf_angle = cos(scarf_angle)
-    DD = SSD * cos_scarf_angle
-    arrangement_check(None if DD < (SL - SSD) / scalar(2) else "rebated_shoulder_depth is too large for scarf_length")
+    # The scarf lines' separation measured across the timber.
+    DH = SSD / cos_scarf_angle
+    arrangement_check(None if DH < H / scalar(2) else "rebated_shoulder_depth is too large for the timber's dimension toward the top face")
+    arrangement_check(
+        None if abs(middle_cut_lateral_offset) + DH < depth_size / scalar(2)
+        else "middle_cut_lateral_offset must leave the tip tongues' thickness on both sides of the middle cut"
+    )
 
     u_dir = -timber1.get_face_direction_global(timber1_end)
     v_dir = timber1.get_face_direction_global(v_face)

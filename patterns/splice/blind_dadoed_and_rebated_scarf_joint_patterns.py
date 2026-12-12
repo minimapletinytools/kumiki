@@ -18,7 +18,7 @@ TIMBER_LENGTH = inches(48)
 SCARF = kiwari(
     length=kiwari.length(inches(16), minimum=inches(4)),
     shoulder_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
-    dado_height=kiwari.length(inches(1), minimum=inches(1, 4)),
+    dado_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
     middle_cut_offset=kiwari.length(inches(0), about="From the centerline, positive away from the front face"),
 )
 
@@ -62,7 +62,7 @@ def create_blind_dadoed_and_rebated_scarf_example(k: Optional[Kiwari] = None, *,
         ),
         rebated_shoulder_depth=k.length("shoulder_depth"),
         scarf_length=k.length("length"),
-        dado_height=k.length("dado_height"),
+        dado_depth=k.length("dado_depth"),
         joint_center_relative_to_timber1_end=overlap,
         middle_cut_lateral_offset=k.length("middle_cut_offset"),
     )

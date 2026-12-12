@@ -10,9 +10,10 @@ from kumiki.rule import as_ndarray
 
 CUT = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
 W, H = inches(4), inches(6)
-SCARF, SHOULDER, DADO, CENTER = inches(16), inches(1), inches(1), inches(10)
-# The dadoes' depth: the shoulder depth along the timbers.
-DADO_DEPTH = float(SHOULDER) * float(np.sqrt(1 - (float(SHOULDER) / float(SCARF)) ** 2))
+SCARF, SHOULDER, DADO_DEPTH, CENTER = inches(16), inches(1), inches(3, 2), inches(10)
+# The tip tongues' thickness: the shoulder depth measured across the timber.
+DADO = float(SHOULDER) / float(np.sqrt(1 - (float(SHOULDER) / float(SCARF)) ** 2))
+DADO_DEPTH = float(DADO_DEPTH)
 ORIENTATIONS = [
     (TimberEnd.TOP, TimberLongFace.FRONT, None),
     (TimberEnd.TOP, TimberLongFace.FRONT, TimberLongFace.LEFT),
@@ -36,7 +37,7 @@ class Scarf:
         arrangement = SpliceJointTimberArrangement(
             timber1=self.timber1, timber2=self.timber2, timber1_end=timber1_end, timber2_end=TimberEnd.BOTTOM,
             front_face_on_timber1=front, top_face_on_timber1=top)
-        self.joint = CUT(arrangement, **{**dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_height=DADO,
+        self.joint = CUT(arrangement, **{**dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH,
                                                joint_center_relative_to_timber1_end=CENTER), **kwargs})
         top = top or front.rotate_right()
         self.half_height = float(self.timber1.get_size_in_face_normal_axis(top)) / 2
@@ -148,10 +149,10 @@ def test_the_timbers_come_apart_along_the_scarf():
 
 @pytest.mark.parametrize("kwargs, message", [
     (dict(rebated_shoulder_depth=inches(0)), "rebated_shoulder_depth must be positive"),
-    (dict(dado_height=inches(1, 2)), "dado_height must be at least rebated_shoulder_depth"),
-    (dict(dado_height=inches(3)), "dado_height must be less than half"),
+    (dict(dado_depth=inches(0)), "dado_depth must be positive"),
+    (dict(dado_depth=inches(8)), "dado_depth must be less than"),
     (dict(middle_cut_lateral_offset=inches(5, 2)), "middle_cut_lateral_offset must leave"),
-    (dict(scarf_length=inches(2)), "too large for scarf_length"),
+    (dict(rebated_shoulder_depth=inches(2), scarf_length=inches(40)), "too large for the timber"),
 ])
 def test_bad_sizes_are_refused(kwargs, message):
     with pytest.raises(KumikiArrangementError, match=message):

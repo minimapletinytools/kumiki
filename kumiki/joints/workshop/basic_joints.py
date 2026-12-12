@@ -1440,7 +1440,7 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi) with default proportions.
 
     The scarf is 4 times timber1's size toward the top face, centered on timber1's end. The rebated
-    shoulders and the dadoes are 1/5 of that size. The middle cut is on the centerline. An unset
+    shoulders and the dadoes' depth are 1/5 of that size. The middle cut is on the centerline. An unset
     front face defaults to FRONT.
 
     [![Blind dadoed and rebated scarf](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)
@@ -1458,7 +1458,7 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
         rebated_shoulder_depth=height / scalar(5),
         scarf_length=height * scalar(4),
-        dado_height=height / scalar(5),
+        dado_depth=height / scalar(5),
     )
 
 
