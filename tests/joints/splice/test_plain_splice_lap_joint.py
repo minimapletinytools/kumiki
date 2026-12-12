@@ -63,7 +63,7 @@ class TestSpliceLapJoint:
                 front_face_on_timber1=TimberLongFace.BACK
             ),
             lap_length=lap_length,
-            top_lap_shoulder_position_from_top_lap_shoulder_timber_end=shoulder_distance,
+            joint_center_relative_to_timber1_end=shoulder_distance - lap_length / 2,
             lap_depth=None  # Use default
         )
         
@@ -170,3 +170,22 @@ class TestSpliceLapJoint:
             "Point deep in timberB should be contained in timberB"
 
 
+def test_lap_is_located_by_its_center():
+    """The lap's middle is joint_center_relative_to_timber1_end in from timber1's end; 0 by default."""
+    from kumiki.example_shavings import create_canonical_example_splice_joint_timbers
+    arrangement = create_canonical_example_splice_joint_timbers()
+    timber1 = arrangement.timber1
+    lap = inches(6)
+
+    def timber1_cut_length(**location):
+        joint = cut_plain_splice_lap_joint_on_aligned_timbers(arrangement, lap, **location)
+        return joint.cuttings['top_lap_timber'].maybe_top_end_cut_distance_from_bottom
+
+    assert timber1_cut_length() == pytest.approx(timber1.length + lap / 2)
+    assert timber1_cut_length(joint_center_relative_to_timber1_end=inches(2)) == pytest.approx(timber1.length + lap / 2 - inches(2))
+    # The old shoulder position still works, with a warning.
+    with pytest.warns(FutureWarning, match="joint_center_relative_to_timber1_end"):
+        assert timber1_cut_length(top_lap_shoulder_position_from_top_lap_shoulder_timber_end=lap / 2 + inches(2)) == pytest.approx(
+            timber1.length + lap / 2 - inches(2))
+    with pytest.warns(FutureWarning), pytest.raises(ValueError):
+        timber1_cut_length(top_lap_shoulder_position_from_top_lap_shoulder_timber_end=lap, joint_center_relative_to_timber1_end=inches(1))

@@ -7,6 +7,7 @@ from typing import Optional
 from kumiki.timber import *
 from kumiki.construction import *
 from kumiki.rule import *
+from kumiki.user_warnings import warn_user
 from ..shavings import chop_lap_on_timber_ends
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
@@ -14,8 +15,10 @@ from kumiki.csg.print_clearance import with_print_clearance, with_print_clearanc
 def cut_plain_splice_lap_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     lap_length: Numeric,
-    top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Numeric,
+    top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Optional[Numeric] = None,
     lap_depth: Optional[Numeric] = None,
+    *,
+    joint_center_relative_to_timber1_end: Optional[Numeric] = None,
 ) -> Joint:
     """
     Creates a splice lap joint between two parallel timber ends with interlocking relief cuts.
@@ -31,7 +34,7 @@ def cut_plain_splice_lap_joint_on_aligned_timbers(
     ║               ║╔════════╝      ║
     ║               ║║ timber2       ║
     ╚═══════════════╝╚═══════════════╝
-                    ^ top_lap_shoulder_position_from_top_lap_shoulder_timber_end
+                        ^ joint center
 
     [![Splice lap](../../../assets/joint-drawings/splice-lap.svg)](../../../assets/joint-drawings/splice-lap.svg)
 
@@ -41,10 +44,12 @@ def cut_plain_splice_lap_joint_on_aligned_timbers(
                      If front_face_on_timber1 is None, defaults to FRONT face.
                      Timbers must be parallel and face-aligned.
         lap_length: Length of the lap region along the timber length.
-        top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Distance from the
-            timber1 end to the shoulder, measured inward along the timber.
+        top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Deprecated, use
+            joint_center_relative_to_timber1_end. Distance from timber1's end inward to its shoulder.
         lap_depth: Depth of material to remove perpendicular to the face. If None,
             defaults to half the timber thickness in the face normal axis.
+        joint_center_relative_to_timber1_end: Distance from timber1's end inward to the middle
+            of the lap. None for 0, which centers the lap on timber1's end.
 
     Returns:
         Joint object containing the two CutTimbers with lap cuts.
@@ -54,6 +59,15 @@ def cut_plain_splice_lap_joint_on_aligned_timbers(
     bottom_lap_timber = arrangement.timber2
     bottom_lap_timber_end = arrangement.timber2_end
     top_lap_timber_face = arrangement.front_face_on_timber1 if arrangement.front_face_on_timber1 is not None else TimberLongFace.FRONT
+
+    if top_lap_shoulder_position_from_top_lap_shoulder_timber_end is not None:
+        warn_user("top_lap_shoulder_position_from_top_lap_shoulder_timber_end is deprecated: pass "
+                  "joint_center_relative_to_timber1_end, the shoulder position less half of lap_length", FutureWarning)
+        arrangement_check(None if joint_center_relative_to_timber1_end is None
+                          else "pass joint_center_relative_to_timber1_end or the shoulder position, not both")
+        shoulder_position = top_lap_shoulder_position_from_top_lap_shoulder_timber_end
+    else:
+        shoulder_position = (joint_center_relative_to_timber1_end or scalar(0)) + lap_length / scalar(2)
 
     if lap_depth is None:
         if top_lap_timber_face == TimberLongFace.LEFT or top_lap_timber_face == TimberLongFace.RIGHT:
@@ -69,7 +83,7 @@ def cut_plain_splice_lap_joint_on_aligned_timbers(
         top_lap_timber_face=top_lap_timber_face,
         lap_length=lap_length,
         lap_depth=lap_depth,
-        top_lap_shoulder_position_from_top_lap_shoulder_timber_end=top_lap_shoulder_position_from_top_lap_shoulder_timber_end,
+        top_lap_shoulder_position_from_top_lap_shoulder_timber_end=shoulder_position,
     )
 
     top_end_cut_distance_from_bottom = (

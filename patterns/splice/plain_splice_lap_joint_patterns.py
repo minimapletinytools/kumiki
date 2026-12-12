@@ -11,7 +11,7 @@ pattern_folders(KUMIKI_PATTERN_FOLDERS)
 
 LAP = kiwari(
     length=kiwari.length(inches(12), minimum=inches(1)),
-    shoulder_position=kiwari.length(inches(6)),
+    joint_center=kiwari.length(inches(0)),
     depth=kiwari.length(inches(2), minimum=inches(1, 4)),
 )
 
@@ -22,5 +22,5 @@ def plain_splice_lap_joint_pattern(k: Optional[Kiwari] = None) -> Joint:
     return cut_plain_splice_lap_joint_on_aligned_timbers(
         create_canonical_example_splice_joint_timbers(),
         lap_length=k.length("length"),
-        top_lap_shoulder_position_from_top_lap_shoulder_timber_end=k.length("shoulder_position"),
+        joint_center_relative_to_timber1_end=k.length("joint_center"),
         lap_depth=k.length("depth"))

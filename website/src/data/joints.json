@@ -219,7 +219,7 @@
     "id": "shiho-isuka-tsugi",
     "exploded": true,
     "function": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "signature": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    timber1_valley_position_from_timber1_end: Union[float, int],\n) -> kumiki.timber.Joint",
+    "signature": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
     "family": "scarf",
     "kind": "variant",
@@ -231,7 +231,7 @@
     "id": "isuka-tsugi",
     "exploded": true,
     "function": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "signature": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    timber1_valley_position_from_timber1_end: Union[float, int],\n) -> kumiki.timber.Joint",
+    "signature": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
     "family": "scarf",
     "kind": "variant",
@@ -351,13 +351,13 @@
     "id": "splice-lap",
     "exploded": true,
     "function": "cut_plain_splice_lap_joint_on_aligned_timbers",
-    "signature": "cut_plain_splice_lap_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    lap_length: Union[float, int],\n    top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Union[float, int],\n    lap_depth: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_plain_splice_lap_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    lap_length: Union[float, int],\n    top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Union[float, int, NoneType] = None,\n    lap_depth: Union[float, int, NoneType] = None,\n    joint_center_relative_to_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_splice_lap_joint_on_aligned_timbers",
     "family": "lap",
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plain_splice_lap_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_splice_lap_joint.py#L14"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_splice_lap_joint.py#L15"
   },
   {
     "id": "right-angle-miter",

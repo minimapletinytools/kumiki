@@ -524,7 +524,8 @@ def cut_basic_plain_splice_lap_joint_on_aligned_timbers(
     return cut_plain_splice_lap_joint_on_aligned_timbers(
         arrangement,
         lap_length,
-        top_lap_shoulder_position_from_top_lap_shoulder_timber_end=lap_length
+        # The lap ends at timber1's end.
+        joint_center_relative_to_timber1_end=lap_length / scalar(2),
     )
 
 
@@ -582,7 +583,7 @@ def cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     """
     Creates a four-face oblique scarf (四方いすか継ぎ / Shiho Isuka Tsugi) with default proportions.
 
-    The scarf is 3 times timber1's larger side, and timber1's prong tips are at its end.
+    The scarf is 3 times timber1's larger side, centered on timber1's end.
 
     [![Four-face oblique scarf](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)
 
@@ -594,7 +595,7 @@ def cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     """
     scarf_length = max(arrangement.timber1.size[0], arrangement.timber1.size[1]) * scalar(3)
     return cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
-        arrangement, scarf_length=scarf_length, timber1_valley_position_from_timber1_end=scarf_length,
+        arrangement, scarf_length=scarf_length,
     )
 
 
@@ -610,7 +611,7 @@ def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_co
     """
     Creates a double-faced halved, rebated and oblique scarf (いすか継ぎ / Isuka Tsugi) with default proportions.
 
-    The scarf is 3 times timber1's larger side, and timber1's tips are at its end.
+    The scarf is 3 times timber1's larger side, centered on timber1's end.
 
     [![Double-faced halved oblique scarf](../../../assets/joint-drawings/isuka-tsugi.svg)](../../../assets/joint-drawings/isuka-tsugi.svg)
 
@@ -622,7 +623,7 @@ def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_co
     """
     scarf_length = max(arrangement.timber1.size[0], arrangement.timber1.size[1]) * scalar(3)
     return cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
-        arrangement, scarf_length=scarf_length, timber1_valley_position_from_timber1_end=scarf_length,
+        arrangement, scarf_length=scarf_length,
     )
 
 

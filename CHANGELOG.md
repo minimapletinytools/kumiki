@@ -37,6 +37,17 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
 
 #### Changed
+- Symmetric splices are located by their center, as the kanawa tsugi is: `joint_center_relative_to_timber1_end`, the distance from
+  timber1's end inward to the middle of the joint, default 0.
+  - `cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` and
+    `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers`: replaces
+    `timber1_valley_position_from_timber1_end` (the center is that less half of `scarf_length`). Their basic versions now center the
+    scarf on timber1's end.
+  - `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`: replaces
+    `timber1_shoulder_position_from_timber1_end` (the center is that less half of `lap_length`). The default moves from timber1's
+    tenon tip at its end to the lap centered on its end.
+  - `cut_plain_splice_lap_joint_on_aligned_timbers`: new keyword `joint_center_relative_to_timber1_end`;
+    `top_lap_shoulder_position_from_top_lap_shoulder_timber_end` is deprecated and now optional.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
 

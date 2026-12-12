@@ -65,6 +65,8 @@ def create_diagonal_keyed_splice_example(k: Optional[Kiwari] = None, *, position
         stub_tenon_depth=k.length("tenon_depth"),
         stub_tenon_distance_from_timber_1_faces=k.length("tenon_inset"),
         key_symmetric_stickout=k.length("key_stickout"),
+        # Timber1's tenon tip at its end.
+        joint_center_relative_to_timber1_end=k.length("lap_length") / 2 + k.length("tenon_depth"),
     )
 
     return Frame.from_joints([joint], name="Diagonal Keyed Splice Joint")

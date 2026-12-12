@@ -197,7 +197,7 @@ def test_splice_lap_dimensions_follow_the_removed_depth(measured_spans):
     from tools.joint_doc_patterns import Plate, splice_lap
 
     joint = cut_plain_splice_lap_joint_on_aligned_timbers(create_canonical_example_splice_joint_timbers(),
-        lap_length=mm(145), lap_depth=mm(31), top_lap_shoulder_position_from_top_lap_shoulder_timber_end=mm(72))
+        lap_length=mm(145), lap_depth=mm(31), joint_center_relative_to_timber1_end=mm(0))
     splice_lap(Plate(joint, 'Splice', 2))
     assert measured_spans == pytest.approx(dict(lap_length=145, lap_depth=31))
 

@@ -5811,7 +5811,7 @@
         ]
       },
       "relative_path": "splice/diagonal_keyed_splice_joint_patterns.py",
-      "sha256": "2f5ca56367f1007dc8d902f09481b4d5f58d0001b9aa174db31efba9ed1ddf64",
+      "sha256": "7de57d9e0e7933f3c431d599e8b98226147ffae1f2b5d5d05ffd0c65e9fe64fa",
       "title": {
         "en": "Diagonal keyed splice",
         "ja": "\u5bfe\u89d2\u306e\u9375\u4ed8\u304d\u7d99\u304e"
@@ -5976,7 +5976,7 @@
         ]
       },
       "relative_path": "splice/double_faced_halved_oblique_scarf_joint_patterns.py",
-      "sha256": "390a717d120b470b7b3604b5bae5bec76a0028fc9a67afc1c08bc0a82686ab99",
+      "sha256": "dfe8f12388e5e8e16391b7f9203b4d48c11f24f85f2223657eee9811b72b4f47",
       "title": {
         "en": "Double-faced halved oblique scarf",
         "ja": "\u3044\u3059\u304b\u7d99\u304e"
@@ -6306,7 +6306,7 @@
         ]
       },
       "relative_path": "splice/four_face_oblique_scarf_joint_patterns.py",
-      "sha256": "426d4922a21d9ccce24038cad4717e63d464732c6002da3c7dde3345972e0c77",
+      "sha256": "f14d67d92237f4fa90e2f97b340eb74c14db698ed64ac839af663eb0f3c7103e",
       "title": {
         "en": "Four-face oblique scarf",
         "ja": "\u56db\u65b9\u3044\u3059\u304b\u7d99\u304e"
@@ -7153,7 +7153,7 @@
         ]
       },
       "relative_path": "splice/plain_splice_lap_joint_patterns.py",
-      "sha256": "30344441eb59a611ce5da783927ddd7b53c25e7635b4ef0cc99afa5c563c9013",
+      "sha256": "481955a9b418ad457468514e5909279ec6fa0ed0c2d1ec85e81d45c4f3656c8d",
       "title": {
         "en": "Splice half-lap",
         "ja": "\u76f8\u6b20\u304d\u7d99\u304e"
@@ -7440,7 +7440,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-12T16:58:08.127629+00:00",
+  "generated_at": "2026-12-12T17:10:06.008452+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
