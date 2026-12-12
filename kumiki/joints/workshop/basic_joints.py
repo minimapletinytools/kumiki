@@ -812,8 +812,8 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     """
     Creates a lapped gooseneck splice joint (腰掛鎌継ぎ / Koshikake Kama Tsugi) with default proportions.
 
-    Gooseneck dimensions scale with the timber width: length = 2×width, small_width = 1/4×width,
-    large_width = 1/2×width, head_length = 1/2×width. For full control, use
+    Gooseneck dimensions scale with the timber width: length = width, small_width = 1/4×width,
+    large_width = 1/2×width, head_length = 3/4×width, lap_length = 1/2×width. For full control, use
     `cut_lapped_gooseneck_joint_on_aligned_timbers` directly.
 
     [![Lapped gooseneck profile and receiving socket with head, neck, and depth dimensions](../../../assets/joint-drawings/lapped-gooseneck.svg)](../../../assets/joint-drawings/lapped-gooseneck.svg)
@@ -832,10 +832,10 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     assert isinstance(gooseneck_timber, Timber), f"expected Timber, got {type(gooseneck_timber).__name__}"
     assert isinstance(receiving_timber, Timber), f"expected Timber, got {type(receiving_timber).__name__}"
     width = gooseneck_timber.get_size_in_face_normal_axis(gooseneck_timber_face.rotate_right())
-    gooseneck_length = width*scalar(2)
+    gooseneck_length = width
     gooseneck_small_width = width*scalar(1, 4)
     gooseneck_large_width = width*scalar(1, 2)
-    gooseneck_head_length = width*scalar(1, 2)
+    gooseneck_head_length = width*scalar(3, 4)
     gooseneck_timber_end = TimberEnd.BOTTOM if receiving_timber_end == TimberEnd.TOP else TimberEnd.TOP
 
     return cut_lapped_gooseneck_joint_on_aligned_timbers(
@@ -849,7 +849,8 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
         gooseneck_length=gooseneck_length,
         gooseneck_small_width=gooseneck_small_width,
         gooseneck_large_width=gooseneck_large_width,
-        gooseneck_head_length=gooseneck_head_length
+        gooseneck_head_length=gooseneck_head_length,
+        lap_length=width*scalar(1, 2),
     )
 
 

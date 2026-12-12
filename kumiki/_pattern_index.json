@@ -6611,7 +6611,8 @@
           }
         },
         "pattern_names": [
-          "lapped_gooseneck_splice_joint"
+          "without_stub_tenon",
+          "with_stub_tenon"
         ],
         "patterns": [
           {
@@ -6619,14 +6620,23 @@
               "en": "Lapped gooseneck splice",
               "ja": "\u8170\u639b\u938c\u7d99\u304e"
             },
-            "path": "splice/lapped_gooseneck_splice_joint",
+            "path": "splice/lapped_gooseneck_splice_joint/without_stub_tenon",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Lapped gooseneck splice with stub tenon",
+              "ja": "\u8170\u639b\u76ee\u9055\u3044\u938c\u7d99\u304e"
+            },
+            "path": "splice/lapped_gooseneck_splice_joint/with_stub_tenon",
             "pattern_type": "frame",
             "tags": []
           }
         ]
       },
       "relative_path": "splice/lapped_gooseneck_joint_patterns.py",
-      "sha256": "951cf61780be79d2e871b555dae220fe4a707aca34529af8770df5a3f1591367",
+      "sha256": "7030278c812233a23b01d1c5b3a7ea3980699103adef47979caf6d3bce2d8c16",
       "title": {
         "en": "Lapped gooseneck splice",
         "ja": "\u8170\u639b\u938c\u7d99\u304e"
@@ -7245,7 +7255,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-12T01:31:18.806994+00:00",
+  "generated_at": "2026-12-12T03:43:15.422251+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

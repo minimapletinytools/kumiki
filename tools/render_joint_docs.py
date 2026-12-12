@@ -359,8 +359,8 @@ def gooseneck(joint):
     root = sheet('Lapped gooseneck splice', 'Plan of the projecting head and neck alongside the open socket.')
     view, project = panel(root, 0, 'Gooseneck · plan', tail, PLAN, center, [], up_hint=(0, 1, 0))
     corner_span(view, project, neck['corner.4'], head['corner.6'], 'gooseneck_length', 62)
-    corner_span(view, project, neck['corner.6'], head['corner.7'], 'gooseneck_head_length', -75, (150, 342))
-    corner_span(view, project, head['corner.4'], head['corner.5'], 'gooseneck_large_width', 134)
+    corner_span(view, project, neck['corner.6'], head['corner.7'], 'gooseneck_head_length', -75)
+    corner_span(view, project, head['corner.4'], head['corner.5'], 'gooseneck_large_width', 22)
     socket_center = (point_of(socket_neck['corner.4']) + center) / 2
     view, project = panel(root, 1, 'Receiving socket', socket, BACK_RIGHT, socket_center, [])
     corner_span(view, project, socket_neck['corner.3'], socket_neck['corner.7'], 'gooseneck_depth', 45, (84, 311))
