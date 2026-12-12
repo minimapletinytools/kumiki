@@ -69,6 +69,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Phone layout: the open agent sheet has a handle at its top: dragged, the sheet is made taller or shorter (dragged to the
   bottom, it folds); tapped, it goes as tall as it can, or back.
 
+#### Fixed
+- Phone layout: the agent sheet opened again is where it was left, with the jump-to-latest button if that is not the end.
+
 ## [kumiki 0.9.16] - 2026-12-10
 
 ### kumiki

@@ -87,6 +87,10 @@ const canRun = typeof electron === 'string' && fs.existsSync(electron) && (proce
         expect(result.scrolling).toEqual({ shown: true, atEnd: true, hiddenAfter: true });
     });
 
+    test('on a phone, the sheet opened again is where it was left, with the button to the end if scrolled away', () => {
+        expect(result.phoneScrolling).toEqual({ atEnd: true, kept: { top: 500, button: true }, back: true });
+    });
+
     test("a reply's Markdown is drawn, and any HTML in it stays text", () => {
         const { tags, text, pwned, anchors, link } = result.markdown;
         expect(tags).not.toContain('img');

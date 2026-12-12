@@ -143,6 +143,7 @@ window.addEventListener('message', (event) => {
     const message = event.data;
     if (message && message.type === SHELL_UI.agentSheet) {
         document.body.classList.toggle('is-sheet-open', message.expanded === true);
+        if (message.expanded === true) conversation.laidOut();
         // Left focused, the text box would open the sheet again when the page next gets focus.
         if (message.expanded !== true && document.activeElement) document.activeElement.blur();
     } else if (message && message.type === SHELL_UI.agentDraft) {

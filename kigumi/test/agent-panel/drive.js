@@ -185,6 +185,36 @@ app.whenReady().then(async () => {
             return { shown, atEnd, hiddenAfter: button.hidden };
         })()`);
 
+        // On a phone the folded sheet hides the conversation; opened again it is where it was left:
+        // at the end if it was following, else where it was scrolled to, with the button to the end.
+        result.phoneScrolling = await run(`(async () => {
+            const tick = () => new Promise((resolve) => setTimeout(resolve, 80));
+            const sheet = (expanded) => { window.postMessage({ type: 'shell-ui:agent-sheet', expanded }, '*'); return tick(); };
+            const messages = document.getElementById('messages');
+            const button = document.getElementById('scroll-down');
+            const tall = Object.assign(document.createElement('div'), { style: 'height: 3000px; flex: none' });
+            messages.appendChild(tall);
+            window.postMessage({ type: 'shell-ui:form', form: 'phone' }, '*');
+            await sheet(true);
+            messages.scrollTop = messages.scrollHeight;
+            await tick();
+            await sheet(false);
+            await sheet(true);
+            const atEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
+            messages.scrollTop = 500;
+            await tick();
+            await sheet(false);
+            await sheet(true);
+            const kept = { top: messages.scrollTop, button: !button.hidden };
+            button.click();
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const back = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
+            tall.remove();
+            window.postMessage({ type: 'shell-ui:form', form: 'desktop' }, '*');
+            await tick();
+            return { atEnd, kept, back };
+        })()`);
+
         await send({ type: 'agent:permission', requestId: 7, toolName: 'edit_file', input: { file_path: 'a.py' } });
         from = await count();
         await run('document.querySelector(".permission-card button.allow").click()');
