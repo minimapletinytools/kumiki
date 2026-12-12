@@ -54,6 +54,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
 
+### kigumi
+
+#### Changed
+- Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
+  labeled Back button at the header's right.
+
 ## [kumiki 0.9.16] - 2026-12-10
 
 ### kumiki

@@ -309,6 +309,7 @@
   "viewer.compact.joints": "Joints",
   "viewer.compact.none": "None",
   "viewer.compact.up": "Back up",
+  "viewer.compact.back": "Back",
   "viewer.compact.drawings": "Drawings",
   "viewer.compact.close": "Close",
   "viewer.compact.focusSelection": "Zoom to what is selected",

@@ -309,6 +309,7 @@
   "viewer.compact.joints": "継手・仕口",
   "viewer.compact.none": "なし",
   "viewer.compact.up": "上へ戻る",
+  "viewer.compact.back": "戻る",
   "viewer.compact.drawings": "図面",
   "viewer.compact.close": "閉じる",
   "viewer.compact.focusSelection": "選択したものにズーム",
