@@ -20,6 +20,7 @@ from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
 from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
     SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
@@ -46,6 +47,7 @@ FRONT_LEFT = (-1, -1, 1)
 TENON_END = (0, 1, 0)
 PLAN = (0, 0, 1)
 SIDE = (0, -1, 0)
+BELOW = (1, 1, -1)
 # Dimensions in vermilion against the indigo linework; feature labels in sumi.
 INK = "#b5452f"
 LABEL_INK = "#2b2a28"
@@ -805,6 +807,65 @@ def sumi_niho_kama(joint, faces=()):
           labels=feature_labels(second, faces))
     return root
 
+def kakushi_arrangement():
+    """Return the canonical splice timbers with the scarf showing on the front and upward faces."""
+    return replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT,
+                   top_face_on_timber1=TimberLongFace.RIGHT)
+
+
+def offset_kakushi_example():
+    """Cut the basic blind scarf proportions with the joint center inset and the middle cut off the centerline."""
+    arrangement = kakushi_arrangement()
+    height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+        arrangement, rebated_shoulder_depth=height / 5, scarf_length=4 * height, dado_height=height / 5,
+        joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=height / 8,
+    )
+
+
+def kakushi(joint, faces=()):
+    """Draw the blind scarf's profile on the front face, its middle cut on the top face, and both cut ends."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.RIGHT.to.face()))
+    height = float(timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT.to.face()))
+    depth = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.to.face()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    center = nominal_end - height * axis
+    half, shoulder, dado, offset = 2 * height, height / 5, height / 5, height / 8
+    lean = shoulder / (2 * half)
+
+    def at(u, v, w):
+        """Return the point u into timber 1 from the peg, v toward the top face and w toward the front face."""
+        return center - u * axis + v * top + w * front
+
+    root = sheet('Blind dadoed and rebated scarf', 'Scarf profile on the front face, middle cut on the top face, and both cut ends.', rows=2)
+    face = depth / 2
+    view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'scarf_length', (at(-half, 0, face), at(half, 0, face)), project, 96)
+    annotate(view, 'dado_height', (at(-half, 0, face), at(-half, dado, face)), project, 30, (505, 160))
+    # The rebated shoulder stands square to the scarf, across the peg hole.
+    run = np.sqrt(1 - lean ** 2)
+    near = np.array([half - run * (half * run + shoulder / 2), lean * (half * run + shoulder / 2)])
+    far = near - shoulder * np.array([lean, run])
+    annotate(view, 'rebated_shoulder_depth', (at(near[0], near[1], face), at(far[0], far[1], face)), project, -30, (190, 120))
+    annotate(view, 'joint_center_relative_to_timber1_end', (at(0, -height / 2, face), at(-height, -height / 2, face)),
+             project, -40, (330, 350))
+    view, project = panel(root, 1, 'Middle cut · top face', first, PLAN, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          up_hint=(0, 1, 0), labels=feature_labels(first, faces))
+    annotate(view, 'middle_cut_lateral_offset', (at(half / 2, height / 2, 0), at(half / 2, height / 2, -offset)), project, 30,
+             (150, 110))
+    panel(root, 2, 'Timber 1 · from behind and below', first, BELOW, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(first, faces))
+    panel(root, 3, 'Timber 2 · housing', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
+    return root
+
+
 if __name__ == '__main__':
     butt = create_canonical_example_butt_joint_timbers()
     corner = create_canonical_example_right_angle_corner_joint_timbers()
@@ -825,6 +886,8 @@ if __name__ == '__main__':
     save(isuka(offset_isuka_example(), scarf_length, valley, splice_faces), 'isuka-tsugi.svg')
     save(shiho_kama(offset_shiho_kama_example(), splice_faces), 'shiho-kama-tsugi.svg')
     save(sumi_niho_kama(offset_sumi_niho_kama_example(), splice_faces), 'sumi-niho-kama-tsugi.svg')
+    save(kakushi(offset_kakushi_example(), given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1', 'top_face_on_timber1')),
+         'kakushi-kanawa-tsugi.svg')
     save(dovetail(example_basic_dropin_dovetail_butt_joint(),
                   given(replace(butt, front_face_on_butt_timber=TimberLongFace.RIGHT), 'butt_timber_end', 'front_face_on_butt_timber')),
          'drop-in-dovetail.svg')
