@@ -6261,7 +6261,8 @@
           }
         },
         "pattern_names": [
-          "rebated_oblique_and_dadoed_scarf_joint"
+          "rebated_oblique_and_dadoed_scarf_joint",
+          "rebated_oblique_and_dadoed_scarf_joint_with_uneven_stub_tenons"
         ],
         "patterns": [
           {
@@ -6272,11 +6273,20 @@
             "path": "splice/rebated_oblique_and_dadoed_scarf_joint",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Half-blind tenoned dadoed rabbeted scarf, uneven stub tenons",
+              "ja": "\u91d1\u8f2a\u7d99\u304e\uff08\u4e0d\u63c3\u3044\u306e\u76ee\u9055\u3044\uff09"
+            },
+            "path": "splice/rebated_oblique_and_dadoed_scarf_joint_with_uneven_stub_tenons",
+            "pattern_type": "frame",
+            "tags": []
           }
         ]
       },
       "relative_path": "splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns.py",
-      "sha256": "3b5307fc6d5ea91489bcee4c0a01c9f1426b4c736970925e8dd7647069fee024",
+      "sha256": "11edecaff429a9558ebb184ec407a2b137a4649a2f65a51b4fc6b22fedb82dd4",
       "title": {
         "en": "Half-blind tenoned dadoed rabbeted scarf",
         "ja": "\u91d1\u8f2a\u7d99\u304e"
@@ -6426,7 +6436,8 @@
           }
         },
         "pattern_names": [
-          "lapped_gooseneck_splice_joint"
+          "lapped_gooseneck_splice_joint",
+          "lapped_gooseneck_splice_joint_with_uneven_stub_tenons"
         ],
         "patterns": [
           {
@@ -6437,11 +6448,20 @@
             "path": "splice/lapped_gooseneck_splice_joint",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Lapped gooseneck splice, uneven stub tenons",
+              "ja": "\u8170\u639b\u76ee\u9055\u3044\u938c\u7d99\u304e"
+            },
+            "path": "splice/lapped_gooseneck_splice_joint_with_uneven_stub_tenons",
+            "pattern_type": "frame",
+            "tags": []
           }
         ]
       },
       "relative_path": "splice/lapped_gooseneck_joint_patterns.py",
-      "sha256": "951cf61780be79d2e871b555dae220fe4a707aca34529af8770df5a3f1591367",
+      "sha256": "8b53b6cfa6ff1cc8dd330f1e65329585eec649481898ffd7fda5ae7b8e6d7028",
       "title": {
         "en": "Lapped gooseneck splice",
         "ja": "\u8170\u639b\u938c\u7d99\u304e"
@@ -7060,7 +7080,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-11T03:45:14.221006+00:00",
+  "generated_at": "2026-12-12T01:27:20.968121+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

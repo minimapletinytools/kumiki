@@ -36,6 +36,14 @@ def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
     return SpliceLapStubTenonParameters.multi_stub_tenon(k.length("tenon_width"), count, k.length("tenon_spacing"))
 
 
+UNEVEN_STUBS = kiwari(
+    narrow_tenon_position=kiwari.length(-inches(5, 4), about="From the centerline"),
+    narrow_tenon_width=kiwari.length(inches(1, 2), minimum=inches(1, 4)),
+    wide_tenon_position=kiwari.length(inches(1, 2), about="From the centerline"),
+    wide_tenon_width=kiwari.length(inches(1), minimum=inches(1, 4)),
+)
+
+
 @pattern('splice/rebated_oblique_and_dadoed_scarf_joint', name={"en": "Half-blind tenoned dadoed rabbeted scarf", "ja": "金輪継ぎ"}, kiwari=SCARF)
 def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
     """
@@ -43,6 +51,23 @@ def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, 
     style) example using two 4"x5"x4' timbers.
     """
     k = SCARF.resolve(k)
+    return scarf_frame(k, stub_tenons(k), position)
+
+
+@pattern('splice/rebated_oblique_and_dadoed_scarf_joint_with_uneven_stub_tenons',
+         name={"en": "Half-blind tenoned dadoed rabbeted scarf, uneven stub tenons", "ja": "金輪継ぎ（不揃いの目違い）"},
+         kiwari=UNEVEN_STUBS)
+def create_rebated_oblique_and_dadoed_scarf_with_uneven_stub_tenons_example(k: Optional[Kiwari] = None, *,
+                                                                             position: Optional[V3] = None) -> Frame:
+    """Create the Kanawa Tsugi with a narrow and a wide stub tenon in each dado, both off center."""
+    k = UNEVEN_STUBS.resolve(k)
+    stubs = SpliceLapStubTenonParameters([(k.length("narrow_tenon_position"), k.length("narrow_tenon_width")),
+                                          (k.length("wide_tenon_position"), k.length("wide_tenon_width"))])
+    return scarf_frame(SCARF.resolve(None), stubs, position)
+
+
+def scarf_frame(k: Kiwari, stubs: Optional[SpliceLapStubTenonParameters], position: Optional[V3]) -> Frame:
+    """Cut the scarf with `k`'s proportions and the given stub tenons."""
     if position is None:
         position = create_v3(scalar(0), scalar(0), scalar(0))
 
@@ -79,7 +104,7 @@ def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, 
         scarf_length=k.length("length"),
         dado_depth=k.length("dado_depth"),
         dado_height=k.length("dado_height"),
-        stub_tenons=stub_tenons(k),
+        stub_tenons=stubs,
         joint_center_relative_to_timber1_end=overlap,
     )
 

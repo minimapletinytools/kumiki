@@ -35,12 +35,35 @@ def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
     return SpliceLapStubTenonParameters.multi_stub_tenon(k.length("stub_tenon_width"), count, k.length("stub_tenon_spacing"))
 
 
+UNEVEN_STUBS = kiwari(
+    narrow_stub_position=kiwari.length(-inches(5, 4), about="From the centerline"),
+    narrow_stub_width=kiwari.length(inches(1, 2), minimum=inches(1, 4)),
+    wide_stub_position=kiwari.length(inches(1, 2), about="From the centerline"),
+    wide_stub_width=kiwari.length(inches(1), minimum=inches(1, 4)),
+)
+
+
 @pattern('splice/lapped_gooseneck_splice_joint', name={"en": "Lapped gooseneck splice", "ja": "腰掛鎌継ぎ"}, kiwari=OPTIONS)
 def create_simple_gooseneck_example(k: Optional[Kiwari] = None, *, position: Optional[V3]=None) -> Frame:
     """
     Create a gooseneck splice joint example using canonical 4"x5"x4' timbers.
     """
     k = OPTIONS.resolve(k)
+    return gooseneck_frame(k, stub_tenons(k), position)
+
+
+@pattern('splice/lapped_gooseneck_splice_joint_with_uneven_stub_tenons',
+         name={"en": "Lapped gooseneck splice, uneven stub tenons", "ja": "腰掛目違い鎌継ぎ"}, kiwari=UNEVEN_STUBS)
+def create_gooseneck_with_uneven_stub_tenons_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
+    """Create the gooseneck with a narrow and a wide stub tenon, both off center."""
+    k = UNEVEN_STUBS.resolve(k)
+    stubs = SpliceLapStubTenonParameters([(k.length("narrow_stub_position"), k.length("narrow_stub_width")),
+                                          (k.length("wide_stub_position"), k.length("wide_stub_width"))])
+    return gooseneck_frame(OPTIONS.resolve(None), stubs, position)
+
+
+def gooseneck_frame(k: Kiwari, stubs: Optional[SpliceLapStubTenonParameters], position: Optional[V3]) -> Frame:
+    """Cut the gooseneck with `k`'s proportions and the given stub tenons."""
     arrangement = create_canonical_example_splice_joint_timbers(position=position)
 
     gooseneck_timber = replace(arrangement.timber1, ticket=TimberTicket("gooseneck_timber"))
@@ -60,7 +83,7 @@ def create_simple_gooseneck_example(k: Optional[Kiwari] = None, *, position: Opt
         gooseneck_head_length=k.length("gooseneck_head_length"),
         lap_length=k.length("lap_length"),
         gooseneck_depth=k.length("gooseneck_depth"),
-        stub_tenons=stub_tenons(k),
+        stub_tenons=stubs,
     )
 
     frame = Frame.from_joints(

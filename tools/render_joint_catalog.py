@@ -24,9 +24,11 @@ from kumiki.rule import Transform, as_ndarray, create_v3
 from kumiki.timber import Peg, solve_frame_assembly
 from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
+from patterns.splice import half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns as kanawa
+from patterns.splice import lapped_gooseneck_joint_patterns as gooseneck
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
 from tools import joint_doc_patterns as catalog
-from tools.render_joint_docs import offset_scarf_example, offset_tenon_example
+from tools.render_joint_docs import offset_tenon_example
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDERS = ROOT / "docs/assets/joint-renders"
@@ -71,6 +73,8 @@ class Entry:
     accessories_stay: bool = False
     # Also move the members apart vertically by this many timber depths, upward for those that rise.
     lift: float = 0
+    # The basic function to list when the pattern doesn't call one.
+    basic: str | None = None
 
 
 def facing_wedge_example():
@@ -119,9 +123,10 @@ ENTRIES = [
       toward=(1, 1, 1), separate=True),
     E("butt-splice", basic.example_basic_butt_splice_joint,
       "cut_plain_butt_splice_joint_on_aligned_timbers", "butt", "variant", "splice", separate=True),
-    E("lapped-gooseneck", basic.example_basic_lapped_gooseneck_joint,
-      "cut_lapped_gooseneck_joint_on_aligned_timbers", "scarf", "main", "splice"),
-    E("kanawa-tsugi", offset_scarf_example,
+    E("lapped-gooseneck", gooseneck.create_gooseneck_with_uneven_stub_tenons_example,
+      "cut_lapped_gooseneck_joint_on_aligned_timbers", "scarf", "main", "splice",
+      basic="cut_basic_lapped_gooseneck_joint_on_aligned_timbers"),
+    E("kanawa-tsugi", kanawa.create_rebated_oblique_and_dadoed_scarf_with_uneven_stub_tenons_example,
       "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("shiho-isuka-tsugi", basic.example_basic_four_face_oblique_scarf_joint,
       "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
@@ -365,7 +370,7 @@ def describe(entry, exploded):
         "exploded": exploded,
         "function": entry.function,
         "signature": signature(function),
-        "basic": basic_calls[0] if basic_calls else None,
+        "basic": entry.basic or (basic_calls[0] if basic_calls else None),
         "family": entry.family,
         "kind": entry.kind,
         "arrangement": entry.arrangement,
