@@ -54,10 +54,10 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
     The widths are as seen on the front face and the face opposite it. On timbers that are not
     square the other two faces show them scaled by front depth / top depth.
 
-    Stubs, when both stub arguments are positive, are one slab on timber1 through the centerline
-    along the slide direction, reaching the two long edges the bars do not cut off. It stands
-    `stub_depth` past the shoulder and shows `stub_width` wide at each of those edges on the front
-    face and the face opposite it.
+    Stubs, when both stub arguments are positive, stand on timber1 at all four long edges,
+    `stub_depth` past the shoulder: a slab through the centerline along the slide direction, reaching
+    the two edges the bars pass between, and a wedge outside each bar at the other two. Each shows
+    `stub_width` wide at its edge on the front face and the face opposite it.
 
     Args:
         arrangement: Splice arrangement; the timbers must be coaxial and matched. Timber1 carries
@@ -68,8 +68,8 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
         gooseneck_small_width: Width of the neck, and of the head at its tip.
         gooseneck_large_width: Width of the head where it meets the neck.
         gooseneck_head_length: Length of the head, back from the tip.
-        stub_depth: Distance the stub stands past the shoulder. 0 for no stub.
-        stub_width: Width of the stub at a long edge. 0 for no stub.
+        stub_depth: Distance the stubs stand past the shoulder. 0 for no stubs.
+        stub_width: Width of each stub at its long edge. 0 for no stubs.
 
     Returns:
         Joint with both cut timbers.
@@ -134,10 +134,15 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
     gooseneck_profile = draw_gooseneck_polygon(L, gooseneck_small_width, gooseneck_large_width, gooseneck_head_length)
     kept_by_timber1: List[CutCSG] = [swept(gooseneck_profile, 1, "gooseneck"), swept(gooseneck_profile, -1, "gooseneck")]
     if has_stub:
-        # Drawn about the long edge where the front face meets the face opposite the top.
-        stub_profile = [[create_v2(-half_top - stub_width, scalar(0)), create_v2(-half_top + stub_width, scalar(0)),
-                         create_v2(-half_top + stub_width, stub_depth), create_v2(-half_top - stub_width, stub_depth)]]
-        kept_by_timber1.append(swept(stub_profile, 1, "stub"))
+        def about_edge(x) -> List[List[V2]]:
+            """Return a rectangle reaching `stub_width` either side of the long edge at `x` on the face."""
+            return [[create_v2(x - stub_width, scalar(0)), create_v2(x + stub_width, scalar(0)),
+                     create_v2(x + stub_width, stub_depth), create_v2(x - stub_width, stub_depth)]]
+
+        # The slab between the bars, then the wedge outside each bar.
+        kept_by_timber1.append(swept(about_edge(-half_top), 1, "center_stub"))
+        kept_by_timber1.append(swept(about_edge(half_top), 1, "corner_stub"))
+        kept_by_timber1.append(swept(about_edge(-half_top), -1, "corner_stub"))
 
     past_shoulder = HalfSpace(normal=u_local, offset=u_sign * z_shoulder)
     timber1_negative_local = Difference(past_shoulder, kept_by_timber1, label=CutCSGLabel("gooseneck_waste"))

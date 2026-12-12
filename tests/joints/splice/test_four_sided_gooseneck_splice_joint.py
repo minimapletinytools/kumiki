@@ -135,8 +135,8 @@ def test_shoulder_position_moves_the_joint_in():
     assert in1(-LENGTH - back - INSET, scalar(0), scalar(0)) and not in1(-LENGTH - back + INSET, scalar(0), scalar(0))
 
 
-def test_stub_stands_on_the_edges_the_bars_leave():
-    """Front FRONT, top RIGHT: the stub is a slab through the centerline reaching the FRONT/LEFT and BACK/RIGHT edges."""
+def test_stubs_stand_at_all_four_edges():
+    """Front FRONT, top RIGHT: a slab through the centerline reaches the FRONT/LEFT and BACK/RIGHT edges, a wedge fills the other two."""
     timber1, timber2 = _timbers()
     arrangement = _arrangement(timber1, timber2, front=TimberLongFace.FRONT, top=TimberLongFace.RIGHT)
     depth, width = inches(1), inches(1, 2)
@@ -147,8 +147,16 @@ def test_stub_stands_on_the_edges_the_bars_leave():
         assert in1(in_stub, *point) and not in2(in_stub, *point) and not plain(in_stub, *point)
         assert not in1(past_stub, *point) and in2(past_stub, *point)
     assert not in1(in_stub, -W / 2 + width + 2 * INSET, H / 2 - INSET)
-    # The other two edges have no stub.
-    assert not in1(in_stub, W / 2 - INSET, H / 2 - INSET) and not in1(in_stub, -W / 2 + INSET, -H / 2 + INSET)
+    # The wedges outside the bars, at the FRONT/RIGHT and BACK/LEFT edges: stub_width on the front
+    # and back faces, scaled by H / W on the other two.
+    for sign in (1, -1):
+        for point in ((sign * (W / 2 - width + INSET), sign * (H / 2 - INSET / 2)),
+                      (sign * (W / 2 - INSET / 2), sign * (H / 2 - width * H / W + INSET))):
+            assert in1(in_stub, *point) and not in2(in_stub, *point) and not plain(in_stub, *point)
+            assert not in1(past_stub, *point) and in2(past_stub, *point)
+        assert not in1(in_stub, sign * (W / 2 - width - 2 * INSET), sign * (H / 2 - INSET / 2))
+    # Beside the necks timber2 comes down to the shoulder.
+    assert not in1(in_stub, SMALL / 2 + 2 * INSET, H / 2 - INSET / 2) and in2(in_stub, SMALL / 2 + 2 * INSET, H / 2 - INSET / 2)
     # A stub with only one of its sizes is no stub.
     only_depth = _solids(timber1, timber2, _cut(arrangement, stub_depth=depth), TimberEnd.TOP)[0]
     assert not only_depth(in_stub, scalar(0), scalar(0))
