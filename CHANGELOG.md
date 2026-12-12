@@ -64,6 +64,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
   labeled Back button at the header's right.
 - The prompt-here box has a close button (×) at its top right.
+- Agent panel: a request shows a pill for what it was sent with (the selection of a prompt-here request, or its images); a
+  click on the pill shows it. Images stay viewable in a conversation opened again.
 
 ## [kumiki 0.9.16] - 2026-12-10
 
