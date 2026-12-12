@@ -149,7 +149,7 @@ ENTRIES = [
       "cut_plain_miter_joint_on_face_aligned_timbers", "miter", "main", "corner", separate=True),
     E("angled-miter", basic.example_basic_miter_joint, "cut_plain_miter_joint", "miter", "variant", "corner", separate=True),
     E("finger-corner", CATALOG["finger-corner"], "cut_uniform_finger_corner_joint", "finger", "main", "corner"),
-    E("finger-splice", CATALOG["finger-splice"], "cut_uniform_finger_splice_joint", "finger", "variant", "splice"),
+    E("finger-splice", CATALOG["finger-splice"], "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers", "finger", "variant", "splice"),
     E("through-dovetails", CATALOG["through-dovetails"], "cut_dovetail_corner_joint", "dovetail", "main", "corner"),
     E("half-blind-dovetails", CATALOG["half-blind-dovetails"], "cut_dovetail_corner_joint", "dovetail", "variant", "corner"),
     E("sliding-dovetail", CATALOG["sliding-dovetail"],

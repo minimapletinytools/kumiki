@@ -22,6 +22,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
 
 #### Changed
+- Renamed `cut_uniform_finger_splice_joint` to `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers`; the old name is deprecated.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
 

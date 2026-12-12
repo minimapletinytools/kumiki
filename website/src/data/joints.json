@@ -386,13 +386,13 @@
   {
     "id": "finger-splice",
     "exploded": true,
-    "function": "cut_uniform_finger_splice_joint",
-    "signature": "cut_uniform_finger_splice_joint(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    finger_length: Union[float, int],\n    finger_count: int | None = None,\n    finger_width: Union[float, int, NoneType] = None,\n    taper_angle: Union[float, int] = 0.12435499454676144,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n) -> kumiki.timber.Joint",
+    "function": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
+    "signature": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    finger_length: Union[float, int],\n    finger_count: int | None = None,\n    finger_width: Union[float, int, NoneType] = None,\n    taper_angle: Union[float, int] = 0.12435499454676144,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_finger_splice_joint",
     "family": "finger",
     "kind": "variant",
     "arrangement": "splice",
-    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L13"
   },
   {

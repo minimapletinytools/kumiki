@@ -40,7 +40,7 @@ from .mixed import (
 )
 from .splice import (
     SpliceLapStubTenonParameters,
-    cut_uniform_finger_splice_joint,
+    cut_uniform_finger_splice_joint_on_coaxial_matched_timbers,
     cut_plain_butt_splice_joint_on_aligned_timbers,
     cut_plain_splice_lap_joint_on_aligned_timbers,
     cut_lapped_gooseneck_joint_on_aligned_timbers,
@@ -130,7 +130,7 @@ def cut_basic_finger_splice_joint(
         arrangement = replace(arrangement, front_face_on_timber1=face)
     span = first.get_size_in_face_normal_axis(face)
     count = _square_finger_count(span, first.get_size_in_face_normal_axis(face.rotate_right()))
-    return cut_uniform_finger_splice_joint(arrangement, finger_length=2 * span / count, finger_count=count,
+    return cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(arrangement, finger_length=2 * span / count, finger_count=count,
                                           splice_point=splice_point)
 
 
