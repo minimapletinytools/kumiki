@@ -16,6 +16,8 @@ from kumiki.csg.print_clearance import with_print_clearance
 def cut_plain_butt_splice_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     splice_point: Optional[V3] = None,
+    *,
+    joint_center_relative_to_timber1_end: Optional[Numeric] = None,
 ) -> Joint:
     """
     Creates a plain butt splice joint between two parallel timbers cut at a shared plane.
@@ -27,9 +29,10 @@ def cut_plain_butt_splice_joint_on_aligned_timbers(
     Args:
         arrangement: Splice joint arrangement with timber1, timber2, timber1_end, timber2_end.
                      Timbers must have parallel length axes.
-        splice_point: Point where the splice occurs. If not provided, the midpoint between
-            the two timber ends is used. If provided but off the centerline, it is projected
-            onto timber1's centerline.
+        splice_point: Deprecated, use joint_center_relative_to_timber1_end. World-space point
+            where the splice occurs, projected onto timber1's centerline.
+        joint_center_relative_to_timber1_end: Distance from timber1's end inward to the splice
+            plane. None for the midpoint between the two timber ends, which is 0 when they meet.
 
     Returns:
         Joint object containing the two CutTimbers.
@@ -59,9 +62,15 @@ def cut_plain_butt_splice_joint_on_aligned_timbers(
 
     length_dir_norm = safe_normalize_vector(timberA.get_length_direction_global())
 
-    if splice_point is None:
+    if splice_point is None and joint_center_relative_to_timber1_end is not None:
+        splice_point = endA_position - timberA.get_face_direction_global(timberA_end) * joint_center_relative_to_timber1_end
+    elif splice_point is None:
         splice_point = (endA_position + endB_position) / 2
     else:
+        warn_user("splice_point is deprecated: pass joint_center_relative_to_timber1_end, the distance from "
+                  "timber1's end inward to the splice", FutureWarning)
+        arrangement_check(None if joint_center_relative_to_timber1_end is None
+                          else "pass joint_center_relative_to_timber1_end or splice_point, not both")
         to_splice = splice_point - timberA.get_bottom_position_global()
         distance_along_centerline = safe_dot_product(to_splice, length_dir_norm)
         projected_point = timberA.get_bottom_position_global() + length_dir_norm * distance_along_centerline

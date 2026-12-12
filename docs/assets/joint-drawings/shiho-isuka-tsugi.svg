@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg font-family="system-ui, sans-serif" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 856">
   <title>Four-face oblique scarf</title>
-  <desc>Both cut ends, and timber 1 with its deep valleys located from the nominal end.</desc>
+  <desc>Both cut ends, and timber 1 with the joint center located from the nominal end.</desc>
   <rect width="100%" height="100%" fill="#f3f1ea" />
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 380" x="0" y="47" width="560" height="380" overflow="hidden">
     <defs>
@@ -165,7 +165,7 @@
       <path d="M795.38012 190 L948.88889 230.93567 L641.87135 230.93567 Z M641.87135 230.93567 L68.77193 230.93567 L68.77193 149.06433 Z M795.38012 190 L641.87135 230.93567 L68.77193 149.06433 Z M641.87135 149.06433 L795.38012 190 L68.77193 149.06433 Z M795.38012 190 L641.87159 149.06439 L641.87159 149.06433 L795.38012 149.06433 Z M795.38012 190 L795.38012 149.06433 L948.88889 149.06433 Z" />
     </g>
     <g>
-      <g data-member="Timber 1 · deep valleys from the nominal end" opacity="1">
+      <g data-member="Timber 1 · joint center from the nominal end" opacity="1">
         <path stroke-width="0.5" d="M795.38012 190 L948.88889 230.93567 L641.87135 230.93567 Z" fill="#ecebe6" stroke="#ecebe6" />
         <path stroke-width="0.5" d="M641.87135 230.93567 L68.77193 230.93567 L68.77193 149.06433 Z" fill="#ecebe6" stroke="#ecebe6" />
         <path stroke-width="0.5" d="M795.38012 190 L641.87135 230.93567 L68.77193 149.06433 Z" fill="#ecebe6" stroke="#ecebe6" />
@@ -175,7 +175,7 @@
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
-      <g data-member="Timber 1 · deep valleys from the nominal end" stroke="#22385a" stroke-opacity="1" stroke-width="0.6">
+      <g data-member="Timber 1 · joint center from the nominal end" stroke="#22385a" stroke-opacity="1" stroke-width="0.6">
         <path data-feature="rptw.right" d="M948.88889 149.06433 L68.77193 149.06433" />
         <path data-feature="rptw.right" d="M68.77193 149.06433 L641.87135 149.06433" />
         <path data-feature="rptw.right" d="M641.87135 149.06433 L948.88889 149.06433" />
@@ -195,19 +195,19 @@
       </g>
     </g>
     <rect width="1120" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
-    <line stroke-dasharray="8 3 2 3" stroke-width="1.4" x1="641.87" y1="271.87" x2="641.87" y2="108.13" stroke="#346979" />
-    <text text-anchor="middle" font-size="15" x="641.87" y="100.13" fill="#346979">Deep valley</text>
+    <line stroke-dasharray="8 3 2 3" stroke-width="1.4" x1="795.38" y1="271.87" x2="795.38" y2="108.13" stroke="#346979" />
+    <text text-anchor="middle" font-size="15" x="795.38" y="100.13" fill="#346979">Joint center</text>
     <line stroke-dasharray="8 3 2 3" stroke-width="1.4" x1="1051.23" y1="271.87" x2="1051.23" y2="108.13" stroke="#756a5a" />
     <text text-anchor="middle" font-size="15" x="1051.23" y="81.13" fill="#756a5a">Nominal end</text>
     <g class="dimension" stroke-width="1.3" fill="#b5452f" stroke="#b5452f">
-      <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="641.87" y1="275.87" x2="641.87" y2="305.87" />
-      <line x1="638.87" y1="304.87" x2="644.87" y2="298.87" />
+      <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="795.38" y1="275.87" x2="795.38" y2="305.87" />
+      <line x1="792.38" y1="304.87" x2="798.38" y2="298.87" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="1051.23" y1="275.87" x2="1051.23" y2="305.87" />
       <line x1="1048.23" y1="304.87" x2="1054.23" y2="298.87" />
-      <line x1="641.87" y1="301.87" x2="1051.23" y2="301.87" />
-      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(846.55 296.87) rotate(0.00)">timber1_valley_position_from_timber1_end</text>
+      <line x1="795.38" y1="301.87" x2="1051.23" y2="301.87" />
+      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(923.30 296.87) rotate(0.00)">joint_center_relative_to_timber1_end</text>
     </g>
   </svg>
-  <text font-size="20" font-weight="600" x="19" y="459" fill="#463a2c">Timber 1 · deep valleys from the nominal end</text>
+  <text font-size="20" font-weight="600" x="19" y="459" fill="#463a2c">Timber 1 · joint center from the nominal end</text>
   <path d="M0 46H1120 M0 428H1120 M0 474H1120 M560 0v428" stroke="#d1c8b8" />
 </svg>

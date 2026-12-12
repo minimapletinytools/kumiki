@@ -24,7 +24,7 @@ _FACE_SIGNS = {
 def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement,
     scarf_length: Numeric,
-    timber1_valley_position_from_timber1_end: Numeric,
+    joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a four-face oblique scarf (四方いすか継ぎ / Shiho Isuka Tsugi): both timbers take the
@@ -40,8 +40,8 @@ def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     timber2's prongs fill timber1's deep valleys and the two scissor together.
 
     One face, seen square on: the seam runs from a deep valley on one edge to a prong tip on
-    the other. Timber1's end, as it was before the cut, is the datum; timber1 is cut back to its
-    prong tips.
+    the other. The joint's center, halfway along the scarf, is `joint_center_relative_to_timber1_end`
+    in from timber1's end as it was before the cut; timber1 is cut back, or runs on, to its prong tips.
 
                                                 v prong tip
         ========================================+===========================:====
@@ -55,7 +55,7 @@ def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
                         ^ deep valley                                       ^ timber1's end
 
                         |<--- scarf_length ---->|
-                        |<--- timber1_valley_position_from_timber1_end ---->|
+                                    |<------------ joint center ----------->|
 
     [![Four-face oblique scarf, both cut ends and timber 1's deep valleys from its nominal end](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)
 
@@ -63,8 +63,8 @@ def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement: Splice arrangement; the timbers must be coaxial and matched.
             front_face_on_timber1 and top_face_on_timber1, when set, must be adjacent.
         scarf_length: Distance along the timbers from the deep valleys to the prong tips.
-        timber1_valley_position_from_timber1_end: Distance from timber1's end inward to
-            its deep valleys; at least scarf_length.
+        joint_center_relative_to_timber1_end: Distance from timber1's end inward to the middle
+            of the scarf. 0 centers the joint on timber1's end.
 
     Returns:
         Joint with both cut timbers.
@@ -77,13 +77,10 @@ def cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     W = timber1.size[0]
     H = timber1.size[1]
     s = scarf_length
-    V = timber1_valley_position_from_timber1_end
+    # Timber1's valleys, measured in from its end.
+    V = joint_center_relative_to_timber1_end + s / scalar(2)
 
     arrangement_check(None if s > 0 else "scarf_length must be positive")
-    arrangement_check(
-        None if V >= s
-        else "timber1_valley_position_from_timber1_end must be at least scarf_length, or timber1's prongs run past its end"
-    )
 
     front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()

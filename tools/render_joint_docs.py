@@ -559,17 +559,17 @@ def scarf(joint, faces=()):
 
 
 def offset_shiho_example():
-    """Cut the basic four-face scarf with its deep valleys inset a timber depth past the scarf."""
+    """Cut the basic four-face scarf with its prong tips inset a timber depth from timber 1's end."""
     arrangement = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(arrangement.timber1.size)
     return cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement, scarf_length=scarf_length,
-        timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
+        joint_center_relative_to_timber1_end=scarf_length / 2 + arrangement.timber1.size[1],
     )
 
 
 def shiho(joint, scarf_length, valley_position, faces=()):
-    """Draw both cut ends of the four-face scarf and timber 1's valleys from its nominal end."""
+    """Draw both cut ends of the four-face scarf and its center from timber 1's nominal end."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
     timber = first.timber
@@ -589,7 +589,7 @@ def shiho(joint, scarf_length, valley_position, faces=()):
     prongs = [c for c in corners if solid.contains_point(timber.transform.global_to_local(
         create_v3(*at(-v + 0.9 * s, *(0.98 * np.array(c))))))]
     prong = max(prongs, key=lambda c: at(0, *c) @ np.array(FRONT_LEFT))
-    root = sheet('Four-face oblique scarf', 'Both cut ends, and timber 1 with its deep valleys located from the nominal end.', rows=2)
+    root = sheet('Four-face oblique scarf', 'Both cut ends, and timber 1 with the joint center located from the nominal end.', rows=2)
     center = at(-v + s / 2, 0, 0)
     view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
@@ -597,22 +597,22 @@ def shiho(joint, scarf_length, valley_position, faces=()):
     panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
           labels=feature_labels(second, faces))
     far_end = bottom
-    valley = at(-v, -prong[0], prong[1])
+    joint_center = at(-v + s / 2, 0, 0)
     extent = np.array([far_end, nominal_end])
     midpoint = (extent.min(axis=0) + extent.max(axis=0)) / 2
-    view, project = panel(root, 2, 'Timber 1 · deep valleys from the nominal end', first, SIDE, midpoint, [],
+    view, project = panel(root, 2, 'Timber 1 · joint center from the nominal end', first, SIDE, midpoint, [],
                           field_width=np.ptp(extent @ axis) * 1.14, pixel_width=2 * WIDTH)
     height = half_h * 1.6
     rise = up if abs(up[2]) > 0.5 else across
-    for point, caption, color, level in ((valley, 'Deep valley', '#346979', 0), (nominal_end, 'Nominal end', '#756a5a', 1)):
+    for point, caption, color, level in ((joint_center, 'Joint center', '#346979', 0), (nominal_end, 'Nominal end', '#756a5a', 1)):
         point = point - (point - midpoint) @ rise * rise
         guide(view, project, point - rise * height, point + rise * height, color)
         x, y = project(point + rise * height)
         ET.SubElement(view, 'text', x=f'{x:.2f}', y=f'{y - 8 - 19 * level:.2f}', fill=color,
                       attrib={'text-anchor': 'middle', 'font-size': '15'}).text = caption
     level = midpoint - (midpoint @ rise) * rise + (midpoint @ rise - height) * rise
-    annotate(view, 'timber1_valley_position_from_timber1_end',
-             (valley - (valley - level) @ rise * rise, nominal_end - (nominal_end - level) @ rise * rise),
+    annotate(view, 'joint_center_relative_to_timber1_end',
+             (joint_center - (joint_center - level) @ rise * rise, nominal_end - (nominal_end - level) @ rise * rise),
              project, -30)
     return root
 
@@ -676,12 +676,12 @@ def dovetail(joint, faces=()):
 
 
 def offset_isuka_example():
-    """Cut the basic double-faced halved scarf with its valleys inset a timber depth past the scarf."""
+    """Cut the basic double-faced halved scarf with its tips inset a timber depth from timber 1's end."""
     arrangement = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(arrangement.timber1.size)
     return cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement, scarf_length=scarf_length,
-        timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
+        joint_center_relative_to_timber1_end=scarf_length / 2 + arrangement.timber1.size[1],
     )
 
 

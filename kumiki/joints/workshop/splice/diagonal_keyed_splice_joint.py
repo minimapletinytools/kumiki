@@ -28,7 +28,7 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
     stub_tenon_depth: Numeric,
     stub_tenon_distance_from_timber_1_faces: Numeric,
     key_symmetric_stickout: Numeric = scalar(0),
-    timber1_shoulder_position_from_timber1_end: Optional[Numeric] = None,
+    joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a splice where each timber end is halved along a diagonal of the cross-section,
@@ -44,12 +44,12 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
         |-- D --|------- lap_length -------|-- D --|
         timber2's        the two halves      timber1's
         tenon                                tenon
-        ^ timber2's end                             ^ timber1's end (cut here)
+        ^ timber2's cut end                         ^ timber1's cut end
                 ^ timber1's shoulder       ^ timber2's shoulder
 
-    where D is `stub_tenon_depth`. Timber1's shoulder is
-    `timber1_shoulder_position_from_timber1_end` in from timber1's end, as in
-    cut_plain_splice_lap_joint_on_aligned_timbers.
+    where D is `stub_tenon_depth`. The joint's center, the middle of the lap where the key
+    crosses, is `joint_center_relative_to_timber1_end` in from timber1's end as it was before
+    the cut; timber1 is cut back, or runs on, to its tenon tip.
 
     Each tenon is an L following the two outside faces of its half, set in from them, and
     runs to the split plane. It sits in a mortise in the other timber, past that timber's
@@ -70,9 +70,8 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
         stub_tenon_distance_from_timber_1_faces: How far the L is set in from the
             outside faces; 0 for a tenon that shows.
         key_symmetric_stickout: How far the key sticks out past each of the two edges.
-        timber1_shoulder_position_from_timber1_end: Distance from timber1's end inward to
-            its shoulder. None for lap_length + stub_tenon_depth, which puts timber1's tenon
-            tip at its end.
+        joint_center_relative_to_timber1_end: Distance from timber1's end inward to the
+            middle of the lap. 0 centers the joint on timber1's end.
 
     Returns:
         Joint with both cut timbers and the key accessory.
@@ -88,7 +87,8 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
     D = stub_tenon_depth
     w = stub_tenon_width
     d = stub_tenon_distance_from_timber_1_faces
-    S = timber1_shoulder_position_from_timber1_end if timber1_shoulder_position_from_timber1_end is not None else L + D
+    # Timber1's shoulder, measured in from its end.
+    S = joint_center_relative_to_timber1_end + L / scalar(2)
 
     arrangement_check(
         None if all(
@@ -98,10 +98,6 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
         arrangement,
     )
     arrangement_check(None if L > 0 else "lap_length must be positive")
-    arrangement_check(
-        None if S >= L + D
-        else "timber1_shoulder_position_from_timber1_end must be at least lap_length + stub_tenon_depth, or timber1's tenon runs past its end"
-    )
     arrangement_check(None if D > 0 else "stub_tenon_depth must be positive")
     arrangement_check(None if w > 0 else "stub_tenon_width must be positive")
     arrangement_check(None if d >= 0 else "stub_tenon_distance_from_timber_1_faces must not be negative")
