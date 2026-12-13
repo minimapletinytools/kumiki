@@ -1,3 +1,53 @@
+:: 12/13/2026 well floor
+
+cut_well_floor_joint -> Joint
+side_timber_1
+side_timber_2
+top_face_on_side_timber1  # can be set to none (default) if so this is inferred from the boards
+boards : List[Board] # first board in the list is the makjang
+groove_width
+groove_depth
+
+# assert side timbers are plane aligned
+# assert boards are all the same thickness, the thickness is measured in the dimension perpendicular to the length axis of the side timbers and perpendicular to the shared plane of the 2 side timbers
+# assert groove depth > board thickness
+
+           groove_width
+   _______ v
+ _|       |_
+|___________|. < groove_width
+make_simple_well_floor -> (List[Timber], Joint)
+
+side_timber_1
+side_timber_2
+front_timber # boards start from here, makjang is on this side
+back_timber # boards reach here
+top_face_on_side_timber1
+
+board_count. # width is determined from count by filling the space between front and back timber
+board_depth
+groove_width
+groove_depth
+
+
+
+top_face_on_side_timber_1
+____
+  __|
+ |             <- groove_width
+ |__          <- board_depth reaches to here, so the board is always a 凸 shape
+    |
+____|
+
+
+returns the list of boards created (first one in the list is makjang) and the compound joint
+
+
+make_simple_umulmaru_floor
+simpler here means we use the simpler Makdeopjang (막덮장) technique and we don't create an taper (although you could still taper the side timbers if you wanted to)
+umulmaru (우물마루)
+makjang (막장)
+
 :: 12/12/2026 bargeboard joints
 
 bargeboard_joint (corner joint)
@@ -49,6 +99,23 @@ let W be the width of the board measured parallel to the corner midline
 this joint is special, it's prefixed with make_ because it returns the dovetail as a new timber (not an accessory) and also returns several joints
 
 :: 12/7/2026 joint usage notes
+
+make a skill for our users that lists out every joint and outlines what they are good for
+actually the notes should probbaly live in our joint doc strings, so the skill should have a script that fetches the docstrings, or maybe we can prebuild it and ship it and have that file updated as part of oru CI process (that's probably better)
+
+to help me make this skill, please list out each joint, and we will provide some structured information about them, and then update it across all joints consistently
+
+tags: japanese, western, cross, butt, splice, corner, furniture, timber framing, anything else?
+
+common usages: 
+
+resists: twist, shear (1 or both axis), tension, compression
+
+visual traits: no exposed end grain, minimal expose end grain, minimal cuts on 2 adjacent faces, minimal cuts on 1 face
+
+
+
+
 (hako tsugi)
 diagonal_keyed_splice_joint_with_blind_stub_tenons: used for splicing posts, and in "ne tsugi" a technique used for repairing the rotted bases of posts. Resists axial, shear and twisting forces
 
@@ -224,24 +291,22 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
 
 :: TODO
 DONE-rewrite drawing skill..
-
 IGNORE-SKILLS PASS
   -do review rule pass
   -do test update pass
   -see if we can have more specific authoring guidlenes
   -see if we can have mor egeneral authoring ugdilenise
+DONE-nuki end joint should be renamed to otoshi kama or half dovetalied and wedged mortise and tenon joint
+IGNORE-have agent finishy our joint authoring skill
+DONE-do another perf pass
+DONE-prompt here should hav ea copy prompt for external agent button
+DONE-after sharing, the dialog box sohuld have both "copy link" and "open link" buttons
+DONE-figure out web sversion stl export story
 
-  
--nuki end joint should be renamed to otoshi kama or half dovetalied and wedged mortise and tenon joint
--do the yose ari hozo shiguchi or blind housed dovetail joint
+-consider making compound joints a class thats hierarchical
 -maybe do some gable board demos or whatever (need gable board joints
 -share japanese joints on reddit
--have agent finishy our joint authoring skill
-
 -update instructions for which splice joint to use yee
--after sharing, the dialog box sohuld have both "copy link" and "open likn" buttons
--prompt here should hav ea copy prompt for external agent button
--figure out web sversion stl export story
 -make new version youtube shortt
 -maybe add kiwari to some other designs to make them more easy to customize.... and share them
 -msg youjin and steven RE website, steven for screenshots, youjin to do designs
@@ -302,7 +367,7 @@ DRAWING NEXT TODO
     -draft out dream spec for cloud suite and see if we should do any refactors now.
 
 
--do another perf pass
+
 
 -add searching + tag searching functionality on top of the patternbook/frames/examples in the sidebar
     - joint type tags should be prioritized, or instead sort by tags that show up most often
@@ -343,7 +408,7 @@ DRAWING NEXT TODO
   -update wedged half dovtail to support shoulder shapes and peg
     -see if you can make use of ButtJointCSGParts
     -create simple build-a-butt helper function that lets you configure which shoulder and tenon shape yo uwant
-  
+  -do the yose ari hozo shiguchi or blind housed dovetail joint
   -reinforced_butt_joint(reinforcement_parameters) could be bsicuti, dowel spline, pocket hole screw, etc (maybe separate function for ecah is better)
   -reinforced_edge_joint
   -reinforced_corner_butt_joint
