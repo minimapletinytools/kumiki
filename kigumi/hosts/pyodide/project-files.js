@@ -17,7 +17,6 @@ const SKIPPED = ['.venv', '.git', 'node_modules', '__pycache__', 'kigumi_exports
     '.kigumi/automation'];
 // Files Kigumi writes for this server alone.
 const SKIPPED_FILES = new Set(['.kigumi/kigumi.yaml', '.kigumi/refresh-stats.json']);
-const EXPORTS = 'kigumi_exports';
 
 function toPosix(relative) {
     return relative.split(path.sep).join('/');
@@ -90,10 +89,9 @@ function readProjectFiles(dir) {
 
 /**
  * Watch `dir`, calling `onFiles({ changed, deleted })` with the project files changed since the last
- * call, and `onExport(relative, filePath)` for each file written under kigumi_exports/. Changes
- * arrive together after `delayMs` of quiet.
+ * call. Changes arrive together after `delayMs` of quiet.
  */
-function watchProjectFiles(dir, { onFiles, onExport = () => {}, delayMs = 300 }) {
+function watchProjectFiles(dir, { onFiles, delayMs = 300 }) {
     const pending = new Set();
     let timer = null;
     const flush = () => {
@@ -102,9 +100,7 @@ function watchProjectFiles(dir, { onFiles, onExport = () => {}, delayMs = 300 })
         const deleted = [];
         for (const relative of pending) {
             const full = path.join(dir, ...relative.split('/'));
-            if (relative.startsWith(`${EXPORTS}/`)) {
-                if (fs.existsSync(full) && fs.statSync(full).isFile()) onExport(relative, full);
-            } else if (!fs.existsSync(full)) {
+            if (!fs.existsSync(full)) {
                 deleted.push(relative);
             } else if (fs.statSync(full).isFile() && fs.statSync(full).size <= LIMITS.fileBytes) {
                 changed[relative] = fs.readFileSync(full, 'utf8');
@@ -116,7 +112,7 @@ function watchProjectFiles(dir, { onFiles, onExport = () => {}, delayMs = 300 })
     const watcher = fs.watch(dir, { recursive: true }, (_event, filename) => {
         if (!filename) return;
         const relative = toPosix(String(filename));
-        if (!isProjectFile(relative) && !relative.startsWith(`${EXPORTS}/`)) return;
+        if (!isProjectFile(relative)) return;
         pending.add(relative);
         clearTimeout(timer);
         timer = setTimeout(flush, delayMs);

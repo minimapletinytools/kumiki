@@ -16,7 +16,7 @@ const { frameVersion, setFrameVersion } = require('./frame-versions');
 const { kumikiFit } = require('./python-env');
 const { isReadOnly } = require('./read-only');
 const { extractRunnerErrorDetails, parseTracebackLocation, describeTracebackLocation, deriveViewerErrorMessage } = require('./runner-errors');
-const { exportDirectory, exportFormats, exportMember, installCadqueryOcp, pushCadqueryStatus } = require('./export-requests');
+const { deliver, exportDirectory, exportFormats, exportMember, installCadqueryOcp, pushCadqueryStatus } = require('./export-requests');
 
 // Resolved once from VS Code's own display language (no user override yet).
 const t = (key, params) => createTranslator(getHost().locale)(key, params);
@@ -1380,7 +1380,7 @@ class FrameViewSession {
         fs.mkdirSync(path.dirname(outputPath), { recursive: true });
         fs.writeFileSync(outputPath, Buffer.from(match[1], 'base64'));
         this.log(`[drawing] Wrote ${outputPath}`);
-        void getHost().showMessage('info', t('message.drawingExported', { path: outputPath }));
+        void getHost().showMessage('info', t('message.drawingExported', { path: await deliver(this, [outputPath]) || outputPath }));
     }
 
     async _writeDrawingSvg(message) {
@@ -1394,7 +1394,7 @@ class FrameViewSession {
             fs.mkdirSync(path.dirname(outputPath), { recursive: true });
             fs.writeFileSync(outputPath, result.svg, 'utf8');
             this.log(`[drawing] Wrote ${outputPath}`);
-            void getHost().showMessage('info', t('message.drawingExported', { path: outputPath }));
+            void getHost().showMessage('info', t('message.drawingExported', { path: await deliver(this, [outputPath]) || outputPath }));
         } catch (error) {
             this.log(`[drawing] SVG export failed: ${error.message}`, 'error');
             void getHost().showMessage('error', t('message.drawingExportFailed', { error: error.message }));

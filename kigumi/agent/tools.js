@@ -1,5 +1,5 @@
 /**
- * Kigumi's view tools: the panels open, what they show, and each view's camera, log and picture.
+ * Kigumi's view tools: the panels open, what they show, and each view's camera, log, picture and export.
  * agent/agent.js adds them to the agent's tools and the MCP server's.
  *
  * Each tool is { name, description, shape, effect, run }, where `shape` is a zod raw shape
@@ -122,6 +122,31 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
                     ...text({ screenshotPath: result.screenshotPath, filePath: result.filePath }),
                 ];
             },
+        },
+        {
+            name: 'export',
+            description: "Export a view's frame as 3D files, to print or to open in CAD: STL (the default), 3MF, OBJ "
+                + 'or STEP. The whole frame is one file; `individual` adds a file per timber, and `timber` exports '
+                + 'that timber alone (STL or STEP). In the desktop app the files are written under kigumi_exports/ '
+                + 'in the project, and this returns their paths. In the browser they are downloaded (several as one '
+                + '.zip), and this returns the download\'s name; STEP is not available there.',
+            shape: {
+                panel_id: panelId,
+                format: z.enum(['stl', '3mf', 'obj', 'step']).optional().describe('Defaults to stl.'),
+                timber: z.string().optional().describe("Export only this timber, by its name as describe_frame gives it."),
+                individual: z.boolean().optional().describe('Also write a file for each timber. Defaults to false.'),
+                accessories: z.boolean().optional().describe('Include pegs, wedges and other accessories. Defaults to true.'),
+                clearance_mm: z.number().min(0).optional()
+                    .describe('For 3D printing (STL and 3MF): move mating faces back by this much so printed parts fit.'),
+                scale: z.number().positive().optional().describe('Scale the model, e.g. 0.1 for a tenth-size print. Defaults to 1.'),
+            },
+            effect: 'ui',
+            run: async ({ panel_id: id, format, timber, individual, accessories, clearance_mm: clearance, scale }) => text(await run(
+                'kigumi.automationExport', {
+                    ...viewOptions(id), format: format || 'stl', timber, individual: individual === true,
+                    accessories: accessories !== false, clearance: (clearance || 0) / 1000, scale: scale || 1,
+                },
+            )),
         },
     ];
 }

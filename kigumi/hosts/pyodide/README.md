@@ -53,8 +53,8 @@ Page (dist/index.html)                         Web Worker (dist/worker.js)
   context and log panels are shared too. Page stores supply their bridge URL and CSP source per instance.
 - **Projects live in the browser** (IndexedDB), as the projects page says: not on disk and not in
   the cloud. Opening one writes its files into Pyodide's file system; every change there (an editor
-  save, a saved drawing) goes back to the browser's copy. Export .zip downloads a project; files
-  written to `kigumi_exports/` (an STL) download too. Settings are kept in localStorage.
+  save, a saved drawing) goes back to the browser's copy. Export .zip downloads a project; an export
+  (an STL, a drawing) downloads too, named after its frame, several files as one .zip (`export-download.js`). Settings are kept in localStorage.
 - **manifold3d** has no Pyodide build, and kumiki uses only its booleans: `manifold3d.py` plays that
   part over npm `manifold-3d`, Manifold's own WebAssembly build.
 - **Panel pages** are shown as blobs (there is no server to fetch them from). A blob page also gets
