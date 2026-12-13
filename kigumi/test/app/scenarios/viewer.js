@@ -47,6 +47,33 @@ module.exports = {
         check('a timber texture is drawn on the wood and survives saving and restoring options',
             grain.materialsMatch && grain.saved === 'rings' && grain.restored === 'rings', JSON.stringify(grain));
 
+        // Joint faces are shaded apart from the stock, from the options' control.
+        const shading = await inShell(`(() => {
+            const doc = ${viewDoc};
+            const app = doc.querySelector('kigumi-app');
+            const select = doc.getElementById('joint-render-mode-select');
+            const choose = (mode) => { select.value = mode; select.dispatchEvent(new Event('change')); };
+            const jointed = [...app.sceneManager.bundles()].filter(b => b.mesh.userData.faceColorSource?.jointFaces.length);
+            const shaded = () => jointed.filter(b => b.mesh.material.vertexColors
+                && Array.from(b.mesh.geometry.getAttribute('color').array).some(v => v < 1)).length;
+            const before = shaded();
+            choose('shadeJointFaces');
+            const saved = app.collectViewerSettingsPayload().ui.jointRenderMode;
+            return { jointed: jointed.length, before, during: shaded(), saved };
+        })()`);
+        await sleep(300);
+        await capture('03b-shaded-joint-faces');
+        const unshaded = await inShell(`(() => {
+            const doc = ${viewDoc};
+            const select = doc.getElementById('joint-render-mode-select');
+            select.value = 'plain';
+            select.dispatchEvent(new Event('change'));
+            return [...doc.querySelector('kigumi-app').sceneManager.bundles()].filter(b => b.mesh.material.vertexColors).length;
+        })()`);
+        check('shading joint faces colours every jointed timber, is saved with the options, and turns off again',
+            shading.jointed > 0 && shading.before === 0 && shading.during === shading.jointed
+                && shading.saved === 'shadeJointFaces' && unshaded === 0, JSON.stringify({ ...shading, unshaded }));
+
         // The mouse controls hint can be turned off, and back on.
         const hint = () => inShell(`(() => {
             const el = ${viewDoc}.getElementById('hint');

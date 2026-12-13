@@ -216,6 +216,13 @@ export class ViewerSettingsPanel {
                     </select>
                 </label>
                 <label>
+                    ${t('viewer.options.joints.label')}
+                    <select id="joint-render-mode-select" .value=${this.app.jointRenderMode || 'plain'}>
+                        <option value="plain">${t('viewer.options.joints.plain')}</option>
+                        <option value="shadeJointFaces">${t('viewer.options.joints.shadeJointFaces')}</option>
+                    </select>
+                </label>
+                <label>
                     <input id="highlight-reference-edges" type="checkbox" .checked=${this.app.highlightReferenceEdges}>
                     ${t('viewer.options.highlightReferenceEdges')}
                 </label>
@@ -499,6 +506,11 @@ export class ViewerSettingsPanel {
                 id: 'theme-select', on: 'change',
                 apply: (el) => app.setTheme(el.value),
                 sync: (el) => { el.value = app.activeTheme; },
+            },
+            {
+                id: 'joint-render-mode-select', on: 'change',
+                apply: (el) => app.setJointRenderMode(el.value),
+                sync: (el) => { el.value = app.jointRenderMode || 'plain'; },
             },
             {
                 id: 'geometry-mode-select', on: 'change',

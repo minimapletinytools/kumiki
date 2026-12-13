@@ -8,6 +8,7 @@ import { EXTRA_ACCESSORY_COLOR, STL_PLACEMENT_STYLE } from './viewer-shared.js';
  */
 
 import { rulerLength } from './scale-ruler.js';
+import { FaceColors } from './face-colors.js';
 import { CameraCubeGizmo, DEFAULT_FOOTPRINT_COLOR, DEFAULT_THEME_UI, FOOTPRINT_COLOR_SWATCHES, GeometryMode, OrbitCenterGizmo, THEMES, radialFadeColor, t, vscode } from './viewer-shared.js';
 import * as KigumiPickTolerances from './pick-tolerances.js';
 
@@ -614,30 +615,36 @@ export const RenderingMixin = (Base) => class extends Base {
         this.requestUpdate();
     }
 
-    /** Tint only triangles lying on the timber's actual reference planes, using world-space mesh data. */
-    addReferenceFaceColors(geometry, vertices, indices, planes) {
-        const colors = new Float32Array(indices.length * 3).fill(1);
-        for (const { normal, offset, color } of planes) {
-            const tint = new THREE.Color(color);
-            const onFace = (vertex) => {
-                const i = 3 * vertex;
-                return Math.abs(vertices[i] * normal[0] + vertices[i + 1] * normal[1]
-                    + vertices[i + 2] * normal[2] - offset) < 1e-7;
-            };
-            for (let i = 0; i < indices.length; i += 3) {
-                if (onFace(indices[i]) && onFace(indices[i + 1]) && onFace(indices[i + 2])) {
-                    for (let j = i; j < i + 3; j++) tint.toArray(colors, j * 3);
-                }
-            }
-        }
-        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    }
-
-    applyReferenceFaceOption(mesh) {
-        if (mesh?.geometry.getAttribute('color') && mesh.material.vertexColors !== this.colorReferenceFaces) {
-            mesh.material.vertexColors = this.colorReferenceFaces;
+    /**
+     * Colour `mesh`'s faces as the display options ask. `mesh.userData.faceColorSource` is its
+     * world-space { vertices, indices, jointFaces, referenceFacePlanes }.
+     */
+    applyFaceColors(mesh) {
+        const source = mesh?.userData.faceColorSource;
+        if (!source) return;
+        const planes = this.colorReferenceFaces ? (source.referenceFacePlanes || []) : [];
+        const colors = FaceColors.faceColors({
+            vertices: source.vertices,
+            indices: source.indices,
+            jointFaces: source.jointFaces,
+            jointTint: this.jointRenderMode === 'shadeJointFaces' ? FaceColors.JOINT_FACE_TINT : null,
+            planes: planes.map(({ normal, offset, color }) => ({ normal, offset, rgb: new THREE.Color(color).toArray() })),
+        });
+        if (colors) mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        if (mesh.material.vertexColors !== Boolean(colors)) {
+            mesh.material.vertexColors = Boolean(colors);
             mesh.material.needsUpdate = true;
         }
+    }
+
+    setJointRenderMode(mode) {
+        if (!this.displayOptions.set('jointRenderMode', mode)) {
+            return;
+        }
+        for (const bundle of this.sceneManager.bundles()) {
+            this.applyFaceColors(bundle.mesh);
+        }
+        this.requestUpdate();
     }
 
     resolveRenderProfile(profileId) {

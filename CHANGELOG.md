@@ -12,6 +12,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `kumiki.viewer.joint_faces.joint_face_triangles`: which triangles of a cut timber's mesh are not on its uncut surface.
 - Japanese name aliases that keep `practice_` and the arrangement postfix, with `_joint` after a name that doesn't end in tsugi:
   `cut_koshikake_kama_tsugi_on_aligned_timbers`, `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
   `cut_oire_shiguchi_joint_on_face_aligned_timbers`, `cut_sage_kama_joint_on_face_aligned_timbers`,
@@ -69,6 +70,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   head_length = 3/4×width), and a lap of 1/2×width.
 
 ### kigumi
+
+#### Added
+- Options › geometry › joints: "shade joint faces" draws every face a joint cut in a second colour, apart from the timber's own faces.
 
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a

@@ -262,7 +262,7 @@ export const DrawingsMixin = (Base) => class extends Base {
         if (this.displayOptions.set(option, value)) {
             if (option === 'colorReferenceFaces') {
                 for (const bundle of this.sceneManager.bundles()) {
-                    this.applyReferenceFaceOption(bundle.mesh);
+                    this.applyFaceColors(bundle.mesh);
                 }
             }
             this.requestUpdate();
