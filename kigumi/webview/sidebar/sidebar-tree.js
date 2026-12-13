@@ -10,9 +10,45 @@ function isExpanded(node, overrides) {
     return overrides.has(node.key) ? overrides.get(node.key) : node.expanded === true;
 }
 
-function matches(node, needle) {
-    const text = `${node.label || ''} ${node.description || ''}`.toLowerCase();
-    return text.includes(needle);
+/** Lower case, with the separators of file and pattern names as spaces. */
+function normalized(text) {
+    return String(text || '').toLowerCase().replace(/[_\-/.:]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** Whether `a` and `b` differ by at most one typo: a letter changed, added, dropped, or two swapped. */
+function oneTypoApart(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    const restA = a.slice(i);
+    const restB = b.slice(i);
+    return restA.slice(1) === restB.slice(1) || restA.slice(1) === restB || restA === restB.slice(1)
+        || (restA.length > 1 && restB.length > 1 && restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+}
+
+/**
+ * Whether one word of a search is found in `text` (normalized): as it is written, as the first
+ * letters of words in a row ("kkt" in "kakushi kanawa tsugi"), or, from four letters, as the start
+ * of a word with one typo.
+ */
+function wordMatches(text, word) {
+    if (text.includes(word)) return true;
+    const words = text.split(' ');
+    if (word.length > 1 && words.map((one) => one[0]).join('').includes(word)) return true;
+    if (word.length < 4) return false;
+    return words.some((one) => [word.length - 1, word.length, word.length + 1]
+        .some((length) => length <= one.length && oneTypoApart(one.slice(0, length), word)));
+}
+
+/** A search as its words, normalized. Every one must be found for a row to match. */
+function searchWords(filter) {
+    return normalized(filter).split(' ').filter(Boolean);
+}
+
+/** Whether a row matches: in its label, its description, or `search`, the other things it is known by. */
+function matches(node, words) {
+    const text = normalized(`${node.label || ''} ${node.description || ''} ${node.search || ''}`);
+    return words.every((word) => wordMatches(text, word));
 }
 
 /**
@@ -21,13 +57,13 @@ function matches(node, needle) {
  * and containers holding a match are expanded.
  */
 function visibleRows(tree, { overrides = new Map(), filter = '' } = {}) {
-    const needle = filter.trim().toLowerCase();
+    const words = searchWords(filter);
     const rows = [];
 
     function walk(nodes, depth, parentKey) {
         for (const node of nodes) {
             const container = isContainer(node);
-            if (!needle) {
+            if (words.length === 0) {
                 const expanded = container && isExpanded(node, overrides);
                 rows.push({ node, depth, parentKey, isContainer: container, isExpanded: expanded });
                 if (expanded) {
@@ -35,14 +71,14 @@ function visibleRows(tree, { overrides = new Map(), filter = '' } = {}) {
                 }
                 continue;
             }
-            const descendantMatches = container && node.children.some((child) => subtreeMatches(child, needle));
-            if (!matches(node, needle) && !descendantMatches) {
+            const descendantMatches = container && node.children.some((child) => subtreeMatches(child, words));
+            if (!matches(node, words) && !descendantMatches) {
                 continue;
             }
             const expanded = container && (descendantMatches || isExpanded(node, overrides));
             rows.push({ node, depth, parentKey, isContainer: container, isExpanded: expanded });
             if (expanded) {
-                walk(descendantMatches ? node.children.filter((child) => subtreeMatches(child, needle)) : node.children, depth + 1, node.key);
+                walk(descendantMatches ? node.children.filter((child) => subtreeMatches(child, words)) : node.children, depth + 1, node.key);
             }
         }
     }
@@ -51,20 +87,22 @@ function visibleRows(tree, { overrides = new Map(), filter = '' } = {}) {
     return rows;
 }
 
-function subtreeMatches(node, needle) {
-    return matches(node, needle)
-        || (isContainer(node) && node.children.some((child) => subtreeMatches(child, needle)));
+function subtreeMatches(node, words) {
+    return matches(node, words)
+        || (isContainer(node) && node.children.some((child) => subtreeMatches(child, words)));
 }
 
-/** `label` split around the first filter match: [before, match, after]. */
+/** `label` split around the first word of the filter written in it: [before, match, after]. */
 function highlightParts(label, filter) {
     const text = String(label || '');
-    const needle = filter.trim().toLowerCase();
-    const at = needle ? text.toLowerCase().indexOf(needle) : -1;
-    if (at === -1) {
-        return [text, '', ''];
+    const lower = text.toLowerCase();
+    for (const word of String(filter || '').toLowerCase().split(/\s+/).filter(Boolean)) {
+        const at = lower.indexOf(word);
+        if (at !== -1) {
+            return [text.slice(0, at), text.slice(at, at + word.length), text.slice(at + word.length)];
+        }
     }
-    return [text.slice(0, at), text.slice(at, at + needle.length), text.slice(at + needle.length)];
+    return [text, '', ''];
 }
 
 /** Overrides that collapse every container in the tree. */
