@@ -14,6 +14,11 @@ applyTo: "kumiki/**,tests/**"
 - If the developer asks for something else always do that instead.
 - When opening PRs, always include screenshots demonstrating the relevant changes when possible, especially for joint changes.
 
+## documentation
+- docs are marked with 🧑🤖 emojis indicating how much they are human vs agent authored.
+- make as many changes as you like to agent authored docs
+- be VERY CAREFUL about making changes to human authored portions of docs. You can make changes if the human authored portion is actively incorrect. Always go through a PR if you're modifying these docs. If in doubt, ask your prompter.
+
 ## Running Tests
 
 For Python library changes in `kumiki/**` or `tests/**`, always run:

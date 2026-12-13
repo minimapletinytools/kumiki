@@ -1,10 +1,52 @@
-SpliceLapStubTenonParameters
-  position_and_widths: List[Tuple[Numeric, Numeric]]. # positions measured from centerline
+:: 12/12/2026 bargeboard joints
 
-  single_stub_tenon(width) # returns a single stub tenon in the center 
-  multi_stub_tenon(width, count, spacing) # returns a series of gstub tenons uniformaly spaced around center 
+bargeboard_joint (corner joint)
+daimochi ogami
+half-lapped dadoed and keyed splice joint on coplanar_matched_boards
+dado_depth = None (1/4 of board thickness)
+key_size = None (1/6 board thickness x 1/2 board thickness if not specified)
+timber_2_tip_cutoff_ratio = 2/5
+
+# assert coplanar matched
+# assert dado_depth is < 1/2 board thickness
+
+let W be the width of the board measured parallel to the corner midline
+key position in centered from the cutoff end and the corner midline
+we make a cut on the tip of timber 2 parallel to the corner midline such that the length of the cut is timber_2_tip_cutoff_ratio of W midline.
 
 
+
+----------
+
+dovetail_groove_timber_on_coplanar_timbers
+dovetail_timber
+keyed_sliding_dovetail (board joint)
+dovetail_angle (the board width is the dovetail wide width, )
+key_center_position_relative_to_dovetail_timber_bottom
+key_width
+key_length
+key_stickout_amount
+key_entry_face_on_dovetail_timber
+key_housing_front_length
+key_housing_back_length
+key_offesT_from_dovetail_timber_bottom = 0
+
+assert entry face is perpendicular to the coplanar faces
+assert that the 2 boards overlap but aren't fully contained in each other, use the overlap to determine whicth side the wide pface of the dovetail is
+
+
+----------
+
+suitsuki okami
+tongue and grooved. butt joint with a keyed sliding dovetail on coplanar_matched_boards
+
+dovetail_board_center_position_from_tip_ratio = 1/2
+dovetail_board_width = None (1/5 W if none)
+key_width = None (1/6 W if None)
+key_offset
+let W be the width of the board measured parallel to the corner midline
+
+this joint is special, it's prefixed with make_ because it returns the dovetail as a new timber (not an accessory) and also returns several joints
 
 :: 12/7/2026 joint usage notes
 (hako tsugi)
@@ -184,7 +226,9 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
 
 -nuki end joint should be renamed to otoshi kama or half dovetalied and wedged mortise and tenon joint
 -do the yose ari hozo shiguchi or blind housed dovetail joint
--maybe do some gable board demos or whatever
+
+
+-maybe do some gable board demos or whatever (need gable board joints
 -share japanese joints on reddit
 -have agent finishy our joint authoring skill
 -rewrite drawing skill..
