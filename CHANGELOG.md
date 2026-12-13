@@ -58,6 +58,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
 
+#### Fixed
+- A cut timber is meshed in its own frame and then moved to its place: a timber turned off the world axes no longer gets
+  zero-area triangles where cuts share a plane (the lapped gooseneck on a post turned 30 degrees had 29).
+
 ### kigumi
 
 #### Changed
