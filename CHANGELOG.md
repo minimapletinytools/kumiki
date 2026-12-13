@@ -72,6 +72,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Fixed
 - A cut timber is meshed in its own frame and then moved to its place: a timber turned off the world axes no longer gets
   zero-area triangles where cuts share a plane (the lapped gooseneck on a post turned 30 degrees had 29).
+- A cutter that is not convex no longer leaves slivers where it lies in a face of the timber, when the two round to
+  different planes (the lapped gooseneck's waste around its neck, meshed in world coordinates).
 
 ### kigumi
 

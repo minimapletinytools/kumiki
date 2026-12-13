@@ -6,7 +6,8 @@ lie in the same plane in the exact model can come out a few nanometres apart onc
 engine then leaves a sliver between them. Both steps here enlarge a cutter only by space that is
 removed anyway, so base - cutters is the same solid:
 
-- a cutter face lying in a face of the convex base is swept straight out past the base;
+- a cutter face lying in a face of the convex base is swept straight out past the base, when the
+  whole cutter is behind that face;
 - a cutter face lying against a face of a convex cutter is swept partway into that cutter.
 
 A plane tolerance decides which faces coincide; it never moves geometry by that amount.
@@ -41,8 +42,8 @@ class _Body:
 def detach_coplanar_cuts(base: trimesh.Trimesh, cutters: Sequence[trimesh.Trimesh]) -> list[trimesh.Trimesh]:
     """Return cutters to subtract from `base` instead of `cutters`, with the same result.
 
-    Leaves the cutters as they are unless `base` is convex; a cutter that is open or not convex
-    is passed through unchanged.
+    Leaves the cutters as they are unless `base` is convex; a cutter that is open is passed through
+    unchanged.
     """
     if not _is_convex(base):
         return list(cutters)
@@ -55,7 +56,7 @@ def detach_coplanar_cuts(base: trimesh.Trimesh, cutters: Sequence[trimesh.Trimes
     convex = [_is_convex(body.mesh, body) for body in bodies]
     # Into neighbours first: a body swept out past the base no longer fits inside its neighbours.
     bodies = _sweep_into_neighbours(bodies, convex)
-    return [_sweep_out_of(base_body, body, reach).mesh if is_convex else body.mesh
+    return [_sweep_out_of(base_body, body, reach).mesh if is_convex or _is_solid(body.mesh) else body.mesh
             for body, is_convex in zip(bodies, convex)]
 
 
@@ -103,14 +104,21 @@ def _is_one_body(mesh: trimesh.Trimesh) -> bool:
 
 
 def _sweep_out_of(base: _Body, cutter: _Body, reach: float) -> _Body:
-    """Sweep each face of `cutter` that lies in a face of convex `base` out by `reach`."""
+    """Sweep each face of closed `cutter` that lies in a face of convex `base` out by `reach`.
+
+    Only a face the whole cutter is behind, so the swept part cannot run into the rest of it. Every
+    face of a convex cutter is one.
+    """
     for _ in range(len(base.mesh.faces) + 1):
         normals, offsets = cutter.normals, cutter.offsets
-        on_base = ((normals @ base.normals.T > _SAME_DIRECTION)
-                   & (np.abs(offsets[:, None] - base.offsets[None, :]) < _PLANE_GAP)).any(axis=1)
-        if not on_base.any():
+        on_base = np.flatnonzero(
+            ((normals @ base.normals.T > _SAME_DIRECTION)
+             & (np.abs(offsets[:, None] - base.offsets[None, :]) < _PLANE_GAP)).any(axis=1))
+        vertices = cutter.mesh.vertices
+        face = next((int(face) for face in on_base
+                     if (vertices @ normals[face] - offsets[face] <= _PLANE_GAP).all()), None)
+        if face is None:
             break
-        face = int(np.argmax(on_base))
         cutter = _Body(_sweep(cutter.mesh, _patch(normals, offsets, face), normals[face], reach))
     return cutter
 
@@ -212,6 +220,11 @@ def _is_convex(mesh: trimesh.Trimesh, body: Optional[_Body] = None) -> bool:
         return False
     normals, offsets = (body.normals, body.offsets) if body is not None else _planes(mesh)
     return bool((mesh.vertices @ normals.T - offsets <= _PLANE_GAP).all())
+
+
+def _is_solid(mesh: trimesh.Trimesh) -> bool:
+    """Return whether a mesh is closed and has volume."""
+    return len(mesh.faces) > 0 and bool(mesh.is_watertight) and _volume(mesh) > 0
 
 
 def _volume(mesh: trimesh.Trimesh) -> float:
