@@ -157,9 +157,61 @@ body[data-layout="phone"] .shell {
 }
 
 .phone.is-agent-expanded .phone-agent {
-    height: min(62%, calc(100% - var(--phone-keyboard) - 120px));
+    height: min(var(--phone-agent-height, 62%), calc(100% - var(--phone-keyboard) - 64px));
     border-radius: 14px 14px 0 0;
     box-shadow: 0 -4px 18px var(--ka-shadow);
+    overflow: hidden;
+}
+
+/* Below its handle. */
+.phone.is-agent-expanded .phone-agent iframe.panel-frame {
+    top: 20px;
+    height: calc(100% - 20px);
+}
+
+/* The open sheet's handle (phone-layout.js): dragged to make it taller or shorter. */
+.phone-agent-handle {
+    display: none;
+    width: 100%;
+    height: 20px;
+    padding: 0;
+    border: none;
+    background: var(--ka-chrome-bg);
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.phone.is-agent-expanded .phone-agent-handle {
+    display: block;
+}
+
+.phone-agent-handle::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto;
+    border-radius: 2px;
+    background: var(--ka-muted);
+    opacity: 0.55;
+}
+
+.phone-agent-handle:is(:hover, :active, :focus) {
+    background: var(--ka-chrome-bg);
+    outline: none;
+}
+
+.phone-agent-handle:focus-visible::before {
+    opacity: 1;
+}
+
+.phone.is-agent-resizing .phone-agent {
+    transition: none;
+}
+
+/* The pointer is the handle's while it is dragged, over the panel too. */
+.phone.is-agent-resizing iframe {
+    pointer-events: none;
 }
 
 .phone-status {

@@ -20,7 +20,7 @@ _FACE_SIGNS = {
 def cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement,
     scarf_length: Numeric,
-    timber1_valley_position_from_timber1_end: Numeric,
+    joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a double-faced halved, rebated and oblique scarf (いすか継ぎ / Isuka Tsugi): each timber is
@@ -36,8 +36,9 @@ def cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_
     halving plane.
 
     The front face, seen square on, top face up. The solid line is the front half's seam and the
-    dotted line the back half's. Timber1's end, as it was before the cut, is the datum; timber1
-    is cut back to its tips.
+    dotted line the back half's. The joint's center, halfway along the scarf, is
+    `joint_center_relative_to_timber1_end` in from timber1's end as it was before the cut; timber1
+    is cut back, or runs on, to its tips.
 
                                                 v front half's tip
         ========================================+===========================:====
@@ -51,7 +52,7 @@ def cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_
                         ^ front half's valley   ^ back half's tip           ^ timber1's end
 
                         |<--- scarf_length ---->|
-                        |<--- timber1_valley_position_from_timber1_end ---->|
+                                    |<------------ joint center ----------->|
 
     [![Double-faced halved oblique scarf, both cut ends](../../../assets/joint-drawings/isuka-tsugi.svg)](../../../assets/joint-drawings/isuka-tsugi.svg)
 
@@ -59,8 +60,8 @@ def cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_
         arrangement: Splice arrangement; the timbers must be coaxial and matched.
             front_face_on_timber1 and top_face_on_timber1, when set, must be adjacent.
         scarf_length: Distance along the timbers from each half's valley to its tip.
-        timber1_valley_position_from_timber1_end: Distance from timber1's end inward to
-            its valleys; at least scarf_length.
+        joint_center_relative_to_timber1_end: Distance from timber1's end inward to the middle
+            of the scarf. 0 centers the joint on timber1's end.
 
     Returns:
         Joint with both cut timbers.
@@ -71,13 +72,10 @@ def cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_
     timber1 = arrangement.timber1
     timber2 = arrangement.timber2
     s = scarf_length
-    V = timber1_valley_position_from_timber1_end
+    # Timber1's valleys, measured in from its end.
+    V = joint_center_relative_to_timber1_end + s / scalar(2)
 
     arrangement_check(None if s > 0 else "scarf_length must be positive")
-    arrangement_check(
-        None if V >= s
-        else "timber1_valley_position_from_timber1_end must be at least scarf_length, or timber1's tips run past its end"
-    )
 
     front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
@@ -155,5 +153,5 @@ def cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_
 
 
 # Aliases for Japanese joint functions
-cut_isuka_tsugi = cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_いすか継ぎ = cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_practice_いすか継ぎ_on_coaxial_matched_timbers = cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_practice_isuka_tsugi_on_coaxial_matched_timbers = cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers

@@ -68,7 +68,7 @@ def _scarf():
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement=SpliceJointTimberArrangement(timber1=timbers[0], timber2=timbers[1], timber1_end=TimberEnd.TOP,
                                                  timber2_end=TimberEnd.BOTTOM, front_face_on_timber1=TimberLongFace.RIGHT),
-        rebated_shoulder_depth=inches(1), scarf_length=inches(10), dado_depth=inches(1), dado_height=inches(1.5),
+        rebated_shoulder_depth=inches(1), scarf_length=inches(10), dado_depth=inches(1),
         stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(inches(1.5)), joint_center_relative_to_timber1_end=overlap)
 
 

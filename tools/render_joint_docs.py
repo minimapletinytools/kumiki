@@ -1,25 +1,31 @@
 """Render the joint reference figures. Run with python -m tools.render_joint_docs."""
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
 import numpy as np
 
-from kumiki import CutTimber, Frame, Measure, TimberLongFace, create_v2, create_v3, mm
+from kumiki import CutTimber, FeatureLabel, Frame, Measure, TimberFace, TimberLongFace, create_v2, create_v3, inches, mm
 from kumiki.csg.cutcsg import OwnedFeatureHit, SolidUnion, adopt_csg
-from kumiki.csg.feature_paths import FeatureHandle, find_csg_by_labels, find_feature
+from kumiki.csg.feature_paths import FeatureHandle, find_csg_by_labels, find_feature, nominal_face_feature
 from kumiki.drawings.kigumi_measuring_helpers import world_geometry
-from kumiki.drawings.svg import DrawingSolid, render_svg_view
-from kumiki.example_shavings import create_canonical_example_butt_joint_timbers, create_canonical_example_splice_joint_timbers
+from kumiki.drawings.label_placement import place_label
+from kumiki.drawings.svg import DrawingSolid
+from kumiki.timber import TimberEnd
+from tools.joint_style import PAPER, render_view
+from kumiki.example_shavings import (create_canonical_example_butt_joint_timbers, create_canonical_example_right_angle_corner_joint_timbers,
+                                     create_canonical_example_splice_joint_timbers)
 from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
 from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
     SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
-    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
 )
 from kumiki.timber import CSGAccessory
@@ -41,8 +47,11 @@ FRONT_LEFT = (-1, -1, 1)
 TENON_END = (0, 1, 0)
 PLAN = (0, 0, 1)
 SIDE = (0, -1, 0)
-INK = "#174e8c"
-WITNESS = {"stroke": "#2677bc", "stroke-dasharray": "1 3", "stroke-linecap": "round", "stroke-width": "1.45"}
+BELOW = (1, 1, -1)
+# Dimensions in vermilion against the indigo linework; feature labels in sumi.
+INK = "#b5452f"
+LABEL_INK = "#2b2a28"
+WITNESS = {"stroke": "#d07a63", "stroke-dasharray": "1 3", "stroke-linecap": "round", "stroke-width": "1.45"}
 STOCK = ("timber (rough, extended)",)
 # Accessories (splines, wedges, pegs) are a warmer wood than the timbers they join.
 ACCESSORY_SURFACE = '#cfa47a'
@@ -116,7 +125,7 @@ def annotate(view, measure, ends, project, offset, caption_at=None):
         x, y = (a + b) / 2 + np.array([12, -3])
         angle, anchor = 0, 'start'
     text = ET.SubElement(group, 'text', transform=f'translate({x:.2f} {y:.2f}) rotate({angle:.2f})',
-                         attrib={'text-anchor': anchor, 'font-size': '15', 'stroke': 'white',
+                         attrib={'text-anchor': anchor, 'font-size': '15', 'stroke': PAPER,
                                  'stroke-width': '4', 'paint-order': 'stroke', 'stroke-linejoin': 'round'})
     label = measure if isinstance(measure, str) else measure.format_label(format_length(float(np.linalg.norm(ends[1] - ends[0]))))
     if '\n' in label:
@@ -126,7 +135,102 @@ def annotate(view, measure, ends, project, offset, caption_at=None):
         text.text = label
 
 
-def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dimensions, *, xray=False, up_hint=(0, 0, 1), field_width=FIELD_WIDTH, companions=(), mesh_outline=False, pixel_width=WIDTH):
+@dataclass(frozen=True)
+class Face:
+    """A timber face or end the joint function was given, labelled with the argument that names it."""
+
+    timber: str
+    value: TimberFace | TimberLongFace | TimberEnd
+    argument: str
+
+
+def given(arrangement, *arguments):
+    """Return a Face for each of the arrangement's face or end fields in `arguments`, on the timber it names."""
+    faces = []
+    for argument in arguments:
+        value = getattr(arrangement, argument)
+        if value is None:
+            raise ValueError(f"{type(arrangement).__name__}.{argument} is unset")
+        owner = argument.split("_on_", 1)[1] if "_on_" in argument else argument.removesuffix("_end").removesuffix("_face")
+        faces.append(Face(getattr(arrangement, owner).ticket.path, value, argument))
+    return tuple(faces)
+
+
+def feature_labels(cut, faces):
+    """Return labels for the faces on `cut`'s timber."""
+    if not isinstance(cut, CutTimber):
+        return []
+    return [FeatureLabel(nominal_face_feature(cut.timber, f.value), f.argument)
+            for f in faces if f.timber == cut.timber.ticket.path]
+
+
+def text_boxes(view):
+    """Return a rough pixel box around each text already in the view."""
+    boxes = []
+    for text in view.iter('text'):
+        words = [span.text or '' for span in text.findall('tspan')] or [text.text or '']
+        size = float(text.get('font-size', 15))
+        width, height = max(map(len, words)) * size * 0.55, size * 1.2 * len(words)
+        transform = text.get('transform', '')
+        if transform.startswith('translate('):
+            numbers = [float(v) for v in transform.replace('translate(', '').replace('rotate(', '').replace(')', '').split()]
+            x, y, angle = numbers[0], numbers[1], np.radians(numbers[2] if len(numbers) > 2 else 0)
+        else:
+            x, y, angle = float(text.get('x', 0)), float(text.get('y', 0)), 0
+        anchor = {'start': 0, 'middle': 0.5, 'end': 1}[text.get('text-anchor', 'middle' if transform else 'start')]
+        corners = np.array([(-anchor * width, -size), ((1 - anchor) * width, -size),
+                            (-anchor * width, height - size), ((1 - anchor) * width, height - size)])
+        turn = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+        points = corners @ turn.T + (x, y)
+        boxes.append((*points.min(axis=0), *points.max(axis=0)))
+    return boxes
+
+
+def draw_labels(view, project, labels, toward, occluders, width=WIDTH, height=HEIGHT, margin=24):
+    """Draw each label as a sumi arrow out of its feature, a dot where it leaves and the text at the head.
+
+    The arrow is dashed when its face is turned away. `occluders` are the view's solids with their poses, to keep
+    arrows on material and in sight. Labels keep clear of the view's text.
+    """
+    avoid = text_boxes(view)
+    group = ET.SubElement(view, 'g', fill=LABEL_INK, stroke=LABEL_INK, attrib={'class': 'feature-label', 'stroke-width': '1.2'})
+    for label in labels:
+        body = next((b for pose, b in occluders if pose is label.anchor.timber.transform), None)
+        text_width = len(label.text) * 6.6
+        placed = place_label(label, project, toward, (margin, margin, width - margin, height - margin),
+                             body=body, occluders=occluders, avoid=avoid, text_width=text_width)
+        if not placed.fits:
+            # Better no label than one cut off at the panel edge.
+            continue
+        start, head = placed.start, placed.head
+        run = (head - start) / np.linalg.norm(head - start)
+        if placed.outline:
+            ET.SubElement(group, 'polygon', fill='none', attrib={'stroke-dasharray': '5 3', 'stroke-width': '1'},
+                          points=' '.join(f'{x:.2f},{y:.2f}' for x, y in placed.outline))
+        if placed.end_on:
+            # The drafting marks for an arrow out of the page (a dot) and into it (a cross).
+            ET.SubElement(group, 'circle', cx=f'{start[0]:.2f}', cy=f'{start[1]:.2f}', r='6', fill=PAPER)
+            if placed.end_on > 0:
+                ET.SubElement(group, 'circle', cx=f'{start[0]:.2f}', cy=f'{start[1]:.2f}', r='2', stroke='none')
+            else:
+                for corner in (np.array([1, 1]), np.array([1, -1])):
+                    line(group, start - corner * 4.2, start + corner * 4.2)
+            line(group, start + run * 6, head)
+        else:
+            line(group, start, head, {'stroke-dasharray': '4 3'} if placed.hidden else {})
+            ET.SubElement(group, 'circle', cx=f'{start[0]:.2f}', cy=f'{start[1]:.2f}', r='2.6', stroke='none')
+            back, side = head - run * 9, np.array([run[1], -run[0]]) * 3.4
+            ET.SubElement(group, 'polygon', stroke='none',
+                          points=' '.join(f'{x:.2f},{y:.2f}' for x, y in (head + run * 2, back + side, back - side)))
+        x0, _, _, y1 = placed.text_box
+        ET.SubElement(group, 'text', x=f'{x0:.2f}', y=f'{y1 - 3:.2f}', stroke=PAPER,
+                      attrib={'font-size': '13', 'font-style': 'italic', 'stroke-width': '4', 'paint-order': 'stroke',
+                              'stroke-linejoin': 'round'}).text = label.text
+        avoid.append(placed.text_box)
+        avoid.append((*np.minimum(start, head), *np.maximum(start, head)))
+
+
+def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dimensions, *, xray=False, up_hint=(0, 0, 1), field_width=FIELD_WIDTH, companions=(), mesh_outline=False, pixel_width=WIDTH, labels=()):
     """Draw a cut member at a preset angle with optional X-ray edges."""
     transform = cut.timber.transform if isinstance(cut, CutTimber) else cut.transform
     root = cut.render_timber_with_cuts_csg_local() if isinstance(cut, CutTimber) else cut.get_csg_local()
@@ -154,8 +258,8 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
     for name, body, pose, *accessory in companions:
         solids[name] = DrawingSolid(body, pose)
         appearances[name] = {**appearance, 'surface': ACCESSORY_SURFACE if accessory else '#d4c5a9'}
-    view = render_svg_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances, shading=True,
-                           edge_mode='xray' if xray else 'noOverlay')
+    view = render_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances, shading=True,
+                       edge_mode='xray' if xray else 'noOverlay')
     row, column = divmod(slot, 2)
     top = row * (HEIGHT + 48)
     view.attrib.update(x=str(column * WIDTH), y=str(top + 47), width=str(pixel_width), height=str(HEIGHT), overflow='hidden')
@@ -166,21 +270,35 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
 
     for measure, offset, caption_at in dimensions:
         annotate(view, measure, dimension_edge(solid, measure, toward), project, offset, caption_at)
+    if labels:
+        # Drawn when the sheet is saved, so they keep clear of the dimensions added after this.
+        occluders = [(transform, root)] + [(pose, body) for _, body, pose, *_ in companions]
+        sheet.pending.append(lambda: draw_labels(view, project, labels, toward, occluders, width=pixel_width))
     ET.SubElement(sheet, 'text', x=str(column * WIDTH + 19), y=str(top + 31), fill='#463a2c',
                   attrib={'font-size': '20', 'font-weight': '600'}).text = title
     return view, project
 
 
+class Sheet(ET.Element):
+    """An SVG sheet that holds the labels to draw once every view on it is done."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.pending = []
+
+
 def sheet(title, description, rows=1, columns=2):
-    root = ET.Element('svg', xmlns='http://www.w3.org/2000/svg', viewBox=f'0 0 {columns*WIDTH} {rows*(HEIGHT+48)}',
+    root = Sheet('svg', xmlns='http://www.w3.org/2000/svg', viewBox=f'0 0 {columns*WIDTH} {rows*(HEIGHT+48)}',
                       attrib={'font-family': 'system-ui, sans-serif', 'role': 'img'})
     ET.SubElement(root, 'title').text = title
     ET.SubElement(root, 'desc').text = description
-    ET.SubElement(root, 'rect', width='100%', height='100%', fill='white')
+    ET.SubElement(root, 'rect', width='100%', height='100%', fill=PAPER)
     return root
 
 
 def save(root, name):
+    for draw in root.pending:
+        draw()
     width, height = map(int, root.get('viewBox').split()[-2:])
     rules = []
     for y in range(0, height, HEIGHT + 48):
@@ -229,7 +347,7 @@ def guide(view, project, a, b, color):
                   stroke=color, attrib={'stroke-dasharray': '8 3 2 3', 'stroke-width': '1.4'})
 
 
-def mortise_and_tenon(joint):
+def mortise_and_tenon(joint, faces=()):
     """Draw the offset tenon, its shoulder datums and the stopped mortise."""
     frame = Frame.from_joints([joint])
     cuts = {ct.timber.ticket.path: ct for ct in frame.cut_timbers}
@@ -252,10 +370,10 @@ def mortise_and_tenon(joint):
         (Measure(tip, shoulder, label='tenon_length'), 56, None),
         (sizes[0], 26, (196, 338)),
         (sizes[1], -76, None),
-    ])
+    ], labels=feature_labels(tenon, faces))
     panel(root, 1, 'Mortise · X-ray', socket, FRONT_LEFT, (0.015, -0.01, 0), [
         (Measure(shoulder, floor, label='mortise_depth'), 34, None),
-    ], xray=True)
+    ], xray=True, labels=feature_labels(socket, faces))
 
     names = ('centerplane_left_right', 'centerplane_front_back')
     stock_planes = [feature(tenon, STOCK, 'ptw.' + n) for n in names]
@@ -294,7 +412,7 @@ def mortise_and_tenon(joint):
     return root
 
 
-def tongue_and_fork(joint):
+def tongue_and_fork(joint, faces=()):
     frame = Frame.from_joints([joint])
     cuts = {ct.timber.ticket.path: ct for ct in frame.cut_timbers}
     tongue, fork = cuts['timber1'], cuts['timber2']
@@ -311,10 +429,10 @@ def tongue_and_fork(joint):
     root = sheet('Tongue-and-fork corner', 'Centered tongue and mating fork. The cheeks divide the remaining stock equally.')
     panel(root, 0, 'Tongue', tongue, FRONT_LEFT, (0, 0.012, 0), [
         (Measure(cheek('front'), cheek('back'), label='tongue_thickness'), 32, (200, 350)),
-    ])
+    ], labels=feature_labels(tongue, faces))
     panel(root, 1, 'Fork · centered tongue', fork, FRONT_LEFT, (0.012, 0, 0), [
         (upper, -28, (270, 356)),
-    ])
+    ], labels=feature_labels(fork, faces))
     return root
 
 
@@ -342,7 +460,7 @@ def foot_on_plane(point, plane):
     return point - n * ((point - as_ndarray(plane.point)) @ n)
 
 
-def gooseneck(joint):
+def gooseneck(joint, faces=()):
     """Draw the gooseneck profile and its matching socket."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     tail, socket = cuts['timber2'], cuts['timber1']
@@ -357,12 +475,14 @@ def gooseneck(joint):
     socket_neck, _ = profile_parts(socket, ('gooseneck',))
     center = (point_of(neck['corner.4']) + point_of(head['corner.7'])) / 2
     root = sheet('Lapped gooseneck splice', 'Plan of the projecting head and neck alongside the open socket.')
-    view, project = panel(root, 0, 'Gooseneck · plan', tail, PLAN, center, [], up_hint=(0, 1, 0))
+    view, project = panel(root, 0, 'Gooseneck · plan', tail, PLAN, center, [], up_hint=(0, 1, 0),
+                          labels=feature_labels(tail, faces))
     corner_span(view, project, neck['corner.4'], head['corner.6'], 'gooseneck_length', 62)
     corner_span(view, project, neck['corner.6'], head['corner.7'], 'gooseneck_head_length', -75)
     corner_span(view, project, head['corner.4'], head['corner.5'], 'gooseneck_large_width', 22)
     socket_center = (point_of(socket_neck['corner.4']) + center) / 2
-    view, project = panel(root, 1, 'Receiving socket', socket, BACK_RIGHT, socket_center, [])
+    view, project = panel(root, 1, 'Receiving socket', socket, BACK_RIGHT, socket_center, [],
+                          labels=feature_labels(socket, faces))
     corner_span(view, project, socket_neck['corner.3'], socket_neck['corner.7'], 'gooseneck_depth', 45, (84, 311))
     corner_span(view, project, socket_neck['corner.4'], socket_neck['corner.7'], 'gooseneck_small_width', 50, (226, 85))
     return root
@@ -373,12 +493,12 @@ def offset_scarf_example():
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     width = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right())
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-        arrangement, scarf_length=4 * width, rebated_shoulder_depth=width / 5, dado_height=width / 5,
+        arrangement, scarf_length=4 * width, rebated_shoulder_depth=width / 5,
         dado_depth=width / 5, stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width / 5), joint_center_relative_to_timber1_end=width,
     )
 
 
-def scarf(joint):
+def scarf(joint, faces=()):
     """Draw the full Kanawa-tsugi profile and the dado at its stub tenon."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
@@ -391,7 +511,8 @@ def scarf(joint):
     stations = [crossing(profile_front, plane_of(end)) for end in ends]
     center = np.mean(stations, axis=0)
     root = sheet('Kanawa-tsugi scarf', 'Scarf profile, stub tenon and full-length timber with the nominal end datum.', rows=2)
-    view, project = panel(root, 0, 'Scarf profile', first, SIDE, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    view, project = panel(root, 0, 'Scarf profile', first, SIDE, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
     annotate(view, Measure(*ends, label='scarf_length'), stations, project, -99)
     waste = first.cuts[0].negative_csg
     profile = find_csg_by_labels(waste, ('scarf_waste', 'scarf_profile')) if waste is not None else None
@@ -440,17 +561,17 @@ def scarf(joint):
 
 
 def offset_shiho_example():
-    """Cut the basic four-face scarf with its deep valleys inset a timber depth past the scarf."""
+    """Cut the basic four-face scarf with its prong tips inset a timber depth from timber 1's end."""
     arrangement = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(arrangement.timber1.size)
     return cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement, scarf_length=scarf_length,
-        timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
+        joint_center_relative_to_timber1_end=scarf_length / 2 + arrangement.timber1.size[1],
     )
 
 
-def shiho(joint, scarf_length, valley_position):
-    """Draw both cut ends of the four-face scarf and timber 1's valleys from its nominal end."""
+def shiho(joint, scarf_length, valley_position, faces=()):
+    """Draw both cut ends of the four-face scarf and its center from timber 1's nominal end."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
     timber = first.timber
@@ -470,28 +591,30 @@ def shiho(joint, scarf_length, valley_position):
     prongs = [c for c in corners if solid.contains_point(timber.transform.global_to_local(
         create_v3(*at(-v + 0.9 * s, *(0.98 * np.array(c))))))]
     prong = max(prongs, key=lambda c: at(0, *c) @ np.array(FRONT_LEFT))
-    root = sheet('Four-face oblique scarf', 'Both cut ends, and timber 1 with its deep valleys located from the nominal end.', rows=2)
+    root = sheet('Four-face oblique scarf', 'Both cut ends, and timber 1 with the joint center located from the nominal end.', rows=2)
     center = at(-v + s / 2, 0, 0)
-    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
     annotate(view, 'scarf_length', (at(-v, *prong), at(-v + s, *prong)), project, -40)
-    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
     far_end = bottom
-    valley = at(-v, -prong[0], prong[1])
+    joint_center = at(-v + s / 2, 0, 0)
     extent = np.array([far_end, nominal_end])
     midpoint = (extent.min(axis=0) + extent.max(axis=0)) / 2
-    view, project = panel(root, 2, 'Timber 1 · deep valleys from the nominal end', first, SIDE, midpoint, [],
+    view, project = panel(root, 2, 'Timber 1 · joint center from the nominal end', first, SIDE, midpoint, [],
                           field_width=np.ptp(extent @ axis) * 1.14, pixel_width=2 * WIDTH)
     height = half_h * 1.6
     rise = up if abs(up[2]) > 0.5 else across
-    for point, caption, color, level in ((valley, 'Deep valley', '#346979', 0), (nominal_end, 'Nominal end', '#756a5a', 1)):
+    for point, caption, color, level in ((joint_center, 'Joint center', '#346979', 0), (nominal_end, 'Nominal end', '#756a5a', 1)):
         point = point - (point - midpoint) @ rise * rise
         guide(view, project, point - rise * height, point + rise * height, color)
         x, y = project(point + rise * height)
         ET.SubElement(view, 'text', x=f'{x:.2f}', y=f'{y - 8 - 19 * level:.2f}', fill=color,
                       attrib={'text-anchor': 'middle', 'font-size': '15'}).text = caption
     level = midpoint - (midpoint @ rise) * rise + (midpoint @ rise - height) * rise
-    annotate(view, 'timber1_valley_position_from_timber1_end',
-             (valley - (valley - level) @ rise * rise, nominal_end - (nominal_end - level) @ rise * rise),
+    annotate(view, 'joint_center_relative_to_timber1_end',
+             (joint_center - (joint_center - level) @ rise * rise, nominal_end - (nominal_end - level) @ rise * rise),
              project, -30)
     return root
 
@@ -522,14 +645,15 @@ def annotate_plan_angle(view, measure, vertex, reference, flank, caption, *, pro
                   attrib={'text-anchor': 'middle', 'font-size': '15'}).text = measure if isinstance(measure, str) else measure.format_label(format_angle(abs(turn)))
 
 
-def dovetail(joint):
+def dovetail(joint, faces=()):
     """Draw a drop-in dovetail in plan and its open housing in isometric view."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     tail, socket = cuts['butt_timber'], cuts['receiving_timber']
     profile = ('dovetail_waste', 'dovetail')
     corners = [feature(tail, profile, f'corner.{i}') for i in range(4, 8)]
     root = sheet('Drop-in dovetail', 'Plan of the neck and flared tail beside the recessed housing and socket floor.')
-    view, project = panel(root, 0, 'Dovetail · plan', tail, PLAN, (0, 0, 0), [], up_hint=(0, 1, 0))
+    view, project = panel(root, 0, 'Dovetail · plan', tail, PLAN, (0, 0, 0), [], up_hint=(0, 1, 0),
+                          labels=feature_labels(tail, faces))
     corner_span(view, project, corners[0], corners[1], 'dovetail_small_width', -46, (268, 337))
     shoulder, tip = (feature(tail, profile, f) for f in ('side.0', 'dovetail_front'))
     neck = point_of(corners[1])
@@ -543,7 +667,7 @@ def dovetail(joint):
     view, project = panel(root, 1, 'Housing and socket', socket, FRONT_LEFT, (0, -0.025, 0), [
         (Measure(feature(socket, STOCK, 'rptw.right'), feature(socket, ('dovetail',), 'cap.0'),
                  label='dovetail_depth'), -36, (411, 315)),
-    ])
+    ], labels=feature_labels(socket, faces))
     outside = feature(socket, STOCK, 'rptw.front')
     notch = find_feature(socket, ('shoulder_notch_relief',), 'corner.1')
     if notch is not None:
@@ -554,16 +678,16 @@ def dovetail(joint):
 
 
 def offset_isuka_example():
-    """Cut the basic double-faced halved scarf with its valleys inset a timber depth past the scarf."""
+    """Cut the basic double-faced halved scarf with its tips inset a timber depth from timber 1's end."""
     arrangement = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(arrangement.timber1.size)
     return cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
         arrangement, scarf_length=scarf_length,
-        timber1_valley_position_from_timber1_end=scarf_length + arrangement.timber1.size[1],
+        joint_center_relative_to_timber1_end=scarf_length / 2 + arrangement.timber1.size[1],
     )
 
 
-def isuka(joint, scarf_length, valley_position):
+def isuka(joint, scarf_length, valley_position, faces=()):
     """Draw both cut ends of the double-faced halved scarf, with timber 1's scarf along a tip's edge."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
@@ -585,9 +709,11 @@ def isuka(joint, scarf_length, valley_position):
     tip = max(tips, key=lambda c: at(0, *c) @ np.array(FRONT_LEFT))
     root = sheet('Double-faced halved oblique scarf', 'Both cut ends: each half is cut on the opposite diagonal.', rows=2)
     center = at(-v + s / 2, 0, 0)
-    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
     annotate(view, 'scarf_length', (at(-v, *tip), at(-v + s, *tip)), project, -40)
-    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
     return root
 
 
@@ -595,13 +721,14 @@ def offset_shiho_kama_example():
     """Cut the basic four-sided gooseneck with its shoulder inset a timber depth past the goosenecks."""
     arrangement = create_canonical_example_splice_joint_timbers()
     width = arrangement.timber1.size[0]
-    return cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+    return cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
         arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + arrangement.timber1.size[1],
         gooseneck_small_width=width / 4, gooseneck_large_width=width / 2, gooseneck_head_length=2 * width / 3,
+        dado_depth=width / 4, dado_width=width / 8,
     )
 
 
-def shiho_kama(joint):
+def shiho_kama(joint, faces=()):
     """Draw both cut ends of the four-sided gooseneck, with the lengths measured on timber 1's upper face."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
@@ -619,26 +746,176 @@ def shiho_kama(joint):
     def on_face(u, y):
         return nominal_end + u * axis + side * width / 2 * across + y * up
 
-    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face.', rows=2)
+    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face, a dado at every long edge.', rows=2)
     center = nominal_end + (-shoulder + length / 2) * axis
-    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
     annotate(view, 'gooseneck_length', (on_face(-shoulder, -small / 2), on_face(-shoulder + length, -small / 2)), project, -60)
     annotate(view, 'gooseneck_head_length', (on_face(-shoulder + length - head, large / 2), on_face(-shoulder + length, large / 2)), project, 50)
-    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH)
+    # A dado stands at every long edge; measure the one nearest the camera.
+    lift = max((1, -1), key=lambda sign: sign * up @ np.array(FRONT_LEFT))
+    annotate(view, 'dado_depth', (on_face(-shoulder, lift * depth / 2), on_face(-shoulder + width / 4, lift * depth / 2)), project, 40)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
     return root
 
+
+def offset_sumi_niho_kama_example():
+    """Cut the basic diagonal gooseneck with its shoulder inset a timber depth past the gooseneck."""
+    arrangement = create_canonical_example_splice_joint_timbers()
+    width, depth = arrangement.timber1.size[0], arrangement.timber1.size[1]
+    span = 2 * width * depth / float(np.hypot(float(width), float(depth)))
+    return cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
+        arrangement, gooseneck_length=2 * width, timber1_shoulder_position_from_timber1_end=2 * width + depth,
+        gooseneck_small_width=span / 4, gooseneck_large_width=span / 2, gooseneck_head_length=2 * width / 3,
+        dado_depth=width / 4, dado_width=span / 8,
+    )
+
+
+def sumi_niho_kama(joint, faces=()):
+    """Draw both cut ends of the diagonal gooseneck, with the lengths measured along the long edge it wraps."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.rotate_right().to.face()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    width = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right().to.face()))
+    depth = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.to.face()))
+    length, shoulder = 2 * width, 2 * width + depth
+    head = length / 3
+    # The gooseneck's centerline leaves the timber along two long edges; measure on the one nearer the camera.
+    edge = depth / 2 * front + width / 2 * top
+    edge = edge if edge @ np.array(FRONT_LEFT) > 0 else -edge
+
+    def on_edge(u):
+        return nominal_end + u * axis + edge
+
+    root = sheet('Diagonal gooseneck splice', 'Both cut ends: one gooseneck runs through the timber from long edge to long edge, a dado at each of the other two.', rows=2)
+    center = nominal_end + (-shoulder + length / 2) * axis
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'gooseneck_length', (on_edge(-shoulder), on_edge(-shoulder + length)), project, -70)
+    annotate(view, 'gooseneck_head_length', (on_edge(-shoulder + length - head), on_edge(-shoulder + length)), project, 60)
+    # The dadoes stand at the other two long edges; measure the one nearer the camera.
+    dado_edge = depth / 2 * front - width / 2 * top
+    dado_edge = dado_edge if dado_edge @ np.array(FRONT_LEFT) > 0 else -dado_edge
+    dado_foot = nominal_end - shoulder * axis + dado_edge
+    annotate(view, 'dado_depth', (dado_foot, dado_foot + width / 4 * axis), project, 75)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
+    return root
+
+def kakushi_arrangement():
+    """Return 3.5"x5.5" splice timbers with the scarf showing on the 5.5" front face and the 3.5" upward face."""
+    timbers = create_canonical_example_splice_joint_timbers(timber_size=create_v2(inches(11, 2), inches(7, 2)))
+    return replace(timbers, front_face_on_timber1=TimberLongFace.FRONT, top_face_on_timber1=TimberLongFace.RIGHT)
+
+
+def offset_kakushi_example():
+    """Cut the basic blind scarf proportions with the joint center inset and the middle cut off the centerline."""
+    arrangement = kakushi_arrangement()
+    height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
+    depth = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT)
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+        arrangement, rebated_shoulder_depth=height / 5, scarf_length=4 * height, dado_depth=height / 5,
+        joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=depth / 8,
+    )
+
+
+def kakushi(joint, faces=()):
+    """Draw the blind scarf's profile on the front face, its middle cut on the top face, and both cut ends."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.RIGHT.to.face()))
+    height = float(timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT.to.face()))
+    depth = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.to.face()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    center = nominal_end - height * axis
+    half, shoulder, dado, offset = 2 * height, height / 5, height / 5, height / 8
+    lean = shoulder / (2 * half)
+
+    def at(u, v, w):
+        """Return the point u into timber 1 from the peg, v toward the top face and w toward the front face."""
+        return center - u * axis + v * top + w * front
+
+    root = sheet('Blind dadoed and rebated scarf', 'Scarf profile on the front face, middle cut on the top face, and both cut ends.', rows=2)
+    face = depth / 2
+    # The scarf is four heights long; leave a height of timber either side.
+    field = 6 * height
+    view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=field,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'scarf_length', (at(-half, 0, face), at(half, 0, face)), project, 96)
+    annotate(view, 'dado_depth', (at(-half, height / 2, face), at(-half + dado, height / 2, face)), project, 24, (500, 160))
+    # The rebated shoulder stands square to the scarf, across the peg hole.
+    run = np.sqrt(1 - lean ** 2)
+    near = np.array([half - run * (half * run + shoulder / 2), lean * (half * run + shoulder / 2)])
+    far = near - shoulder * np.array([lean, run])
+    annotate(view, 'rebated_shoulder_depth', (at(near[0], near[1], face), at(far[0], far[1], face)), project, -30, (190, 120))
+    annotate(view, 'joint_center_relative_to_timber1_end', (at(0, -height / 2, face), at(-height, -height / 2, face)),
+             project, -40, (330, 350))
+    view, project = panel(root, 1, 'Middle cut · top face', first, PLAN, center, [], field_width=field,
+                          up_hint=(0, 1, 0), labels=feature_labels(first, faces))
+    annotate(view, 'middle_cut_lateral_offset', (at(half / 2, height / 2, 0), at(half / 2, height / 2, -offset)), project, 30,
+             (150, 110))
+    panel(root, 2, 'Timber 1 · from behind and below', first, BELOW, center, [], field_width=field,
+          labels=feature_labels(first, faces))
+    panel(root, 3, 'Timber 2 · housing', second, FRONT_LEFT, center, [], field_width=field,
+          labels=feature_labels(second, faces))
+    return root
+
+
+def _splice_faces(*arguments, front=None):
+    splice = create_canonical_example_splice_joint_timbers()
+    if front is not None:
+        splice = replace(splice, front_face_on_timber1=front)
+    return given(splice, *(arguments or ('timber1_end', 'timber2_end', 'front_face_on_timber1')))
+
+
+# The faces and ends each drawing's pattern gives its joint function, named as the function's arguments.
+FACES = {
+    'mortise-and-tenon': lambda: given(create_canonical_example_butt_joint_timbers(), 'butt_timber_end',
+                                       'front_face_on_butt_timber'),
+    'tongue-and-fork': lambda: given(create_canonical_example_right_angle_corner_joint_timbers(), 'timber1_end',
+                                     'timber2_end', 'front_face_on_timber1'),
+    'lapped-gooseneck': lambda: (
+        Face('timber1', create_canonical_example_splice_joint_timbers().timber1_end, 'receiving_timber_end'),
+        Face('timber2', TimberLongFace.RIGHT, 'gooseneck_timber_face')),
+    'kanawa-tsugi': lambda: _splice_faces('timber1_end', 'front_face_on_timber1', front=TimberLongFace.FRONT),
+    'shiho-isuka-tsugi': _splice_faces,
+    'isuka-tsugi': _splice_faces,
+    'shiho-kama-tsugi': _splice_faces,
+    'sumi-niho-kama-tsugi': _splice_faces,
+    'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
+                                          'top_face_on_timber1'),
+    'drop-in-dovetail': lambda: given(
+        replace(create_canonical_example_butt_joint_timbers(), front_face_on_butt_timber=TimberLongFace.RIGHT),
+        'butt_timber_end', 'front_face_on_butt_timber'),
+}
+
+
 if __name__ == '__main__':
-    save(mortise_and_tenon(offset_tenon_example()), 'mortise-and-tenon.svg')
-    save(tongue_and_fork(example_basic_tongue_and_fork_joint()), 'tongue-and-fork.svg')
-    save(gooseneck(example_basic_lapped_gooseneck_joint()), 'lapped-gooseneck.svg')
-    save(scarf(offset_scarf_example()), 'kanawa-tsugi.svg')
-    scarf_length = 3 * max(create_canonical_example_splice_joint_timbers().timber1.size)
-    save(shiho(offset_shiho_example(), scarf_length, scarf_length + create_canonical_example_splice_joint_timbers().timber1.size[1]),
-         'shiho-isuka-tsugi.svg')
-    save(isuka(offset_isuka_example(), scarf_length, scarf_length + create_canonical_example_splice_joint_timbers().timber1.size[1]),
-         'isuka-tsugi.svg')
-    save(shiho_kama(offset_shiho_kama_example()), 'shiho-kama-tsugi.svg')
-    save(dovetail(example_basic_dropin_dovetail_butt_joint()), 'drop-in-dovetail.svg')
+    splice = create_canonical_example_splice_joint_timbers()
+    scarf_length = 3 * max(splice.timber1.size)
+    valley = scarf_length + splice.timber1.size[1]
+    drawings = {
+        'mortise-and-tenon': lambda faces: mortise_and_tenon(offset_tenon_example(), faces),
+        'tongue-and-fork': lambda faces: tongue_and_fork(example_basic_tongue_and_fork_joint(), faces),
+        'lapped-gooseneck': lambda faces: gooseneck(example_basic_lapped_gooseneck_joint(), faces),
+        'kanawa-tsugi': lambda faces: scarf(offset_scarf_example(), faces),
+        'shiho-isuka-tsugi': lambda faces: shiho(offset_shiho_example(), scarf_length, valley, faces),
+        'isuka-tsugi': lambda faces: isuka(offset_isuka_example(), scarf_length, valley, faces),
+        'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
+        'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
+        'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
+        'drop-in-dovetail': lambda faces: dovetail(example_basic_dropin_dovetail_butt_joint(), faces),
+    }
+    for name, draw in drawings.items():
+        save(draw(FACES[name]()), name + '.svg')
     from tools.joint_doc_patterns import CATALOG, render_entry
     for entry in CATALOG:
         render_entry(entry)

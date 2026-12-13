@@ -30,7 +30,7 @@ const composer = new Composer({
     return false;
 }, onSent: (text, imageUrls) => {
     status.hideFinishedTodos();
-    conversation.userBubble(text, imageUrls);
+    conversation.userBubble(text, { imageUrls });
 } });
 const menus = new Menus({
     settingsToggle: $('settings-toggle'), settingsCollapse: $('settings-collapse'), settingsMenu: $('settings-menu'), historyButton: $('btn-history'), historyMenu: $('history-menu'),
@@ -120,7 +120,10 @@ const HANDLERS = {
     'agent:error': (message) => conversation.error(textOf(message.key, message.params, message.message || t('agent.failed'))),
     'agent:userMessage': (message) => {
         status.hideFinishedTodos();
-        conversation.userBubble(message.text || '', [], message.images || 0);
+        conversation.userBubble(message.text || '', {
+            imageUrls: (message.pictures || []).map((one) => `data:${one.mediaType || 'image/png'};base64,${one.data}`),
+            imageCount: message.images || 0, about: message.about || null,
+        });
     },
     'agent:todos': (message) => status.showTodos(message.items || []),
     'agent:files': (message) => composer.setFiles(message.files || []),
@@ -140,6 +143,7 @@ window.addEventListener('message', (event) => {
     const message = event.data;
     if (message && message.type === SHELL_UI.agentSheet) {
         document.body.classList.toggle('is-sheet-open', message.expanded === true);
+        if (message.expanded === true) conversation.laidOut();
         // Left focused, the text box would open the sheet again when the page next gets focus.
         if (message.expanded !== true && document.activeElement) document.activeElement.blur();
     } else if (message && message.type === SHELL_UI.agentDraft) {

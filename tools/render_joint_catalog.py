@@ -16,10 +16,10 @@ from xml.etree import ElementTree as ET
 import numpy as np
 from PIL import Image, ImageDraw
 
-from kumiki import Frame, create_timber, create_v3 as v3
+from kumiki import Frame, TimberEnd, TimberLongFace, create_timber, create_v3 as v3
 from kumiki.example_shavings import create_canonical_example_butt_joint_timbers
 from kumiki.joints.workshop.basic_joints import cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
-from kumiki.drawings.svg import DrawingSolid, render_svg_view
+from kumiki.drawings.svg import DrawingSolid
 from kumiki.rule import Transform, as_ndarray, create_v3
 from kumiki.timber import Peg, solve_frame_assembly
 from patterns import basic_joints_patterns as basic
@@ -27,6 +27,8 @@ from patterns.board.board_joints_patterns import example_board_in_grooved_frame
 from patterns.splice import lapped_gooseneck_joint_patterns as gooseneck
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
 from tools import joint_doc_patterns as catalog
+from tools import render_joint_docs as docs
+from tools.joint_style import render_view
 from tools.render_joint_docs import offset_scarf_example, offset_tenon_example
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,9 +48,15 @@ BUTT_GAP = 0.4
 FRONT_LEFT = (-1, -1, 1)
 # Each try widens the gap by this much until the members' joinery no longer overlaps on screen.
 GAP_STEPS = (1, 1.5, 2, 2.5, 3)
-FIRST = dict(surface="#f0dfbf", edge="#5d4b36", opacity=1, edgeOpacity=1, width=1.5)
-OTHERS = {**FIRST, "surface": "#d9c49f"}
-ACCESSORY = {**FIRST, "surface": "#cfa47a"}
+# The faces and ends each joint's pattern gives its function, as its drawing labels them.
+FACES = {
+    **catalog.FACES, **docs.FACES,
+    # The page renders the stub-tenon pattern, which names its timbers and passes an arrangement.
+    "lapped-gooseneck": lambda: (
+        docs.Face("gooseneck_timber", TimberEnd.TOP, "timber1_end"),
+        docs.Face("receiving_timber", TimberEnd.BOTTOM, "timber2_end"),
+        docs.Face("gooseneck_timber", TimberLongFace.RIGHT, "front_face_on_timber1")),
+}
 
 
 @dataclass(frozen=True)
@@ -127,12 +135,16 @@ ENTRIES = [
       basic="cut_basic_lapped_gooseneck_joint_on_aligned_timbers"),
     E("kanawa-tsugi", offset_scarf_example,
       "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
+    E("kakushi-kanawa-tsugi", basic.example_basic_blind_dadoed_and_rebated_scarf_joint,
+      "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("shiho-isuka-tsugi", basic.example_basic_four_face_oblique_scarf_joint,
       "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("isuka-tsugi", basic.example_basic_double_faced_halved_oblique_scarf_joint,
       "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("shiho-kama-tsugi", basic.example_basic_four_sided_gooseneck_splice_joint,
-      "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
+      "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
+    E("sumi-niho-kama-tsugi", basic.example_basic_diagonal_gooseneck_splice_joint,
+      "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("cross-lap", basic.example_basic_cross_lap_joint, "cut_plain_cross_lap_joint", "lap", "main", "cross"),
     E("cross-lap-house", basic.example_basic_house_joint, "cut_plain_cross_lap_house_joint", "lap", "variant", "cross"),
     E("nuki", basic.example_basic_nuki_joint, "cut_practice_nuki_joint_on_plane_aligned_timbers", "nuki", "main", "cross"),
@@ -299,6 +311,22 @@ def taken_apart(entry, frame, parts, right, up):
     return offsets
 
 
+def label_faces(entry, frame, parts, svg, camera):
+    """Label the arrangement's faces and ends on the assembled view."""
+    faces = FACES.get(entry.id, lambda: ())()
+    labels = [label for cut in frame.cut_timbers for label in docs.feature_labels(cut, faces)]
+    if len(labels) != len(faces):
+        raise ValueError(f"{entry.id}: a labelled face names a timber the pattern does not have")
+    center, right, up = camera["center"], camera["right"], camera["up"]
+
+    def project(point):
+        return np.array([WIDTH / 2, HEIGHT / 2]) + (point - center) @ np.stack([right, -up], axis=1) * WIDTH / camera["width"]
+
+    occluders = [(placement, root) for _, _, root, placement in parts]
+    docs.draw_labels(svg, project, labels, np.cross(right, up), occluders, width=WIDTH, height=HEIGHT)
+    svg.set("font-family", "system-ui, sans-serif")
+
+
 def render(entry, frame):
     """Write the joint's assembled and exploded views, framed the same so they line up.
 
@@ -321,13 +349,14 @@ def render(entry, frame):
     center = right * (across.max() + across.min()) / 2 + up * (high.max() + high.min()) / 2 + toward * (spots @ toward).mean()
     camera = dict(center=center, right=right, up=up, width=width, height=width * HEIGHT / WIDTH)
     for state, moved in (("assembled", {}), ("exploded", offsets))[:2 if offsets else 1]:
-        solids, appearances = {}, {}
-        for i, (key, kind, root, placement) in enumerate(parts):
+        solids = {}
+        for key, _, root, placement in parts:
             offset = moved.get(key, np.zeros(3))
             solids[f"member-{key}"] = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
                                                        orientation=placement.orientation))
-            appearances[f"member-{key}"] = ACCESSORY if kind != "timber" else FIRST if i == 0 else OTHERS
-        svg = render_svg_view(solids, set(), camera, WIDTH, HEIGHT, appearances=appearances, shading=True)
+        svg = render_view(solids, set(), camera, WIDTH, HEIGHT)
+        if state == "assembled":
+            label_faces(entry, frame, parts, svg, camera)
         ET.ElementTree(svg).write(RENDERS / f"{entry.id}-{state}.svg", encoding="unicode")
     return bool(offsets)
 

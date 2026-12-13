@@ -1,5 +1,5 @@
 """
-Tests for cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
+Tests for cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 """
 
 import warnings
@@ -46,12 +46,12 @@ def _solids(timber1, timber2, joint, timber1_end):
     return tester(timber1), tester(timber2)
 
 
-CUT = cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
+CUT = cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 INSET = inches(1, 8)
 
 
-def _cut(arrangement, shoulder=LENGTH, **stub):
-    return CUT(arrangement, LENGTH, shoulder, SMALL, LARGE, HEAD, **stub)
+def _cut(arrangement, shoulder=LENGTH, **dado):
+    return CUT(arrangement, LENGTH, shoulder, SMALL, LARGE, HEAD, **dado)
 
 
 @pytest.mark.parametrize("timber1_end", [TimberEnd.TOP, TimberEnd.BOTTOM])
@@ -135,31 +135,31 @@ def test_shoulder_position_moves_the_joint_in():
     assert in1(-LENGTH - back - INSET, scalar(0), scalar(0)) and not in1(-LENGTH - back + INSET, scalar(0), scalar(0))
 
 
-def test_stubs_stand_at_all_four_edges():
+def test_dadoes_stand_at_all_four_edges():
     """Front FRONT, top RIGHT: a slab through the centerline reaches the FRONT/LEFT and BACK/RIGHT edges, a wedge fills the other two."""
     timber1, timber2 = _timbers()
     arrangement = _arrangement(timber1, timber2, front=TimberLongFace.FRONT, top=TimberLongFace.RIGHT)
     depth, width = inches(1), inches(1, 2)
-    in1, in2 = _solids(timber1, timber2, _cut(arrangement, stub_depth=depth, stub_width=width), TimberEnd.TOP)
+    in1, in2 = _solids(timber1, timber2, _cut(arrangement, dado_depth=depth, dado_width=width), TimberEnd.TOP)
     plain = _solids(timber1, timber2, _cut(arrangement), TimberEnd.TOP)[0]
-    in_stub, past_stub = -LENGTH + depth - INSET, -LENGTH + depth + INSET
+    in_dado, past_dado = -LENGTH + depth - INSET, -LENGTH + depth + INSET
     for point in ((scalar(0), scalar(0)), (-W / 2 + width - INSET, H / 2 - INSET), (W / 2 - width + INSET, -H / 2 + INSET)):
-        assert in1(in_stub, *point) and not in2(in_stub, *point) and not plain(in_stub, *point)
-        assert not in1(past_stub, *point) and in2(past_stub, *point)
-    assert not in1(in_stub, -W / 2 + width + 2 * INSET, H / 2 - INSET)
-    # The wedges outside the bars, at the FRONT/RIGHT and BACK/LEFT edges: stub_width on the front
+        assert in1(in_dado, *point) and not in2(in_dado, *point) and not plain(in_dado, *point)
+        assert not in1(past_dado, *point) and in2(past_dado, *point)
+    assert not in1(in_dado, -W / 2 + width + 2 * INSET, H / 2 - INSET)
+    # The wedges outside the bars, at the FRONT/RIGHT and BACK/LEFT edges: dado_width on the front
     # and back faces, scaled by H / W on the other two.
     for sign in (1, -1):
         for point in ((sign * (W / 2 - width + INSET), sign * (H / 2 - INSET / 2)),
                       (sign * (W / 2 - INSET / 2), sign * (H / 2 - width * H / W + INSET))):
-            assert in1(in_stub, *point) and not in2(in_stub, *point) and not plain(in_stub, *point)
-            assert not in1(past_stub, *point) and in2(past_stub, *point)
-        assert not in1(in_stub, sign * (W / 2 - width - 2 * INSET), sign * (H / 2 - INSET / 2))
+            assert in1(in_dado, *point) and not in2(in_dado, *point) and not plain(in_dado, *point)
+            assert not in1(past_dado, *point) and in2(past_dado, *point)
+        assert not in1(in_dado, sign * (W / 2 - width - 2 * INSET), sign * (H / 2 - INSET / 2))
     # Beside the necks timber2 comes down to the shoulder.
-    assert not in1(in_stub, SMALL / 2 + 2 * INSET, H / 2 - INSET / 2) and in2(in_stub, SMALL / 2 + 2 * INSET, H / 2 - INSET / 2)
-    # A stub with only one of its sizes is no stub.
-    only_depth = _solids(timber1, timber2, _cut(arrangement, stub_depth=depth), TimberEnd.TOP)[0]
-    assert not only_depth(in_stub, scalar(0), scalar(0))
+    assert not in1(in_dado, SMALL / 2 + 2 * INSET, H / 2 - INSET / 2) and in2(in_dado, SMALL / 2 + 2 * INSET, H / 2 - INSET / 2)
+    # A dado with only one of its sizes is no dado.
+    only_depth = _solids(timber1, timber2, _cut(arrangement, dado_depth=depth), TimberEnd.TOP)[0]
+    assert not only_depth(in_dado, scalar(0), scalar(0))
 
 
 def test_parameter_validation():
@@ -176,10 +176,10 @@ def test_parameter_validation():
     ):
         with pytest.raises(ValueError):
             CUT(arrangement, *arguments)
-    with pytest.raises(ValueError, match="stub_width"):
-        _cut(arrangement, stub_depth=inches(1), stub_width=W / 2 - LARGE / 2 + INSET)
-    with pytest.raises(ValueError, match="stub_depth"):
-        _cut(arrangement, stub_depth=LENGTH + INSET, stub_width=inches(1, 2))
+    with pytest.raises(ValueError, match="dado_width"):
+        _cut(arrangement, dado_depth=inches(1), dado_width=W / 2 - LARGE / 2 + INSET)
+    with pytest.raises(ValueError, match="dado_depth"):
+        _cut(arrangement, dado_depth=LENGTH + INSET, dado_width=inches(1, 2))
     with pytest.raises(ValueError):
         _cut(_arrangement(timber1, timber2, front=TimberLongFace.FRONT, top=TimberLongFace.BACK))
     off_axis1, off_axis2 = _timbers(timber2_shift=create_v3(0, inches(1), 0))
@@ -191,12 +191,12 @@ def test_parameter_validation():
         _cut(_arrangement(timber1, small))
 
 
-@pytest.mark.parametrize("stub", [{}, {"stub_depth": inches(1), "stub_width": inches(1, 2)}])
-def test_print_clearance_exports_whole_timbers(stub):
+@pytest.mark.parametrize("dado", [{}, {"dado_depth": inches(1), "dado_width": inches(1, 2)}])
+def test_print_clearance_exports_whole_timbers(dado):
     """Timber2's sockets take the clearance, timber1's goosenecks none; both exports stay one watertight piece."""
     from kumiki.blueprint import _cut_timber_to_trimesh
     timber1, timber2 = _timbers()
-    joint = _cut(_arrangement(timber1, timber2), **stub)
+    joint = _cut(_arrangement(timber1, timber2), **dado)
     volumes = {}
     for timber in (timber1, timber2):
         cut = CutTimber.from_joints(timber, [joint])

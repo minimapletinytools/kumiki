@@ -109,11 +109,11 @@ def test_scarf_dimensions_distinguish_the_rebate_dado_and_stub(values):
     arr = create_canonical_example_splice_joint_timbers()
     joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         replace(arr, front_face_on_timber1=TimberLongFace.FRONT), scarf_length=mm(330), rebated_shoulder_depth=mm(14),
-        dado_depth=mm(22), dado_height=mm(27), stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(mm(35)),
+        dado_depth=mm(22), stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(mm(35)),
     )
     scarf(joint)
     assert values == {'scarf_length': '330mm', 'rebated_shoulder_depth': '14mm',
-                      'dado_depth': '22mm', 'dado_height': '27mm', 'stub_tenons': '35mm'}
+                      'dado_depth': '22mm', 'dado_height': '14.01mm', 'stub_tenons': '35mm'}
 
 
 def test_published_drawings_cover_the_reviewed_patterns():
@@ -130,9 +130,11 @@ def test_published_drawings_cover_the_reviewed_patterns():
         'example_basic_lapped_gooseneck_joint': 'lapped-gooseneck',
         'example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint': 'kanawa-tsugi',
         'example_basic_dropin_dovetail_butt_joint': 'drop-in-dovetail',
+        'example_basic_blind_dadoed_and_rebated_scarf_joint': 'kakushi-kanawa-tsugi',
         'example_basic_four_face_oblique_scarf_joint': 'shiho-isuka-tsugi',
         'example_basic_double_faced_halved_oblique_scarf_joint': 'isuka-tsugi',
         'example_basic_four_sided_gooseneck_splice_joint': 'shiho-kama-tsugi',
+        'example_basic_diagonal_gooseneck_splice_joint': 'sumi-niho-kama-tsugi',
     }
     definitions = ast.parse(Path(basic_joints_patterns.__file__).read_text())
     basic = {fn.name for fn in definitions.body if isinstance(fn, ast.FunctionDef)
@@ -196,7 +198,7 @@ def test_splice_lap_dimensions_follow_the_removed_depth(measured_spans):
     from tools.joint_doc_patterns import Plate, splice_lap
 
     joint = cut_plain_splice_lap_joint_on_aligned_timbers(create_canonical_example_splice_joint_timbers(),
-        lap_length=mm(145), lap_depth=mm(31), top_lap_shoulder_position_from_top_lap_shoulder_timber_end=mm(72))
+        lap_length=mm(145), lap_depth=mm(31), joint_center_relative_to_timber1_end=mm(0))
     splice_lap(Plate(joint, 'Splice', 2))
     assert measured_spans == pytest.approx(dict(lap_length=145, lap_depth=31))
 
@@ -252,7 +254,7 @@ def test_scarf_overview_measures_to_original_timber_end(monkeypatch):
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement, scarf_length=mm(330), rebated_shoulder_depth=mm(14), dado_depth=mm(22),
-        dado_height=mm(27), stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(mm(35)), joint_center_relative_to_timber1_end=mm(73))
+        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(mm(35)), joint_center_relative_to_timber1_end=mm(73))
     anchors = []
     def record(view, label, ends, *args):
         if label == 'joint_center_relative_to_timber1_end':

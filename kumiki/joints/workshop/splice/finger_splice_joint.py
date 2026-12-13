@@ -6,6 +6,7 @@ from typing_extensions import deprecated
 from kumiki.construction import SpliceJointTimberArrangement, arrangement_check, arrangement_error
 from kumiki.measuring import get_center_point_on_face_global
 from kumiki.rule import Numeric, V3, atan, safe_dot_product, safe_equality_test, scalar
+from kumiki.user_warnings import warn_user
 from kumiki.timber import AssemblyFreedom, Joint, JointTicket, TimberLongFace
 from ..shavings.fingers import finger_cutting, finger_slots, matched_span
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
@@ -14,6 +15,7 @@ from kumiki.csg.print_clearance import with_print_clearance, with_print_clearanc
 def cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement, finger_length: Numeric, finger_count: int | None = None, *,
     finger_width: Numeric | None = None, taper_angle: Numeric = atan(scalar(1, 8)), splice_point: Optional[V3] = None,
+    joint_center_relative_to_timber1_end: Optional[Numeric] = None,
 ) -> Joint:
     """Splice opposed ends of matching rectangular stock with fingers of axial length finger_length.
 
@@ -21,8 +23,9 @@ def cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(
     fixed widths at mid-overlap starting at front_face_on_timber1 (default FRONT).
     Timber1 keeps the first finger. Any remainder at the far face must accommodate
     the taper. taper_angle is the angle of each flank
-    to the grain, in radians. Zero gives straight fingers. The center of the overlap is the
-    projected world-space splice_point, or the midpoint of the selected ends when omitted.
+    to the grain, in radians. Zero gives straight fingers. The center of the overlap is
+    joint_center_relative_to_timber1_end in from timber1's end, or the midpoint of the selected
+    ends when omitted. splice_point is deprecated: a world-space point projected onto the axis.
 
     [![Tapered finger splice](../../../assets/joint-drawings/finger-splice.svg)](../../../assets/joint-drawings/finger-splice.svg)
     """
@@ -35,9 +38,15 @@ def cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(
     width = matched_span(arrangement, front)
     thickness = matched_span(arrangement, front.rotate_right())
     end_global = get_center_point_on_face_global(arrangement.timber1_end, first)
-    if splice_point is None:
+    if splice_point is None and joint_center_relative_to_timber1_end is not None:
+        center_global = end_global - along * joint_center_relative_to_timber1_end
+    elif splice_point is None:
         center_global = (end_global + get_center_point_on_face_global(arrangement.timber2_end, second)) / 2
     else:
+        warn_user("splice_point is deprecated: pass joint_center_relative_to_timber1_end, the distance from "
+                  "timber1's end inward to the splice", FutureWarning)
+        arrangement_check(None if joint_center_relative_to_timber1_end is None
+                          else "pass joint_center_relative_to_timber1_end or splice_point, not both")
         center_global = end_global + along * safe_dot_product(splice_point - end_global, along)
     shoulder_global = center_global - along * (finger_length / 2)
     first_slots, second_slots = finger_slots(shoulder_global, first.get_face_direction_global(front), along,

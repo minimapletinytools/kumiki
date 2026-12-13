@@ -14,7 +14,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 protocol.registerSchemesAsPrivileged([{ scheme: 'kigumi', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 const STATE = {
-    type: 'agent:state', model: 'm1', via: 'openrouter', account: { configured: false }, strings: { 'agent.mcp.serving': 'Now serving', 'agent.tool.say.check_frame': 'Building {target} to check it' }, conversationBytes: 2048,
+    type: 'agent:state', model: 'm1', via: 'openrouter', account: { configured: false }, strings: { 'agent.mcp.serving': 'Now serving', 'agent.context.images': 'Images: {count}', 'agent.tool.say.check_frame': 'Building {target} to check it' }, conversationBytes: 2048,
     models: [{ id: 'm1', label: 'Model one' }, { id: 'm2', label: 'Model two' }],
     settings: { 'agent.enabled': true, 'mcp.enabled': true, 'agent.conversationRetentionDays': 30,
         'agent.permissionMode': 'ask', 'agent.alwaysAllow': [], 'agent.showOnStartup': true, 'agent.planMode': false,
@@ -132,6 +132,26 @@ app.whenReady().then(async () => {
         result.drawn = await run('document.getElementById("messages").textContent');
         result.toolSaid = await run('document.querySelector(".tool-chip .tool-name").textContent');
 
+        // What a request was sent with is a pill each, which opens to show it.
+        await send({ type: 'agent:replay', events: [
+            { type: 'agent:userMessage', text: 'make this one longer', images: 0,
+                about: { label: 'Left Side', detail: 'Frame "My Cute Frame"\n- Timber "Left Side" (member key t1)' } },
+            { type: 'agent:userMessage', text: 'like this', images: 1, pictures: [{ mediaType: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }] },
+            { type: 'agent:userMessage', text: 'and this', images: 2 },
+            { type: 'agent:done', isError: false },
+        ] });
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        result.pills = await run(`(() => {
+            const pills = [...document.querySelectorAll('#messages .context-pill')];
+            const closed = [...document.querySelectorAll('#messages .context-detail, #messages .bubble-images')].every((one) => one.hidden);
+            for (const pill of pills) pill.click();
+            const detail = document.querySelector('#messages .context-detail');
+            const images = document.querySelector('#messages .bubble-images');
+            return { labels: pills.map((pill) => pill.querySelector('.context-pill-label').textContent), closed,
+                disabled: pills.map((pill) => pill.disabled), detail: !detail.hidden && detail.textContent,
+                images: !images.hidden && images.querySelectorAll('img').length };
+        })()`);
+
         // A reply is Markdown, never HTML: tags in it stay text, and a link does not navigate.
         await send({ type: 'agent:replay', events: [
             { type: 'agent:text', text: '## Plan\n- **one** `code`\n- [docs](https://kumiki.build)\n\n<img src=x onerror="window.pwned=1"><script>window.pwned=2</script>\n```py\nprint(1)\n```' },
@@ -163,6 +183,39 @@ app.whenReady().then(async () => {
             }
             tall.remove();
             return { shown, atEnd, hiddenAfter: button.hidden };
+        })()`);
+
+        // On a phone the folded sheet hides the conversation; opened again it is where it was left:
+        // at the end if it was following, else where it was scrolled to, with the button to the end.
+        result.phoneScrolling = await run(`(async () => {
+            const tick = () => new Promise((resolve) => setTimeout(resolve, 80));
+            const sheet = (expanded) => { window.postMessage({ type: 'shell-ui:agent-sheet', expanded }, '*'); return tick(); };
+            const messages = document.getElementById('messages');
+            const button = document.getElementById('scroll-down');
+            const tall = Object.assign(document.createElement('div'), { style: 'height: 3000px; flex: none' });
+            messages.appendChild(tall);
+            window.postMessage({ type: 'shell-ui:form', form: 'phone' }, '*');
+            await sheet(true);
+            messages.scrollTop = messages.scrollHeight;
+            messages.dispatchEvent(new Event('scroll'));
+            await tick();
+            await sheet(false);
+            await sheet(true);
+            const atEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
+            messages.scrollTop = 500;
+            // A hidden window may not draw a frame, so may not say it scrolled.
+            messages.dispatchEvent(new Event('scroll'));
+            await tick();
+            await sheet(false);
+            await sheet(true);
+            const kept = { top: messages.scrollTop, button: !button.hidden };
+            button.click();
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+            const back = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
+            tall.remove();
+            window.postMessage({ type: 'shell-ui:form', form: 'desktop' }, '*');
+            await tick();
+            return { atEnd, kept, back };
         })()`);
 
         await send({ type: 'agent:permission', requestId: 7, toolName: 'edit_file', input: { file_path: 'a.py' } });

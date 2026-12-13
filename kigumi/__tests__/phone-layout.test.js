@@ -1,4 +1,4 @@
-const { controlFor, inProject } = require('../webview/shell/phone-layout.js');
+const { controlFor, inProject, sheetHeight } = require('../webview/shell/phone-layout.js');
 
 const workspace = { name: 'Shed', path: 'Shed', root: '/projects/shed' };
 const own = { id: 'a', filePath: '/projects/shed/frame.py' };
@@ -30,4 +30,13 @@ test('there is no Back behind the project menu or the open agent', () => {
 
 test('a folder that only starts alike is not the project', () => {
     expect(inProject('/projects/shed-2/frame.py', workspace)).toBe(false);
+});
+
+test("the agent sheet's handle keeps it between a least height and short of the top; dragged well below, it folds", () => {
+    expect(sheetHeight(400, 800)).toBe(400);
+    expect(sheetHeight(100, 800)).toBe(160);
+    expect(sheetHeight(2000, 800)).toBe(736);
+    expect(sheetHeight(60, 800)).toBeNull();
+    // With the keyboard up there is little room: never less than the least.
+    expect(sheetHeight(300, 200)).toBe(160);
 });

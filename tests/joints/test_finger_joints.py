@@ -63,8 +63,8 @@ def test_splice_owns_both_sides_of_each_flank_from_root_to_tip(slope, reverse):
     a = create_canonical_example_splice_joint_timbers(timber_size=create_v2(mm(50), mm(20)), timber_length=mm(100))
     if reverse:
         a = replace(a, timber2=_reverse_stock(a.timber2), timber2_end=TimberEnd.TOP)
-    # An off-axis marking point projects to x = 7 mm.
-    joint = cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), 5, taper_angle=atan(slope), splice_point=create_v3(mm(7), mm(91), 0))
+    # Timber1 ends at x = 0, so the overlap is centered at x = 7 mm.
+    joint = cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), 5, taper_angle=atan(slope), joint_center_relative_to_timber1_end=-mm(7))
     at = _ownership(joint)
     for x in (-2, 7, 16):
         for boundary in range(1, 5):
@@ -101,7 +101,7 @@ def test_unsupported_layouts_are_rejected():
     with pytest.raises(ValueError, match="positive"):
         cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, 0)
     with pytest.raises(ValueError, match="opposite end"):
-        cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), splice_point=create_v3(mm(180), 0, 0))
+        cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), joint_center_relative_to_timber1_end=-mm(180))
     corner = create_canonical_example_right_angle_corner_joint_timbers()
     with pytest.raises(ValueError, match="at least 2"):
         cut_uniform_finger_corner_joint(corner, 1)
@@ -201,7 +201,7 @@ def test_basic_corner_sizes_fingers_from_both_thicknesses(span, first_thickness,
 def test_basic_splice_overlap_is_twice_the_fitted_width(width, height, front, expected_front, span, count):
     a = create_canonical_example_splice_joint_timbers(timber_size=create_v2(mm(width), mm(height)), timber_length=mm(100))
     center = create_v3(mm(7), 0, 0)
-    joint = cut_basic_finger_splice_joint(replace(a, front_face_on_timber1=front), splice_point=center)
+    joint = cut_basic_finger_splice_joint(replace(a, front_face_on_timber1=front), joint_center_relative_to_timber1_end=-mm(7))
     _assert_finger_widths(joint, center, a.timber1.get_face_direction_global(expected_front), span, count)
     pitch = mm(span / count)
     assert joint.cuttings["timber1"].maybe_top_end_cut_distance_from_bottom == pytest.approx(mm(107) + pitch)
@@ -213,3 +213,18 @@ def test_old_finger_splice_name_is_deprecated():
     old = getattr(kumiki, "cut_uniform_finger_splice_joint")
     assert old.__deprecated__ == "use cut_uniform_finger_splice_joint_on_coaxial_matched_timbers instead"
     assert old.__wrapped__ is cut_uniform_finger_splice_joint_on_coaxial_matched_timbers
+
+
+def test_splice_point_still_locates_the_overlap_with_a_warning():
+    """An off-axis splice_point projects to x = 7 mm, the same overlap as a center 7 mm past timber1's end."""
+    a = create_canonical_example_splice_joint_timbers(timber_size=create_v2(mm(50), mm(20)), timber_length=mm(100))
+    centered = cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), joint_center_relative_to_timber1_end=-mm(7))
+    with pytest.warns(FutureWarning, match="joint_center_relative_to_timber1_end"):
+        pointed = cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), splice_point=create_v3(mm(7), mm(91), 0))
+    for name in ("timber1", "timber2"):
+        assert pointed.cuttings[name].maybe_top_end_cut_distance_from_bottom == pytest.approx(
+            centered.cuttings[name].maybe_top_end_cut_distance_from_bottom)
+        assert pointed.cuttings[name].maybe_bottom_end_cut_distance_from_bottom == pytest.approx(
+            centered.cuttings[name].maybe_bottom_end_cut_distance_from_bottom)
+    with pytest.warns(FutureWarning), pytest.raises(ValueError, match="not both"):
+        cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(a, mm(20), splice_point=create_v3(mm(7), 0, 0), joint_center_relative_to_timber1_end=mm(1))

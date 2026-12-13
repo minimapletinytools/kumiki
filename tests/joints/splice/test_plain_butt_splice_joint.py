@@ -71,21 +71,23 @@ class TestSpliceJoint:
         
     # 🐪
     def test_splice_joint_with_custom_point(self):
-        """Test splice joint with explicitly specified splice point."""
+        """Test splice joint located by its center, and by the deprecated splice point."""
         # Create two timbers along Z axis
         timberA = create_standard_vertical_timber(height=100, size=(4, 4), position=(0, 0, 0))
         timberB = create_standard_vertical_timber(height=100, size=(4, 4), position=(0, 0, 100))
         
-        # Specify splice point at z=120 (not the midpoint)
-        splice_point = Matrix([scalar(0), scalar(0), scalar(120)])
-        
-        joint = cut_plain_butt_splice_joint_on_aligned_timbers(
-            SpliceJointTimberArrangement(
-                timber1=timberA, timber2=timberB,
-                timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM
-            ),
-            splice_point
+        # Splice at z=120 (not the midpoint): 20 past timberA's end.
+        arrangement = SpliceJointTimberArrangement(
+            timber1=timberA, timber2=timberB,
+            timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM
         )
+        joint = cut_plain_butt_splice_joint_on_aligned_timbers(arrangement, joint_center_relative_to_timber1_end=scalar(-20))
+        assert joint.cuttings["timberA"].maybe_top_end_cut_distance_from_bottom == 120
+        assert joint.cuttings["timberB"].maybe_bottom_end_cut_distance_from_bottom == 20
+
+        with pytest.warns(FutureWarning, match="joint_center_relative_to_timber1_end"):
+            pointed = cut_plain_butt_splice_joint_on_aligned_timbers(arrangement, Matrix([scalar(0), scalar(0), scalar(120)]))
+        assert pointed.cuttings["timberA"].maybe_top_end_cut_distance_from_bottom == 120
         
         # Verify the splice occurred at the specified point
         # The end cut should be at z=120 (distance from bottom of timberA is 120)

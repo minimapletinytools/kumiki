@@ -17,16 +17,21 @@ from .lapped_gooseneck_joint import (
     cut_lapped_gooseneck_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_joint_on_aligned_timbers,
     cut_koshikake_kama_tsugi_joint_on_aligned_timbers,
+    cut_腰掛鎌継ぎ_on_aligned_timbers,
+    cut_koshikake_kama_tsugi_on_aligned_timbers,
 )
 from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
     cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_kanawa_tsugi_joint_on_aligned_timbers,
     cut_kanawa_tsugi,
+    cut_金輪継ぎ_on_aligned_timbers,
+    cut_kanawa_tsugi_on_aligned_timbers,
     cut_金輪継ぎ_joint_on_aligned_timbers,
     cut_金輪継ぎ,
     cut_かなわつぎ_joint_on_aligned_timbers,
     cut_かなわつぎ,
+    cut_かなわつぎ_on_aligned_timbers,
 )
 from .diagonal_keyed_splice_joint import (
     cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers,
@@ -34,29 +39,49 @@ from .diagonal_keyed_splice_joint import (
 from .four_face_oblique_scarf_joint import (
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_shiho_isuka_tsugi,
+    cut_practice_四方いすか継ぎ_on_coaxial_matched_timbers,
+    cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers,
     cut_四方いすか継ぎ,
 )
 from .double_faced_halved_oblique_scarf_joint import (
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
-    cut_isuka_tsugi,
-    cut_いすか継ぎ,
+    cut_practice_いすか継ぎ_on_coaxial_matched_timbers,
+    cut_practice_isuka_tsugi_on_coaxial_matched_timbers,
 )
 from .four_sided_gooseneck_splice_joint import (
-    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
-    cut_shiho_kama_tsugi,
-    cut_四方鎌継ぎ,
+    cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers,
+    cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers,
+)
+from .diagonal_gooseneck_splice_joint import (
+    cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers,
+    cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers,
+)
+from .blind_dadoed_and_rebated_scarf_joint import (
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_隠し金輪継ぎ_on_aligned_timbers,
+    cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers,
 )
 
 __all__ = [
-    "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
-    "cut_shiho_kama_tsugi",
-    "cut_四方鎌継ぎ",
+    "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
+    "cut_practice_隠し金輪継ぎ_on_aligned_timbers",
+    "cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers",
+    "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers",
+    "cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers",
+    "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers",
+    "cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers",
     "SpliceLapStubTenonParameters",
     "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "cut_isuka_tsugi",
-    "cut_いすか継ぎ",
+    "cut_practice_いすか継ぎ_on_coaxial_matched_timbers",
+    "cut_practice_isuka_tsugi_on_coaxial_matched_timbers",
     "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
     "cut_shiho_isuka_tsugi",
+    "cut_practice_四方いすか継ぎ_on_coaxial_matched_timbers",
+    "cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers",
     "cut_四方いすか継ぎ",
     "cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers",
     "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
@@ -66,12 +91,17 @@ __all__ = [
     "cut_lapped_gooseneck_joint_on_aligned_timbers",
     "cut_腰掛鎌継ぎ_joint_on_aligned_timbers",
     "cut_koshikake_kama_tsugi_joint_on_aligned_timbers",
+    "cut_腰掛鎌継ぎ_on_aligned_timbers",
+    "cut_koshikake_kama_tsugi_on_aligned_timbers",
     "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
     "cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers",
     "cut_kanawa_tsugi_joint_on_aligned_timbers",
     "cut_kanawa_tsugi",
+    "cut_金輪継ぎ_on_aligned_timbers",
+    "cut_kanawa_tsugi_on_aligned_timbers",
     "cut_金輪継ぎ_joint_on_aligned_timbers",
     "cut_金輪継ぎ",
     "cut_かなわつぎ_joint_on_aligned_timbers",
     "cut_かなわつぎ",
+    "cut_かなわつぎ_on_aligned_timbers",
 ]

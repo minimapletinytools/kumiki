@@ -117,7 +117,7 @@
     "kind": "main",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_dropin_dovetail_butt_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/dropin_dovetail_butt_joint.py#L64"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/dropin_dovetail_butt_joint.py#L65"
   },
   {
     "id": "drop-in-housing",
@@ -183,7 +183,7 @@
     "id": "butt-splice",
     "exploded": true,
     "function": "cut_plain_butt_splice_joint_on_aligned_timbers",
-    "signature": "cut_plain_butt_splice_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_plain_butt_splice_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n    joint_center_relative_to_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_butt_splice_joint_on_aligned_timbers",
     "family": "butt",
     "kind": "variant",
@@ -201,37 +201,49 @@
     "kind": "main",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_lapped_gooseneck_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_gooseneck_joint.py#L36"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_gooseneck_joint.py#L37"
   },
   {
     "id": "kanawa-tsugi",
     "exploded": true,
     "function": "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
-    "signature": "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    rebated_shoulder_depth: Union[float, int],\n    scarf_length: Union[float, int],\n    dado_depth: Union[float, int],\n    dado_height: Union[float, int],\n    stub_tenon_width: Union[float, int, NoneType] = None,\n    rebated_shoulder_length: Union[float, int, NoneType] = None,\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n    lateral_offset_from_midline: Union[float, int] = 0.0,\n    stub_tenons: Optional[kumiki.joints.workshop.splice.splice_lap_stub_tenon_parameters.SpliceLapStubTenonParameters] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    rebated_shoulder_depth: Union[float, int],\n    scarf_length: Union[float, int],\n    dado_depth: Union[float, int],\n    dado_height: Union[float, int, NoneType] = None,\n    stub_tenon_width: Union[float, int, NoneType] = None,\n    rebated_shoulder_length: Union[float, int, NoneType] = None,\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n    lateral_offset_from_midline: Union[float, int] = 0.0,\n    stub_tenons: Optional[kumiki.joints.workshop.splice.splice_lap_stub_tenon_parameters.SpliceLapStubTenonParameters] = None,\n) -> kumiki.timber.Joint",
     "basic": null,
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint.py#L20"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint.py#L21"
+  },
+  {
+    "id": "kakushi-kanawa-tsugi",
+    "exploded": true,
+    "function": "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
+    "signature": "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    rebated_shoulder_depth: Union[float, int],\n    scarf_length: Union[float, int],\n    dado_depth: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n    middle_cut_lateral_offset: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L17"
   },
   {
     "id": "shiho-isuka-tsugi",
     "exploded": true,
     "function": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "signature": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    timber1_valley_position_from_timber1_end: Union[float, int],\n) -> kumiki.timber.Joint",
+    "signature": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_face_oblique_scarf_joint.py#L23"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_face_oblique_scarf_joint.py#L24"
   },
   {
     "id": "isuka-tsugi",
     "exploded": true,
     "function": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
-    "signature": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    timber1_valley_position_from_timber1_end: Union[float, int],\n) -> kumiki.timber.Joint",
+    "signature": "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
     "family": "scarf",
     "kind": "variant",
@@ -242,14 +254,26 @@
   {
     "id": "shiho-kama-tsugi",
     "exploded": true,
-    "function": "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
-    "signature": "cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    gooseneck_length: Union[float, int],\n    timber1_shoulder_position_from_timber1_end: Union[float, int],\n    gooseneck_small_width: Union[float, int],\n    gooseneck_large_width: Union[float, int],\n    gooseneck_head_length: Union[float, int],\n    stub_depth: Union[float, int] = 0.0,\n    stub_width: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
-    "basic": "cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
+    "function": "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "signature": "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    gooseneck_length: Union[float, int],\n    timber1_shoulder_position_from_timber1_end: Union[float, int],\n    gooseneck_small_width: Union[float, int],\n    gooseneck_large_width: Union[float, int],\n    gooseneck_head_length: Union[float, int],\n    dado_depth: Union[float, int] = 0.0,\n    dado_width: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
-    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_sided_gooseneck_splice_joint.py#L23"
+  },
+  {
+    "id": "sumi-niho-kama-tsugi",
+    "exploded": true,
+    "function": "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "signature": "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    gooseneck_length: Union[float, int],\n    timber1_shoulder_position_from_timber1_end: Union[float, int],\n    gooseneck_small_width: Union[float, int],\n    gooseneck_large_width: Union[float, int],\n    gooseneck_head_length: Union[float, int],\n    dado_depth: Union[float, int] = 0.0,\n    dado_width: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/diagonal_gooseneck_splice_joint.py#L16"
   },
   {
     "id": "cross-lap",
@@ -339,13 +363,13 @@
     "id": "splice-lap",
     "exploded": true,
     "function": "cut_plain_splice_lap_joint_on_aligned_timbers",
-    "signature": "cut_plain_splice_lap_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    lap_length: Union[float, int],\n    top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Union[float, int],\n    lap_depth: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_plain_splice_lap_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    lap_length: Union[float, int],\n    top_lap_shoulder_position_from_top_lap_shoulder_timber_end: Union[float, int, NoneType] = None,\n    lap_depth: Union[float, int, NoneType] = None,\n    joint_center_relative_to_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_splice_lap_joint_on_aligned_timbers",
     "family": "lap",
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plain_splice_lap_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_splice_lap_joint.py#L14"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_splice_lap_joint.py#L15"
   },
   {
     "id": "right-angle-miter",
@@ -387,13 +411,13 @@
     "id": "finger-splice",
     "exploded": true,
     "function": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
-    "signature": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    finger_length: Union[float, int],\n    finger_count: int | None = None,\n    finger_width: Union[float, int, NoneType] = None,\n    taper_angle: Union[float, int] = 0.12435499454676144,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    finger_length: Union[float, int],\n    finger_count: int | None = None,\n    finger_width: Union[float, int, NoneType] = None,\n    taper_angle: Union[float, int] = 0.12435499454676144,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n    joint_center_relative_to_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_finger_splice_joint",
     "family": "finger",
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L13"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L14"
   },
   {
     "id": "through-dovetails",

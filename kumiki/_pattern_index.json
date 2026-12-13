@@ -456,6 +456,8 @@
           "four_face_oblique_scarf_joint",
           "double_faced_halved_oblique_scarf_joint",
           "four_sided_gooseneck_splice_joint",
+          "diagonal_gooseneck_splice_joint",
+          "blind_dadoed_and_rebated_scarf_joint",
           "tusked_mortise_and_tenon",
           "nuki_joint",
           "nuki_end_joint",
@@ -708,6 +710,24 @@
           },
           {
             "names": {
+              "en": "Diagonal gooseneck splice",
+              "ja": "\u9685\u4e8c\u65b9\u938c\u7d99\u304e"
+            },
+            "path": "basic_joints/diagonal_gooseneck_splice_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Blind dadoed and rebated scarf",
+              "ja": "\u96a0\u3057\u91d1\u8f2a\u7d99\u304e"
+            },
+            "path": "basic_joints/blind_dadoed_and_rebated_scarf_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Tusked through mortise and tenon",
               "ja": "\u5272\u308a\u6954\u306e\u901a\u3057\u6798"
             },
@@ -862,7 +882,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "d0c57b9c3dfbbc63579e54a6e753642265cb7b4be853f8b0cf00e0572b80b17a",
+      "sha256": "b931a85dbd60334e42c667363ba8ec5e8e8bdf9fc86e92fd701c8c69dead02a0",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -1226,7 +1246,7 @@
         ]
       },
       "relative_path": "butt/dropin_dovetail_butt_joint_patterns.py",
-      "sha256": "bd77e7cc010982ee32b248006fda93acedfdb6236502713a85d40cf7b81ecdce",
+      "sha256": "77fb3ddee0b7078159156897dbcb25da2c329b7925508ea465806354815de2ff",
       "title": {
         "en": "Drop-in dovetail butt joint",
         "ja": "\u87fb\u843d\u3057"
@@ -3064,7 +3084,7 @@
         ]
       },
       "relative_path": "corner/mitered_and_keyed_lap_joint_patterns.py",
-      "sha256": "7a7435ec373393567cc15fbf4c3d27236f741e0090e9abd61509f28457e99252",
+      "sha256": "4746936cd35c00d2bdd79947987446694fcfbae3c07c2f3ff93ec56fc0c6a93e",
       "title": {
         "en": "Mitered and keyed lap joints",
         "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
@@ -5468,6 +5488,346 @@
       },
       "warnings": []
     },
+    "patterns/splice/blind_dadoed_and_rebated_scarf_joint_patterns.py": {
+      "chosen_frame_kind": null,
+      "chosen_frame_name": null,
+      "frames": [],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_splice_blind_dadoed_and_rebated_scarf_joint_patterns",
+      "multiple_frames": false,
+      "patternbook": {
+        "folder_names": {
+          "basic_joints": {
+            "en": "Basic joints",
+            "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
+          },
+          "basic_joints/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "basic_joints/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "basic_joints/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "basic_joints/round_mortise_and_tenon": {
+            "en": "Round mortise and tenon",
+            "ja": "\u4e38\u6798\u5dee\u3057"
+          },
+          "basic_joints/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "basic_joints/splined_opposing_double_butt_joint": {
+            "en": "Splined opposing double butt joints",
+            "ja": "\u96c7\u3044\u6798\u3067\u5411\u304b\u3044\u5408\u3046\u4ed5\u53e3"
+          },
+          "board": {
+            "en": "Board joints",
+            "ja": "\u677f\u306e\u4ed5\u53e3"
+          },
+          "board/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "butt": {
+            "en": "Butt joints",
+            "ja": "T\u5b57\u306e\u4ed5\u53e3"
+          },
+          "butt/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "butt/tongue_and_fork": {
+            "en": "Tongue and fork butt joints",
+            "ja": "T\u5b57\u306e\u7d44\u624b"
+          },
+          "construction": {
+            "en": "Placing timbers",
+            "ja": "\u6750\u306e\u914d\u7f6e"
+          },
+          "construction/attach_face_aligned_timber": {
+            "en": "Attach a face-aligned timber",
+            "ja": "\u9762\u3092\u63c3\u3048\u3066\u6750\u3092\u53d6\u308a\u4ed8\u3051\u308b"
+          },
+          "construction/attach_face_aligned_timber/stickout": {
+            "en": "Stickout",
+            "ja": "\u7a81\u304d\u51fa\u3057"
+          },
+          "construction/footprint": {
+            "en": "Footprints",
+            "ja": "\u5e73\u9762\u306e\u5916\u5f62"
+          },
+          "corner": {
+            "en": "Corner joints",
+            "ja": "\u9685\u306e\u4ed5\u53e3"
+          },
+          "corner/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/mitered_and_keyed_lap_joint": {
+            "en": "Mitered and keyed lap joints",
+            "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
+          },
+          "corner/plain_corner_lap_joint": {
+            "en": "Corner lap joints",
+            "ja": "\u9685\u306e\u76f8\u6b20\u304d"
+          },
+          "corner/plain_miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "corner/tongue_and_fork_corner_joint": {
+            "en": "Tongue and fork corner joints",
+            "ja": "\u9685\u306e\u7d44\u624b"
+          },
+          "cross": {
+            "en": "Cross joints",
+            "ja": "\u4ea4\u5dee\u3059\u308b\u4ed5\u53e3"
+          },
+          "csg_debug": {
+            "en": "CSG debugging",
+            "ja": "CSG \u306e\u30c7\u30d0\u30c3\u30b0"
+          },
+          "decorative": {
+            "en": "Decorative cuts",
+            "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
+          },
+          "free": {
+            "en": "Free joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u4ed5\u53e3"
+          },
+          "free/free_dovetail_joint": {
+            "en": "Free dovetail joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u87fb"
+          },
+          "mixed": {
+            "en": "Mixed joints",
+            "ja": "\u3044\u308d\u3044\u308d\u306a\u4ed5\u53e3"
+          },
+          "mixed/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "mixed/tusked_mortise_and_tenon": {
+            "en": "Tusked mortise and tenon",
+            "ja": "\u5272\u308a\u6954\u306e\u901a\u3057\u6798"
+          },
+          "patternbook_examples": {
+            "en": "Pattern book examples",
+            "ja": "\u30d1\u30bf\u30fc\u30f3\u30d6\u30c3\u30af\u306e\u4f8b"
+          },
+          "splice": {
+            "en": "Splice joints",
+            "ja": "\u7d99\u624b"
+          }
+        },
+        "pattern_names": [
+          "blind_dadoed_and_rebated_scarf_joint"
+        ],
+        "patterns": [
+          {
+            "names": {
+              "en": "Blind dadoed and rebated scarf",
+              "ja": "\u96a0\u3057\u91d1\u8f2a\u7d99\u304e"
+            },
+            "path": "splice/blind_dadoed_and_rebated_scarf_joint",
+            "pattern_type": "frame",
+            "tags": []
+          }
+        ]
+      },
+      "relative_path": "splice/blind_dadoed_and_rebated_scarf_joint_patterns.py",
+      "sha256": "9f9a07bf3a089d50e0ef7387211b51b6f351a60a63761203f579e1c678397ca1",
+      "title": {
+        "en": "Blind dadoed and rebated scarf",
+        "ja": "\u96a0\u3057\u91d1\u8f2a\u7d99\u304e"
+      },
+      "warnings": []
+    },
+    "patterns/splice/diagonal_gooseneck_splice_joint_patterns.py": {
+      "chosen_frame_kind": null,
+      "chosen_frame_name": null,
+      "frames": [],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_splice_diagonal_gooseneck_splice_joint_patterns",
+      "multiple_frames": false,
+      "patternbook": {
+        "folder_names": {
+          "basic_joints": {
+            "en": "Basic joints",
+            "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
+          },
+          "basic_joints/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "basic_joints/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "basic_joints/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "basic_joints/round_mortise_and_tenon": {
+            "en": "Round mortise and tenon",
+            "ja": "\u4e38\u6798\u5dee\u3057"
+          },
+          "basic_joints/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "basic_joints/splined_opposing_double_butt_joint": {
+            "en": "Splined opposing double butt joints",
+            "ja": "\u96c7\u3044\u6798\u3067\u5411\u304b\u3044\u5408\u3046\u4ed5\u53e3"
+          },
+          "board": {
+            "en": "Board joints",
+            "ja": "\u677f\u306e\u4ed5\u53e3"
+          },
+          "board/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "butt": {
+            "en": "Butt joints",
+            "ja": "T\u5b57\u306e\u4ed5\u53e3"
+          },
+          "butt/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "butt/tongue_and_fork": {
+            "en": "Tongue and fork butt joints",
+            "ja": "T\u5b57\u306e\u7d44\u624b"
+          },
+          "construction": {
+            "en": "Placing timbers",
+            "ja": "\u6750\u306e\u914d\u7f6e"
+          },
+          "construction/attach_face_aligned_timber": {
+            "en": "Attach a face-aligned timber",
+            "ja": "\u9762\u3092\u63c3\u3048\u3066\u6750\u3092\u53d6\u308a\u4ed8\u3051\u308b"
+          },
+          "construction/attach_face_aligned_timber/stickout": {
+            "en": "Stickout",
+            "ja": "\u7a81\u304d\u51fa\u3057"
+          },
+          "construction/footprint": {
+            "en": "Footprints",
+            "ja": "\u5e73\u9762\u306e\u5916\u5f62"
+          },
+          "corner": {
+            "en": "Corner joints",
+            "ja": "\u9685\u306e\u4ed5\u53e3"
+          },
+          "corner/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/mitered_and_keyed_lap_joint": {
+            "en": "Mitered and keyed lap joints",
+            "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
+          },
+          "corner/plain_corner_lap_joint": {
+            "en": "Corner lap joints",
+            "ja": "\u9685\u306e\u76f8\u6b20\u304d"
+          },
+          "corner/plain_miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "corner/tongue_and_fork_corner_joint": {
+            "en": "Tongue and fork corner joints",
+            "ja": "\u9685\u306e\u7d44\u624b"
+          },
+          "cross": {
+            "en": "Cross joints",
+            "ja": "\u4ea4\u5dee\u3059\u308b\u4ed5\u53e3"
+          },
+          "csg_debug": {
+            "en": "CSG debugging",
+            "ja": "CSG \u306e\u30c7\u30d0\u30c3\u30b0"
+          },
+          "decorative": {
+            "en": "Decorative cuts",
+            "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
+          },
+          "free": {
+            "en": "Free joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u4ed5\u53e3"
+          },
+          "free/free_dovetail_joint": {
+            "en": "Free dovetail joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u87fb"
+          },
+          "mixed": {
+            "en": "Mixed joints",
+            "ja": "\u3044\u308d\u3044\u308d\u306a\u4ed5\u53e3"
+          },
+          "mixed/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "mixed/tusked_mortise_and_tenon": {
+            "en": "Tusked mortise and tenon",
+            "ja": "\u5272\u308a\u6954\u306e\u901a\u3057\u6798"
+          },
+          "patternbook_examples": {
+            "en": "Pattern book examples",
+            "ja": "\u30d1\u30bf\u30fc\u30f3\u30d6\u30c3\u30af\u306e\u4f8b"
+          },
+          "splice": {
+            "en": "Splice joints",
+            "ja": "\u7d99\u624b"
+          }
+        },
+        "pattern_names": [
+          "without_dadoes",
+          "with_dadoes"
+        ],
+        "patterns": [
+          {
+            "names": {
+              "en": "Diagonal gooseneck splice",
+              "ja": "\u9685\u4e8c\u65b9\u938c\u7d99\u304e"
+            },
+            "path": "splice/diagonal_gooseneck_splice_joint/without_dadoes",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Diagonal gooseneck splice with dadoes",
+              "ja": "\u9685\u4e8c\u65b9\u938c\u7d99\u304e\uff08\u76ee\u9055\u3044\u4ed8\u304d\uff09"
+            },
+            "path": "splice/diagonal_gooseneck_splice_joint/with_dadoes",
+            "pattern_type": "frame",
+            "tags": []
+          }
+        ]
+      },
+      "relative_path": "splice/diagonal_gooseneck_splice_joint_patterns.py",
+      "sha256": "48295b4cd6a3d4a176966bf061aa32517ce889a603e6f53eb5dc923210e82437",
+      "title": {
+        "en": "Diagonal gooseneck splice",
+        "ja": "\u9685\u4e8c\u65b9\u938c\u7d99\u304e"
+      },
+      "warnings": []
+    },
     "patterns/splice/diagonal_keyed_splice_joint_patterns.py": {
       "chosen_frame_kind": null,
       "chosen_frame_name": null,
@@ -5626,7 +5986,7 @@
         ]
       },
       "relative_path": "splice/diagonal_keyed_splice_joint_patterns.py",
-      "sha256": "2f5ca56367f1007dc8d902f09481b4d5f58d0001b9aa174db31efba9ed1ddf64",
+      "sha256": "7de57d9e0e7933f3c431d599e8b98226147ffae1f2b5d5d05ffd0c65e9fe64fa",
       "title": {
         "en": "Diagonal keyed splice",
         "ja": "\u5bfe\u89d2\u306e\u9375\u4ed8\u304d\u7d99\u304e"
@@ -5791,7 +6151,7 @@
         ]
       },
       "relative_path": "splice/double_faced_halved_oblique_scarf_joint_patterns.py",
-      "sha256": "390a717d120b470b7b3604b5bae5bec76a0028fc9a67afc1c08bc0a82686ab99",
+      "sha256": "dfe8f12388e5e8e16391b7f9203b4d48c11f24f85f2223657eee9811b72b4f47",
       "title": {
         "en": "Double-faced halved oblique scarf",
         "ja": "\u3044\u3059\u304b\u7d99\u304e"
@@ -6121,7 +6481,7 @@
         ]
       },
       "relative_path": "splice/four_face_oblique_scarf_joint_patterns.py",
-      "sha256": "426d4922a21d9ccce24038cad4717e63d464732c6002da3c7dde3345972e0c77",
+      "sha256": "f14d67d92237f4fa90e2f97b340eb74c14db698ed64ac839af663eb0f3c7103e",
       "title": {
         "en": "Four-face oblique scarf",
         "ja": "\u56db\u65b9\u3044\u3059\u304b\u7d99\u304e"
@@ -6271,8 +6631,8 @@
           }
         },
         "pattern_names": [
-          "without_stubs",
-          "with_stubs"
+          "without_dadoes",
+          "with_dadoes"
         ],
         "patterns": [
           {
@@ -6280,23 +6640,23 @@
               "en": "Four-sided gooseneck splice",
               "ja": "\u56db\u65b9\u938c\u7d99\u304e"
             },
-            "path": "splice/four_sided_gooseneck_splice_joint/without_stubs",
+            "path": "splice/four_sided_gooseneck_splice_joint/without_dadoes",
             "pattern_type": "frame",
             "tags": []
           },
           {
             "names": {
-              "en": "Four-sided gooseneck splice with stubs",
+              "en": "Four-sided gooseneck splice with dadoes",
               "ja": "\u56db\u65b9\u938c\u7d99\u304e\uff08\u76ee\u9055\u3044\u4ed8\u304d\uff09"
             },
-            "path": "splice/four_sided_gooseneck_splice_joint/with_stubs",
+            "path": "splice/four_sided_gooseneck_splice_joint/with_dadoes",
             "pattern_type": "frame",
             "tags": []
           }
         ]
       },
       "relative_path": "splice/four_sided_gooseneck_splice_joint_patterns.py",
-      "sha256": "e2876d088a07ad7016210738b277df85594114d12e6c064c54615c17cfd19782",
+      "sha256": "60ff99a147e5fd577570b4ffee1b70e37bef08faa31b9ccd8668174554e0a997",
       "title": {
         "en": "Four-sided gooseneck splice",
         "ja": "\u56db\u65b9\u938c\u7d99\u304e"
@@ -6461,7 +6821,7 @@
         ]
       },
       "relative_path": "splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns.py",
-      "sha256": "3b5307fc6d5ea91489bcee4c0a01c9f1426b4c736970925e8dd7647069fee024",
+      "sha256": "911205abf633554a7c5f076ff07d599cc21fa8ab21790e9805b22f8d3f333c94",
       "title": {
         "en": "Half-blind tenoned dadoed rabbeted scarf",
         "ja": "\u91d1\u8f2a\u7d99\u304e"
@@ -6803,7 +7163,7 @@
         ]
       },
       "relative_path": "splice/plain_butt_splice_joint_patterns.py",
-      "sha256": "f17b174a8d83036bc9aeab6c709e0217bda5f249d5c38bfc9b58b86ec453f15b",
+      "sha256": "037e073fe78c838531562013318556e21187c74bbe4824138874c5c53e97cc0c",
       "title": {
         "en": "Butt splice",
         "ja": "\u7a81\u304d\u4ed8\u3051\u7d99\u304e"
@@ -6968,7 +7328,7 @@
         ]
       },
       "relative_path": "splice/plain_splice_lap_joint_patterns.py",
-      "sha256": "30344441eb59a611ce5da783927ddd7b53c25e7635b4ef0cc99afa5c563c9013",
+      "sha256": "481955a9b418ad457468514e5909279ec6fa0ed0c2d1ec85e81d45c4f3656c8d",
       "title": {
         "en": "Splice half-lap",
         "ja": "\u76f8\u6b20\u304d\u7d99\u304e"
@@ -7203,7 +7563,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/oscarshed.py",
-      "sha256": "9b40acb058c4fbd75c55c628c83f34160ba127fdc8ccc40b81f612261398f307",
+      "sha256": "e4fa55f632951db02307e32e1c806a78625a90d3475c7ea202846b9be9fe5451",
       "title": {
         "en": "Oscar's shed",
         "ja": "\u30aa\u30b9\u30ab\u30fc\u306e\u5c0f\u5c4b"
@@ -7255,7 +7615,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-12T16:51:37.576700+00:00",
+  "generated_at": "2026-12-13T17:16:42.266214+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

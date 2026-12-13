@@ -221,7 +221,7 @@ Always reach for `cut_basic_*` variants first—they compute sensible default pr
 | **Mortise & Tenon (Butt)** | `cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(tenon_timber, mortise_timber, tenon_end, use_peg=False)` |
 | **Wedged Half-Dovetail M&T** | `cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(tenon_timber, mortise_timber, tenon_end)` |
 | **Drop-in Housed Butt (Oire Shiguchi / 大入れ仕口)** | `cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(housed_timber, receiving_timber, housed_timber_end, housed_timber_face, receiving_timber_shoulder_inset=scalar(0))` |
-| **Drop-in Dovetail Butt (Ari Tsugi / 蟻継ぎ)** | `cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(arrangement, receiving_timber_shoulder_inset, dovetail_length, dovetail_small_width, dovetail_angle)` |
+| **Drop-in Dovetail Butt (Ari Otoshi / 蟻落し)** | `cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(arrangement, receiving_timber_shoulder_inset, dovetail_length, dovetail_small_width, dovetail_angle)` |
 | **Tusked Through M&T** | `cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(arrangement: ButtJointTimberArrangement)` |
 | **Splined Opposing Double Butt** | `cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers(arrangement: DoubleButtJointTimberArrangement, slot_facing_end_on_receiving_timber: TimberEnd)` |
 | **Plain Butt** | `cut_basic_plain_butt_joint(arrangement: ButtJointTimberArrangement)` |
@@ -233,7 +233,7 @@ Always reach for `cut_basic_*` variants first—they compute sensible default pr
 | **Cross Housing (Dado / Watari-ago)** | `cut_basic_plain_house_joint_on_face_aligned_timbers(arrangement: CrossJointTimberArrangement)` |
 | **Splice Half-Lap** | `cut_basic_plain_splice_lap_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement)` |
 | **Lapped Gooseneck Splice (Koshikake Kama Tsugi / 腰掛鎌継ぎ)** | `cut_basic_lapped_gooseneck_joint_on_aligned_timbers(gooseneck_timber, receiving_timber, receiving_timber_end, gooseneck_timber_face)` |
-| **Kanawa Tsugi Scarf (金輪継ぎ)** | `cut_basic_kanawa_tsugi_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement)` |
+| **Kanawa Tsugi Scarf (金輪継ぎ)** | `cut_basic_kanawa_tsugi_on_aligned_timbers(arrangement: SpliceJointTimberArrangement)` |
 
 ---
 
@@ -516,7 +516,7 @@ All public symbols are re-exported at top level via `from kumiki import *`:
   - [`basic_joints`](https://kumiki.build/docs/reference/joints/workshop/basic_joints/): `cut_basic_*` wrappers with automatic proportions
   - [`mixed`](https://kumiki.build/docs/reference/joints/workshop/mixed/): Mortise and tenon (`cut_mortise_and_tenon_joint_on_face_aligned_timbers`, tusked tenons)
   - [`butt`](https://kumiki.build/docs/reference/joints/workshop/butt/): Plain butt, tongue-and-fork butt, drop-in dovetail (*ari-tsugi*), drop-in housed (*oire-shiguchi*), wedged half-dovetail, splined opposing double butt
-  - [`corner`](https://kumiki.build/docs/reference/joints/workshop/corner/): Plain miter, corner lap, mitered & keyed lap (*hako aikaki shachi sen shikuchi*), tongue-and-fork corner, dovetail corner
+  - [`corner`](https://kumiki.build/docs/reference/joints/workshop/corner/): Plain miter, corner lap, mitered & keyed lap (*hako aikaki shachi sen shiguchi*), tongue-and-fork corner, dovetail corner
   - [`cross`](https://kumiki.build/docs/reference/joints/workshop/cross/): Plain cross-lap, cross-lap house (*watari-ago*), multi cross-lap
   - [`splice`](https://kumiki.build/docs/reference/joints/workshop/splice/): Plain butt splice, splice lap, lapped gooseneck (*koshikake kama-tsugi*), rabbeted oblique dadoed scarf (*kanawa-tsugi*)
   - [`board`](https://kumiki.build/docs/reference/joints/workshop/board/): Board and panel joinery

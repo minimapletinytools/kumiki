@@ -52,6 +52,7 @@ from .measure import (  # noqa: F401
     Offset,
     Beside,
     DimensionSide,
+    FeatureLabel,
     Measure,
     MeasurementSource,
     does_override,

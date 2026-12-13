@@ -1,0 +1,172 @@
+"""
+Tests for cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+"""
+
+import numpy as np
+import pytest
+from kumiki import *
+from kumiki.construction import KumikiArrangementError
+from kumiki.rule import as_ndarray
+
+CUT = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+W, H = inches(4), inches(6)
+SCARF, SHOULDER, DADO_DEPTH, CENTER = inches(16), inches(1), inches(3, 2), inches(10)
+# The tip tongues' thickness: the shoulder depth measured across the timber.
+DADO = float(SHOULDER) / float(np.sqrt(1 - (float(SHOULDER) / float(SCARF)) ** 2))
+DADO_DEPTH = float(DADO_DEPTH)
+ORIENTATIONS = [
+    (TimberEnd.TOP, TimberLongFace.FRONT, None),
+    (TimberEnd.TOP, TimberLongFace.FRONT, TimberLongFace.LEFT),
+    (TimberEnd.TOP, TimberLongFace.RIGHT, TimberLongFace.FRONT),
+    (TimberEnd.BOTTOM, TimberLongFace.BACK, None),
+]
+
+
+class Scarf:
+    """A cut joint, probed at (u, v, w): into timber1 from the peg, toward the top face, toward the front face."""
+
+    def __init__(self, timber1_end=TimberEnd.TOP, front=TimberLongFace.FRONT, top=None, **kwargs):
+        length = inches(40)
+        along = create_v3(1, 0, 0) if timber1_end == TimberEnd.TOP else create_v3(-1, 0, 0)
+        end = create_v3(inches(4), 0, 0)
+        bottom = end - along * length if timber1_end == TimberEnd.TOP else end
+        self.timber1 = create_timber(length=length, size=create_v2(W, H), bottom_position=bottom,
+                                     length_direction=along, width_direction=create_v3(0, 1, 0), ticket="timber1")
+        self.timber2 = create_timber(length=length, size=create_v2(W, H), bottom_position=create_v3(-inches(16), 0, 0),
+                                     length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="timber2")
+        arrangement = SpliceJointTimberArrangement(
+            timber1=self.timber1, timber2=self.timber2, timber1_end=timber1_end, timber2_end=TimberEnd.BOTTOM,
+            front_face_on_timber1=front, top_face_on_timber1=top)
+        self.joint = CUT(arrangement, **{**dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH,
+                                               joint_center_relative_to_timber1_end=CENTER), **kwargs})
+        top = top or front.rotate_right()
+        self.half_height = float(self.timber1.get_size_in_face_normal_axis(top)) / 2
+        self.half_depth = float(self.timber1.get_size_in_face_normal_axis(front)) / 2
+        self.axes = [as_ndarray(d) for d in (-self.timber1.get_face_direction_global(timber1_end),
+                                             self.timber1.get_face_direction_global(top),
+                                             self.timber1.get_face_direction_global(front))]
+        self.center = as_ndarray(end) + self.axes[0] * float(CENTER)
+        self.bodies = {t.ticket.path: (t, CutTimber.from_joints(t, [self.joint]).render_timber_with_cuts_csg_local())
+                       for t in (self.timber1, self.timber2)}
+        peg = self.joint.jointAccessories["peg"]
+        assert isinstance(peg, Peg)
+        self.peg = peg
+
+    def owners(self, u, v, w):
+        """Return what holds the point: timber names, and "peg" for the peg."""
+        point = create_v3(*(self.center + sum(axis * float(x) for axis, x in zip(self.axes, (u, v, w)))))
+        found = [name for name, (timber, body) in self.bodies.items() if body.contains_point(timber.transform.global_to_local(point))]
+        if self.peg.get_csg_local().contains_point(self.peg.transform.global_to_local(point)):
+            found.append("peg")
+        return found
+
+
+@pytest.mark.parametrize("timber1_end, front, top", ORIENTATIONS)
+def test_every_point_is_in_one_timber_or_the_peg(timber1_end, front, top):
+    scarf = Scarf(timber1_end, front, top, middle_cut_lateral_offset=inches(1, 4))
+    rng = np.random.default_rng(0)
+    for _ in range(600):
+        u = rng.uniform(-0.7, 0.7) * float(SCARF)
+        v, w = rng.uniform(-0.98, 0.98) * scarf.half_height, rng.uniform(-0.98, 0.98) * scarf.half_depth
+        assert len(scarf.owners(u, v, w)) == 1, (u, v, w)
+
+
+@pytest.mark.parametrize("timber1_end, front, top", ORIENTATIONS)
+def test_timber1_is_the_tongue_in_the_front_top_corner(timber1_end, front, top):
+    scarf = Scarf(timber1_end, front, top)
+    h, d = scarf.half_height, scarf.half_depth
+    for u in (-inches(4), inches(4)):
+        assert scarf.owners(u, 0.8 * h, 0.5 * d) == ["timber1"]
+        assert scarf.owners(u, 0.8 * h, -0.5 * d) == ["timber2"]
+        assert scarf.owners(u, -0.8 * h, 0.5 * d) == ["timber2"]
+        assert scarf.owners(u, -0.8 * h, -0.5 * d) == ["timber2"]
+
+
+def test_the_back_and_bottom_faces_show_one_square_line():
+    scarf = Scarf()
+    h, d = scarf.half_height, scarf.half_depth
+    line = float(SCARF) / 2 - DADO_DEPTH
+    for v, w in [(-0.99 * h, 0.9 * d), (-0.99 * h, 0), (-0.99 * h, -0.9 * d), (0, -0.99 * d), (0.9 * h, -0.99 * d)]:
+        for u in np.linspace(-0.7, 0.7, 29) * float(SCARF):
+            if abs(u - line) > 1e-3:
+                assert scarf.owners(u, v, w) == (["timber1"] if u > line else ["timber2"]), (u, v, w)
+
+
+def test_the_scarf_hooks_at_the_rebated_shoulders():
+    scarf = Scarf()
+    d = scarf.half_depth
+    # Timber1's tongue is thicker on the tip side of the peg than on its shoulder side.
+    assert scarf.owners(-inches(1), -inches(1, 4), 0.5 * d) == ["timber1"]
+    assert scarf.owners(inches(1), -inches(1, 4), 0.5 * d) == ["timber2"]
+    assert scarf.owners(inches(1), inches(1, 4), 0.5 * d) == ["timber2"]
+    assert scarf.owners(inches(1), inches(3, 4), 0.5 * d) == ["timber1"]
+
+
+def test_the_peg_hole_stops_at_the_middle_cut():
+    scarf = Scarf()
+    d = scarf.half_depth
+    assert scarf.owners(0, 0, 0.5 * d) == ["peg"]
+    assert scarf.owners(0, 0, 1.2 * d) == ["peg"]
+    assert scarf.owners(0, 0, -0.1 * d) == ["timber2"]
+
+
+def test_the_middle_cut_moves_away_from_the_front_face():
+    offset = inches(1, 2)
+    scarf = Scarf(middle_cut_lateral_offset=offset)
+    h = scarf.half_height
+    assert scarf.owners(0, 0.8 * h, -float(offset) + 1e-3) == ["timber1"]
+    assert scarf.owners(0, 0.8 * h, -float(offset) - 1e-3) == ["timber2"]
+
+
+def test_the_tip_tongues_follow_both_faces_of_the_scarf():
+    scarf = Scarf()
+    h, d = scarf.half_height, scarf.half_depth
+    half, inside, thin, thick = float(SCARF) / 2, DADO_DEPTH / 2, float(DADO) / 2, float(DADO) * 1.5
+    # Timber1's tip: a strip along the scarf and one along the middle cut, housed by timber2.
+    tip = -half + inside
+    assert scarf.owners(tip, thin, 0.9 * d) == ["timber1"]
+    assert scarf.owners(tip, 0.9 * h, thin) == ["timber1"]
+    assert scarf.owners(tip, thick, thick) == ["timber2"]
+    assert scarf.owners(tip - DADO_DEPTH, thin, thin) == ["timber2"]
+    # Timber2's tip: the same around the outside of the corner, in timber1's shoulder.
+    tip = half - inside
+    assert scarf.owners(tip, -thin, 0.9 * d) == ["timber2"]
+    assert scarf.owners(tip, 0.9 * h, -thin) == ["timber2"]
+    assert scarf.owners(tip, -thin, -thin) == ["timber2"]
+    assert scarf.owners(tip, -thick, 0.9 * d) == ["timber1"]
+    assert scarf.owners(tip, 0.9 * h, -thick) == ["timber1"]
+    assert scarf.owners(tip + DADO_DEPTH, -thin, -thin) == ["timber1"]
+
+
+def test_the_timbers_come_apart_along_the_scarf():
+    scarf = Scarf()
+    freedom = scarf.joint.cuttings["timber1"].assembly_freedom
+    assert freedom is not None
+    direction = as_ndarray(freedom.translations[0].direction)
+    assert direction @ scarf.axes[0] > 0
+    assert abs(direction @ scarf.axes[2]) < 1e-9
+
+
+@pytest.mark.parametrize("kwargs, message", [
+    (dict(rebated_shoulder_depth=inches(0)), "rebated_shoulder_depth must be positive"),
+    (dict(dado_depth=inches(0)), "dado_depth must be positive"),
+    (dict(dado_depth=inches(8)), "dado_depth must be less than"),
+    (dict(middle_cut_lateral_offset=inches(5, 2)), "middle_cut_lateral_offset must leave"),
+    (dict(rebated_shoulder_depth=inches(2), scarf_length=inches(40)), "too large for the timber"),
+])
+def test_bad_sizes_are_refused(kwargs, message):
+    with pytest.raises(KumikiArrangementError, match=message):
+        Scarf(**kwargs)
+
+
+def test_the_top_face_must_be_next_to_the_front_face():
+    with pytest.raises(KumikiArrangementError, match="adjacent"):
+        Scarf(front=TimberLongFace.FRONT, top=TimberLongFace.BACK)
+
+
+def test_the_basic_version_cuts_a_scarf_with_a_peg():
+    timbers = Scarf()
+    joint = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(SpliceJointTimberArrangement(
+        timber1=timbers.timber1, timber2=timbers.timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM))
+    assert set(joint.cuttings) == {"timber1", "timber2"}
+    assert "peg" in joint.jointAccessories

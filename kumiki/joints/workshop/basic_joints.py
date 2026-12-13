@@ -48,7 +48,9 @@ from .splice import (
     cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
-    cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
 )
 from .cross import (
     cut_plain_cross_lap_joint,
@@ -115,11 +117,13 @@ def cut_basic_finger_corner_joint(arrangement: CornerJointTimberArrangement) -> 
 
 def cut_basic_finger_splice_joint(
     arrangement: SpliceJointTimberArrangement, *, splice_point: Optional[V3] = None,
+    joint_center_relative_to_timber1_end: Optional[Numeric] = None,
 ) -> Joint:
     """Cut a tapered splice with fingers about one board thickness wide and twice that width long.
 
     Measure finger width halfway along the overlap. Start from the specified front face,
-    or lay out across the wider section axis. splice_point sets the overlap center in world space.
+    or lay out across the wider section axis. joint_center_relative_to_timber1_end sets the overlap
+    center in from timber1's end; splice_point is deprecated.
 
     [![Tapered finger splice](../../../assets/joint-drawings/finger-splice.svg)](../../../assets/joint-drawings/finger-splice.svg)
     """
@@ -131,7 +135,8 @@ def cut_basic_finger_splice_joint(
     span = first.get_size_in_face_normal_axis(face)
     count = _square_finger_count(span, first.get_size_in_face_normal_axis(face.rotate_right()))
     return cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(arrangement, finger_length=2 * span / count, finger_count=count,
-                                          splice_point=splice_point)
+        splice_point=splice_point,
+        joint_center_relative_to_timber1_end=joint_center_relative_to_timber1_end)
 
 
 def cut_basic_plain_miter_joint(arrangement: CornerJointTimberArrangement) -> Joint:
@@ -523,7 +528,8 @@ def cut_basic_plain_splice_lap_joint_on_aligned_timbers(
     return cut_plain_splice_lap_joint_on_aligned_timbers(
         arrangement,
         lap_length,
-        top_lap_shoulder_position_from_top_lap_shoulder_timber_end=lap_length
+        # The lap ends at timber1's end.
+        joint_center_relative_to_timber1_end=lap_length / scalar(2),
     )
 
 
@@ -535,8 +541,8 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     with default proportions.
 
     Timber width is timber1's dimension normal to front_face_on_timber1.rotate_right().
-    Rebated shoulder depth, dado depth and height, and stub tenon width are 1/5 of
-    that width. Scarf length is 4 times that width. An unset front face defaults
+    Rebated shoulder depth, dado depth, and stub tenon width are 1/5 of that
+    width. Scarf length is 4 times that width. Dado height is left to its default. An unset front face defaults
     to FRONT.
 
     [![Kanawa-tsugi scarf, dado and stub tenon with the joint center located on timber 1](../../../assets/joint-drawings/kanawa-tsugi.svg)](../../../assets/joint-drawings/kanawa-tsugi.svg)
@@ -562,7 +568,6 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     rebated_shoulder_depth = timber_width * scalar(1, 5)
     scarf_length = timber_width * scalar(4)
     dado_depth = timber_width * scalar(1, 5)
-    dado_height = timber_width * scalar(1, 5)
     stub_tenon_width = timber_width * scalar(1, 5)
 
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
@@ -570,7 +575,6 @@ def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
         rebated_shoulder_depth=rebated_shoulder_depth,
         scarf_length=scarf_length,
         dado_depth=dado_depth,
-        dado_height=dado_height,
         stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(stub_tenon_width),
     )
 
@@ -581,7 +585,7 @@ def cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     """
     Creates a four-face oblique scarf (四方いすか継ぎ / Shiho Isuka Tsugi) with default proportions.
 
-    The scarf is 3 times timber1's larger side, and timber1's prong tips are at its end.
+    The scarf is 3 times timber1's larger side, centered on timber1's end.
 
     [![Four-face oblique scarf](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)](../../../assets/joint-drawings/shiho-isuka-tsugi.svg)
 
@@ -593,12 +597,14 @@ def cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
     """
     scarf_length = max(arrangement.timber1.size[0], arrangement.timber1.size[1]) * scalar(3)
     return cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(
-        arrangement, scarf_length=scarf_length, timber1_valley_position_from_timber1_end=scarf_length,
+        arrangement, scarf_length=scarf_length,
     )
 
 
-cut_basic_shiho_isuka_tsugi = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_basic_四方いすか継ぎ = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_shiho_isuka_tsugi = deprecated("use cut_basic_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers instead")(cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers)
+cut_basic_practice_四方いすか継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_四方いすか継ぎ = deprecated("use cut_basic_practice_四方いすか継ぎ_on_coaxial_matched_timbers instead")(cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers)
 
 
 def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
@@ -607,7 +613,7 @@ def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_co
     """
     Creates a double-faced halved, rebated and oblique scarf (いすか継ぎ / Isuka Tsugi) with default proportions.
 
-    The scarf is 3 times timber1's larger side, and timber1's tips are at its end.
+    The scarf is 3 times timber1's larger side, centered on timber1's end.
 
     [![Double-faced halved oblique scarf](../../../assets/joint-drawings/isuka-tsugi.svg)](../../../assets/joint-drawings/isuka-tsugi.svg)
 
@@ -619,19 +625,19 @@ def cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_co
     """
     scarf_length = max(arrangement.timber1.size[0], arrangement.timber1.size[1]) * scalar(3)
     return cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(
-        arrangement, scarf_length=scarf_length, timber1_valley_position_from_timber1_end=scarf_length,
+        arrangement, scarf_length=scarf_length,
     )
 
 
-cut_basic_isuka_tsugi = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
-cut_basic_いすか継ぎ = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_practice_いすか継ぎ_on_coaxial_matched_timbers = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+cut_basic_practice_isuka_tsugi_on_coaxial_matched_timbers = cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
 
 
-def cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+def cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement,
 ) -> Joint:
     """
-    Creates a four-sided gooseneck splice (四方鎌継ぎ / Shiho Kama Tsugi) with default proportions and no stubs.
+    Creates a four-sided gooseneck splice (四方鎌継ぎ / Shiho Kama Tsugi) with default proportions and no dadoes.
 
     The goosenecks are 2 times the front face's width long with their tips at timber1's end. The
     neck is 1/4 of that width, the head 1/2 of it wide and 1/3 of the gooseneck long.
@@ -648,7 +654,7 @@ def cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_m
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
     face_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
     gooseneck_length = face_width * scalar(2)
-    return cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+    return cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
         arrangement,
         gooseneck_length=gooseneck_length,
         timber1_shoulder_position_from_timber1_end=gooseneck_length,
@@ -658,17 +664,58 @@ def cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_m
     )
 
 
-cut_basic_shiho_kama_tsugi = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
-cut_basic_四方鎌継ぎ = cut_basic_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
+cut_basic_practice_四方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+cut_basic_practice_shiho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+
+
+def cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a diagonal gooseneck splice (隅二方鎌継ぎ / Sumi Niho Kama Tsugi) with default proportions and no dadoes.
+
+    The gooseneck is 2 times the front face's width long with its tip at timber1's end. The neck is
+    1/4 of the timber's extent square to the slide direction, the head 1/2 of it wide and 1/3 of the
+    gooseneck long.
+
+    [![Diagonal gooseneck splice](../../../assets/joint-drawings/sumi-niho-kama-tsugi.svg)](../../../assets/joint-drawings/sumi-niho-kama-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    face_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    face_depth = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
+    span = scalar(2) * face_width * face_depth / sqrt(face_width * face_width + face_depth * face_depth)
+    gooseneck_length = face_width * scalar(2)
+    return cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
+        arrangement,
+        gooseneck_length=gooseneck_length,
+        timber1_shoulder_position_from_timber1_end=gooseneck_length,
+        gooseneck_small_width=span / scalar(4),
+        gooseneck_large_width=span / scalar(2),
+        gooseneck_head_length=gooseneck_length / scalar(3),
+    )
+
+
+cut_basic_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+cut_basic_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 
 
 cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_金輪継ぎ_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_金輪継ぎ = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_かなわつぎ_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_かなわつぎ = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
+cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
 
 
 # ============================================================================
@@ -771,7 +818,7 @@ def cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbe
 
 def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimberArrangement) -> Joint:
     """
-    Cut the end of a nuki into a post as a wedged half dovetail, sized from the timbers.
+    Cut the end of a nuki into a post as a wedged half dovetail (下げ鎌 / Sage Kama), sized from the timbers.
 
     The nuki goes 2/3 of the way into the post and is undercut by 1/5 of its height. The wedge
     tapers at the undercut's slope and sticks out the back by 1/5 of the nuki's height. If
@@ -802,6 +849,10 @@ def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimbe
 # ============================================================================
 # Japanese Joint Wrappers
 # ============================================================================
+
+cut_basic_下げ鎌_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
+cut_basic_sage_kama_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
+
 
 def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     gooseneck_timber: TimberLike,
@@ -854,6 +905,10 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     )
 
 
+cut_basic_腰掛鎌継ぎ_on_aligned_timbers = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
+cut_basic_koshikake_kama_tsugi_on_aligned_timbers = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
+
+
 def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     arrangement: ButtJointTimberArrangement, *, receiving_timber_shoulder_inset: Numeric = scalar(0),
 ) -> Joint:
@@ -867,6 +922,10 @@ def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     return cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
         arrangement, receiving_timber_shoulder_inset=receiving_timber_shoulder_inset,
         dovetail_length=width / 2, dovetail_small_width=width / 2, dovetail_angle=atan(scalar(1, 6)))
+
+
+cut_basic_蟻落し_joint_on_face_aligned_timbers = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
+cut_basic_ari_otoshi_joint_on_face_aligned_timbers = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
 
 
 def cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(
@@ -916,11 +975,15 @@ def cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(
     )
 
 
+cut_basic_大入れ仕口_joint_on_face_aligned_timbers = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
+cut_basic_oire_shiguchi_joint_on_face_aligned_timbers = cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
+
+
 def cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     arrangement: CornerJointTimberArrangement,
 ) -> Joint:
     """
-    Creates a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shikuchi) with default proportions.
+    Creates a mitered and keyed lap joint (箱相欠き車知栓仕口 / Hako Aikaki Shachi Sen Shiguchi) with default proportions.
 
     Combines a miter cut with interlocking finger laps on the inside of the corner for
     mechanical strength. All lap and key dimensions are auto-calculated. For full control,
@@ -940,6 +1003,10 @@ def cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
     return cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         arrangement=arrangement
     )
+
+
+cut_basic_箱相欠き車知栓仕口_joint_on_plane_aligned_timbers = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+cut_basic_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers = cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 
 
 def cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
@@ -1364,3 +1431,36 @@ def cut_basic_practice_rafter_tail_scallop_corner_end_decoration(
     depth = timber.get_size_in_face_normal_axis(short_edge.long_face)
     return cut_practice_rafter_tail_scallop_corner_end_decoration(
         timber, short_edge, scallop_height=depth / 4, scallop_length=min(depth, timber.length))
+
+
+def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi) with default proportions.
+
+    The scarf is 4 times timber1's size toward the top face, centered on timber1's end. The rebated
+    shoulders and the dadoes' depth are 1/5 of that size. The middle cut is on the centerline. An unset
+    front face defaults to FRONT.
+
+    [![Blind dadoed and rebated scarf](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be face-aligned with parallel axes.
+
+    Returns:
+        Joint object containing the two CutTimbers and the peg.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    height = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+        replace(arrangement, front_face_on_timber1=front_face),
+        rebated_shoulder_depth=height / scalar(5),
+        scarf_length=height * scalar(4),
+        dado_depth=height / scalar(5),
+    )
+
+
+cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers

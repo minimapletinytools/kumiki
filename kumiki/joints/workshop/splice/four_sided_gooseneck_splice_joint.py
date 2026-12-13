@@ -20,15 +20,15 @@ _FACE_SIGNS = {
 }
 
 
-def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers(
+def cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement,
     gooseneck_length: Numeric,
     timber1_shoulder_position_from_timber1_end: Numeric,
     gooseneck_small_width: Numeric,
     gooseneck_large_width: Numeric,
     gooseneck_head_length: Numeric,
-    stub_depth: Numeric = scalar(0),
-    stub_width: Numeric = scalar(0),
+    dado_depth: Numeric = scalar(0),
+    dado_width: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a four-sided gooseneck splice (四方鎌継ぎ / Shiho Kama Tsugi): a gooseneck shows on every
@@ -45,10 +45,10 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
     The widths are as seen on the front face and the face opposite it. On timbers that are not
     square the other two faces show them scaled by front depth / top depth.
 
-    Stubs, when both stub arguments are positive, stand on timber1 at all four long edges,
-    `stub_depth` past the shoulder: a slab through the centerline along the slide direction, reaching
+    Dadoes, when both dado arguments are positive, stand on timber1 at all four long edges,
+    `dado_depth` past the shoulder: a slab through the centerline along the slide direction, reaching
     the two edges the bars pass between, and a wedge outside each bar at the other two. Each shows
-    `stub_width` wide at its edge on the front face and the face opposite it.
+    `dado_width` wide at its edge on the front face and the face opposite it.
 
     Args:
         arrangement: Splice arrangement; the timbers must be coaxial and matched. Timber1 carries
@@ -59,8 +59,8 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
         gooseneck_small_width: Width of the neck, and of the head at its tip.
         gooseneck_large_width: Width of the head where it meets the neck.
         gooseneck_head_length: Length of the head, back from the tip.
-        stub_depth: Distance the stubs stand past the shoulder. 0 for no stubs.
-        stub_width: Width of each stub at its long edge. 0 for no stubs.
+        dado_depth: Distance the dadoes stand past the shoulder. 0 for no dadoes.
+        dado_width: Width of each dado at its long edge. 0 for no dadoes.
 
     Returns:
         Joint with both cut timbers.
@@ -84,7 +84,7 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
     # Half the timber's size toward the front face, and toward the top face.
     half_front = timber1.get_size_in_face_normal_axis(front_face.to.face()) / scalar(2)
     half_top = timber1.get_size_in_face_normal_axis(top_face.to.face()) / scalar(2)
-    has_stub = stub_depth > 0 and stub_width > 0
+    has_dado = dado_depth > 0 and dado_width > 0
 
     arrangement_check(None if gooseneck_small_width > 0 else "gooseneck_small_width must be positive")
     arrangement_check(None if gooseneck_large_width > gooseneck_small_width
@@ -95,11 +95,11 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
                       else "gooseneck_large_width must be smaller than the front face's width")
     arrangement_check(None if S >= L else
                       "timber1_shoulder_position_from_timber1_end must be at least gooseneck_length, or the goosenecks run past timber1's end")
-    arrangement_check(None if stub_depth >= 0 and stub_width >= 0 else "stub_depth and stub_width must not be negative")
-    if has_stub:
-        arrangement_check(None if stub_depth <= L else "stub_depth must be at most gooseneck_length")
-        arrangement_check(None if stub_width <= half_top - gooseneck_large_width / scalar(2)
-                          else "stub_width must leave the goosenecks whole: at most half the front face's width less half of gooseneck_large_width")
+    arrangement_check(None if dado_depth >= 0 and dado_width >= 0 else "dado_depth and dado_width must not be negative")
+    if has_dado:
+        arrangement_check(None if dado_depth <= L else "dado_depth must be at most gooseneck_length")
+        arrangement_check(None if dado_width <= half_top - gooseneck_large_width / scalar(2)
+                          else "dado_width must leave the goosenecks whole: at most half the front face's width less half of gooseneck_large_width")
 
     # u: distance along timber1 toward its joint end, 0 at that end.
     if arrangement.timber1_end == TimberEnd.TOP:
@@ -124,16 +124,16 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
 
     gooseneck_profile = draw_gooseneck_polygon(L, gooseneck_small_width, gooseneck_large_width, gooseneck_head_length)
     kept_by_timber1: List[CutCSG] = [swept(gooseneck_profile, 1, "gooseneck"), swept(gooseneck_profile, -1, "gooseneck")]
-    if has_stub:
+    if has_dado:
         def about_edge(x) -> List[List[V2]]:
-            """Return a rectangle reaching `stub_width` either side of the long edge at `x` on the face."""
-            return [[create_v2(x - stub_width, scalar(0)), create_v2(x + stub_width, scalar(0)),
-                     create_v2(x + stub_width, stub_depth), create_v2(x - stub_width, stub_depth)]]
+            """Return a rectangle reaching `dado_width` either side of the long edge at `x` on the face."""
+            return [[create_v2(x - dado_width, scalar(0)), create_v2(x + dado_width, scalar(0)),
+                     create_v2(x + dado_width, dado_depth), create_v2(x - dado_width, dado_depth)]]
 
         # The slab between the bars, then the wedge outside each bar.
-        kept_by_timber1.append(swept(about_edge(-half_top), 1, "center_stub"))
-        kept_by_timber1.append(swept(about_edge(half_top), 1, "corner_stub"))
-        kept_by_timber1.append(swept(about_edge(-half_top), -1, "corner_stub"))
+        kept_by_timber1.append(swept(about_edge(-half_top), 1, "center_dado"))
+        kept_by_timber1.append(swept(about_edge(half_top), 1, "corner_dado"))
+        kept_by_timber1.append(swept(about_edge(-half_top), -1, "corner_dado"))
 
     past_shoulder = HalfSpace(normal=u_local, offset=u_sign * z_shoulder)
     timber1_negative_local = Difference(past_shoulder, kept_by_timber1, label=CutCSGLabel("gooseneck_waste"))
@@ -178,5 +178,5 @@ def cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched
 
 
 # Aliases for Japanese joint functions
-cut_shiho_kama_tsugi = cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
-cut_四方鎌継ぎ = cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers
+cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers = cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers = cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers

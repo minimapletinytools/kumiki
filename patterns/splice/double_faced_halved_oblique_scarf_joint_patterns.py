@@ -56,7 +56,7 @@ def create_double_faced_halved_oblique_scarf_example(k: Optional[Kiwari] = None,
             top_face_on_timber1=TimberLongFace.RIGHT,
         ),
         scarf_length=scarf_length,
-        timber1_valley_position_from_timber1_end=scarf_length,
+        joint_center_relative_to_timber1_end=scarf_length / 2,
     )
 
     return Frame.from_joints([joint], name="Double-Faced Halved Oblique Scarf Joint")

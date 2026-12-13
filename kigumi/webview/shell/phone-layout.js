@@ -42,6 +42,20 @@ export function controlFor({ active, chrome, workspace, menuOpen, agentExpanded 
     return active.filePath && !inProject(active.filePath, workspace) ? 'file' : null;
 }
 
+/** The least of the screen the open agent sheet takes, and what is left above it at its tallest, in pixels. */
+const SHEET_MIN = 160;
+const SHEET_CLEAR = 64;
+
+/**
+ * The open agent sheet's height after its handle is dragged to `height`, within `room` (the screen above
+ * the keyboard): kept between SHEET_MIN and SHEET_CLEAR short of the top; null, to fold it, when dragged
+ * well below the least.
+ */
+export function sheetHeight(height, room) {
+    if (height < SHEET_MIN / 2) return null;
+    return Math.round(Math.max(SHEET_MIN, Math.min(Math.max(SHEET_MIN, room - SHEET_CLEAR), height)));
+}
+
 /**
  * @param {object} options
  * @param {{send: Function, renderWelcome?: Function}} options.core
@@ -56,6 +70,11 @@ export function createPhoneLayout({ core, command, frames }) {
     const menu = el('div', 'phone-menu');
     const backdrop = el('div', 'phone-backdrop');
     const agent = el('div', 'phone-agent');
+    // Dragged, it makes the open sheet taller or shorter; tapped, as tall as it goes, or back.
+    const handle = el('button', 'phone-agent-handle');
+    handle.type = 'button';
+    handle.setAttribute('aria-label', 'Resize the agent');
+    agent.append(handle);
     const status = el('div', 'phone-status');
     status.hidden = true;
     status.setAttribute('role', 'status');
@@ -112,6 +131,45 @@ export function createPhoneLayout({ core, command, frames }) {
         if (agentId) frames.send(agentId, { type: SHELL_UI.agentSheet, expanded });
         render(state);
     }
+
+    const room = () => root.clientHeight - (parseFloat(root.style.getPropertyValue('--phone-keyboard')) || 0);
+    const setSheetHeight = (height) => {
+        if (height === null) root.style.removeProperty('--phone-agent-height');
+        else root.style.setProperty('--phone-agent-height', `${height}px`);
+    };
+    let drag = null;
+    handle.addEventListener('pointerdown', (event) => {
+        if (!agentExpanded) return;
+        drag = { y: event.clientY, height: agent.getBoundingClientRect().height, moved: false };
+        handle.setPointerCapture(event.pointerId);
+        event.preventDefault();
+    });
+    handle.addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        const by = drag.y - event.clientY;
+        if (!drag.moved && Math.abs(by) < 4) return;
+        drag.moved = true;
+        root.classList.add('is-agent-resizing');
+        // Below the least it stays there until let go, when it folds.
+        setSheetHeight(sheetHeight(Math.max(SHEET_MIN, drag.height + by), room()));
+        drag.to = drag.height + by;
+    });
+    const endDrag = (event) => {
+        if (!drag) return;
+        const { moved, to } = drag;
+        drag = null;
+        root.classList.remove('is-agent-resizing');
+        if (event.type === 'pointercancel') return;
+        if (!moved) {
+            const tallest = sheetHeight(Infinity, room());
+            setSheetHeight(agent.getBoundingClientRect().height >= tallest - 1 ? null : tallest);
+        } else if (sheetHeight(to, room()) === null) {
+            setSheetHeight(null);
+            setAgentExpanded(false);
+        }
+    };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
 
     menuButton.addEventListener('click', () => setMenuOpen(!menuOpen));
     backdrop.addEventListener('click', () => {

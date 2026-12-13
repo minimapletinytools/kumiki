@@ -487,10 +487,14 @@ class FrameViewSession {
                 const host = getHost();
                 const text = typeof message.text === 'string' ? message.text.trim() : '';
                 const sourceFile = path.relative(this.projectRoot, this.filePath) || path.basename(this.filePath);
-                const full = () => promptAbout(text, describeSelection({ ...(message.selection || {}), sourceFile }));
+                const selected = () => describeSelection({ ...(message.selection || {}), sourceFile });
                 if (!text) return;
-                if (message.type === 'copyAgentPrompt') void host.copyText(full());
-                else if (typeof host.promptAgent === 'function') host.promptAgent({ text, full: full(), draft: `${text} @selection` });
+                if (message.type === 'copyAgentPrompt') void host.copyText(promptAbout(text, selected()));
+                else if (typeof host.promptAgent === 'function') {
+                    const detail = selected();
+                    const label = typeof message.label === 'string' && message.label ? message.label : path.basename(this.filePath);
+                    host.promptAgent({ text, full: promptAbout(text, detail), draft: `${text} @selection`, about: { label, detail } });
+                }
                 return;
             }
             if (message.type === 'askAgentToFix') {

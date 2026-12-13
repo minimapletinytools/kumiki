@@ -50,10 +50,7 @@ def make_splice_joint_example(position: V3, use_round_timbers=False) -> list[Cut
         timber1_end=arrangement.timber1_end,
         timber2_end=arrangement.timber2_end
     )
-    joint = cut_plain_butt_splice_joint_on_aligned_timbers(
-        splice_arrangement,
-        splice_point=position
-    )
+    joint = cut_plain_butt_splice_joint_on_aligned_timbers(splice_arrangement)
 
     return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
 

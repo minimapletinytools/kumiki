@@ -54,7 +54,7 @@ INSET = inches(1, 8)
 def test_the_halves_cross_and_both_timbers_take_the_same_cut(timber1_end):
     """Front FRONT (+y), top RIGHT (+x): the front half's tip is at the +x edge, the back half's at -x."""
     timber1, timber2 = _timbers(timber1_end)
-    joint = CUT(_arrangement(timber1, timber2, timber1_end, front=TimberLongFace.FRONT, top=TimberLongFace.RIGHT), SCARF, SCARF)
+    joint = CUT(_arrangement(timber1, timber2, timber1_end, front=TimberLongFace.FRONT, top=TimberLongFace.RIGHT), SCARF, SCARF / 2)
     assert set(joint.cuttings) == {"timber1", "timber2"} and not joint.jointAccessories
     in1, in2 = _solids(timber1, timber2, joint, timber1_end)
     front, back = H / 4, -H / 4
@@ -88,23 +88,23 @@ def test_the_halves_cross_and_both_timbers_take_the_same_cut(timber1_end):
 def test_front_and_top_faces_pick_the_halving_plane_and_the_tips():
     """With them unset, front is FRONT and top is FRONT.rotate_right(); set, they turn the cut with them."""
     timber1, timber2 = _timbers()
-    in1, _ = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2), SCARF, SCARF), TimberEnd.TOP)
+    in1, _ = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2), SCARF, SCARF / 2), TimberEnd.TOP)
     default_top = TimberLongFace.FRONT.rotate_right()
     turned = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2, front=TimberLongFace.FRONT, top=default_top),
-                                           SCARF, SCARF), TimberEnd.TOP)[0]
+                                           SCARF, SCARF / 2), TimberEnd.TOP)[0]
     for point in ((-inches(1), W / 2 - INSET, H / 4), (-inches(1), -W / 2 + INSET, H / 4), (-inches(1), W / 2 - INSET, -H / 4)):
         assert in1(*point) == turned(*point)
     # Front RIGHT (+x), top BACK (-y): the front half is +x, and its tip is at the -y edge.
     in1, _ = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2, front=TimberLongFace.RIGHT, top=TimberLongFace.BACK),
-                                           SCARF, SCARF), TimberEnd.TOP)
+                                           SCARF, SCARF / 2), TimberEnd.TOP)
     assert in1(-inches(1), W / 4, -H / 2 + INSET) and not in1(-inches(1), W / 4, H / 2 - INSET)
     assert in1(-inches(1), -W / 4, H / 2 - INSET) and not in1(-inches(1), -W / 4, -H / 2 + INSET)
 
 
-def test_valley_position_moves_the_joint_in():
+def test_joint_center_moves_the_joint_in():
     timber1, timber2 = _timbers()
     back = inches(2)
-    in1, in2 = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2), SCARF, SCARF + back), TimberEnd.TOP)
+    in1, in2 = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2), SCARF, SCARF / 2 + back), TimberEnd.TOP)
     assert not in1(-back / 2, scalar(0), H / 4) and in2(-back / 2, scalar(0), H / 4)
     assert in1(-SCARF - back - inches(1, 2), scalar(0), H / 4)
 
@@ -114,23 +114,21 @@ def test_parameter_validation():
     with pytest.raises(ValueError):
         CUT(_arrangement(timber1, timber2), scalar(0), SCARF)
     with pytest.raises(ValueError):
-        CUT(_arrangement(timber1, timber2), SCARF, SCARF - inches(1))
-    with pytest.raises(ValueError):
-        CUT(_arrangement(timber1, timber2, front=TimberLongFace.FRONT, top=TimberLongFace.BACK), SCARF, SCARF)
+        CUT(_arrangement(timber1, timber2, front=TimberLongFace.FRONT, top=TimberLongFace.BACK), SCARF, SCARF / 2)
     off_axis1, off_axis2 = _timbers(timber2_shift=create_v3(0, inches(1), 0))
     with pytest.raises(ValueError, match="coaxial"):
-        CUT(_arrangement(off_axis1, off_axis2), SCARF, SCARF)
+        CUT(_arrangement(off_axis1, off_axis2), SCARF, SCARF / 2)
     small = create_timber(length=inches(30), size=create_v2(W, H - inches(1)), bottom_position=create_v3(-inches(12), 0, 0),
                           length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="small")
     with pytest.raises(ValueError, match="matched"):
-        CUT(_arrangement(timber1, small), SCARF, SCARF)
+        CUT(_arrangement(timber1, small), SCARF, SCARF / 2)
 
 
 def test_print_clearance_exports_whole_timbers():
     """Timber1's scarf and halving faces take the clearance; both exports stay one watertight piece."""
     from kumiki.blueprint import _cut_timber_to_trimesh
     timber1, timber2 = _timbers()
-    joint = CUT(_arrangement(timber1, timber2), SCARF, SCARF)
+    joint = CUT(_arrangement(timber1, timber2), SCARF, SCARF / 2)
     volumes = {}
     for timber in (timber1, timber2):
         cut = CutTimber.from_joints(timber, [joint])
@@ -143,3 +141,14 @@ def test_print_clearance_exports_whole_timbers():
         volumes[timber.ticket.path] = (plain.volume, loose.volume)
     assert volumes["timber1"][1] < volumes["timber1"][0]
     assert volumes["timber2"][1] == pytest.approx(volumes["timber2"][0], rel=1e-9)
+
+
+def test_joint_is_centered_on_timber1_end_by_default():
+    """With no center given each timber reaches half the scarf past timber1's end or short of it."""
+    timber1, timber2 = _timbers()
+    in1, in2 = _solids(timber1, timber2, CUT(_arrangement(timber1, timber2), SCARF), TimberEnd.TOP)
+    for y in (H / 4, -H / 4):
+        assert in1(-SCARF / 2 - inches(1, 4), scalar(0), y) and not in2(-SCARF / 2 - inches(1, 4), scalar(0), y)
+        assert not in1(SCARF / 2 + inches(1, 4), scalar(0), y) and in2(SCARF / 2 + inches(1, 4), scalar(0), y)
+        # Halfway across the face each half's seam is at the joint's center.
+        assert in1(-inches(1, 4), scalar(0), y) and in2(inches(1, 4), scalar(0), y)

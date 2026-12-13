@@ -12,19 +12,66 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- `cut_practice_four_sided_gooseneck_with_stubs_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
-  a gooseneck on every face, sliding together across the section's diagonal, with optional stubs at the long edges. Also `cut_basic_practice_...`,
-  and the aliases `cut_shiho_kama_tsugi` and `cut_四方鎌継ぎ`.
+- Japanese name aliases that keep `practice_` and the arrangement postfix, with `_joint` after a name that doesn't end in tsugi:
+  `cut_koshikake_kama_tsugi_on_aligned_timbers`, `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
+  `cut_oire_shiguchi_joint_on_face_aligned_timbers`, `cut_sage_kama_joint_on_face_aligned_timbers`,
+  `cut_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers`, `cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers`.
+  Each also in Japanese script and with a `cut_basic_` form.
+- Deprecated the Japanese aliases that don't follow that form; each names its replacement: the `_tsugi_joint_` ones
+  (`cut_kanawa_tsugi_joint_on_aligned_timbers`, `cut_koshikake_kama_tsugi_joint_on_aligned_timbers`), the ones without a postfix
+  (`cut_kanawa_tsugi`, `cut_shiho_isuka_tsugi`, `cut_箱相欠き車知栓仕口`), `cut_ari_shiguchi` / `cut_蟻仕口`, and the
+  `cut_hako_aikaki_shachi_sen_shikuchi` spelling.
+- `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers` (隠し金輪継ぎ / Kakushi Kanawa Tsugi): a kanawa tsugi
+  whose scarf turns a corner, so it shows on the front and top faces and the other two show one square line. Timber1 is the
+  tongue and timber2 houses it; the peg hole is blind. Also `cut_basic_practice_...`, and the aliases
+  `cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers` and `cut_practice_隠し金輪継ぎ_on_aligned_timbers`.
+- `cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers` (隅二方鎌継ぎ / Sumi Niho Kama Tsugi):
+  one gooseneck running through the timber from long edge to long edge, sliding together along that diagonal, with optional dadoes
+  at the other two long edges. Also `cut_basic_practice_...`, and the aliases `cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers`
+  and `cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers`.
+- `cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers` (四方鎌継ぎ / Shiho Kama Tsugi):
+  a gooseneck on every face, sliding together across the section's diagonal, with optional dadoes at the long edges. Also `cut_basic_practice_...`,
+  and the aliases `cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers` and `cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers`.
 - `extrude_profile_obliquely` in the shavings: convex polygons drawn on one plane and swept along a direction not square to it.
 - `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers` (いすか継ぎ / Isuka Tsugi):
   a scarf halved through its thickness with each half cut on the opposite diagonal. Also `cut_basic_practice_...`,
-  and the aliases `cut_isuka_tsugi` and `cut_いすか継ぎ`.
+  and the aliases `cut_practice_isuka_tsugi_on_coaxial_matched_timbers` and `cut_practice_いすか継ぎ_on_coaxial_matched_timbers`.
 - Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
+- `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
+  (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
 
 #### Changed
 - Renamed `cut_uniform_finger_splice_joint` to `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers`; the old name is deprecated.
+- Symmetric splices are located by their center, as the kanawa tsugi is: `joint_center_relative_to_timber1_end`, the distance from
+  timber1's end inward to the middle of the joint, default 0.
+  - `cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` and
+    `cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers`: replaces
+    `timber1_valley_position_from_timber1_end` (the center is that less half of `scarf_length`). Their basic versions now center the
+    scarf on timber1's end.
+  - `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`: replaces
+    `timber1_shoulder_position_from_timber1_end` (the center is that less half of `lap_length`). The default moves from timber1's
+    tenon tip at its end to the lap centered on its end.
+  - `cut_plain_splice_lap_joint_on_aligned_timbers`: new keyword `joint_center_relative_to_timber1_end`;
+    `top_lap_shoulder_position_from_top_lap_shoulder_timber_end` is deprecated and now optional.
+  - `cut_plain_butt_splice_joint_on_aligned_timbers`, `cut_uniform_finger_splice_joint` and `cut_basic_finger_splice_joint`:
+    new keyword `joint_center_relative_to_timber1_end`; `splice_point` is deprecated. With neither, the joint is still at the
+    midpoint between the two timber ends.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
+
+### kigumi
+
+#### Changed
+- Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
+  labeled Back button at the header's right.
+- The prompt-here box has a close button (×) at its top right.
+- Agent panel: a request shows a pill for what it was sent with (the selection of a prompt-here request, or its images); a
+  click on the pill shows it. Images stay viewable in a conversation opened again.
+- Phone layout: the open agent sheet has a handle at its top: dragged, the sheet is made taller or shorter (dragged to the
+  bottom, it folds); tapped, it goes as tall as it can, or back.
+
+#### Fixed
+- Phone layout: the agent sheet opened again is where it was left, with the jump-to-latest button if that is not the end.
 
 ## [kumiki 0.9.16] - 2026-12-10
 
