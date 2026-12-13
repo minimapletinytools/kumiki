@@ -238,37 +238,74 @@ The best way to add drawings to to manually add them in code. Examples:
 - `patterns/structures/12x16_shed.py` for a large one whose views follow its joints
 - `hidden_structures/cat_corner_cot.py` for a large one with helpers):
 
-#### What to draw
+#### What Timbers to draw
 
-- **One drawing per distinct piece.** `match_timbers(frame.cut_timbers)` groups identical, turned and mirrored pieces; draw the representative and put the count in the drawing's name ("Rafter ×7"). Viewport labels are not printed on the sheet, so a count belongs in the drawing's name.
-- **An overview sheet**: `View.world("front")`, `"right"` and `"top"` of the members (leave boards out), with the overall sizes and the heights that matter, from the ground.
-- **Only views that show something**: a long face for each face mortises open on, a face that peg holes open on if no other view looks into them, and an end view at 1:2 for a tenon's section. Not a fixed set of four.
-- **A scale that fits**: the largest standard scale that fits the piece's length in its column. On a long, slender piece the dimensions across a face get cramped; a detail view of the joint at a larger scale reads better.
+Drawings are made from Timber selections. A typical set of drawings include:
 
-#### Picking dimensions
+- **One drawing per distinct piece.** `match_timbers(frame.cut_timbers)` groups identical, turned and mirrored pieces; draw the representative and put the count in the drawing's name ("Rafter ×7"). 
+- **An overview sheet**: `View.world("front")`, `"right"` and `"top"` of the members, with the overall sizes and the heights that matter, from the ground.
+- **A sheet per slice**: Timbers may be grouped into slices which typically sets of coplanar timbers. These slices are similar to the full frame overview sheet but give more detail than a single overview sheet can.
 
-- **One datum per piece**: its bottom end, or its bottom shoulder where a tenon takes the end. Every position along the piece is measured from it (baseline, not chained, so errors don't add up).
-- **Locate, then size.** A mortise gets its start from the datum and its length on its own; a tenon its length from its shoulder; the piece its overall length once.
-- **Along and across.** A mortise or peg hole needs where it is along the piece and where it is across the face: across from the reference face beside the viewed face, to the mortise's nearer long wall or the hole's centre.
-- **Measure to the near side**, so a dimension never crosses the feature: a reference face to the tenon's or mortise's wall nearest it. Find that wall by its geometry; a joint names its walls in its own frame, which can face either way on the timber.
-- **Say each value once.** A piece's second view leaves the overall and tenon sizes to the first, an offset two features share is given once, and a zero (a barefaced tenon, a feature flush with a face) isn't given.
-- **A row of like features chains** along one lane, each from the one before (rafter housings in a plate); the first one's size stands for all.
-- **Name features through the joint**: keep the joints the frame code makes (return them by name) so a drawing can say `joint.feature(MortiseAndTenonFeatures.MORTISE_LEFT, on=post)`. Where a joint only has positional names (`side.0`), pick the walls by their geometry, e.g. the two that cross the timber.
-- **A plane at a slope** has no distance from a square end. Measure where it meets the faces: in the view that sees the slope, its long and short points, `cut.edge(shoulder, cut.face(side))` with the faces either side; in a view that doesn't, its line across that face, `cut.edge(shoulder, cut.face(viewed_face))`. A sloped member's mortises are measured the same way, at their mouths.
-- **Peg holes** are measured in the view that looks into them, to a round hole's `PEG_HOLE_AXIS` or a square hole's `PEG_HOLE_CENTERPLANE_LEFT_RIGHT` / `_FRONT_BACK` (the one crossing the piece for along, the other for across).
+##### measuring modes
 
-#### Placing dimensions
+when measuring a series of features along 1 axis, measurements can be placed in one of the following ways:
+- from one feature: all measurements taken from one point, often the timber end sholuder, but other features could be used too
+- ladder: from the previous 
 
-- **A side for each kind**: positions from the datum below the work; sizes (a mortise's length, a tenon's) above; positions across the face on the left or right, whichever end of the piece the feature is nearer.
-- **Lanes nest**: the shortest on lane 1, each longer one a lane further out, so their lines never cross. Overall lengths go outermost.
-- **Short dimensions can share a lane** where they sit at different places along the piece (each mortise's length on lane 1 above). A long dimension never shares a lane with short ones on its side: it would run over them.
-- **A chain shares one lane.**
-- **End views**: the tenon's size below and right on lane 1, its offsets from the reference faces on lane 2. Offsets from a timber's long face currently land on the work in an end view, whichever side they're given.
+when measuring parallel timbers in a slice, measurements can be done in one of the following ways
+- centerline to centerline
+- edge to same edge
+- inside/outside edge to inside/outside edge
 
-#### Checking a drawing
 
-- **Every dimension resolves.** Kigumi lists one that can't be measured (two features not parallel, a feature not on the piece) rather than drawing it.
-- **`unknown_features(frame, drawing)`** (`kumiki.drawings.auto_drawings`) asks the feature solver what a one-piece drawing leaves unknown. It solves from the piece's bottom end and its stock (long faces and centerplanes, which come to size from the cut list), keeps square what is square and what a view shows lined up, adds every dimension in each view, and returns each required feature that could still move: `free` is how many ways, `seen` whether one of the drawing's views can see it to dimension.
+
+##### slice and overview drawing requirements
+
+- a typical slice drawing will contain front, side, top views, and a perspective view
+- measure each set of parallel timbers from centerline to centerline, or edge to same edge,
+- if there are only 2 timbers in the series being measured, then inside/outside edge to inside/outside edge is appropriate
+- for edge to edge measurements, if there are multiple valid choices, bias towards edges adjacent to reference faces.
+- roof pitches are typically measured from a horizontal axis, you'll have to pick a horizontal timber to serve as that axis, or a vertical one if no horizontal one exists
+- a slice drawing should ensure that all timbers can be positioned meaning
+    - every team in every series of parallel timber has its position in that dimension measured to something
+    - every timber end is either flush with the bottom, butting against another timber, or has its length marked
+    - every angled series of timbers has one measurement against a horizonal or vertical timber
+
+##### single timber drawing requirements
+- a typical timber drawing will contain 2-4 views of the timber horizontally on each of its long faces
+- optionally, place 1 3d view of the timber in a right side collumn viewport
+- end face views are only needed if they contain measurements that can't be taken from the long face views
+- size viewports so that the timber is well sized but there is still space to place measurements
+- position viewports so as not to waste too much space, e.g. horizontal long timber views can be stacked vertically whereas on end views can be placed horizontally. Try a few configurations to find something that looks nice.
+
+##### joint feature measurement placement
+
+###### mortise and tenons
+- mortise and tenon measurements should alwasy have their length/width/depth measured directly on the mortise/timber prism CSG, rather than inferred from measuring the 2 sides of the prism from another feature
+- a timber will often contain a series of mortises along its length
+    - by default these mortise can have their length position marked in a ladder always from the same edge
+    - marking from center to center is also ok
+    - marking from one feature is also ok
+- mortises can have their lateral position marked from the reference face of the timber
+    - by default, to the closest edge to the reference face
+    - center to center is also ok
+    - never measure to the opposite side of the mortise from the reference face
+- tenons are always have their closer face marked from the reference face
+    - never measure to the opposite side of the tenon from the reference face
+- for other joint types, measure all features from the reference face and single nearby feature such as a shoulder plane
+
+###### peg holes
+- peg holes positions are always measured from their centers to a nearby feature
+- alwasy mark peg hole sizes directly on the peg hole prism CSG rather than inferred from measuring the 2 sides of the prism from another feature
+- if there are multiple peg holes of the same size, only one needs its size marked
+- peg holes on tenons can be marked relative to the tenon
+- peg holes on tenons that are clearly centered laterally do not need to be measured
+
+###### general guidance
+- angles should be marked from a nearby feature
+
+###### checking for completeness
+Use **`unknown_features(frame, drawing)`** (`kumiki.drawings.auto_drawings`) to ask the feature solver what features in the drawing are still unknown.
 
   ```python
   from kumiki.drawings.auto_drawings import unknown_features
@@ -278,12 +315,25 @@ The best way to add drawings to to manually add them in code. Examples:
               print(drawing.name, gap.handle.feature.name, gap.free, "" if gap.seen else "(not in a view)")
   ```
 
-  Expect some left over: a mortise's depth (no face view shows it), a tenon centred by convention rather than dimensioned from a face, repeated features sized once. A peg hole's own walls are left out: it is bored to the peg's size.
-- **Then look at the sheets.**
+- If using this for a slice drawing, you only need to pass in the timber end cuts, shoulder planes, and perfect timber within long faces as features to be known. 
+- typically every feature in a drawing should be known
+- depending on the context, some features do not need to be known, for example if:
+    - it can be inferred from similar feature measurements in the drawnig
+    - it can be inferred from another drawing
+    - it's a purely decorative feature
+
+#### Placing measurements
+
+- **A side for each kind**: positions from the datum below the work; sizes (a mortise's length, a tenon's) above; positions across the face on the left or right, whichever end of the piece the feature is nearer.
+- **Lanes nest**: the shortest on lane 1, each longer one a lane further out, so their lines never cross. Overall lengths go outermost.
+- **Short dimensions can share a lane** where they sit at different places along the piece (each mortise's length on lane 1 above). A long dimension never shares a lane with short ones on its side: it would run over them.
+- **A chain shares one lane.**
+- **End views**: the tenon's size below and right on lane 1, its offsets from the reference faces on lane 2. Offsets from a timber's long face currently land on the work in an end view, whichever side they're given.
+
 
 ### Automatic Drawings
 
-Deprecated: `with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing` (`kumiki.drawings.auto_drawings`) generate drawings, but don't use them in new frames. Draw by hand instead.
+DEPRECATED: `with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing` (`kumiki.drawings.auto_drawings`) generate drawings, but don't use them in new frames. Draw by hand instead.
 
 ### Deferring drawing generation and other slow work.
 

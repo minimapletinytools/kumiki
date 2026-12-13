@@ -128,6 +128,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
         'example_basic_mortise_and_tenon_joint': 'mortise-and-tenon',
         'example_basic_tongue_and_fork_joint': 'tongue-and-fork',
         'example_basic_lapped_gooseneck_joint': 'lapped-gooseneck',
+        'example_basic_lapped_dovetail_joint': 'lapped-dovetail',
         'example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint': 'kanawa-tsugi',
         'example_basic_dropin_dovetail_butt_joint': 'drop-in-dovetail',
         'example_basic_blind_dadoed_and_rebated_scarf_joint': 'kakushi-kanawa-tsugi',
@@ -139,7 +140,9 @@ def test_published_drawings_cover_the_reviewed_patterns():
     definitions = ast.parse(Path(basic_joints_patterns.__file__).read_text())
     basic = {fn.name for fn in definitions.body if isinstance(fn, ast.FunctionDef)
              and any(isinstance(d, ast.Call) and ast.unparse(d.func) == 'pattern' for d in fn.decorator_list)}
-    omitted = {'basic_multi_cross_lap', 'example_basic_mitered_and_keyed_lap_joint', 'roundover'}
+    # The lapped dovetail without its stub tenon shares the stub-tenoned one's drawing.
+    omitted = {'basic_multi_cross_lap', 'example_basic_mitered_and_keyed_lap_joint', 'roundover',
+               'example_basic_lapped_dovetail_joint_without_stub_tenon'}
     assert basic - omitted == set(pilots) | {fn.__name__ for fn, *_ in CATALOG if fn.__module__ == basic_joints_patterns.__name__}
     assets = {file.stem for file in OUT.glob('*.svg')}
     assert assets == set(pilots.values()) | {slug for _, slug, *_ in CATALOG}

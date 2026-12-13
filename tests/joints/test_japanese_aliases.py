@@ -7,6 +7,7 @@ import kumiki
 
 ALIASES = {
     "cut_lapped_gooseneck_joint_on_aligned_timbers": ("腰掛鎌継ぎ", "koshikake_kama_tsugi"),
+    "cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers": ("腰掛目違い蟻継ぎ", "こしかけめちがいありつぎ", "koshikake_mechigai_ari_tsugi"),
     "cut_dropin_dovetail_butt_joint_on_face_aligned_timbers": ("蟻落し", "ari_otoshi"),
     "cut_dropin_housed_butt_joint_on_face_aligned_timbers": ("大入れ仕口", "oire_shiguchi"),
     "cut_nuki_end_joint_on_face_aligned_timbers": ("下げ鎌", "sage_kama", "落とし鎌", "otoshi_kama"),

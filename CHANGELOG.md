@@ -12,6 +12,15 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_nuki_end_joint_on_face_aligned_timbers` also answers to `cut_otoshi_kama_joint_on_face_aligned_timbers`,
+  `cut_落とし鎌_joint_on_face_aligned_timbers` and `cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers`,
+  each with a `cut_basic_` form.
+
+## [kumiki 0.9.17 / kigumi 0.9.18] - 2026-12-13
+
+### kumiki
+
+#### Added
 - `kumiki.viewer.joint_faces.joint_face_triangles`: which triangles of a cut timber's mesh are not on its uncut surface.
 - Japanese name aliases that keep `practice_` and the arrangement postfix, with `_joint` after a name that doesn't end in tsugi:
   `cut_koshikake_kama_tsugi_on_aligned_timbers`, `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
@@ -40,15 +49,18 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
 - `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
-- `cut_nuki_end_joint_on_face_aligned_timbers` also answers to `cut_otoshi_kama_joint_on_face_aligned_timbers`,
-  `cut_落とし鎌_joint_on_face_aligned_timbers` and `cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers`,
-  each with a `cut_basic_` form.
+- `cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers` (腰掛目違い蟻継ぎ / Koshikake Mechigai Ari Tsugi): the lapped gooseneck
+  with a plain dovetail for its tongue, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`. Also `cut_basic_...`,
+  `cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers` (no stub tenon), the aliases
+  `cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers`, `cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers` and
+  `cut_こしかけめちがいありつぎ_on_face_aligned_timbers`, and the patterns `splice/lapped_dovetail_splice_joint/...`.
 
 #### Deprecated
 - `cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers` and `cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers`: the old names of the kanawa tsugi. Use
   `cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers` and `cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`.
 
 #### Changed
+- Renamed `cut_uniform_finger_splice_joint` to `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers`; the old name is deprecated.
 - `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`: new `rebated_shoulder_width` (the peg hole's width
   along the scarf; unset, `rebated_shoulder_depth`, a square hole) and `top_dado_width` (the tip tongues' thickness as seen on
   the top face; unset, the front dado width). With a hole that is not square, the peg is a `CSGAccessory`, not a `Peg`.
@@ -81,7 +93,16 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Added
+- The explorer's filter is a fuzzy search: every word must be found, in any order; a row is also found by its file, its pattern path, its tags and its names in other languages; by the first letters of its words ("kkt" for kakushi kanawa tsugi); and with one typo in a word of four letters or more.
 - Options › geometry › joints: "shade joint faces" draws every face a joint cut in a second colour, apart from the timber's own faces.
+- The agent, and agents over MCP, can export a view's frame or one timber of it with an `export` tool: STL, 3MF, OBJ or STEP,
+  with print clearance and scale. On the desktop it returns the files written; in the browser they download.
+- In the browser, an export downloads under its frame's name (`my_frame.stl`, `my_frame-post.stl`), several files as one .zip,
+  and says "Downloaded …". STEP isn't offered there, where it can't be written.
+- Skills: one in `docs/skills/kumiki-<name>/` ships with kumiki's docs, and Kigumi can carry its own (`kigumi-*`). Kigumi copies them into a
+  project's `.claude/skills/` and `.agents/skills/`, touching only the folders it manages; `kumiki_source` lists them, and each is served
+  as an MCP prompt.
+- `kumiki_source` reads the docs Kigumi carries when no project is open.
 
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
@@ -94,6 +115,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - Phone layout: the agent sheet opened again is where it was left, with the jump-to-latest button if that is not the end.
+- A measurement just made is drawn straight away, not only once the runner has answered.
+- A sliding dimension set off in a lane keeps its anchors on its features while it is dragged.
 
 ## [kumiki 0.9.16] - 2026-12-10
 

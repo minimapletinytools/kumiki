@@ -129,6 +129,8 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 | `cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(tenon_timber: TimberLike, mortise_timber: TimberLike, tenon_end: TimberEnd) -> Joint` | |
+| `cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | no stub tenon |
 | `cut_basic_lapped_gooseneck_joint_on_aligned_timbers(gooseneck_timber: TimberLike, receiving_timber: TimberLike, receiving_timber_end: TimberEnd, gooseneck_timber_face: TimberLongFace) -> Joint` | |
 | `cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(arrangement: ButtJointTimberArrangement, *, receiving_timber_shoulder_inset: Numeric=scalar(0)) -> Joint` | |
 | `cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(housed_timber: TimberLike, receiving_timber: TimberLike, housed_timber_end: TimberEnd, housed_timber_face: TimberLongFace, receiving_timber_shoulder_inset: Numeric=scalar(0)) -> Joint` | |
@@ -159,7 +161,7 @@ This is not the complete list of joints. Search patterns to find joints not list
 | [Basic box corner](../patterns/basic_joints_patterns.py) | `cut_basic_finger_corner_joint(arrangement)` sizes equal fingers from the average board thickness. |
 | [Basic finger splice](../patterns/basic_joints_patterns.py) | `cut_basic_finger_splice_joint(arrangement, *, splice_point=None)` uses an overlap twice the fitted finger width. |
 | [Box corner](../patterns/corner/finger_corner_joint_patterns.py) | `cut_uniform_finger_corner_joint(arrangement, finger_count=None, *, finger_width=None)` (alias `cut_box_corner_joint`). Depth follows the mating piece. |
-| [Finger splice](../patterns/splice/finger_splice_joint_patterns.py) | `cut_uniform_finger_splice_joint(arrangement, finger_length, finger_count=None, *, finger_width=None, taper_angle=atan(1/8), splice_point=None)`. The point locates the middle of the overlap in world space. Use a zero angle for straight fingers. |
+| [Finger splice](../patterns/splice/finger_splice_joint_patterns.py) | `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(arrangement, finger_length, finger_count=None, *, finger_width=None, taper_angle=atan(1/8), splice_point=None)`. The point locates the middle of the overlap in world space. Use a zero angle for straight fingers. |
 
 For the explicitly sized cutters, pass either `finger_count` or `finger_width`. Omitting both gives five equal fingers across the two members. Fixed widths start at the arrangement’s front face, where timber 1 keeps the first finger. Any remainder forms the last finger at the opposite face. For a tapered splice, the specified width is measured halfway along the overlap.
 

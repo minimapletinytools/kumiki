@@ -151,6 +151,34 @@ app.whenReady().then(async () => {
         await sleep(1500);
         await shot('frame');
 
+        // Exports download, named after the frame: one file as it is, several as one .zip. STEP isn't offered.
+        const exportsOf = async (act) => {
+            const before = downloaded.length;
+            await js(act);
+            const deadline = Date.now() + 60000;
+            while (downloaded.length === before && Date.now() < deadline) await sleep(300);
+            return downloaded.slice(before).map((one) => path.basename(one.target));
+        };
+        const offered = await js(`({ stl: !!${view}.getElementById('export-format-stl-toggle'),
+            step: !!${view}.getElementById('export-format-step-toggle'), install: !!${view}.getElementById('install-cadquery-ocp-btn') })`);
+        check('the export options offer STL and not STEP, which the browser cannot write',
+            offered.stl && !offered.step && !offered.install, JSON.stringify(offered));
+        const single = await exportsOf(`${view}.getElementById('export-files-btn').click()`);
+        const said = await js(`document.body.innerText.includes('Downloaded my_cute_frame.stl')`);
+        check('exporting the frame downloads one STL named after it, and says so', single.join() === 'my_cute_frame.stl' && said === true,
+            `${single.join()}, said ${said}`);
+        const several = await exportsOf(`(() => { const doc = ${view}; doc.getElementById('export-individual-toggle').click();
+            doc.getElementById('export-files-btn').click(); })()`);
+        const zipped = several.join() === 'my_cute_frame.zip'
+            ? execFileSync('unzip', ['-Z1', path.join(downloads, 'my_cute_frame.zip')], { encoding: 'utf8' }).trim().split('\n') : [];
+        check('with a file per timber as well, they download as one .zip', zipped.includes('my_cute_frame.stl') && zipped.length > 4,
+            `${several.join()}: ${zipped.length} files`);
+        await js(`${view}.getElementById('export-individual-toggle').click()`);
+        const frameFile = frameRow.replace(/^frame-file:workspace:/, '');
+        const timberOnly = await exportsOf(`window.kigumiShell.send({ type: 'shell:command', command: 'run',
+            args: ['kigumi.automationExport', { filePath: ${JSON.stringify(frameFile)}, format: 'stl', timber: 'Left Side' }] })`);
+        check("the agent's export of one timber downloads it", timberOnly.join() === 'my_cute_frame-Left Side.stl', timberOnly.join());
+
         // Saved in the code editor: the frame file changes, which reaches the browser's copy.
         const filePath = frameRow.replace(/^frame-file:workspace:/, '');
         await js(`window.kigumiShell.send({ type: 'shell:command', command: 'run', args: ['kigumi.openFileSource', ${JSON.stringify(filePath)}] })`);
@@ -378,14 +406,16 @@ app.whenReady().then(async () => {
         await js("document.querySelector('#status-workspace').click()");
         await wait("!document.querySelector('#status-workspace') || document.querySelector('#status-workspace').textContent !== 'Shed'", 30000);
 
+        const earlier = downloaded.length;
         await js("document.querySelector('.web-project .web-project-action').click()");
         const deadline = Date.now() + 10000;
-        while (Date.now() < deadline && downloaded.length === 0) await sleep(200);
+        while (Date.now() < deadline && downloaded.length === earlier) await sleep(200);
         let names = [];
-        if (downloaded[0] && downloaded[0].state === 'completed') {
+        const projectZip = downloaded[earlier];
+        if (projectZip && projectZip.state === 'completed') {
             names = JSON.parse(execFileSync('python3', ['-c',
                 'import json,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(json.dumps(z.namelist()))',
-                downloaded[0].target]).toString());
+                projectZip.target]).toString());
         }
         check('Export .zip downloads the project', names.includes('Shed/my_cute_frame.py'), JSON.stringify(names));
 

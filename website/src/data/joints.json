@@ -201,7 +201,19 @@
     "kind": "main",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_lapped_gooseneck_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_gooseneck_joint.py#L37"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_stub_tenoned_extruded_profile_joints.py#L261"
+  },
+  {
+    "id": "lapped-dovetail",
+    "exploded": true,
+    "function": "cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
+    "signature": "cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    dovetail_small_width: Union[float, int],\n    dovetail_angle: Union[float, int],\n    dovetail_length: Union[float, int],\n    lap_length: Union[float, int] = 0.0,\n    dovetail_lateral_offset: Union[float, int] = 0.0,\n    dovetail_depth: Union[float, int, NoneType] = None,\n    stub_tenons: Optional[kumiki.joints.workshop.splice.splice_lap_stub_tenon_parameters.SpliceLapStubTenonParameters] = None,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_stub_tenoned_extruded_profile_joints.py#L328"
   },
   {
     "id": "kanawa-tsugi",
@@ -410,13 +422,13 @@
   {
     "id": "finger-splice",
     "exploded": true,
-    "function": "cut_uniform_finger_splice_joint",
-    "signature": "cut_uniform_finger_splice_joint(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    finger_length: Union[float, int],\n    finger_count: int | None = None,\n    finger_width: Union[float, int, NoneType] = None,\n    taper_angle: Union[float, int] = 0.12435499454676144,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n    joint_center_relative_to_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "function": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
+    "signature": "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    finger_length: Union[float, int],\n    finger_count: int | None = None,\n    finger_width: Union[float, int, NoneType] = None,\n    taper_angle: Union[float, int] = 0.12435499454676144,\n    splice_point: Optional[kumiki.rule.Matrix] = None,\n    joint_center_relative_to_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_finger_splice_joint",
     "family": "finger",
     "kind": "variant",
     "arrangement": "splice",
-    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L14"
   },
   {

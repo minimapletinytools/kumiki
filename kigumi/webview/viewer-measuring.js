@@ -124,6 +124,7 @@ export const MeasuringMixin = (Base) => class extends Base {
         const kind = KigumiMeasurements.kindWire(
             (kinds && kinds[0]) || null, this.measurementSpace);
         this.undoStacks.suspend(false);
+        this._showUntilArrival(this._previewMeasurementForDisplay());
         this._measurePreview = null;
         // The feature selection has served its purpose; the measurement it made
         // takes its place, so the kind can be changed in the moment you want to
@@ -675,6 +676,8 @@ export const MeasuringMixin = (Base) => class extends Base {
         const was = this._measurementOffset(measure);
         const wasPlacement = measure.placement || { offset: was };
         const startAlong = this._measurementAlong(measure);
+        const range = KigumiMeasurements.slideRange(
+            measure.extents, { a: measure.a.at, b: measure.b.at }, measure.slide);
         const start = { x: event.clientX, y: event.clientY };
         let moved = false;
 
@@ -699,8 +702,14 @@ export const MeasuringMixin = (Base) => class extends Base {
                 if (along === null) {
                     return;
                 }
-                // Kept where it was set off from its features (a code lane, say): only `along` moves.
-                this._draggingMeasurement = { viewportId, measureKey, offset: was === null ? 0 : was, along };
+                // On its features while the pointer is beside them, and set off from their end past it.
+                const placed = KigumiMeasurements.slidePlacementForPointer(
+                    { along: startAlong, offsetPx: was === null ? MEASUREMENT_OFFSET_PX : was * run.perWorld },
+                    { x: moveEvent.clientX - start.x, y: moveEvent.clientY - start.y }, run.slide, run, range);
+                // Features with no end to stop at: kept set off as it was, and only `along` moves.
+                this._draggingMeasurement = placed
+                    ? { viewportId, measureKey, ...placed }
+                    : { viewportId, measureKey, offset: was === null ? 0 : was, along };
                 this.renderMeasurements();
                 return;
             }
@@ -785,6 +794,19 @@ export const MeasuringMixin = (Base) => class extends Base {
                 this.renderMeasurements();
             }
         }, MEASUREMENT_SETTLE_MS);
+    }
+
+    /** Keep a measurement just made on screen, as it was offered, until the drawings come back with it. */
+    _showUntilArrival(offered) {
+        const arriving = offered ? { measure: offered, viewportId: this.selectionManager.scope } : null;
+        this._arrivingMeasurement = arriving;
+        if (arriving) {
+            setTimeout(() => {
+                if (this._arrivingMeasurement === arriving) {
+                    this._arrivingMeasurement = null;
+                }
+            }, MEASUREMENT_SETTLE_MS);
+        }
     }
 
     /** Measure an angle on the other side of the corner: its supplement. */
@@ -980,6 +1002,11 @@ export const MeasuringMixin = (Base) => class extends Base {
 
         // Last, and over the rest: what is being made now is what you are
         // looking at.
+        const arriving = this._exportingDrawing ? null : this._arrivingMeasurement;
+        const arrivingIn = arriving && this.viewports.find((one) => one.id === arriving.viewportId);
+        if (arrivingIn) {
+            this._drawMeasurement(overlay, arrivingIn, pageRect, arriving.measure, { pending: true });
+        }
         const pending = this._exportingDrawing ? null : this._previewMeasurementForDisplay();
         if (pending) {
             // In the view the measurement is being made in, which is the selection's.

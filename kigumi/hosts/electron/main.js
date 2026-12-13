@@ -32,6 +32,7 @@ const { createModelList } = require('../../agent/models');
 const { SecureStorage } = require('./secure-storage');
 const { createProjectContext } = require('../../agent/project-context');
 const { mcpTools } = require('../../agent/agent');
+const { allSkills } = require('../../agent/kumiki-docs');
 const { createPromptQueue, waitForPromptTool } = require('../../agent/prompt-queue');
 const { createMcpService } = require('../../agent/mcp-service');
 const { RELEASES_URL, createUpdateChecker, downloadUrl } = require('./update-check');
@@ -941,6 +942,7 @@ async function start() {
     mcp = createMcpService({
         settings,
         tools: () => [...mcpTools(agentHost()), waitForPromptTool(promptQueue, { enabled: promptsToMcp })],
+        skills: () => allSkills(agentHost().kumikiDocs()),
         prompts: promptQueue,
         ready: () => Boolean(kigumiApp),
         version: packageJson.version,

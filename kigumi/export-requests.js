@@ -11,14 +11,19 @@ const { extractRunnerErrorDetails } = require('./runner-errors');
 
 const t = (key, params) => createTranslator(getHost().locale)(key, params);
 
-/** Returns where a session's exports go: kigumi_exports/<file name> in the project. */
-function exportDirectory(session) {
-    const projectRoot = session.projectRoot;
+const FORMATS = ['stl', '3mf', 'obj', 'step'];
+
+/** Returns the name a session's exports carry: its file's name, made safe for a file name. */
+function exportName(session) {
     const baseName = path.basename(session.filePath, path.extname(session.filePath));
-    const safeBaseName = (baseName || 'frame')
+    return (baseName || 'frame')
         .replace(/[^a-zA-Z0-9._-]+/g, '_')
         .replace(/^_+|_+$/g, '') || 'frame';
-    return path.join(projectRoot, 'kigumi_exports', safeBaseName);
+}
+
+/** Returns where a session's exports go: kigumi_exports/<file name> in the project. */
+function exportDirectory(session) {
+    return path.join(session.projectRoot, 'kigumi_exports', exportName(session));
 }
 
 /** A request's print clearance, in metres: a positive number, else 0. */
@@ -33,60 +38,97 @@ function scaleOf(message) {
     return Number.isFinite(scale) && scale > 0 ? scale : 1;
 }
 
-/** Exports the frame in one format; returns `{ format, writtenFiles, outputDir }`, or throws after saying so. */
-async function exportFrame(session, format, includeCombined = true, includeIndividuals = true, includeAccessories = true,
-    clearance = 0, scale = 1) {
-    if (!session.runnerSession) {
-        return;
+/** Whether the host's Python can export STEP at all (see host.js `stepExport`). */
+function stepExportOffered() {
+    return getHost().stepExport !== false;
+}
+
+/**
+ * Returns what exported `files` are called outside their folder, as [{ path, name }]: the whole
+ * frame's file (_combined.<format>) is `<frame>.<format>`, a member's is `<frame>-<its file name>`.
+ */
+function deliveryNames(frameName, files) {
+    return files.map((file) => {
+        const base = path.basename(file);
+        return { path: file, name: base.startsWith('_combined.') ? `${frameName}${path.extname(base)}` : `${frameName}-${base}` };
+    });
+}
+
+/**
+ * Hands exported `files` to the user where the host does that itself (the browser downloads them).
+ * Resolves to the download's file name, or null where the files stay in the project.
+ */
+async function deliver(session, files) {
+    const delivery = getHost().deliverExport;
+    if (!delivery || files.length === 0) {
+        return null;
     }
+    return delivery(deliveryNames(exportName(session), files), exportName(session));
+}
 
+/** Runs one runner export command; resolves to the files it wrote, and throws the runner's error. */
+async function runExport(session, command, payload) {
     await session.ensureRunnerSession();
-
-    const normalizedFormat = format === 'step'
-        ? 'step'
-        : format === '3mf'
-            ? '3mf'
-            : format === 'obj'
-                ? 'obj'
-                : 'stl';
     const outputDir = exportDirectory(session);
     fs.mkdirSync(outputDir, { recursive: true });
+    const result = await session.runnerSession.slotRequest(command, session.slotName, { ...payload, outputDir });
+    return Array.isArray(result && result.files) ? result.files : [];
+}
 
-    try {
-        const result = await session.runnerSession.slotRequest('export_frame', session.slotName, {
-            format: normalizedFormat,
-            outputDir,
-            includeCombined: Boolean(includeCombined),
-            includeIndividuals: Boolean(includeIndividuals),
-            includeAccessories: Boolean(includeAccessories),
-            clearance,
-            scale,
-        });
+/** What to add to a failed export's message: how to install what the format needs. */
+function installHint(format, message) {
+    if (format === 'step' && message.includes('cadquery-ocp')) return ' Install STEP support with: pip install cadquery-ocp';
+    if (format === '3mf' && message.includes('3MF export requires')) return ' Install 3MF support with: pip install lxml networkx';
+    return '';
+}
 
-        const writtenFiles = Array.isArray(result && result.files) ? result.files : [];
-        const formatLabel = normalizedFormat.toUpperCase();
-        session.log(`[export] Wrote ${writtenFiles.length} ${formatLabel} file(s) to ${outputDir}`);
-        return { format: normalizedFormat, writtenFiles, outputDir };
-    } catch (error) {
-        const details = extractRunnerErrorDetails(error);
-        const formatLabel = normalizedFormat.toUpperCase();
-        session.log(`[export] ${formatLabel} export failed: ${details.message}`, 'error');
-
-        const openOutputAction = t('message.action.openKigumiOutput');
-        const installHint = normalizedFormat === 'step' && details.message.includes('cadquery-ocp')
-            ? ' Install STEP support with: pip install cadquery-ocp'
-            : normalizedFormat === '3mf' && details.message.includes('3MF export requires')
-                ? ' Install 3MF support with: pip install lxml networkx'
-            : '';
-        const choice = await getHost().showMessage(
-            'error',
-            `Kigumi ${formatLabel} export failed: ${details.message}${installHint}`,
-            openOutputAction
-        );
-        if (choice === openOutputAction) {
-            session.channel.show(true);
+/**
+ * Exports a view's frame, or one `member` of it (a member key), in `formats`, without telling the
+ * user: for a caller that reports the result itself (the agent's export tool).
+ *
+ * Resolves to { files, outputDir, downloaded }: `downloaded` is the download's name where the host
+ * hands exports over itself, else null and `files` are where they were written. Throws when a
+ * format fails, or isn't one the host or a member export has.
+ */
+async function exportView(session, { formats = ['stl'], member = null, includeCombined = true, includeIndividuals = false,
+    includeAccessories = true, clearance = 0, scale = 1 } = {}) {
+    const wanted = [...new Set(formats.map((format) => String(format).toLowerCase()))];
+    const unknown = wanted.find((format) => !FORMATS.includes(format));
+    if (unknown || wanted.length === 0) {
+        throw new Error(`Unknown export format: ${unknown || '(none)'}. Use ${FORMATS.join(', ')}.`);
+    }
+    if (wanted.includes('step') && !stepExportOffered()) {
+        throw new Error('STEP export is not available here. Export STL, 3MF or OBJ, or use the desktop app for STEP.');
+    }
+    if (member && wanted.some((format) => format !== 'stl' && format !== 'step')) {
+        throw new Error('One timber exports as STL or STEP only.');
+    }
+    if (!session.runnerSession) {
+        throw new Error('The view has no runner.');
+    }
+    const files = [];
+    for (const format of wanted) {
+        try {
+            files.push(...await runExport(session, member ? 'export_member' : 'export_frame', member
+                ? { memberKey: member, format, clearance, scale }
+                : { format, includeCombined: Boolean(includeCombined), includeIndividuals: Boolean(includeIndividuals),
+                    includeAccessories: Boolean(includeAccessories), clearance, scale }));
+        } catch (error) {
+            const details = extractRunnerErrorDetails(error);
+            throw new Error(`${format.toUpperCase()} export failed: ${details.message}${installHint(format, details.message)}`);
         }
-        throw error;
+    }
+    session.log(`[export] Wrote ${files.length} file(s) to ${exportDirectory(session)}`);
+    return { files, outputDir: exportDirectory(session), downloaded: await deliver(session, files) };
+}
+
+/** Says an export failed, offering the log. */
+async function reportFailure(session, text) {
+    session.log(`[export] ${text}`, 'error');
+    const openOutputAction = t('message.action.openKigumiOutput');
+    const choice = await getHost().showMessage('error', `Kigumi ${text}`, openOutputAction);
+    if (choice === openOutputAction) {
+        session.channel.show(true);
     }
 }
 
@@ -95,7 +137,7 @@ async function exportFormats(session, message) {
     const formatsRaw = Array.isArray(message && message.formats) ? message.formats : [];
     const formats = [...new Set(formatsRaw
         .map((entry) => (typeof entry === 'string' ? entry.toLowerCase() : ''))
-        .filter((entry) => entry === 'stl' || entry === '3mf' || entry === 'obj' || entry === 'step'))];
+        .filter((entry) => FORMATS.includes(entry) && (entry !== 'step' || stepExportOffered())))];
 
     if (formats.length === 0) {
         void getHost().showMessage('warning', t('message.selectExportFormat'));
@@ -110,35 +152,31 @@ async function exportFormats(session, message) {
         void getHost().showMessage('warning', t('message.enableExportMode'));
         return;
     }
+    if (!session.runnerSession) {
+        return;
+    }
 
-    const allWrittenFiles = [];
+    const files = [];
     const failedFormats = [];
-    let outputDir = exportDirectory(session);
-
     for (const format of formats) {
         try {
-            const result = await exportFrame(
-                session,
-                format,
-                includeCombined,
-                includeIndividuals,
-                includeAccessories,
-                clearanceOf(message),
-                scaleOf(message),
-            );
-            if (result && Array.isArray(result.writtenFiles)) {
-                allWrittenFiles.push(...result.writtenFiles);
-                outputDir = result.outputDir || outputDir;
-            }
-        } catch (_error) {
+            files.push(...await runExport(session, 'export_frame', {
+                format, includeCombined, includeIndividuals, includeAccessories,
+                clearance: clearanceOf(message), scale: scaleOf(message),
+            }));
+        } catch (error) {
+            const details = extractRunnerErrorDetails(error);
             failedFormats.push(format.toUpperCase());
+            void reportFailure(session, `${format.toUpperCase()} export failed: ${details.message}${installHint(format, details.message)}`);
         }
     }
 
+    const downloaded = await deliver(session, files);
     const formatLabel = formats.map((entry) => entry.toUpperCase()).join(', ');
-    const summary = `Kigumi exported ${allWrittenFiles.length} file(s) across ${formatLabel} to ${outputDir}`;
+    const summary = downloaded
+        ? `Downloaded ${downloaded}`
+        : `Kigumi exported ${files.length} file(s) across ${formatLabel} to ${exportDirectory(session)}`;
     session.log(`[export] ${summary}`);
-
     if (failedFormats.length > 0) {
         void getHost().showMessage('warning', `${summary}. Failed: ${failedFormats.join(', ')}`);
     } else {
@@ -154,49 +192,30 @@ async function exportMember(session, message) {
     // memberKey/format always come from the context-menu UI (hardcoded 'stl'/'step'
     // buttons plus whichever member was right-clicked), so a malformed message here
     // indicates a webview bug, not a user mistake -- log rather than prompt.
-    if (!memberKey || (format !== 'stl' && format !== 'step')) {
+    if (!memberKey || (format !== 'stl' && format !== 'step') || (format === 'step' && !stepExportOffered())) {
         session.log(`[export] requestExportMember ignored malformed message: ${JSON.stringify(message)}`, 'warn');
         return;
     }
-
     if (!session.runnerSession) {
         return;
     }
-    await session.ensureRunnerSession();
-
-    const outputDir = exportDirectory(session);
-    fs.mkdirSync(outputDir, { recursive: true });
 
     const formatLabel = format.toUpperCase();
     try {
-        const result = await session.runnerSession.slotRequest('export_member', session.slotName, {
-            memberKey,
-            format,
-            outputDir,
-            clearance: clearanceOf(message),
-            scale: scaleOf(message),
+        const writtenFiles = await runExport(session, 'export_member', {
+            memberKey, format, clearance: clearanceOf(message), scale: scaleOf(message),
         });
-        const writtenFiles = Array.isArray(result && result.files) ? result.files : [];
-        const summary = `Kigumi exported ${formatLabel} for '${memberKey}' to ${writtenFiles[0] || outputDir}`;
+        const downloaded = await deliver(session, writtenFiles);
+        const outputDir = exportDirectory(session);
+        const summary = downloaded
+            ? `Downloaded ${downloaded}`
+            : `Kigumi exported ${formatLabel} for '${memberKey}' to ${writtenFiles[0] || outputDir}`;
         session.log(`[export] ${summary}`);
         void getHost().showMessage('info', summary);
         return { format, memberKey, writtenFiles, outputDir };
     } catch (error) {
         const details = extractRunnerErrorDetails(error);
-        session.log(`[export] ${formatLabel} export of '${memberKey}' failed: ${details.message}`, 'error');
-
-        const openOutputAction = t('message.action.openKigumiOutput');
-        const installHint = format === 'step' && details.message.includes('cadquery-ocp')
-            ? ' Install STEP support with: pip install cadquery-ocp'
-            : '';
-        const choice = await getHost().showMessage(
-            'error',
-            `Kigumi ${formatLabel} export of '${memberKey}' failed: ${details.message}${installHint}`,
-            openOutputAction
-        );
-        if (choice === openOutputAction) {
-            session.channel.show(true);
-        }
+        await reportFailure(session, `${formatLabel} export of '${memberKey}' failed: ${details.message}${installHint(format, details.message)}`);
         throw error;
     }
 }
@@ -222,6 +241,7 @@ async function pushCadqueryStatus(session) {
         type: 'dependencyStatus',
         payload: {
             cadqueryOcpInstalled: installed,
+            stepExportOffered: stepExportOffered(),
         },
     }).catch((error) => {
         session.log(`[webview] Failed to post dependency status: ${error.message || error}`, 'warn');
@@ -280,4 +300,4 @@ function postCadqueryInstallStatus(session, isInstalling) {
     });
 }
 
-module.exports = { exportDirectory, exportFrame, exportFormats, exportMember, pushCadqueryStatus, installCadqueryOcp };
+module.exports = { exportDirectory, exportName, deliveryNames, deliver, exportView, exportFormats, exportMember, pushCadqueryStatus, installCadqueryOcp };

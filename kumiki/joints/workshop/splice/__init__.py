@@ -3,19 +3,26 @@ Kumiki - Splice joint construction functions
 """
 
 from .splice_lap_stub_tenon_parameters import SpliceLapStubTenonParameters
-from .finger_splice_joint import cut_uniform_finger_splice_joint
+from .finger_splice_joint import (
+    cut_uniform_finger_splice_joint_on_coaxial_matched_timbers,
+    cut_uniform_finger_splice_joint,
+)
 from .plain_butt_splice_joint import (
     cut_plain_butt_splice_joint_on_aligned_timbers,
 )
 from .plain_splice_lap_joint import (
     cut_plain_splice_lap_joint_on_aligned_timbers,
 )
-from .lapped_gooseneck_joint import (
+from .lapped_stub_tenoned_extruded_profile_joints import (
     cut_lapped_gooseneck_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_joint_on_aligned_timbers,
     cut_koshikake_kama_tsugi_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_on_aligned_timbers,
     cut_koshikake_kama_tsugi_on_aligned_timbers,
+    cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers,
+    cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers,
+    cut_こしかけめちがいありつぎ_on_face_aligned_timbers,
+    cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers,
 )
 from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
@@ -81,10 +88,15 @@ __all__ = [
     "cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers",
     "cut_四方いすか継ぎ",
     "cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers",
+    "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
     "cut_uniform_finger_splice_joint",
     "cut_plain_butt_splice_joint_on_aligned_timbers",
     "cut_plain_splice_lap_joint_on_aligned_timbers",
     "cut_lapped_gooseneck_joint_on_aligned_timbers",
+    "cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
+    "cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers",
+    "cut_こしかけめちがいありつぎ_on_face_aligned_timbers",
+    "cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers",
     "cut_腰掛鎌継ぎ_joint_on_aligned_timbers",
     "cut_koshikake_kama_tsugi_joint_on_aligned_timbers",
     "cut_腰掛鎌継ぎ_on_aligned_timbers",

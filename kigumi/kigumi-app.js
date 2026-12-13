@@ -12,6 +12,7 @@ const { buildReport } = require('./build-report');
 const fs = require('fs');
 const { canInstallPackages } = require('./python-runtime');
 const { FrameViewSession } = require('./frame-view-session');
+const { exportView } = require('./export-requests');
 const { PythonRunnerSession } = require('./runner-session');
 const { SidebarModel } = require('./sidebar-model');
 const { SidebarController } = require('./sidebar-controller');
@@ -460,6 +461,22 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 timeoutMs: typeof options.timeoutMs === 'number' ? options.timeoutMs : undefined,
             });
             return { ok: true, payload };
+        }),
+
+        // Export a view's frame, or one timber of it (`timber`: its name, or its member key).
+        'kigumi.automationExport': async (options = {}) => withSession(options, async (session) => {
+            const timber = typeof options.timber === 'string' && options.timber ? options.timber : null;
+            const result = await exportView(session, {
+                formats: [options.format || 'stl'],
+                member: timber && (timber.includes('#') ? timber : `${timber}#0`),
+                includeIndividuals: options.individual === true,
+                includeAccessories: options.accessories !== false,
+                clearance: Number(options.clearance) || 0,
+                scale: Number(options.scale) || 1,
+            });
+            return result.downloaded
+                ? { ok: true, downloaded: result.downloaded }
+                : { ok: true, files: result.files, outputDir: result.outputDir };
         }),
 
         'kigumi.captureScreenshot': async (options = {}) => {

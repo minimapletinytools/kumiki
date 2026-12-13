@@ -1,6 +1,7 @@
 """Straight and tapered end-to-end finger joints."""
 
 from typing import Optional
+from typing_extensions import deprecated
 
 from kumiki.construction import SpliceJointTimberArrangement, arrangement_check, arrangement_error
 from kumiki.measuring import get_center_point_on_face_global
@@ -11,7 +12,7 @@ from ..shavings.fingers import finger_cutting, finger_slots, matched_span
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
-def cut_uniform_finger_splice_joint(
+def cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement, finger_length: Numeric, finger_count: int | None = None, *,
     finger_width: Numeric | None = None, taper_angle: Numeric = atan(scalar(1, 8)), splice_point: Optional[V3] = None,
     joint_center_relative_to_timber1_end: Optional[Numeric] = None,
@@ -60,3 +61,6 @@ def cut_uniform_finger_splice_joint(
         "timber2": finger_cutting(second, arrangement.timber2_end, shoulder_global,
                                   finger_length, second_slots, second_freedom),
     }, ticket=JointTicket(joint_type="finger_splice")))
+
+
+cut_uniform_finger_splice_joint = deprecated("use cut_uniform_finger_splice_joint_on_coaxial_matched_timbers instead")(cut_uniform_finger_splice_joint_on_coaxial_matched_timbers)

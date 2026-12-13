@@ -14,6 +14,11 @@ applyTo: "kumiki/**,tests/**"
 - If the developer asks for something else always do that instead.
 - When opening PRs, always include screenshots demonstrating the relevant changes when possible, especially for joint changes.
 
+## documentation
+- docs are marked with 🧑🤖 emojis indicating how much they are human vs agent authored.
+- make as many changes as you like to agent authored docs
+- be VERY CAREFUL about making changes to human authored portions of docs. You can make changes if the human authored portion is actively incorrect. Always go through a PR if you're modifying these docs. If in doubt, ask your prompter.
+
 ## Running Tests
 
 For Python library changes in `kumiki/**` or `tests/**`, always run:
@@ -137,17 +142,25 @@ Joints involve creating CSG cuts on one or more timbers. A typical joint impleme
 9. Return a joint object containing the cuts 
 
 
-### Joint Requiremens 
+### Joint Organization Requirements 
 
 - most joint should have a `basic` variant (see `basic_joints.py`) and 
 - each joint variant should have one pattern
 - sometimes a joint can have multiple patterns for a single variant if the parameters although for significant differences
 - each joint should be documented on the website. See /joint-doc-gen skill
 
+
 ### Joint Style Guide
 
 Function naming rules:
-- all joint functions are prefixed with cut_*
+- all joint functions are prefixed with `cut_*`
+- joints that produce additional timbers are prefixed `make_*`
+- new joints should be prefixed with `*_practice_*` to indicate their signatures may still change
+
+Joint alias rules:
+- joints that originate from non-english languages get a prefix in that language
+- for japanese joints, support both romaji and kanji/hiragana variants
+- if "joint" is part of the naem in the original language, do not postfix with `_joint`, otherwise add it
 
 Postfix to indicate assumptions on the arrangement.
 - _on_face_aligned_timbers
@@ -240,6 +253,24 @@ unnamed rather than repeating the name on each.
 
 Labels are navigable paths, so try not to mess with them too much as they may break things in the future, however breaking labels is still allowed in a patch version bump.
 
+### Joint Feature Tagging Requirements
+
+joint features can be tagged and this is important for passing metadata about each feature
+
+- each CSG feature should be given a sensible name explaining it's purpose or name in the tree, see other joints as examples.
+- half plane cuts forming joint shoulder (i.e. the part of the joint that sits flush against the timber it butts up against) are special and must be tagged as a shoulder
+- TODO other tags
+
+#### 3d printing clearance
+
+3D printing clearance (`kumiki/csg/print_clearance.py`): mark faces with `with_print_clearance`; on export they move back by the clearance so printed parts fit.
+- Every face where two members touch gets clearance on exactly one side, so the gap is never doubled. Seats (shoulders, mortise floors) are not special.
+- The hole side takes it: the mortise, housing, socket or notch grows; the tenon, tongue or dovetail stays as drawn.
+- Where the hole side's face is the timber's own surface (uncut, or an end cut), the other member's cut face takes it instead. Wrap the joint in `with_print_clearance_on_contacts` to do this; it also unmarks faces that touch nothing.
+- Accessory holes (pegs, wedges, keys) take clearance; the accessories stay as drawn.
+- Where neither side is a hole (a miter, a lap's split face), pick one timber, usually timber A/1.
+- A joint that can't follow these rules sets `print_clearance_unsupported` on its cutting so export warns and leaves it as drawn.
+
 ### orientation conventions
 
 Joints parameters are almost always provided in local space of the timbers the joint is being cut on. Often times there will be some ambiguity to which orientation the parameters are taken from. The comments on the parameters should always be extremely explicit about this. In general, go by the following conventions:
@@ -248,6 +279,19 @@ Joints parameters are almost always provided in local space of the timbers the j
 - Lateral measurements (perpendicular to the timber's length axis) are also taken relative to the centerline with the + direction in either the RIGHT or FRONT face normal axis.
 - In general, if there is any ambiguity, we try to match to the timber's local coordinate system.
 - Measurments taken from timber faces have the + sign pointing into the timber which is the opposite direction of its face normal axis.
+
+### Joint parameter conventions
+
+- Symmetric splices, where both timbers take the same cut turned end for end (lap, scarf, kanawa, isuka): locate the joint by its center with `joint_center_relative_to_timber1_end`, a signed distance from timber1's original end, + going into timber1, default 0. The center is the middle of the joint along the timbers, so neither timber is favored and the joint stays put when its length changes.
+- Asymmetric splices, where one timber carries the feature and the other the socket (gooseneck): locate the joint by timber1's shoulder with `timber1_shoulder_position_from_timber1_end`, same sign and datum.
+- Use front/top_face_on_timberX in the arrangement to determine which face parameters are relative to. Depths are taken along that face's normal axis, and widths across it. 
+- Lateral offsets are 0 at the centerline.
+- Prefer positioning and sizing relative to joint orientation, and even splitting up pairs of sizes to do this e.g. `tenon_width_relative_to_joint` and `tenon_height_relative_to_joint`
+- But if necessary, `V2` sizes and positions are (x, y) along the timber's (RIGHT, FRONT) axes, regardless of which end is being cut. Lateral offsets are 0 at the centerline.
+- Insets and depths are positive going into the timber. Typically default 0.
+- Use a fraction in [0, 1] when one amount of material is shared between two timbers (`cut_ratio`). Spell out what 0 and 1 mean.
+- Optional sizes default to `None` and are worked out from the timber.
+- face aligned and plane aligned joints may afford more measurements relative to faces, whereas generic versions may need to rely on measuring from the centerline e.g. `mortise_shoulder_distance_from_centerline_or_centerplane`
 
 ### Assertions
 

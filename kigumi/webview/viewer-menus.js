@@ -50,7 +50,7 @@ export const MenusMixin = (Base) => class extends Base {
                 { id: 'divider', divider: true },
                 { id: 'export', heading: true, label: t('viewer.contextMenu.exportNamed', { name }) },
                 { id: 'stl', label: 'stl', indent: true },
-                { id: 'step', label: 'step', indent: true },
+                ...(this.stepExportOffered ? [{ id: 'step', label: 'step', indent: true }] : []),
                 ...(extra ? [{ id: 'divider-delete', divider: true },
                     { id: 'deleteExtraAccessory', label: t('viewer.contextMenu.deleteExtraAccessory') }] : []),
             ],

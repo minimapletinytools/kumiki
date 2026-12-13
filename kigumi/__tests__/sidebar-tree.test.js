@@ -41,6 +41,42 @@ describe('visibleRows', () => {
     expect(keys(visibleRows(TREE, { filter: '2 patterns' }))).toEqual(['patterns', 'book']);
   });
 
+  describe('what a filter finds', () => {
+    const scarf = { key: 'scarf', label: 'Blind dadoed and rebated scarf',
+      search: 'splice/blind_dadoed_and_rebated_scarf_joint 隠し金輪継ぎ kakushi_kanawa_tsugi_patterns main' };
+    const tenon = { key: 'tenon', label: 'Mortise and tenon', description: 'Basic joints', search: 'basic_joints/mortise_and_tenon 枘差し' };
+    const found = (filter) => keys(visibleRows([scarf, tenon], { filter }));
+
+    test('a row by its path, its file, its name in another language and its tags, as well as its label', () => {
+      expect(found('dadoed_and_rebated')).toEqual(['scarf']);
+      expect(found('kakushi')).toEqual(['scarf']);
+      expect(found('金輪')).toEqual(['scarf']);
+      expect(found('main')).toEqual(['scarf']);
+      expect(found('basic')).toEqual(['tenon']);
+    });
+
+    test('every word must be found, in any order, whatever separates the words of a name', () => {
+      expect(found('scarf blind')).toEqual(['scarf']);
+      expect(found('mortise tenon')).toEqual(['tenon']);
+      expect(found('mortise-and-tenon')).toEqual(['tenon']);
+      expect(found('scarf tenon')).toEqual([]);
+    });
+
+    test('the first letters of words in a row', () => {
+      expect(found('kkt')).toEqual(['scarf']);
+      expect(found('mat')).toEqual(['tenon']);
+    });
+
+    test('a word of four letters or more with one typo, and no shorter one', () => {
+      expect(found('mortice')).toEqual(['tenon']);
+      expect(found('tennon')).toEqual(['tenon']);
+      expect(found('scraf')).toEqual(['scarf']);
+      expect(found('kanwa')).toEqual(['scarf']);
+      expect(found('tin')).toEqual([]);
+      expect(found('mortxxe')).toEqual([]);
+    });
+  });
+
   test('a filter that matches nothing shows nothing', () => {
     expect(visibleRows(TREE, { filter: 'zzz' })).toEqual([]);
   });
@@ -49,6 +85,9 @@ describe('visibleRows', () => {
 test('highlightParts splits around the first match, ignoring case', () => {
   expect(highlightParts('half_lap', 'LAP')).toEqual(['half_', 'lap', '']);
   expect(highlightParts('shed', '')).toEqual(['shed', '', '']);
+  // The first word written in the label; a row found another way has nothing lit.
+  expect(highlightParts('Blind scarf', 'kakushi scarf')).toEqual(['Blind ', 'scarf', '']);
+  expect(highlightParts('Blind scarf', 'kkt')).toEqual(['Blind scarf', '', '']);
 });
 
 test('collapseAll closes every container, nested ones included', () => {
