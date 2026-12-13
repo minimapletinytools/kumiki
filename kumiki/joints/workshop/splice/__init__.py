@@ -10,12 +10,16 @@ from .plain_butt_splice_joint import (
 from .plain_splice_lap_joint import (
     cut_plain_splice_lap_joint_on_aligned_timbers,
 )
-from .lapped_gooseneck_joint import (
+from .lapped_stub_tenoned_extruded_profile_joints import (
     cut_lapped_gooseneck_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_joint_on_aligned_timbers,
     cut_koshikake_kama_tsugi_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_on_aligned_timbers,
     cut_koshikake_kama_tsugi_on_aligned_timbers,
+    cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers,
+    cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers,
+    cut_こしかけめちがいありつぎ_on_face_aligned_timbers,
+    cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers,
 )
 from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
@@ -85,6 +89,10 @@ __all__ = [
     "cut_plain_butt_splice_joint_on_aligned_timbers",
     "cut_plain_splice_lap_joint_on_aligned_timbers",
     "cut_lapped_gooseneck_joint_on_aligned_timbers",
+    "cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
+    "cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers",
+    "cut_こしかけめちがいありつぎ_on_face_aligned_timbers",
+    "cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers",
     "cut_腰掛鎌継ぎ_joint_on_aligned_timbers",
     "cut_koshikake_kama_tsugi_joint_on_aligned_timbers",
     "cut_腰掛鎌継ぎ_on_aligned_timbers",

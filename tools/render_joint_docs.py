@@ -32,6 +32,7 @@ from kumiki.timber import CSGAccessory
 from kumiki.rule import as_ndarray, format_angle, format_length
 from patterns.basic_joints_patterns import (
     example_basic_dropin_dovetail_butt_joint,
+    example_basic_lapped_dovetail_joint,
     example_basic_lapped_gooseneck_joint,
     example_basic_tongue_and_fork_joint,
 )
@@ -488,6 +489,35 @@ def gooseneck(joint, faces=()):
     return root
 
 
+def lapped_dovetail(joint, faces=()):
+    """Draw the lapped dovetail's tongue in plan and its matching socket."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    tail, socket = cuts['timber1'], cuts['timber2']
+
+    def profile_corners(cut, path):
+        profile = find_csg_by_labels(cut.cuts[0].negative_csg, path)
+        if not isinstance(profile, SolidUnion) or len(profile.children) != 1:
+            raise ValueError("Expected the dovetail as one trapezoid")
+        return primitive_features(cut, profile.children[0])
+
+    # Corners 4 and 7 are the narrow end at the lap, 5 and 6 the tip, all on the tongue's face.
+    tongue = profile_corners(tail, ('dovetail_waste', 'dovetail'))
+    neck, tip = point_of(tongue['corner.4']), point_of(tongue['corner.5'])
+    center = (neck + point_of(tongue['corner.6'])) / 2
+    root = sheet('Lapped dovetail splice', 'Plan of the projecting dovetail alongside the open socket.')
+    view, project = panel(root, 0, 'Dovetail · plan', tail, PLAN, center, [], up_hint=(0, 1, 0),
+                          labels=feature_labels(tail, faces))
+    corner_span(view, project, tongue['corner.4'], tongue['corner.7'], 'dovetail_small_width', -40, (170, 48))
+    square_tip = foot_on_plane(neck, plane_of(tongue['side.1']))
+    annotate(view, Measure(tongue['side.3'], tongue['side.1'], label='dovetail_length'), [neck, square_tip], project, -95)
+    annotate_plan_angle(view, 'dovetail_angle', project(neck), project(square_tip), project(tip), (420, 48))
+    socket_tongue = profile_corners(socket, ('dovetail',))
+    view, project = panel(root, 1, 'Receiving socket', socket, BACK_RIGHT, center, [],
+                          labels=feature_labels(socket, faces))
+    corner_span(view, project, socket_tongue['corner.3'], socket_tongue['corner.7'], 'dovetail_depth', 45, (120, 300))
+    return root
+
+
 def offset_scarf_example():
     """Cut the basic scarf proportions with the joint center inset from timber 1’s nominal end."""
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
@@ -885,6 +915,7 @@ FACES = {
     'lapped-gooseneck': lambda: (
         Face('timber1', create_canonical_example_splice_joint_timbers().timber1_end, 'receiving_timber_end'),
         Face('timber2', TimberLongFace.RIGHT, 'gooseneck_timber_face')),
+    'lapped-dovetail': lambda: _splice_faces('timber1_end', 'front_face_on_timber1', front=TimberLongFace.RIGHT),
     'kanawa-tsugi': lambda: _splice_faces('timber1_end', 'front_face_on_timber1', front=TimberLongFace.FRONT),
     'shiho-isuka-tsugi': _splice_faces,
     'isuka-tsugi': _splice_faces,
@@ -906,6 +937,7 @@ if __name__ == '__main__':
         'mortise-and-tenon': lambda faces: mortise_and_tenon(offset_tenon_example(), faces),
         'tongue-and-fork': lambda faces: tongue_and_fork(example_basic_tongue_and_fork_joint(), faces),
         'lapped-gooseneck': lambda faces: gooseneck(example_basic_lapped_gooseneck_joint(), faces),
+        'lapped-dovetail': lambda faces: lapped_dovetail(example_basic_lapped_dovetail_joint(), faces),
         'kanawa-tsugi': lambda faces: scarf(offset_scarf_example(), faces),
         'shiho-isuka-tsugi': lambda faces: shiho(offset_shiho_example(), scarf_length, valley, faces),
         'isuka-tsugi': lambda faces: isuka(offset_isuka_example(), scarf_length, valley, faces),
