@@ -9,7 +9,7 @@ const fs = require('fs');
 const { z } = require('zod');
 const { createProjectFiles } = require('./project-files');
 const { numberedLines } = require('./file-tools');
-const { listDocs } = require('./kumiki-docs');
+const { listDocs, listSkills } = require('./kumiki-docs');
 
 const MAX_LISTED = 500;
 const MAX_MATCHES = 100;
@@ -74,6 +74,7 @@ function kumikiSourceTool({ docs = () => null, source, examples }) {
             if (root.name === 'docs' && !inner) {
                 // The docs in the order to read them, each with what it's for.
                 for (const doc of listDocs(root.folder)) lines.push(`docs/${doc.name}.md: ${doc.about}`);
+                for (const skill of listSkills(root.folder)) lines.push(`docs/skills/${skill.name}/SKILL.md: skill. ${skill.about}`);
                 continue;
             }
             for (const absolute of await root.files.list(inner || undefined, MAX_LISTED)) {
@@ -91,7 +92,8 @@ function kumikiSourceTool({ docs = () => null, source, examples }) {
         name: 'kumiki_source',
         description: 'Read kumiki\'s docs, its library source and its example frames, as installed for this project (read-only). '
             + 'With no arguments, lists them: docs/... (read docs/agent_usage_instructions.md and docs/api_cheat_sheet.md '
-            + 'before writing a frame), kumiki/... the library, examples/... the example frames. With a path (docs/concepts.md, '
+            + 'before writing a frame; a docs/skills/<name>/SKILL.md is the steps for one kind of task, to read and follow '
+            + 'when its description fits), kumiki/... the library, examples/... the example frames. With a path (docs/concepts.md, '
             + 'kumiki/construction.py, a module like kumiki.construction, examples/structures/..., or a folder), reads the file '
             + 'with line numbers, a page at a time, or lists the folder. With search, finds a regular expression in them. '
             + 'For one name\'s signature and docstring, kumiki_api is quicker.',

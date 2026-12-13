@@ -21,6 +21,23 @@ describe('kumiki\'s docs, through kumiki_source', () => {
         expect(lines.some((line) => line.startsWith('docs/index.md'))).toBe(false);
     });
 
+    test('lists the skills after the docs, each with its description, and reads one', async () => {
+        const docs = fs.mkdtempSync(path.join(os.tmpdir(), 'kumiki-skills-'));
+        fs.writeFileSync(path.join(docs, 'agent_usage_instructions.md'), '# Rules\n');
+        fs.mkdirSync(path.join(docs, 'skills', 'kumiki-cut-list'), { recursive: true });
+        fs.mkdirSync(path.join(docs, 'skills', 'not-a-skill'));
+        fs.writeFileSync(path.join(docs, 'skills', 'kumiki-cut-list', 'SKILL.md'),
+            '---\nname: kumiki-cut-list\ndescription: "Make a cut list: use when asked for one."\n---\n# Cut list\n');
+        const withSkills = kumikiSourceTool({ docs: () => docs, source: () => null, examples: () => null });
+
+        expect((await text(withSkills, {})).split('\n')).toEqual([
+            'docs/agent_usage_instructions.md: How to write kumiki frames: the rules to follow. Read it first.',
+            'docs/skills/kumiki-cut-list/SKILL.md: skill. Make a cut list: use when asked for one.',
+        ]);
+        expect(await text(withSkills, { path: 'docs/skills/kumiki-cut-list/SKILL.md' })).toContain('5\t# Cut list');
+        expect(MCP_INSTRUCTIONS).toContain('docs/skills/<name>/SKILL.md');
+    });
+
     test('reads a doc by path, or by its name alone, with or without .md', async () => {
         const first = fs.readFileSync(path.join(DOCS, 'api_cheat_sheet.md'), 'utf8').split('\n')[0];
         for (const wanted of ['docs/api_cheat_sheet.md', 'docs/api_cheat_sheet', 'api_cheat_sheet', 'api_cheat_sheet.md']) {

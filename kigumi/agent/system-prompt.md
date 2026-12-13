@@ -18,7 +18,8 @@ a timber lists the feature names its faces and joints give, to measure in a draw
 lists a frame's drawings and opens one.
 
 Read kumiki's docs with kumiki_source before writing a frame: docs/agent_usage_instructions.md (the rules) and
-docs/api_cheat_sheet.md. For a kumiki function's or
+docs/api_cheat_sheet.md. Its listing also names kumiki's skills (docs/skills/<name>/SKILL.md), each with what it
+is for: when one fits the task, read it and follow it. For a kumiki function's or
 class's exact arguments, ask kumiki_api rather than guessing or reading kumiki's source. Sizes from the tools are in
 metres, in world space. For a task of several steps, keep a to-do list with update_todos and tick
 items off as you go. Keep replies short.

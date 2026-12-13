@@ -196,6 +196,8 @@ const runtimeFiles = [
     ...walk(path.join(KIGUMI, 'webview'), (file) => file.endsWith('.html')),
     ...walk(path.join(KIGUMI, 'i18n/locales'), (file) => file.endsWith('.json')),
     ...walk(path.join(REPO, 'docs'), (file) => file.endsWith('.md') && !file.includes(`${path.sep}internal${path.sep}`)),
+    // A skill's other files: scripts and references its SKILL.md points at.
+    ...(fs.existsSync(path.join(REPO, 'docs', 'skills')) ? walk(path.join(REPO, 'docs', 'skills'), (file) => !file.endsWith('.md')) : []),
 ].filter((file) => fs.existsSync(file));
 const files = Object.fromEntries(runtimeFiles.map((file) => [virtualPath(file), fs.readFileSync(file, 'utf8')]));
 for (const name of ['manifold3d.py', 'kigumi_pyodide.py']) {

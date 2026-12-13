@@ -30,6 +30,25 @@ function listDocs(folder) {
     return [...known, ...rest].map((name) => ({ name, about: ABOUT[name] || firstHeading(path.join(folder, `${name}.md`)) }));
 }
 
+/**
+ * The skills in `folder`/skills: [{ name, about }], `about` the description in the SKILL.md's
+ * front matter. A skill is a folder holding a SKILL.md.
+ */
+function listSkills(folder) {
+    const skills = path.join(folder, 'skills');
+    if (!fs.existsSync(skills)) return [];
+    return fs.readdirSync(skills).sort()
+        .filter((name) => fs.existsSync(path.join(skills, name, 'SKILL.md')))
+        .map((name) => ({ name, about: frontMatterValue(path.join(skills, name, 'SKILL.md'), 'description') }));
+}
+
+/** The one-line value of `key` in the YAML front matter of `file`, or ''. */
+function frontMatterValue(file, key) {
+    const frontMatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(file, 'utf8'));
+    const line = frontMatter && frontMatter[1].split(/\r?\n/).find((one) => one.startsWith(`${key}:`));
+    return line ? line.slice(key.length + 1).trim().replace(/^(["'])(.*)\1$/, '$2') : '';
+}
+
 function firstHeading(file) {
     const line = fs.readFileSync(file, 'utf8').split('\n').find((one) => one.startsWith('#'));
     return line ? line.replace(/^#+\s*/, '') : '';
@@ -47,4 +66,4 @@ function kumikiDocsFolder(source, projectRoot) {
         .find((folder) => fs.existsSync(path.join(folder, 'agent_usage_instructions.md'))) || null;
 }
 
-module.exports = { listDocs, kumikiDocsFolder, MCP_INSTRUCTIONS };
+module.exports = { listDocs, listSkills, kumikiDocsFolder, MCP_INSTRUCTIONS };

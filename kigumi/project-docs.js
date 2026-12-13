@@ -5,6 +5,10 @@
  * kumiki/docs), so they always match the library the project builds with. The folder is
  * Kigumi's: it is replaced whole on every sync, and committed so an agent in a fresh clone
  * still finds it. AGENTS.md stays the user's -- Kigumi only rewrites its own marked block.
+ *
+ * The docs' skills/ folder is also copied to where coding agents look for skills
+ * (.claude/skills/, .agents/skills/). Those folders are the user's: Kigumi only writes and
+ * removes skill folders named kumiki-* whose SKILL.md carries its marker.
  */
 const crypto = require('crypto');
 const fs = require('fs');
@@ -15,6 +19,11 @@ const { runCommand } = require('./python-env');
 const PROJECT_DOCS_DIR = path.join('.kigumi', 'docs');
 const VERSION_FILE = 'kumiki-version.txt';
 const AGENT_USAGE_DOC = '.kigumi/docs/agent_usage_instructions.md';
+
+// Where coding agents look for a project's skills.
+const SKILL_DIRS = [path.join('.claude', 'skills'), path.join('.agents', 'skills')];
+const SKILL_PREFIX = 'kumiki-';
+const SKILL_MARKER = '<!-- kigumi:managed-skill';
 
 // The extension's own copy of the repo's docs/, and the repo's docs/ for a dev checkout.
 const EXTENSION_DOCS_PATHS = [
@@ -30,6 +39,10 @@ const README = [
     'Kigumi copies these from the kumiki installed in `.venv` and replaces this whole folder',
     'whenever kumiki is updated, so do not edit them here: changes will be lost. Put notes',
     'for your project in AGENTS.md instead, outside the block Kigumi manages there.',
+    '',
+    'The skills in `skills/` are also copied to `.claude/skills/` and `.agents/skills/`, where',
+    'coding agents find them. Kigumi replaces those copies too: they are named `kumiki-*` and',
+    'marked as managed. A skill of your own under any other name is never touched.',
     '',
 ].join('\n');
 
@@ -131,10 +144,78 @@ function projectDocsVersion(projectRoot) {
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim() : null;
 }
 
-/** Copy the installed kumiki's docs into .kigumi/docs/. Returns where they came from and what was written. */
+/** The skills in `docsDir`: the names of its skills/kumiki-* folders that hold a SKILL.md. */
+function shippedSkills(docsDir) {
+    const skills = path.join(docsDir, 'skills');
+    if (!fs.existsSync(skills)) {
+        return [];
+    }
+    return fs.readdirSync(skills).sort().filter((name) => name.startsWith(SKILL_PREFIX)
+        && fs.existsSync(path.join(skills, name, 'SKILL.md')));
+}
+
+/** `content` (a SKILL.md) with the comment that marks it as Kigumi's, after its front matter. */
+function markSkill(content, kumikiVersion) {
+    const note = `${SKILL_MARKER}: copied from kumiki ${kumikiVersion || 'unknown'} by Kigumi and replaced when kumiki `
+        + 'is updated. To change it, copy this folder under a name that does not start with kumiki-. -->';
+    const frontMatter = /^---\r?\n[\s\S]*?\r?\n---\r?\n/.exec(content);
+    const head = frontMatter ? frontMatter[0] : '';
+    return `${head}${note}\n${content.slice(head.length)}`;
+}
+
+/** True if `folder` is a skill Kigumi installed: named kumiki-*, its SKILL.md marked. */
+function isManagedSkill(folder) {
+    const file = path.join(folder, 'SKILL.md');
+    return path.basename(folder).startsWith(SKILL_PREFIX) && fs.existsSync(file)
+        && fs.readFileSync(file, 'utf8').includes(SKILL_MARKER);
+}
+
+/**
+ * Make the kumiki-* skills in each of SKILL_DIRS those of .kigumi/docs/skills/: Kigumi's earlier
+ * ones are removed, the current ones written. A kumiki-* folder without the marker is the user's
+ * and is left as it is. Returns { installed, removed, kept }, paths relative to the project.
+ */
+function installProjectSkills(projectRoot, kumikiVersion) {
+    const docsDir = path.join(projectRoot, PROJECT_DOCS_DIR);
+    const names = shippedSkills(docsDir);
+    const result = { installed: [], removed: [], kept: [] };
+    const shown = (dir, name) => `${dir.split(path.sep).join('/')}/${name}`;
+    for (const dir of SKILL_DIRS) {
+        const target = path.join(projectRoot, dir);
+        for (const name of fs.existsSync(target) ? fs.readdirSync(target) : []) {
+            if (isManagedSkill(path.join(target, name))) {
+                fs.rmSync(path.join(target, name), { recursive: true, force: true });
+                if (!names.includes(name)) {
+                    result.removed.push(shown(dir, name));
+                }
+            }
+        }
+        for (const name of names) {
+            const to = path.join(target, name);
+            if (fs.existsSync(to)) {
+                result.kept.push(shown(dir, name));
+                continue;
+            }
+            fs.cpSync(path.join(docsDir, 'skills', name), to, { recursive: true });
+            const file = path.join(to, 'SKILL.md');
+            fs.writeFileSync(file, markSkill(fs.readFileSync(file, 'utf8'), kumikiVersion), 'utf8');
+            result.installed.push(shown(dir, name));
+        }
+        if (fs.existsSync(target) && fs.readdirSync(target).length === 0) {
+            fs.rmdirSync(target);
+        }
+    }
+    return result;
+}
+
+/**
+ * Copy the installed kumiki's docs into .kigumi/docs/ and its skills into the agents' skill folders.
+ * Returns where they came from, the docs written, and installProjectSkills' result as `skills`.
+ */
 async function syncProjectDocs(projectRoot, pythonPath, kumikiVersion) {
     const source = await resolveDocsSource(projectRoot, pythonPath);
-    return { source, files: writeProjectDocs(projectRoot, source, kumikiVersion) };
+    const files = writeProjectDocs(projectRoot, source, kumikiVersion);
+    return { source, files, skills: installProjectSkills(projectRoot, kumikiVersion) };
 }
 
 /** syncProjectDocs, only if .kigumi/docs/ is missing or was copied from another kumiki version. */
@@ -225,6 +306,9 @@ module.exports = {
     AGENTS_BLOCK,
     LEGACY_AGENTS_TEXTS,
     PROJECT_DOCS_DIR,
+    SKILL_DIRS,
+    SKILL_MARKER,
+    installProjectSkills,
     projectDocsVersion,
     removeLegacyDocs,
     resolveDocsSource,
