@@ -9,6 +9,15 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_well_floor_joint` (우물마루 / Umulmaru): floor boards spanning two side timbers, a tongue on each board end held in a
+  groove in each timber, so the boards slide in along the timbers. The first board, the makjang (막장), is left uncut and drops
+  in from above where the timbers are cut open for it (막덮장 / makdeopjang). `make_simple_well_floor` makes the boards too:
+  they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
+  `cut_umulmaru_joint` and `make_simple_umulmaru_floor`, and the pattern `board/well_floor`.
+
 ## [kumiki 0.9.17 / kigumi 0.9.18] - 2026-12-13
 
 ### kumiki

@@ -15,7 +15,7 @@ from kumiki.example_shavings import (
 )
 from kumiki.rule import degrees, feet, inches, Matrix
 from kumiki.ticket import BoardTicket, TimberTicket
-from kumiki.timber import Board, Frame, Orientation, Timber, TimberEnd, Transform, create_v3
+from kumiki.timber import Board, Frame, Orientation, Timber, TimberEnd, TimberLongFace, Transform, create_v2, create_v3
 
 pattern_folders(KUMIKI_PATTERN_FOLDERS)
 
@@ -281,3 +281,50 @@ def sliding_dovetail_end_to_face(k: Optional[Kiwari] = None) -> Joint:
     return cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
         create_canonical_example_board_butt_joint_boards_end_to_face(),
         k.length("depth"), k.length("width"), k.angle("angle"))
+
+
+WELL_FLOOR = kiwari(
+    board_count=kiwari.count(5, minimum=1, maximum=20, about="How many boards fill the floor"),
+    board_depth=kiwari.length(inches(3, 2), minimum=inches(1, 2), about="Thickness of the boards"),
+    groove_width=kiwari.length(inches(1, 2), minimum=inches(1, 8), about="Height of the grooves: the thickness of the tongues"),
+    groove_depth=kiwari.length(inches(3, 4), minimum=inches(1, 8), about="How far the grooves go into the side timbers"),
+)
+
+
+@pattern('board/well_floor', name={"en": "Well floor", "ko": "우물마루"}, tags=["main"], kiwari=WELL_FLOOR)
+def example_well_floor(k: Optional[Kiwari] = None) -> Frame:
+    """A well floor (우물마루 / umulmaru): boards tongued into grooves in the two side timbers.
+
+    The board against the front timber is the makjang (막장): it drops in from above, and the
+    others slide in along the grooves.
+    """
+    k = WELL_FLOOR.resolve(k)
+    member_size = create_v2(inches(4), inches(4))
+    floor_length = inches(40)
+    floor_width = inches(30)
+
+    # Side timbers run along +Y, with their BACK faces up; front and back timbers run between them.
+    side_orientation = Orientation.from_z_and_x(Matrix([0, 1, 0]), Matrix([1, 0, 0]))
+    cross_orientation = Orientation.from_z_and_x(Matrix([1, 0, 0]), Matrix([0, 1, 0]))
+
+    def member(path: str, position, length, orientation) -> Timber:
+        return Timber(length=length, size=member_size, transform=Transform(position=position, orientation=orientation),
+                      ticket=TimberTicket(path=path))
+
+    side_1 = member("side_timber_1", create_v3(inches(0), inches(0), inches(0)), floor_length, side_orientation)
+    side_2 = member("side_timber_2", create_v3(floor_width, inches(0), inches(0)), floor_length, side_orientation)
+    front = member("front_timber", create_v3(inches(2), inches(2), inches(0)), floor_width - inches(4), cross_orientation)
+    back = member("back_timber", create_v3(inches(2), floor_length - inches(2), inches(0)), floor_width - inches(4), cross_orientation)
+
+    _boards, floor = make_simple_well_floor(
+        side_timber_1=side_1,
+        side_timber_2=side_2,
+        front_timber=front,
+        back_timber=back,
+        top_face_on_side_timber1=TimberLongFace.BACK,
+        board_count=k.count("board_count"),
+        board_depth=k.length("board_depth"),
+        groove_width=k.length("groove_width"),
+        groove_depth=k.length("groove_depth"),
+    )
+    return Frame.from_joints([floor], additional_unjointed_timbers=[front, back])

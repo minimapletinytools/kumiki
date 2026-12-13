@@ -1055,7 +1055,8 @@
           "tongue_and_groove",
           "board_in_grooved_frame",
           "side_to_face",
-          "end_to_face"
+          "end_to_face",
+          "well_floor"
         ],
         "patterns": [
           {
@@ -1097,11 +1098,22 @@
             "path": "board/sliding_dovetail/end_to_face",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Well floor",
+              "ko": "\uc6b0\ubb3c\ub9c8\ub8e8"
+            },
+            "path": "board/well_floor",
+            "pattern_type": "frame",
+            "tags": [
+              "main"
+            ]
           }
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "f180c9bbcde8f4a79402b3ff4ff5ca5e1734e65ee371645a35048766c6d5bf8d",
+      "sha256": "56afc3c354313104d4057dbf6123279d29e4d36b95b2478ee4622d3012e64431",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -7810,7 +7822,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-13T19:38:00.133772+00:00",
+  "generated_at": "2026-12-13T23:32:33.144080+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
