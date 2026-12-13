@@ -1,52 +1,5 @@
-:: 12/13/2026 well floor
-
-cut_well_floor_joint -> Joint
-side_timber_1
-side_timber_2
-top_face_on_side_timber1  # can be set to none (default) if so this is inferred from the boards
-boards : List[Board] # first board in the list is the makjang
-groove_width
-groove_depth
-
-# assert side timbers are plane aligned
-# assert boards are all the same thickness, the thickness is measured in the dimension perpendicular to the length axis of the side timbers and perpendicular to the shared plane of the 2 side timbers
-# assert groove depth > board thickness
-
-           groove_width
-   _______ v
- _|       |_
-|___________|. < groove_width
-make_simple_well_floor -> (List[Timber], Joint)
-
-side_timber_1
-side_timber_2
-front_timber # boards start from here, makjang is on this side
-back_timber # boards reach here
-top_face_on_side_timber1
-
-board_count. # width is determined from count by filling the space between front and back timber
-board_depth
-groove_width
-groove_depth
 
 
-
-top_face_on_side_timber_1
-____
-  __|
- |             <- groove_width
- |__          <- board_depth reaches to here, so the board is always a 凸 shape
-    |
-____|
-
-
-returns the list of boards created (first one in the list is makjang) and the compound joint
-
-
-make_simple_umulmaru_floor
-simpler here means we use the simpler Makdeopjang (막덮장) technique and we don't create an taper (although you could still taper the side timbers if you wanted to)
-umulmaru (우물마루)
-makjang (막장)
 
 :: 12/12/2026 bargeboard joints
 
@@ -2487,7 +2440,73 @@ IGNORE- you need a better system for determining timber orientation after each t
 
 
 :: ARCHIVE
-:: 12/7/2026 hako tsugi
+:: 12/13/2026 well floor
+
+cut_well_floor_joint -> Joint
+side_timber_1
+side_timber_2
+top_face_on_side_timber1  # can be set to none (default) if so this is inferred from the boards
+boards : List[Board] # first board in the list is the makjang
+groove_width  
+groove_depth
+
+# assert side timbers are plane aligned
+# assert boards are all the same thickness, the thickness is measured in the dimension perpendicular to the length axis of the side timbers and perpendicular to the shared plane of the 2 side timbers
+# assert groove depth > board thickness
+
+           groove_width
+   _______ v
+ _|       |_
+|___________|. < groove_width
+make_simple_well_floor -> (List[Timber], Joint)
+
+side_timber_1
+side_timber_2
+front_timber # boards start from here, makjang is on this side
+back_timber # boards reach here
+top_face_on_side_timber1
+
+board_count. # width is determined from count by filling the space between front and back timber
+board_depth
+groove_width
+groove_depth
+
+
+
+top_face_on_side_timber_1
+____
+  __|
+ |             <- groove_width
+ |__          <- board_depth reaches to here, so the board is always a 凸 shape
+    |
+____|
+
+
+returns the list of boards created (first one in the list is makjang) and the compound joint
+
+
+make_simple_umulmaru_floor
+simpler here means we use the simpler Makdeopjang (막덮장) technique and we don't create an taper (although you could still taper the side timbers if you wanted to)
+umulmaru (우물마루)
+makjang (막장)
+
+:: 12/7/2026 joint prompts
+
+daimochi tsugi
+stub_tenoned_scarf_joint
+
+let T be the the width of the joint looknig for them top and W be the width of the joint from the front
+scarf_length # measured shoulder to shoulder default to 2.5W
+shouler_height # measured at the shoudel, defaluts to 1/5W
+step_length # length of the step from corner to corner measured projected against the length axis
+step_angle # 45 degree by default, relative to length
+pin_size  # pin is alsways square, 1/4T by default
+pin_length # 1/3H by default
+use same stub parameters as other half lap joint, even though it's not quite a lap, default 1/4T for tenon width (1 stub tenon) and 1/4T for tenon depth
+
+defaults only need to go on the basic variant, execept step_angle, pin length, pin size can stay on the base joint function
+
+
 
 Sumi nihō kama-tsugi (隅二方鎌継ぎ)
 diagonal gooseneck splice joint
