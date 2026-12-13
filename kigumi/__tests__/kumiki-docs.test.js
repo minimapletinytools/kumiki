@@ -2,7 +2,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { kumikiDocsFolder, MCP_INSTRUCTIONS } = require('../agent/kumiki-docs');
+const { allSkills, kumikiDocsFolder, MCP_INSTRUCTIONS } = require('../agent/kumiki-docs');
 const { kumikiSourceTool } = require('../agent/kumiki-source-tool');
 const { mcpTools, agentTools } = require('../agent/agent');
 const { startMcpHttpServer } = require('../agent/mcp-http');
@@ -28,14 +28,40 @@ describe('kumiki\'s docs, through kumiki_source', () => {
         fs.mkdirSync(path.join(docs, 'skills', 'not-a-skill'));
         fs.writeFileSync(path.join(docs, 'skills', 'kumiki-cut-list', 'SKILL.md'),
             '---\nname: kumiki-cut-list\ndescription: "Make a cut list: use when asked for one."\n---\n# Cut list\n');
-        const withSkills = kumikiSourceTool({ docs: () => docs, source: () => null, examples: () => null });
+        const own = path.join(docs, 'own');
+        fs.mkdirSync(path.join(own, 'kigumi-share'), { recursive: true });
+        fs.writeFileSync(path.join(own, 'kigumi-share', 'SKILL.md'), '---\nname: kigumi-share\ndescription: Share a frame.\n---\n# Share\n');
+        fs.writeFileSync(path.join(own, 'kigumi-share', 'notes.md'), 'more');
+        const withSkills = kumikiSourceTool({ docs: () => docs, source: () => null, examples: () => null, skills: () => own });
 
         expect((await text(withSkills, {})).split('\n')).toEqual([
             'docs/agent_usage_instructions.md: How to write kumiki frames: the rules to follow. Read it first.',
             'docs/skills/kumiki-cut-list/SKILL.md: skill. Make a cut list: use when asked for one.',
+            'kigumi-skills/kigumi-share/SKILL.md: skill. Share a frame.',
         ]);
         expect(await text(withSkills, { path: 'docs/skills/kumiki-cut-list/SKILL.md' })).toContain('5\t# Cut list');
+        expect(await text(withSkills, { path: 'kigumi-skills/kigumi-share/SKILL.md' })).toContain('5\t# Share');
         expect(MCP_INSTRUCTIONS).toContain('docs/skills/<name>/SKILL.md');
+
+        // Over MCP each skill is also a prompt: its SKILL.md without the front matter.
+        const server = await startMcpHttpServer({ tools: [], skills: () => allSkills(docs, own), token: 't' });
+        const ask = async (method, params) => {
+            const response = await fetch(server.url, {
+                method: 'POST',
+                headers: { Authorization: 'Bearer t', 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+                body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+            });
+            return JSON.parse((await response.text()).split('\n').find((line) => line.startsWith('data: ')).slice(6)).result;
+        };
+        try {
+            expect((await ask('prompts/list', {})).prompts.map((one) => [one.name, one.description])).toEqual([
+                ['kumiki-cut-list', 'Make a cut list: use when asked for one.'], ['kigumi-share', 'Share a frame.']]);
+            expect((await ask('prompts/get', { name: 'kumiki-cut-list' })).messages[0].content.text).toBe('# Cut list');
+            expect((await ask('prompts/get', { name: 'kigumi-share' })).messages[0].content.text)
+                .toBe('# Share\n\nThis skill\'s other files are beside kigumi-skills/kigumi-share/SKILL.md: read them with kumiki_source.');
+        } finally {
+            await server.close();
+        }
     });
 
     test('reads a doc by path, or by its name alone, with or without .md', async () => {
@@ -52,7 +78,7 @@ describe('kumiki\'s docs, through kumiki_source', () => {
         await expect(kumikiSourceTool({ source: () => null, examples: () => null }).run({})).rejects.toThrow(/isn't found yet/);
     });
 
-    test('finds the docs in the wheel, a checkout, or the project', () => {
+    test('finds the docs in the wheel, a checkout, the project, or Kigumi itself', () => {
         const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kumiki-docs-'));
         const put = (folder) => {
             fs.mkdirSync(folder, { recursive: true });
@@ -60,7 +86,9 @@ describe('kumiki\'s docs, through kumiki_source', () => {
             return folder;
         };
         expect(kumikiDocsFolder(path.join(REPO, 'kumiki'), null)).toBe(DOCS);
-        expect(kumikiDocsFolder(path.join(tmp, 'site', 'kumiki'), null)).toBe(null);
+        expect(kumikiDocsFolder(path.join(tmp, 'site', 'kumiki'), null, [])).toBe(null);
+        // With no project open, the docs Kigumi carries.
+        expect(kumikiDocsFolder(null, null)).toBe(DOCS);
         const project = put(path.join(tmp, 'project', '.kigumi', 'docs'));
         expect(kumikiDocsFolder(null, path.join(tmp, 'project'))).toBe(project);
         const wheel = put(path.join(tmp, 'site', 'kumiki', 'docs'));

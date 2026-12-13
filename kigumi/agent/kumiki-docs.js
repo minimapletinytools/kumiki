@@ -1,6 +1,9 @@
 /**
- * kumiki's docs, which kumiki_source lists first (agent/kumiki-source-tool.js), and the instructions
- * Kigumi's MCP servers send: how to write frames.
+ * kumiki's docs, which kumiki_source lists first (agent/kumiki-source-tool.js), the skills among them
+ * and Kigumi's own, and the instructions Kigumi's MCP servers send: how to write frames.
+ *
+ * A skill is a folder holding a SKILL.md: the steps for one kind of task. kumiki's are in its docs'
+ * skills/ (named kumiki-*), Kigumi's own in kigumi/skills/ (named kigumi-*).
  */
 
 const fs = require('fs');
@@ -19,6 +22,10 @@ const SKIP = new Set(['index']);
 
 const { MCP_INSTRUCTIONS } = require('./mcp-instructions');
 
+// Kigumi's own skills, and the docs it carries: a packaged build's copy, or a checkout's docs/.
+const KIGUMI_SKILLS = path.resolve(__dirname, '..', 'skills');
+const BUNDLED_DOCS = [path.resolve(__dirname, '..', '.kigumi', 'docs'), path.resolve(__dirname, '..', '..', 'docs')];
+
 /** The docs in `folder`: [{ name, about }], the known ones first. */
 function listDocs(folder) {
     const names = fs.readdirSync(folder)
@@ -31,15 +38,27 @@ function listDocs(folder) {
 }
 
 /**
- * The skills in `folder`/skills: [{ name, about }], `about` the description in the SKILL.md's
- * front matter. A skill is a folder holding a SKILL.md.
+ * The skills in `folder`: [{ name, about, file, path }]. `about` is the description in the SKILL.md's
+ * front matter, `file` the SKILL.md, `path` what kumiki_source reads it by, under `shown`.
  */
-function listSkills(folder) {
-    const skills = path.join(folder, 'skills');
-    if (!fs.existsSync(skills)) return [];
-    return fs.readdirSync(skills).sort()
-        .filter((name) => fs.existsSync(path.join(skills, name, 'SKILL.md')))
-        .map((name) => ({ name, about: frontMatterValue(path.join(skills, name, 'SKILL.md'), 'description') }));
+function listSkills(folder, shown) {
+    if (!folder || !fs.existsSync(folder)) return [];
+    return fs.readdirSync(folder).sort()
+        .filter((name) => fs.existsSync(path.join(folder, name, 'SKILL.md')))
+        .map((name) => ({ name, file: path.join(folder, name, 'SKILL.md'), path: `${shown}/${name}/SKILL.md`,
+            about: frontMatterValue(path.join(folder, name, 'SKILL.md'), 'description') }));
+}
+
+/** kumiki's skills, from its docs folder (or null), then Kigumi's own from `own`. */
+function allSkills(docsFolder, own = KIGUMI_SKILLS) {
+    return [...listSkills(docsFolder && path.join(docsFolder, 'skills'), 'docs/skills'), ...listSkills(own, 'kigumi-skills')];
+}
+
+/** What following `skill` (from listSkills) asks of an agent: its SKILL.md without the front matter, and where its other files are. */
+function skillPromptText(skill) {
+    const body = fs.readFileSync(skill.file, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '').trim();
+    const others = fs.readdirSync(path.dirname(skill.file)).length > 1;
+    return others ? `${body}\n\nThis skill's other files are beside ${skill.path}: read them with kumiki_source.` : body;
 }
 
 /** The one-line value of `key` in the YAML front matter of `file`, or ''. */
@@ -55,15 +74,16 @@ function firstHeading(file) {
 }
 
 /**
- * The docs folder for kumiki at `source`: the wheel's kumiki/docs, a checkout's docs/, or else the
- * project's .kigumi/docs/. Null if none has them.
+ * The docs folder for kumiki at `source`: the wheel's kumiki/docs, a checkout's docs/, the project's
+ * .kigumi/docs/, or else one of `bundled`, the docs Kigumi carries, so there are docs with no
+ * project open. Null if none has them.
  */
-function kumikiDocsFolder(source, projectRoot) {
+function kumikiDocsFolder(source, projectRoot, bundled = BUNDLED_DOCS) {
     return [source && path.join(source, 'docs'), source && path.join(source, '..', 'docs'),
-        projectRoot && path.join(projectRoot, '.kigumi', 'docs')]
+        projectRoot && path.join(projectRoot, '.kigumi', 'docs'), ...bundled]
         .filter(Boolean)
         .map((folder) => path.resolve(folder))
         .find((folder) => fs.existsSync(path.join(folder, 'agent_usage_instructions.md'))) || null;
 }
 
-module.exports = { listDocs, listSkills, kumikiDocsFolder, MCP_INSTRUCTIONS };
+module.exports = { KIGUMI_SKILLS, listDocs, listSkills, allSkills, skillPromptText, kumikiDocsFolder, MCP_INSTRUCTIONS };

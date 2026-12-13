@@ -30,6 +30,7 @@ files:
   - hosts/**
   - app-shell/**
   - agent/**
+  - skills/**
   - .kigumi/docs/**
   - app-icon.png
   - "!jest.config.js"

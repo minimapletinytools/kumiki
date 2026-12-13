@@ -73,12 +73,14 @@ describe('project docs', () => {
       fs.writeFileSync(path.join(source, 'skills', name, 'helper.py'), 'print(1)');
     };
     const installed = (dir, name, file = 'SKILL.md') => path.join(root, dir, name, file);
+    // Kigumi's own skills: none, unless a test puts one here.
+    const own = () => path.join(root, 'kigumi-skills');
 
     test('are copied to each agent skill folder, marked as Kigumi\'s after the front matter', () => {
       putSkill('kumiki-cut-list');
       writeProjectDocs(root, source, '0.9.9');
 
-      const result = installProjectSkills(root, '0.9.9');
+      const result = installProjectSkills(root, own());
 
       expect(result.installed).toEqual(['.claude/skills/kumiki-cut-list', '.agents/skills/kumiki-cut-list']);
       for (const dir of SKILL_DIRS) {
@@ -94,12 +96,12 @@ describe('project docs', () => {
       putSkill('kumiki-cut-list');
       putSkill('kumiki-old');
       writeProjectDocs(root, source, '0.9.8');
-      installProjectSkills(root, '0.9.8');
+      installProjectSkills(root, own());
       fs.appendFileSync(installed('.claude/skills', 'kumiki-cut-list'), 'edited');
       fs.rmSync(path.join(source, 'skills', 'kumiki-old'), { recursive: true });
 
       writeProjectDocs(root, source, '0.9.9');
-      const result = installProjectSkills(root, '0.9.9');
+      const result = installProjectSkills(root, own());
 
       expect(result.removed).toEqual(['.claude/skills/kumiki-old', '.agents/skills/kumiki-old']);
       expect(fs.existsSync(path.join(root, '.claude', 'skills', 'kumiki-old'))).toBe(false);
@@ -115,7 +117,7 @@ describe('project docs', () => {
       }
       writeProjectDocs(root, source, '0.9.9');
 
-      const result = installProjectSkills(root, '0.9.9');
+      const result = installProjectSkills(root, own());
 
       expect(result.kept).toEqual(['.claude/skills/kumiki-cut-list']);
       expect(result.installed).toEqual(['.agents/skills/kumiki-cut-list']);
@@ -126,7 +128,7 @@ describe('project docs', () => {
 
     test('with none shipped, no skill folder is made; a doc sync installs them', async () => {
       writeProjectDocs(root, source, '0.9.8');
-      expect(installProjectSkills(root, '0.9.8')).toEqual({ installed: [], removed: [], kept: [] });
+      expect(installProjectSkills(root, own())).toEqual({ installed: [], removed: [], kept: [] });
       expect(fs.existsSync(path.join(root, '.claude'))).toBe(false);
 
       // No python to ask, so the sync falls back to the repo's own docs.
@@ -134,13 +136,33 @@ describe('project docs', () => {
       expect(synced.skills.kept).toEqual([]);
     });
 
-    test('every skill in the repo\'s docs/skills is named kumiki-*, its front matter naming it the same', () => {
-      const skills = path.join(__dirname, '..', '..', 'docs', 'skills');
-      for (const name of fs.existsSync(skills) ? fs.readdirSync(skills) : []) {
-        expect(name).toMatch(/^kumiki-[a-z0-9-]+$/);
-        const text = fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8');
-        expect(text).toMatch(new RegExp(`^---\\n(?:.*\\n)*?name: ${name}\\n`));
-        expect(text).toMatch(/\ndescription: \S/);
+    test('Kigumi\'s own skills are installed beside kumiki\'s, and one already as shipped is not rewritten', () => {
+      putSkill('kumiki-cut-list');
+      fs.mkdirSync(path.join(own(), 'kigumi-share'), { recursive: true });
+      fs.writeFileSync(path.join(own(), 'kigumi-share', 'SKILL.md'), '# Share a frame\n');
+      writeProjectDocs(root, source, '0.9.9');
+
+      expect(installProjectSkills(root, own()).installed).toEqual([
+        '.claude/skills/kumiki-cut-list', '.claude/skills/kigumi-share', '.agents/skills/kumiki-cut-list', '.agents/skills/kigumi-share']);
+      expect(fs.readFileSync(installed('.claude/skills', 'kigumi-share'), 'utf8'))
+        .toBe(`${SKILL_MARKER}: installed by Kigumi and replaced when Kigumi is updated. To change it, copy this folder under another name. -->\n# Share a frame\n`);
+
+      const before = fs.statSync(installed('.claude/skills', 'kumiki-cut-list')).mtimeMs;
+      fs.writeFileSync(path.join(own(), 'kigumi-share', 'SKILL.md'), '# Share a frame, better\n');
+      expect(installProjectSkills(root, own()).installed).toEqual(['.claude/skills/kigumi-share', '.agents/skills/kigumi-share']);
+      expect(installProjectSkills(root, own())).toEqual({ installed: [], removed: [], kept: [] });
+      expect(fs.statSync(installed('.claude/skills', 'kumiki-cut-list')).mtimeMs).toBe(before);
+    });
+
+    test('every skill in the repo is named for where it is from, its front matter naming it the same', () => {
+      const repo = path.join(__dirname, '..', '..');
+      for (const [skills, prefix] of [[path.join(repo, 'docs', 'skills'), 'kumiki-'], [path.join(repo, 'kigumi', 'skills'), 'kigumi-']]) {
+        for (const name of fs.existsSync(skills) ? fs.readdirSync(skills) : []) {
+          expect(name).toMatch(new RegExp(`^${prefix}[a-z0-9-]+$`));
+          const text = fs.readFileSync(path.join(skills, name, 'SKILL.md'), 'utf8');
+          expect(text).toMatch(new RegExp(`^---\\n(?:.*\\n)*?name: ${name}\\n`));
+          expect(text).toMatch(/\ndescription: \S/);
+        }
       }
     });
   });
