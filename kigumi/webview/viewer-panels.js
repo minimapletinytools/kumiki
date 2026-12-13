@@ -216,6 +216,13 @@ export class ViewerSettingsPanel {
                     </select>
                 </label>
                 <label>
+                    ${t('viewer.options.joints.label')}
+                    <select id="joint-render-mode-select" .value=${this.app.jointRenderMode || 'plain'}>
+                        <option value="plain">${t('viewer.options.joints.plain')}</option>
+                        <option value="shadeJointFaces">${t('viewer.options.joints.shadeJointFaces')}</option>
+                    </select>
+                </label>
+                <label>
                     <input id="highlight-reference-edges" type="checkbox" .checked=${this.app.highlightReferenceEdges}>
                     ${t('viewer.options.highlightReferenceEdges')}
                 </label>
@@ -276,10 +283,10 @@ export class ViewerSettingsPanel {
                     <input id="export-format-obj-toggle" type="checkbox" .checked=${this.app.exportFormatObjEnabled}>
                     ${t('viewer.options.export.obj')}
                 </label>
-                <label>
+                ${this.app.stepExportOffered ? html`<label>
                     <input id="export-format-step-toggle" type="checkbox" .checked=${this.app.exportFormatStepEnabled}>
                     ${t('viewer.options.export.step')}
-                </label>
+                </label>` : nothing}
                 <label>
                     <input id="export-combined-toggle" type="checkbox" .checked=${this.app.exportCombinedEnabled}>
                     ${t('viewer.options.export.combinedFile')}
@@ -305,7 +312,7 @@ export class ViewerSettingsPanel {
                     type="button"
                     title=${t('viewer.options.export.exportButton.title')}
                     @click=${() => this.app.exportFiles()}>${t('viewer.options.export.exportButton')}</button>
-                ${this.app.cadqueryOcpInstalled === false
+                ${this.app.cadqueryOcpInstalled === false && this.app.stepExportOffered
                     ? html`<button
                         id="install-cadquery-ocp-btn"
                         type="button"
@@ -499,6 +506,11 @@ export class ViewerSettingsPanel {
                 id: 'theme-select', on: 'change',
                 apply: (el) => app.setTheme(el.value),
                 sync: (el) => { el.value = app.activeTheme; },
+            },
+            {
+                id: 'joint-render-mode-select', on: 'change',
+                apply: (el) => app.setJointRenderMode(el.value),
+                sync: (el) => { el.value = app.jointRenderMode || 'plain'; },
             },
             {
                 id: 'geometry-mode-select', on: 'change',

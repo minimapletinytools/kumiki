@@ -15,6 +15,7 @@ const MODE_FIELDS = {
     perfectTimberWithin: {
         verticesKey: 'perfectTimberWithinVertices',
         indicesKey: 'perfectTimberWithinIndices',
+        jointFacesKey: 'perfectTimberWithinJointFaces',
         requiresFlag: 'hasActualGeometryDifferentFromPerfect',
     },
     perfectBoxNoJoints: {
@@ -29,10 +30,12 @@ const MODE_FIELDS = {
 
 // Always returns the SAME array references stored on `mesh` (never copies),
 // so callers can compare by reference to detect an actual mesh swap.
+// `jointFaces` are the indices of the triangles a joint cut; none for a mode without joints.
 function selectMeshBuffers(mesh, memberType, geometryMode) {
     const fallback = {
         vertices: (mesh && mesh.vertices) || [],
         indices: (mesh && mesh.indices) || [],
+        jointFaces: (mesh && mesh.jointFaces) || [],
     };
     if (!mesh || memberType !== 'timber') {
         return fallback;
@@ -47,7 +50,11 @@ function selectMeshBuffers(mesh, memberType, geometryMode) {
     if (!Array.isArray(mesh[fields.verticesKey]) || !Array.isArray(mesh[fields.indicesKey])) {
         return fallback;
     }
-    return { vertices: mesh[fields.verticesKey], indices: mesh[fields.indicesKey] };
+    return {
+        vertices: mesh[fields.verticesKey],
+        indices: mesh[fields.indicesKey],
+        jointFaces: (fields.jointFacesKey && mesh[fields.jointFacesKey]) || [],
+    };
 }
 
 // True when swapping from modeA to modeB would actually change which

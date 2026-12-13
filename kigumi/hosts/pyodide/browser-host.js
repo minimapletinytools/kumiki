@@ -20,9 +20,11 @@ const { createShellHostServices } = require('../../app-shell/host-services');
  * @param {boolean} [options.agentPanel]  whether the agent panel can be turned on
  * @param {object} [options.mcp]  Kigumi's MCP server's controls (agent/mcp-service.js)
  * @param {object} [options.projects]  opening a project (host.js `projects`)
+ * @param {Function} [options.deliverExport]  download exported files (host.js `deliverExport`)
  */
 function createBrowserHost({ connection, workspaceFolder, settings, locale = 'en', runCommand, setStatus, setProgress, editors,
-    showLog = null, log = () => {}, agentPanel = false, mcp = null, closeProject = null, projects = null, publishing = null, promptAgent = null }) {
+    showLog = null, log = () => {}, agentPanel = false, mcp = null, closeProject = null, projects = null, publishing = null, promptAgent = null,
+    deliverExport = null }) {
     return {
         locale,
         // The keys as written for the browser's system (keybindings.js).
@@ -32,6 +34,9 @@ function createBrowserHost({ connection, workspaceFolder, settings, locale = 'en
         aboutLinksWebsite: true,
         // kumiki is the wheel the site was built with.
         bundlesKumiki: true,
+        // Nor can packages be installed, and STEP needs cadquery-ocp.
+        stepExport: false,
+        ...(deliverExport ? { deliverExport } : {}),
         agentPanel,
         ...(promptAgent ? { promptAgent } : {}),
         // Kigumi's MCP server, which the views' options turn on and copy the setup of.

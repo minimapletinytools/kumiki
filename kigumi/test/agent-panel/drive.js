@@ -210,8 +210,14 @@ app.whenReady().then(async () => {
             await sheet(true);
             const kept = { top: messages.scrollTop, button: !button.hidden };
             button.click();
-            await new Promise((resolve) => setTimeout(resolve, 1500));
-            const back = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2 && button.hidden;
+            // The scroll is smooth, and slow in a hidden window: give it up to 10 s to arrive.
+            let arrived = false;
+            for (let waited = 0; !arrived && waited < 10000; waited += 50) {
+                await new Promise((resolve) => setTimeout(resolve, 50));
+                arrived = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2;
+            }
+            messages.dispatchEvent(new Event('scroll'));
+            const back = arrived && button.hidden;
             tall.remove();
             window.postMessage({ type: 'shell-ui:form', form: 'desktop' }, '*');
             await tick();

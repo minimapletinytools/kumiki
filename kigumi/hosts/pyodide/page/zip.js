@@ -1,5 +1,5 @@
 /**
- * A .zip of text files, stored without compression, for exporting a web project from the browser.
+ * A .zip of files, stored without compression, for exporting a web project or several exported files from the browser.
  * Runs in the browser (window.KigumiZip) and in Node (require), so tests can read what it writes.
  */
 (function (root) {
@@ -21,7 +21,7 @@
         return (crc ^ 0xffffffff) >>> 0;
     }
 
-    /** Return the zip's bytes for `files`: { path inside the zip: text }. */
+    /** Return the zip's bytes for `files`: { path inside the zip: text or bytes }. */
     function makeZip(files, { date = new Date() } = {}) {
         const encoder = new TextEncoder();
         const time = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
@@ -31,7 +31,7 @@
         let offset = 0;
         for (const [name, text] of Object.entries(files)) {
             const nameBytes = encoder.encode(name);
-            const data = encoder.encode(text);
+            const data = typeof text === 'string' ? encoder.encode(text) : text;
             const crc = crc32(data);
             const local = new DataView(new ArrayBuffer(30));
             local.setUint32(0, 0x04034b50, true);

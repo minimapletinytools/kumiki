@@ -3,7 +3,8 @@
  * Code webview view and the standalone app both render getTree().
  *
  * A node is { key, type, label, description?, tooltip?, icon, spin?,
- * expanded? (containers only), children?, action?, rowActions?, data? }.
+ * expanded? (containers only), children?, action?, rowActions?, data?, search? }.
+ * `search` is what else the filter finds the row by: its file, its path, its names in other languages.
  * `action` is the command run on click; `rowActions` lists the row's extra
  * actions from ROW_ACTIONS. A container with `lazyDir` set has not been
  * listed yet: the page asks for it (sidebarExpand) once it is opened.
@@ -21,6 +22,12 @@ const { getHost } = require('./host');
 const t = (key, params) => createTranslator(getHost().locale)(key, params);
 // A name from kumiki (i18n localName) in the host's language, else `fallback`.
 const nameOr = (names, fallback) => localName(names, getHost().locale) || fallback;
+
+/** The filter's other text for a row: each string, and every language of each names object. */
+function searchText(...values) {
+    return values.flatMap((value) => (value && typeof value === 'object' ? Object.values(value) : [value]))
+        .filter((value) => typeof value === 'string' && value).join(' ');
+}
 
 // What the system's file manager is called, for "reveal in …".
 const REVEAL_LABEL_KEY = { darwin: 'sidebar.action.revealInFinder', win32: 'sidebar.action.revealInExplorer' }[process.platform]
@@ -400,8 +407,8 @@ class SidebarModel {
                     // By full path: two patterns in one book can share a last segment.
                     const paths = rec.patterns.map((p) => p.path);
                     for (const p of rec.patterns) {
-                        items.push({ sourceFile, name: p.path, label: nameOr(p.names, p.path.split('/').pop()),
-                            patternbookName, patternbookLabel, groups: [], patternNames: paths });
+                        items.push({ sourceFile, name: p.path, label: nameOr(p.names, p.path.split('/').pop()), names: p.names,
+                            tags: p.tags, patternbookName, patternbookLabel, groups: [], patternNames: paths });
                     }
                     continue;
                 }
@@ -784,6 +791,7 @@ class SidebarModel {
             action: open('kigumi.openFrameFromSidebar', filePath),
             rowActions,
             data,
+            search: searchText(path.basename(filePath, '.py'), data && data.relativePath, data && data.title),
         });
     }
 
@@ -892,7 +900,7 @@ class SidebarModel {
         return this._libraryPatternNodes(sectionKey, items, this._groupByPatternbook);
     }
 
-    _patternNode({ key, label, description, tooltip, sourceFile, patternName, sectionKey }) {
+    _patternNode({ key, label, description, tooltip, sourceFile, patternName, sectionKey, names, tags }) {
         return node({
             key,
             type: 'patternItem',
@@ -903,6 +911,7 @@ class SidebarModel {
             action: open('kigumi.openPatternFromSidebar', { sourceFile, patternName }),
             rowActions: patternRowActions(sectionKey),
             data: { sourceFile, patternName, sectionKey },
+            search: searchText(patternName, names, ...(Array.isArray(tags) ? tags : []), path.basename(sourceFile || '', '.py')),
         });
     }
 
@@ -966,6 +975,7 @@ class SidebarModel {
                     rowActions: isMain ? ['viewSource'] : undefined,
                     children: this._patternFolderNodes(allPatterns, childPath, folderNames),
                     data: { pathPrefix: childPath, sourceFile },
+                    search: searchText(childPath, folderNames[childPath]),
                 }));
             } else if (patternAtPath) {
                 nodes.push(this._patternNode({
@@ -975,6 +985,8 @@ class SidebarModel {
                     sourceFile: patternAtPath.sourceFile,
                     patternName: childPath,
                     sectionKey: 'workspace-patternbooks',
+                    names: patternAtPath.names,
+                    tags: patternAtPath.tags,
                 }));
             }
         }
@@ -994,6 +1006,8 @@ class SidebarModel {
                     sourceFile: pb.filePath,
                     patternName: p.path,
                     sectionKey: 'workspace-patternbooks',
+                    names: p.names,
+                    tags: p.tags,
                 }));
             }
         }
@@ -1016,6 +1030,8 @@ class SidebarModel {
             sourceFile: item.sourceFile,
             patternName: item.name || null,
             sectionKey,
+            names: item.names,
+            tags: item.tags,
         });
 
         if (!grouped) {

@@ -12,6 +12,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `kumiki.viewer.joint_faces.joint_face_triangles`: which triangles of a cut timber's mesh are not on its uncut surface.
 - Japanese name aliases that keep `practice_` and the arrangement postfix, with `_joint` after a name that doesn't end in tsugi:
   `cut_koshikake_kama_tsugi_on_aligned_timbers`, `cut_kanawa_tsugi_on_aligned_timbers`, `cut_ari_otoshi_joint_on_face_aligned_timbers`,
   `cut_oire_shiguchi_joint_on_face_aligned_timbers`, `cut_sage_kama_joint_on_face_aligned_timbers`,
@@ -39,9 +40,24 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
 - `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
+- `cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers` (腰掛目違い蟻継ぎ / Koshikake Mechigai Ari Tsugi): the lapped gooseneck
+  with a plain dovetail for its tongue, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`. Also `cut_basic_...`,
+  `cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers` (no stub tenon), the aliases
+  `cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers`, `cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers` and
+  `cut_こしかけめちがいありつぎ_on_face_aligned_timbers`, and the patterns `splice/lapped_dovetail_splice_joint/...`.
+
+#### Deprecated
+- `cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers` and `cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers`: the old names of the kanawa tsugi. Use
+  `cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers` and `cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`.
 
 #### Changed
 - Renamed `cut_uniform_finger_splice_joint` to `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers`; the old name is deprecated.
+- `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`: new `rebated_shoulder_width` (the peg hole's width
+  along the scarf; unset, `rebated_shoulder_depth`, a square hole) and `top_dado_width` (the tip tongues' thickness as seen on
+  the top face; unset, the front dado width). With a hole that is not square, the peg is a `CSGAccessory`, not a `Peg`.
+- `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`: new proportions. With WF the width of the front
+  face and WT that of the top face: scarf 2 WT long (was 4 WF), peg hole WF/6 wide and WF/7 deep (was WF/5 square), dadoes
+  WF/7 deep (was WF/5).
 - Symmetric splices are located by their center, as the kanawa tsugi is: `joint_center_relative_to_timber1_end`, the distance from
   timber1's end inward to the middle of the joint, default 0.
   - `cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` and
@@ -59,7 +75,21 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_basic_lapped_gooseneck_joint_on_aligned_timbers`: shorter neck and longer head (length = width,
   head_length = 3/4×width), and a lap of 1/2×width.
 
+#### Fixed
+- A cut timber is meshed in its own frame and then moved to its place: a timber turned off the world axes no longer gets
+  zero-area triangles where cuts share a plane (the lapped gooseneck on a post turned 30 degrees had 29).
+- A cutter that is not convex no longer leaves slivers where it lies in a face of the timber, when the two round to
+  different planes (the lapped gooseneck's waste around its neck, meshed in world coordinates).
+
 ### kigumi
+
+#### Added
+- The explorer's filter is a fuzzy search: every word must be found, in any order; a row is also found by its file, its pattern path, its tags and its names in other languages; by the first letters of its words ("kkt" for kakushi kanawa tsugi); and with one typo in a word of four letters or more.
+- Options › geometry › joints: "shade joint faces" draws every face a joint cut in a second colour, apart from the timber's own faces.
+- The agent, and agents over MCP, can export a view's frame or one timber of it with an `export` tool: STL, 3MF, OBJ or STEP,
+  with print clearance and scale. On the desktop it returns the files written; in the browser they download.
+- In the browser, an export downloads under its frame's name (`my_frame.stl`, `my_frame-post.stl`), several files as one .zip,
+  and says "Downloaded …". STEP isn't offered there, where it can't be written.
 
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a

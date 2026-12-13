@@ -11,6 +11,7 @@ const { MCP_CLIENTS, mcpSetupText } = require('./mcp-setup');
  * @param {object} options
  * @param {{ get: (key: string, fallback: any) => any, set: (key: string, value: any) => void }} options.settings
  * @param {() => Array} options.tools  the tools to serve (agent/agent.js sharedTools), asked for when it starts
+ * @param {() => Array} [options.skills]  the skills to serve as prompts (agent/kumiki-docs.js allSkills)
  * @param {() => boolean} [options.ready]  whether the tools can be served yet
  * @param {ReturnType<typeof import('./prompt-queue').createPromptQueue>} [options.prompts]  what the views' prompts wait in
  * @param {string} options.version
@@ -18,7 +19,7 @@ const { MCP_CLIENTS, mcpSetupText } = require('./mcp-setup');
  * @param {(level: string, message: string) => void} options.setStatus
  * @param {(text: string) => void} options.copyText  to the user's clipboard
  */
-function createMcpService({ settings, tools, ready = () => true, prompts = null, version, log, setStatus, copyText }) {
+function createMcpService({ settings, tools, skills = () => [], ready = () => true, prompts = null, version, log, setStatus, copyText }) {
     let server = null;
     let error = null;
     const listeners = new Set();
@@ -63,7 +64,7 @@ function createMcpService({ settings, tools, ready = () => true, prompts = null,
             settings.set('mcp.token', token);
         }
         try {
-            server = await startMcpHttpServer({ tools: tools(), token, port, version, log, onClientsChange: notify });
+            server = await startMcpHttpServer({ tools: tools(), skills, token, port, version, log, onClientsChange: notify });
             error = null;
             log(`[mcp] Serving Kigumi's tools at ${server.url}`);
         } catch (failure) {

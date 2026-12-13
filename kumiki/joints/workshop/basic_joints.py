@@ -44,6 +44,7 @@ from .splice import (
     cut_plain_butt_splice_joint_on_aligned_timbers,
     cut_plain_splice_lap_joint_on_aligned_timbers,
     cut_lapped_gooseneck_joint_on_aligned_timbers,
+    cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
     cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
@@ -533,11 +534,11 @@ def cut_basic_plain_splice_lap_joint_on_aligned_timbers(
     )
 
 
-def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
+def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
 ) -> Joint:
     """
-    Creates a half-blind tenoned, dadoed, rabbeted scarf joint (金輪継ぎ / Kanawa Tsugi)
+    Creates a rebated oblique and dadoed scarf joint (金輪継ぎ / Kanawa Tsugi)
     with default proportions.
 
     Timber width is timber1's dimension normal to front_face_on_timber1.rotate_right().
@@ -706,16 +707,16 @@ cut_basic_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_pra
 cut_basic_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 
 
-cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers = deprecated("use cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
 
 
 # ============================================================================
@@ -854,6 +855,58 @@ cut_basic_下げ鎌_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_
 cut_basic_sage_kama_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
 
 
+def _basic_half_lapped_dovetail(arrangement: SpliceJointTimberArrangement, with_stub_tenon: bool) -> Joint:
+    """Cut the lapped dovetail splice with its basic proportions, with or without the stub tenon."""
+    if arrangement.front_face_on_timber1 is None:
+        arrangement = replace(arrangement, front_face_on_timber1=TimberLongFace.RIGHT)
+    assert arrangement.front_face_on_timber1 is not None
+    width = arrangement.timber1.get_size_in_face_normal_axis(arrangement.front_face_on_timber1.rotate_right())
+    return cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(
+        arrangement=arrangement,
+        dovetail_small_width=width * scalar(3, 5),
+        dovetail_angle=atan(scalar(1, 4)),
+        dovetail_length=width * scalar(1, 2),
+        lap_length=width * scalar(1, 2),
+        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width * scalar(1, 4)) if with_stub_tenon else None,
+    )
+
+
+def cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint:
+    """
+    Creates a lapped dovetail splice joint (腰掛目違い蟻継ぎ / Koshikake Mechigai Ari Tsugi) with default proportions.
+
+    Sizes scale with the timber's width across front_face_on_timber1.rotate_right(): the dovetail is
+    1/2 the width long and 3/5 wide at the lap, its sides sloping 1 in 4 to 17/20 the width at its tip;
+    the lap is 1/2 the width long, with one stub tenon 1/4 the width wide. An unset front face defaults to RIGHT.
+
+    [![Lapped dovetail tongue in plan and its receiving socket](../../../assets/joint-drawings/lapped-dovetail.svg)](../../../assets/joint-drawings/lapped-dovetail.svg)
+
+    Args:
+        arrangement: timber1 is the dovetail timber and timber2 the receiving timber. Timbers must be
+            face-aligned with parallel axes.
+
+    Returns:
+        Joint with the dovetail cut on timber1 and its socket on timber2.
+    """
+    return _basic_half_lapped_dovetail(arrangement, with_stub_tenon=True)
+
+
+def cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint:
+    """
+    Creates a lapped dovetail splice joint with default proportions and no stub tenon.
+
+    The same sizes as `cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers`, with a plain lap.
+
+    Args:
+        arrangement: timber1 is the dovetail timber and timber2 the receiving timber. Timbers must be
+            face-aligned with parallel axes.
+
+    Returns:
+        Joint with the dovetail cut on timber1 and its socket on timber2.
+    """
+    return _basic_half_lapped_dovetail(arrangement, with_stub_tenon=False)
+
+
 def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
     gooseneck_timber: TimberLike,
     receiving_timber: TimberLike,
@@ -907,6 +960,9 @@ def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
 
 cut_basic_腰掛鎌継ぎ_on_aligned_timbers = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
 cut_basic_koshikake_kama_tsugi_on_aligned_timbers = cut_basic_lapped_gooseneck_joint_on_aligned_timbers
+cut_basic_腰掛目違い蟻継ぎ_on_face_aligned_timbers = cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers
+cut_basic_こしかけめちがいありつぎ_on_face_aligned_timbers = cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers
+cut_basic_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers = cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers
 
 
 def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
@@ -1439,9 +1495,9 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     """
     Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi) with default proportions.
 
-    The scarf is 4 times timber1's size toward the top face, centered on timber1's end. The rebated
-    shoulders and the dadoes' depth are 1/5 of that size. The middle cut is on the centerline. An unset
-    front face defaults to FRONT.
+    With WF the width of timber1's front face and WT that of its top face: the scarf is 2 WT long,
+    centered on timber1's end; the peg hole is WF/6 wide and WF/7 deep (the rebated shoulders' depth);
+    the dadoes are WF/7 deep. The middle cut is on the centerline. An unset front face defaults to FRONT.
 
     [![Blind dadoed and rebated scarf](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)
 
@@ -1453,12 +1509,14 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     """
     front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
-    height = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    front_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
-        rebated_shoulder_depth=height / scalar(5),
-        scarf_length=height * scalar(4),
-        dado_depth=height / scalar(5),
+        rebated_shoulder_depth=front_width / scalar(7),
+        rebated_shoulder_width=front_width / scalar(6),
+        scarf_length=top_width * scalar(2),
+        dado_depth=front_width / scalar(7),
     )
 
 

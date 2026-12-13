@@ -201,6 +201,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.lastPickDetail = null;      // featureType / jointName / facesToward
         this.viewerOptions = normalizeViewerOptions(INITIAL_PAYLOAD.viewerOptions);
         this.cadqueryOcpInstalled = null;
+        // False where the host can't export STEP at all (the browser): it is then not offered.
+        this.stepExportOffered = true;
         this.installingCadqueryOcp = false;
         this.exportFormatStlEnabled = true;
         this.exportFormat3mfEnabled = false;
@@ -1302,7 +1304,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
     }
 
     getSelectedExportFormats() {
-        return EXPORT_FORMATS.filter((format) => this[EXPORT_FORMAT_PROP[format]]);
+        return EXPORT_FORMATS.filter((format) => this[EXPORT_FORMAT_PROP[format]] && (format !== 'step' || this.stepExportOffered));
     }
 
     collectViewerSettingsPayload() {
@@ -1370,6 +1372,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         if (typeof ui.showCenterGizmo === 'boolean') {
             this.setCenterGizmoEnabled(ui.showCenterGizmo);
         }
+        if (typeof ui.jointRenderMode === 'string') this.setJointRenderMode(ui.jointRenderMode);
         if (typeof ui.edgeMode === 'string') {
             this.setEdgeMode(ui.edgeMode);
         } else if (typeof ui.edgesEnabled === 'boolean') {
@@ -1817,6 +1820,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             const payload = (message.payload && typeof message.payload === 'object') ? message.payload : {};
             if (typeof payload.cadqueryOcpInstalled === 'boolean') {
                 this.cadqueryOcpInstalled = payload.cadqueryOcpInstalled;
+                this.requestUpdate();
+            }
+            if (typeof payload.stepExportOffered === 'boolean' && payload.stepExportOffered !== this.stepExportOffered) {
+                this.stepExportOffered = payload.stepExportOffered;
                 this.requestUpdate();
             }
             return;
@@ -2929,7 +2936,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         // Choose vertex/index arrays based on geometryMode. Accessories and
         // perfect timbers (which lack the alternate-mode payload fields) fall
         // back to the actual vertices/indices regardless of mode.
-        const { vertices: vertexSource, indices: indexSource } = GeometryMode.selectMeshBuffers(mesh, memberType, geometryMode);
+        const { vertices: vertexSource, indices: indexSource, jointFaces } = GeometryMode.selectMeshBuffers(mesh, memberType, geometryMode);
         const positions = new Float32Array(vertexSource);
         const indexedGeometry = new THREE.BufferGeometry();
         indexedGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -2949,10 +2956,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             }
         }
         const solidMesh = new THREE.Mesh(geometry, materialSet.solid);
-        if (mesh.referenceFacePlanes?.length) {
-            this.addReferenceFaceColors(geometry, vertexSource, indexSource, mesh.referenceFacePlanes);
-            this.applyReferenceFaceOption(solidMesh);
-        }
+        solidMesh.userData.faceColorSource = {
+            vertices: vertexSource, indices: indexSource, jointFaces, referenceFacePlanes: mesh.referenceFacePlanes,
+        };
+        this.applyFaceColors(solidMesh);
         // EdgesGeometry gives a flat, non-indexed position array (every
         // consecutive pair of vertices is one segment) -- exactly what
         // LineSegmentsGeometry.setPositions() expects, so it's used here

@@ -10,6 +10,7 @@
 const http = require('http');
 const crypto = require('crypto');
 const { MCP_INSTRUCTIONS } = require('./mcp-instructions');
+const { skillPromptText } = require('./kumiki-docs');
 
 const PATH = '/mcp';
 
@@ -23,8 +24,8 @@ function sameToken(given, expected) {
     return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/** `signal` aborts when the client goes away before it is answered. */
-function buildServer(tools, version, signal) {
+/** `signal` aborts when the client goes away before it is answered. Each of `skills` is served as a prompt. */
+function buildServer(tools, version, signal, skills = []) {
     const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
     const server = new McpServer({ name: 'kigumi', version }, { instructions: MCP_INSTRUCTIONS });
     for (const tool of tools) {
@@ -39,6 +40,10 @@ function buildServer(tools, version, signal) {
                 }
             },
         );
+    }
+    for (const skill of skills) {
+        server.registerPrompt(skill.name, { description: skill.about },
+            () => ({ messages: [{ role: 'user', content: { type: 'text', text: skillPromptText(skill) } }] }));
     }
     return server;
 }
@@ -68,6 +73,7 @@ function readBody(request) {
  *
  * @param {object} options
  * @param {Array} options.tools        from createKigumiTools
+ * @param {() => Array} [options.skills]  the skills to serve as prompts (agent/kumiki-docs.js allSkills), asked for on each request
  * @param {string} options.token
  * @param {number} [options.port]      0 picks a free one
  * @param {string} [options.version]
@@ -75,7 +81,7 @@ function readBody(request) {
  * @param {() => void} [options.onClientsChange]  after a client is seen
  * @returns {Promise<{ url: string, port: number, clients: () => Array<object>, close: () => Promise<void> }>}
  */
-function startMcpHttpServer({ tools, token, port = 0, version = '0.0.0', log = () => {}, onClientsChange = () => {} }) {
+function startMcpHttpServer({ tools, skills = () => [], token, port = 0, version = '0.0.0', log = () => {}, onClientsChange = () => {} }) {
     const { StreamableHTTPServerTransport } = require('@modelcontextprotocol/sdk/server/streamableHttp.js');
     const clients = createClientLog(onClientsChange);
 
@@ -99,7 +105,7 @@ function startMcpHttpServer({ tools, token, port = 0, version = '0.0.0', log = (
             const body = await readBody(request);
             clients.saw(body, request.headers['user-agent'] || '');
             const gone = new AbortController();
-            const server = buildServer(tools, version, gone.signal);
+            const server = buildServer(tools, version, gone.signal, skills());
             const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
             response.on('close', () => {
                 gone.abort();

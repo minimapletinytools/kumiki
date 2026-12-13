@@ -325,6 +325,20 @@ describe('tree', () => {
     expect(corner.children.map((child) => child.label)).toEqual(['lap', 'Miter']);
   });
 
+  test('the filter finds a row by its path, its file, its tags and its names in every language', () => {
+    const model = new SidebarModel();
+    model._state.workspacePatternbooks = [{ filePath: '/ws/scarf_patterns.py', patternbookName: 'scarf_patterns',
+      folderNames: { splice: { en: 'Splices', ja: '継手' } },
+      patterns: [{ path: 'splice/blind_scarf', tags: ['main'], names: { en: 'Blind scarf', ja: '隠し金輪継ぎ' } }] }];
+    model._state.frames = [{ filePath: '/ws/sheds/shed.py', relativePath: 'sheds/shed.py', title: { en: 'Shed', ja: '小屋' } }];
+    const tree = model.getTree();
+    const folder = findNode(tree, (node) => node.key === 'workspace-pattern-folder:splice');
+
+    expect(folder.search).toBe('splice Splices 継手');
+    expect(folder.children[0].search).toBe('splice/blind_scarf Blind scarf 隠し金輪継ぎ main scarf_patterns');
+    expect(findNode(tree, (node) => node.key === 'frame-file:workspace:/ws/sheds/shed.py').search).toBe('shed sheds/shed.py Shed 小屋');
+  });
+
   test('a workspace frame with a title shows it, with its path on hover', () => {
     const model = new SidebarModel();
     model._state.frames = [{ filePath: '/ws/shed.py', relativePath: 'shed.py', title: { en: 'Shed' } }];

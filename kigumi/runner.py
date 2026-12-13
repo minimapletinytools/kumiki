@@ -427,6 +427,9 @@ class MemberMeshWire(TypedDict, total=False):
     perfectTimberWithinVertices: List[float]
     perfectTimberWithinIndices: List[int]
     referenceFacePlanes: List[ReferenceFacePlane]
+    # Triangle indices of `indices` (and of the perfect timber within's) that a joint cut.
+    jointFaces: List[int]
+    perfectTimberWithinJointFaces: List[int]
     perfectBoxNoJointsVertices: List[float]
     perfectBoxNoJointsIndices: List[int]
     roughBoxNoJointsVertices: List[float]
@@ -438,6 +441,7 @@ class TriangulatedMesh(TypedDict):
     vertices: List[float]
     indices: List[int]
     bounds: Any  # numpy (2, 3): low corner, high corner
+    jointFaces: Optional[List[int]]  # triangle indices a joint cut; None when kumiki can't tell
 
 
 #: A mesh's triangles as three (n, 3) arrays: every triangle's first, second and third corner.
@@ -1107,7 +1111,21 @@ def _triangulate_local_csg(cut_timber: 'CutTimber', local_csg: 'CutCSG', analysi
         "vertices": triangle_mesh.vertices.reshape(-1).tolist(),
         "indices": triangle_mesh.faces.reshape(-1).tolist(),
         "bounds": bounds,
+        "jointFaces": _joint_faces(cut_timber, local_csg, triangle_mesh),
     }
+
+
+def _joint_faces(cut_timber: 'CutTimber', local_csg: 'CutCSG', triangle_mesh: Any) -> Optional[List[int]]:
+    """Return the indices of the mesh's triangles that a joint cut, or None on a kumiki that can't tell."""
+    try:
+        from kumiki.viewer.joint_faces import joint_face_triangles
+    except ImportError:
+        return None
+    try:
+        return joint_face_triangles(local_csg, cut_timber.timber.transform, triangle_mesh.triangles)
+    except Exception as exc:  # noqa: BLE001 — best-effort optional payload
+        log_warning(f"could not tell joint faces of {get_timber_display_name(cut_timber.timber)}: {exc}")
+        return None
 
 
 def _perfect_reference_outlines(
@@ -1218,6 +1236,7 @@ def _cut_timber_to_triangle_mesh_payload(
     actual = _triangulate_local_csg(cut_timber, local_csg, analysis)
     vertices = actual["vertices"]
     indices = actual["indices"]
+    joint_faces = actual["jointFaces"]
     dims = actual["bounds"][1] - actual["bounds"][0]
 
     timber = cut_timber.timber
@@ -1266,6 +1285,8 @@ def _cut_timber_to_triangle_mesh_payload(
                        "offset": float(plane.point.dot(plane.normal)), "color": color})
     if planes:
         payload["referenceFacePlanes"] = planes
+    if joint_faces is not None:
+        payload["jointFaces"] = joint_faces
 
     if hasattr(timber, "needs_stl_placement"):
         payload["stlPlacement"] = {"needed": bool(timber.needs_stl_placement)}
@@ -1278,6 +1299,8 @@ def _cut_timber_to_triangle_mesh_payload(
             perfect = _triangulate_local_csg(cut_timber, perfect_csg, analysis=analysis)
             payload["perfectTimberWithinVertices"] = perfect["vertices"]
             payload["perfectTimberWithinIndices"] = perfect["indices"]
+            if perfect["jointFaces"] is not None:
+                payload["perfectTimberWithinJointFaces"] = perfect["jointFaces"]
             payload["hasActualGeometryDifferentFromPerfect"] = True
         except Exception as exc:  # noqa: BLE001 — best-effort optional payload
             log_warning(

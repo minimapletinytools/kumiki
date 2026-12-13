@@ -2058,9 +2058,13 @@ class CutTimber:
         With an `analysis`, it is triangulated once.
         """
         def triangulate() -> Any:
-            from .csg.triangles import triangulate_cutcsg
-            return triangulate_cutcsg(
-                adopt_csg(self.timber.transform, Transform.identity(), self._rendered_csg_local_precomputed)).mesh
+            from .csg.triangles import triangulate_cutcsg, transform_to_numpy
+            # Meshed in the timber's frame, then moved: turned to world first, faces that share a
+            # plane round apart and the booleans leave slivers between them. This gives nicer meshes
+            # but solves nothing fundamentally: cuts from another timber's frame round apart here too.
+            mesh = triangulate_cutcsg(self._rendered_csg_local_precomputed).mesh.copy()
+            mesh.apply_transform(transform_to_numpy(self.timber.transform))
+            return mesh
         return triangulate() if analysis is None else analysis.world_meshes.get(self, triangulate)
 
     def face(self, face: TimberFace, analysis: Optional[Analysis] = None) -> 'FeatureHandle':

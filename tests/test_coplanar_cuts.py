@@ -17,8 +17,8 @@ ANGLED = [
 ]
 
 
-def _sliver_count(mesh) -> int:
-    """Count faces with an opposite-facing face under them 1e-12 m to a micron away.
+def _sliver_count(mesh, least: float = 1e-12) -> int:
+    """Count faces with an opposite-facing face under them `least` to a micron away.
 
     Smaller gaps are rounding in the last digits, left where two cutters that are not convex touch.
     """
@@ -28,7 +28,7 @@ def _sliver_count(mesh) -> int:
     count = 0
     for i in range(len(normals)):
         gaps = np.abs(offsets + offsets[i])
-        for j in np.flatnonzero((normals @ normals[i] < -0.999999) & (gaps < 1e-6) & (gaps > 1e-12)):
+        for j in np.flatnonzero((normals @ normals[i] < -0.999999) & (gaps < 1e-6) & (gaps >= least)):
             a, b, c = triangles_[j]
             point = centers[i] - normals[j] * (normals[j] @ centers[i] - offsets[j])
             v0, v1, v2 = b - a, c - a, point - a
@@ -115,3 +115,80 @@ def test_a_cutter_of_two_bodies_is_told_from_one():
     assert _is_one_body(one)
     assert not _is_one_body(trimesh.util.concatenate([one, other]))
     assert _is_one_body(trimesh.creation.cylinder(radius=1, height=2, sections=64))
+
+
+def test_a_turned_timber_meshes_as_cleanly_as_a_square_one():
+    from kumiki import (
+        Frame, TimberLongFace, TimberEnd, TimberTicket, create_timber, create_v2, create_v3, cos, sin, degrees, inches, scalar,
+        cut_basic_lapped_gooseneck_joint_on_aligned_timbers,
+    )
+
+    def face_counts(turn):
+        def post(bottom_z, name):
+            return create_timber(
+                length=inches(30), size=create_v2(inches(4), inches(5)),
+                bottom_position=create_v3(scalar(0), scalar(0), bottom_z),
+                length_direction=create_v3(scalar(0), scalar(0), scalar(1)),
+                width_direction=create_v3(cos(turn), sin(turn), scalar(0)), ticket=TimberTicket(path=name))
+        joint = cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
+            gooseneck_timber=post(inches(30), "upper"), receiving_timber=post(scalar(0), "lower"),
+            receiving_timber_end=TimberEnd.TOP, gooseneck_timber_face=TimberLongFace.RIGHT)
+        meshes = [cut.get_triangle_mesh_global() for cut in Frame.from_joints([joint], name="post").cut_timbers]
+        assert all(mesh.is_watertight for mesh in meshes)
+        assert len(meshes) == 2
+        return [len(mesh.faces) for mesh in meshes]
+
+    # World-space meshing of the turned post left some twenty zero-area faces in each half.
+    assert face_counts(degrees(30)) == face_counts(degrees(0))
+
+
+def test_a_cutter_that_is_not_convex_is_swept_out_of_the_base_too():
+    from kumiki.csg.coplanar_cuts import detach_coplanar_cuts
+
+    base = _box((0, 0, 0), (1, 1, 1))
+    # An L lying in the base's top face, with its foot standing above it at one end.
+    flat = triangles._run_boolean("difference", [_box((0.2, 0.2, 0.5), (0.8, 0.4, 1)), _box((0.4, 0.1, 0.7), (0.9, 0.5, 1.1))])
+    tall = triangles._run_boolean("union", [_box((0.2, 0.2, 0.5), (0.8, 0.4, 1)), _box((0.2, 0.2, 0.9), (0.4, 0.4, 1.2))])
+    swept, left = detach_coplanar_cuts(base, [flat, _box((0.2, 0.6, 0.5), (0.4, 0.8, 1))])[0], detach_coplanar_cuts(base, [tall])[0]
+    assert swept.is_watertight and swept.bounds[1][2] > 1.5
+    # Its top face has the foot in front of it, so it stays.
+    assert left is tall
+    for cutters in ([flat], [tall]):
+        cut = triangles._run_boolean("difference", [base, *detach_coplanar_cuts(base, cutters)])
+        plain = triangles._run_boolean("difference", [base, *cutters])
+        assert cut.volume == pytest.approx(plain.volume, rel=1e-12)
+
+
+def test_the_lapped_gooseneck_on_a_turned_post_has_no_slivers(monkeypatch):
+    from kumiki import (Frame, TimberEnd, TimberLongFace, create_timber, create_v2, create_v3,
+                        cut_basic_lapped_gooseneck_joint_on_aligned_timbers, degrees, inches)
+    from kumiki.csg import coplanar_cuts
+    from kumiki.csg.cutcsg import adopt_csg
+    from kumiki.rule import Transform, cos, sin
+
+    turn = degrees(45)
+    up, width = create_v3(0, 0, 1), create_v3(cos(turn), sin(turn), 0)
+    # Away from the origin: a post standing on it rounds to the same planes.
+    lower, upper = (create_timber(bottom_position=create_v3(inches(32), 0, bottom), length=inches(30),
+                                  size=create_v2(inches(4), inches(5)), length_direction=up, width_direction=width)
+                    for bottom in (0, inches(30)))
+    joint = cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
+        gooseneck_timber=upper, receiving_timber=lower, receiving_timber_end=TimberEnd.TOP,
+        gooseneck_timber_face=TimberLongFace.RIGHT)
+
+    def slivers() -> int:
+        count = 0
+        for cut in Frame.from_joints([joint]).cut_timbers:
+            local = cut.render_timber_with_cuts_csg_local()
+            world = triangles.triangulate_cutcsg(adopt_csg(cut.timber.transform, Transform.identity(), local)).mesh
+            assert world.is_watertight
+            assert world.volume == pytest.approx(triangles.triangulate_cutcsg(local).mesh.volume, rel=1e-6)
+            count += _sliver_count(world, least=0.0)
+        return count
+
+    assert slivers() == 0
+    # Its waste around the neck is not convex; swept only when convex, it leaves slivers.
+    sweep = coplanar_cuts._sweep_out_of
+    monkeypatch.setattr(coplanar_cuts, "_sweep_out_of", lambda base, cutter, reach: (
+        sweep(base, cutter, reach) if coplanar_cuts._is_convex(cutter.mesh, cutter) else cutter))
+    assert slivers() > 0
