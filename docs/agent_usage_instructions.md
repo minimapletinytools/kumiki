@@ -298,6 +298,8 @@ when measuring parallel timbers in a slice, measurements can be done in one of t
 - peg holes positions are always measured from their centers to a nearby feature
 - alwasy mark peg hole sizes directly on the peg hole prism CSG rather than inferred from measuring the 2 sides of the prism from another feature
 - if there are multiple peg holes of the same size, only one needs its size marked
+- peg holes on tenons can be marked relative to the tenon
+- peg holes on tenons that are clearly centered laterally do not need to be measured
 
 ###### general guidance
 - angles should be marked from a nearby feature
