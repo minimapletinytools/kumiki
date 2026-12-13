@@ -1439,9 +1439,9 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     """
     Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi) with default proportions.
 
-    The scarf is 4 times timber1's size toward the top face, centered on timber1's end. The rebated
-    shoulders and the dadoes' depth are 1/5 of that size. The middle cut is on the centerline. An unset
-    front face defaults to FRONT.
+    With WF the width of timber1's front face and WT that of its top face: the scarf is 2 WT long,
+    centered on timber1's end; the peg hole is WF/6 wide and WF/7 deep (the rebated shoulders' depth);
+    the dadoes are WF/7 deep. The middle cut is on the centerline. An unset front face defaults to FRONT.
 
     [![Blind dadoed and rebated scarf](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)
 
@@ -1453,12 +1453,14 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     """
     front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
-    height = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    front_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
-        rebated_shoulder_depth=height / scalar(5),
-        scarf_length=height * scalar(4),
-        dado_depth=height / scalar(5),
+        rebated_shoulder_depth=front_width / scalar(7),
+        rebated_shoulder_width=front_width / scalar(6),
+        scarf_length=top_width * scalar(2),
+        dado_depth=front_width / scalar(7),
     )
 
 
