@@ -1,11 +1,11 @@
-"""Tests for the well floor: cut_well_floor_joint and make_simple_well_floor."""
+"""Tests for the well floor: cut_practice_well_floor_joint and make_practice_simple_well_floor."""
 
 from dataclasses import replace
 
 import pytest
 
 import kumiki
-from kumiki.joints.workshop.board import cut_well_floor_joint, make_simple_well_floor
+from kumiki.joints.workshop.board import cut_practice_well_floor_joint, make_practice_simple_well_floor
 from kumiki.rule import Matrix, Orientation, Transform, create_v3, degrees, safe_equality_test, scalar
 from kumiki.ticket import TimberTicket
 from kumiki.timber import CutTimber, Timber, TimberLongFace
@@ -37,7 +37,7 @@ def _top_face(timber):
 
 def _floor(board_count=4, board_depth=2, groove_width=1, groove_depth=1):
     side_1, side_2, front, back = _frame_timbers()
-    boards, joint = make_simple_well_floor(
+    boards, joint = make_practice_simple_well_floor(
         side_1, side_2, front, back, _top_face(side_1), board_count=board_count,
         board_depth=scalar(board_depth), groove_width=scalar(groove_width), groove_depth=scalar(groove_depth))
     return side_1, side_2, boards, joint
@@ -91,7 +91,7 @@ def test_well_floor_geometry():
 
 def test_top_face_inferred_from_the_boards():
     side_1, side_2, boards, joint = _floor()
-    inferred = cut_well_floor_joint(side_1, side_2, boards, groove_width=scalar(1), groove_depth=scalar(1))
+    inferred = cut_practice_well_floor_joint(side_1, side_2, boards, groove_width=scalar(1), groove_depth=scalar(1))
     in_given, in_inferred = _contains(joint, side_1), _contains(inferred, side_1)
     for point in ((_half(3), 24, _half(1)), (_half(3), 24, _half(3)), (_half(3), 8, _half(3)), (_half(1), 24, _half(1))):
         assert in_given(*point) == in_inferred(*point)
@@ -117,7 +117,7 @@ def test_side_timbers_need_not_be_parallel():
     angle = degrees(5)
     from kumiki.rule import cos, sin
     side_2 = _timber("side_2", (30, 0, 0), 40, [sin(angle), cos(angle), 0], [cos(angle), -sin(angle), 0])
-    boards, joint = make_simple_well_floor(
+    boards, joint = make_practice_simple_well_floor(
         side_1, side_2, front, back, _top_face(side_1), board_count=4,
         board_depth=scalar(2), groove_width=scalar(1), groove_depth=scalar(1))
 
@@ -133,22 +133,22 @@ def test_side_timbers_need_not_be_parallel():
 def test_invalid_floors_raise():
     side_1, side_2, boards, _joint = _floor()
     with pytest.raises(ValueError, match="less than the boards' thickness"):
-        cut_well_floor_joint(side_1, side_2, boards, groove_width=scalar(2), groove_depth=scalar(1))
+        cut_practice_well_floor_joint(side_1, side_2, boards, groove_width=scalar(2), groove_depth=scalar(1))
     with pytest.raises(ValueError, match="deeper than groove_depth"):
-        cut_well_floor_joint(side_1, side_2, boards, groove_width=scalar(1), groove_depth=_half(1))
+        cut_practice_well_floor_joint(side_1, side_2, boards, groove_width=scalar(1), groove_depth=_half(1))
     thicker = replace(boards[1], size=Matrix([scalar(8), scalar(3)]))
     with pytest.raises(ValueError, match="same thickness"):
-        cut_well_floor_joint(side_1, side_2, [boards[0], thicker], groove_width=scalar(1), groove_depth=scalar(1))
+        cut_practice_well_floor_joint(side_1, side_2, [boards[0], thicker], groove_width=scalar(1), groove_depth=scalar(1))
     short = replace(boards[1], length=scalar(20))
     with pytest.raises(ValueError, match="doesn't reach into side_2"):
-        cut_well_floor_joint(side_1, side_2, [boards[0], short], groove_width=scalar(1), groove_depth=scalar(1))
+        cut_practice_well_floor_joint(side_1, side_2, [boards[0], short], groove_width=scalar(1), groove_depth=scalar(1))
     with pytest.raises(ValueError, match="break through the top"):
         raised = [replace(board, transform=Transform(position=board.transform.position + create_v3(0, 0, scalar(1)),
                                                      orientation=board.transform.orientation)) for board in boards]
-        cut_well_floor_joint(side_1, side_2, raised, groove_width=scalar(1), groove_depth=scalar(1),
+        cut_practice_well_floor_joint(side_1, side_2, raised, groove_width=scalar(1), groove_depth=scalar(1),
                              top_face_on_side_timber1=_top_face(side_1))
 
 
 def test_korean_name_aliases():
-    assert kumiki.cut_umulmaru_joint is kumiki.cut_well_floor_joint
-    assert kumiki.make_simple_umulmaru_floor is kumiki.make_simple_well_floor
+    assert kumiki.cut_practice_umulmaru_joint is kumiki.cut_practice_well_floor_joint
+    assert kumiki.make_practice_simple_umulmaru_floor is kumiki.make_practice_simple_well_floor

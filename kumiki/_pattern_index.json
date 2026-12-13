@@ -1113,7 +1113,7 @@
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "56afc3c354313104d4057dbf6123279d29e4d36b95b2478ee4622d3012e64431",
+      "sha256": "4aa821ad65150a5722f80d8f92e9f70d2404cbbbee7f7160f770b76e1c58e93f",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -7822,7 +7822,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-13T23:32:33.144080+00:00",
+  "generated_at": "2026-12-13T23:32:50.018272+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

@@ -316,7 +316,7 @@ def example_well_floor(k: Optional[Kiwari] = None) -> Frame:
     front = member("front_timber", create_v3(inches(2), inches(2), inches(0)), floor_width - inches(4), cross_orientation)
     back = member("back_timber", create_v3(inches(2), floor_length - inches(2), inches(0)), floor_width - inches(4), cross_orientation)
 
-    _boards, floor = make_simple_well_floor(
+    _boards, floor = make_practice_simple_well_floor(
         side_timber_1=side_1,
         side_timber_2=side_2,
         front_timber=front,

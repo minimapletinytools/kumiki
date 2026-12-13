@@ -69,7 +69,7 @@ def _infer_up_global(side_timber_1: PerfectTimberWithin, boards: List[Board]) ->
     return up if safe_compare(offset, 0, Comparison.GT) else -up
 
 
-def cut_well_floor_joint(
+def cut_practice_well_floor_joint(
     side_timber_1: PerfectTimberWithin,
     side_timber_2: PerfectTimberWithin,
     boards: List[Board],
@@ -267,7 +267,7 @@ def cut_well_floor_joint(
     return Joint(cuttings=cuttings, ticket=JointTicket(joint_type="well_floor"))
 
 
-def make_simple_well_floor(
+def make_practice_simple_well_floor(
     side_timber_1: PerfectTimberWithin,
     side_timber_2: PerfectTimberWithin,
     front_timber: PerfectTimberWithin,
@@ -281,7 +281,7 @@ def make_simple_well_floor(
 ) -> Tuple[List[Board], Joint]:
     """
     Makes the boards of a well floor (우물마루 / Umulmaru) and joins them to the side timbers with
-    cut_well_floor_joint. "Simple": the last board drops in from above (막덮장 / makdeopjang) and
+    cut_practice_well_floor_joint. "Simple": the last board drops in from above (막덮장 / makdeopjang) and
     the floor is not tapered.
 
     The boards run square to side_timber_1, fill the space between the front and back timbers,
@@ -361,7 +361,7 @@ def make_simple_well_floor(
             ticket=BoardTicket(path=f"{board_path}_{index}"),
         ))
 
-    joint = cut_well_floor_joint(
+    joint = cut_practice_well_floor_joint(
         side_timber_1=side_timber_1,
         side_timber_2=side_timber_2,
         boards=boards,
@@ -373,5 +373,5 @@ def make_simple_well_floor(
 
 
 # Aliases for the Korean name
-cut_umulmaru_joint = cut_well_floor_joint
-make_simple_umulmaru_floor = make_simple_well_floor
+cut_practice_umulmaru_joint = cut_practice_well_floor_joint
+make_practice_simple_umulmaru_floor = make_practice_simple_well_floor
