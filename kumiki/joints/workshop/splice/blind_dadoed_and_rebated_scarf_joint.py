@@ -21,6 +21,8 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     dado_depth: Numeric,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
     middle_cut_lateral_offset: Numeric = scalar(0),
+    rebated_shoulder_width: Optional[Numeric] = None,
+    top_dado_width: Optional[Numeric] = None,
 ) -> Joint:
     """
     Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi): a kanawa tsugi
@@ -46,14 +48,20 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
             peg hole.
         middle_cut_lateral_offset: Distance of the middle cut from timber1's centerline, positive away
             from front_face_on_timber1.
+        rebated_shoulder_width: Width of the peg hole along the scarf. None means rebated_shoulder_depth,
+            a square hole.
+        top_dado_width: Thickness of the tip tongues and their dadoes as seen on the top face. None means
+            the front dado width.
 
     Returns:
         Joint with both cut timbers and the peg.
 
     Notes:
-        The tip tongues are rebated_shoulder_depth / cos(scarf angle) thick on both faces of the scarf,
-        as in the kanawa tsugi: each extended scarf line meets a dado corner at a timber end.
-        The peg hole is blind: it stops at the middle cut.
+        The front dado width, the tip tongues' thickness as seen on the front face, is
+        rebated_shoulder_depth / cos(scarf angle), as in the kanawa tsugi: each extended scarf line meets
+        a dado corner at a timber end.
+        The peg hole is blind: it stops at the middle cut. The peg is a Peg when the hole is square,
+        else a CSGAccessory.
     """
     arrangement_check(arrangement.check_face_aligned_and_parallel_axis(), arrangement)
     warn_if_arrangement_timbers_imperfect(arrangement)
@@ -77,26 +85,36 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     SL = scarf_length
     DD = dado_depth
     SSD = rebated_shoulder_depth
+    SSW = rebated_shoulder_width if rebated_shoulder_width is not None else SSD
     H = timber1.get_size_in_face_normal_axis(v_face)
     depth_size = timber1.get_size_in_face_normal_axis(front_face)
     middle_cut = -middle_cut_lateral_offset
 
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
+    arrangement_check(None if SSW > 0 else "rebated_shoulder_width must be positive")
     arrangement_check(None if SL > SSD else "rebated_shoulder_depth must be less than scarf_length")
     arrangement_check(None if DD > 0 else "dado_depth must be positive")
     arrangement_check(None if DD < (SL - SSD) / scalar(2) else "dado_depth must be less than (scarf_length - rebated_shoulder_depth) / 2")
 
     half_run = sqrt((SL / scalar(2)) ** 2 - (SSD / scalar(2)) ** 2)
-    scarf_hypotenuse = half_run + SSD / scalar(2)
+    scarf_hypotenuse = half_run + SSW / scalar(2)
     scarf_angle = atan2(SSD / scalar(2), half_run)
     sin_scarf_angle = sin(scarf_angle)
     cos_scarf_angle = cos(scarf_angle)
     # The scarf lines' separation measured across the timber.
     DH = SSD / cos_scarf_angle
     arrangement_check(None if DH < H / scalar(2) else "rebated_shoulder_depth is too large for the timber's dimension toward the top face")
+    # The same thickness measured toward the front face.
+    DW = top_dado_width if top_dado_width is not None else DH
+    arrangement_check(None if DW > 0 else "top_dado_width must be positive")
     arrangement_check(
-        None if abs(middle_cut_lateral_offset) + DH < depth_size / scalar(2)
+        None if abs(middle_cut_lateral_offset) + DW < depth_size / scalar(2)
         else "middle_cut_lateral_offset must leave the tip tongues' thickness on both sides of the middle cut"
+    )
+    # Each tip tongue ends before the peg hole's near and far sides.
+    arrangement_check(
+        None if DD < cos_scarf_angle * scarf_hypotenuse and DD < SL - cos_scarf_angle * scarf_hypotenuse - sin_scarf_angle * SSD
+        else "dado_depth must end short of the rebated shoulders"
     )
 
     u_dir = -timber1.get_face_direction_global(timber1_end)
@@ -145,15 +163,15 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         *extrude([(-half, -top), tip, step_far, step_near, shoulder, (half, -DH), (half - DD, -DH), (half - DD, -top)],
                  middle_cut, front),
         *box(-half, half - DD, -top, top, -front, middle_cut),
-        *box(half - DD, half, -DH, top, middle_cut - DH, middle_cut),
-        *box(-half, -half + DD, DH, top, middle_cut + DH, front),
+        *box(half - DD, half, -DH, top, middle_cut - DW, middle_cut),
+        *box(-half, -half + DD, DH, top, middle_cut + DW, front),
     ], label=CutCSGLabel("scarf_waste"))
     timber2_waste = SolidUnion([
         *extrude([(-half + DD, top), (-half + DD, DH), (-half, DH), tip, turned(step_near), turned(step_far), shoulder, (half, top)],
                  middle_cut, front),
-        *box(-half, -half + DD, DH, top, middle_cut, middle_cut + DH),
+        *box(-half, -half + DD, DH, top, middle_cut, middle_cut + DW),
         *box(half - DD, half, -top, -DH, -front, front),
-        *box(half - DD, half, -DH, top, -front, middle_cut - DH),
+        *box(half - DD, half, -DH, top, -front, middle_cut - DW),
     ], label=CutCSGLabel("scarf_waste"))
 
     timber1_negative_csg_local = adopt_csg(None, timber1.transform, timber1_waste)
@@ -187,13 +205,18 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
 
     # The peg goes in from the front face and stops at the middle cut.
     peg_orientation = Orientation.from_z_and_y(-depth_dir, u_dir * sin_scarf_angle + top_dir * cos_scarf_angle)
-    peg = Peg(
-        transform=Transform(position=joint_center_global + depth_dir * (depth_size / scalar(2)), orientation=peg_orientation),
-        size=SSD,
-        shape=PegShape.SQUARE,
-        forward_length=depth_size / scalar(2) - middle_cut,
-        stickout_length=depth_size / scalar(5),
-    )
+    peg_transform = Transform(position=joint_center_global + depth_dir * (depth_size / scalar(2)), orientation=peg_orientation)
+    peg_forward_length = depth_size / scalar(2) - middle_cut
+    peg_stickout_length = depth_size / scalar(5)
+    peg: Accessory
+    if SSW == SSD:
+        peg = Peg(transform=peg_transform, size=SSD, shape=PegShape.SQUARE,
+                  forward_length=peg_forward_length, stickout_length=peg_stickout_length)
+    else:
+        # A Peg is square or round.
+        peg = CSGAccessory(transform=peg_transform, positive_csg=RectangularPrism(
+            size=create_v2(SSW, SSD), transform=Transform.identity(),
+            start_distance=-peg_stickout_length, end_distance=peg_forward_length))
 
     return with_print_clearance_on_contacts(Joint(
         cuttings={

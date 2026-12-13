@@ -219,7 +219,7 @@
     "id": "kakushi-kanawa-tsugi",
     "exploded": true,
     "function": "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
-    "signature": "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    rebated_shoulder_depth: Union[float, int],\n    scarf_length: Union[float, int],\n    dado_depth: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n    middle_cut_lateral_offset: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "signature": "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    rebated_shoulder_depth: Union[float, int],\n    scarf_length: Union[float, int],\n    dado_depth: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n    middle_cut_lateral_offset: Union[float, int] = 0.0,\n    rebated_shoulder_width: Union[float, int, NoneType] = None,\n    top_dado_width: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
     "family": "scarf",
     "kind": "variant",
