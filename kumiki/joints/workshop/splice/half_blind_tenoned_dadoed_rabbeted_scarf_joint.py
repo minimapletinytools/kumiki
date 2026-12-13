@@ -286,6 +286,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     ))
 
 
+@deprecated("use cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers instead")
 def cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     stepped_shoulder_depth: Optional[Numeric] = None,
@@ -300,7 +301,7 @@ def cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     rebated_shoulder_depth: Optional[Numeric] = None,
     rebated_shoulder_length: Optional[Numeric] = None,
 ) -> Joint:
-    """Compatibility alias for cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers.
+    """Deprecated: the old name of cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers, with its old argument names.
 
     [![Kanawa tsugi](../../../assets/joint-drawings/kanawa-tsugi.svg)](../../../assets/joint-drawings/kanawa-tsugi.svg)
     """

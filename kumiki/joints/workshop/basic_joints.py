@@ -533,11 +533,11 @@ def cut_basic_plain_splice_lap_joint_on_aligned_timbers(
     )
 
 
-def cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
+def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
 ) -> Joint:
     """
-    Creates a half-blind tenoned, dadoed, rabbeted scarf joint (金輪継ぎ / Kanawa Tsugi)
+    Creates a rebated oblique and dadoed scarf joint (金輪継ぎ / Kanawa Tsugi)
     with default proportions.
 
     Timber width is timber1's dimension normal to front_face_on_timber1.rotate_right().
@@ -706,16 +706,16 @@ cut_basic_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_pra
 cut_basic_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 
 
-cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers
-cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers)
+cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers = deprecated("use cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
 
 
 # ============================================================================
