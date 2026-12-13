@@ -9,6 +9,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.17 / kigumi 0.9.18] - 2026-12-13
+
 ### kumiki
 
 #### Added
@@ -90,6 +92,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   with print clearance and scale. On the desktop it returns the files written; in the browser they download.
 - In the browser, an export downloads under its frame's name (`my_frame.stl`, `my_frame-post.stl`), several files as one .zip,
   and says "Downloaded …". STEP isn't offered there, where it can't be written.
+- Skills: one in `docs/skills/kumiki-<name>/` ships with kumiki's docs, and Kigumi can carry its own (`kigumi-*`). Kigumi copies them into a
+  project's `.claude/skills/` and `.agents/skills/`, touching only the folders it manages; `kumiki_source` lists them, and each is served
+  as an MCP prompt.
+- `kumiki_source` reads the docs Kigumi carries when no project is open.
 
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a
@@ -102,6 +108,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - Phone layout: the agent sheet opened again is where it was left, with the jump-to-latest button if that is not the end.
+- A measurement just made is drawn straight away, not only once the runner has answered.
+- A sliding dimension set off in a lane keeps its anchors on its features while it is dragged.
 
 ## [kumiki 0.9.16] - 2026-12-10
 
