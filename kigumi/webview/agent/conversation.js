@@ -46,7 +46,12 @@ export class Conversation {
         // Whether new output keeps the view at the end: not while the user has scrolled up to read.
         this.following = true;
         this.scrollDown = scrollDown;
+        // Where it was scrolled to, for when it is shown again (laidOut).
+        this.scrolledTo = 0;
         element.addEventListener('scroll', () => {
+            // Hidden, it has no size and is back at its top: that is not the user scrolling.
+            if (!element.clientHeight) return;
+            this.scrolledTo = element.scrollTop;
             this.following = element.scrollHeight - element.scrollTop - element.clientHeight < 40;
             scrollDown.hidden = this.following;
         });
@@ -56,6 +61,19 @@ export class Conversation {
         this.queued = new Map();
         this.undoNotes = new Map();
         this.thinking = null;
+    }
+
+    /**
+     * Shown again after being hidden (the phone's folded sheet), which put it back at its top: to the end if
+     * following it, else to where it was, with the button to the end.
+     */
+    laidOut() {
+        if (this.following) {
+            this.scrollToEnd();
+            return;
+        }
+        this.element.scrollTop = this.scrolledTo;
+        this.scrollDown.hidden = false;
     }
 
     /** To the end, if following it (or `force`). */
