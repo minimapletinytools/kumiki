@@ -87,8 +87,8 @@ describe('kumiki\'s docs, through kumiki_source', () => {
         };
         expect(kumikiDocsFolder(path.join(REPO, 'kumiki'), null)).toBe(DOCS);
         expect(kumikiDocsFolder(path.join(tmp, 'site', 'kumiki'), null, [])).toBe(null);
-        // With no project open, the docs Kigumi carries.
-        expect(kumikiDocsFolder(null, null)).toBe(DOCS);
+        // With no project open, the docs Kigumi carries: a packaged build's copy, or the checkout's.
+        expect([path.join(REPO, 'kigumi', '.kigumi', 'docs'), DOCS]).toContain(kumikiDocsFolder(null, null));
         const project = put(path.join(tmp, 'project', '.kigumi', 'docs'));
         expect(kumikiDocsFolder(null, path.join(tmp, 'project'))).toBe(project);
         const wheel = put(path.join(tmp, 'site', 'kumiki', 'docs'));
