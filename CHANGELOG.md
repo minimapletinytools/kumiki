@@ -40,7 +40,17 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
 
+#### Deprecated
+- `cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers` and `cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers`: the old names of the kanawa tsugi. Use
+  `cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers` and `cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`.
+
 #### Changed
+- `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`: new `rebated_shoulder_width` (the peg hole's width
+  along the scarf; unset, `rebated_shoulder_depth`, a square hole) and `top_dado_width` (the tip tongues' thickness as seen on
+  the top face; unset, the front dado width). With a hole that is not square, the peg is a `CSGAccessory`, not a `Peg`.
+- `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`: new proportions. With WF the width of the front
+  face and WT that of the top face: scarf 2 WT long (was 4 WF), peg hole WF/6 wide and WF/7 deep (was WF/5 square), dadoes
+  WF/7 deep (was WF/5).
 - Symmetric splices are located by their center, as the kanawa tsugi is: `joint_center_relative_to_timber1_end`, the distance from
   timber1's end inward to the middle of the joint, default 0.
   - `cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers` and

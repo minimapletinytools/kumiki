@@ -169,6 +169,8 @@ class TestRebatedObliqueAndDadoedScarfJoint:
                 stub_tenon_width=STW, joint_center_relative_to_timber1_end=overlap,
             )
         assert len(joint_old.cuttings) == 2
+        assert (getattr(cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers, "__deprecated__")
+                == "use cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers instead")
 
         # 2. Japanese aliases
         assert cut_kanawa_tsugi_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
@@ -178,7 +180,6 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         # 3. Basic joint wrapper and aliases
         joint_basic = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(arrangement)
         assert len(joint_basic.cuttings) == 2
-        assert cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_basic_kanawa_tsugi_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_basic_金輪継ぎ_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
         assert cut_basic_かなわつぎ_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
