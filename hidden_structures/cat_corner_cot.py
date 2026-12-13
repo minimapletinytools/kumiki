@@ -93,12 +93,12 @@ Defines:
       - Extend 1/2" into bounding floor joists and rim joists.
       - Dynamically adapt to any number of floor joists or timber sizes.
     - 3 3/8" square upper roof support beams:
-      - Back beam at back_beam_height (top at 9' 6" / 114"), reaching inside corner to the left and sticking out 6" to the right.
+      - Back beam at back_beam_height (top at 9' 6" / 114"), reaching inside corner to the left and sticking out 12" to the right.
       - Front beam over front posts, lowered based on the roof pitch to match the support structure roof pitch.
       - The back beam is pegged to the TL post and the upper back-right post, and the front beam to the BR post.
         Every one of those pegs enters from the front (south, -Y) side of the cot.
     - 7 evenly spaced rafters (1.5" wide x 2.5" tall in Z) recessed 0.25" into the front and back plates,
-      extending 14" beyond the front plate.
+      extending 14" beyond the front plate. The first starts 2" in from the plates' left end.
 """
 
 import math
@@ -188,6 +188,7 @@ cot_rafter_width_x = inches(3, 2)             # 1.5" width along X
 cot_rafter_height_z = inches(5, 2)            # 2.5" dimension along Z / normal
 cot_rafter_recess = inches(1, 4)              # 0.25" recessed into plates (lifted 1/2" higher than 0.75")
 cot_rafter_overhang_front = inches(14)        # 14" overhang beyond front plate (2" longer than lower rafter)
+cot_rafter_inset_left = inches(2)             # 2" from the plates' left end to the first rafter
 
 # Board dimensions (Wall infill & Floor boards)
 cot_board_thickness = inches(3, 4)            # 3/4" thick boards
@@ -200,7 +201,7 @@ cot_board_min_width = inches(3)               # Min board face width
 
 # Upper roof support beam dimensions
 back_beam_height = inches(114)                # Top of back beam at 9' 6" (114") from ground
-beam_stickout_right = inches(6)               # 6" stickout past right posts
+beam_stickout_right = inches(12)              # 12" stickout past right posts
 
 
 # ============================================================================
@@ -986,7 +987,7 @@ def cut_rail_and_post_joints(
       south (-Y) face, so their peg heads sit on the front side of the cot.
     - Front rail to BL and BR posts: 3" x 1" tenons (with pegs).
     - Right rail to door post: 3" x 1" tenon, centered (with peg).
-    - BL post top into front beam: 1.5" x 1" tenon, centered (with peg).
+    - BL post top into front beam: 1.5" x 1" tenon, flush with the post's right face (with peg).
     - Post TR (bottom back-right post) top into right rail underside: 1.5" x 1" tenon, offset +9/16" along Y (with peg).
     - Upper back-right post bottom into right rail top: 1.5" x 1" tenon, offset -15/16" along Y (with peg).
     - TL post top into back beam: 1.5" x 1" tenon, centered (with peg from the front / south).
@@ -1072,7 +1073,8 @@ def cut_rail_and_post_joints(
         peg_parameters=peg_params,
     )
 
-    # 4. BL Post top into Front Beam (1.5" x 1" tenon, centered, with peg from outside)
+    # 4. BL Post top into Front Beam (1.5" x 1" tenon, with peg from outside). The tenon is flush with the
+    # post's right face, as far as it can be from the beam's left end, where the mortise could blow out.
     j_post_bl_beam = cut_mortise_and_tenon_joint_on_face_aligned_timbers(
         arrangement=ButtJointTimberArrangement(
             receiving_timber=front_beam,
@@ -1084,7 +1086,8 @@ def cut_rail_and_post_joints(
         tenon_height_relative_to_joint=cot_rim_tenon_thickness,
         tenon_length=inches(5, 2),
         mortise_depth=inches(5, 2),
-        tenon_position=tenon_position_from_reference(front_beam, post_bl, TimberEnd.TOP, create_v2(cot_rim_tenon_height, cot_rim_tenon_thickness)),
+        tenon_position=tenon_position_from_reference(front_beam, post_bl, TimberEnd.TOP, create_v2(cot_rim_tenon_height, cot_rim_tenon_thickness),
+            other_axis_offset=(cot_timber_cross_section - cot_rim_tenon_height) / scalar(2)),
         peg_parameters=peg_params,
     )
 
@@ -1430,7 +1433,7 @@ def cut_rail_and_post_joints(
             receiving_timber=front_rim,
             butt_timber=joist_1,
             butt_timber_end=TimberEnd.BOTTOM,
-            front_face_on_butt_timber=TimberLongFace.LEFT,
+            front_face_on_butt_timber=TimberLongFace.RIGHT,  # the top: the joist drops in from above
         ),
         receiving_timber_shoulder_inset=scalar(0),
         housing_length=inches(3, 2),
@@ -1444,7 +1447,7 @@ def cut_rail_and_post_joints(
             receiving_timber=back_rim,
             butt_timber=joist_1,
             butt_timber_end=TimberEnd.TOP,
-            front_face_on_butt_timber=TimberLongFace.LEFT,
+            front_face_on_butt_timber=TimberLongFace.RIGHT,  # the top: the joist drops in from above
         ),
         receiving_timber_shoulder_inset=scalar(0),
         housing_length=inches(3, 2),
@@ -1458,7 +1461,7 @@ def cut_rail_and_post_joints(
             receiving_timber=front_rim,
             butt_timber=joist_3,
             butt_timber_end=TimberEnd.BOTTOM,
-            front_face_on_butt_timber=TimberLongFace.LEFT,
+            front_face_on_butt_timber=TimberLongFace.RIGHT,  # the top: the joist drops in from above
         ),
         receiving_timber_shoulder_inset=scalar(0),
         housing_length=inches(3, 2),
@@ -1472,7 +1475,7 @@ def cut_rail_and_post_joints(
             receiving_timber=back_rim,
             butt_timber=joist_3,
             butt_timber_end=TimberEnd.TOP,
-            front_face_on_butt_timber=TimberLongFace.LEFT,
+            front_face_on_butt_timber=TimberLongFace.RIGHT,  # the top: the joist drops in from above
         ),
         receiving_timber_shoulder_inset=scalar(0),
         housing_length=inches(3, 2),
@@ -1531,6 +1534,7 @@ def create_cot_rafters() -> list[Timber]:
     """
     Creates 7 evenly spaced rafters (1.5" wide x 2.5" tall in Z) across the front and back plates,
     recessed 0.25" into the plates (lifted 1/2" higher than 0.75") and extending 14" beyond the front plate.
+    The first starts 2" in from the plates' left end.
     """
     roof_slope = roof_slope_deg
     front_beam_top_z = compute_front_beam_height()
@@ -1551,9 +1555,9 @@ def create_cot_rafters() -> list[Timber]:
     z_bot_at_y_front = front_beam_top_z - recess
     z_bot_at_y_start = z_bot_at_y_front - (y_front_center - y_start) * tan(roof_slope)
 
-    # First rafter centered at X = 1.25" (flush with X = 0.5" left end),
-    # Last rafter centered at X = 69.75" (flush with X = 70.5" right end)
-    x_start = cot_corner_offset_x + cot_rafter_width_x / scalar(2)
+    # First rafter centered at X = 3.25" (2" in from the X = 0.5" left end),
+    # Last rafter centered at X = 75.75" (flush with X = 76.5" right end)
+    x_start = cot_corner_offset_x + cot_rafter_inset_left + cot_rafter_width_x / scalar(2)
     x_end = cot_corner_offset_x + cot_width_x + beam_stickout_right - cot_rafter_width_x / scalar(2)
     x_span = x_end - x_start
 
@@ -1923,7 +1927,7 @@ def create_cot_roof_beams() -> list[Timber]:
     timber_cs = cot_timber_cross_section
     x_start = cot_corner_offset_x                                        # 0.5"
     x_length = cot_width_x                                               # 64"
-    beam_length = x_length + beam_stickout_right                         # 70"
+    beam_length = x_length + beam_stickout_right                         # 76"
 
     y_start = cot_corner_offset_y - cot_length_y                         # -75.5"
     y_end = cot_corner_offset_y                                          # -0.5"
