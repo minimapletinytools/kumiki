@@ -128,6 +128,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
         'example_basic_mortise_and_tenon_joint': 'mortise-and-tenon',
         'example_basic_tongue_and_fork_joint': 'tongue-and-fork',
         'example_basic_lapped_gooseneck_joint': 'lapped-gooseneck',
+        'example_basic_lapped_dovetail_joint': 'lapped-dovetail',
         'example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint': 'kanawa-tsugi',
         'example_basic_dropin_dovetail_butt_joint': 'drop-in-dovetail',
         'example_basic_blind_dadoed_and_rebated_scarf_joint': 'kakushi-kanawa-tsugi',
