@@ -2060,7 +2060,8 @@ class CutTimber:
         def triangulate() -> Any:
             from .csg.triangles import triangulate_cutcsg, transform_to_numpy
             # Meshed in the timber's frame, then moved: turned to world first, faces that share a
-            # plane round apart and the booleans leave slivers between them.
+            # plane round apart and the booleans leave slivers between them. This gives nicer meshes
+            # but solves nothing fundamentally: cuts from another timber's frame round apart here too.
             mesh = triangulate_cutcsg(self._rendered_csg_local_precomputed).mesh.copy()
             mesh.apply_transform(transform_to_numpy(self.timber.transform))
             return mesh
