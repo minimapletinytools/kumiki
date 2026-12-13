@@ -6,7 +6,7 @@ to replace them with one classification. The feature system itself is described 
 
 ## What a face carries today
 
-A face on a cut timber can be described in five places:
+A face on a cut timber can be described in six places:
 
 | Tag | Where | Values | Who reads it |
 | :--- | :--- | :--- | :--- |
