@@ -869,31 +869,53 @@ def kakushi(joint, faces=()):
     return root
 
 
-if __name__ == '__main__':
-    butt = create_canonical_example_butt_joint_timbers()
-    corner = create_canonical_example_right_angle_corner_joint_timbers()
+def _splice_faces(*arguments, front=None):
     splice = create_canonical_example_splice_joint_timbers()
-    splice_faces = given(splice, 'timber1_end', 'timber2_end', 'front_face_on_timber1')
-    save(mortise_and_tenon(offset_tenon_example(), given(butt, 'butt_timber_end', 'front_face_on_butt_timber')),
-         'mortise-and-tenon.svg')
-    save(tongue_and_fork(example_basic_tongue_and_fork_joint(), given(corner, 'timber1_end', 'timber2_end', 'front_face_on_timber1')),
-         'tongue-and-fork.svg')
-    save(gooseneck(example_basic_lapped_gooseneck_joint(), (Face('timber1', splice.timber1_end, 'receiving_timber_end'),
-                                                            Face('timber2', TimberLongFace.RIGHT, 'gooseneck_timber_face'))),
-         'lapped-gooseneck.svg')
-    save(scarf(offset_scarf_example(), given(replace(splice, front_face_on_timber1=TimberLongFace.FRONT), 'timber1_end',
-                                             'front_face_on_timber1')), 'kanawa-tsugi.svg')
+    if front is not None:
+        splice = replace(splice, front_face_on_timber1=front)
+    return given(splice, *(arguments or ('timber1_end', 'timber2_end', 'front_face_on_timber1')))
+
+
+# The faces and ends each drawing's pattern gives its joint function, named as the function's arguments.
+FACES = {
+    'mortise-and-tenon': lambda: given(create_canonical_example_butt_joint_timbers(), 'butt_timber_end',
+                                       'front_face_on_butt_timber'),
+    'tongue-and-fork': lambda: given(create_canonical_example_right_angle_corner_joint_timbers(), 'timber1_end',
+                                     'timber2_end', 'front_face_on_timber1'),
+    'lapped-gooseneck': lambda: (
+        Face('timber1', create_canonical_example_splice_joint_timbers().timber1_end, 'receiving_timber_end'),
+        Face('timber2', TimberLongFace.RIGHT, 'gooseneck_timber_face')),
+    'kanawa-tsugi': lambda: _splice_faces('timber1_end', 'front_face_on_timber1', front=TimberLongFace.FRONT),
+    'shiho-isuka-tsugi': _splice_faces,
+    'isuka-tsugi': _splice_faces,
+    'shiho-kama-tsugi': _splice_faces,
+    'sumi-niho-kama-tsugi': _splice_faces,
+    'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
+                                          'top_face_on_timber1'),
+    'drop-in-dovetail': lambda: given(
+        replace(create_canonical_example_butt_joint_timbers(), front_face_on_butt_timber=TimberLongFace.RIGHT),
+        'butt_timber_end', 'front_face_on_butt_timber'),
+}
+
+
+if __name__ == '__main__':
+    splice = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(splice.timber1.size)
     valley = scarf_length + splice.timber1.size[1]
-    save(shiho(offset_shiho_example(), scarf_length, valley, splice_faces), 'shiho-isuka-tsugi.svg')
-    save(isuka(offset_isuka_example(), scarf_length, valley, splice_faces), 'isuka-tsugi.svg')
-    save(shiho_kama(offset_shiho_kama_example(), splice_faces), 'shiho-kama-tsugi.svg')
-    save(sumi_niho_kama(offset_sumi_niho_kama_example(), splice_faces), 'sumi-niho-kama-tsugi.svg')
-    save(kakushi(offset_kakushi_example(), given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1', 'top_face_on_timber1')),
-         'kakushi-kanawa-tsugi.svg')
-    save(dovetail(example_basic_dropin_dovetail_butt_joint(),
-                  given(replace(butt, front_face_on_butt_timber=TimberLongFace.RIGHT), 'butt_timber_end', 'front_face_on_butt_timber')),
-         'drop-in-dovetail.svg')
+    drawings = {
+        'mortise-and-tenon': lambda faces: mortise_and_tenon(offset_tenon_example(), faces),
+        'tongue-and-fork': lambda faces: tongue_and_fork(example_basic_tongue_and_fork_joint(), faces),
+        'lapped-gooseneck': lambda faces: gooseneck(example_basic_lapped_gooseneck_joint(), faces),
+        'kanawa-tsugi': lambda faces: scarf(offset_scarf_example(), faces),
+        'shiho-isuka-tsugi': lambda faces: shiho(offset_shiho_example(), scarf_length, valley, faces),
+        'isuka-tsugi': lambda faces: isuka(offset_isuka_example(), scarf_length, valley, faces),
+        'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
+        'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
+        'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
+        'drop-in-dovetail': lambda faces: dovetail(example_basic_dropin_dovetail_butt_joint(), faces),
+    }
+    for name, draw in drawings.items():
+        save(draw(FACES[name]()), name + '.svg')
     from tools.joint_doc_patterns import CATALOG, render_entry
     for entry in CATALOG:
         render_entry(entry)
