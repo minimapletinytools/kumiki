@@ -15,6 +15,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_nuki_end_joint_on_face_aligned_timbers` also answers to `cut_otoshi_kama_joint_on_face_aligned_timbers`,
   `cut_落とし鎌_joint_on_face_aligned_timbers` and `cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers`,
   each with a `cut_basic_` form.
+- `cut_practice_well_floor_joint` (우물마루 / Umulmaru): floor boards spanning two side timbers, a tongue on each board end held in a
+  groove in each timber, so the boards slide in along the timbers. The first board, the makjang (막장), is left uncut and drops
+  in from above where the timbers are cut open for it (막덮장 / makdeopjang). `make_practice_simple_well_floor` makes the boards too:
+  they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
+  `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
 
 ## [kumiki 0.9.17 / kigumi 0.9.18] - 2026-12-13
 
