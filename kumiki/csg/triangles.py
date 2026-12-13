@@ -274,7 +274,7 @@ def _end_at_end_cuts(prism: RectangularPrism, cuts: Sequence[CutCSG]) -> Rectang
     """
     if prism.start_distance is not None and prism.end_distance is not None:
         return prism
-    matrix = _transform_to_numpy(prism.transform)
+    matrix = transform_to_numpy(prism.transform)
     origin, axis = matrix[:3, 3], matrix[:3, 2]
     half_x, half_y = _numeric_to_float(prism.size[0]) / 2.0, _numeric_to_float(prism.size[1]) / 2.0
     edges = [origin + sx * half_x * matrix[:3, 0] + sy * half_y * matrix[:3, 1]
@@ -435,7 +435,7 @@ def _mesh_rectangular_prism(prism: RectangularPrism) -> trimesh.Trimesh:
     mesh = trimesh.creation.box(extents=extents)
     # Keep cap coordinates at the declared ends instead of reconstructing them from a midpoint.
     mesh.vertices[:, 2] = np.where(mesh.vertices[:, 2] < 0, start_distance, end_distance)
-    mesh.apply_transform(_transform_to_numpy(prism.transform))
+    mesh.apply_transform(transform_to_numpy(prism.transform))
     return _finalize_mesh(mesh)
 
 
@@ -524,7 +524,7 @@ def _mesh_convex_polygon_extrusion(extrusion: ConvexPolygonExtrusion) -> trimesh
         faces.append([bottom_a, top_b, top_a])
 
     mesh = trimesh.Trimesh(vertices=np.asarray(vertices), faces=np.asarray(faces), process=False)
-    mesh.apply_transform(_transform_to_numpy(extrusion.transform))
+    mesh.apply_transform(transform_to_numpy(extrusion.transform))
     return _finalize_mesh(mesh)
 
 
@@ -577,7 +577,7 @@ def _mesh_path_extrusion(extrusion: PathExtrusion) -> trimesh.Trimesh:
             faces.append([top_base, top_base + index, top_base + index + 1])
 
     mesh = trimesh.Trimesh(vertices=np.asarray(vertices), faces=np.asarray(faces), process=False)
-    mesh.apply_transform(_transform_to_numpy(extrusion.transform))
+    mesh.apply_transform(transform_to_numpy(extrusion.transform))
     return _finalize_mesh(mesh)
 
 
@@ -611,7 +611,7 @@ def _mesh_convex_polygon_loft(loft: ConvexPolygonSimpleLoft) -> trimesh.Trimesh:
         faces.append([bottom_a, top_b, top_a])
 
     mesh = trimesh.Trimesh(vertices=np.asarray(vertices), faces=np.asarray(faces), process=False)
-    mesh.apply_transform(_transform_to_numpy(loft.transform))
+    mesh.apply_transform(transform_to_numpy(loft.transform))
     return _finalize_mesh(mesh)
 
 
@@ -637,7 +637,7 @@ def _finite_extent_pair(
 
 def _axis_of(transform: Transform) -> Tuple[np.ndarray, np.ndarray]:
     """A transform's origin and its local +Z, along which a prism runs."""
-    matrix = _transform_to_numpy(transform)
+    matrix = transform_to_numpy(transform)
     return matrix[:3, 3], matrix[:3, 2]
 
 
@@ -662,7 +662,7 @@ def _basis_from_z_axis(direction: np.ndarray) -> np.ndarray:
     return np.column_stack((x_axis, y_axis, z_axis))
 
 
-def _transform_to_numpy(transform: Transform) -> np.ndarray:
+def transform_to_numpy(transform: Transform) -> np.ndarray:
     matrix = np.eye(4)
     matrix[:3, :3] = _matrix3_to_numpy(transform.orientation.matrix)
     matrix[:3, 3] = _vector3_to_numpy(transform.position)
@@ -853,7 +853,9 @@ def _finalize_mesh(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
         mesh.merge_vertices()
         mesh = _remove_tiny_disconnected_components(mesh)
         mesh = _remove_nonmanifold_faces(mesh)
-    mesh.fix_normals(multibody=False)
+    # A cutter of no depth is exactly flat in its timber's frame: its centre of mass is 0/0.
+    with np.errstate(invalid="ignore", divide="ignore"):
+        mesh.fix_normals(multibody=False)
     return mesh
 
 

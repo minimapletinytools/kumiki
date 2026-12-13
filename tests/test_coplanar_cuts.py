@@ -115,3 +115,28 @@ def test_a_cutter_of_two_bodies_is_told_from_one():
     assert _is_one_body(one)
     assert not _is_one_body(trimesh.util.concatenate([one, other]))
     assert _is_one_body(trimesh.creation.cylinder(radius=1, height=2, sections=64))
+
+
+def test_a_turned_timber_meshes_as_cleanly_as_a_square_one():
+    from kumiki import (
+        Frame, TimberLongFace, TimberEnd, TimberTicket, create_timber, create_v2, create_v3, cos, sin, degrees, inches, scalar,
+        cut_basic_lapped_gooseneck_joint_on_aligned_timbers,
+    )
+
+    def face_counts(turn):
+        def post(bottom_z, name):
+            return create_timber(
+                length=inches(30), size=create_v2(inches(4), inches(5)),
+                bottom_position=create_v3(scalar(0), scalar(0), bottom_z),
+                length_direction=create_v3(scalar(0), scalar(0), scalar(1)),
+                width_direction=create_v3(cos(turn), sin(turn), scalar(0)), ticket=TimberTicket(path=name))
+        joint = cut_basic_lapped_gooseneck_joint_on_aligned_timbers(
+            gooseneck_timber=post(inches(30), "upper"), receiving_timber=post(scalar(0), "lower"),
+            receiving_timber_end=TimberEnd.TOP, gooseneck_timber_face=TimberLongFace.RIGHT)
+        meshes = [cut.get_triangle_mesh_global() for cut in Frame.from_joints([joint], name="post").cut_timbers]
+        assert all(mesh.is_watertight for mesh in meshes)
+        assert len(meshes) == 2
+        return [len(mesh.faces) for mesh in meshes]
+
+    # World-space meshing of the turned post left some twenty zero-area faces in each half.
+    assert face_counts(degrees(30)) == face_counts(degrees(0))
