@@ -78,6 +78,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Added
+- The explorer's filter is a fuzzy search: every word must be found, in any order; a row is also found by its file, its pattern path, its tags and its names in other languages; by the first letters of its words ("kkt" for kakushi kanawa tsugi); and with one typo in a word of four letters or more.
 - Options › geometry › joints: "shade joint faces" draws every face a joint cut in a second colour, apart from the timber's own faces.
 
 #### Changed
