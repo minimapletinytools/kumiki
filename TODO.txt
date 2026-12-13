@@ -223,15 +223,21 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
 
 
 :: TODO
+DONE-rewrite drawing skill..
 
+IGNORE-SKILLS PASS
+  -do review rule pass
+  -do test update pass
+  -see if we can have more specific authoring guidlenes
+  -see if we can have mor egeneral authoring ugdilenise
+
+  
 -nuki end joint should be renamed to otoshi kama or half dovetalied and wedged mortise and tenon joint
 -do the yose ari hozo shiguchi or blind housed dovetail joint
-
-
 -maybe do some gable board demos or whatever (need gable board joints
 -share japanese joints on reddit
 -have agent finishy our joint authoring skill
--rewrite drawing skill..
+
 -update instructions for which splice joint to use yee
 -after sharing, the dialog box sohuld have both "copy link" and "open likn" buttons
 -prompt here should hav ea copy prompt for external agent button
@@ -259,7 +265,7 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
   -mudsill corners: create a square frame out of 8x8s, using keyed miter tenon joint in one corner (have 5 fingers total), end mortise and tenon in the other corner, corner lap joint in another corner, and then a plain miter joint in the last corner.
 
 -better way to do tapered legs, round and square
-
+-do joint face roles or whatever just tag joint features better
 
 
 DRAWING NEXT TODO
@@ -273,11 +279,6 @@ DRAWING NEXT TODO
   -you should be able to define non timebr features in python to create measurement to, these don't need to show up in the viewer necessarily.
 
   
-SKILLS PASS
-  -do review rule pass
-  -do test update pass
-  -see if we can have more specific authoring guidlenes
-  -see if we can have mor egeneral authoring ugdilenise
 
 -AGENT STUFF
   -maybe replace oauth with popup

@@ -153,7 +153,14 @@ Joints involve creating CSG cuts on one or more timbers. A typical joint impleme
 ### Joint Style Guide
 
 Function naming rules:
-- all joint functions are prefixed with cut_*
+- all joint functions are prefixed with `cut_*`
+- joints that produce additional timbers are prefixed `make_*`
+- new joints should be prefixed with `*_practice_*` to indicate their signatures may still change
+
+Joint alias rules:
+- joints that originate from non-english languages get a prefix in that language
+- for japanese joints, support both romaji and kanji/hiragana variants
+- if "joint" is part of the naem in the original language, do not postfix with `_joint`, otherwise add it
 
 Postfix to indicate assumptions on the arrangement.
 - _on_face_aligned_timbers
