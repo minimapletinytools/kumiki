@@ -40,6 +40,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Lapped gooseneck splice patterns: `without_stub_tenon` and `with_stub_tenon` (one stub tenon as wide as the neck).
 - `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
+- `cut_nuki_end_joint_on_face_aligned_timbers` also answers to `cut_otoshi_kama_joint_on_face_aligned_timbers`,
+  `cut_落とし鎌_joint_on_face_aligned_timbers` and `cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers`,
+  each with a `cut_basic_` form.
 
 #### Deprecated
 - `cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers` and `cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers`: the old names of the kanawa tsugi. Use

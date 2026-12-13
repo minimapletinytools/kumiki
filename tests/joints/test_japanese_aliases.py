@@ -9,7 +9,7 @@ ALIASES = {
     "cut_lapped_gooseneck_joint_on_aligned_timbers": ("腰掛鎌継ぎ", "koshikake_kama_tsugi"),
     "cut_dropin_dovetail_butt_joint_on_face_aligned_timbers": ("蟻落し", "ari_otoshi"),
     "cut_dropin_housed_butt_joint_on_face_aligned_timbers": ("大入れ仕口", "oire_shiguchi"),
-    "cut_nuki_end_joint_on_face_aligned_timbers": ("下げ鎌", "sage_kama"),
+    "cut_nuki_end_joint_on_face_aligned_timbers": ("下げ鎌", "sage_kama", "落とし鎌", "otoshi_kama"),
     "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers": ("箱相欠き車知栓仕口", "hako_aikaki_shachi_sen_shiguchi"),
     "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers": ("金輪継ぎ", "かなわつぎ", "kanawa_tsugi"),
     "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers": ("いすか継ぎ", "isuka_tsugi"),
@@ -55,6 +55,12 @@ def test_joint_and_its_basic_version_answer_to_the_japanese_name(function):
         alias = practice + name + joint + postfix
         assert getattr(kumiki, "cut_" + alias) is getattr(kumiki, function)
         assert getattr(kumiki, "cut_basic_" + alias) is getattr(kumiki, basic)
+
+
+def test_nuki_end_joint_answers_to_its_english_name():
+    name = "half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers"
+    assert getattr(kumiki, "cut_" + name) is kumiki.cut_nuki_end_joint_on_face_aligned_timbers
+    assert getattr(kumiki, "cut_basic_" + name) is kumiki.cut_basic_nuki_end_joint_on_face_aligned_timbers
 
 
 @pytest.mark.parametrize("old", sorted(DEPRECATED))
