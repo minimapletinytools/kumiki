@@ -18,11 +18,10 @@ ALIASES = {
     "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers": ("隅二方鎌継ぎ", "sumi_niho_kama_tsugi"),
     "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers": ("隠し金輪継ぎ", "kakushi_kanawa_tsugi"),
 }
-BASIC = {"cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers":
-         "cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers"}
 
 # Names from before the convention, each kept as a deprecated wrapper of its replacement.
 DEPRECATED = {
+    "cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers": "cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
     "cut_kanawa_tsugi_joint_on_aligned_timbers": "cut_kanawa_tsugi_on_aligned_timbers",
     "cut_金輪継ぎ_joint_on_aligned_timbers": "cut_金輪継ぎ_on_aligned_timbers",
     "cut_かなわつぎ_joint_on_aligned_timbers": "cut_かなわつぎ_on_aligned_timbers",
@@ -48,7 +47,7 @@ DEPRECATED = {
 
 @pytest.mark.parametrize("function", sorted(ALIASES))
 def test_joint_and_its_basic_version_answer_to_the_japanese_name(function):
-    basic = BASIC.get(function, "cut_basic_" + function[4:])
+    basic = "cut_basic_" + function[4:]
     practice = "practice_" if function.startswith("cut_practice_") else ""
     postfix = function[function.index("_on_"):]
     for name in ALIASES[function]:

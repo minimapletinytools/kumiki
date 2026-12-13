@@ -40,6 +40,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
 
+#### Deprecated
+- `cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers` and `cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers`: the old names of the kanawa tsugi. Use
+  `cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers` and `cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`.
+
 #### Changed
 - Symmetric splices are located by their center, as the kanawa tsugi is: `joint_center_relative_to_timber1_end`, the distance from
   timber1's end inward to the middle of the joint, default 0.
