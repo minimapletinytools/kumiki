@@ -450,6 +450,7 @@
           "wedged_half_dovetail_mortise_and_tenon",
           "lapped_gooseneck_joint",
           "lapped_dovetail_joint",
+          "lapped_dovetail_joint_without_stub_tenon",
           "dropin_dovetail_butt_joint",
           "dropin_housed_butt_joint",
           "mitered_and_keyed_lap_joint",
@@ -652,6 +653,15 @@
               "ja": "\u8170\u639b\u76ee\u9055\u3044\u87fb\u7d99\u304e"
             },
             "path": "basic_joints/lapped_dovetail_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Lapped dovetail splice without stub tenon",
+              "ja": "\u8170\u639b\u87fb\u7d99\u304e"
+            },
+            "path": "basic_joints/lapped_dovetail_joint_without_stub_tenon",
             "pattern_type": "frame",
             "tags": []
           },
@@ -892,7 +902,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "d0d614bb1b28f94cddce18de71ddd9fdee270d43b045569d32b033729144b95f",
+      "sha256": "6df6172e168fd560f64c0897405d3416430a08d47b16162bf293b418bf6c7925",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -7800,7 +7810,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-13T18:59:44.985582+00:00",
+  "generated_at": "2026-12-13T19:24:49.592568+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

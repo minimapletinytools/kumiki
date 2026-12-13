@@ -1,6 +1,6 @@
 """
-Kumiki - Lapped gooseneck (Koshikake Kama Tsugi) and lapped dovetail (Koshikake Mechigai Ari Tsugi)
-splice joint construction functions
+Kumiki - Lapped splice joints whose tongue is an extruded profile, with optional stub tenons in the lap:
+the lapped gooseneck (Koshikake Kama Tsugi) and the lapped dovetail (Koshikake Mechigai Ari Tsugi)
 """
 
 from kumiki.construction import arrangement_error

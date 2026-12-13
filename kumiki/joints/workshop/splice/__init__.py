@@ -10,7 +10,7 @@ from .plain_butt_splice_joint import (
 from .plain_splice_lap_joint import (
     cut_plain_splice_lap_joint_on_aligned_timbers,
 )
-from .lapped_gooseneck_joint import (
+from .lapped_stub_tenoned_extruded_profile_joints import (
     cut_lapped_gooseneck_joint_on_aligned_timbers,
     cut_腰掛鎌継ぎ_joint_on_aligned_timbers,
     cut_koshikake_kama_tsugi_joint_on_aligned_timbers,

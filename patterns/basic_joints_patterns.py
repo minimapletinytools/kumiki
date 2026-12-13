@@ -46,6 +46,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_mortise_and_tenon_joint,
     cut_basic_lapped_gooseneck_joint_on_aligned_timbers,
     cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers,
+    cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers,
     cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers,
     cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers,
     cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
@@ -362,6 +363,14 @@ def example_basic_lapped_dovetail_joint(position=None) -> Joint:
     """A lapped dovetail splice on canonical splice timbers, with every size derived from the timbers."""
     arrangement = create_canonical_example_splice_joint_timbers(position)
     return cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(
+        replace(arrangement, front_face_on_timber1=TimberLongFace.RIGHT))
+
+
+@pattern("basic_joints/lapped_dovetail_joint_without_stub_tenon", name={"en": "Lapped dovetail splice without stub tenon", "ja": "腰掛蟻継ぎ"})
+def example_basic_lapped_dovetail_joint_without_stub_tenon(position=None) -> Joint:
+    """A lapped dovetail splice with a plain lap, with every size derived from the timbers."""
+    arrangement = create_canonical_example_splice_joint_timbers(position)
+    return cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers(
         replace(arrangement, front_face_on_timber1=TimberLongFace.RIGHT))
 
 

@@ -140,7 +140,9 @@ def test_published_drawings_cover_the_reviewed_patterns():
     definitions = ast.parse(Path(basic_joints_patterns.__file__).read_text())
     basic = {fn.name for fn in definitions.body if isinstance(fn, ast.FunctionDef)
              and any(isinstance(d, ast.Call) and ast.unparse(d.func) == 'pattern' for d in fn.decorator_list)}
-    omitted = {'basic_multi_cross_lap', 'example_basic_mitered_and_keyed_lap_joint', 'roundover'}
+    # The lapped dovetail without its stub tenon shares the stub-tenoned one's drawing.
+    omitted = {'basic_multi_cross_lap', 'example_basic_mitered_and_keyed_lap_joint', 'roundover',
+               'example_basic_lapped_dovetail_joint_without_stub_tenon'}
     assert basic - omitted == set(pilots) | {fn.__name__ for fn, *_ in CATALOG if fn.__module__ == basic_joints_patterns.__name__}
     assets = {file.stem for file in OUT.glob('*.svg')}
     assert assets == set(pilots.values()) | {slug for _, slug, *_ in CATALOG}

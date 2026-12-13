@@ -85,7 +85,13 @@ def test_the_tongue_face_must_be_set():
             dovetail_small_width=inches(1), dovetail_angle=atan(scalar(1, 4)), dovetail_length=inches(3))
 
 
-def test_basic_version_sizes_the_joint_from_the_timbers():
-    first, second = _solids(cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(
-        replace(_arrangement(), front_face_on_timber1=None)))
-    assert abs((first ^ second).volume()) < 1e-12
+def test_basic_versions_size_the_joint_from_the_timbers():
+    arrangement = replace(_arrangement(), front_face_on_timber1=None)
+    stubbed = _solids(cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(arrangement))
+    plain = _solids(cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers(arrangement))
+    for first, second in (stubbed, plain):
+        assert abs((first ^ second).volume()) < 1e-12
+    # The stub tenon is the only difference: wood the dovetail timber keeps and the receiving timber gives up.
+    stub = float(inches(5, 4) * inches(5, 2) * inches(2))
+    for with_stub, without in zip(stubbed, plain):
+        assert abs(with_stub.volume() - without.volume()) == pytest.approx(stub, rel=1e-9)

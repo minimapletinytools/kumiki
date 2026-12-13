@@ -41,7 +41,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `FeatureLabel`: text naming one feature, such as a timber face or end, placed automatically
   (`drawings.label_placement.place_label`). `nominal_face_feature` anchors one on a timber's nominal face or end.
 - `cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers` (腰掛目違い蟻継ぎ / Koshikake Mechigai Ari Tsugi): the lapped gooseneck
-  with a plain dovetail for its tongue, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`. Also `cut_basic_...`, the aliases
+  with a plain dovetail for its tongue, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`. Also `cut_basic_...`,
+  `cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers` (no stub tenon), the aliases
   `cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers`, `cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers` and
   `cut_こしかけめちがいありつぎ_on_face_aligned_timbers`, and the patterns `splice/lapped_dovetail_splice_joint/...`.
 

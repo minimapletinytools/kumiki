@@ -855,12 +855,28 @@ cut_basic_下げ鎌_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_
 cut_basic_sage_kama_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
 
 
+def _basic_half_lapped_dovetail(arrangement: SpliceJointTimberArrangement, with_stub_tenon: bool) -> Joint:
+    """Cut the lapped dovetail splice with its basic proportions, with or without the stub tenon."""
+    if arrangement.front_face_on_timber1 is None:
+        arrangement = replace(arrangement, front_face_on_timber1=TimberLongFace.RIGHT)
+    assert arrangement.front_face_on_timber1 is not None
+    width = arrangement.timber1.get_size_in_face_normal_axis(arrangement.front_face_on_timber1.rotate_right())
+    return cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(
+        arrangement=arrangement,
+        dovetail_small_width=width * scalar(3, 5),
+        dovetail_angle=atan(scalar(1, 4)),
+        dovetail_length=width * scalar(1, 2),
+        lap_length=width * scalar(1, 2),
+        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width * scalar(1, 4)) if with_stub_tenon else None,
+    )
+
+
 def cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint:
     """
     Creates a lapped dovetail splice joint (腰掛目違い蟻継ぎ / Koshikake Mechigai Ari Tsugi) with default proportions.
 
     Sizes scale with the timber's width across front_face_on_timber1.rotate_right(): the dovetail is
-    1/2 the width long and 1/4 wide at the lap, its sides sloping 1 in 4 to 1/2 the width at its tip;
+    1/2 the width long and 3/5 wide at the lap, its sides sloping 1 in 4 to 17/20 the width at its tip;
     the lap is 1/2 the width long, with one stub tenon 1/4 the width wide. An unset front face defaults to RIGHT.
 
     [![Lapped dovetail tongue in plan and its receiving socket](../../../assets/joint-drawings/lapped-dovetail.svg)](../../../assets/joint-drawings/lapped-dovetail.svg)
@@ -872,18 +888,23 @@ def cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(ar
     Returns:
         Joint with the dovetail cut on timber1 and its socket on timber2.
     """
-    if arrangement.front_face_on_timber1 is None:
-        arrangement = replace(arrangement, front_face_on_timber1=TimberLongFace.RIGHT)
-    assert arrangement.front_face_on_timber1 is not None
-    width = arrangement.timber1.get_size_in_face_normal_axis(arrangement.front_face_on_timber1.rotate_right())
-    return cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(
-        arrangement=arrangement,
-        dovetail_small_width=width * scalar(1, 4),
-        dovetail_angle=atan(scalar(1, 4)),
-        dovetail_length=width * scalar(1, 2),
-        lap_length=width * scalar(1, 2),
-        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width * scalar(1, 4)),
-    )
+    return _basic_half_lapped_dovetail(arrangement, with_stub_tenon=True)
+
+
+def cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint:
+    """
+    Creates a lapped dovetail splice joint with default proportions and no stub tenon.
+
+    The same sizes as `cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers`, with a plain lap.
+
+    Args:
+        arrangement: timber1 is the dovetail timber and timber2 the receiving timber. Timbers must be
+            face-aligned with parallel axes.
+
+    Returns:
+        Joint with the dovetail cut on timber1 and its socket on timber2.
+    """
+    return _basic_half_lapped_dovetail(arrangement, with_stub_tenon=False)
 
 
 def cut_basic_lapped_gooseneck_joint_on_aligned_timbers(

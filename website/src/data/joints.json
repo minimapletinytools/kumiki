@@ -201,7 +201,7 @@
     "kind": "main",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_lapped_gooseneck_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_gooseneck_joint.py#L260"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_stub_tenoned_extruded_profile_joints.py#L261"
   },
   {
     "id": "lapped-dovetail",
@@ -213,7 +213,7 @@
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_gooseneck_joint.py#L327"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_stub_tenoned_extruded_profile_joints.py#L328"
   },
   {
     "id": "kanawa-tsugi",
