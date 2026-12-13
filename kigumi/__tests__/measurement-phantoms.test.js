@@ -1,4 +1,4 @@
-const { phantomSegment, alongForPointer } = require('../webview/measurements.js');
+const { phantomSegment, alongForPointer, slideRange, slidePlacementForPointer } = require('../webview/measurements.js');
 
 describe('phantomSegment: a feature drawn on to a point past its end', () => {
     const extent = [[0, 0, 0], [3, 0, 0]];
@@ -32,5 +32,46 @@ describe('alongForPointer: sliding a dimension along its features', () => {
 
     test('nothing to slide along when it has no length on the page', () => {
         expect(alongForPointer(0, { x: 5, y: 0 }, { x: 1, y: 0, perWorld: 0 })).toBeNull();
+    });
+});
+
+describe('a sliding dimension dragged past the end of its features', () => {
+    // Two posts seen from the front, z up the page: 2 m and 3 m tall, anchors 1 m up.
+    const extents = { a: [[0, 0, 2], [0, 0, 0]], b: [[1, 0, 0], [1, 0, 3]] };
+    const anchors = { a: [0, 0, 1], b: [1, 0, 1] };
+    const range = slideRange(extents, anchors, [0, 0, 1]);
+    const slide = { x: 0, y: -1, perWorld: 100 };
+    const run = { from: { x: 0, y: 300 }, to: { x: 100, y: 300 }, perWorld: 100 };
+
+    it('can slide as far as both features go', () => {
+        expect(range).toEqual([-1, 1]);
+        expect(slideRange({ a: extents.a, b: null }, anchors, [0, 0, 1])).toBeNull();
+        expect(slideRange({ a: [[0, 0, 0], [0, 0, 1]], b: [[1, 0, 2], [1, 0, 3]] },
+            { a: [0, 0, 1], b: [1, 0, 1] }, [0, 0, 1])).toBeNull();
+    });
+
+    it('rides on the features while the pointer is beside them', () => {
+        const placed = slidePlacementForPointer({ along: 0, offsetPx: 0 }, { x: 0, y: -50 }, slide, run, range);
+        expect(placed.along).toBeCloseTo(0.5);
+        expect(placed.offset).toBeCloseTo(0);
+    });
+
+    it('stops its anchors at the end and goes on alone', () => {
+        const placed = slidePlacementForPointer({ along: 0, offsetPx: 0 }, { x: 0, y: -150 }, slide, run, range);
+        expect(placed.along).toBeCloseTo(1);
+        // Up the page is against the offset's direction for anchors running left to right.
+        expect(placed.offset).toBeCloseTo(-0.5);
+    });
+
+    it('starts from where a lane set it off, and comes back on to the features', () => {
+        // 1.5 m below the anchors, so 0.5 m below the feet: dragged 1 m up, it sits 0.5 m up the posts.
+        const placed = slidePlacementForPointer({ along: 0, offsetPx: 150 }, { x: 0, y: -100 }, slide, run, range);
+        expect(placed.along).toBeCloseTo(-0.5);
+        expect(placed.offset).toBeCloseTo(0);
+    });
+
+    it('is not placed this way in a view at a slant', () => {
+        expect(slidePlacementForPointer({ along: 0, offsetPx: 0 }, { x: 0, y: -50 },
+            { x: 0.7071, y: -0.7071, perWorld: 100 }, run, range)).toBeNull();
     });
 });

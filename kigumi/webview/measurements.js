@@ -587,6 +587,60 @@ function alongForPointer(startAlong, moved, slide) {
 }
 
 /**
+ * How far a sliding dimension's anchors can move, in world units along `slide` from where they
+ * are, and still lie on both features: [low, high], or null when a feature has no extent or the
+ * two never face each other.
+ */
+function slideRange(extents, anchors, slide) {
+    if (!extents || !slide) {
+        return null;
+    }
+    let low = -Infinity;
+    let high = Infinity;
+    for (const key of ['a', 'b']) {
+        const extent = extents[key];
+        const at = anchors[key];
+        if (!extent || !at) {
+            return null;
+        }
+        const stations = extent.map((end) => (end[0] - at[0]) * slide[0] + (end[1] - at[1]) * slide[1]
+            + (end[2] - at[2]) * slide[2]);
+        low = Math.max(low, Math.min(...stations));
+        high = Math.min(high, Math.max(...stations));
+    }
+    return low <= high ? [low, high] : null;
+}
+
+/**
+ * Where a dragged sliding dimension sits: `along` its features and `offset` from them, in world
+ * units. The anchors follow the pointer while they stay on both features (`range`, slideRange,
+ * measured from `startAlong`); past an end they stop there and the dimension line goes on alone.
+ *
+ * `start` is { along, offsetPx } as drawn when the drag began, `moved` the pointer's travel in
+ * page pixels, `slide` the slide direction on the page, `run` the anchors on the page with
+ * `perWorld`. Null when the dimension is not set off along its slide (a view at a slant).
+ */
+function slidePlacementForPointer(start, moved, slide, run, range) {
+    if (!slide || !(slide.perWorld > 1e-9) || !run || !(run.perWorld > 1e-9) || !range) {
+        return null;
+    }
+    const across = { x: run.to.x - run.from.x, y: run.to.y - run.from.y };
+    const span = Math.hypot(across.x, across.y);
+    if (span < DEGENERATE_PIXELS) {
+        return null;
+    }
+    // The offset's direction on the page (dimensionLayout), against the slide's.
+    const facing = (-across.y * slide.x + across.x * slide.y) / span;
+    if (Math.abs(facing) < 0.99) {
+        return null;
+    }
+    const sign = Math.sign(facing);
+    const line = start.along * slide.perWorld + start.offsetPx * sign + moved.x * slide.x + moved.y * slide.y;
+    const along = Math.min(Math.max(line / slide.perWorld, start.along + range[0]), start.along + range[1]);
+    return { along, offset: (line - along * slide.perWorld) * sign / run.perWorld };
+}
+
+/**
  * Why a measurement cannot be drawn, when the reason is not about the view.
  *
  * An anchor that no longer resolves, and a plane that disagrees with the
@@ -626,6 +680,8 @@ const KigumiMeasurements = {
     measurementKey,
     offsetForPointer,
     alongForPointer,
+    slideRange,
+    slidePlacementForPointer,
     phantomSegment,
     anchorReference,
     normalizeKind,
@@ -644,4 +700,4 @@ const KigumiMeasurements = {
     DEGENERATE_PIXELS,
 };
 
-export { formatMeasureLabel, BROKEN_REASONS, isBroken, DELETED_ORIGIN, isDeleted, measurementKey, offsetForPointer, alongForPointer, phantomSegment, anchorReference, normalizeKind, measureSpace, kindName, kindWire, hasDirection, measurementStatus, settledStatus, planeMatchesView, PLANE_MATCH_EPSILON, dimensionLayout, angleLayout, angleArcPoints, angleLabelPoint, DEGENERATE_PIXELS };
+export { formatMeasureLabel, BROKEN_REASONS, isBroken, DELETED_ORIGIN, isDeleted, measurementKey, offsetForPointer, alongForPointer, slideRange, slidePlacementForPointer, phantomSegment, anchorReference, normalizeKind, measureSpace, kindName, kindWire, hasDirection, measurementStatus, settledStatus, planeMatchesView, PLANE_MATCH_EPSILON, dimensionLayout, angleLayout, angleArcPoints, angleLabelPoint, DEGENERATE_PIXELS };

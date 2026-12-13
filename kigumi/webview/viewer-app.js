@@ -1759,6 +1759,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             if (this._draggingMeasurement && this._draggingMeasurement.settling) {
                 this._draggingMeasurement = null;
             }
+            // A measurement just made was shown as offered until now: what came back has it.
+            this._arrivingMeasurement = null;
             const ids = this.sceneStore.setScenes(payload.scenes);
             // Every drawing command answers with the whole set, so this is also
             // how the list refreshes -- entering is asked for separately, since
