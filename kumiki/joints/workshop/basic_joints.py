@@ -819,7 +819,8 @@ def cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbe
 
 def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimberArrangement) -> Joint:
     """
-    Cut the end of a nuki into a post as a wedged half dovetail (下げ鎌 / Sage Kama), sized from the timbers.
+    Cut the end of a nuki into a post as a wedged half dovetail (下げ鎌 / Sage Kama, also 落とし鎌 / Otoshi Kama),
+    sized from the timbers.
 
     The nuki goes 2/3 of the way into the post and is undercut by 1/5 of its height. The wedge
     tapers at the undercut's slope and sticks out the back by 1/5 of the nuki's height. If
@@ -853,6 +854,9 @@ def cut_basic_nuki_end_joint_on_face_aligned_timbers(arrangement: ButtJointTimbe
 
 cut_basic_下げ鎌_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
 cut_basic_sage_kama_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
+cut_basic_落とし鎌_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
+cut_basic_otoshi_kama_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
+cut_basic_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers = cut_basic_nuki_end_joint_on_face_aligned_timbers
 
 
 def _basic_half_lapped_dovetail(arrangement: SpliceJointTimberArrangement, with_stub_tenon: bool) -> Joint:
