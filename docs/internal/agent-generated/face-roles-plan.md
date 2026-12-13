@@ -2,7 +2,7 @@
 # Plan: one role per face
 
 A proposal, not yet agreed. It covers how joint faces are tagged today, why the tags overlap, and a way
-to replace them with one classification. The feature system itself is described in `featuresystem.md`.
+to replace them with one classification. The feature system itself is described in `../featuresystem.md`.
 
 ## What a face carries today
 
