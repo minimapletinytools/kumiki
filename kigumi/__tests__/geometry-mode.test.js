@@ -12,8 +12,8 @@ function baseMesh(extra = {}) {
 
 describe('selectMeshBuffers', () => {
     test('null/undefined mesh falls back to empty arrays', () => {
-        expect(selectMeshBuffers(null, 'timber', 'actual')).toEqual({ vertices: [], indices: [] });
-        expect(selectMeshBuffers(undefined, 'timber', 'perfectTimberWithin')).toEqual({ vertices: [], indices: [] });
+        expect(selectMeshBuffers(null, 'timber', 'actual')).toEqual({ vertices: [], indices: [], jointFaces: [] });
+        expect(selectMeshBuffers(undefined, 'timber', 'perfectTimberWithin')).toEqual({ vertices: [], indices: [], jointFaces: [] });
     });
 
     test('accessory always falls back to actual geometry regardless of mode', () => {
@@ -102,10 +102,12 @@ describe('selectMeshBuffers', () => {
             expect(selectMeshBuffers(mesh, 'timber', 'perfectBoxNoJoints')).toEqual({
                 vertices: mesh.vertices,
                 indices: mesh.indices,
+                jointFaces: [],
             });
             expect(selectMeshBuffers(mesh, 'timber', 'roughBoxNoJoints')).toEqual({
                 vertices: mesh.vertices,
                 indices: mesh.indices,
+                jointFaces: [],
             });
         });
     });
@@ -169,5 +171,24 @@ describe('meshBuffersDifferBetweenModes', () => {
             roughBoxNoJointsIndices: [0],
         });
         expect(meshBuffersDifferBetweenModes(mesh, 'timber', 'perfectBoxNoJoints', 'roughBoxNoJoints')).toBe(true);
+    });
+});
+
+describe('selectMeshBuffers joint faces', () => {
+    test('are the actual mesh\'s in actual mode, and none when the payload has none', () => {
+        expect(selectMeshBuffers(baseMesh({ jointFaces: [2, 5] }), 'timber', 'actual').jointFaces).toEqual([2, 5]);
+        expect(selectMeshBuffers(baseMesh(), 'timber', 'actual').jointFaces).toEqual([]);
+    });
+
+    test('are the perfect timber within\'s in that mode, and none for a box', () => {
+        const mesh = baseMesh({
+            jointFaces: [2],
+            hasActualGeometryDifferentFromPerfect: true,
+            perfectTimberWithinVertices: [0, 0, 0], perfectTimberWithinIndices: [0, 0, 0],
+            perfectTimberWithinJointFaces: [9],
+            perfectBoxNoJointsVertices: [0, 0, 0], perfectBoxNoJointsIndices: [0, 0, 0],
+        });
+        expect(selectMeshBuffers(mesh, 'timber', 'perfectTimberWithin').jointFaces).toEqual([9]);
+        expect(selectMeshBuffers(mesh, 'timber', 'perfectBoxNoJoints').jointFaces).toEqual([]);
     });
 });

@@ -48,6 +48,8 @@ function bool(value) {
 }
 
 const EDGE_MODES = ['none', 'overlay', 'noOverlay'];
+// How joints are drawn: like the rest of the timber, or with the faces a joint cut shaded.
+const JOINT_RENDER_MODES = ['plain', 'shadeJointFaces'];
 const FOOTPRINT_COLORS = ['slate', 'moss', 'orange', 'transparent'];
 const { UNIT_SYSTEMS, PRECISIONS, DEFAULT_PRECISIONS } = KigumiUnits;
 
@@ -66,6 +68,7 @@ function optionSpecs(themeIds) {
         // What a drawing's views draw over the timbers: the perfect timber within's faces and
         // its centerplanes, dotted, and the reference features, lit.
         colorReferenceFaces: { value: false, normalize: bool },
+        jointRenderMode: { value: 'plain', normalize: oneOf(JOINT_RENDER_MODES, 'plain') },
         drawingXray: { value: 'on', normalize: oneOf(['off', 'selection', 'on'], 'on') },
         showDrawingPerfectFaces: { value: 'measured', normalize: lineMode },
         showDrawingCenterplanes: { value: 'measured', normalize: lineMode },

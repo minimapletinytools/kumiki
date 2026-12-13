@@ -1370,6 +1370,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         if (typeof ui.showCenterGizmo === 'boolean') {
             this.setCenterGizmoEnabled(ui.showCenterGizmo);
         }
+        if (typeof ui.jointRenderMode === 'string') this.setJointRenderMode(ui.jointRenderMode);
         if (typeof ui.edgeMode === 'string') {
             this.setEdgeMode(ui.edgeMode);
         } else if (typeof ui.edgesEnabled === 'boolean') {
@@ -2927,7 +2928,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         // Choose vertex/index arrays based on geometryMode. Accessories and
         // perfect timbers (which lack the alternate-mode payload fields) fall
         // back to the actual vertices/indices regardless of mode.
-        const { vertices: vertexSource, indices: indexSource } = GeometryMode.selectMeshBuffers(mesh, memberType, geometryMode);
+        const { vertices: vertexSource, indices: indexSource, jointFaces } = GeometryMode.selectMeshBuffers(mesh, memberType, geometryMode);
         const positions = new Float32Array(vertexSource);
         const indexedGeometry = new THREE.BufferGeometry();
         indexedGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -2947,10 +2948,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             }
         }
         const solidMesh = new THREE.Mesh(geometry, materialSet.solid);
-        if (mesh.referenceFacePlanes?.length) {
-            this.addReferenceFaceColors(geometry, vertexSource, indexSource, mesh.referenceFacePlanes);
-            this.applyReferenceFaceOption(solidMesh);
-        }
+        solidMesh.userData.faceColorSource = {
+            vertices: vertexSource, indices: indexSource, jointFaces, referenceFacePlanes: mesh.referenceFacePlanes,
+        };
+        this.applyFaceColors(solidMesh);
         // EdgesGeometry gives a flat, non-indexed position array (every
         // consecutive pair of vertices is one segment) -- exactly what
         // LineSegmentsGeometry.setPositions() expects, so it's used here

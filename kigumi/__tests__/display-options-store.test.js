@@ -47,6 +47,11 @@ describe('normalizing, which differs per option', () => {
         const options = store();
         options.set('edgeMode', 'invented');
         expect(options.get('edgeMode')).toBe('noOverlay');
+        expect(options.get('jointRenderMode')).toBe('plain');
+        options.set('jointRenderMode', 'shadeJointFaces');
+        expect(options.get('jointRenderMode')).toBe('shadeJointFaces');
+        options.set('jointRenderMode', 'invented');
+        expect(options.get('jointRenderMode')).toBe('plain');
     });
 
     test('an unknown theme is ignored, not replaced', () => {
