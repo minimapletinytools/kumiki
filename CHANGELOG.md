@@ -84,6 +84,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Added
 - Options › geometry › joints: "shade joint faces" draws every face a joint cut in a second colour, apart from the timber's own faces.
+- The agent, and agents over MCP, can export a view's frame or one timber of it with an `export` tool: STL, 3MF, OBJ or STEP,
+  with print clearance and scale. On the desktop it returns the files written; in the browser they download.
+- In the browser, an export downloads under its frame's name (`my_frame.stl`, `my_frame-post.stl`), several files as one .zip,
+  and says "Downloaded …". STEP isn't offered there, where it can't be written.
 
 #### Changed
 - Phone layout: the timber, joint and drawing lists are more compact (shorter rows, smaller text), and the way back up a list is a

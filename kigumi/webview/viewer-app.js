@@ -201,6 +201,8 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.lastPickDetail = null;      // featureType / jointName / facesToward
         this.viewerOptions = normalizeViewerOptions(INITIAL_PAYLOAD.viewerOptions);
         this.cadqueryOcpInstalled = null;
+        // False where the host can't export STEP at all (the browser): it is then not offered.
+        this.stepExportOffered = true;
         this.installingCadqueryOcp = false;
         this.exportFormatStlEnabled = true;
         this.exportFormat3mfEnabled = false;
@@ -1302,7 +1304,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
     }
 
     getSelectedExportFormats() {
-        return EXPORT_FORMATS.filter((format) => this[EXPORT_FORMAT_PROP[format]]);
+        return EXPORT_FORMATS.filter((format) => this[EXPORT_FORMAT_PROP[format]] && (format !== 'step' || this.stepExportOffered));
     }
 
     collectViewerSettingsPayload() {
@@ -1816,6 +1818,10 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             const payload = (message.payload && typeof message.payload === 'object') ? message.payload : {};
             if (typeof payload.cadqueryOcpInstalled === 'boolean') {
                 this.cadqueryOcpInstalled = payload.cadqueryOcpInstalled;
+                this.requestUpdate();
+            }
+            if (typeof payload.stepExportOffered === 'boolean' && payload.stepExportOffered !== this.stepExportOffered) {
+                this.stepExportOffered = payload.stepExportOffered;
                 this.requestUpdate();
             }
             return;

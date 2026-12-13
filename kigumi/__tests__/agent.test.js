@@ -211,6 +211,21 @@ describe('the tools', () => {
         ]);
     });
 
+    test('export asks the app for an STL of the whole frame unless told otherwise, with the clearance in metres', async () => {
+        const calls = [];
+        const panels = directory({ views: [{ id: 'viewer:/a.py', session: view('/a.py', { active: true }) }] });
+        const tools = createKigumiTools({ panels, run: async (id, args) => { calls.push([id, args]); return { ok: true, downloaded: 'a.stl' }; } });
+        const exportTool = tools.find((tool) => tool.name === 'export');
+
+        expect(textOf(await exportTool.run({}))).toEqual({ ok: true, downloaded: 'a.stl' });
+        await exportTool.run({ format: 'step', timber: 'post', clearance_mm: 0.2, scale: 0.5, individual: true, accessories: false });
+
+        expect(calls).toEqual([
+            ['kigumi.automationExport', { filePath: '/a.py', format: 'stl', timber: undefined, individual: false, accessories: true, clearance: 0, scale: 1 }],
+            ['kigumi.automationExport', { filePath: '/a.py', format: 'step', timber: 'post', individual: true, accessories: false, clearance: 0.0002, scale: 0.5 }],
+        ]);
+    });
+
     test('with no view open, a view tool says how to open one', async () => {
         const tools = createKigumiTools({ panels: directory(), run: async () => ({}) });
         const camera = tools.find((tool) => tool.name === 'camera');

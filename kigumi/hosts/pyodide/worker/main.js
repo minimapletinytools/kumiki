@@ -34,6 +34,7 @@ const { createKeyboardShortcutsPanel, shellKeys, runKeyCommand } = require('../.
 // The keys as written for the browser's system: ⌘ on a Mac, Ctrl elsewhere.
 const PLATFORM = /Mac/i.test((self.navigator && (self.navigator.platform || self.navigator.userAgent)) || '') ? 'darwin' : 'linux';
 const { writeProjectFiles, readProjectFiles, watchProjectFiles } = require('../project-files');
+const { exportDownload } = require('../export-download');
 const { createAgentPanel } = require('../../../agent/agent-panel');
 const { createAccount } = require('../../../agent/account');
 const { backendConfig } = require('../../../agent/backend-config');
@@ -275,6 +276,13 @@ async function start() {
             editors, showLog: openLog, log, mcp: mcp.controls, closeProject: () => switchProject(null), agentPanel: true,
             promptAgent: (request) => agentPanel && agentPanel.prompt(request),
             publishing: { backendUrl: browserBackend.backendUrl },
+            // Exports go to the browser as a download; nothing is kept of them here.
+            deliverExport: async (files, name) => {
+                const download = exportDownload(files.map((file) => ({ name: file.name, bytes: fs.readFileSync(file.path) })), name, MAX_DOWNLOAD_BYTES);
+                post({ type: 'browser:download', name: download.name, base64: Buffer.from(download.bytes).toString('base64') });
+                for (const file of files) fs.rmSync(file.path, { force: true });
+                return download.name;
+            },
             projects: {
                 open: () => pickProject(),
                 recent: () => knownProjects.map((one) => ({ id: one.id, label: one.name, description: 'In this browser' })),
@@ -306,14 +314,6 @@ async function start() {
             project = { id: next.id, name: next.name, dir };
             projectWatch = watchProjectFiles(dir, {
                 onFiles: (update) => sendProjectFiles(update),
-                onExport: (relative, filePath) => {
-                    const size = fs.statSync(filePath).size;
-                    if (size > MAX_DOWNLOAD_BYTES) {
-                        setStatus('warning', `${path.basename(filePath)} is too large to download (${Math.round(size / 1048576)} MB).`);
-                        return;
-                    }
-                    post({ type: 'browser:download', name: path.basename(relative), base64: fs.readFileSync(filePath).toString('base64') });
-                },
             });
             log(`[web] Project: ${next.name} (${next.id})`);
         } else {
