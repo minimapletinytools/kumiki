@@ -134,6 +134,7 @@ function visualSignatureOf(inputs) {
         found.unselectedTransparencyPercent,
         found.selectedTransparencyPercent,
         found.edgeLineVisibilityPercent,
+        found.edgeLineDarknessPercent,
         found.edgeMode,
         Boolean(found.showDrawingGhosts),
         Boolean(found.showFeatureParent),

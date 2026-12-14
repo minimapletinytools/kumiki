@@ -73,9 +73,22 @@ const SELECTION_LOOKS = Object.freeze({
  *      selection said.
  *
  * `settings`: baseSelectedOpacity, policy (selection-visuals), profile (the
- * member's render profile, or null), edgeLineVisibilityPercent, edgeMode,
+ * member's render profile, or null), edgeLineVisibilityPercent, edgeLineDarknessPercent, edgeMode,
  * showDrawingGhosts, drawingContextOpacity, lockedOpacityFactor.
  */
+/**
+ * A profile's edge lines, pushed `darknessPercent` of the way to solid black: 0 is the
+ * profile's own colour and opacity, 100 is black and opaque.
+ */
+function edgeLook(profile, darknessPercent) {
+    const darkness = Math.max(0, Math.min(100, darknessPercent || 0)) / 100;
+    const channel = (shift) => Math.round(((profile.edgeColor >> shift) & 255) * (1 - darkness)) << shift;
+    return {
+        color: channel(16) | channel(8) | channel(0),
+        opacity: profile.edgeOpacity + (1 - profile.edgeOpacity) * darkness,
+    };
+}
+
 function appearanceFor(state, settings) {
     let look;
     let asContext = false;
@@ -107,7 +120,7 @@ function appearanceFor(state, settings) {
     // faces keeps its edges at full strength, relative to the edge slider.
     // A drawing's context is the exception -- faded faces behind crisp
     // outlines would read as another piece of the drawing.
-    const edgeOpacity = (profile ? profile.edgeOpacity * edgeVisibility : edgeVisibility)
+    const edgeOpacity = (profile ? edgeLook(profile, settings.edgeLineDarknessPercent).opacity * edgeVisibility : edgeVisibility)
         * (asContext ? settings.drawingContextOpacity : 1) * edgeFactor;
 
     return {
@@ -121,6 +134,6 @@ function appearanceFor(state, settings) {
     };
 }
 
-const KigumiMemberStates = { memberStateFor, appearanceFor, SELECTION_LOOKS, LOCKED_OPACITY_FACTOR };
+const KigumiMemberStates = { memberStateFor, appearanceFor, edgeLook, SELECTION_LOOKS, LOCKED_OPACITY_FACTOR };
 
-export { memberStateFor, appearanceFor, SELECTION_LOOKS, LOCKED_OPACITY_FACTOR };
+export { memberStateFor, appearanceFor, edgeLook, SELECTION_LOOKS, LOCKED_OPACITY_FACTOR };

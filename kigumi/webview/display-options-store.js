@@ -81,6 +81,8 @@ function optionSpecs(themeIds) {
         showFeatureParent: { value: false, normalize: bool },
         edgeMode: { value: 'noOverlay', normalize: oneOf(EDGE_MODES, 'noOverlay') },
         edgeLineVisibilityPercent: { value: 100, normalize: percent(0, 100, 5, 100) },
+        // How far the theme's edge lines are pushed toward solid black: 0 leaves them as the theme draws them.
+        edgeLineDarknessPercent: { value: 0, normalize: percent(0, 100, 5, 0) },
         edgeLineThicknessPx: { value: 1.5, normalize: range(0.5, 6, 1.5) },
         // The texture timbers are drawn with: the theme's own, or one of timber-grain.js.
         timberTexture: { value: 'theme', normalize: oneOf(['theme', ...Object.keys(TIMBER_TEXTURES)], 'theme') },

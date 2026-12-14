@@ -74,6 +74,26 @@ module.exports = {
             shading.jointed > 0 && shading.before === 0 && shading.during === shading.jointed
                 && shading.saved === 'shadeJointFaces' && unshaded === 0, JSON.stringify({ ...shading, unshaded }));
 
+        // The edge darkness slider takes the edge lines to solid black, and back.
+        const edges = (percent) => inShell(`(() => {
+            const doc = ${viewDoc};
+            const app = doc.querySelector('kigumi-app');
+            const slider = doc.getElementById('edge-darkness-slider');
+            slider.value = '${percent}';
+            slider.dispatchEvent(new Event('input'));
+            const material = [...app.sceneManager.bundles()].find(b => b.edges && b.edges.visible).edges.material;
+            return { color: material.color.getHex(), saved: app.collectViewerSettingsPayload().ui.edgeLineDarknessPercent };
+        })()`);
+        const themed = await edges(0);
+        const black = await edges(100);
+        await sleep(300);
+        const blackOpacity = await inShell(`[...${viewDoc}.querySelector('kigumi-app').sceneManager.bundles()].find(b => b.edges && b.edges.visible).edges.material.opacity`);
+        await capture('03c-dark-edges');
+        const edgesRestored = await edges(0);
+        check('edge darkness takes the edge lines to opaque black, is saved with the options, and turns off again',
+            themed.color !== 0 && black.color === 0 && blackOpacity === 1 && black.saved === 100 && edgesRestored.color === themed.color,
+            JSON.stringify({ themed, black, blackOpacity, edgesRestored }));
+
         // The mouse controls hint can be turned off, and back on.
         const hint = () => inShell(`(() => {
             const el = ${viewDoc}.getElementById('hint');

@@ -188,6 +188,7 @@ describe('folding the state into something comparable', () => {
         ['unselectedTransparencyPercent', 61],
         ['selectedTransparencyPercent', 20],
         ['edgeLineVisibilityPercent', 50],
+        ['edgeLineDarknessPercent', 40],
         ['edgeMode', 'none'],
         ['showDrawingGhosts', false],
         ['inDrawing', true],

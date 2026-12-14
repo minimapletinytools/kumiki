@@ -35,6 +35,15 @@ describe('normalizing, which differs per option', () => {
         expect(options.get('unselectedTransparencyPercent')).toBe(70);
     });
 
+    test('edge darkness is off until asked for, and snaps to its step', () => {
+        const options = store();
+        expect(options.get('edgeLineDarknessPercent')).toBe(0);
+        options.set('edgeLineDarknessPercent', 62);
+        expect(options.get('edgeLineDarknessPercent')).toBe(60);
+        options.set('edgeLineDarknessPercent', 400);
+        expect(options.get('edgeLineDarknessPercent')).toBe(100);
+    });
+
     test('edge thickness clamps rather than snapping', () => {
         const options = store();
         options.set('edgeLineThicknessPx', 12);
