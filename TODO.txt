@@ -67,7 +67,9 @@ resists: twist, shear (1 or both axis), tension, compression
 visual traits: no exposed end grain, minimal expose end grain, minimal cuts on 2 adjacent faces, minimal cuts on 1 face
 
 
+daimoci tsugi: resists shear and tension but not as strong as other joints like the kanawa tsugi, used when joining horizontal members directly on top of a post or another beam. the front face face of the joint must face horizontally
 
+okkake dasien tsugi: same as kanawa tsugi, position so front face is facing up (or down) when used on horizontal timbers
 
 (hako tsugi)
 diagonal_keyed_splice_joint_with_blind_stub_tenons: used for splicing posts, and in "ne tsugi" a technique used for repairing the rotted bases of posts. Resists axial, shear and twisting forces
@@ -76,10 +78,28 @@ koshikake mechigai kama tsugi
 half-lap gooseneck splice joint: used for splicing horizontal timbers, often mudsills and purlins. Can be assembled laterally. Resists axial tension but not lateral shear forces. Resist twisting forces if a stub tenon is added.
 
 (kanawa tsugi, Rebated oblique and dadoed scarf joint)
-rebated oblique and dadoed scarf joint: general purpose splice joint that resists all types of loads.
+rebated oblique and dadoed scarf joint: general purpose splice joint that resists all types of loads. position so front face is facing up (or down) when used on horizontal timbers
+
+kakushi kanawa tsugi: resists, twist, tension and shear, but not as strong with only a single shachi sen
+often used to eongate the kioi and kayaoi, resist, twist tension and shear
+
+
+hako kakushi tsugi: same as kakushi kanawa tsugi but expects square cross section
+
+
+hakosen tsugi: 
+often used to eongate the kioi and kayaoi, expects square corss section. resist, twist tension and shear
 
 daimochi tsugi: often used on wall plate,s and tie beams
 
+
+shiho isuka tsugi: minimal compression shear and twist resistent, no tension resistance, aesthetically pleasing joint, use for elonging frames of board and batten ceilings, can be made with just a saw and is a skillful joint to make right.
+
+isuka tsugi: minimal compression shear and twist resistent, no tension resistance, use for elonging frames of board and batten ceilings. simpler than shiho isuka tsugi
+
+sumikiri isuka tsugi, used for elonging frames of board and batten ceilings in temple construction where aesthetics were not critical, stronger than isuka tusgi and resists tension.
+
+miyajima tsugi, used for elonging frames of board and batten ceilings. primaril used on miyajima island, resists tension shear and twist.
 
 
 
@@ -256,6 +276,8 @@ DONE-prompt here should hav ea copy prompt for external agent button
 DONE-after sharing, the dialog box sohuld have both "copy link" and "open link" buttons
 DONE-figure out web sversion stl export story
 
+-check dedault sizes on kakushi kanawa tusgi
+-add hako kakushi tsugi alias that asserts square cross ection and may have diferent basic dimensions
 
 -consider making compound joints a class thats hierarchical
 -maybe do some gable board demos or whatever (need gable board joints
