@@ -25,6 +25,15 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
   `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
 
+### kigumi
+
+#### Added
+- Options › geometry: an "edge line darkness" slider takes the theme's edge lines toward solid black, in colour and in opacity.
+  At 0 they are as the theme draws them.
+
+#### Changed
+- The edge modes "overlay" and "no overlay" are named "xray" and "no xray".
+
 ## [kumiki 0.9.17 / kigumi 0.9.18] - 2026-12-13
 
 ### kumiki

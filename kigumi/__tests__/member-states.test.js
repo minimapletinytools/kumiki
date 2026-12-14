@@ -1,4 +1,4 @@
-const { memberStateFor, appearanceFor } = require('../webview/member-states.js');
+const { memberStateFor, appearanceFor, edgeLook } = require('../webview/member-states.js');
 const {
     SELECTION_VISUAL_STATES, computeSelectionVisualContext, selectionVisualPolicy,
 } = require('../webview/selection-visuals.js');
@@ -198,5 +198,34 @@ describe('a locked member', () => {
     test('in a drawing’s context it is context, capped like any other', () => {
         const state = memberStateFor('girt', { locked: true, visualContext, drawnMembers: new Set(['post']), inDrawing: true });
         expect(appearanceFor(state, settings).opacity).toBeLessThanOrEqual(DRAWING_CONTEXT_OPACITY);
+    });
+});
+
+describe('edge darkness', () => {
+    const profile = { edgeColor: 0x804020, edgeOpacity: 0.5, reflectionOpacity: 0.2 };
+
+    test('none leaves the profile\'s edges as they are', () => {
+        expect(edgeLook(profile, 0)).toEqual({ color: 0x804020, opacity: 0.5 });
+        expect(edgeLook(profile, undefined)).toEqual({ color: 0x804020, opacity: 0.5 });
+    });
+
+    test('all of it is solid black', () => {
+        expect(edgeLook(profile, 100)).toEqual({ color: 0x000000, opacity: 1 });
+    });
+
+    test('half is halfway in colour and in opacity', () => {
+        expect(edgeLook(profile, 50)).toEqual({ color: 0x402010, opacity: 0.75 });
+    });
+
+    test('a member\'s edge opacity follows it, under the visibility slider', () => {
+        const visualContext = computeSelectionVisualContext([], null);
+        const settings = {
+            baseSelectedOpacity: 1, policy: selectionVisualPolicy(visualContext.state, 0.3), profile,
+            edgeLineVisibilityPercent: 50, edgeLineDarknessPercent: 100, edgeMode: 'noOverlay',
+            showDrawingGhosts: true, drawingContextOpacity: DRAWING_CONTEXT_OPACITY,
+        };
+        const state = memberStateFor('post', { hidden: false, visualContext, drawnMembers: null });
+        expect(appearanceFor(state, settings).edgeOpacity).toBeCloseTo(0.5);
+        expect(appearanceFor(state, { ...settings, edgeLineDarknessPercent: 0 }).edgeOpacity).toBeCloseTo(0.25);
     });
 });

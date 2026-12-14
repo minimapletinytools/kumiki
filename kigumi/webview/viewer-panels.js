@@ -172,6 +172,16 @@ export class ViewerSettingsPanel {
                         .value=${String(this.app.edgeLineVisibilityPercent)}>
                 </label>
                 <label>
+                    ${t('viewer.options.edgeDarkness.label', { percent: this.app.edgeLineDarknessPercent })}
+                    <input
+                        id="edge-darkness-slider"
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="5"
+                        .value=${String(this.app.edgeLineDarknessPercent)}>
+                </label>
+                <label>
                     ${t('viewer.options.edgeThickness.label', { px: this.app.edgeLineThicknessPx })}
                     <input
                         id="edge-thickness-slider"
@@ -473,6 +483,11 @@ export class ViewerSettingsPanel {
                     app.setEdgeLineVisibilityPercent(percent);
                 },
                 sync: (el) => { el.value = String(app.edgeLineVisibilityPercent); },
+            },
+            {
+                id: 'edge-darkness-slider', on: 'input',
+                apply: (el) => app.setEdgeLineDarknessPercent(Number(el.value)),
+                sync: (el) => { el.value = String(app.edgeLineDarknessPercent); },
             },
             {
                 id: 'edge-thickness-slider', on: 'input',
