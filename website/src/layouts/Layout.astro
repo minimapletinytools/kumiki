@@ -6,6 +6,10 @@ export interface Props {
   title: string;
   description?: string;
   image?: string;
+  /** Says what `image` shows; the site's default otherwise. */
+  imageAlt?: string;
+  /** Pictures on the page to describe to search engines; `path` is from the site's root. */
+  images?: { path: string; caption: string; width: number; height: number }[];
   canonicalPath?: string;
   type?: string;
   keywords?: string;
@@ -24,6 +28,8 @@ const {
   translated = false,
   description = strings(lang).layout.description,
   image = '/photos/tinyhouse120_angle.png',
+  imageAlt,
+  images = [],
   canonicalPath,
   type = 'website',
   keywords = 'timber framing, woodworking CAD, programmatic CAD, Python CAD, Japanese joinery, parametric joinery, Kigumi, Kumiki, mortise and tenon, dovetail joint, scarf joint, kanawa-tsugi, koshikake kama-tsugi, VS Code CAD, agentic CAD, AI timber framing, OpenSCAD alternative, CadQuery alternative',
@@ -149,6 +155,20 @@ if (effectivePath && effectivePath !== '/') {
   });
 }
 
+for (const picture of images) {
+  graphNodes.push({
+    '@type': 'ImageObject',
+    contentUrl: `${siteUrl}${picture.path}`,
+    url: canonicalUrl,
+    caption: picture.caption,
+    width: picture.width,
+    height: picture.height,
+    inLanguage: lang,
+    creditText: 'Kumiki',
+    creator: { '@type': 'Organization', name: 'Kumiki', url: `${siteUrl}/` },
+  });
+}
+
 if (faqs && faqs.length > 0) {
   graphNodes.push({
     '@type': 'FAQPage',
@@ -211,7 +231,7 @@ const structuredData = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageUrl} />
-    <meta property="og:image:alt" content={s.imageAlt} />
+    <meta property="og:image:alt" content={imageAlt ?? s.imageAlt} />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -219,6 +239,7 @@ const structuredData = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt ?? s.imageAlt} />
 
     <!-- SEO Meta Tags -->
     <meta name="keywords" content={keywords} />

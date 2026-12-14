@@ -569,7 +569,11 @@
       "basic": "材から寸法を決める基本版",
       "api": "API リファレンス（英語）",
       "source": "GitHub のソースコード",
-      "back": "すべての継手・仕口"
+      "back": "すべての継手・仕口",
+      "assembledAlt": "{name}：木組みの継手・仕口を組んだ状態",
+      "explodedAlt": "{name}：木組みの継手・仕口を分解した状態",
+      "diagramAlt": "{name}：木組みの継手・仕口の各引数が何を測るか",
+      "otherName": "{name}（{other}）"
     }
   },
   "about": {

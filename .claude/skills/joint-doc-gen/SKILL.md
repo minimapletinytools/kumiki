@@ -73,6 +73,17 @@ The joint diagrams are a key resource to help the user understand how to author 
 - Use X-ray rendering for hidden cuts (mortises, sockets), not for the rest.
 - The witness lines reaching to measurement anchors must look distinct from the timber's lines.
 
+## joint pictures for search
+
+People find Kumiki by searching for pictures of joints, so each joint's pictures are published for search engines as well as readers. The site build does this from the same SVGs; there is nothing to render by hand.
+
+- **JPEGs at fixed addresses.** Each render and diagram is also built as `/joints/img/<id>-assembled.jpg`, `<id>-exploded.jpg` and `<id>-diagram.jpg` (`website/src/joint-images.ts`, `website/src/pages/joints/img/[name].jpg.ts`). The joint's page shows these, not the SVGs. Keep the addresses stable: a joint's `id` in `website/src/data/joints.json` is part of them, so don't rename an id that is already published.
+- **Alt text.** Every joint picture has alt text naming the joint in the page's language with its name in the other language beside it, built from `joints.drawingTitles` and the `joints.detail.*Alt` strings in `website/src/i18n/`. A new joint needs its name in both `en.json` and `ja.json`; use the name a woodworker would search for, and the Japanese name of a Japanese joint.
+- **Link preview.** A joint's page uses its own exploded picture (assembled if it has none) as its preview image.
+- **Sitemap and structured data.** `/sitemap-joints.xml` lists every joint page in each language with its pictures, and each page describes its pictures as `ImageObject`s. Both come from `joints.json`.
+
+After adding or changing a joint, run `npm run build` in `website/` and check its page in `dist/joints/<id>/`: the three pictures, their alt text, and its entry in `dist/sitemap-joints.xml`.
+
 ## gathering feedback
 
 after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements for that joint's diagram and update the ongoing version controlled list of notes ([joint_diagram_notes.md](joint_diagram_notes.md)) that you will refer to when regenerating joint pages in the future.

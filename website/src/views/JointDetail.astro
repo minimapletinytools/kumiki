@@ -3,6 +3,7 @@
 import Layout from '../layouts/Layout.astro';
 import joints from '../data/joints.json';
 import { type Lang, fill, localePath, strings } from '../i18n';
+import { jointAlt, jointImages } from '../joint-images';
 
 interface Props { lang: Lang; id: string }
 const { lang, id } = Astro.props;
@@ -12,26 +13,29 @@ const d = s.detail;
 const joint = joints.find((entry) => entry.id === id);
 if (!joint) throw new Error(`No joint ${id} in data/joints.json`);
 
-const renders = import.meta.glob<string>('../../../docs/assets/joint-renders/*.svg', {
-  eager: true, query: '?url&no-inline', import: 'default',
-});
 const drawings = import.meta.glob<string>('../../../docs/assets/joint-drawings/*.svg', {
   eager: true, query: '?url&no-inline', import: 'default',
 });
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const name = s.drawingTitles[id as keyof typeof s.drawingTitles];
 const description = c.descriptions[id as keyof typeof c.descriptions];
 const family = c.families[joint.family as keyof typeof c.families];
 const arrangement = c.arrangements[joint.arrangement as keyof typeof c.arrangements];
-const views = [
-  { label: d.assembled, src: renders[`../../../docs/assets/joint-renders/${id}-assembled.svg`] },
-  ...(joint.exploded ? [{ label: d.exploded, src: renders[`../../../docs/assets/joint-renders/${id}-exploded.svg`] }] : []),
-];
-const diagram = drawings[`../../../docs/assets/joint-drawings/${id}.svg`];
+// The pictures are the JPEGs, which search engines index under the joint's name (joint-images.ts).
+const images = jointImages(id).map((image) => ({ ...image, alt: jointAlt(lang, id, image.view), src: `${base}${image.path}` }));
+const views = images.filter((image) => image.view !== 'diagram').map((image) => ({ ...image, label: d[image.view as 'assembled' | 'exploded'] }));
+const diagram = images.find((image) => image.view === 'diagram');
+const diagramSvg = drawings[`../../../docs/assets/joint-drawings/${id}.svg`];
+// Link previews show the joint taken apart, where its cuts are in sight.
+const preview = views[views.length - 1];
 ---
 <Layout
   title={fill(d.title, { name })}
   description={description}
   canonicalPath={`/joints/${id}`}
+  image={preview.path}
+  imageAlt={preview.alt}
+  images={images.map((image) => ({ path: image.path, caption: image.alt, width: image.width, height: image.height }))}
   lang={lang}
   translated
 >
@@ -44,7 +48,7 @@ const diagram = drawings[`../../../docs/assets/joint-drawings/${id}.svg`];
     <div class={`views views-${views.length}`}>
       {views.map((view) => (
         <figure>
-          <img src={view.src} alt="" width="800" height="600" decoding="async" />
+          <img src={view.src} alt={view.alt} width={view.width} height={view.height} decoding="async" />
           <figcaption>{view.label}</figcaption>
         </figure>
       ))}
@@ -53,7 +57,7 @@ const diagram = drawings[`../../../docs/assets/joint-drawings/${id}.svg`];
     {diagram && (
       <section>
         <h2>{d.diagram}</h2>
-        <a class="diagram" href={diagram}><img src={diagram} alt={name} loading="lazy" decoding="async" /></a>
+        <a class="diagram" href={diagramSvg}><img src={diagram.src} alt={diagram.alt} width={diagram.width} height={diagram.height} loading="lazy" decoding="async" /></a>
       </section>
     )}
 

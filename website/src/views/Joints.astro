@@ -8,6 +8,7 @@ import scarfDrawing from '../../../docs/assets/joint-drawings/kanawa-tsugi.svg?u
 import Layout from '../layouts/Layout.astro';
 import joints from '../data/joints.json';
 import { type Lang, fill, localePath, strings } from '../i18n';
+import { jointAlt } from '../joint-images';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -202,9 +203,9 @@ const families = (Object.keys(c.families) as (keyof typeof c.families)[])
           <li data-arrangement={card.arrangement} data-family={card.family} data-basic={card.basic ? 'yes' : 'no'}>
             <a href={card.href}>
               <span class="catalog-views">
-                <img class="view-assembled" src={card.assembled} alt="" width="800" height="600" loading="lazy" decoding="async" />
+                <img class="view-assembled" src={card.assembled} alt={jointAlt(lang, card.id, 'assembled')} width="800" height="600" loading="lazy" decoding="async" />
                 {card.exploded && (
-                  <img class="view-exploded" src={card.exploded} alt="" width="800" height="600" loading="lazy" decoding="async" />
+                  <img class="view-exploded" src={card.exploded} alt={jointAlt(lang, card.id, 'exploded')} width="800" height="600" loading="lazy" decoding="async" />
                 )}
               </span>
               <span class="catalog-name">{card.name}</span>
