@@ -9,6 +9,7 @@ import { EXTRA_ACCESSORY_COLOR, STL_PLACEMENT_STYLE } from './viewer-shared.js';
 
 import { rulerLength } from './scale-ruler.js';
 import { FaceColors } from './face-colors.js';
+import * as KigumiMemberStates from './member-states.js';
 import { CameraCubeGizmo, DEFAULT_FOOTPRINT_COLOR, DEFAULT_THEME_UI, FOOTPRINT_COLOR_SWATCHES, GeometryMode, OrbitCenterGizmo, THEMES, radialFadeColor, t, vscode } from './viewer-shared.js';
 import * as KigumiPickTolerances from './pick-tolerances.js';
 
@@ -462,6 +463,20 @@ export const RenderingMixin = (Base) => class extends Base {
         }
     }
 
+    setEdgeLineDarknessPercent(nextPercent) {
+        if (!this.displayOptions.set('edgeLineDarknessPercent', nextPercent)) {
+            return;
+        }
+        // The colour is the material's; the opacity follows with the member appearances.
+        for (const bundle of this.sceneManager.bundles()) {
+            if (bundle.edges && bundle.edges.material) {
+                const profile = this.resolveRenderProfile(bundle.profileId);
+                bundle.edges.material.color.setHex(KigumiMemberStates.edgeLook(profile, this.edgeLineDarknessPercent).color);
+            }
+        }
+        this.requestUpdate();
+    }
+
     setEdgeLineThicknessPx(nextThickness) {
         if (!this.displayOptions.set('edgeLineThicknessPx', nextThickness)) {
             return;
@@ -684,9 +699,9 @@ export const RenderingMixin = (Base) => class extends Base {
                 side: THREE.FrontSide,
             },
             edge: {
-                color: profile.edgeColor,
+                color: KigumiMemberStates.edgeLook(profile, this.edgeLineDarknessPercent).color,
                 transparent: true,
-                opacity: profile.edgeOpacity * (this.edgeLineVisibilityPercent / 100),
+                opacity: KigumiMemberStates.edgeLook(profile, this.edgeLineDarknessPercent).opacity * (this.edgeLineVisibilityPercent / 100),
                 // 'overlay' (default): always drawn on top, matching the
                 // original edge-overlay behavior. 'noOverlay': depth tested
                 // so edges are properly occluded by geometry in front of

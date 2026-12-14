@@ -1383,6 +1383,9 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         if (Number.isFinite(ui.edgeLineVisibilityPercent)) {
             this.setEdgeLineVisibilityPercent(Number(ui.edgeLineVisibilityPercent));
         }
+        if (Number.isFinite(ui.edgeLineDarknessPercent)) {
+            this.setEdgeLineDarknessPercent(Number(ui.edgeLineDarknessPercent));
+        }
         if (Number.isFinite(ui.edgeLineThicknessPx)) {
             this.setEdgeLineThicknessPx(Number(ui.edgeLineThicknessPx));
         }
