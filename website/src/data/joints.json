@@ -240,6 +240,18 @@
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L17"
   },
   {
+    "id": "daimochi-tsugi",
+    "exploded": true,
+    "function": "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers",
+    "signature": "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    shoulder_height: Union[float, int],\n    step_length: Union[float, int],\n    stub_tenons: Optional[kumiki.joints.workshop.splice.splice_lap_stub_tenon_parameters.SpliceLapStubTenonParameters],\n    stub_tenon_depth: Union[float, int],\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n    step_angle: Union[float, int] = 0.7853981633974483,\n    pin_size: Union[float, int, NoneType] = None,\n    pin_length: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/stub_tenoned_scarf_joint.py#L18"
+  },
+  {
     "id": "shiho-isuka-tsugi",
     "exploded": true,
     "function": "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
@@ -429,7 +441,7 @@
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L14"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L15"
   },
   {
     "id": "through-dovetails",

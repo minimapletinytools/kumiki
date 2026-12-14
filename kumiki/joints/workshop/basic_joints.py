@@ -52,6 +52,7 @@ from .splice import (
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
 )
 from .cross import (
     cut_plain_cross_lap_joint,
@@ -1526,3 +1527,40 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
 
 cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
 cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+
+
+def cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a stub tenoned scarf joint (台持ち継ぎ / Daimochi Tsugi) with default proportions.
+
+    With W the timbers' size toward the top face and T their size toward the front face: the scarf is
+    2.5 W long, centered on timber1's end; the shoulders are W/5 high; the step is W/8 long at 45
+    degrees; each tip has one stub tenon T/4 wide and T/4 long; the pins are T/4 square and W/3 long.
+    An unset front face defaults to FRONT.
+
+    [![Stub tenoned scarf](../../../assets/joint-drawings/daimochi-tsugi.svg)](../../../assets/joint-drawings/daimochi-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be face-aligned with parallel axes.
+
+    Returns:
+        Joint object containing the two CutTimbers and the two pins.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    W = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    T = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
+    return cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers(
+        replace(arrangement, front_face_on_timber1=front_face),
+        scarf_length=W * scalar(5, 2),
+        shoulder_height=W / scalar(5),
+        step_length=W / scalar(8),
+        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(T / scalar(4)),
+        stub_tenon_depth=T / scalar(4),
+    )
+
+
+cut_basic_practice_台持ち継ぎ_on_aligned_timbers = cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers
+cut_basic_practice_daimochi_tsugi_on_aligned_timbers = cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers

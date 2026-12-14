@@ -12,6 +12,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers` (台持ち継ぎ / Daimochi Tsugi): a scarf dropped on from above, with a
+  hooked step at its middle (`step_length`, `step_angle`), a stub tenon at each tip entering the other timber's shoulder, and two
+  square pins through the scarf. Also `cut_basic_practice_...`, the aliases `cut_practice_daimochi_tsugi_on_aligned_timbers` and
+  `cut_practice_台持ち継ぎ_on_aligned_timbers`, and the pattern `splice/stub_tenoned_scarf_joint`.
 - `cut_nuki_end_joint_on_face_aligned_timbers` also answers to `cut_otoshi_kama_joint_on_face_aligned_timbers`,
   `cut_落とし鎌_joint_on_face_aligned_timbers` and `cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers`,
   each with a `cut_basic_` form.

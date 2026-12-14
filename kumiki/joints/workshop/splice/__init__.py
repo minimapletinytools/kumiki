@@ -67,8 +67,16 @@ from .blind_dadoed_and_rebated_scarf_joint import (
     cut_practice_隠し金輪継ぎ_on_aligned_timbers,
     cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers,
 )
+from .stub_tenoned_scarf_joint import (
+    cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
+    cut_practice_台持ち継ぎ_on_aligned_timbers,
+    cut_practice_daimochi_tsugi_on_aligned_timbers,
+)
 
 __all__ = [
+    "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers",
+    "cut_practice_台持ち継ぎ_on_aligned_timbers",
+    "cut_practice_daimochi_tsugi_on_aligned_timbers",
     "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
     "cut_practice_隠し金輪継ぎ_on_aligned_timbers",
     "cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers",
