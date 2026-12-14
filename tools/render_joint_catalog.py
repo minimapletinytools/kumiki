@@ -2,6 +2,7 @@
 
 Run with python -m tools.render_joint_catalog. Writes docs/assets/joint-renders/<id>-{assembled,exploded}.svg
 and website/src/data/joints.json.
+--only <id>... renders just those joints and leaves the others' files and records alone.
 """
 
 import importlib
@@ -414,12 +415,28 @@ def describe(entry, exploded):
     }
 
 
-def main():
+def main(only=()):
+    """Render the views and write the manifest: every joint, or just the ids in `only`, leaving the rest as they are."""
+    unknown = set(only) - {entry.id for entry in ENTRIES}
+    if unknown:
+        raise SystemExit(f"no entry for {sorted(unknown)}")
     RENDERS.mkdir(parents=True, exist_ok=True)
-    for old in RENDERS.glob("*.svg"):
-        old.unlink()
+    kept = {}
+    if only:
+        kept = {record["id"]: record for record in json.loads(MANIFEST.read_text())}
+        for entry_id in only:
+            for old in RENDERS.glob(f"{entry_id}-*.svg"):
+                if old.stem in (f"{entry_id}-assembled", f"{entry_id}-exploded"):
+                    old.unlink()
+    else:
+        for old in RENDERS.glob("*.svg"):
+            old.unlink()
     records = []
     for entry in ENTRIES:
+        if only and entry.id not in only:
+            if entry.id in kept:
+                records.append(kept[entry.id])
+            continue
         built = entry.pattern()
         exploded = render(entry, built if isinstance(built, Frame) else Frame.from_joints([built]))
         records.append(describe(entry, exploded))
@@ -429,4 +446,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--only", nargs="+", default=(), metavar="ID", help="render just these joints")
+    main(parser.parse_args().only)

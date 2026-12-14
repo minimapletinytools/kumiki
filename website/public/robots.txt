@@ -58,4 +58,5 @@ Allow: /
 # https://kumiki.build/.well-known/llms.txt
 
 Sitemap: https://kumiki.build/sitemap.xml
+Sitemap: https://kumiki.build/sitemap-joints.xml
 Sitemap: https://kumiki.build/docs/sitemap.xml

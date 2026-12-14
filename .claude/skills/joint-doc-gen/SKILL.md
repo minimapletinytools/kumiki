@@ -53,6 +53,8 @@ The joint diagrams are a key resource to help the user understand how to author 
 - using the standard pattern constructors, render the joint and add measurements to it: take argument values from the joint's basic pattern (`patterns/basic_joints_patterns.py`) and timbers from `create_canonical_example_*_timbers` (`kumiki/example_shavings.py`), so every joint uses the same timber sizes
 - generate screenshots of the joint with measurements using standard angles
 - the diagram helpers live in `tools/`: `render_joint_docs.py` has the shared presets, panels and dimension drawing, and `joint_doc_patterns.py` draws the rest of the catalog (`CATALOG`). Extend them, and don't be afraid to rewrite them. Run with `python -m tools.render_joint_docs`; the SVGs go to `docs/assets/joint-drawings/`.
+- while working on one joint, draw only it: `python -m tools.render_joint_docs --only <id>` for its diagram and `python -m tools.render_joint_catalog --only <id>` for its assembled and exploded renders and its record in `website/src/data/joints.json`. Without `--only` both redraw every joint, which changes files you didn't mean to touch.
+- before committing, run `python -m tools.check_joint_docs`. It lists every joint that is half added: an entry without its record, renders, diagram, or its name and description in `en.json` and `ja.json`, and a record whose signature or links no longer match the code. `tests/test_joint_doc_check.py` runs the same check.
 
 ### standard joint diagram angles guidance
 
@@ -73,6 +75,19 @@ The joint diagrams are a key resource to help the user understand how to author 
 - Use X-ray rendering for hidden cuts (mortises, sockets), not for the rest.
 - The witness lines reaching to measurement anchors must look distinct from the timber's lines.
 
+## joint pictures for search
+
+People find Kumiki by searching for pictures of joints, so each joint's pictures are published for search engines as well as readers. The site build does this from the same SVGs; there is nothing to render by hand.
+
+- **JPEGs at fixed addresses.** Each render and diagram is also built as `/joints/img/<id>-assembled.jpg`, `<id>-exploded.jpg` and `<id>-diagram.jpg` (`website/src/joint-images.ts`, `website/src/pages/joints/img/[name].jpg.ts`). The joint's page shows these, not the SVGs. Keep the addresses stable: a joint's `id` in `website/src/data/joints.json` is part of them, so don't rename an id that is already published.
+- **Alt text.** Every joint picture has alt text naming the joint in the page's language with its name in the other language beside it, built from `joints.drawingTitles` and the `joints.detail.*Alt` strings in `website/src/i18n/`. A new joint needs its name in both `en.json` and `ja.json`; use the name a woodworker would search for, and the Japanese name of a Japanese joint.
+- **Link preview.** A joint's page uses its own exploded picture (assembled if it has none) as its preview image.
+- **Sitemap and structured data.** `/sitemap-joints.xml` lists every joint page in each language with its pictures, and each page describes its pictures as `ImageObject`s. Both come from `joints.json`.
+
+After adding or changing a joint, run `python -m tools.check_joint_docs`, then `npm run build` in `website/` and check its page in `dist/joints/<id>/`: the three pictures, their alt text, and its entry in `dist/sitemap-joints.xml`.
+
 ## gathering feedback
 
 after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements for that joint's diagram and update the ongoing version controlled list of notes ([joint_diagram_notes.md](joint_diagram_notes.md)) that you will refer to when regenerating joint pages in the future.
+
+`python -m tools.joint_feedback_page --open` writes that page to `build/joint-feedback/index.html` and opens it: every joint's pictures in one sheet at the top, for a look across the whole set, then each joint. `--only <id>...` shows just the joints from this round. Read an exported file back with `python -m tools.joint_feedback_page --read <file>`, which lists the joints to modify and delete with their notes.

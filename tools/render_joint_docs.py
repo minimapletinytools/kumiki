@@ -1,4 +1,4 @@
-"""Render the joint reference figures. Run with python -m tools.render_joint_docs."""
+"""Render the joint reference figures. Run with python -m tools.render_joint_docs; --only <id>... draws just those joints."""
 
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -995,7 +995,10 @@ FACES = {
 }
 
 
-if __name__ == '__main__':
+def main(only=()):
+    """Write the joint diagrams: all of them, or just the ids in `only`."""
+    from tools.joint_doc_patterns import CATALOG, render_entry
+
     splice = create_canonical_example_splice_joint_timbers()
     scarf_length = 3 * max(splice.timber1.size)
     valley = scarf_length + splice.timber1.size[1]
@@ -1013,8 +1016,22 @@ if __name__ == '__main__':
         'daimochi-tsugi': lambda faces: daimochi(offset_daimochi_example(), faces),
         'drop-in-dovetail': lambda faces: dovetail(example_basic_dropin_dovetail_butt_joint(), faces),
     }
+    unknown = set(only) - set(drawings) - {entry[1] for entry in CATALOG}
+    if unknown:
+        raise SystemExit(f"no diagram for {sorted(unknown)}")
     for name, draw in drawings.items():
-        save(draw(FACES[name]()), name + '.svg')
-    from tools.joint_doc_patterns import CATALOG, render_entry
+        if not only or name in only:
+            save(draw(FACES[name]()), name + '.svg')
+            print(name)
     for entry in CATALOG:
-        render_entry(entry)
+        if not only or entry[1] in only:
+            render_entry(entry)
+            print(entry[1])
+
+
+if __name__ == '__main__':
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only', nargs='+', default=(), metavar='ID', help='draw just these joints')
+    main(parser.parse_args().only)

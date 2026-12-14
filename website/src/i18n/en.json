@@ -569,7 +569,11 @@
       "basic": "Basic version, sized from the timbers",
       "api": "API reference",
       "source": "Source on GitHub",
-      "back": "All joints"
+      "back": "All joints",
+      "assembledAlt": "{name}, a timber joint, put together",
+      "explodedAlt": "{name}, a timber joint, taken apart",
+      "diagramAlt": "{name}, a timber joint: what each argument measures",
+      "otherName": "{name} ({other})"
     }
   },
   "about": {

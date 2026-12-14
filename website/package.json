@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "astro": "^5.0.0",
+    "sharp": "^0.34.0",
     "three": "^0.187.0"
   },
   "devDependencies": {
