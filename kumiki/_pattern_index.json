@@ -472,6 +472,7 @@
           "multi_cross_lap_joint",
           "angled",
           "angled",
+          "face_aligned",
           "through",
           "mortise_and_tenon_corner_joint",
           "decorative_roundover",
@@ -859,6 +860,15 @@
           },
           {
             "names": {
+              "en": "Face-aligned round mortise and tenon",
+              "ja": "\u9762\u3092\u63c3\u3048\u305f\u4e38\u6798\u5dee\u3057"
+            },
+            "path": "basic_joints/round_mortise_and_tenon/face_aligned",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Through dovetail",
               "ja": "\u901a\u3057\u87fb\u7d44\u307f"
             },
@@ -932,7 +942,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "e835aab6b1031921854ba66d8b65657f2f70c8daa28e06399e016b9d72c32be4",
+      "sha256": "5f475191bd9ad1a2a4a5e563fda720d4bf7ecbdc738ca3c7f5d50f118fb11a4b",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -8182,7 +8192,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-16T03:56:23.785771+00:00",
+  "generated_at": "2026-12-16T04:02:22.633596+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

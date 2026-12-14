@@ -82,7 +82,7 @@ def cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArran
 
     The shallower rail limits the rail inset and tenon thickness.
 
-    [![Three-way mitered tenon](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
+    [![Rice dumpling joint](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
     """
     post, rail, receiver = arrangement.timber1, arrangement.timber2, arrangement.timber3
     width = min(*post.size,
@@ -1364,8 +1364,6 @@ def cut_basic_mortise_and_tenon_joint(
     and deepens the mortise to show the configurable cutter's layout.
 
     [![Tenon size and position, mortise depth and shoulder position](../../../assets/joint-drawings/mortise-and-tenon.svg)](../../../assets/joint-drawings/mortise-and-tenon.svg)
-
-    [![Angled rectangular tenon](../../../assets/joint-drawings/angled-tenon.svg)](../../../assets/joint-drawings/angled-tenon.svg)
     """
     from .mixed import cut_mortise_and_tenon_joint
     size, length, face = _basic_tenon_dimensions(arrangement)
@@ -1385,7 +1383,7 @@ def cut_basic_round_mortise_and_tenon_joint(arrangement: ButtJointTimberArrangem
     Start with a third of the smallest cross-section dimension of either timber
     and reduce it to fit the entry face.
 
-    [![Angled round tenon](../../../assets/joint-drawings/angled-round-tenon.svg)](../../../assets/joint-drawings/angled-round-tenon.svg)
+    [![Round tenon](../../../assets/joint-drawings/round-tenon.svg)](../../../assets/joint-drawings/round-tenon.svg)
     """
     from .mixed import cut_round_mortise_and_tenon_joint
     size, length, face = _basic_tenon_dimensions(arrangement, round_tenon=True)

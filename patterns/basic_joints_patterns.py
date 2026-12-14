@@ -672,6 +672,11 @@ def round_tenon() -> Joint:
     return cut_basic_round_mortise_and_tenon_joint(_angled_butt())
 
 
+@pattern("basic_joints/round_mortise_and_tenon/face_aligned", name={"en": "Face-aligned round mortise and tenon", "ja": "面を揃えた丸枘差し"})
+def example_basic_round_mortise_and_tenon_joint() -> Joint:
+    return cut_basic_round_mortise_and_tenon_joint(create_canonical_example_butt_joint_timbers())
+
+
 @pattern("basic_joints/dovetail_corner_joint/through", name={"en": "Through dovetail", "ja": "通し蟻組み"}, kiwari=DOVETAIL_LAYOUT)
 def dovetail_corner(k: Optional[Kiwari] = None) -> Joint:
     return cut_basic_dovetail_corner_joint(_dovetail_arrangement(k))

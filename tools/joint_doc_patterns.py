@@ -872,7 +872,7 @@ CATALOG = [
     (
         basic.example_basic_practice_simplified_rice_dumping_joint,
         "rice-dumpling",
-        "Three-way mitered tenon",
+        "Rice dumpling joint",
         rice,
         4,
     ),
@@ -922,8 +922,7 @@ CATALOG = [
     (basic.example_basic_nuki_joint, "nuki", "Nuki joint", nuki, 4),
     (basic.example_basic_nuki_end_joint, "nuki-end", "Nuki end joint", nuki_end, 4),
     (basic.basic_tongue_and_fork_butt, "fork-butt", "Tongue-and-fork butt", fork_butt, 2),
-    (basic.rectangular_tenon, "angled-tenon", "Angled rectangular tenon", angled_tenon, 2),
-    (basic.round_tenon, "angled-round-tenon", "Angled round tenon", partial(angled_tenon, round_profile=True), 2),
+    (basic.example_basic_round_mortise_and_tenon_joint, "round-tenon", "Round tenon", partial(angled_tenon, round_profile=True), 2),
     (basic.corner_tenon, "corner-tenon", "Corner mortise and tenon", partial(angled_tenon, corner=True), 2),
     (basic.dovetail_corner, "through-dovetails", "Through dovetail corner", board_dovetails, 2),
     (
@@ -987,8 +986,7 @@ FACES = {
     "tusked-tenon": _butt,
     "nuki-end": lambda: (Face("nuki", TimberEnd.BOTTOM, "butt_timber_end"),),
     "fork-butt": _butt,
-    "angled-tenon": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
-    "angled-round-tenon": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
+    "round-tenon": lambda: given(canonical.create_canonical_example_butt_joint_timbers(), "butt_timber_end"),
     "corner-tenon": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
     "through-dovetails": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
     "half-blind-dovetails": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),

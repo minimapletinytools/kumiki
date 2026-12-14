@@ -128,6 +128,28 @@ def test_corner_tenon_accepts_angled_members_and_optional_pegs(angle, use_peg):
     assert bool(joint.jointAccessories) == use_peg
 
 
+@pytest.mark.parametrize("angle", [60, 90, 120])
+def test_corner_tenon_mortise_timber_ends_flush_with_the_tenon_timber(angle):
+    arrangement = create_canonical_example_corner_joint_timbers(corner_angle=degrees(angle))
+    joint = cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(arrangement)
+    tenon_timber, mortise_timber = arrangement.timber1, arrangement.timber2
+    mortise_csg = CutTimber(mortise_timber, [joint.cuttings[mortise_timber.ticket.path]]).render_timber_with_cuts_csg_local()
+
+    def in_mortise_timber(point_global):
+        return mortise_csg.contains_point(mortise_timber.transform.global_to_local(point_global))
+
+    # Points on the mortise timber's centerline, either side of the tenon timber's outer face.
+    along = mortise_timber.get_length_direction_global()
+    outward = -along if arrangement.timber2_end == TimberEnd.BOTTOM else along
+    outer_face = tenon_timber.get_closest_oriented_long_face_from_global_direction(outward)
+    normal = tenon_timber.get_face_direction_global(outer_face)
+    corner = mortise_timber.get_bottom_position_global() if arrangement.timber2_end == TimberEnd.BOTTOM \
+        else mortise_timber.get_bottom_position_global() + along * mortise_timber.length
+    to_face = tenon_timber.get_size_in_face_normal_axis(outer_face) / 2 / safe_dot_product(normal, outward)
+    assert in_mortise_timber(corner + outward * (to_face - mm(1)))
+    assert not in_mortise_timber(corner + outward * (to_face + mm(1)))
+
+
 def test_existing_face_aligned_tenon_uses_the_same_stopped_recipe():
     arrangement = _butt()
     legacy = cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(

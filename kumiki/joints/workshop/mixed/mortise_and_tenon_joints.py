@@ -397,8 +397,6 @@ def cut_mortise_and_tenon_joint(
     and deepens the mortise to show the configurable cutter's layout.
 
     [![Tenon size and position, mortise depth and shoulder position](../../../assets/joint-drawings/mortise-and-tenon.svg)](../../../assets/joint-drawings/mortise-and-tenon.svg)
-
-    [![Angled rectangular tenon](../../../assets/joint-drawings/angled-tenon.svg)](../../../assets/joint-drawings/angled-tenon.svg)
     """
     tenon_timber = arrangement.butt_timber
     mortise_timber = arrangement.receiving_timber
@@ -1114,8 +1112,6 @@ def cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
 ) -> Joint:
     """
     Creates a mortise and tenon joint for plane-aligned timbers.
-
-    [![Angled tenon](../../../assets/joint-drawings/angled-tenon.svg)](../../../assets/joint-drawings/angled-tenon.svg)
     """
     arrangement_check(arrangement.check_plane_aligned(), arrangement)
 
@@ -1246,7 +1242,7 @@ def cut_round_mortise_and_tenon_joint(
     """
     Creates a simplified round mortise and tenon joint with any orientation.
 
-    [![Angled round tenon](../../../assets/joint-drawings/angled-round-tenon.svg)](../../../assets/joint-drawings/angled-round-tenon.svg)
+    [![Round tenon](../../../assets/joint-drawings/round-tenon.svg)](../../../assets/joint-drawings/round-tenon.svg)
     """
     return cut_mortise_and_tenon_joint(
         arrangement=arrangement,
@@ -1274,7 +1270,7 @@ def cut_round_mortise_and_tenon_joint_on_plane_aligned_timbers(
     """
     Creates a simplified round mortise and tenon joint for plane-aligned timbers.
 
-    [![Angled round tenon](../../../assets/joint-drawings/angled-round-tenon.svg)](../../../assets/joint-drawings/angled-round-tenon.svg)
+    [![Round tenon](../../../assets/joint-drawings/round-tenon.svg)](../../../assets/joint-drawings/round-tenon.svg)
     """
     return cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
         arrangement=arrangement,
@@ -1353,32 +1349,44 @@ def cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
         relief=relief,
     )
 
-    tenon_end_direction = tenon_timber.get_face_direction_global(tenon_end)
-    mortise_entry_long_face = mortise_timber.get_closest_oriented_long_face_from_global_direction(-tenon_end_direction)
-    mortise_far_face = mortise_entry_long_face.to.face().get_opposite_face()
-    mortise_far_face_point_global = get_center_point_on_face_global(mortise_far_face, mortise_timber)
-
-    tenon_end_cut_distance_from_bottom = safe_dot_product(
-        mortise_far_face_point_global - tenon_timber.get_bottom_position_global(),
-        tenon_timber.get_length_direction_global(),
-    )
-
+    # The mortise timber ends flush with the tenon timber's outer face, which is angled across it
+    # when the corner is not square.
     tenon_entry_long_face = tenon_timber.get_closest_oriented_long_face_from_global_direction(-mortise_end_direction)
     tenon_far_face = tenon_entry_long_face.to.face().get_opposite_face()
     tenon_far_face_point_global = get_center_point_on_face_global(tenon_far_face, tenon_timber)
-
-    mortise_end_cut_distance_from_bottom = safe_dot_product(
-        tenon_far_face_point_global - mortise_timber.get_bottom_position_global(),
-        mortise_timber.get_length_direction_global(),
+    tenon_far_face_normal_global = tenon_timber.get_face_direction_global(tenon_far_face)
+    mortise_end_cut_normal_global = (
+        tenon_far_face_normal_global
+        if safe_dot_product(tenon_far_face_normal_global, mortise_end_direction) > 0
+        else -tenon_far_face_normal_global
+    )
+    mortise_end_cut = HalfSpace(
+        normal=safe_transform_vector(mortise_timber.orientation.matrix.T, mortise_end_cut_normal_global),
+        offset=safe_dot_product(
+            mortise_end_cut_normal_global, tenon_far_face_point_global - mortise_timber.get_bottom_position_global()),
+        label=CutCSGLabel("mortise_end_cut"),
     )
 
-    tenon_cutting = replace(
-        joint.cuttings[tenon_timber.ticket.path],
-        maybe_top_end_cut_distance_from_bottom=tenon_end_cut_distance_from_bottom if tenon_end == TimberEnd.TOP else None,
-        maybe_bottom_end_cut_distance_from_bottom=tenon_end_cut_distance_from_bottom if tenon_end == TimberEnd.BOTTOM else None,
-    )
+    # The timber's nominal end is where that face leaves it: the farthest of its long edges' crossings.
+    mortise_length_direction = mortise_timber.get_length_direction_global()
+    edge_crossings = []
+    for width_side in (scalar(-1), scalar(1)):
+        for height_side in (scalar(-1), scalar(1)):
+            edge_start_global = (
+                mortise_timber.get_bottom_position_global()
+                + mortise_timber.get_width_direction_global() * width_side * mortise_timber.size[0] / scalar(2)
+                + mortise_timber.get_height_direction_global() * height_side * mortise_timber.size[1] / scalar(2)
+            )
+            edge_crossings.append(
+                safe_dot_product(mortise_end_cut_normal_global, tenon_far_face_point_global - edge_start_global)
+                / safe_dot_product(mortise_end_cut_normal_global, mortise_length_direction))
+    mortise_end_cut_distance_from_bottom = max(edge_crossings) if mortise_end == TimberEnd.TOP else min(edge_crossings)
+
+    mortise_cutting = joint.cuttings[mortise_timber.ticket.path]
+    assert mortise_cutting.negative_csg is not None
     mortise_cutting = replace(
-        joint.cuttings[mortise_timber.ticket.path],
+        mortise_cutting,
+        negative_csg=SolidUnion(children=[mortise_cutting.negative_csg, mortise_end_cut]),
         maybe_top_end_cut_distance_from_bottom=mortise_end_cut_distance_from_bottom if mortise_end == TimberEnd.TOP else None,
         maybe_bottom_end_cut_distance_from_bottom=mortise_end_cut_distance_from_bottom if mortise_end == TimberEnd.BOTTOM else None,
     )
@@ -1386,7 +1394,7 @@ def cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
     return replace(
         joint,
         cuttings={
-            tenon_timber.ticket.path: tenon_cutting,
+            tenon_timber.ticket.path: joint.cuttings[tenon_timber.ticket.path],
             mortise_timber.ticket.path: mortise_cutting,
         },
         ticket=JointTicket(joint_type="mortise_and_tenon_corner"),

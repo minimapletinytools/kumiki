@@ -104,8 +104,7 @@ CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
 E = Entry
 ENTRIES = [
     E("mortise-and-tenon", offset_tenon_example, "cut_mortise_and_tenon_joint", "mortise-and-tenon", "main", "butt"),
-    E("angled-tenon", CATALOG["angled-tenon"], "cut_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
-    E("angled-round-tenon", CATALOG["angled-round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
+    E("round-tenon", CATALOG["round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
     E("tusked-tenon", basic.example_basic_tusked_mortise_and_tenon_joint,
       "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
     E("wedged-half-dovetail", facing_wedge_example,

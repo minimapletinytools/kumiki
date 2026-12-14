@@ -19,15 +19,14 @@ true when regenerating.
 
 - **Stopped mortise and tenon** (`cut_mortise_and_tenon_joint`): don't show `mortise_depth - tenon_length` or the tenon type in the tip clearance view. No peg.
 - **Kanawa-tsugi scarf** (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`): a third view of timber 1 alone, showing its other end, so `joint_center_relative_to_timber1_end` can be labelled.
-- **Three-way mitered tenon** (`cut_practice_simplified_rice_dumping_joint`): turn the rail tenon 90° about its length so it's clear what `timber_2_tenon_distance_from_outer_face` measures to. Label both post tenons `tenon_size`.
+- **Rice dumpling joint** (`cut_practice_simplified_rice_dumping_joint`): turn the rail tenon 90° about its length so it's clear what `timber_2_tenon_distance_from_outer_face` measures to. Label both post tenons `tenon_size`.
 - **Box corner** (`cut_uniform_finger_corner_joint`): label one finger `finger_width/finger_count` with "(provide one or the other)" underneath.
 - **Tapered finger splice** (`cut_uniform_finger_splice_joint`): the same finger label, placed on the finger's center rather than reached by witness lines.
 - **Splice lap** (`cut_plain_splice_lap_joint_on_aligned_timbers`): turn the mating lap 90° so it looks like it fits the first. Measure `lap_depth` at the shoulder, not the tip.
 - **Splined opposing double butt** (`cut_splined_opposing_double_butt_joint_on_face_aligned_timbers`): put the slot depth on the cut surface, where its edge shows.
 - **Drop-in housed butt** (`cut_dropin_housed_butt_joint_on_face_aligned_timbers`): measure `receiving_timber_shoulder_inset` from the bottom, where the edge shows and ends at the shoulder cut.
 - **Tusked through tenon** (`cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers`): measure the tusk's small width right where it is, without witness lines.
-- **Angled rectangular tenon** (`cut_mortise_and_tenon_joint`): tenon size dimensions on visible edges, checked with a screenshot. Turn the first view so the tenon looks like it fits its mortise.
-- **Angled round tenon** (`cut_round_mortise_and_tenon_joint`): turn the first view so the tenon looks like it fits its mortise.
+- **Round tenon** (`cut_round_mortise_and_tenon_joint`): a square butt joint, not an angled one. Turn the first view so the tenon looks like it fits its mortise.
 - **Through dovetail corner** (`cut_dovetail_corner_joint`): no dimensions on the through socket.
 - **Half-blind dovetail corner** (`cut_dovetail_corner_joint`): no distances dimension; the depth goes on the end surface.
 - **Sliding dovetail** (`cut_practice_sliding_dovetail_joint_on_orthogonal_boards`): the housing dimension goes on the board's surface.
@@ -72,5 +71,5 @@ From the second joints page review (2026-12-04, PR #274):
 - Accessories (splines, wedges, pegs, keys) are a warmer wood than timbers, in both the renders and the diagrams.
 - Centerlines run across the whole timber, not just past the feature they locate.
 - When a measurement starts from a point in space with no corner there (an arc center), mark the point with a dot.
-- **Angled rectangular and round tenons**: both views look from the tenon side, so the shoulder shows.
+- **Round tenon**: both views look from the tenon side, so the shoulder shows.
 - **Sliding dovetail**: mark `dovetail_angle` on the tongue's end, from the line of the small width to the flank.
