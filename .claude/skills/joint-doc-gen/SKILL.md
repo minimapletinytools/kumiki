@@ -53,6 +53,8 @@ The joint diagrams are a key resource to help the user understand how to author 
 - using the standard pattern constructors, render the joint and add measurements to it: take argument values from the joint's basic pattern (`patterns/basic_joints_patterns.py`) and timbers from `create_canonical_example_*_timbers` (`kumiki/example_shavings.py`), so every joint uses the same timber sizes
 - generate screenshots of the joint with measurements using standard angles
 - the diagram helpers live in `tools/`: `render_joint_docs.py` has the shared presets, panels and dimension drawing, and `joint_doc_patterns.py` draws the rest of the catalog (`CATALOG`). Extend them, and don't be afraid to rewrite them. Run with `python -m tools.render_joint_docs`; the SVGs go to `docs/assets/joint-drawings/`.
+- while working on one joint, draw only it: `python -m tools.render_joint_docs --only <id>` for its diagram and `python -m tools.render_joint_catalog --only <id>` for its assembled and exploded renders and its record in `website/src/data/joints.json`. Without `--only` both redraw every joint, which changes files you didn't mean to touch.
+- before committing, run `python -m tools.check_joint_docs`. It lists every joint that is half added: an entry without its record, renders, diagram, or its name and description in `en.json` and `ja.json`, and a record whose signature or links no longer match the code. `tests/test_joint_doc_check.py` runs the same check.
 
 ### standard joint diagram angles guidance
 
@@ -82,7 +84,7 @@ People find Kumiki by searching for pictures of joints, so each joint's pictures
 - **Link preview.** A joint's page uses its own exploded picture (assembled if it has none) as its preview image.
 - **Sitemap and structured data.** `/sitemap-joints.xml` lists every joint page in each language with its pictures, and each page describes its pictures as `ImageObject`s. Both come from `joints.json`.
 
-After adding or changing a joint, run `npm run build` in `website/` and check its page in `dist/joints/<id>/`: the three pictures, their alt text, and its entry in `dist/sitemap-joints.xml`.
+After adding or changing a joint, run `python -m tools.check_joint_docs`, then `npm run build` in `website/` and check its page in `dist/joints/<id>/`: the three pictures, their alt text, and its entry in `dist/sitemap-joints.xml`.
 
 ## gathering feedback
 
