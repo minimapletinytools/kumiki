@@ -57,6 +57,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
     cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_basic_practice_nuki_joint_on_plane_aligned_timbers,
     cut_basic_nuki_end_joint_on_face_aligned_timbers,
@@ -504,6 +505,19 @@ def example_basic_blind_dadoed_and_rebated_scarf_joint(position=None) -> Joint:
     """
     return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(replace(
         create_canonical_example_splice_joint_timbers(position, timber_size=create_v2(inches(11, 2), inches(7, 2))),
+        front_face_on_timber1=TimberLongFace.FRONT,
+        top_face_on_timber1=TimberLongFace.RIGHT,
+    ))
+
+
+@pattern("basic_joints/stub_tenoned_scarf_joint", name={"en": "Stub tenoned scarf", "ja": "台持ち継ぎ"})
+def example_basic_stub_tenoned_scarf_joint(position=None) -> Joint:
+    """
+    Create a basic stub tenoned scarf (台持ち継ぎ / Daimochi Tsugi) on 4"x5" splice timbers on edge,
+    its scarf showing on the 5" front face and timber2 dropping on from above.
+    """
+    return cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(replace(
+        create_canonical_example_splice_joint_timbers(position, timber_size=create_v2(inches(5), inches(4))),
         front_face_on_timber1=TimberLongFace.FRONT,
         top_face_on_timber1=TimberLongFace.RIGHT,
     ))

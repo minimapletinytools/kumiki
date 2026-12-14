@@ -27,6 +27,9 @@ from .wedged_half_dovetail_joint import (
     cut_nuki_end_joint_on_face_aligned_timbers,
     cut_下げ鎌_joint_on_face_aligned_timbers,
     cut_sage_kama_joint_on_face_aligned_timbers,
+    cut_落とし鎌_joint_on_face_aligned_timbers,
+    cut_otoshi_kama_joint_on_face_aligned_timbers,
+    cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers,
 )
 from .splined_opposing_double_butt_joint import (
     cut_splined_opposing_double_butt_joint_on_face_aligned_timbers,
@@ -50,6 +53,9 @@ __all__ = [
     "cut_nuki_end_joint_on_face_aligned_timbers",
     "cut_下げ鎌_joint_on_face_aligned_timbers",
     "cut_sage_kama_joint_on_face_aligned_timbers",
+    "cut_落とし鎌_joint_on_face_aligned_timbers",
+    "cut_otoshi_kama_joint_on_face_aligned_timbers",
+    "cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers",
     "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers",
     "StubbyMiniTenon",
 ]

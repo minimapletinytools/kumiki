@@ -21,6 +21,7 @@ from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
     SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
@@ -899,6 +900,70 @@ def kakushi(joint, faces=()):
     return root
 
 
+def daimochi_arrangement():
+    """Return 4"x5" splice timbers on edge, the scarf showing on the 5" front face."""
+    timbers = create_canonical_example_splice_joint_timbers(timber_size=create_v2(inches(5), inches(4)))
+    return replace(timbers, front_face_on_timber1=TimberLongFace.FRONT, top_face_on_timber1=TimberLongFace.RIGHT)
+
+
+def offset_daimochi_example():
+    """Cut the basic stub tenoned scarf proportions with the joint center inset."""
+    arrangement = daimochi_arrangement()
+    height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
+    depth = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT)
+    return cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers(
+        arrangement, scarf_length=height * 5 / 2, shoulder_height=height / 5, step_length=height / 8,
+        stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(depth / 4), stub_tenon_depth=depth / 4,
+        joint_center_relative_to_timber1_end=height,
+    )
+
+
+def daimochi(joint, faces=()):
+    """Draw the stub tenoned scarf's profile on the front face, and both cut ends."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.RIGHT.to.face()))
+    height = float(timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT.to.face()))
+    depth = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.to.face()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    center = nominal_end - height * axis
+    half, shoulder, half_step, stub = height * 5 / 4, height / 5, height / 16, depth / 4
+    pin_size = depth / 4
+    pin_u = half_step + (half - half_step) / 2
+    pin_v = (height / 2 - shoulder - half_step) / 2
+
+    def at(u, v, w):
+        """Return the point u into timber 1 from the joint center, v toward the top face and w toward the front face."""
+        return center - u * axis + v * top + w * front
+
+    root = sheet('Stub tenoned scarf', 'Scarf profile on the front face, and both cut ends.', rows=2)
+    face = depth / 2
+    # The scarf is two and a half heights long; leave a height and a half of timber either side.
+    field = 5.5 * height
+    view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=field,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'scarf_length', (at(-half, -height / 2, face), at(half, -height / 2, face)), project, -70)
+    annotate(view, 'shoulder_height', (at(half, height / 2, face), at(half, height / 2 - shoulder, face)), project, -30, (130, 110))
+    annotate(view, 'step_length', (at(half_step, half_step, face), at(-half_step, half_step, face)), project, 40, (330, 150))
+    annotate(view, 'joint_center_relative_to_timber1_end', (at(0, -height / 2, face), at(-height, -height / 2, face)),
+             project, -30, (330, 365))
+    annotate(view, 'stub_tenon_depth', (at(-half, -height / 2 + shoulder, face), at(-half - stub, -height / 2 + shoulder, face)),
+             project, 40, (440, 130))
+    view, project = panel(root, 1, 'Pins · top face', first, PLAN, center, [], field_width=field,
+                          up_hint=(0, 1, 0), labels=feature_labels(first, faces))
+    annotate(view, 'pin_size', (at(pin_u - pin_size / 2, pin_v, -pin_size / 2), at(pin_u + pin_size / 2, pin_v, -pin_size / 2)),
+             project, 40, (200, 110))
+    annotate(view, 'stub_tenons', (at(-half - stub, -height / 2 + shoulder, -stub / 2), at(-half - stub, -height / 2 + shoulder, stub / 2)),
+             project, 30, (440, 120))
+    panel(root, 2, 'Timber 1 · lower', first, FRONT_LEFT, center, [], field_width=field,
+                          labels=feature_labels(first, faces))
+    panel(root, 3, 'Timber 2 · from below', second, BELOW, center, [], field_width=field,
+          labels=feature_labels(second, faces))
+    return root
+
 def _splice_faces(*arguments, front=None):
     splice = create_canonical_example_splice_joint_timbers()
     if front is not None:
@@ -923,6 +988,7 @@ FACES = {
     'sumi-niho-kama-tsugi': _splice_faces,
     'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
                                           'top_face_on_timber1'),
+    'daimochi-tsugi': lambda: given(daimochi_arrangement(), 'timber1_end', 'front_face_on_timber1', 'top_face_on_timber1'),
     'drop-in-dovetail': lambda: given(
         replace(create_canonical_example_butt_joint_timbers(), front_face_on_butt_timber=TimberLongFace.RIGHT),
         'butt_timber_end', 'front_face_on_butt_timber'),
@@ -944,6 +1010,7 @@ if __name__ == '__main__':
         'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
         'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
         'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
+        'daimochi-tsugi': lambda faces: daimochi(offset_daimochi_example(), faces),
         'drop-in-dovetail': lambda faces: dovetail(example_basic_dropin_dovetail_butt_joint(), faces),
     }
     for name, draw in drawings.items():

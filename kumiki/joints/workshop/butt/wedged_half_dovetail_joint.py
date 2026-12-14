@@ -239,7 +239,8 @@ def cut_nuki_end_joint_on_face_aligned_timbers(
     mortise_shoulder_inset: Numeric = scalar(0),
 ) -> Joint:
     """
-    Cut the end of a nuki (a rail) into a post as a wedged half dovetail the nuki's full width (下げ鎌 / Sage Kama).
+    Cut the end of a nuki (a rail) into a post as a wedged half dovetail the nuki's full width (下げ鎌 / Sage Kama,
+    also 落とし鎌 / Otoshi Kama).
 
     The nuki keeps its full section at its tip and is undercut by `dovetail_depth` at the
     shoulder, on the side opposite `arrangement.top_face_on_butt_timber`. The wedge goes on the
@@ -308,3 +309,8 @@ def cut_nuki_end_joint_on_face_aligned_timbers(
 # Aliases for Japanese joint functions
 cut_下げ鎌_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
 cut_sage_kama_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
+cut_落とし鎌_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
+cut_otoshi_kama_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
+
+# English alias
+cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers = cut_nuki_end_joint_on_face_aligned_timbers
