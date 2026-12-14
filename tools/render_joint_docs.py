@@ -26,6 +26,7 @@ from kumiki.joints.workshop.splice import (
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
 )
@@ -791,6 +792,43 @@ def shiho_kama(joint, faces=()):
     return root
 
 
+def offset_shiho_ari_example():
+    """Cut the basic four-sided dovetail with its shoulder inset a timber depth past the dovetails."""
+    arrangement = create_canonical_example_splice_joint_timbers()
+    width = arrangement.timber1.size[0]
+    return cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(
+        arrangement, dovetail_small_width=width / 4, dovetail_angle=float(np.arctan(1 / 6)), dovetail_length=width,
+        timber1_shoulder_position_from_timber1_end=width + arrangement.timber1.size[1],
+    )
+
+
+def shiho_ari(joint, faces=()):
+    """Draw both cut ends of the four-sided dovetail, with the length measured on timber 1's upper face."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    width, depth = float(timber.size[0]), float(timber.size[1])
+    length, shoulder = width, width + depth
+    # The face across the width shows the widths scaled by depth / width.
+    small = width / 4 * depth / width
+    side = max((1, -1), key=lambda sign: sign * across @ np.array(FRONT_LEFT))
+
+    def on_face(u, y):
+        return nominal_end + u * axis + side * width / 2 * across + y * up
+
+    root = sheet('Four-sided dovetail splice', 'Both cut ends: two dovetail bars run across the diagonal, one dovetail to a face.')
+    center = nominal_end + (-shoulder + length / 2) * axis
+    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'dovetail_length', (on_face(-shoulder, -small / 2), on_face(-shoulder + length, -small / 2)), project, -60)
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
+    return root
+
+
 def offset_sumi_niho_kama_example():
     """Cut the basic diagonal gooseneck with its shoulder inset a timber depth past the gooseneck."""
     arrangement = create_canonical_example_splice_joint_timbers()
@@ -985,6 +1023,7 @@ FACES = {
     'shiho-isuka-tsugi': _splice_faces,
     'isuka-tsugi': _splice_faces,
     'shiho-kama-tsugi': _splice_faces,
+    'shiho-ari-tsugi': _splice_faces,
     'sumi-niho-kama-tsugi': _splice_faces,
     'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
                                           'top_face_on_timber1'),
@@ -1011,6 +1050,7 @@ def main(only=()):
         'shiho-isuka-tsugi': lambda faces: shiho(offset_shiho_example(), scarf_length, valley, faces),
         'isuka-tsugi': lambda faces: isuka(offset_isuka_example(), scarf_length, valley, faces),
         'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
+        'shiho-ari-tsugi': lambda faces: shiho_ari(offset_shiho_ari_example(), faces),
         'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
         'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
         'daimochi-tsugi': lambda faces: daimochi(offset_daimochi_example(), faces),
