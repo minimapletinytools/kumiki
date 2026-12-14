@@ -55,6 +55,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
     cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
@@ -482,6 +483,17 @@ def example_basic_four_sided_gooseneck_splice_joint(position=None) -> Joint:
     splice joint timbers.
     """
     return cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
+        create_canonical_example_splice_joint_timbers(position)
+    )
+
+
+@pattern("basic_joints/four_sided_dovetail_splice_joint", name={"en": "Four-sided dovetail splice", "ja": "四方蟻継ぎ"})
+def example_basic_four_sided_dovetail_splice_joint(position=None) -> Joint:
+    """
+    Create a basic four-sided dovetail splice (四方蟻継ぎ / Shiho Ari Tsugi) using canonical
+    splice joint timbers.
+    """
+    return cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(
         create_canonical_example_splice_joint_timbers(position)
     )
 
