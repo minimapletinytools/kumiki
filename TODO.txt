@@ -256,6 +256,7 @@ DONE-prompt here should hav ea copy prompt for external agent button
 DONE-after sharing, the dialog box sohuld have both "copy link" and "open link" buttons
 DONE-figure out web sversion stl export story
 
+
 -consider making compound joints a class thats hierarchical
 -maybe do some gable board demos or whatever (need gable board joints
 -share japanese joints on reddit
@@ -357,11 +358,6 @@ DRAWING NEXT TODO
     
 
 -JOINTS
-  -birds mouth rafter joint
-  -update wedged half dovtail to support shoulder shapes and peg
-    -see if you can make use of ButtJointCSGParts
-    -create simple build-a-butt helper function that lets you configure which shoulder and tenon shape yo uwant
-  -do the yose ari hozo shiguchi or blind housed dovetail joint
   -reinforced_butt_joint(reinforcement_parameters) could be bsicuti, dowel spline, pocket hole screw, etc (maybe separate function for ecah is better)
   -reinforced_edge_joint
   -reinforced_corner_butt_joint
@@ -376,6 +372,12 @@ DRAWING NEXT TODO
     -dado_joint (edge to face)
   -blind housed dovetail
   -splined miter joint
+  -figure out build a butt jonit so you can do the quadruple/double butt joints
+  -birds mouth rafter joint
+  -update wedged half dovtail to support shoulder shapes and peg
+    -see if you can make use of ButtJointCSGParts
+    -create simple build-a-butt helper function that lets you configure which shoulder and tenon shape yo uwant
+  -do the yose ari hozo shiguchi or blind housed dovetail joint
   -bridge joint(just tongue nad fork)
   -haunched tenon lol ugh (has the L shape in the tenon)
   -do notes for cross_lap_butt_joint
