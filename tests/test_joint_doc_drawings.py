@@ -136,6 +136,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
         'example_basic_four_face_oblique_scarf_joint': 'shiho-isuka-tsugi',
         'example_basic_double_faced_halved_oblique_scarf_joint': 'isuka-tsugi',
         'example_basic_four_sided_gooseneck_splice_joint': 'shiho-kama-tsugi',
+        'example_basic_four_sided_dovetail_splice_joint': 'shiho-ari-tsugi',
         'example_basic_diagonal_gooseneck_splice_joint': 'sumi-niho-kama-tsugi',
     }
     definitions = ast.parse(Path(basic_joints_patterns.__file__).read_text())

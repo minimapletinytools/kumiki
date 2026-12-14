@@ -72,8 +72,16 @@ from .stub_tenoned_scarf_joint import (
     cut_practice_台持ち継ぎ_on_aligned_timbers,
     cut_practice_daimochi_tsugi_on_aligned_timbers,
 )
+from .four_sided_dovetail_splice_joint import (
+    cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers,
+    cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers,
+)
 
 __all__ = [
+    "cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers",
+    "cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers",
+    "cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers",
     "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers",
     "cut_practice_台持ち継ぎ_on_aligned_timbers",
     "cut_practice_daimochi_tsugi_on_aligned_timbers",

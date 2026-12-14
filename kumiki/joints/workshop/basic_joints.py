@@ -50,6 +50,7 @@ from .splice import (
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
@@ -668,6 +669,39 @@ def cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_
 
 cut_basic_practice_四方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 cut_basic_practice_shiho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+
+
+def cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a four-sided dovetail splice (四方蟻継ぎ / Shiho Ari Tsugi) with default proportions.
+
+    The dovetails are as long as the front face is wide, with their tips at timber1's end. Each is
+    1/4 of that width at the shoulder, its sides sloping 1 in 6 to 7/12 of the width at its tip.
+
+    [![Four-sided dovetail splice](../../../assets/joint-drawings/shiho-ari-tsugi.svg)](../../../assets/joint-drawings/shiho-ari-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    face_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    return cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(
+        arrangement,
+        dovetail_small_width=face_width / scalar(4),
+        dovetail_angle=atan(scalar(1, 6)),
+        dovetail_length=face_width,
+        timber1_shoulder_position_from_timber1_end=face_width,
+    )
+
+
+cut_basic_practice_四方蟻継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers
+cut_basic_practice_shiho_ari_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers
 
 
 def cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(

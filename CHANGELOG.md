@@ -12,6 +12,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
+  with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also
+  `cut_basic_practice_...`, the aliases `cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers` and
+  `cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers`, and the pattern `splice/four_sided_dovetail_splice_joint`.
 - `cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers` (台持ち継ぎ / Daimochi Tsugi): a scarf dropped on from above, with a
   hooked step at its middle (`step_length`, `step_angle`), a stub tenon at each tip entering the other timber's shoulder, and two
   square pins through the scarf. Also `cut_basic_practice_...`, the aliases `cut_practice_daimochi_tsugi_on_aligned_timbers` and
