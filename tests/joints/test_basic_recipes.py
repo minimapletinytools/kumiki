@@ -150,6 +150,31 @@ def test_corner_tenon_mortise_timber_ends_flush_with_the_tenon_timber(angle):
     assert not in_mortise_timber(corner + outward * (to_face + mm(1)))
 
 
+def test_corner_tenon_can_bore_its_mortise_square_to_the_face():
+    from kumiki.joints.workshop.mixed import cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers
+    arrangement = create_canonical_example_corner_joint_timbers(corner_angle=degrees(120))
+    timber = arrangement.timber2
+
+    def corner(bored, mortise_depth=inches(3)):
+        return cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
+            arrangement, tenon_width_relative_to_joint=inches(2), tenon_height_relative_to_joint=inches(1),
+            tenon_length=inches(2), mortise_depth=mortise_depth, tenon_distance_from_end=inches(1),
+            bore_mortise_perpendicular_to_face=bored)
+
+    def mortise_points(bored):
+        """Return which points of a grid over the mortise timber's corner end the mortise removes."""
+        negative_csg = corner(bored).cuttings[timber.ticket.path].negative_csg
+        assert negative_csg is not None
+        mortise_csg = csg_children(negative_csg)[0]
+        return {(x, y, z) for x in range(-60, 61, 8) for y in range(-60, 61, 8) for z in range(-40, 200, 8)
+                if mortise_csg.contains_point(create_v3(mm(x), mm(y), mm(z)))}
+
+    bored, angled = mortise_points(True), mortise_points(False)
+    assert bored and angled and bored != angled
+    with pytest.raises(KumikiArrangementError, match="mortise_depth"):
+        corner(True, mortise_depth=None)
+
+
 def test_existing_face_aligned_tenon_uses_the_same_stopped_recipe():
     arrangement = _butt()
     legacy = cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers(

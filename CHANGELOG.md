@@ -34,6 +34,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
   `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
 - Pattern `basic_joints/round_mortise_and_tenon/face_aligned`: a round tenon on a square butt joint.
+- `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers` takes `bore_mortise_perpendicular_to_face`, which
+  cuts the mortise square to the mortise timber's face at a corner that is not square.
 
 #### Fixed
 - `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers`: at a corner that is not square the mortise timber ran

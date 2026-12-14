@@ -33,7 +33,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1423"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1429"
   },
   {
     "id": "wedged-half-dovetail",
@@ -51,7 +51,7 @@
     "id": "corner-tenon",
     "exploded": true,
     "function": "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
-    "signature": "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(\n    arrangement: CornerJointTimberArrangement,\n    tenon_width_relative_to_joint: Numeric,\n    tenon_height_relative_to_joint: Numeric,\n    tenon_length: Numeric,\n    tenon_distance_from_end: Numeric = 0,\n    tenon_lateral_offset: Numeric = 0,\n    mortise_depth: Optional[Numeric] = None,\n    mortise_shoulder_inset: Numeric = 0.0,\n    peg_parameters: Optional[SimplePegParameters] = None,\n    relief: Union[None, ButtJointScribeReliefConfig] = ...,\n) -> Joint",
+    "signature": "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(\n    arrangement: CornerJointTimberArrangement,\n    tenon_width_relative_to_joint: Numeric,\n    tenon_height_relative_to_joint: Numeric,\n    tenon_length: Numeric,\n    tenon_distance_from_end: Numeric = 0,\n    tenon_lateral_offset: Numeric = 0,\n    mortise_depth: Optional[Numeric] = None,\n    mortise_shoulder_inset: Numeric = 0.0,\n    peg_parameters: Optional[SimplePegParameters] = None,\n    relief: Union[None, ButtJointScribeReliefConfig] = ...,\n    bore_mortise_perpendicular_to_face: bool = False,\n) -> Joint",
     "basic": "cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
     "family": "mortise-and-tenon",
     "kind": "variant",

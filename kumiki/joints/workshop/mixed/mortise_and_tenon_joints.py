@@ -1296,9 +1296,13 @@ def cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
     mortise_shoulder_inset: Numeric = scalar(0),
     peg_parameters: Optional[SimplePegParameters] = None,
     relief: Union[None, ButtJointScribeReliefConfig] = ButtJointScribeReliefConfig.butt_timber(),
+    bore_mortise_perpendicular_to_face: bool = False,
 ) -> Joint:
     """
     Creates a mortise and tenon corner joint on plane-aligned timbers.
+
+    bore_mortise_perpendicular_to_face cuts the mortise square to the mortise timber's face where the
+    corner is not square, as in cut_mortise_and_tenon_joint; it needs mortise_depth.
 
     [![Corner mortise and tenon](../../../assets/joint-drawings/corner-tenon.svg)](../../../assets/joint-drawings/corner-tenon.svg)
     """
@@ -1346,6 +1350,7 @@ def cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
         mortise_depth=mortise_depth,
         mortise_shoulder_inset=mortise_shoulder_inset,
         peg_parameters=peg_parameters,
+        bore_mortise_perpendicular_to_face=bore_mortise_perpendicular_to_face,
         relief=relief,
     )
 
