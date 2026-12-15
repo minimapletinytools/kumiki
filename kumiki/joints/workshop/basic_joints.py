@@ -1549,13 +1549,13 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
     front_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
-    top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
+    #top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
         rebated_shoulder_depth=front_width / scalar(7),
         rebated_shoulder_width=front_width / scalar(6),
-        scarf_length=top_width * scalar(2),
-        dado_depth=front_width / scalar(7),
+        scarf_length=front_width * scalar(2),
+        dado_depth=front_width / scalar(8),
     )
 
 
