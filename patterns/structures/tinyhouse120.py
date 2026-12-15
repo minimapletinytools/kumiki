@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.0
+# Last checked on kumiki 0.9.17
 """Purpose
 -------
 Build a 120-square-foot timber-frame tiny house from floor beams through the roof.
@@ -12,6 +12,8 @@ Concepts demonstrated — details
 A 15-by-8-foot footprint organizes posts, beams, and wall members. King posts support a ridge
 beam; paired rafters run from the top plates to that ridge and extend at the eaves. Joint
 offsets accommodate members meeting the same post. Sizes and counts are source constants.
+An assembly plan takes the frame apart in stages: single timbers, whole walls as rigid units,
+and one forced move.
 Recipe notes
 ------------
 Tiny House 120 sqft - A 15' x 8' timber frame tiny house
@@ -1568,7 +1570,38 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
         name="Tiny House 120"
     )
     frame = replace(frame, footprints=[footprint])
-    return frame
+
+    # Taken apart from the roof down. The walls form a ring no single timber can leave, so each
+    # wall slides out whole and is taken apart afterwards.
+    back_rafter_direction = rafters[1].get_length_direction_global()
+    off_the_seats = create_v3(scalar(0), -back_rafter_direction[2], back_rafter_direction[1])
+    if off_the_seats[2] < 0:
+        off_the_seats = -off_the_seats
+    return frame.with_assembly([
+        # Square off their seats. Forced: the tongue and fork at the peak only allows slides in the
+        # roof's plane, so no solved move frees a rafter of its pair and its seats at once.
+        AssemblyStage("back rafters", members="Back Rafter *", force=True,
+                      move=AssemblyStageMove(off_the_seats, feet(2))),
+        AssemblyStage("front rafters", members="Front Rafter *", distance=feet(2)),
+        AssemblyStage("ridge beam", members="Ridge Beam", distance=feet(2)),
+        AssemblyStage("king posts", members="* King Post", distance=feet(1)),
+        AssemblyStage("ridge support", members="Center Ridge Support Beam", distance=feet(1)),
+        AssemblyStage("front and back plates", members="Top Plate * (Left-to-Right)", distance=feet(2)),
+        AssemblyStage("side plates", members="Top Plate * (Front-to-Back)", distance=feet(1)),
+        AssemblyStage("upper studs", members="* Upper Stud *", distance=feet(1)),
+        AssemblyStage("loft beams", members="Loft Beam *", distance=feet(1)),
+        AssemblyStage("floor joists", members="Floor Joist ?", distance=feet(1)),
+        AssemblyStage("front wall", units=[["Front*", "Mid-Height Front Beam"]], distance=feet(3)),
+        AssemblyStage("long floor joists", members="Floor Joist FM*", distance=feet(1)),
+        AssemblyStage("side walls", distance=feet(2),
+                      units=[["Left*", "Mid-Height Left Beam"], ["Right*", "Mid-Height Right Beam"]]),
+        AssemblyStage("corner posts", members="*Corner Post", distance=feet(1)),
+        AssemblyStage("mid-height beams", members="Mid-Height * Beam", distance=feet(1)),
+        AssemblyStage("lower studs", members="* Lower Stud *", distance=feet(1, 2)),
+        AssemblyStage("outer sills", distance=feet(1, 2),
+                      members=["Front Bottom Beam [13]", "Back Bottom Beam [13]", "Left Bottom Beam ?", "Right Bottom Beam ?"]),
+        AssemblyStage("middle posts", members="*Middle* Post", distance=feet(1, 2)),
+    ])
 
 
 @frame

@@ -12,6 +12,16 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- Assembly plans: a frame is taken apart by stages written in its code, `frame.with_assembly([AssemblyStage(...), ...])`, in
+  disassembly order. A stage names the timbers that leave (`members`, each on its own; `units`, each set as one rigid whole),
+  by glob on their names or with `members_named` / `members_tagged`. Each stage's motions are solved from the joints at every
+  build; a stage that cannot be done is reported with the joints that hold it. `move=AssemblyStageMove(...)` gives a motion by
+  hand (`force=True` to skip its check), `distance` gives room, and every member of a stage travels the same distance.
+- `try_frame_stage(frame, stage)` solves one stage after the frame's own plan without adding it, and
+  `kumiki.assembly.propose_stages` works out a plan, or the rest of one.
+- `Joint.assembly`: how a joint comes apart, for one that takes more than one move. `StatedAssembly` writes it as named states
+  with the steps out of each (`StatedStep`), in the local frame of a reference member; `AssemblyMotion` is a slide, a turn or a
+  screw. Joints that author `assembly_freedom` need no change.
 - `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
   with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also
   `cut_basic_practice_...`, the aliases `cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers` and
@@ -29,9 +39,21 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
   `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
 
+#### Changed
+- The disassembly solver is replaced. A frame with no assembly plan gets a proposed one: round after round, every timber that
+  can leave does. It no longer solves moves that several timbers must make at once, or turns: the Luban lock examples do not
+  come apart until they are given a plan. The tiny house (`patterns/structures/tinyhouse120.py`) has a plan as an example.
+
+#### Removed
+- `Joint.with_order`: the order members leave in is the frame's assembly plan. `Ordering.order` is unused; `suborder` still puts
+  locking accessories first within a joint.
+- From `kumiki.assembly`: `JointMemberSpec`, `AssemblyFailure`, `MemberRotation` and `AxisAlignedBoundingBox`. `AssemblyMember`,
+  `AssemblyJoint` and `solve_assembly` take the new model's arguments.
+
 ### kigumi
 
 #### Added
+- The assembly timeline names the stage under the slider, and lists a plan's problems with its warnings.
 - Options › geometry: an "edge line darkness" slider takes the theme's edge lines toward solid black, in colour and in opacity.
   At 0 they are as the theme draws them.
 

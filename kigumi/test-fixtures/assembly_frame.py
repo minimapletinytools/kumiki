@@ -42,7 +42,7 @@ def build_frame():
             ),
         },
         ticket=JointTicket(path="ab_joint", joint_type="test_joint"),
-    ).with_order(1)
+    )
 
     frame = Frame.from_joints(
         joints=[joint],

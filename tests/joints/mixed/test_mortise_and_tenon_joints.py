@@ -1881,7 +1881,7 @@ def test_merge_preserves_wedges_and_kerfs(simple_T_configuration):
             arrangement, tenon_length=3, tenon_width_relative_to_joint=1,
             tenon_height_relative_to_joint=1, tenon_position=create_v2(x, 0),
             wedge_parameters=WedgeParameters(wedge_length=1, tenon_kerf_size=0.1),
-        ).with_order(2)
+        )
         for x in (-1, 1)
     ]
     merged = merge_mortise_and_tenon_joints(parts)
@@ -1890,7 +1890,6 @@ def test_merge_preserves_wedges_and_kerfs(simple_T_configuration):
     for x in (-1, 1):
         assert shank.contains_point(create_v3(x, 0, 2))
         assert not shank.contains_point(create_v3(x, 0, 0.5))
-    assert merged.cuttings[tenon.ticket.path].assembly_ordering.order == 2
 
 
 def test_merge_rejects_incompatible_parts(simple_T_configuration):

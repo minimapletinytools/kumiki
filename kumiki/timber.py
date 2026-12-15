@@ -20,12 +20,22 @@ from .assembly import (
     AssemblyJoint,
     AssemblyMember,
     AssemblySolution,
-    JointMemberSpec,
+    FreedomAssembly,
+    JointAssembly,
+    AssemblyMotion,
+    AssemblyMove,
+    AssemblyStageMove,
+    StatedAssembly,
+    StatedStep,
+    members_matching,
+    members_named,
+    members_tagged,
     Ordering,
+    AssemblyStage,
+    UnitResult,
     solve_assembly,
+    try_stage,
 )
-# Aliased: cutcsg (wildcard-imported above) also exports a AxisAlignedBoundingBox.
-from .assembly import AxisAlignedBoundingBox as AssemblyBoundingBox
 from enum import Enum
 from typing import Any, Iterable, List, Mapping, Optional, Tuple, Union, TYPE_CHECKING, Dict, Literal, final, cast, Callable
 from dataclasses import dataclass, field, replace
@@ -1454,9 +1464,8 @@ class Cutting:
     # None means unspecified: the assembly solver treats the connection as rigid.
     assembly_freedom: Optional[AssemblyFreedom] = None
 
-    # Extraction position of this timber within the assembly plan. The
-    # suborder is authored by the cut function (sequencing required within the
-    # joint); the order is assigned afterwards via Joint.with_order.
+    # Where this timber comes in its joint's own sequence: the cut function sets the suborder,
+    # and a smaller one leaves first. Which stage it leaves the frame in is the frame's plan.
     assembly_ordering: Ordering = Ordering()
 
     # Why this cut takes no print clearance, when its joint can't mark it yet; exporting with a
@@ -2399,9 +2408,8 @@ class Accessory(ABC):
     # None means unspecified: the assembly solver treats the connection as rigid.
     assembly_freedom: Optional[AssemblyFreedom] = field(default=None, kw_only=True)
 
-    # Extraction position within the assembly plan; the cut function sets the
-    # suborder (e.g. pegs pop before the joint slides apart), Joint.with_order
-    # sets the order.
+    # Where this accessory comes in its joint's own sequence: the cut function sets the suborder
+    # (pegs pop before the joint slides apart).
     assembly_ordering: Ordering = field(default=Ordering(), kw_only=True)
     
     @abstractmethod
@@ -2772,6 +2780,9 @@ class Joint:
     cuttings: Dict[str, Cutting]
     ticket: JointTicket
     jointAccessories: Dict[str, Accessory] = field(default_factory=dict)
+    # How the joint comes apart, when that takes more than each member's own assembly_freedom can
+    # say. Its keys are the cuttings' and accessories' keys. None: the members' freedoms are used.
+    assembly: Optional[JointAssembly] = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         # A cutting that removes nothing contributes no CSG node, so a joint
@@ -2807,108 +2818,6 @@ class Joint:
     def is_decorative(self) -> bool:
         return len(self.cuttings) == 1
 
-    def with_order(
-        self,
-        order: Union[
-            int,
-            Mapping[str, int],
-            Iterable[Tuple[Union[str, "PerfectTimberWithin", "Accessory"], int]],
-        ],
-    ) -> "Joint":
-        """Return a copy of this joint with assembly order(s) assigned.
-
-        Assembly freedoms and suborders are authored by the cut functions;
-        the order is the frame-level plan and is assigned here, after cutting
-        (smaller order = extracted earlier during disassembly).
-
-        with_order(n): sets order=n on every cutting and accessory, keeping
-        their suborders, so intra-joint sequencing (peg pops before the tenon
-        slides) is preserved within step n.
-
-        with_order({key: n, ...}) or with_order([(member, n), ...]): sets
-        Ordering(n, 0) on each named member — referenced by cutting/accessory
-        string key, or by the timber / accessory object itself (a timber
-        reference applies to every cutting holding it; use the pair-list form
-        for object references, which are unhashable). Unnamed members keep
-        their current ordering. Raises ValueError for unknown references, or
-        when the new orderings break the strict precedence the cut function
-        expressed via suborders (any member pair previously strictly ordered
-        must remain strictly ordered).
-
-        Assign orders BEFORE building the Frame: this rebuilds the member
-        objects (dataclasses.replace, preserving timber references), so a
-        Frame built earlier would still hold the previous orderings.
-        """
-        if isinstance(order, int):
-            new_cuttings = {
-                key: replace(cutting, assembly_ordering=Ordering(order, cutting.assembly_ordering.suborder))
-                for key, cutting in self.cuttings.items()
-            }
-            new_accessories = {
-                key: replace(accessory, assembly_ordering=Ordering(order, accessory.assembly_ordering.suborder))
-                for key, accessory in self.jointAccessories.items()
-            }
-            return Joint(cuttings=new_cuttings, ticket=self.ticket, jointAccessories=new_accessories)
-
-        # Per-member form. Members are addressed as ("cutting"|"accessory", key).
-        def resolve(reference) -> List[Tuple[str, str]]:
-            if isinstance(reference, str):
-                if reference in self.cuttings:
-                    return [("cutting", reference)]
-                if reference in self.jointAccessories:
-                    return [("accessory", reference)]
-                raise ValueError(
-                    f"with_order: unknown member key '{reference}'; this joint has cuttings "
-                    f"{sorted(self.cuttings)} and accessories {sorted(self.jointAccessories)}"
-                )
-            timber_matches = [("cutting", key) for key, cutting in self.cuttings.items() if cutting.timber is reference]
-            if timber_matches:
-                return timber_matches
-            accessory_matches = [("accessory", key) for key, accessory in self.jointAccessories.items() if accessory is reference]
-            if accessory_matches:
-                return accessory_matches
-            reference_name = getattr(getattr(reference, "ticket", None), "path", repr(type(reference)))
-            raise ValueError(f"with_order: '{reference_name}' is not a timber or accessory of this joint")
-
-        old_orderings: Dict[Tuple[str, str], Ordering] = {
-            ("cutting", key): cutting.assembly_ordering for key, cutting in self.cuttings.items()
-        }
-        old_orderings.update(
-            (("accessory", key), accessory.assembly_ordering) for key, accessory in self.jointAccessories.items()
-        )
-
-        order_pairs: List[Tuple[Union[str, "PerfectTimberWithin", "Accessory"], int]]
-        if isinstance(order, Mapping):
-            order_pairs = [(str(key), int(value)) for key, value in cast(Mapping[str, int], order).items()]
-        else:
-            order_pairs = [(reference, int(member_order)) for reference, member_order in order]
-        new_orderings = dict(old_orderings)
-        for reference, member_order in order_pairs:
-            for member_id in resolve(reference):
-                new_orderings[member_id] = Ordering(member_order, 0)
-
-        # The cut function's suborders express required sequencing; explicit
-        # per-member orders must not invert or collapse it.
-        member_ids = list(old_orderings)
-        for first in member_ids:
-            for second in member_ids:
-                if old_orderings[first] < old_orderings[second] and not new_orderings[first] < new_orderings[second]:
-                    raise ValueError(
-                        f"with_order: '{first[1]}' must be extracted before '{second[1]}' "
-                        f"(orderings {old_orderings[first].label()} < {old_orderings[second].label()}), "
-                        f"but the new orders place them at {new_orderings[first].label()} "
-                        f"vs {new_orderings[second].label()}"
-                    )
-
-        new_cuttings = {
-            key: replace(cutting, assembly_ordering=new_orderings[("cutting", key)])
-            for key, cutting in self.cuttings.items()
-        }
-        new_accessories = {
-            key: replace(accessory, assembly_ordering=new_orderings[("accessory", key)])
-            for key, accessory in self.jointAccessories.items()
-        }
-        return Joint(cuttings=new_cuttings, ticket=self.ticket, jointAccessories=new_accessories)
 
 def make_compound_joint(joints: List[Joint], ticket: JointTicket) -> Joint:
     """
@@ -2996,10 +2905,12 @@ class Frame:
     finishing: Tuple[Callable[[Finishing], None], ...] = field(default=(), compare=False, repr=False)
     # Tools the viewer can run on demand.
     tools: Sequence[Tool] = field(default=(), compare=False, repr=False)
+    # The stages the frame is taken apart by, in disassembly order. None: a plan is proposed.
+    assembly: Optional[Sequence[AssemblyStage]] = field(default=None, compare=False, repr=False)
 
     def __post_init__(self):
         # Whatever sequences it was given, it holds tuples: nothing in a frame can be changed.
-        for name in ("cut_timbers", "accessories", "source_joints", "footprints", "drawings", "tools"):
+        for name in ("cut_timbers", "accessories", "source_joints", "footprints", "drawings", "tools", "assembly"):
             given = getattr(self, name)
             if given is not None and not isinstance(given, tuple):
                 object.__setattr__(self, name, tuple(given))
@@ -3029,6 +2940,10 @@ class Frame:
                             f"{where}: a measurement's feature {handle.feature.name!r} is not on a node "
                             f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
                             "from this frame's cut timbers, not from another build.")
+
+    def with_assembly(self, stages: Iterable[AssemblyStage]) -> 'Frame':
+        """Return this frame taken apart by `stages`, in disassembly order, in place of any it had."""
+        return replace(self, assembly=tuple(stages))
 
     def with_drawings(self, drawings: Iterable[Drawing], analysis: Optional[Analysis] = None) -> 'Frame':
         """Return this frame with `drawings` added after its own. Only the added ones are checked against it."""
@@ -3358,30 +3273,16 @@ def add_milestone(name: str):
     stdout.flush()
 
 
-def solve_frame_assembly(
-    frame: Frame,
-    should_cancel: Optional[Callable[[], bool]] = None,
-) -> Optional[AssemblySolution]:
-    """Solve the disassembly sequence for a frame's source joints.
-
-    Adapts the frame into the abstract assembly graph of kumiki/assembly.py —
-    one AssemblyMember per distinct timber/accessory (keyed by ticket
-    kumiki_id, positioned at the timber centroid) and one AssemblyJoint per
-    source joint — then delegates to solve_assembly.
-
-    Returns None when no member of any source joint has an assembly freedom.
-    """
+def _assembly_graph(frame: Frame) -> Optional[Tuple[List[AssemblyMember], List[AssemblyJoint]]]:
+    """Return the frame's source joints as the assembly solver's members and joints, or None if no
+    joint says anything of how it comes apart."""
     source_joints = list(frame.source_joints or [])
-    has_any_freedom = any(
-        cutting.assembly_freedom is not None
+    if not any(
+        joint.assembly is not None
+        or any(cutting.assembly_freedom is not None for cutting in joint.cuttings.values())
+        or any(accessory.assembly_freedom is not None for accessory in joint.jointAccessories.values())
         for joint in source_joints
-        for cutting in joint.cuttings.values()
-    ) or any(
-        accessory.assembly_freedom is not None
-        for joint in source_joints
-        for accessory in joint.jointAccessories.values()
-    )
-    if not has_any_freedom:
+    ):
         return None
 
     members: Dict[int, AssemblyMember] = {}
@@ -3389,66 +3290,90 @@ def solve_frame_assembly(
     def register_timber(timber: PerfectTimberWithin) -> int:
         key = timber.ticket.kumiki_id
         if key not in members:
-            centroid = (
-                timber.get_bottom_position_global()
-                + timber.get_length_direction_global() * timber.length / 2
+            middle = timber.get_bottom_position_global() + timber.get_length_direction_global() * timber.length / 2
+            members[key] = AssemblyMember(
+                key=key, name=timber.ticket.path, position=middle,
+                tags=tuple(tag.name for tag in timber.ticket.tags),
+                size=timber.length * timber.size[0] * timber.size[1],
+                orientation=timber.transform.orientation.matrix,
             )
-            corners = [
-                [float(giraffe_evalf(corner_position[axis, 0])) for axis in range(3)]
-                for corner_position in (
-                    timber.get_corner_position_global(corner) for corner in TimberCorner
-                )
-            ]
-            bbox = AssemblyBoundingBox(
-                min_x=min(c[0] for c in corners), max_x=max(c[0] for c in corners),
-                min_y=min(c[1] for c in corners), max_y=max(c[1] for c in corners),
-                min_z=min(c[2] for c in corners), max_z=max(c[2] for c in corners),
-            )
-            members[key] = AssemblyMember(key=key, name=timber.ticket.path, position=centroid, bbox=bbox)
         return key
 
-    def register_accessory(accessory: Accessory) -> int:
+    def register_accessory(accessory: Accessory, rides_with: Optional[int]) -> int:
         key = accessory.ticket.kumiki_id
         if key not in members:
             transform = getattr(accessory, "transform", None)
             position = transform.position if transform is not None else create_v3(0, 0, 0)
-            # Accessory extents are not modeled yet; a small box at the
-            # transform position lets the clear-out pass shove parked pegs.
-            px, py, pz = (float(giraffe_evalf(position[axis, 0])) for axis in range(3))
-            radius = 0.02
-            bbox = AssemblyBoundingBox(
-                min_x=px - radius, max_x=px + radius,
-                min_y=py - radius, max_y=py + radius,
-                min_z=pz - radius, max_z=pz + radius,
-            )
-            members[key] = AssemblyMember(key=key, name=accessory.ticket.path, position=position, bbox=bbox)
+            members[key] = AssemblyMember(key=key, name=accessory.ticket.path, position=position,
+                                          is_accessory=True, rides_with=rides_with)
         return key
-
-    def add_spec(specs: Dict[int, JointMemberSpec], key: int,
-                 freedom: Optional[AssemblyFreedom], ordering: Ordering) -> None:
-        existing = specs.get(key)
-        if existing is None:
-            specs[key] = JointMemberSpec(freedom=freedom, ordering=ordering)
-            return
-        # The same member can appear under several cutting keys of one
-        # (compound) joint; its escape DOFs are the union of all of them and
-        # the earliest ordering wins.
-        if existing.freedom is not None and freedom is not None:
-            combined = AssemblyFreedom.combine(existing.freedom, freedom)
-        else:
-            combined = existing.freedom if freedom is None else freedom
-        specs[key] = JointMemberSpec(freedom=combined, ordering=min(existing.ordering, ordering))
 
     assembly_joints: List[AssemblyJoint] = []
     for joint in source_joints:
-        specs: Dict[int, JointMemberSpec] = {}
-        for cutting in joint.cuttings.values():
-            add_spec(specs, register_timber(cutting.timber), cutting.assembly_freedom, cutting.assembly_ordering)
-        for accessory in joint.jointAccessories.values():
-            add_spec(specs, register_accessory(accessory), accessory.assembly_freedom, accessory.assembly_ordering)
-        joint_name = joint.ticket.get_name()
-        if joint_name == "[no-name]":
-            joint_name = joint.ticket.joint_type or "joint"
-        assembly_joints.append(AssemblyJoint(name=joint_name, members=specs))
+        name = joint.ticket.get_name()
+        if name == "[no-name]":
+            name = joint.ticket.joint_type or "joint"
+        keys: Dict[str, int] = {}
+        # A timber cut under several keys of a compound joint is one member of it, under its first key.
+        first_key: Dict[int, str] = {}
+        freedoms: Dict[str, List[AssemblyFreedom]] = {}
+        suborders: Dict[str, int] = {}
+        for cutting_key, cutting in joint.cuttings.items():
+            member = register_timber(cutting.timber)
+            key = cutting_key if joint.assembly is not None else first_key.setdefault(member, cutting_key)
+            keys[key] = member
+            if cutting.assembly_freedom is not None:
+                freedoms.setdefault(key, []).append(cutting.assembly_freedom)
+            suborders[key] = min(suborders.get(key, cutting.assembly_ordering.suborder), cutting.assembly_ordering.suborder)
+        reference_key = next(iter(keys))
+        reference = joint.cuttings[reference_key].timber
+        for accessory_key, accessory in joint.jointAccessories.items():
+            said = accessory.assembly_freedom is not None or joint.assembly is not None
+            keys[accessory_key] = register_accessory(accessory, None if said else keys[reference_key])
+            if accessory.assembly_freedom is not None:
+                freedoms[accessory_key] = [accessory.assembly_freedom]
+                suborders[accessory_key] = accessory.assembly_ordering.suborder
 
-    return solve_assembly(list(members.values()), assembly_joints, should_cancel=should_cancel)
+        assembly: Optional[JointAssembly] = joint.assembly
+        if assembly is None and freedoms:
+            to_local = reference.transform.orientation.matrix.T
+            assembly = FreedomAssembly(
+                reference=reference_key,
+                freedoms={
+                    key: tuple(
+                        [AssemblyMotion.slide_along(to_local * dof.direction, dof.freed_after)
+                         for freedom in given for dof in freedom.translations]
+                        + [AssemblyMotion.turn_about(reference.transform.global_to_local(dof.axis_position),
+                                             to_local * dof.axis_direction, dof.freed_after_angle)
+                           for freedom in given for dof in freedom.rotations if dof.freed_after_angle is not None]
+                    )
+                    for key, given in freedoms.items()
+                },
+                suborders=suborders,
+            )
+        assembly_joints.append(AssemblyJoint(name=name, members=keys, assembly=assembly))
+    return list(members.values()), assembly_joints
+
+
+def solve_frame_assembly(
+    frame: Frame,
+    should_cancel: Optional[Callable[[], bool]] = None,
+) -> Optional[AssemblySolution]:
+    """Take the frame apart by its assembly plan, or by a proposed one when it has none.
+
+    Returns None when no joint says anything of how it comes apart. Every stage is solved at each
+    call; the solution lists the stages that cannot be done as its problems.
+    """
+    graph = _assembly_graph(frame)
+    if graph is None:
+        return None
+    return solve_assembly(graph[0], graph[1], stages=frame.assembly, should_cancel=should_cancel)
+
+
+def try_frame_stage(frame: Frame, stage: AssemblyStage) -> List[UnitResult]:
+    """Solve `stage` after the frame's own plan, without adding it: what each of its units does,
+    or what holds it. For working out the next stage to write."""
+    graph = _assembly_graph(frame)
+    if graph is None:
+        return []
+    return try_stage(graph[0], graph[1], list(frame.assembly or ()), stage)

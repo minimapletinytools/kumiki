@@ -1,0 +1,141 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Assembly plans
+
+How a frame comes apart is authored in code as a list of stages, the way drawings are. The solver
+is a tool for writing and checking that list, not the thing that decides it. The requirements this
+answers are in [assemblysystem.md](../assemblysystem.md).
+
+Status: the first version is built (`kumiki/assembly.py`). What it leaves out is listed at the end.
+
+## The two halves
+
+| | Says | Authored by | Lives on |
+|---|---|---|---|
+| Joint assembly | How one joint can come apart | the joint's cut function | the `Joint` |
+| Assembly plan | Which members leave, in what order | the frame's author, or an agent | the `Frame` |
+
+Vectors are never stored. Every build solves each stage again from the joints, so a plan keeps
+working as the frame changes. Only manual overrides are written as numbers.
+
+## Joint assembly
+
+A joint answers three questions. The solver holds one opaque state per joint and asks again after
+every move.
+
+```python
+class JointAssembly(Protocol):
+    reference: str                                  # the member whose local frame the motions are in
+    def start(self) -> State: ...
+    def moves_at(self, state: State) -> Sequence[AssemblyMove]: ...
+    def after(self, state: State, move: AssemblyMove) -> State: ...
+```
+
+A move is one member moving against the rest of the joint:
+
+```python
+AssemblyMove(mover="tenon", axes=(AssemblyMotion.slide_along(pull_local, tenon_length),), leaves=True)
+```
+
+- `mover` is the joint's own key for a member: a cutting's key or an accessory's.
+- `axes` is a tuple so a move can one day span several axes (a diagonal when neither axis alone
+  works). The first version allows exactly one. Several moves from the same state are independent
+  choices.
+- `leaves` says the mover is out of the joint at full travel.
+
+`AssemblyMotion` is one class for a slide, a turn and a screw: an axis, a distance along it and an angle
+about it, both reached at full travel. Full travel is where the joint must be asked again. Motions
+are in the reference member's local frame, so they follow the joint when its timbers are moved.
+
+### Three ways to answer
+
+1. **Flat freedoms** (`FreedomAssembly`). What every joint authors today: `assembly_freedom` on each
+   cutting and accessory, with a suborder that puts locking accessories first. Its state is the set
+   of members that have left. Nothing in the joint functions had to change.
+2. **An authored table** (`StatedAssembly`). Named states, each listing the steps out of it. This is
+   how a multi-step joint is written, and how one pull unlocks a different move than another:
+
+   ```python
+   StatedAssembly(reference="timber1", states={
+       "assembled": [StatedStep("key",     AssemblyMotion.slide_along(key_out, depth),     to="loose",  leaves=True)],
+       "loose":     [StatedStep("timber2", AssemblyMotion.slide_along(along,   key_width), to="closed")],
+       "closed":    [StatedStep("timber2", AssemblyMotion.slide_along(across,  depth),     to="apart",  leaves=True)],
+   })
+   ```
+3. **A computed answer.** Any object with the three methods, for example one that asks the geometry
+   how far a piece can go. Not built; the interface is there for puzzle boxes.
+
+Dependencies between joints need no extra machinery. A member can move only if every joint it shares
+with something that stays allows that motion in its current state, and moving a piece changes the
+state of every joint it is in.
+
+## Assembly plan
+
+```python
+frame.with_assembly([
+    AssemblyStage("rafters", members=members_matching("Rafter *")),
+    AssemblyStage("bents",   units=[members_matching("Bent 1/*"), members_matching("Bent 2/*")]),
+    AssemblyStage("posts",   members=members_tagged("post"), move=AssemblyStageMove(create_v3(0, 0, -1))),
+])
+```
+
+Stages are in disassembly order. A stage names the timbers that leave in it:
+
+- `members`: each one leaves on its own.
+- `units`: each entry is one rigid set, which moves as a whole and stays joined within itself.
+- `move`: a manual direction (world coordinates) and optional distance, checked like a solved one.
+  `force=True` skips the check, for what cannot be solved.
+- A timber already taken by an earlier stage is not matched again, so a late `members_matching("*")` means
+  "everything left".
+
+### Solving a stage
+
+Everything outside the stage that has not left yet stays put. For each unit, in the stage's order:
+
+1. Accessories that lock its joints leave first, whenever a joint offers them.
+2. Search for the shortest list of slides that separates the unit from everything that stays. A
+   slide is allowed when every joint still holding the unit offers that direction. A step that does
+   not leave must travel exactly its distance; a leaving step may travel further.
+3. If there is no such list, the stage has a problem naming the joint and what is on its other side.
+
+Units of one stage that share no joint move at the same time. Ones that do share a joint move one
+after another, unless they take the same path.
+
+### Even motion
+
+- **One distance per stage.** Each unit's last slide is stretched to the longest in the stage.
+  `uniform=False` turns that off.
+- **One clock per stage.** Everything in a step starts and stops together.
+- **Nothing left to push against.** When a stage holds every member still standing, its motion is
+  re-centred so the group spreads evenly instead of one member staying fixed.
+
+### No plan
+
+A frame without a plan gets a proposed one: round after round, every member that can leave against
+all the others forms the next stage, the largest staying put while another can go. It is marked as
+proposed, and is also where an agent starts.
+
+## An example
+
+`patterns/structures/tinyhouse120.py` is taken apart in 18 stages: the roof timber by timber, then each wall
+slid out whole and taken apart. One stage is forced: the rafter pairs' peak joint only declares
+slides in the roof's plane.
+
+![The tiny house part way through its plan](assembly-plan-tinyhouse.png)
+
+## Working on a plan
+
+- `solve_frame_assembly(frame)`: the whole timeline, with every problem and warning.
+- `try_stage(frame, stage)`: one stage against the frame as built, without writing it: each unit's
+  path, or what blocks it.
+- `propose_stages(...)`: the proposed plan as stages to edit.
+
+An agent's loop: pick a group, try it, read the blockers, fix the group, write the stage, move on.
+
+## Left out of the first version
+
+- Moves with several axes, and stopping partway along a move.
+- Turns and screws in the solver. `AssemblyMotion` carries them; a move that turns is skipped with a warning.
+- Computed joint assemblies, and pieces that block each other with no joint between them.
+- Collision checking of the paths.
+- Agent tools in Kigumi for `try_stage`; today that is a Python call.
+- Joint functions authoring tables: every joint still authors flat freedoms.

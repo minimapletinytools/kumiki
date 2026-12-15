@@ -259,7 +259,7 @@ pattern catalog. They are useful for specific mechanisms rather than as starting
 
 | Development example | Concepts |
 |---|---|
-| [Assembly preview](../hidden_structures/assembly_preview_demo.py) | Joint ordering, peg removal, extraction, and deliberate warning cases |
+| [Assembly preview](../hidden_structures/assembly_preview_demo.py) | An assembly plan: stages, a rigid unit, peg removal |
 | [Cabriole table and STL placement](../hidden_structures/cabriole_table.py) | Four imported cabriole legs; a placeholder for interactive STL alignment |
 | [Drawing fixture](../hidden_structures/my_cute_frame_drawing_test.py) | Rough stock, reference features, matching pieces, generated drawings |
 | [Cat corner cot](../hidden_structures/cat_corner_cot.py) | Multiple frames; non-rectangular supporting context; stepped members and sloping roof |
