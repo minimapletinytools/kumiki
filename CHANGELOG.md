@@ -12,6 +12,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers` (箱隠し継ぎ): the blind dadoed and rebated scarf joint
+  (kakushi kanawa tsugi) for timbers that share a centerline and a square cross-section, which it checks. Also
+  `cut_basic_practice_...` and `cut_practice_箱隠し継ぎ_on_coaxial_aligned_square_timbers`.
 - `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
   with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also
   `cut_basic_practice_...`, the aliases `cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers` and

@@ -461,6 +461,7 @@
           "four_sided_dovetail_splice_joint",
           "diagonal_gooseneck_splice_joint",
           "blind_dadoed_and_rebated_scarf_joint",
+          "hako_kakushi_tsugi",
           "stub_tenoned_scarf_joint",
           "tusked_mortise_and_tenon",
           "nuki_joint",
@@ -759,6 +760,15 @@
           },
           {
             "names": {
+              "en": "Blind dadoed and rebated scarf on square timbers",
+              "ja": "\u7bb1\u96a0\u3057\u7d99\u304e"
+            },
+            "path": "basic_joints/hako_kakushi_tsugi",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Stub tenoned scarf",
               "ja": "\u53f0\u6301\u3061\u7d99\u304e"
             },
@@ -922,7 +932,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "f442311a43f06dd56d6f9ef1a3cc358c1ea9aa4258491f3360c7850f32384249",
+      "sha256": "dc20965fd93dae8c7494737aa0369a5e63b2e2dfa8e5e4d379ef2c5f500814b6",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -8172,7 +8182,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-14T01:46:08.287614+00:00",
+  "generated_at": "2026-12-15T00:22:49.600080+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

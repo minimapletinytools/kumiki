@@ -7,7 +7,7 @@ full control over dimensions and parameters, call the underlying cut_plain_*,
 cut_mortise_and_tenon_*, or cut_lapped_* functions directly.
 """
 
-from kumiki.construction import arrangement_error
+from kumiki.construction import arrangement_check, arrangement_error
 import warnings
 from dataclasses import replace
 from typing import Optional, List, Tuple, Union, cast
@@ -53,6 +53,7 @@ from .splice import (
     cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    check_coaxial_and_square,
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
 )
 from .cross import (
@@ -1561,6 +1562,26 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
 
 cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
 cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+
+
+def cut_basic_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a hako kakushi tsugi (箱隠し継ぎ) with default proportions: the basic blind dadoed and
+    rebated scarf joint on square timbers.
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must share a centerline and a square cross-section.
+
+    Returns:
+        Joint object containing the two CutTimbers and the peg.
+    """
+    arrangement_check(check_coaxial_and_square(arrangement), arrangement)
+    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement)
+
+
+cut_basic_practice_箱隠し継ぎ_on_coaxial_aligned_square_timbers = cut_basic_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers
 
 
 def cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(
