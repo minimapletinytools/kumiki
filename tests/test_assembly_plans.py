@@ -48,3 +48,15 @@ def test_the_tiny_house_walls_leave_whole():
              for m in front_wall.movements if m.member_key in names}
     assert len(moved) == 12 and set(moved.values()) == {(0.0, -1.0, 0.0)}
     assert {"Front-Left Corner Post", "Mid-Height Front Beam", "Front Bottom Beam 2"} <= set(moved)
+
+
+@pytest.mark.parametrize("path, function, timbers", [
+    ("hidden_structures/actually_kumiki/luban_lock_1.py", "example", 6),
+    ("hidden_structures/development/simple_simultaneous_assembly.py", "simple_simultaneous_assembly", 4),
+])
+def test_interlocked_pieces_with_no_plan_all_move_out_at_once(path, function, timbers):
+    """No piece can leave while the others stay: the proposed plan moves them all in one step."""
+    solution = solve_frame_assembly(_frame(path, function))
+    assert solution is not None and solution.proposed and not solution.problems
+    assert [len(step.movements) for step in solution.steps] == [timbers]
+    assert len({round(float(movement.distance), 6) for movement in solution.steps[0].movements}) == 1

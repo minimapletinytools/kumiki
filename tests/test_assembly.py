@@ -344,3 +344,81 @@ def test_try_stage_reports_each_unit_without_adding_the_stage():
 def test_freedoms_can_still_be_combined():
     freedom = AssemblyFreedom.combine(AssemblyFreedom.translation(X, 1), AssemblyFreedom.bidirectional_translation(Z, 2))
     assert len(freedom.translations) == 3
+
+
+def ring():
+    """Four timbers around a middle, each held to the next: none can leave while the others stay."""
+    spots = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+    members = [AssemblyMember(key=i + 1, name=f"arm {i + 1}", position=create_v3(x, y, 0)) for i, (x, y) in enumerate(spots)]
+    joints = []
+    for i in range(4):
+        (ax, ay), (bx, by) = spots[i], spots[(i + 1) % 4]
+        # The next arm leaves this one by going outward as this one does: their difference.
+        joints.append(AssemblyJoint(f"lap {i + 1}", {"this": i + 1, "next": (i + 1) % 4 + 1},
+                                    pull("this", next=(create_v3(bx - ax, by - ay, 0), 0.1))))
+    return members, joints
+
+
+# 🐪
+def test_timbers_that_can_only_leave_together_move_at_once_and_evenly():
+    members, joints = ring()
+    alone = solve_assembly(members, joints, [AssemblyStage("one", members="arm 1")])
+    assert "arm 1 cannot leave" in alone.problems[0].message
+    solution = solve_assembly(members, joints, [AssemblyStage("all", members="arm *")])
+    assert not solution.problems and len(solution.steps) == 1
+    (_, moved), = moves(solution)
+    # Each goes straight out, and all go as far: the laps part 0.1 along their own ways.
+    far = round(0.1 / 2 ** 0.5, 6)
+    assert moved == {1: ((1, 0, 0), far), 2: ((0, 1, 0), far), 3: ((-1, 0, 0), far), 4: ((0, -1, 0), far)}
+    # A plan is proposed for them too.
+    proposed = solve_assembly(members, joints)
+    assert proposed.proposed and not proposed.problems and moves(proposed)[0][1] == moved
+    # Room asked for stretches them all by one factor.
+    spaced = solve_assembly(members, joints, [AssemblyStage("all", members="arm *", distance=1.0)])
+    assert {distance for _, by in moves(spaced) for _, distance in by.values()} == {1.0}
+
+
+def test_timbers_moved_at_once_may_go_at_different_speeds():
+    """A triangle whose joints close only if the third parts faster than the other two."""
+    members = [AssemblyMember(key=key, name=name, position=create_v3(0, 0, 0)) for key, name in ((1, "a"), (2, "b"), (3, "c"))]
+    slant = create_v3(-1, -1, 0)
+    joints = [AssemblyJoint("ab", {"a": 1, "b": 2}, pull("a", b=(X, 0.1))),
+              AssemblyJoint("bc", {"b": 2, "c": 3}, pull("b", c=(Y, 0.1))),
+              AssemblyJoint("ca", {"c": 3, "a": 1}, pull("c", a=(slant, 0.1)))]
+    solution = solve_assembly(members, joints, [AssemblyStage("all", members=["a", "b", "c"])])
+    assert not solution.problems and len(solution.steps) == 1
+    at = {m.member_key: [float(x) * float(m.distance) for x in m.direction] for m in solution.steps[0].movements}
+    at = {key: at.get(key, [0.0, 0.0, 0.0]) for key in (1, 2, 3)}
+
+    def apart(first, second):
+        return [round(at[second][axis] - at[first][axis], 6) for axis in range(3)]
+    # b leaves a along +X and c leaves b along +Y, each by at least its 0.1; a leaves c along the slant.
+    ab, bc, ca = apart(1, 2), apart(2, 3), apart(3, 1)
+    assert ab[1] == 0 and ab[0] >= 0.1 and bc[0] == 0 and bc[1] >= 0.1
+    assert ca[0] == ca[1] <= -0.1 / 2 ** 0.5 + 1e-6 and ca[2] == 0
+    # Nothing stays to push against: the three move about their common middle.
+    assert [round(sum(at[key][axis] for key in at), 6) for axis in range(3)] == [0, 0, 0]
+
+
+def test_a_motion_at_once_may_leave_some_joined_for_a_later_one():
+    """b and c lift off the base only together, as one; then b slides off c."""
+    members = [member(1, "base", size=9), member(2, "b"), member(3, "c")]
+    joints = [AssemblyJoint("b on base", {"base": 1, "b": 2}, pull("base", b=(Y, 0.1))),
+              AssemblyJoint("c on base", {"base": 1, "c": 3}, pull("base", c=(Y, 0.1))),
+              AssemblyJoint("b to c", {"c": 3, "b": 2}, pull("c", b=(X, 0.2)))]
+    solution = solve_assembly(members, joints, [AssemblyStage("both", members=["b", "c"], uniform=False)])
+    assert not solution.problems
+    assert moves(solution) == [
+        ("both", {2: ((0, 1, 0), 0.1), 3: ((0, 1, 0), 0.1)}),
+        ("both", {2: ((1, 0, 0), 0.2)}),
+    ]
+
+
+def test_timbers_that_no_motion_parts_are_still_a_problem():
+    members = [member(1, "a", size=2), member(2, "b")]
+    joints = [AssemblyJoint("one", {"a": 1, "b": 2}, pull("a", b=(X, 0.1))),
+              AssemblyJoint("two", {"a": 1, "b": 2}, pull("a", b=(-X, 0.1)))]
+    solution = solve_assembly(members, joints, [AssemblyStage("both", members=["a", "b"])])
+    assert [problem.message.split(":")[0] for problem in solution.problems] == [
+        "a cannot leave"]
+    assert not solution.steps

@@ -614,6 +614,8 @@ class _Path:
     # (world direction, distance, exact)
     slides: List[Tuple[_Float3, float, bool]]
     problem: Optional[AssemblyProblem] = None
+    # Units that move at once in one solved motion share a gang: their slides keep their ratio.
+    gang: Optional[int] = None
 
 
 def _held_joints(world: _World, unit: FrozenSet[int]) -> List[int]:
@@ -696,13 +698,19 @@ def _describe_block(world: _World, held: Sequence[int], sims: Dict[int, _Sim], u
     return tuple(lines)
 
 
-def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage_of: Mapping[int, str]) -> _Path:
-    """Find how `unit` leaves everything that stays, and take it out of `world`, solved or not."""
+def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage_of: Mapping[int, str],
+                trial: bool = False) -> _Path:
+    """Find how `unit` leaves everything that stays, and take it out of `world`, solved or not.
+
+    A `trial` only finds the path: `world` is untouched.
+    """
     names = ", ".join(sorted(world.members[member].name for member in unit))
     held = _held_joints(world, unit)
 
     def finish(path: _Path, sims: Dict[int, _Sim], gone: Set[int]) -> _Path:
         """Record where the joints are left. A unit that is still held is taken out of those joints."""
+        if trial:
+            return path
         for index, (state, left) in sims.items():
             if world.holds(index, (state, left), unit, gone):
                 joint = world.joints[index]
@@ -710,6 +718,9 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
             world.sims[index] = (state, left)
         world.gone = gone
         return path
+
+    def stuck(problem: AssemblyProblem) -> _Path:
+        return finish(_Path(unit, popped, [], problem), sims, gone)
 
     def free(sims: Dict[int, _Sim], gone: Set[int]) -> bool:
         return not any(world.holds(index, sims[index], unit, gone) for index in held)
@@ -732,15 +743,15 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
             problem = AssemblyProblem(
                 stage.name, f"{names}: the stage's move {_direction_text(direction)} is not allowed by joint "
                 f"'{world.joints[blocker].name}'", _describe_block(world, held, sims, unit, gone, stage_of))
-            return finish(_Path(unit, popped, [], problem), sims, gone)
+            return stuck(problem)
         distance, exact, after = result
         if given is not None and given < distance - 1e-9:
             problem = AssemblyProblem(stage.name, f"{names}: the stage's move is {given:.4g} long, and {distance:.4g} is needed")
-            return finish(_Path(unit, popped, [], problem), sims, gone)
+            return stuck(problem)
         if not free(after, gone):
             problem = AssemblyProblem(stage.name, f"{names}: the stage's move {_direction_text(direction)} does not free it",
                                       _describe_block(world, held, after, unit, gone, stage_of))
-            return finish(_Path(unit, popped, [], problem), sims, gone)
+            return stuck(problem)
         return finish(_Path(unit, popped, [(direction, distance if exact or given is None else given, exact)]), after, gone)
 
     # Breadth first over lists of slides, shortest first.
@@ -771,7 +782,233 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
                 queue.append((after, after_gone, after_popped, slides + [(direction, distance, exact)]))
     problem = AssemblyProblem(stage.name, f"{names} cannot leave: no slide is allowed by every joint holding it",
                               _describe_block(world, held, sims, unit, gone, stage_of))
-    return finish(_Path(unit, popped, [], problem), sims, gone)
+    return stuck(problem)
+
+
+# The most combinations of rays tried for one simultaneous move, and the most searched for uneven speeds.
+_MAX_RAY_COMBINATIONS = 512
+_MAX_RAY_COMBINATIONS_SEARCHED = 16
+# The most motions at once a stage is given.
+_MAX_ROUNDS_TOGETHER = 8
+
+
+def _solve_linear(rows: List[List[float]], rhs: List[float], unknowns: int) -> Optional[List[float]]:
+    """Return the smallest x with rows · x = rhs, or None if there is none."""
+    # Normal equations with a trace of damping, which picks the smallest of many solutions.
+    matrix = [[sum(row[a] * row[b] for row in rows) + (1e-10 if a == b else 0.0) for b in range(unknowns)]
+              + [sum(row[a] * value for row, value in zip(rows, rhs))] for a in range(unknowns)]
+    for column in range(unknowns):
+        pivot = max(range(column, unknowns), key=lambda r: abs(matrix[r][column]))
+        if abs(matrix[pivot][column]) < 1e-14:
+            return None
+        matrix[column], matrix[pivot] = matrix[pivot], matrix[column]
+        for r in range(unknowns):
+            if r != column and matrix[r][column] != 0.0:
+                factor = matrix[r][column] / matrix[column][column]
+                matrix[r] = [a - factor * b for a, b in zip(matrix[r], matrix[column])]
+    x = [matrix[r][unknowns] / matrix[r][r] for r in range(unknowns)]
+    worst = max((abs(sum(a * b for a, b in zip(row, x)) - value) for row, value in zip(rows, rhs)), default=0.0)
+    return x if worst < 1e-7 else None
+
+
+def _nullspace(rows: List[List[float]], columns: int) -> List[List[float]]:
+    """Return an orthonormal basis of the x with rows · x = 0."""
+    def orthonormal(vectors: List[List[float]], against: List[List[float]]) -> List[List[float]]:
+        basis: List[List[float]] = []
+        for vector in vectors:
+            size = math.sqrt(sum(a * a for a in vector))
+            if size < 1e-300:
+                continue
+            working = list(vector)
+            for existing in against + basis:
+                projection = sum(a * b for a, b in zip(working, existing))
+                working = [a - projection * b for a, b in zip(working, existing)]
+            left = math.sqrt(sum(a * a for a in working))
+            # Relative to the vector's own size: cancellation noise must not count as rank.
+            if left >= 1e-9 * size:
+                basis.append([a / left for a in working])
+        return basis
+
+    row_basis = orthonormal(rows, [])
+    return orthonormal([[1.0 if c == index else 0.0 for c in range(columns)] for index in range(columns)], row_basis)
+
+
+def _parting_speeds(rows: List[List[float]], unknowns: int, parting: Sequence[int], every: bool) -> Optional[List[float]]:
+    """Return an x with rows · x = 0 whose `parting` entries are none negative, or None.
+
+    With `every`, all of them are positive: the least is made as large as it can be. Without, as
+    many part as can: their sum is.
+    """
+    basis = _nullspace(rows, unknowns)
+    if not basis or len(basis) > 24 or len(parting) > 96:
+        return None
+    try:
+        import sympy as sp
+        from sympy.solvers.simplex import linprog
+    except ImportError:
+        return None
+    exact = [[sp.Rational(component) for component in vector] for vector in basis]
+    # Over combinations of the basis with coefficients in [-1, 1], and t the least parting speed.
+    count = len(exact)
+    objective = [0] * count + [-1] if every else [-sum(vector[entry] for entry in parting) for vector in exact] + [0]
+    try:
+        _, point = linprog(
+            objective,
+            A=[[-vector[entry] for vector in exact] + [1 if every else 0] for entry in parting],
+            b=[0] * len(parting),
+            bounds=[(-1, 1)] * count + [(0, 1)],
+        )
+    except Exception:  # noqa: BLE001 -- no answer from the LP is no simultaneous move
+        return None
+    x = [sum(float(point[k]) * basis[k][entry] for k in range(count)) for entry in range(unknowns)]
+    if max(x[entry] for entry in parting) <= 1e-9 or (every and min(x[entry] for entry in parting) <= 1e-9):
+        return None
+    return x
+
+
+def _solve_together(world: _World, units: Sequence[FrozenSet[int]], gang: int) -> Optional[List[_Path]]:
+    """Find one motion of all `units` at once that parts joints holding them, and take them out of those.
+
+    Each unit gets its own velocity. Every joint between two of them, or between one and what stays,
+    either parts along a way it allows or does not move at all. A motion that parts every joint is
+    looked for first, then one that parts as many as it can: units it leaves joined move as one, and
+    can be parted by a later motion. Tried when no unit can leave on its own. Returns None, with
+    `world` untouched, when nothing can be parted.
+    """
+    unit_of = {member: at for at, unit in enumerate(units) for member in unit}
+    held_of = [_held_joints(world, unit) for unit in units]
+    sims = {index: world.sims[index] for held in held_of for index in held}
+    gone = set(world.gone)
+    popped: List[List[Tuple[int, _Float3, float]]] = [[] for _ in units]
+    for at, unit in enumerate(units):
+        _pop_all(world, held_of[at], sims, unit, popped[at], gone)
+
+    # One constraint per joint and pair of sides: (unit, other unit or -1 for what stays, the ways allowed).
+    constraints: List[Tuple[int, int, List[Tuple[_Float3, float]]]] = []
+    joint_of: List[int] = []
+    seen: Set[Tuple[int, int, int]] = set()
+    for at, unit in enumerate(units):
+        for index in held_of[at]:
+            if not world.holds(index, sims[index], unit, gone):
+                continue
+            others = world.active(index, sims[index][1], gone) - unit
+            if any(world.members[member].is_accessory for member in others):
+                return None
+            for other in sorted({unit_of.get(member, -1) for member in others}):
+                key = (index, min(at, other), max(at, other)) if other >= 0 else (index, at, -1)
+                if key in seen:
+                    continue
+                seen.add(key)
+                ways = [(direction, distance) for direction, distance, move in world.offers(index, sims[index], unit, gone)
+                        if move.leaves]
+                if other >= 0:
+                    ways += [(_scale3(direction, -1.0), distance)
+                             for direction, distance, move in world.offers(index, sims[index], units[other], gone) if move.leaves]
+                distinct: List[Tuple[_Float3, float]] = []
+                for way in ways:
+                    if not any(_same_direction(way[0], known[0]) for known in distinct):
+                        distinct.append(way)
+                if not distinct:
+                    return None
+                constraints.append((at, other, distinct))
+                joint_of.append(index)
+    if not constraints:
+        return None
+
+    count = len(units)
+
+    def rows_for(rays: Sequence[Tuple[_Float3, float]], with_speeds: bool) -> List[List[float]]:
+        """v[unit] - v[other] = speed * ray, per joint and axis; the speeds are unknowns or left to the caller."""
+        rows = []
+        for at_joint, ((at, other, _), (ray, _)) in enumerate(zip(constraints, rays)):
+            for axis in range(3):
+                row = [0.0] * (3 * count + (len(constraints) if with_speeds else 0))
+                row[3 * at + axis] = 1.0
+                if other >= 0:
+                    row[3 * other + axis] = -1.0
+                if with_speeds:
+                    row[3 * count + at_joint] = -ray[axis]
+                rows.append(row)
+        return rows
+
+    def combinations():
+        picks = [0] * len(constraints)
+        for _ in range(_MAX_RAY_COMBINATIONS):
+            yield [constraints[k][2][picks[k]] for k in range(len(constraints))]
+            for k in range(len(constraints)):
+                picks[k] += 1
+                if picks[k] < len(constraints[k][2]):
+                    break
+                picks[k] = 0
+            else:
+                return
+
+    def finish(rays: Sequence[Tuple[_Float3, float]], velocities: Sequence[float], speeds: Sequence[float]) -> List[_Path]:
+        parted = [at_joint for at_joint, speed in enumerate(speeds) if speed > 1e-9]
+        # Long enough for the slowest joint that parts to come apart.
+        time = max(rays[at_joint][1] / speeds[at_joint] for at_joint in parted)
+        result = []
+        for at, unit in enumerate(units):
+            travel = _scale3((velocities[3 * at], velocities[3 * at + 1], velocities[3 * at + 2]), time)
+            length = _norm3(travel)
+            slides = [(_scale3(travel, 1.0 / length), length, False)] if length > _ZERO_EPSILON else []
+            result.append(_Path(unit, popped[at], slides, gang=gang))
+        for index, sim in sims.items():
+            world.sims[index] = sim
+        for at_joint in parted:
+            at, _, _ = constraints[at_joint]
+            index = joint_of[at_joint]
+            state, left = world.sims[index]
+            world.sims[index] = (state, left | {key for key, member in world.joints[index].members.items()
+                                                if member in units[at]})
+        world.gone = gone
+        return result
+
+    # Straight out from their common middle first, all at one speed: the evenest motion there is,
+    # and one that needs no choice among the many ways a joint may allow.
+    centres = []
+    for unit in units:
+        points = [_float3(world.members[member].position) for member in unit]
+        centres.append(_scale3((sum(p[0] for p in points), sum(p[1] for p in points), sum(p[2] for p in points)), 1.0 / len(points)))
+    middle = _scale3((sum(c[0] for c in centres), sum(c[1] for c in centres), sum(c[2] for c in centres)), 1.0 / count)
+    outward: List[float] = []
+    for centre in centres:
+        away = _add3(centre, _scale3(middle, -1.0))
+        length = _norm3(away)
+        outward.extend(_scale3(away, 1.0 / length) if length > 1e-9 else (0.0, 0.0, 0.0))
+    chosen: List[Tuple[_Float3, float]] = []
+    speeds: List[float] = []
+    for at, other, ways in constraints:
+        relative = (outward[3 * at], outward[3 * at + 1], outward[3 * at + 2])
+        if other >= 0:
+            relative = _add3(relative, _scale3((outward[3 * other], outward[3 * other + 1], outward[3 * other + 2]), -1.0))
+        speed = _norm3(relative)
+        way = ways[0] if speed < 1e-9 else next((w for w in ways if _same_direction(w[0], _scale3(relative, 1.0 / speed))), None)
+        if way is None:
+            break
+        chosen.append(way)
+        speeds.append(speed if speed >= 1e-9 else 0.0)
+    else:
+        if any(speed > 0.0 for speed in speeds):
+            return finish(chosen, outward, speeds)
+
+    tried = list(combinations())
+    # Every joint parting at the same speed next, then each at a speed in proportion to how far it
+    # has to go: where either works the motion is as even as it can be.
+    for rays in tried:
+        for wanted in ([1.0] * len(rays), [max(distance, 1e-9) for _, distance in rays]):
+            rhs = [speed * ray[axis] for (ray, _), speed in zip(rays, wanted) for axis in range(3)]
+            velocities = _solve_linear(rows_for(rays, False), rhs, 3 * count)
+            if velocities is not None:
+                return finish(rays, velocities, wanted)
+    # Then any speeds that part every joint, then ones that part what they can.
+    for every in (True, False):
+        for rays in tried[:_MAX_RAY_COMBINATIONS_SEARCHED]:
+            found = _parting_speeds(rows_for(rays, True), 3 * count + len(rays),
+                                    range(3 * count, 3 * count + len(rays)), every)
+            if found is not None:
+                return finish(rays, found[:3 * count], found[3 * count:])
+    return None
 
 
 def _share_a_joint(world: _World, a: FrozenSet[int], b: FrozenSet[int]) -> bool:
@@ -829,23 +1066,52 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
         if member.rides_with is not None:
             riders.setdefault(member.rides_with, []).append(member.key)
 
-    found = [_solve_unit(world, unit, stage, stage_of) for unit in units]
+    # Each unit leaves on its own where it can, in whatever order lets it. Those that cannot are
+    # moved all at once, which may free some to leave on their own again. `found` is in solved order.
+    found: List[_Path] = []
+    waiting = list(units)
+    rounds = 0
+    while waiting:
+        progressed = True
+        while waiting and progressed:
+            progressed = False
+            for unit in list(waiting):
+                if not _held_joints(world, unit):
+                    waiting.remove(unit)
+                elif _solve_unit(world, unit, stage, stage_of, trial=True).problem is None:
+                    found.append(_solve_unit(world, unit, stage, stage_of))
+                    waiting.remove(unit)
+                    progressed = True
+        if len(waiting) < 2 or stage.move is not None or rounds >= _MAX_ROUNDS_TOGETHER:
+            break
+        together = _solve_together(world, waiting, gang=rounds)
+        if together is None:
+            break
+        found.extend(together)
+        rounds += 1
+    found.extend(_solve_unit(world, unit, stage, stage_of) for unit in waiting)
     problems = [path.problem for path in found if path.problem is not None]
 
     # A unit's last slide may go further than its joints need, unless it is one that must be exact.
+    # Units moved at once are stretched by one factor, which keeps their joints parting as solved.
     stretchable = [path for path in found if path.slides and not path.slides[-1][2]]
     asked = 0.0 if stage.distance is None else _number(stage.distance)
     longest = max((path.slides[-1][1] for path in stretchable), default=0.0)
+    ganged = max((path.slides[-1][1] for path in stretchable if path.gang is not None), default=0.0)
     for path in stretchable:
         direction, needed, _ = path.slides[-1]
-        path.slides[-1] = (direction, max(asked, longest if stage.uniform else needed), False)
+        if path.gang is not None:
+            path.slides[-1] = (direction, needed * max(1.0, (asked if not stage.uniform else max(asked, longest)) / ganged), False)
+        else:
+            path.slides[-1] = (direction, max(asked, longest if stage.uniform else needed), False)
 
-    # Units that share a joint go one after another, unless they take the same path.
+    # Units that share a joint go one after another, unless they take the same path or move at once.
     wave = [0] * len(found)
     for later in range(len(found)):
         for earlier in range(later):
             if _share_a_joint(world, found[earlier].unit, found[later].unit):
-                same = _same_path(found[earlier], found[later])
+                same = (found[earlier].gang is not None and found[earlier].gang == found[later].gang) \
+                    or _same_path(found[earlier], found[later])
                 wave[later] = max(wave[later], wave[earlier] + (0 if same else 1))
 
     beats: List[Dict[int, Tuple[_Float3, bool]]] = []
@@ -913,13 +1179,17 @@ def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJ
             break
         probe = AssemblyStage(name="probe")
         able = [member for member in standing
-                if _solve_unit(world.clone(), frozenset({member.key}), probe, {}).problem is None]
+                if _solve_unit(world, frozenset({member.key}), probe, {}, trial=True).problem is None]
         if not able:
-            break
-        # The largest timber stays put while anything else can go.
-        largest = max(standing, key=lambda member: (_number(member.size), member.key))
-        if largest in able and len(able) > 1:
-            able.remove(largest)
+            # None can leave on its own: all of them at once, if one motion parts them.
+            if _solve_together(world.clone(), [frozenset({member.key}) for member in standing], 0) is None:
+                break
+            able = list(standing)
+        else:
+            # The largest timber stays put while anything else can go.
+            largest = max(standing, key=lambda member: (_number(member.size), member.key))
+            if largest in able and len(able) > 1:
+                able.remove(largest)
         stage = AssemblyStage(name=f"step {len(earlier) + len(stages) + 1}",
                               members=members_named(*(member.name for member in able)))
         stages.append(stage)

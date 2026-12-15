@@ -100,6 +100,21 @@ Everything outside the stage that has not left yet stays put. For each unit, in 
 Units of one stage that share no joint move at the same time. Ones that do share a joint move one
 after another, unless they take the same path.
 
+### Moving several at once
+
+When no unit left in a stage can leave on its own, the solver looks for one motion of all of them
+together. Each unit gets its own velocity, and every joint between two of them, or between one and
+what stays, must either part along a way it allows or not move at all. It tries, in order:
+
+1. Every unit straight out from their common middle at one speed.
+2. Every joint parting at the same speed, then each in proportion to how far it has to go.
+3. Any speeds that part every joint.
+4. Speeds that part as many joints as they can. Units left joined move as one, and the stage goes
+   round again: some can now leave on their own, or another motion parts the rest.
+
+The first that works is used, so the motion is as even as the joints allow. A reciprocal ring and
+the six-piece Luban lock both come apart at step 1.
+
 ### Even motion
 
 - **One distance per stage.** Each unit's last slide is stretched to the longest in the stage.
@@ -134,6 +149,7 @@ An agent's loop: pick a group, try it, read the blockers, fix the group, write t
 ## Left out of the first version
 
 - Moves with several axes, and stopping partway along a move.
+- A motion at once through joints that need more than one move: only steps that leave are used.
 - Turns and screws in the solver. `AssemblyMotion` carries them; a move that turns is skipped with a warning.
 - Computed joint assemblies, and pieces that block each other with no joint between them.
 - Collision checking of the paths.
