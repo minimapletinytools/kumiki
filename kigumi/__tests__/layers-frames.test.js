@@ -192,6 +192,12 @@ describe('a frame\'s own lock and hide', () => {
     const button = (panel, name, action) => fakeQuery(frameSection(panel, name).children[0], 'lp-btn-' + action)[0];
     const click = (target) => target.dispatch('click', { stopPropagation() {} });
 
+    test('the buttons show the lock and the eye', () => {
+        const panel = pegged();
+        expect(button(panel, 'Pavilion', 'lock').textContent).toBe('🔒');
+        expect(button(panel, 'Pavilion', 'hide').textContent).toBe('👁');
+    });
+
     test('hiding a frame hides its timbers and its joints\' accessories, and no other frame\'s', () => {
         const panel = pegged();
         click(button(panel, 'Pavilion', 'hide'));

@@ -349,6 +349,7 @@ class LayersPanel {
             const button = document.createElement('button');
             button.className = 'lp-icon-btn lp-btn-' + action;
             button.dataset.action = action;
+            button.textContent = glyph;
             button.addEventListener('click', (event) => {
                 event.stopPropagation();
                 const keys = this._frameMemberKeys(index);
