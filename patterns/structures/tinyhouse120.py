@@ -1577,29 +1577,33 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
     off_the_seats = create_v3(scalar(0), -back_rafter_direction[2], back_rafter_direction[1])
     if off_the_seats[2] < 0:
         off_the_seats = -off_the_seats
+    named = frame.timbers_matching
+    back_rafters, front_rafters = named("Back Rafter *"), named("Front Rafter *")
     return frame.with_assembly([
         # Square off their seats. The tongue and fork at the peak only declares slides in the roof's
-        # plane, so that joint is not asked. The seats on the plate and ridge still are.
-        AssemblyStage("back rafters", members="Back Rafter *",
+        # plane, so those joints are not asked. The seats on the plate and ridge still are.
+        AssemblyStage("back rafters", members=back_rafters,
                       moves=[AssemblyMotion.slide_along(off_the_seats, feet(2))],
-                      override=AssemblyOverride.REPLACE_JOINTS, joints=["tongue_and_fork_corner"]),
-        AssemblyStage("front rafters", members="Front Rafter *", distance=feet(2)),
-        AssemblyStage("ridge beam", members="Ridge Beam", distance=feet(2)),
-        AssemblyStage("king posts", members="* King Post", distance=feet(1)),
-        AssemblyStage("ridge support", members="Center Ridge Support Beam", distance=feet(1)),
-        AssemblyStage("front and back plates", members="Top Plate * (Left-to-Right)", distance=feet(2)),
-        AssemblyStage("side plates", members="Top Plate * (Front-to-Back)", distance=feet(1)),
-        AssemblyStage("upper studs", members="* Upper Stud *", distance=feet(1)),
-        AssemblyStage("loft beams", members="Loft Beam *", distance=feet(1)),
-        AssemblyStage("floor joists", members="Floor Joist ?", distance=feet(1)),
+                      override=AssemblyOverride.REPLACE_JOINTS,
+                      joints=frame.joints_between(back_rafters, front_rafters)),
+        AssemblyStage("front rafters", members=front_rafters, distance=feet(2)),
+        AssemblyStage("ridge beam", members=named("Ridge Beam"), distance=feet(2)),
+        AssemblyStage("king posts", members=named("* King Post"), distance=feet(1)),
+        AssemblyStage("ridge support", members=named("Center Ridge Support Beam"), distance=feet(1)),
+        AssemblyStage("front and back plates", members=named("Top Plate * (Left-to-Right)"), distance=feet(2)),
+        AssemblyStage("side plates", members=named("Top Plate * (Front-to-Back)"), distance=feet(1)),
+        AssemblyStage("upper studs", members=named("* Upper Stud *"), distance=feet(1)),
+        AssemblyStage("loft beams", members=named("Loft Beam *"), distance=feet(1)),
+        AssemblyStage("floor joists", members=named("Floor Joist ?"), distance=feet(1)),
+        # Each wall is whatever of it is still standing: its rafters and studs have gone.
         AssemblyStage("front and back walls", distance=feet(3),
-                      units=[["Front*", "Mid-Height Front Beam"], ["Back*", "Mid-Height Back Beam"]]),
-        AssemblyStage("corner posts", members="*Corner Post", distance=feet(1)),
-        AssemblyStage("mid-height beams", members="Mid-Height * Beam", distance=feet(1)),
-        AssemblyStage("lower studs", members="* Lower Stud *", distance=feet(1, 2)),
+                      units=[named("Front*", "Mid-Height Front Beam"), named("Back*", "Mid-Height Back Beam")]),
+        AssemblyStage("corner posts", members=named("*Corner Post"), distance=feet(1)),
+        AssemblyStage("mid-height beams", members=named("Mid-Height * Beam"), distance=feet(1)),
+        AssemblyStage("lower studs", members=named("* Lower Stud *"), distance=feet(1, 2)),
         AssemblyStage("outer sills", distance=feet(1, 2),
-                      members=["Front Bottom Beam [13]", "Back Bottom Beam [13]", "Left Bottom Beam ?", "Right Bottom Beam ?"]),
-        AssemblyStage("middle posts", members="*Middle* Post", distance=feet(1, 2)),
+                      members=named("Front Bottom Beam [13]", "Back Bottom Beam [13]", "Left Bottom Beam ?", "Right Bottom Beam ?")),
+        AssemblyStage("middle posts", members=named("*Middle* Post"), distance=feet(1, 2)),
     ])
 
 

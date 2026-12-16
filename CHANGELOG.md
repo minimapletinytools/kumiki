@@ -14,10 +14,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - Assembly plans: a frame is taken apart by stages written in its code, `frame.with_assembly([AssemblyStage(...), ...])`, in
   disassembly order. A stage names the timbers that leave (`members`, each on its own; `units`, each set as one rigid whole),
-  by glob on their names or with `members_named` / `members_tagged`. Each stage's motions are solved from the joints at every
+  by reference: the timbers themselves, or lists of them. `Frame.timbers_matching`, `timbers_tagged`, `joints_matching`,
+  `joints_of` and `joints_between` look them up by ticket path, tag or the timbers they join. Each stage's motions are solved from the joints at every
   build; a stage that cannot be done is reported with the joints that hold it. `moves=[AssemblyMotion...]` gives slides and turns by
   hand, for the stage or for one `AssemblyUnit`; `override` says how far they are checked (`AssemblyOverride.GUIDE`, all joints;
-  `REPLACE_JOINTS`, all but the ones named in `joints`; `UNCHECKED`, none). `distance` gives room, and every member of a stage
+  `REPLACE_JOINTS`, all but the ones given in `joints`; `UNCHECKED`, none). `distance` gives room, and every member of a stage
   travels the same distance.
 - `try_frame_stage(frame, stage)` solves one stage after the frame's own plan without adding it, and
   `kumiki.assembly.propose_stages` works out a plan, or the rest of one.

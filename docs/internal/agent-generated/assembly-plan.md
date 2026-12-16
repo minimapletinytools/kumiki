@@ -75,19 +75,32 @@ state of every joint it is in.
 
 ```python
 frame.with_assembly([
-    AssemblyStage("rafters", members=members_matching("Rafter *")),
-    AssemblyStage("bents",   units=[members_matching("Bent 1/*"), members_matching("Bent 2/*")]),
-    AssemblyStage("posts",   members=members_tagged("post"), moves=[AssemblyMotion.slide_along(create_v3(0, 0, -1), 0)]),
+    AssemblyStage("rafters", members=rafters),
+    AssemblyStage("bents",   units=[bent_1, bent_2]),
+    AssemblyStage("posts",   members=frame.timbers_tagged("post"), moves=[AssemblyMotion.slide_along(create_v3(0, 0, -1), 0)]),
 ])
 ```
 
-Stages are in disassembly order. A stage names the timbers that leave in it:
+Stages are in disassembly order. A stage is given the timbers that leave in it by reference: the
+timbers themselves, or lists of them nested to any depth. A name is refused. The frame looks
+timbers and joints up for a plan written away from the variables:
+
+| `Frame` method | Returns |
+|---|---|
+| `timbers_matching(*globs)` | timbers by ticket path |
+| `timbers_tagged(*tags)` | timbers by tag |
+| `joints_matching(*globs)` | joints by name or joint type |
+| `joints_of(timbers)` | joints that cut any of them |
+| `joints_between(timbers, others)` | joints that cut one of each |
+
+A timber is known by its ticket, so a reference still holds after the timber has been cut.
+`with_assembly` refuses a plan that names a timber or joint the frame does not have.
 
 - `members`: each one leaves on its own.
 - `units`: each entry is one rigid set, which moves as a whole and stays joined within itself.
 - `moves`: slides and turns written by hand, in world coordinates, in place of solved ones. See
   below.
-- A timber already taken by an earlier stage is not matched again, so a late `members_matching("*")` means
+- A timber that has already left is skipped, so a late `frame.timbers_matching("*")` means
   "everything left".
 
 ### Moves written by hand
@@ -98,18 +111,19 @@ timbers its own. `override` says how far they are checked:
 | `AssemblyOverride` | The joints holding the unit |
 |---|---|
 | `GUIDE` (the default) | All must allow each move. The moves only choose the way, for example which branch of a joint. |
-| `REPLACE_JOINTS` | Those named in `joints` (globs on joint names) are not asked, as if the moves were their freedoms, and are parted afterwards. The rest must allow each move. |
+| `REPLACE_JOINTS` | Those given in `joints` are not asked, as if the moves were their freedoms, and are parted afterwards. The rest must allow each move. |
 | `UNCHECKED` | None is asked. The unit goes as written and is out of every joint. |
 
 ```python
-AssemblyStage("back rafters", members="Back Rafter *",
+AssemblyStage("back rafters", members=back_rafters,
               moves=[AssemblyMotion.slide_along(off_the_seats, feet(2))],
-              override=AssemblyOverride.REPLACE_JOINTS, joints=["tongue_and_fork_corner"])
+              override=AssemblyOverride.REPLACE_JOINTS,
+              joints=frame.joints_between(back_rafters, front_rafters))
 ```
 
 A slide of no distance goes as far as the joints ask. One that is too short, or a step that does
-not leave and is not exactly its amount, is a problem. A pattern in `joints` that matches no joint
-holding the unit is a problem too, so a renamed joint does not quietly change what is checked.
+not leave and is not exactly its amount, is a problem. If none of the joints
+given holds the unit, that is a problem too.
 
 To change what one joint allows for every plan, give the joint itself an assembly:
 `joint.with_assembly(StatedAssembly(...))`.
@@ -182,7 +196,8 @@ roof's plane, so that joint is replaced while the rafters' seats are still check
 - `solve_frame_assembly(frame)`: the whole timeline, with every problem and warning.
 - `try_stage(frame, stage)`: one stage against the frame as built, without writing it: each unit's
   path, or what blocks it.
-- `propose_stages(...)`: the proposed plan as stages to edit.
+- `propose_stages(...)`: the proposed plan as stages to edit. Its stages hold timber keys
+  (`ticket.kumiki_id`), which last only for one run: print the timbers' paths to write them down.
 
 An agent's loop: pick a group, try it, read the blockers, fix the group, write the stage, move on.
 

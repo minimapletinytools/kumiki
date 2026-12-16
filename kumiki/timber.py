@@ -28,9 +28,7 @@ from .assembly import (
     AssemblyUnit,
     StatedAssembly,
     StatedStep,
-    members_matching,
-    members_named,
-    members_tagged,
+    reference_keys,
     Ordering,
     AssemblyStage,
     UnitResult,
@@ -38,6 +36,7 @@ from .assembly import (
     try_stage,
 )
 from enum import Enum
+from fnmatch import fnmatchcase
 from typing import Any, Iterable, List, Mapping, Optional, Tuple, Union, TYPE_CHECKING, Dict, Literal, final, cast, Callable
 from dataclasses import dataclass, field, replace
 from abc import ABC, abstractmethod
@@ -2947,8 +2946,47 @@ class Frame:
                             "from this frame's cut timbers, not from another build.")
 
     def with_assembly(self, stages: Iterable[AssemblyStage]) -> 'Frame':
-        """Return this frame taken apart by `stages`, in disassembly order, in place of any it had."""
-        return replace(self, assembly=tuple(stages))
+        """Return this frame taken apart by `stages`, in disassembly order, in place of any it had.
+
+        Raises:
+            ValueError: If a stage names a timber or a joint that is not this frame's.
+        """
+        plan = tuple(stages)
+        timbers = {cut_timber.timber.ticket.kumiki_id for cut_timber in self.cut_timbers}
+        joints = {joint.ticket.kumiki_id for joint in self.source_joints or ()}
+        for stage in plan:
+            if not timbers.issuperset(stage.member_keys()):
+                raise ValueError(f"AssemblyStage {stage.name!r} names a timber that is not in this frame")
+            if not joints.issuperset(stage.joint_keys()):
+                raise ValueError(f"AssemblyStage {stage.name!r} names a joint that is not in this frame")
+        return replace(self, assembly=plan)
+
+    def timbers_matching(self, *patterns: str) -> List[PerfectTimberWithin]:
+        """Return the timbers whose ticket path matches one of the glob `patterns` (case-sensitive)."""
+        return [cut_timber.timber for cut_timber in self.cut_timbers
+                if any(fnmatchcase(cut_timber.timber.ticket.path, pattern) for pattern in patterns)]
+
+    def timbers_tagged(self, *tags: str) -> List[PerfectTimberWithin]:
+        """Return the timbers carrying one of `tags`."""
+        return [cut_timber.timber for cut_timber in self.cut_timbers
+                if any(tag.name in tags for tag in cut_timber.timber.ticket.tags)]
+
+    def joints_matching(self, *patterns: str) -> List['Joint']:
+        """Return the source joints whose name or joint type matches one of the glob `patterns`."""
+        return [joint for joint in self.source_joints or ()
+                if any(fnmatchcase(name, pattern) for pattern in patterns
+                       for name in (joint.ticket.get_name(), joint.ticket.joint_type or ""))]
+
+    def joints_of(self, timbers: Any) -> List['Joint']:
+        """Return the source joints that cut any of `timbers`."""
+        wanted = set(reference_keys(timbers))
+        return [joint for joint in self.source_joints or ()
+                if any(cutting.timber.ticket.kumiki_id in wanted for cutting in joint.cuttings.values())]
+
+    def joints_between(self, timbers: Any, others: Any) -> List['Joint']:
+        """Return the source joints that cut one of `timbers` and one of `others`."""
+        there = {joint.ticket.kumiki_id for joint in self.joints_of(others)}
+        return [joint for joint in self.joints_of(timbers) if joint.ticket.kumiki_id in there]
 
     def with_drawings(self, drawings: Iterable[Drawing], analysis: Optional[Analysis] = None) -> 'Frame':
         """Return this frame with `drawings` added after its own. Only the added ones are checked against it."""
@@ -3366,7 +3404,7 @@ def _assembly_graph(frame: Frame) -> Optional[Tuple[List[AssemblyMember], List[A
                     for key, given in freedoms.items()
                 },
             )
-        assembly_joints.append(AssemblyJoint(name=name, members=keys, assembly=assembly))
+        assembly_joints.append(AssemblyJoint(name=name, members=keys, assembly=assembly, key=joint.ticket.kumiki_id))
     return list(members.values()), assembly_joints
 
 

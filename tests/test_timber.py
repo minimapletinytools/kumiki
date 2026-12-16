@@ -2097,9 +2097,10 @@ class TestJointAssembly:
     def test_solve_frame_assembly_end_to_end(self):
         _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True, suborders=True)
         _, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True, suborders=True)
-        frame = Frame.from_joints([joint_one, joint_two], name="assembly test").with_assembly([
-            AssemblyStage("first", members="beam_one"),
-            AssemblyStage("second", members="post_two"),
+        frame = Frame.from_joints([joint_one, joint_two], name="assembly test")
+        frame = frame.with_assembly([
+            AssemblyStage("first", members=frame.timbers_matching("beam_one")),
+            AssemblyStage("second", members=joint_two.cuttings["a"].timber),
         ])
 
         solution = solve_frame_assembly(frame)
@@ -2129,13 +2130,41 @@ class TestJointAssembly:
     def test_try_frame_stage_solves_a_stage_after_the_frames_own(self):
         _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
         _, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
-        frame = Frame.from_joints([joint_one, joint_two]).with_assembly([AssemblyStage("first", members="beam_one")])
+        frame = Frame.from_joints([joint_one, joint_two])
+        frame = frame.with_assembly([AssemblyStage("first", members=frame.timbers_matching("beam_one"))])
 
-        results = try_frame_stage(frame, AssemblyStage("next", members="beam_*"))
+        results = try_frame_stage(frame, AssemblyStage("next", members=frame.timbers_matching("beam_*")))
 
         # beam_one has left already, so only beam_two is still there to take.
         assert [(result.members, result.problem) for result in results] == [(("beam_two",), None)]
         assert [tuple(float(x) for x in direction) for direction, _ in results[0].slides] == [(0.0, 0.0, -1.0)]
+
+    def test_a_frame_looks_up_the_timbers_and_joints_a_stage_names(self):
+        post_one, beam_one, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
+        post_two, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
+        frame = Frame.from_joints([joint_one, joint_two])
+
+        def paths(timbers):
+            return [timber.ticket.path for timber in timbers]
+
+        assert paths(frame.timbers_matching("post_*")) == ["post_one", "post_two"]
+        assert paths(frame.timbers_matching("beam_one", "post_two")) == ["beam_one", "post_two"]
+        assert frame.timbers_matching("Post_*") == []
+        assert frame.joints_matching("post_one_*") == [joint_one]
+        assert frame.joints_matching("test_joint") == [joint_one, joint_two]
+        assert frame.joints_of(post_two) == [joint_two]
+        assert frame.joints_between(post_one, [beam_one, post_two]) == [joint_one]
+        assert frame.joints_between(post_one, post_two) == []
+
+    def test_a_plan_naming_what_is_not_in_the_frame_is_refused(self):
+        post_one, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
+        stranger, _, other_joint = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
+        frame = Frame.from_joints([joint_one])
+        with pytest.raises(ValueError, match="names a timber that is not in this frame"):
+            frame.with_assembly([AssemblyStage("s", members=[post_one, stranger])])
+        with pytest.raises(ValueError, match="names a joint that is not in this frame"):
+            frame.with_assembly([AssemblyStage("s", members=post_one, moves=[AssemblyMotion.slide_along(create_v3(0, 0, 1), 1)],
+                                               override=AssemblyOverride.REPLACE_JOINTS, joints=other_joint)])
 
     def test_solve_frame_assembly_returns_none_without_freedoms(self):
         _, _, joint = self.build_joint()
@@ -2162,7 +2191,7 @@ class TestJointAssembly:
 
         for direction, distance in ((create_v3(0, 0, 1), 4), (create_v3(1, 0, 0), 2)):
             solution = solve_frame_assembly(frame.with_assembly([
-                AssemblyStage("a", members="post", moves=[AssemblyMotion.slide_along(direction, 0)])]))
+                AssemblyStage("a", members=timber_a, moves=[AssemblyMotion.slide_along(direction, 0)])]))
             assert solution is not None and not solution.problems
             assert [(m.member_key, float(m.distance)) for m in solution.steps[0].movements] == [
                 (timber_a.ticket.kumiki_id, float(distance))]

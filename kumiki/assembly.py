@@ -17,9 +17,8 @@ import math
 from collections import deque
 from dataclasses import dataclass, field, replace
 from enum import Enum
-from fnmatch import fnmatchcase
 from typing import (
-    Callable, Dict, FrozenSet, Hashable, Iterable, List, Mapping, Optional, Protocol, Sequence, Set, Tuple, Union,
+    Any, Callable, Dict, FrozenSet, Hashable, Iterable, List, Mapping, Optional, Protocol, Sequence, Set, Tuple, Union,
 )
 
 from kumiki.rule import (
@@ -315,6 +314,8 @@ class AssemblyJoint:
     name: str
     members: Mapping[str, int]
     assembly: Optional[JointAssembly] = None
+    # Handle a stage names it by. The Frame adapter uses ticket.kumiki_id.
+    key: Optional[int] = None
 
 
 # ============================================================================
@@ -322,26 +323,47 @@ class AssemblyJoint:
 # ============================================================================
 
 
-Selector = Callable[[AssemblyMember], bool]
-# A string is a glob on the member's name.
-Selection = Union[Selector, str, Sequence[Union[Selector, str]]]
+# What a stage names a timber or a joint by: its key, an AssemblyMember or AssemblyJoint, or
+# anything carrying the ticket the key comes from (a timber, a cut timber, a joint).
+Reference = Any
+# One reference, or references nested in lists to any depth.
+References = Any
 
 
-def members_matching(*patterns: str) -> Selector:
-    """Select members whose name matches one of the glob `patterns` (case-sensitive)."""
-    return lambda member: any(fnmatchcase(member.name, pattern) for pattern in patterns)
+def reference_key(reference: Reference) -> int:
+    """Return the key `reference` stands for."""
+    if isinstance(reference, int) and not isinstance(reference, bool):
+        return reference
+    if isinstance(reference, (AssemblyMember, AssemblyJoint)):
+        if reference.key is None:
+            raise ValueError(f"{reference.name!r} has no key to be named by")
+        return reference.key
+    for holder in (reference, getattr(reference, "timber", None)):
+        ticket = getattr(holder, "ticket", None)
+        if ticket is not None and hasattr(ticket, "kumiki_id"):
+            return int(ticket.kumiki_id)
+    if isinstance(reference, str):
+        raise TypeError(f"{reference!r} is a name, not a reference: look it up first, for example with "
+                        "frame.timbers_matching or frame.joints_matching")
+    raise TypeError(f"{reference!r} is not a reference to a timber or a joint")
 
 
-def members_named(*names: str) -> Selector:
-    """Select members by their exact names."""
-    wanted = frozenset(names)
-    return lambda member: member.name in wanted
+def reference_keys(references: References) -> Tuple[int, ...]:
+    """Return the keys of `references`, flattened, in order, each once."""
+    found: List[int] = []
 
+    def walk(one: References) -> None:
+        if isinstance(one, (list, tuple, set, frozenset)) or (
+                isinstance(one, Iterable) and not isinstance(one, str) and not hasattr(one, "ticket")):
+            for inner in one:
+                walk(inner)
+        else:
+            key = reference_key(one)
+            if key not in found:
+                found.append(key)
 
-def members_tagged(*tags: str) -> Selector:
-    """Select members carrying one of `tags`."""
-    wanted = frozenset(tags)
-    return lambda member: bool(wanted.intersection(member.tags))
+    walk(references)
+    return tuple(found)
 
 
 class AssemblyOverride(Enum):
@@ -361,10 +383,8 @@ class AssemblyOverride(Enum):
 def _check_override(what: str, moves: Sequence[AssemblyMotion], override: AssemblyOverride, joints: Sequence[str]) -> None:
     if override is not AssemblyOverride.GUIDE and not moves:
         raise ValueError(f"{what}: override {override.name} needs moves to take")
-    if (override is AssemblyOverride.REPLACE_JOINTS) != bool(joints):
-        raise ValueError(f"{what}: joints are named with override REPLACE_JOINTS, and only with it")
-    if isinstance(joints, str):
-        raise ValueError(f"{what}: joints is a list of name patterns, not one string")
+    if (override is AssemblyOverride.REPLACE_JOINTS) != bool(reference_keys(joints)):
+        raise ValueError(f"{what}: joints are given with override REPLACE_JOINTS, and only with it")
 
 
 @dataclass(frozen=True)
@@ -376,15 +396,17 @@ class AssemblyUnit:
         moves: Its slides and turns in order, in world space. Empty: the stage's, or solved.
             A slide of no distance goes as far as the joints ask.
         override: How far `moves` are checked.
-        joints: Glob patterns on joint names, for REPLACE_JOINTS.
+        joints: The joints REPLACE_JOINTS does not ask.
     """
 
-    members: Selection
+    members: References
     moves: Sequence[AssemblyMotion] = ()
     override: AssemblyOverride = AssemblyOverride.GUIDE
-    joints: Sequence[str] = ()
+    joints: References = ()
 
     def __post_init__(self) -> None:
+        if not reference_keys(self.members):
+            raise ValueError("AssemblyUnit: no timber is given")
         _check_override("AssemblyUnit", self.moves, self.override, self.joints)
 
 
@@ -400,26 +422,43 @@ class AssemblyStage:
         moves: Slides and turns written by hand, in world space, taken by every unit in place of
             solved ones. A slide of no distance goes as far as the joints ask.
         override: How far `moves` are checked.
-        joints: Glob patterns on joint names, for REPLACE_JOINTS.
+        joints: The joints REPLACE_JOINTS does not ask.
         uniform: Stretch every unit's last slide to the longest in the stage.
         distance: How far each unit's last slide goes, when that is further than its joints need:
             room to see the stage apart.
 
-    A stage takes timbers that are still joined to something. One that left on its own is done;
-    one that left in a unit can be taken out of that unit by a later stage.
+    Timbers and joints are given by reference: the timbers and joints themselves, or lists of them.
+    A stage takes those of its timbers that are still joined to something. One that left on its
+    own is done; one that left in a unit can be taken out of that unit by a later stage.
     """
 
     name: str
-    members: Selection = ()
-    units: Sequence[Union[Selection, AssemblyUnit]] = ()
+    members: References = ()
+    units: Sequence[Union[References, AssemblyUnit]] = ()
     moves: Sequence[AssemblyMotion] = ()
     override: AssemblyOverride = AssemblyOverride.GUIDE
-    joints: Sequence[str] = ()
+    joints: References = ()
     uniform: bool = True
     distance: Optional[Numeric] = None
 
     def __post_init__(self) -> None:
+        if isinstance(self.units, AssemblyUnit) or not isinstance(self.units, (list, tuple)):
+            raise TypeError(f"AssemblyStage {self.name!r}: units is a list, one entry for each unit")
+        if not self.member_keys():
+            raise ValueError(f"AssemblyStage {self.name!r}: no timber is given")
         _check_override(f"AssemblyStage {self.name!r}", self.moves, self.override, self.joints)
+
+    def unit_keys(self) -> List[Tuple[int, ...]]:
+        """Return the keys of each of `units`, in order."""
+        return [reference_keys(entry.members if isinstance(entry, AssemblyUnit) else entry) for entry in self.units]
+
+    def member_keys(self) -> Tuple[int, ...]:
+        """Return the keys of every timber the stage names."""
+        return reference_keys([self.unit_keys(), self.members])
+
+    def joint_keys(self) -> Tuple[int, ...]:
+        """Return the keys of every joint the stage or one of its units names."""
+        return reference_keys([self.joints, [entry.joints for entry in self.units if isinstance(entry, AssemblyUnit)]])
 
 
 # ============================================================================
@@ -859,13 +898,12 @@ def _describe_block(world: _World, held: Sequence[int], sims: Dict[int, _Sim], u
 
 
 def _written(world: _World, stage: AssemblyStage, unit: FrozenSet[int],
-             ) -> Tuple[Sequence[AssemblyMotion], AssemblyOverride, Sequence[str]]:
+             ) -> Tuple[Sequence[AssemblyMotion], AssemblyOverride, Tuple[int, ...]]:
     """Return the moves written by hand for `unit`: its own AssemblyUnit's, or else the stage's."""
-    members = [world.members[key] for key in unit]
     for entry in stage.units:
-        if isinstance(entry, AssemblyUnit) and entry.moves and _resolve(entry.members, members):
-            return entry.moves, entry.override, entry.joints
-    return stage.moves, stage.override, stage.joints
+        if isinstance(entry, AssemblyUnit) and entry.moves and unit.intersection(reference_keys(entry.members)):
+            return entry.moves, entry.override, reference_keys(entry.joints)
+    return stage.moves, stage.override, reference_keys(stage.joints)
 
 
 def _has_written(stage: AssemblyStage) -> bool:
@@ -905,16 +943,16 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
     popped: List[Tuple[int, _Float3, float]] = []
     _pop_all(world, held, sims, unit, popped, gone)
 
-    moves, override, patterns = _written(world, stage, unit)
+    moves, override, named = _written(world, stage, unit)
     if moves:
         if override is AssemblyOverride.UNCHECKED:
             replaced = list(held)
         else:
             replaced = [index for index in held if world.holds(index, sims[index], unit, gone)
-                        and any(fnmatchcase(world.joints[index].name, pattern) for pattern in patterns)]
-            if patterns and not replaced:
+                        and world.joints[index].key in named]
+            if named and not replaced:
                 return stuck(AssemblyProblem(
-                    stage.name, f"{names}: no joint holding it is named " + " or ".join(repr(p) for p in patterns),
+                    stage.name, f"{names}: none of the joints given to replace holds it",
                     _describe_block(world, held, sims, unit, gone, stage_of)))
         checked = [index for index in held if index not in replaced]
         now, moved, legs = sims, None, []
@@ -1266,26 +1304,21 @@ def _same_path(a: _Path, b: _Path) -> bool:
         for x, y in zip(a.slides, b.slides))
 
 
-def _resolve(selection: Selection, candidates: Sequence[AssemblyMember]) -> List[AssemblyMember]:
-    selectors = [selection] if isinstance(selection, str) or callable(selection) else list(selection)
-    tests = [members_matching(one) if isinstance(one, str) else one for one in selectors]
-    return [member for member in candidates if any(test(member) for test in tests)]
-
-
 def _stage_units(stage: AssemblyStage, free: Sequence[AssemblyMember]) -> List[FrozenSet[int]]:
-    """Return the stage's units as member keys: each of `units`, then each of `members` alone."""
+    """Return the stage's units as member keys, of the members in `free`: each of `units`, then
+    each of `members` alone."""
+    available = {member.key for member in free}
     units: List[FrozenSet[int]] = []
     taken: Set[int] = set()
-    for entry in stage.units:
-        selection = entry.members if isinstance(entry, AssemblyUnit) else entry
-        keys = frozenset(member.key for member in _resolve(selection, free) if member.key not in taken)
+    for named in stage.unit_keys():
+        keys = frozenset(key for key in named if key in available and key not in taken)
         if keys:
             units.append(keys)
             taken |= keys
-    for member in _resolve(stage.members, free):
-        if member.key not in taken:
-            units.append(frozenset({member.key}))
-            taken.add(member.key)
+    for key in reference_keys(stage.members):
+        if key in available and key not in taken:
+            units.append(frozenset({key}))
+            taken.add(key)
     return units
 
 
@@ -1442,7 +1475,7 @@ def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJ
         standing = _timbers_held(world)
         if len(standing) <= 1:
             break
-        probe = AssemblyStage(name="probe")
+        probe = AssemblyStage(name="probe", members=[member.key for member in standing])
         able = [member for member in standing
                 if _solve_unit(world, frozenset({member.key}), probe, {}, trial=True).problem is None]
         if not able:
@@ -1462,7 +1495,7 @@ def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJ
             if largest in able and len(able) > 1:
                 able.remove(largest)
         stage = AssemblyStage(name=f"step {len(earlier) + len(stages) + 1}",
-                              members=members_named(*(member.name for member in able)))
+                              members=tuple(member.key for member in able))
         stages.append(stage)
         _solve_stage(world, len(earlier) + len(stages) - 1, stage, [frozenset({member.key}) for member in able], {})
     return stages
@@ -1478,6 +1511,15 @@ def _run(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJoint], sta
     steps: List[AssemblyStep] = []
     problems: List[AssemblyProblem] = []
     paths_of: List[List[_Path]] = []
+    timber_keys = {member.key for member in timbers}
+    joint_keys = {joint.key for joint in joints}
+    for stage in stages:
+        strangers = len([key for key in stage.member_keys() if key not in timber_keys])
+        if strangers:
+            problems.append(AssemblyProblem(stage.name, f"{strangers} of the stage's timbers are not timbers of this frame"))
+        strangers = len([key for key in stage.joint_keys() if key not in joint_keys])
+        if strangers:
+            problems.append(AssemblyProblem(stage.name, f"{strangers} of the stage's joints are not joints of this frame"))
     for index, stage in enumerate(stages):
         if should_cancel is not None and should_cancel():
             problems.append(AssemblyProblem(stage.name, "cancelled"))
@@ -1486,7 +1528,7 @@ def _run(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJoint], sta
         # and one that left in a unit can be taken out of the unit.
         units = _stage_units(stage, _timbers_held(world))
         if not units:
-            problems.append(AssemblyProblem(stage.name, "the stage matches no timber that is still joined to anything"))
+            problems.append(AssemblyProblem(stage.name, "none of the stage's timbers is still joined to anything"))
             paths_of.append([])
             continue
         # A blocker is named with the next stage that would take it.

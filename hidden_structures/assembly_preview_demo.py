@@ -136,9 +136,9 @@ def assembly_preview_demo(k: Optional[Kiwari] = None) -> Frame:
         mortise_into_side(back_cross, TimberEnd.BOTTOM, left_side),
     ]
     return Frame.from_joints(joints, name="Assembly Preview Demo").with_assembly([
-        AssemblyStage("right side", units=[["Right Side", "Brace"]]),
-        AssemblyStage("front cross", members="Front Cross"),
-        AssemblyStage("back cross", members="Back Cross"),
+        AssemblyStage("right side", units=[[right_side, brace]]),
+        AssemblyStage("front cross", members=front_cross),
+        AssemblyStage("back cross", members=back_cross),
         # A butt joint is free at once: the distance is what shows it apart.
-        AssemblyStage("brace", members="Brace", distance=mm(150)),
+        AssemblyStage("brace", members=brace, distance=mm(150)),
     ])
