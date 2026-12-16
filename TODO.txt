@@ -275,8 +275,8 @@ DONE-do another perf pass
 DONE-prompt here should hav ea copy prompt for external agent button
 DONE-after sharing, the dialog box sohuld have both "copy link" and "open link" buttons
 DONE-figure out web sversion stl export story
+DONE-check dedault sizes on kakushi kanawa tusgi
 
--check dedault sizes on kakushi kanawa tusgi
 -add hako kakushi tsugi alias that asserts square cross ection and may have diferent basic dimensions
 
 -consider making compound joints a class thats hierarchical
@@ -2515,6 +2515,32 @@ umulmaru (우물마루)
 makjang (막장)
 
 :: 12/7/2026 joint prompts
+
+
+hakosen tsugi
+L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers
+similar to hako kakushi tsugi/kakushi kanawa tsugi but with the rebate and key on both sides instead of just 1 so is a little stronger
+
+hakosen tsugi is an alias for the _on_coaxial_matched_square_timbers
+
+the joint code should be based on kakushi kanawa tsugi code, but instead you do the step profile on both the front and top face
+
+scarf length
+rebated_shoulder_depth
+rebated_shoulder_width: Optional[Numeric] = None, # matches the depth is not provided
+joint_center_relative_to_timber1_end: Numeric = scalar(0),
+front_face_joint_centerline_lateral_distance_from_outer_face:
+top_face_joint_centerline_lateral_distance_from_outer_face:
+dado_depth
+
+the 2 profiles are on the front and top face
+
+for the basic variant, set the lateral positon such that the top of the dado closer to the centerline aligns with the centerline.
+the rebate shoulder width is taken such that the dado depth is 1/6 the face width of the face it's on. (you will need to do some trig)
+the dado depth is 1/8 the max of the 2 face widths
+the scarf length is 2.5 the ma of the 2 face widths
+
+
 
 daimochi tsugi
 stub_tenoned_scarf_joint

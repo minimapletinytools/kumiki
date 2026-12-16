@@ -14,12 +14,14 @@ from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
+# TODO rename to _parallel_and_face_aligned_timbers, here on all aliases and on all basic variations
 def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     rebated_shoulder_depth: Numeric,
     scarf_length: Numeric,
     dado_depth: Numeric,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
+    # TODO rename to top_side_middle_cut_lateral_offsest
     middle_cut_lateral_offset: Numeric = scalar(0),
     rebated_shoulder_width: Optional[Numeric] = None,
     top_dado_width: Optional[Numeric] = None,
@@ -51,7 +53,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         rebated_shoulder_width: Width of the peg hole along the scarf. None means rebated_shoulder_depth,
             a square hole.
         top_dado_width: Thickness of the tip tongues and their dadoes as seen on the top face. None means
-            the front dado width.
+            the front dado width which is determined by the rebated_shoulder_depth
 
     Returns:
         Joint with both cut timbers and the peg.
@@ -227,6 +229,8 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         jointAccessories={"peg": peg},
     ))
 
+#TODO add _on_coaxial_matched_square_timbers variant that asserts the timber is square
+#TODO add _hako_kakushi_tsugi_on_coaxial_matched_square_timbers alias for the above
 
 # Aliases for Japanese joint functions
 cut_practice_隠し金輪継ぎ_on_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers

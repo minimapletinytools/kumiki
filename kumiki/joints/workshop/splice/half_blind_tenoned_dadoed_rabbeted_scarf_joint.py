@@ -1,5 +1,6 @@
 """
 Kumiki - Rebated oblique and dadoed scarf joint (Kanawa Tsugi) construction functions
+TODO rename this file to rebated_oblique_and_dadoed_scarf_joint.py
 """
 
 from kumiki.construction import arrangement_error
@@ -18,6 +19,7 @@ from kumiki.csg.print_clearance import with_print_clearance, with_print_clearanc
 from .splice_lap_stub_tenon_parameters import SpliceLapStubTenonParameters, splice_lap_stub_tenon_prisms
 
 
+# TODO rename to on _parallel_and_face_aligned_timbers
 def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     rebated_shoulder_depth: Numeric,
@@ -323,6 +325,8 @@ def cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
     )
 
 
+
+# TODO update aliases and basic joint variatons to use the proper _parallel_and_face_aligned_timbers suffix
 # Aliases for Japanese joint functions
 cut_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_kanawa_tsugi_on_aligned_timbers instead")(cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
 cut_kanawa_tsugi = deprecated("use cut_kanawa_tsugi_on_aligned_timbers instead")(cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
@@ -333,3 +337,5 @@ cut_金輪継ぎ = deprecated("use cut_金輪継ぎ_on_aligned_timbers instead")
 cut_かなわつぎ_on_aligned_timbers = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
 cut_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_かなわつぎ_on_aligned_timbers instead")(cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
 cut_かなわつぎ = deprecated("use cut_かなわつぎ_on_aligned_timbers instead")(cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+
+
