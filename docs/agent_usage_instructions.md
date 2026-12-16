@@ -374,7 +374,7 @@ Tool("export", "Write the frame to an STL", lambda t: export(frame, t.number("sc
 
 ## Adding an Assembly (BETA)
 
-A frame is only taken apart in the viewer if it asks to be. `frame.with_assembly_beta()` proposes a disassembly from the joints. Start there, and only write stages when the proposed one is wrong or ugly.
+A frame can be "disassembled" by providing a set of steps. `frame.with_assembly_beta()` proposes a disassembly from the joints however this is often ugly in which case you can propose your own.
 
 Stages are in disassembly order (roof first). Give timbers by reference, not by name; `frame.timbers_matching("Back Rafter *")` looks them up.
 
@@ -389,10 +389,10 @@ frame = frame.with_assembly_beta([
 ])
 ```
 
-- `members` each leave alone, `units` each leave as one rigid set. Units of one stage move together by the same distance.
+- `members` each disassemble alone, `units` each disassemble as one rigid set. Units of one stage move together by the same distance.
 - write one stage at a time. `try_frame_stage(frame, stage)` (`kumiki.timber`) says how each unit leaves, or which joints hold it and what is on their other side. A timber held on both sides usually means the group should be a unit, or something else has to leave first.
-- `solve_frame_assembly(frame).problems` must be empty when you are done.
-- last resort, when the joints do not allow a move that is really possible: `moves=[AssemblyMotion.slide_along(direction, distance)]` with `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` skips just those joints. `UNCHECKED` skips all of them.
+- `solve_frame_assembly(frame).problems` should be empty when you are done if everything is to be dissasembled.
+- You can guide steps with `moves=[AssemblyMotion.slide_along(direction, distance)]`. Use  `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` to skip checks on just those joints and `UNCHECKED` to skip all checks on joints touching those timbers. Persuading may be useful when real world tolerances allow something that the joint rules do not.
 
 See `patterns/structures/tinyhouse120.py` for a whole house.
 
