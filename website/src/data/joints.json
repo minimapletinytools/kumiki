@@ -228,6 +228,18 @@
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L17"
   },
   {
+    "id": "hakosen-tsugi",
+    "exploded": true,
+    "function": "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "signature": "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    rebated_shoulder_depth: Union[float, int],\n    front_face_joint_centerline_lateral_distance_from_outer_face: Union[float, int],\n    top_face_joint_centerline_lateral_distance_from_outer_face: Union[float, int],\n    dado_depth: Union[float, int],\n    rebated_shoulder_width: Union[float, int, NoneType] = None,\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/l_shaped_dadoed_and_rebated_scarf_joint.py#L265"
+  },
+  {
     "id": "daimochi-tsugi",
     "exploded": true,
     "function": "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers",

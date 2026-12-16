@@ -130,6 +130,7 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 | `cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(tenon_timber: TimberLike, mortise_timber: TimberLike, tenon_end: TimberEnd) -> Joint` | |
 | `cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |

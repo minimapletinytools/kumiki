@@ -16,6 +16,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   Tsugi): the blind dadoed and rebated scarf joint for timbers that share a centerline and a square cross-section, which it
   checks. Also `cut_basic_practice_...` and the aliases `cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers` and
   `cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers`.
+- `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers`: a blind dadoed and rebated scarf with the
+  scarf, rebated shoulders and key on two faces instead of one, sized by `scarf_length`, `rebated_shoulder_depth`, `dado_depth` and
+  the thickness of the L on each face. Also `..._on_coaxial_matched_square_timbers` (箱栓継ぎ / Hakosen Tsugi) with the aliases
+  `cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers` and `cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers`,
+  `cut_basic_practice_...` for both, and the pattern `splice/L_shaped_dadoed_and_rebated_scarf_joint`.
 - `SpliceJointTimberArrangement.check_square`.
 - `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
   with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also

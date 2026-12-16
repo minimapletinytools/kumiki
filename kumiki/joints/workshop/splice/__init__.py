@@ -80,8 +80,18 @@ from .four_sided_dovetail_splice_joint import (
     cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers,
     cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers,
 )
+from .l_shaped_dadoed_and_rebated_scarf_joint import (
+    cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
+    cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers,
+    cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers,
+)
 
 __all__ = [
+    "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers",
+    "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers",
+    "cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers",
     "cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers",
     "cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers",
     "cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers",
