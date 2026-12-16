@@ -2945,13 +2945,16 @@ class Frame:
                             f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
                             "from this frame's cut timbers, not from another build.")
 
-    def with_assembly_beta(self, stages: Iterable[AssemblyStage]) -> 'Frame':
+    def with_assembly_beta(self, stages: Optional[Iterable[AssemblyStage]] = None) -> 'Frame':
         """Return this frame taken apart by `stages`, in disassembly order, in place of any it had.
+
+        With no stages the plan is proposed: worked out from the joints at each solve. A frame
+        this was never called on is not taken apart at all.
 
         Raises:
             ValueError: If a stage names a timber or a joint that is not this frame's.
         """
-        plan = tuple(stages)
+        plan = tuple(stages or ())
         timbers = {cut_timber.timber.ticket.kumiki_id for cut_timber in self.cut_timbers}
         joints = {joint.ticket.kumiki_id for joint in self.source_joints or ()}
         for stage in plan:
@@ -3412,15 +3415,18 @@ def solve_frame_assembly(
     frame: Frame,
     should_cancel: Optional[Callable[[], bool]] = None,
 ) -> Optional[AssemblySolution]:
-    """Take the frame apart by its assembly plan, or by a proposed one when it has none.
+    """Take the frame apart by its assembly plan, or by a proposed one if its plan has no stages.
 
-    Returns None when no joint says anything of how it comes apart. Every stage is solved at each
-    call; the solution lists the stages that cannot be done as its problems.
+    Returns None for a frame with no plan (see Frame.with_assembly_beta), or when no joint says
+    anything of how it comes apart. Every stage is solved at each call; the solution lists the
+    stages that cannot be done as its problems.
     """
+    if frame.assembly is None:
+        return None
     graph = _assembly_graph(frame)
     if graph is None:
         return None
-    return solve_assembly(graph[0], graph[1], stages=frame.assembly, should_cancel=should_cancel)
+    return solve_assembly(graph[0], graph[1], stages=frame.assembly or None, should_cancel=should_cancel)
 
 
 def try_frame_stage(frame: Frame, stage: AssemblyStage) -> List[UnitResult]:

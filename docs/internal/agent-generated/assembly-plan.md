@@ -177,11 +177,12 @@ the six-piece Luban lock both come apart at step 1.
 - **Nothing left to push against.** When a stage holds every member still standing, its motion is
   re-centred so the group spreads evenly instead of one member staying fixed.
 
-### No plan
+### No plan, and a proposed one
 
-A frame without a plan gets a proposed one: round after round, every member that can leave against
-all the others forms the next stage, the largest staying put while another can go. It is marked as
-proposed, and is also where an agent starts.
+A frame is taken apart only if it asks: one `with_assembly_beta` was never called on has no
+disassembly at all. `frame.with_assembly_beta()` with no stages asks for a proposed plan: round
+after round, every member that can leave against all the others forms the next stage, the largest
+staying put while another can go. It is marked as proposed, and is also where an agent starts.
 
 ## An example
 

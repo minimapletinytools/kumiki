@@ -339,7 +339,7 @@ def example(k: Optional[Kiwari] = None) -> Frame:
     return Frame.from_joints(
         [x_and_y, y_and_z, z_and_x],
         name="luban_lock_2",
-    )
+    ).with_assembly_beta()
 
 
 

@@ -372,6 +372,30 @@ EXPORT = kiwari(scale=kiwari.number(1000, minimum=0, about="Model units to the f
 Tool("export", "Write the frame to an STL", lambda t: export(frame, t.number("scale")), kiwari=EXPORT)
 ```
 
+## Adding an Assembly (BETA)
+
+A frame is only taken apart in the viewer if it asks to be. `frame.with_assembly_beta()` proposes a disassembly from the joints. Start there, and only write stages when the proposed one is wrong or ugly.
+
+Stages are in disassembly order (roof first). Give timbers by reference, not by name; `frame.timbers_matching("Back Rafter *")` looks them up.
+
+```python
+named = frame.timbers_matching
+frame = frame.with_assembly_beta([
+    AssemblyStage("rafters", members=named("* Rafter *"), distance=feet(2)),   # each leaves on its own
+    AssemblyStage("plates", members=named("Top Plate *"), distance=feet(1)),
+    # a ring no single timber can leave: slide each wall out whole, then take it apart
+    AssemblyStage("front and back walls", units=[named("Front*"), named("Back*")], distance=feet(3)),
+    AssemblyStage("posts", members=named("* Post")),
+])
+```
+
+- `members` each leave alone, `units` each leave as one rigid set. Units of one stage move together by the same distance.
+- write one stage at a time. `try_frame_stage(frame, stage)` (`kumiki.timber`) says how each unit leaves, or which joints hold it and what is on their other side. A timber held on both sides usually means the group should be a unit, or something else has to leave first.
+- `solve_frame_assembly(frame).problems` must be empty when you are done.
+- last resort, when the joints do not allow a move that is really possible: `moves=[AssemblyMotion.slide_along(direction, distance)]` with `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` skips just those joints. `UNCHECKED` skips all of them.
+
+See `patterns/structures/tinyhouse120.py` for a whole house.
+
 ## Parameterizing with Kiwari
 
 A file can expose numbers for the user to adjust in Kigumi's parameters panel.

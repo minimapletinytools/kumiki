@@ -44,7 +44,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
 
 #### Changed
-- The disassembly solver is replaced. A frame with no assembly plan gets a proposed one: round after round, every timber that
+- The disassembly solver is replaced, and a frame is only taken apart if it asks: `frame.with_assembly_beta()` with no stages
+  gets a proposed plan, and a frame it was never called on has none. In a proposed plan, round after round, every timber that
   can leave does, and timbers that can only leave together are moved at once, straight out from their middle where that works.
   It solves slides and turns about a fixed axis, and moves a timber that stays (a key piece) when that lets another leave. The
   tiny house (`patterns/structures/tinyhouse120.py`) has a plan as an example.

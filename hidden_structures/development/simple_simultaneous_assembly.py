@@ -116,4 +116,4 @@ def simple_simultaneous_assembly(k: Optional[Kiwari] = None) -> Frame:
         )
         joints.append(joint)
 
-    return Frame.from_joints(joints, name=f"Simple Assembly Test ({n_int}-gon)", kiwari=k)
+    return Frame.from_joints(joints, name=f"Simple Assembly Test ({n_int}-gon)", kiwari=k).with_assembly_beta()

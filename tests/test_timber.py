@@ -2120,9 +2120,11 @@ class TestJointAssembly:
             [(joint_two.cuttings["a"].timber.ticket.kumiki_id, (0.0, 0.0, 1.0))],
         ]
 
-    def test_a_frame_with_no_plan_is_taken_apart_by_a_proposed_one(self):
+    def test_a_frame_is_taken_apart_only_when_asked_and_by_a_proposed_plan_when_given_no_stages(self):
         _, _, joint = self.build_joint(freedoms=True, suborders=True)
-        solution = solve_frame_assembly(Frame.from_joints([joint], name="no plan"))
+        frame = Frame.from_joints([joint], name="no plan")
+        assert solve_frame_assembly(frame) is None
+        solution = solve_frame_assembly(frame.with_assembly_beta())
 
         assert solution is not None and solution.proposed and not solution.problems
         assert [len(step.movements) for step in solution.steps] == [1, 1]
