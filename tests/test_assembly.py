@@ -105,6 +105,17 @@ def test_locking_accessories_leave_first():
     assert [step.substep for step in solution.steps] == [1, 2]
 
 
+def test_an_accessory_popped_the_way_its_timber_then_goes_keeps_ahead_of_it():
+    """A wedge drawn out along the tenon, which then withdraws the same way: left behind, it would be run into."""
+    members = [member(1, "post", size=9), member(2, "beam"), member(9, "wedge", accessory=True)]
+    assembly = FreedomAssembly(reference="post", suborders={"wedge": -1}, freedoms={
+        "beam": (AssemblyMotion.slide_along(Y, 0.1),), "wedge": (AssemblyMotion.slide_along(Y, 0.2),)})
+    joints = [AssemblyJoint("tenon", {"post": 1, "beam": 2, "wedge": 9}, assembly)]
+    solution = solve_assembly(members, joints, [AssemblyStage("beam", members=[2])])
+    out = ((0, 1, 0), 0.1)
+    assert moves(solution) == [("beam", {9: ((0, 1, 0), 0.2)}), ("beam", {2: out, 9: out})]
+
+
 def test_an_accessory_its_joint_says_nothing_of_rides_with_its_timber():
     members, joints = post_and_beam()
     members.append(member(9, "spline", accessory=True, rides_with=2))
@@ -528,7 +539,8 @@ def test_a_proposed_plan_peels_round_after_round_and_stops_where_nothing_can_lea
     joints = [AssemblyJoint("foot", {"sill": 1, "stud": 2}, pull("sill", stud=(Z, 0.1))),
               AssemblyJoint("head", {"plate": 3, "stud": 2}, pull("plate", stud=(-Z, 0.1)))]
     stages = propose_stages(members, joints)
-    assert [taken(stage, members) for stage in stages] == [["plate"], ["stud"]]
+    # The last two part from each other, so both are taken: they spread evenly.
+    assert [taken(stage, members) for stage in stages] == [["plate"], ["sill", "stud"]]
     # Two timbers held to each other in opposite ways: nothing can leave.
     stuck = [member(1, "a", size=2), member(2, "b")]
     held = [AssemblyJoint("one", {"a": 1, "b": 2}, pull("a", b=(X, 0.1))),

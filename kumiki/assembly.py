@@ -1067,6 +1067,8 @@ def _unlock(world: _World, units: Sequence[FrozenSet[int]], stage: AssemblyStage
 # The most combinations of rays tried for one simultaneous move, and the most searched for uneven speeds.
 _MAX_RAY_COMBINATIONS = 512
 _MAX_RAY_COMBINATIONS_SEARCHED = 16
+# A unit sliding this much along the way an accessory was popped out would run into it.
+_RUN_INTO_DOT = 0.5
 # The most motions at once a stage is given.
 _MAX_ROUNDS_TOGETHER = 8
 
@@ -1430,6 +1432,10 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
                     for member in path.unit:
                         for key in [member, *riders.get(member, ())]:
                             beat[key] = made
+                    # What was popped out the way the unit now goes would be run into: it goes on ahead.
+                    for member, way, _ in path.pops:
+                        if pivot is None and _dot3(way, direction) > _RUN_INTO_DOT:
+                            beat[member] = made
             if beat:
                 beats.append(beat)
 
@@ -1490,10 +1496,14 @@ def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJ
             else:
                 break
         else:
-            # The largest timber stays put while anything else can go.
+            # The largest timber stays put while anything else can go. Two that part from each
+            # other both go, which spreads them evenly.
             largest = max(standing, key=lambda member: (_number(member.size), member.key))
             if largest in able and len(able) > 1:
                 able.remove(largest)
+                if len(standing) == 2:
+                    # Last, so the smaller is the one that turns if they part by a turn.
+                    able.append(largest)
         stage = AssemblyStage(name=f"step {len(earlier) + len(stages) + 1}",
                               members=tuple(member.key for member in able))
         stages.append(stage)

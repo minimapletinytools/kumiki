@@ -97,8 +97,8 @@ def test_post_withdraws_before_rail_and_both_paths_clear():
     for a, b in combinations(solids.values(), 2):
         assert abs((a ^ b).volume()) < 1e-10
     for step, (timber, end) in zip((post_step, rail_step), arrangement.members):
-        primary, = [move for move in step.movements if not move.dragged]
-        assert primary.member_key == timber.ticket.kumiki_id
+        # The last two timbers part evenly, so the rail's step moves the other one the opposite way.
+        primary, = [move for move in step.movements if move.member_key == timber.ticket.kumiki_id]
         assert primary.direction.equals(-timber.get_face_direction_global(end))
         for _ in range(64):
             for move in step.movements:

@@ -2127,7 +2127,8 @@ class TestJointAssembly:
         solution = solve_frame_assembly(frame.with_assembly_beta())
 
         assert solution is not None and solution.proposed and not solution.problems
-        assert [len(step.movements) for step in solution.steps] == [1, 1]
+        # The peg pops; then the two timbers part evenly, and the peg is carried with the one that gives way.
+        assert [len(step.movements) for step in solution.steps] == [1, 3]
 
     def test_try_frame_stage_solves_a_stage_after_the_frames_own(self):
         _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)

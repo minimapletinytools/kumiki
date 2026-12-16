@@ -132,7 +132,8 @@ To change what one joint allows for every plan, give the joint itself an assembl
 
 Everything outside the stage that has not left yet stays put. For each unit, in the stage's order:
 
-1. Accessories that lock its joints leave first, whenever a joint offers them.
+1. Accessories that lock its joints leave first, whenever a joint offers them. One drawn out the
+   way the unit then slides goes on ahead of it, or the unit would run into it.
 2. Search for the shortest list of slides and turns that separates the unit from everything that
    stays. One is allowed when every joint still holding the unit offers it: the same direction for
    a slide, the same axis line for a turn. A step that does not leave must travel exactly its
@@ -182,7 +183,7 @@ the six-piece Luban lock both come apart at step 1.
 A frame is taken apart only if it asks: one `with_assembly_beta` was never called on has no
 disassembly at all. `frame.with_assembly_beta()` with no stages asks for a proposed plan: round
 after round, every member that can leave against all the others forms the next stage, the largest
-staying put while another can go. It is marked as proposed, and is also where an agent starts.
+staying put while another can go. The last two part from each other evenly. It is marked as proposed, and is also where an agent starts.
 
 ## An example
 
