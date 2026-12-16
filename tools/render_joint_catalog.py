@@ -104,8 +104,7 @@ CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
 E = Entry
 ENTRIES = [
     E("mortise-and-tenon", offset_tenon_example, "cut_mortise_and_tenon_joint", "mortise-and-tenon", "main", "butt"),
-    E("angled-tenon", CATALOG["angled-tenon"], "cut_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
-    E("angled-round-tenon", CATALOG["angled-round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
+    E("round-tenon", CATALOG["round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
     E("tusked-tenon", basic.example_basic_tusked_mortise_and_tenon_joint,
       "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
     E("wedged-half-dovetail", facing_wedge_example,
@@ -141,6 +140,10 @@ ENTRIES = [
       "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("kakushi-kanawa-tsugi", basic.example_basic_blind_dadoed_and_rebated_scarf_joint,
       "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
+    E("hakosen-tsugi", basic.example_basic_L_shaped_dadoed_and_rebated_scarf_joint,
+      "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers", "scarf", "variant", "splice", lift=1,
+      # The capital L hides the call from the search for the pattern's basic function.
+      basic="cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers"),
     E("daimochi-tsugi", basic.example_basic_stub_tenoned_scarf_joint,
       "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("shiho-isuka-tsugi", basic.example_basic_four_face_oblique_scarf_joint,

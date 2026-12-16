@@ -132,6 +132,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
         'example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint': 'kanawa-tsugi',
         'example_basic_dropin_dovetail_butt_joint': 'drop-in-dovetail',
         'example_basic_blind_dadoed_and_rebated_scarf_joint': 'kakushi-kanawa-tsugi',
+        'example_basic_L_shaped_dadoed_and_rebated_scarf_joint': 'hakosen-tsugi',
         'example_basic_stub_tenoned_scarf_joint': 'daimochi-tsugi',
         'example_basic_four_face_oblique_scarf_joint': 'shiho-isuka-tsugi',
         'example_basic_double_faced_halved_oblique_scarf_joint': 'isuka-tsugi',
@@ -142,9 +143,13 @@ def test_published_drawings_cover_the_reviewed_patterns():
     definitions = ast.parse(Path(basic_joints_patterns.__file__).read_text())
     basic = {fn.name for fn in definitions.body if isinstance(fn, ast.FunctionDef)
              and any(isinstance(d, ast.Call) and ast.unparse(d.func) == 'pattern' for d in fn.decorator_list)}
-    # The lapped dovetail without its stub tenon shares the stub-tenoned one's drawing.
+    # The lapped dovetail without its stub tenon shares the stub-tenoned one's drawing, the hako kakushi
+    # tsugi the blind dadoed and rebated scarf's, and the L-shaped scarf on oblong timbers the square one's.
+    # The angled tenons have no drawing: the square ones show the same arguments.
     omitted = {'basic_multi_cross_lap', 'example_basic_mitered_and_keyed_lap_joint', 'roundover',
-               'example_basic_lapped_dovetail_joint_without_stub_tenon'}
+               'example_basic_lapped_dovetail_joint_without_stub_tenon', 'example_basic_hako_kakushi_tsugi',
+               'example_basic_L_shaped_dadoed_and_rebated_scarf_joint_on_oblong_timbers',
+               'rectangular_tenon', 'round_tenon'}
     assert basic - omitted == set(pilots) | {fn.__name__ for fn, *_ in CATALOG if fn.__module__ == basic_joints_patterns.__name__}
     assets = {file.stem for file in OUT.glob('*.svg')}
     assert assets == set(pilots.values()) | {slug for _, slug, *_ in CATALOG}

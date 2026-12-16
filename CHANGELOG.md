@@ -12,6 +12,16 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers` (箱隠し継ぎ / Hako Kakushi
+  Tsugi): the blind dadoed and rebated scarf joint for timbers that share a centerline and a square cross-section, which it
+  checks. Also `cut_basic_practice_...` and the aliases `cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers` and
+  `cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers`.
+- `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers`: a blind dadoed and rebated scarf with the
+  scarf, rebated shoulders and key on two faces instead of one, sized by `scarf_length`, `rebated_shoulder_depth`, `dado_depth` and
+  the thickness of the L on each face. Also `..._on_coaxial_matched_square_timbers` (箱栓継ぎ / Hakosen Tsugi) with the aliases
+  `cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers` and `cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers`,
+  `cut_basic_practice_...` for both, and the pattern `splice/L_shaped_dadoed_and_rebated_scarf_joint`.
+- `SpliceJointTimberArrangement.check_square`.
 - `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
   with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also
   `cut_basic_practice_...`, the aliases `cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers` and
@@ -28,6 +38,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   in from above where the timbers are cut open for it (막덮장 / makdeopjang). `make_practice_simple_well_floor` makes the boards too:
   they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
   `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
+- Pattern `basic_joints/round_mortise_and_tenon/face_aligned`: a round tenon on a square butt joint.
+- `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers` takes `bore_mortise_perpendicular_to_face`, which
+  cuts the mortise square to the mortise timber's face at a corner that is not square.
+
+#### Fixed
+- `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers`: at a corner that is not square the mortise timber ran
+  far past the corner, or was cut short of it. It now ends flush with the tenon timber's outer face, as at a square corner. The
+  tenon timber's nominal end is its tenon's tip.
 
 ### kigumi
 

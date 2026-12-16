@@ -12,19 +12,7 @@
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L375"
   },
   {
-    "id": "angled-tenon",
-    "exploded": true,
-    "function": "cut_mortise_and_tenon_joint",
-    "signature": "cut_mortise_and_tenon_joint(\n    arrangement: ButtJointTimberArrangement,\n    tenon_size: V2,\n    tenon_length: Numeric,\n    mortise_depth: Optional[Numeric] = None,\n    set_mortise_shoulder_parallel_to_face: Union[TimberLongFace, bool] = False,\n    mortise_shoulder_distance_from_centerline_or_centerplane: Numeric = 0.0,\n    tenon_position: Optional[V2] = None,\n    wedge_parameters: Optional[WedgeParameters] = None,\n    peg_parameters: Optional[SimplePegParameters] = None,\n    bore_mortise_perpendicular_to_face: bool = False,\n    use_round_tenon: bool = False,\n    relief: Union[None, ButtJointScribeReliefConfig, ButtJointNotchReliefConfig] = ...,\n    inset_shoulder_relief_style: InsetShoulderReliefStyle = ...,\n) -> Joint",
-    "basic": "cut_basic_mortise_and_tenon_joint",
-    "family": "mortise-and-tenon",
-    "kind": "variant",
-    "arrangement": "butt",
-    "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_mortise_and_tenon_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L375"
-  },
-  {
-    "id": "angled-round-tenon",
+    "id": "round-tenon",
     "exploded": true,
     "function": "cut_round_mortise_and_tenon_joint",
     "signature": "cut_round_mortise_and_tenon_joint(\n    arrangement: ButtJointTimberArrangement,\n    diameter: Numeric,\n    tenon_length: Numeric,\n    mortise_depth: Optional[Numeric] = None,\n    mortise_shoulder_distance_from_centerline_or_centerplane: Numeric = 0.0,\n    set_mortise_shoulder_parallel_to_face: Union[TimberLongFace, bool] = False,\n    relief: None | ButtJointScribeReliefConfig | ButtJointNotchReliefConfig = ...,\n    inset_shoulder_relief_style: InsetShoulderReliefStyle = ...,\n) -> Joint",
@@ -33,7 +21,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_round_mortise_and_tenon_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1235"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1231"
   },
   {
     "id": "tusked-tenon",
@@ -45,7 +33,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1416"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1429"
   },
   {
     "id": "wedged-half-dovetail",
@@ -63,13 +51,13 @@
     "id": "corner-tenon",
     "exploded": true,
     "function": "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
-    "signature": "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(\n    arrangement: CornerJointTimberArrangement,\n    tenon_width_relative_to_joint: Numeric,\n    tenon_height_relative_to_joint: Numeric,\n    tenon_length: Numeric,\n    tenon_distance_from_end: Numeric = 0,\n    tenon_lateral_offset: Numeric = 0,\n    mortise_depth: Optional[Numeric] = None,\n    mortise_shoulder_inset: Numeric = 0.0,\n    peg_parameters: Optional[SimplePegParameters] = None,\n    relief: Union[None, ButtJointScribeReliefConfig] = ...,\n) -> Joint",
+    "signature": "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(\n    arrangement: CornerJointTimberArrangement,\n    tenon_width_relative_to_joint: Numeric,\n    tenon_height_relative_to_joint: Numeric,\n    tenon_length: Numeric,\n    tenon_distance_from_end: Numeric = 0,\n    tenon_lateral_offset: Numeric = 0,\n    mortise_depth: Optional[Numeric] = None,\n    mortise_shoulder_inset: Numeric = 0.0,\n    peg_parameters: Optional[SimplePegParameters] = None,\n    relief: Union[None, ButtJointScribeReliefConfig] = ...,\n    bore_mortise_perpendicular_to_face: bool = False,\n) -> Joint",
     "basic": "cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1292"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1288"
   },
   {
     "id": "rice-dumpling",
@@ -238,6 +226,18 @@
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L17"
+  },
+  {
+    "id": "hakosen-tsugi",
+    "exploded": true,
+    "function": "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "signature": "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    scarf_length: Union[float, int],\n    rebated_shoulder_depth: Union[float, int],\n    front_face_joint_centerline_lateral_distance_from_outer_face: Union[float, int],\n    top_face_joint_centerline_lateral_distance_from_outer_face: Union[float, int],\n    dado_depth: Union[float, int],\n    rebated_shoulder_width: Union[float, int, NoneType] = None,\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/l_shaped_dadoed_and_rebated_scarf_joint.py#L265"
   },
   {
     "id": "daimochi-tsugi",

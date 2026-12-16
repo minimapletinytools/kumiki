@@ -58,6 +58,9 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
+    cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
+    cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
     cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
     cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_basic_practice_nuki_joint_on_plane_aligned_timbers,
@@ -522,6 +525,46 @@ def example_basic_blind_dadoed_and_rebated_scarf_joint(position=None) -> Joint:
     ))
 
 
+@pattern("basic_joints/hako_kakushi_tsugi", name={"en": "Blind dadoed and rebated scarf on square timbers", "ja": "箱隠し継ぎ"})
+def example_basic_hako_kakushi_tsugi(position=None) -> Joint:
+    """
+    Create a basic hako kakushi tsugi (箱隠し継ぎ) on 4"x4" splice timbers: the blind dadoed and rebated
+    scarf, which this function allows only on coaxial, square timbers.
+    """
+    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(replace(
+        create_canonical_example_splice_joint_timbers(position, timber_size=create_v2(inches(4), inches(4))),
+        front_face_on_timber1=TimberLongFace.FRONT,
+        top_face_on_timber1=TimberLongFace.RIGHT,
+    ))
+
+
+@pattern("basic_joints/L_shaped_dadoed_and_rebated_scarf_joint/square_timbers", name={"en": "L-shaped dadoed and rebated scarf", "ja": "箱栓継ぎ"})
+def example_basic_L_shaped_dadoed_and_rebated_scarf_joint(position=None) -> Joint:
+    """
+    Create a basic L-shaped dadoed and rebated scarf (箱栓継ぎ / Hakosen Tsugi) on 4"x4" splice
+    timbers, its scarfs showing on the front face and the upward face.
+    """
+    return cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(replace(
+        create_canonical_example_splice_joint_timbers(position, timber_size=create_v2(inches(4), inches(4))),
+        front_face_on_timber1=TimberLongFace.FRONT,
+        top_face_on_timber1=TimberLongFace.RIGHT,
+    ))
+
+
+@pattern("basic_joints/L_shaped_dadoed_and_rebated_scarf_joint/oblong_timbers",
+         name={"en": "L-shaped dadoed and rebated scarf on oblong timbers", "ja": "箱栓継ぎ（長方形断面）"})
+def example_basic_L_shaped_dadoed_and_rebated_scarf_joint_on_oblong_timbers(position=None) -> Joint:
+    """
+    Create a basic L-shaped dadoed and rebated scarf on 3.5"x5.5" splice timbers, its scarfs showing
+    on the 5.5" front face and the 3.5" upward face.
+    """
+    return cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(replace(
+        create_canonical_example_splice_joint_timbers(position, timber_size=create_v2(inches(11, 2), inches(7, 2))),
+        front_face_on_timber1=TimberLongFace.FRONT,
+        top_face_on_timber1=TimberLongFace.RIGHT,
+    ))
+
+
 @pattern("basic_joints/stub_tenoned_scarf_joint", name={"en": "Stub tenoned scarf", "ja": "台持ち継ぎ"})
 def example_basic_stub_tenoned_scarf_joint(position=None) -> Joint:
     """
@@ -656,6 +699,11 @@ def rectangular_tenon() -> Joint:
 @pattern("basic_joints/round_mortise_and_tenon/angled", name={"en": "Angled round mortise and tenon", "ja": "斜めの丸枘差し"})
 def round_tenon() -> Joint:
     return cut_basic_round_mortise_and_tenon_joint(_angled_butt())
+
+
+@pattern("basic_joints/round_mortise_and_tenon/face_aligned", name={"en": "Face-aligned round mortise and tenon", "ja": "面を揃えた丸枘差し"})
+def example_basic_round_mortise_and_tenon_joint() -> Joint:
+    return cut_basic_round_mortise_and_tenon_joint(create_canonical_example_butt_joint_timbers())
 
 
 @pattern("basic_joints/dovetail_corner_joint/through", name={"en": "Through dovetail", "ja": "通し蟻組み"}, kiwari=DOVETAIL_LAYOUT)

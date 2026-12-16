@@ -225,3 +225,37 @@ def test_the_basic_version_is_sized_from_the_front_and_top_faces_widths(monkeypa
         timber1=timbers.timber1, timber2=timbers.timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM))
     # Front face FRONT, top face RIGHT: the front face is W wide and the top face H.
     assert seen == dict(scarf_length=2 * H, rebated_shoulder_depth=W / 7, rebated_shoulder_width=W / 6, dado_depth=W / 7)
+
+
+def _square_pair(size2=None, shift=0):
+    size = create_v2(inches(5), inches(5))
+    timber1 = create_timber(length=inches(40), size=size, bottom_position=create_v3(-inches(40), 0, 0),
+                            length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="timber1")
+    timber2 = create_timber(length=inches(40), size=size2 if size2 is not None else size, bottom_position=create_v3(0, shift, 0),
+                            length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="timber2")
+    return SpliceJointTimberArrangement(timber1=timber1, timber2=timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM,
+                                        front_face_on_timber1=TimberLongFace.FRONT)
+
+
+def test_hako_kakushi_tsugi_is_the_same_cut_on_square_timbers():
+    arrangement = _square_pair()
+    sizes = dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH)
+    hako = cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement, **sizes)
+    assert hako == CUT(arrangement, **sizes)
+    basic = cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement)
+    assert basic == cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement)
+
+
+@pytest.mark.parametrize("arrangement, message", [
+    (lambda: Scarf().joint and SpliceJointTimberArrangement(
+        timber1=Scarf().timber1, timber2=Scarf().timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM,
+        front_face_on_timber1=TimberLongFace.FRONT), "square"),
+    (lambda: _square_pair(size2=create_v2(inches(5), inches(6))), "matched"),
+    (lambda: _square_pair(shift=inches(1)), "coaxial"),
+], ids=["not square", "not matched", "not coaxial"])
+def test_hako_kakushi_tsugi_wants_coaxial_matched_square_timbers(arrangement, message):
+    for cut in (lambda a: cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(
+                    a, rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH),
+                cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers):
+        with pytest.raises(KumikiArrangementError, match=message):
+            cut(arrangement())

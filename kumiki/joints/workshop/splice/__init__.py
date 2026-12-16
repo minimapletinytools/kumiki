@@ -66,6 +66,9 @@ from .blind_dadoed_and_rebated_scarf_joint import (
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
     cut_practice_隠し金輪継ぎ_on_aligned_timbers,
     cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers,
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
+    cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers,
+    cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers,
 )
 from .stub_tenoned_scarf_joint import (
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
@@ -77,8 +80,18 @@ from .four_sided_dovetail_splice_joint import (
     cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers,
     cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers,
 )
+from .l_shaped_dadoed_and_rebated_scarf_joint import (
+    cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
+    cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
+    cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers,
+    cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers,
+)
 
 __all__ = [
+    "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers",
+    "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers",
+    "cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers",
     "cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers",
     "cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers",
     "cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers",
@@ -88,6 +101,9 @@ __all__ = [
     "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
     "cut_practice_隠し金輪継ぎ_on_aligned_timbers",
     "cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers",
+    "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
+    "cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers",
+    "cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers",
     "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers",
     "cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers",
