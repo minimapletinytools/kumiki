@@ -2043,6 +2043,13 @@ class SpliceJointTimberArrangement:
                 return "Timbers must be matched (the same cross-section)"
         return None
 
+    def check_square(self) -> Optional[str]:
+        """Return None if both timbers have a square cross-section, else an error message."""
+        for timber in (self.timber1, self.timber2):
+            if not safe_equality_test(timber.size[0], timber.size[1]):
+                return "Timbers must be square (the same width and height)"
+        return None
+
     def check_timbers_intersect(self) -> Optional[str]:
         """Return None if the timbers, extended past their ends, overlap, else an error message."""
         return _check_timbers_intersect(self.timber1, "timber1", True, self.timber2, "timber2", True)

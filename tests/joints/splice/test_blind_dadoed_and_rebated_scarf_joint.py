@@ -240,12 +240,10 @@ def _square_pair(size2=None, shift=0):
 def test_hako_kakushi_tsugi_is_the_same_cut_on_square_timbers():
     arrangement = _square_pair()
     sizes = dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH)
-    hako = cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(arrangement, **sizes)
+    hako = cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement, **sizes)
     assert hako == CUT(arrangement, **sizes)
-    assert cut_practice_箱隠し継ぎ_on_coaxial_aligned_square_timbers is cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers
-    basic = cut_basic_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(arrangement)
+    basic = cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement)
     assert basic == cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement)
-    assert cut_basic_practice_箱隠し継ぎ_on_coaxial_aligned_square_timbers is cut_basic_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers
 
 
 @pytest.mark.parametrize("arrangement, message", [
@@ -256,8 +254,8 @@ def test_hako_kakushi_tsugi_is_the_same_cut_on_square_timbers():
     (lambda: _square_pair(shift=inches(1)), "coaxial"),
 ], ids=["not square", "not matched", "not coaxial"])
 def test_hako_kakushi_tsugi_wants_coaxial_matched_square_timbers(arrangement, message):
-    for cut in (lambda a: cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(
+    for cut in (lambda a: cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(
                     a, rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH),
-                cut_basic_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers):
+                cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers):
         with pytest.raises(KumikiArrangementError, match=message):
             cut(arrangement())

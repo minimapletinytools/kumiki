@@ -932,7 +932,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "dc20965fd93dae8c7494737aa0369a5e63b2e2dfa8e5e4d379ef2c5f500814b6",
+      "sha256": "e835aab6b1031921854ba66d8b65657f2f70c8daa28e06399e016b9d72c32be4",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -8182,7 +8182,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-15T00:22:49.600080+00:00",
+  "generated_at": "2026-12-16T03:56:23.785771+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

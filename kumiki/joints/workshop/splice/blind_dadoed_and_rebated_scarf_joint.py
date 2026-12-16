@@ -228,16 +228,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     ))
 
 
-def check_coaxial_and_square(arrangement: SpliceJointTimberArrangement) -> Optional[str]:
-    """Return None if the timbers are coaxial, matched and square in section, else an error message."""
-    error = arrangement.check_coaxial_and_matched()
-    if error is not None:
-        return error
-    width, height = arrangement.timber1.size[0], arrangement.timber1.size[1]
-    return None if safe_equality_test(width, height) else "Timbers must be square in section"
-
-
-def cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(
+def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
     arrangement: SpliceJointTimberArrangement,
     rebated_shoulder_depth: Numeric,
     scarf_length: Numeric,
@@ -248,12 +239,13 @@ def cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(
     top_dado_width: Optional[Numeric] = None,
 ) -> Joint:
     """
-    Creates a hako kakushi tsugi (箱隠し継ぎ): the blind dadoed and rebated scarf joint on square timbers.
+    Creates a blind dadoed and rebated scarf joint (箱隠し継ぎ / Hako Kakushi Tsugi) on square timbers.
 
     The same cut and arguments as `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`;
     the timbers must also share a centerline and a square cross-section.
     """
-    arrangement_check(check_coaxial_and_square(arrangement), arrangement)
+    arrangement_check(arrangement.check_coaxial_and_matched(), arrangement)
+    arrangement_check(arrangement.check_square(), arrangement)
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         arrangement, rebated_shoulder_depth, scarf_length, dado_depth, joint_center_relative_to_timber1_end,
         middle_cut_lateral_offset, rebated_shoulder_width, top_dado_width,
@@ -261,6 +253,7 @@ def cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers(
 
 
 # Aliases for Japanese joint functions
-cut_practice_箱隠し継ぎ_on_coaxial_aligned_square_timbers = cut_practice_hako_kakushi_tsugi_on_coaxial_aligned_square_timbers
+cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
+cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
 cut_practice_隠し金輪継ぎ_on_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
 cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
