@@ -15,13 +15,16 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Assembly plans: a frame is taken apart by stages written in its code, `frame.with_assembly([AssemblyStage(...), ...])`, in
   disassembly order. A stage names the timbers that leave (`members`, each on its own; `units`, each set as one rigid whole),
   by glob on their names or with `members_named` / `members_tagged`. Each stage's motions are solved from the joints at every
-  build; a stage that cannot be done is reported with the joints that hold it. `move=AssemblyStageMove(...)` gives a motion by
-  hand (`force=True` to skip its check), `distance` gives room, and every member of a stage travels the same distance.
+  build; a stage that cannot be done is reported with the joints that hold it. `moves=[AssemblyMotion...]` gives slides and turns by
+  hand, for the stage or for one `AssemblyUnit`; `override` says how far they are checked (`AssemblyOverride.GUIDE`, all joints;
+  `REPLACE_JOINTS`, all but the ones named in `joints`; `UNCHECKED`, none). `distance` gives room, and every member of a stage
+  travels the same distance.
 - `try_frame_stage(frame, stage)` solves one stage after the frame's own plan without adding it, and
   `kumiki.assembly.propose_stages` works out a plan, or the rest of one.
 - `Joint.assembly`: how a joint comes apart, for one that takes more than one move. `StatedAssembly` writes it as named states
   with the steps out of each (`StatedStep`), in the local frame of a reference member; `AssemblyMotion` is a slide, a turn or a
-  screw. Joints that author `assembly_freedom` need no change.
+  screw. `joint.with_assembly(...)` sets it on a joint a cut function returned. Joints that author `assembly_freedom` need no
+  change.
 - `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
   with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also
   `cut_basic_practice_...`, the aliases `cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers` and

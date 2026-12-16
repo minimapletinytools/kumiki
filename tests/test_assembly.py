@@ -11,7 +11,8 @@ from kumiki.assembly import (
     AssemblyMotion,
     AssemblyMove,
     AssemblyStage,
-    AssemblyStageMove,
+    AssemblyOverride,
+    AssemblyUnit,
     FreedomAssembly,
     StatedAssembly,
     StatedStep,
@@ -216,12 +217,15 @@ def test_one_pull_unlocks_a_different_move_than_another():
     assert [by[2][0] for _, by in moves(solution)] == [(1, 0, 0), (0, 0, 1)]
 
 
+def two_step(reference, mover, first):
+    """A joint whose mover slides `first` along X, which lets it lift out."""
+    return StatedAssembly(reference=reference, states={
+        "assembled": [StatedStep(mover, AssemblyMotion.slide_along(X, first), to="loose")],
+        "loose": [StatedStep(mover, AssemblyMotion.slide_along(Z, 0.1), to="apart", leaves=True)]})
+
+
 def test_exact_steps_of_two_joints_must_agree():
     members = [member(1, "a", size=9), member(2, "b"), member(3, "c", size=9)]
-    def two_step(reference, mover, first):
-        return StatedAssembly(reference=reference, states={
-            "assembled": [StatedStep(mover, AssemblyMotion.slide_along(X, first), to="loose")],
-            "loose": [StatedStep(mover, AssemblyMotion.slide_along(Z, 0.1), to="apart", leaves=True)]})
     joints = [AssemblyJoint("left", {"a": 1, "b": 2}, two_step("a", "b", 0.02)),
               AssemblyJoint("right", {"c": 3, "b": 2}, two_step("c", "b", 0.03))]
     solution = solve_assembly(members, joints, [AssemblyStage("b", members="b")])
@@ -230,19 +234,101 @@ def test_exact_steps_of_two_joints_must_agree():
     assert not solve_assembly(members, joints, [AssemblyStage("b", members="b")]).problems
 
 
-def test_a_move_given_by_hand_is_checked_unless_forced():
+def by_hand(*moves, **more):
+    return AssemblyStage("beam", members="beam", moves=moves, **more)
+
+
+# 🐪
+def test_moves_written_by_hand_guide_the_solver_and_are_checked():
     members, joints = post_and_beam()
-    good = solve_assembly(members, joints, [AssemblyStage("beam", members="beam", move=AssemblyStageMove(Z, 0.4))])
+    good = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(Z, 0.4))])
     assert not good.problems and moves(good) == [("beam", {2: ((0, 0, 1), 0.4)})]
-    short = solve_assembly(members, joints, [AssemblyStage("beam", members="beam", move=AssemblyStageMove(Z, 0.05))])
-    assert "0.1 is needed" in short.problems[0].message
-    wrong = solve_assembly(members, joints, [AssemblyStage("beam", members="beam", move=AssemblyStageMove(X))])
+    # A slide of no distance goes as far as the joint asks.
+    solved = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(Z, 0))])
+    assert not solved.problems and moves(solved) == [("beam", {2: ((0, 0, 1), 0.1)})]
+    short = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(Z, 0.05))])
+    assert "must go at least 0.1" in short.problems[0].message
+    wrong = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(X, 0.3))])
     assert "not allowed by joint 'tenon'" in wrong.problems[0].message
-    forced = solve_assembly(members, joints, [
-        AssemblyStage("beam", members="beam", move=AssemblyStageMove(X, 0.3), force=True)])
-    assert not forced.problems and moves(forced) == [("beam", {2: ((1, 0, 0), 0.3)})]
-    with pytest.raises(ValueError, match="force needs a move"):
-        AssemblyStage("beam", members="beam", force=True)
+
+
+def test_moves_written_by_hand_choose_between_a_joints_ways():
+    """The lid can lift or slide; the search would lift it, and the moves say slide."""
+    members = [member(1, "box", size=9), member(2, "beam")]
+    joints = [AssemblyJoint("lid", {"box": 1, "beam": 2}, pull("box", beam=[(Z, 0.1), (X, 0.5)]))]
+    assert moves(solve_assembly(members, joints, [AssemblyStage("beam", members="beam")])) == [("beam", {2: ((0, 0, 1), 0.1)})]
+    assert moves(solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(X, 0))])) == [("beam", {2: ((1, 0, 0), 0.5)})]
+
+
+def test_several_moves_by_hand_are_taken_in_order():
+    members = [member(1, "post", size=9), member(2, "beam")]
+    joints = [AssemblyJoint("scarf", {"post": 1, "beam": 2}, two_step("post", "beam", 0.02))]
+    stage = by_hand(AssemblyMotion.slide_along(X, 0), AssemblyMotion.slide_along(Z, 0.3))
+    solution = solve_assembly(members, joints, [stage])
+    assert not solution.problems
+    assert moves(solution) == [("beam", {2: ((1, 0, 0), 0.02)}), ("beam", {2: ((0, 0, 1), 0.3)})]
+    # A step that does not leave must go exactly its distance.
+    off = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(X, 0.05), AssemblyMotion.slide_along(Z, 0.3))])
+    assert "must go exactly 0.02" in off.problems[0].message
+
+
+def plate_on_two_posts():
+    """A beam (2) tenoned down onto a post (1) and pegged sideways into a wall (3): held both ways."""
+    members = [member(1, "post", size=9), member(2, "beam"), member(3, "wall", size=8)]
+    joints = [AssemblyJoint("tenon", {"post": 1, "beam": 2}, pull("post", beam=(Z, 0.1))),
+              AssemblyJoint("housing", {"wall": 3, "beam": 2}, pull("wall", beam=(X, 0.2)))]
+    return members, joints
+
+
+# 🐪
+def test_replacing_joints_stops_asking_them_and_still_asks_the_others():
+    members, joints = plate_on_two_posts()
+    lift = AssemblyMotion.slide_along(Z, 0.4)
+    assert "not allowed by joint 'housing'" in solve_assembly(members, joints, [by_hand(lift)]).problems[0].message
+    replaced = solve_assembly(members, joints, [
+        by_hand(lift, override=AssemblyOverride.REPLACE_JOINTS, joints=["hous*"])])
+    assert not replaced.problems and moves(replaced) == [("beam", {2: ((0, 0, 1), 0.4)})]
+    # The joint that is still asked refuses a move it does not allow.
+    refused = solve_assembly(members, joints, [
+        by_hand(AssemblyMotion.slide_along(Y, 0.4), override=AssemblyOverride.REPLACE_JOINTS, joints=["hous*"])])
+    assert "not allowed by joint 'tenon'" in refused.problems[0].message
+
+
+def test_replacing_a_joint_that_does_not_hold_the_unit_is_a_problem():
+    members, joints = plate_on_two_posts()
+    solution = solve_assembly(members, joints, [
+        by_hand(AssemblyMotion.slide_along(Z, 0.4), override=AssemblyOverride.REPLACE_JOINTS, joints=["peak"])])
+    assert "no joint holding it is named 'peak'" in solution.problems[0].message
+
+
+def test_unchecked_moves_ask_no_joint():
+    members, joints = plate_on_two_posts()
+    solution = solve_assembly(members, joints, [
+        by_hand(AssemblyMotion.slide_along(Y, 0.3), override=AssemblyOverride.UNCHECKED)])
+    assert not solution.problems and moves(solution) == [("beam", {2: ((0, 1, 0), 0.3)})]
+    # The beam is out of both joints: nothing is left joined.
+    assert not solution.warnings
+
+
+def test_a_unit_can_have_its_own_moves():
+    members, joints = rafters()
+    names = [m.name for m in members if m.name != "plate"]
+    stage = AssemblyStage("rafters", uniform=False, units=[
+        AssemblyUnit(names[0], moves=[AssemblyMotion.slide_along(Z, 0.7)]), names[1]])
+    solution = solve_assembly(members, joints, [stage])
+    assert not solution.problems
+    distances = sorted(round(float(m.distance), 6) for step in solution.steps for m in step.movements)
+    assert distances[-1] == 0.7 and distances[0] < 0.7
+
+
+def test_an_override_must_be_written_whole():
+    lift = AssemblyMotion.slide_along(Z, 1)
+    with pytest.raises(ValueError, match="needs moves"):
+        AssemblyStage("beam", members="beam", override=AssemblyOverride.UNCHECKED)
+    with pytest.raises(ValueError, match="joints are named with override REPLACE_JOINTS"):
+        AssemblyStage("beam", members="beam", moves=[lift], override=AssemblyOverride.REPLACE_JOINTS)
+    with pytest.raises(ValueError, match="joints are named with override REPLACE_JOINTS"):
+        AssemblyUnit("beam", moves=[lift], joints=["tenon"])
 
 
 def test_a_member_that_cannot_leave_is_taken_out_so_the_rest_is_still_checked():

@@ -24,7 +24,8 @@ from .assembly import (
     JointAssembly,
     AssemblyMotion,
     AssemblyMove,
-    AssemblyStageMove,
+    AssemblyOverride,
+    AssemblyUnit,
     StatedAssembly,
     StatedStep,
     members_matching,
@@ -2783,6 +2784,10 @@ class Joint:
     # How the joint comes apart, when that takes more than each member's own assembly_freedom can
     # say. Its keys are the cuttings' and accessories' keys. None: the members' freedoms are used.
     assembly: Optional[JointAssembly] = field(default=None, compare=False)
+
+    def with_assembly(self, assembly: Optional[JointAssembly]) -> 'Joint':
+        """Return this joint coming apart as `assembly` says, in place of its members' freedoms."""
+        return replace(self, assembly=assembly)
 
     def __post_init__(self) -> None:
         # A cutting that removes nothing contributes no CSG node, so a joint

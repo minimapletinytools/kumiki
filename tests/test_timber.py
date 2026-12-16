@@ -2162,7 +2162,7 @@ class TestJointAssembly:
 
         for direction, distance in ((create_v3(0, 0, 1), 4), (create_v3(1, 0, 0), 2)):
             solution = solve_frame_assembly(frame.with_assembly([
-                AssemblyStage("a", members="post", move=AssemblyStageMove(direction))]))
+                AssemblyStage("a", members="post", moves=[AssemblyMotion.slide_along(direction, 0)])]))
             assert solution is not None and not solution.problems
             assert [(m.member_key, float(m.distance)) for m in solution.steps[0].movements] == [
                 (timber_a.ticket.kumiki_id, float(distance))]

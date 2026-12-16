@@ -16,6 +16,7 @@ slides and turns about a fixed axis: a move that does both at once is skipped wi
 import math
 from collections import deque
 from dataclasses import dataclass, field, replace
+from enum import Enum
 from fnmatch import fnmatchcase
 from typing import (
     Callable, Dict, FrozenSet, Hashable, Iterable, List, Mapping, Optional, Protocol, Sequence, Set, Tuple, Union,
@@ -343,12 +344,48 @@ def members_tagged(*tags: str) -> Selector:
     return lambda member: bool(wanted.intersection(member.tags))
 
 
-@dataclass(frozen=True)
-class AssemblyStageMove:
-    """A stage's motion given by hand: a world direction, and a distance or None for the solved one."""
+class AssemblyOverride(Enum):
+    """How far moves written by hand are checked against the joints holding the unit.
 
-    direction: Direction3D
-    distance: Optional[Numeric] = None
+    GUIDE: every joint must allow each move. The moves only choose the way.
+    REPLACE_JOINTS: the joints named are not asked, as if the moves were their freedoms, and are
+        parted afterwards. Every other joint must allow each move.
+    UNCHECKED: no joint is asked. The unit goes as written and is out of every joint.
+    """
+
+    GUIDE = "guide"
+    REPLACE_JOINTS = "replace_joints"
+    UNCHECKED = "unchecked"
+
+
+def _check_override(what: str, moves: Sequence[AssemblyMotion], override: AssemblyOverride, joints: Sequence[str]) -> None:
+    if override is not AssemblyOverride.GUIDE and not moves:
+        raise ValueError(f"{what}: override {override.name} needs moves to take")
+    if (override is AssemblyOverride.REPLACE_JOINTS) != bool(joints):
+        raise ValueError(f"{what}: joints are named with override REPLACE_JOINTS, and only with it")
+    if isinstance(joints, str):
+        raise ValueError(f"{what}: joints is a list of name patterns, not one string")
+
+
+@dataclass(frozen=True)
+class AssemblyUnit:
+    """One rigid set of timbers in a stage, with its own moves written by hand.
+
+    Attributes:
+        members: The timbers of the unit.
+        moves: Its slides and turns in order, in world space. Empty: the stage's, or solved.
+            A slide of no distance goes as far as the joints ask.
+        override: How far `moves` are checked.
+        joints: Glob patterns on joint names, for REPLACE_JOINTS.
+    """
+
+    members: Selection
+    moves: Sequence[AssemblyMotion] = ()
+    override: AssemblyOverride = AssemblyOverride.GUIDE
+    joints: Sequence[str] = ()
+
+    def __post_init__(self) -> None:
+        _check_override("AssemblyUnit", self.moves, self.override, self.joints)
 
 
 @dataclass(frozen=True)
@@ -358,9 +395,12 @@ class AssemblyStage:
     Attributes:
         name: Shown on the timeline and in messages.
         members: Timbers that each leave on their own.
-        units: Sets of timbers that each leave as one rigid whole, staying joined within.
-        move: A motion given by hand, in place of the solved one. It is checked like a solved one.
-        force: Take `move` without checking it.
+        units: Sets of timbers that each leave as one rigid whole, staying joined within. An
+            AssemblyUnit gives a set its own moves.
+        moves: Slides and turns written by hand, in world space, taken by every unit in place of
+            solved ones. A slide of no distance goes as far as the joints ask.
+        override: How far `moves` are checked.
+        joints: Glob patterns on joint names, for REPLACE_JOINTS.
         uniform: Stretch every unit's last slide to the longest in the stage.
         distance: How far each unit's last slide goes, when that is further than its joints need:
             room to see the stage apart.
@@ -371,15 +411,15 @@ class AssemblyStage:
 
     name: str
     members: Selection = ()
-    units: Sequence[Selection] = ()
-    move: Optional[AssemblyStageMove] = None
-    force: bool = False
+    units: Sequence[Union[Selection, AssemblyUnit]] = ()
+    moves: Sequence[AssemblyMotion] = ()
+    override: AssemblyOverride = AssemblyOverride.GUIDE
+    joints: Sequence[str] = ()
     uniform: bool = True
     distance: Optional[Numeric] = None
 
     def __post_init__(self) -> None:
-        if self.force and self.move is None:
-            raise ValueError(f"AssemblyStage {self.name!r}: force needs a move to force")
+        _check_override(f"AssemblyStage {self.name!r}", self.moves, self.override, self.joints)
 
 
 # ============================================================================
@@ -818,6 +858,20 @@ def _describe_block(world: _World, held: Sequence[int], sims: Dict[int, _Sim], u
     return tuple(lines)
 
 
+def _written(world: _World, stage: AssemblyStage, unit: FrozenSet[int],
+             ) -> Tuple[Sequence[AssemblyMotion], AssemblyOverride, Sequence[str]]:
+    """Return the moves written by hand for `unit`: its own AssemblyUnit's, or else the stage's."""
+    members = [world.members[key] for key in unit]
+    for entry in stage.units:
+        if isinstance(entry, AssemblyUnit) and entry.moves and _resolve(entry.members, members):
+            return entry.moves, entry.override, entry.joints
+    return stage.moves, stage.override, stage.joints
+
+
+def _has_written(stage: AssemblyStage) -> bool:
+    return bool(stage.moves) or any(isinstance(entry, AssemblyUnit) and entry.moves for entry in stage.units)
+
+
 def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage_of: Mapping[int, str],
                 trial: bool = False) -> _Path:
     """Find how `unit` leaves everything that stays, and take it out of `world`, solved or not.
@@ -851,30 +905,56 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
     popped: List[Tuple[int, _Float3, float]] = []
     _pop_all(world, held, sims, unit, popped, gone)
 
-    if stage.move is not None:
-        direction = _float3(safe_normalize_vector(stage.move.direction))
-        given = None if stage.move.distance is None else _number(stage.move.distance)
-        result, blocker = _try_motion(world, held, sims, unit, gone, direction)
-        if stage.force or (result is None and blocker is None):
-            # Forced, or held by nothing: it goes as it was told to.
-            distance = given if given is not None else (result[0] if result is not None else 0.0)
-            return finish(_Path(unit, popped, [(direction, distance, False, None)] if distance > 0 else []), sims, gone)
-        if result is None:
-            assert blocker is not None
-            problem = AssemblyProblem(
-                stage.name, f"{names}: the stage's move {_direction_text(direction)} is not allowed by joint "
-                f"'{world.joints[blocker].name}'", _describe_block(world, held, sims, unit, gone, stage_of))
-            return stuck(problem)
-        distance, exact, after = result
-        if given is not None and given < distance - 1e-9:
-            problem = AssemblyProblem(stage.name, f"{names}: the stage's move is {given:.4g} long, and {distance:.4g} is needed")
-            return stuck(problem)
-        if not free(after, gone):
-            problem = AssemblyProblem(stage.name, f"{names}: the stage's move {_direction_text(direction)} does not free it",
-                                      _describe_block(world, held, after, unit, gone, stage_of))
-            return stuck(problem)
-        return finish(_Path(unit, popped, [(direction, distance if exact or given is None else given, exact, None)]),
-                      after, gone)
+    moves, override, patterns = _written(world, stage, unit)
+    if moves:
+        if override is AssemblyOverride.UNCHECKED:
+            replaced = list(held)
+        else:
+            replaced = [index for index in held if world.holds(index, sims[index], unit, gone)
+                        and any(fnmatchcase(world.joints[index].name, pattern) for pattern in patterns)]
+            if patterns and not replaced:
+                return stuck(AssemblyProblem(
+                    stage.name, f"{names}: no joint holding it is named " + " or ".join(repr(p) for p in patterns),
+                    _describe_block(world, held, sims, unit, gone, stage_of)))
+        checked = [index for index in held if index not in replaced]
+        now, moved, legs = sims, None, []
+        for motion in moves:
+            slide, turn = _number(motion.slide), _number(motion.turn)
+            turns = abs(turn) > _ZERO_EPSILON
+            if turns and (abs(slide) > _ZERO_EPSILON or motion.axis_position is None):
+                return stuck(AssemblyProblem(stage.name, f"{names}: a move that turns and slides at once, or turns "
+                                             "about no point, is not supported yet"))
+            direction = _float3(safe_normalize_vector(motion.axis_direction))
+            pivot = _float3(motion.axis_position) if turns and motion.axis_position is not None else None
+            given = abs(turn) if turns else slide
+            if turns and turn < 0:
+                direction = _scale3(direction, -1.0)
+            result, blocker = _try_motion(world, checked, now, unit, gone, direction, pivot, moved)
+            if result is None and blocker is not None:
+                return stuck(AssemblyProblem(
+                    stage.name, f"{names}: the move {_way_text(direction, given, pivot)} is not allowed by joint "
+                    f"'{world.joints[blocker].name}'", _describe_block(world, held, now, unit, gone, stage_of)))
+            amount, exact = given, False
+            if result is not None:
+                needed, exact, now = result
+                if given > _ZERO_EPSILON and (given < needed - 1e-9 or (exact and given > needed + 1e-9)):
+                    return stuck(AssemblyProblem(
+                        stage.name, f"{names}: the move {_way_text(direction, given, pivot)} must go "
+                        + (f"exactly {needed:.4g}" if exact else f"at least {needed:.4g}")))
+                amount = needed if exact else max(needed, given)
+            if amount > _ZERO_EPSILON:
+                legs.append((direction, amount, exact, pivot))
+                moved = _then(moved or _UNMOVED, _leg_pose(direction, amount, pivot))
+            _pop_all(world, held, now, unit, popped, gone, moved)
+        # A joint that was not asked is parted by the moves.
+        now = dict(now)
+        for index in replaced:
+            state, left = now[index]
+            now[index] = (state, left | {key for key, member in world.joints[index].members.items() if member in unit})
+        if not free(now, gone):
+            return stuck(AssemblyProblem(stage.name, f"{names}: the moves written for it do not free it",
+                                         _describe_block(world, held, now, unit, gone, stage_of)))
+        return finish(_Path(unit, popped, legs), now, gone)
 
     # Breadth first over lists of slides and turns, shortest first.
     start: Tuple[Dict[int, _Sim], Set[int], List[Tuple[int, _Float3, float]], List[_Leg], Optional[_Pose]] = (
@@ -1196,7 +1276,8 @@ def _stage_units(stage: AssemblyStage, free: Sequence[AssemblyMember]) -> List[F
     """Return the stage's units as member keys: each of `units`, then each of `members` alone."""
     units: List[FrozenSet[int]] = []
     taken: Set[int] = set()
-    for selection in stage.units:
+    for entry in stage.units:
+        selection = entry.members if isinstance(entry, AssemblyUnit) else entry
         keys = frozenset(member.key for member in _resolve(selection, free) if member.key not in taken)
         if keys:
             units.append(keys)
@@ -1259,12 +1340,12 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
                     progressed = True
         if not waiting or rounds >= _MAX_ROUNDS_TOGETHER:
             break
-        unlocking = None if stage.force else _unlock(world, waiting, stage, stage_of)
+        unlocking = _unlock(world, waiting, stage, stage_of)
         if unlocking is not None:
             found.append(unlocking)
             rounds += 1
             continue
-        if len(waiting) < 2 or stage.move is not None:
+        if len(waiting) < 2 or _has_written(stage):
             break
         together = _solve_together(world, waiting, gang=rounds)
         if together is None:
