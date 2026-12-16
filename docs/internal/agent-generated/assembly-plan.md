@@ -41,6 +41,8 @@ AssemblyMove(mover="tenon", axes=(AssemblyMotion.slide_along(pull_local, tenon_l
   works). The first version allows exactly one. Several moves from the same state are independent
   choices.
 - `leaves` says the mover is out of the joint at full travel.
+- `runs_free` says the mover may go any amount that way and the joint stays as it is: a piece that
+  may turn in place.
 
 `AssemblyMotion` is one class for a slide, a turn and a screw: an axis, a distance along it and an angle
 about it, both reached at full travel. Full travel is where the joint must be asked again. Motions
@@ -50,7 +52,8 @@ are in the reference member's local frame, so they follow the joint when its tim
 
 1. **Flat freedoms** (`FreedomAssembly`). What every joint authors today: `assembly_freedom` on each
    cutting and accessory, with a suborder that puts locking accessories first. Its state is the set
-   of members that have left. Nothing in the joint functions had to change.
+   of members that have left. Nothing in the joint functions had to change. A turn a joint permits
+   but is never freed by (`freed_after_angle=None`) becomes a `runs_free` move.
 2. **An authored table** (`StatedAssembly`). Named states, each listing the steps out of it. This is
    how a multi-step joint is written, and how one pull unlocks a different move than another:
 
@@ -92,17 +95,30 @@ Stages are in disassembly order. A stage names the timbers that leave in it:
 Everything outside the stage that has not left yet stays put. For each unit, in the stage's order:
 
 1. Accessories that lock its joints leave first, whenever a joint offers them.
-2. Search for the shortest list of slides that separates the unit from everything that stays. A
-   slide is allowed when every joint still holding the unit offers that direction. A step that does
-   not leave must travel exactly its distance; a leaving step may travel further.
+2. Search for the shortest list of slides and turns that separates the unit from everything that
+   stays. One is allowed when every joint still holding the unit offers it: the same direction for
+   a slide, the same axis line for a turn. A step that does not leave must travel exactly its
+   amount; a leaving step may travel further.
 3. If there is no such list, the stage has a problem naming the joint and what is on its other side.
 
 Units of one stage that share no joint move at the same time. Ones that do share a joint move one
 after another, unless they take the same path.
 
+### Unlocking moves
+
+When a unit cannot leave, the solver looks for one move of a timber on the other side of a joint
+holding it: a key piece. Every joint holding that timber must allow the move, the timber must still
+be joined to something afterwards, and the unit must then be able to leave. The timber may be
+outside the stage; it moves and stays. This only arises with moves that do not leave: a table's
+step, or a `runs_free` turn.
+
+`hidden_structures/actually_kumiki/luban_lock_2.py` is the example: 'x' turns a quarter about its
+cylinder, which lets 'y' slide out. Its X-Y joint is an authored table, since the turn does not part
+the two.
+
 ### Moving several at once
 
-When no unit left in a stage can leave on its own, the solver looks for one motion of all of them
+When that fails too, the solver looks for one motion of all the units left in the stage
 together. Each unit gets its own velocity, and every joint between two of them, or between one and
 what stays, must either part along a way it allows or not move at all. It tries, in order:
 
@@ -131,11 +147,11 @@ proposed, and is also where an agent starts.
 
 ## An example
 
-`patterns/structures/tinyhouse120.py` is taken apart in 18 stages: the roof timber by timber, then each wall
-slid out whole and taken apart. One stage is forced: the rafter pairs' peak joint only declares
+`patterns/structures/tinyhouse120.py` is taken apart in 16 stages: the roof timber by timber, then the front
+and back walls slid out whole, away from each other by the same distance, and taken apart. One stage is forced: the rafter pairs' peak joint only declares
 slides in the roof's plane.
 
-![The tiny house part way through its plan](assembly-plan-tinyhouse.png)
+![The tiny house part way through an earlier plan, with only the front wall slid out](assembly-plan-tinyhouse.png)
 
 ## Working on a plan
 
@@ -149,9 +165,12 @@ An agent's loop: pick a group, try it, read the blockers, fix the group, write t
 ## Left out of the first version
 
 - Moves with several axes, and stopping partway along a move.
-- A motion at once through joints that need more than one move: only steps that leave are used.
-- Turns and screws in the solver. `AssemblyMotion` carries them; a move that turns is skipped with a warning.
+- A motion at once through joints that need more than one move, or by turning: only slides that
+  leave are used.
+- Screws: a move that turns and slides at once is skipped with a warning.
+- More than one unlocking move in a row, and an unlocking move of several timbers at once.
+- A move that changes no joint: a unit cannot turn freely first to line up a later slide.
 - Computed joint assemblies, and pieces that block each other with no joint between them.
 - Collision checking of the paths.
 - Agent tools in Kigumi for `try_stage`; today that is a Python call.
-- Joint functions authoring tables: every joint still authors flat freedoms.
+- Joint functions authoring tables: every joint function still authors flat freedoms.

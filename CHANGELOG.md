@@ -42,13 +42,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Changed
 - The disassembly solver is replaced. A frame with no assembly plan gets a proposed one: round after round, every timber that
   can leave does, and timbers that can only leave together are moved at once, straight out from their middle where that works.
-  It no longer solves turns: the three-piece Luban lock example does not come apart. The tiny house
-  (`patterns/structures/tinyhouse120.py`) has a plan as an example.
+  It solves slides and turns about a fixed axis, and moves a timber that stays (a key piece) when that lets another leave. The
+  tiny house (`patterns/structures/tinyhouse120.py`) has a plan as an example.
 
 #### Removed
 - `Joint.with_order`: the order members leave in is the frame's assembly plan. `Ordering.order` is unused; `suborder` still puts
   locking accessories first within a joint.
-- From `kumiki.assembly`: `JointMemberSpec`, `AssemblyFailure`, `MemberRotation` and `AxisAlignedBoundingBox`. `AssemblyMember`,
+- From `kumiki.assembly`: `JointMemberSpec`, `AssemblyFailure` and `AxisAlignedBoundingBox`. `AssemblyMember`,
   `AssemblyJoint` and `solve_assembly` take the new model's arguments.
 
 ### kigumi

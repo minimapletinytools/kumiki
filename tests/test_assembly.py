@@ -285,13 +285,110 @@ def test_members_left_joined_and_joints_that_say_nothing_are_warned_of():
     assert any(warning.startswith("in no stage, and still joined") and "girt" in warning for warning in solution.warnings)
 
 
-def test_a_turn_is_skipped_with_a_warning():
+def turns(solution):
+    """Return every turn as (member key, axis, point on the axis, radians)."""
+    return [(m.member_key, tuple(round(float(x), 6) for x in m.rotation.axis_direction),
+             tuple(round(float(x), 6) for x in m.rotation.axis_position), round(float(m.rotation.angle), 6))
+            for step in solution.steps for m in step.movements if m.rotation is not None]
+
+
+# 🐪
+def test_a_member_turns_out_of_its_joint():
     members = [member(1, "box", size=9), member(2, "lid")]
-    assembly = FreedomAssembly(reference="box", freedoms={"lid": (AssemblyMotion.turn_about(create_v3(0, 0, 0), Z, 1.0),)})
+    assembly = FreedomAssembly(reference="box", freedoms={"lid": (AssemblyMotion.turn_about(create_v3(0, 2, 0), Z, 1.0),)})
+    solution = solve_assembly(members, [AssemblyJoint("lid", {"box": 1, "lid": 2}, assembly)],
+                              [AssemblyStage("lid", members="lid", distance=5)])
+    assert not solution.problems and not solution.warnings
+    # A turn is never stretched, and has no distance.
+    assert turns(solution) == [(2, (0, 0, 1), (0, 2, 0), 1.0)]
+    assert moves(solution) == [("lid", {2: ((0, 0, 1), 0)})]
+
+
+def test_a_turn_follows_its_reference_member():
+    """The axis is in the reference member's frame: turned a quarter about Z, and sat at (10, 0, 0)."""
+    quarter = Matrix([[0, -1, 0], [1, 0, 0], [0, 0, 1]])
+    members = [member(1, "box", size=9, orientation=quarter, origin=create_v3(10, 0, 0)), member(2, "lid")]
+    assembly = FreedomAssembly(reference="box", freedoms={"lid": (AssemblyMotion.turn_about(create_v3(1, 0, 0), X, -0.5),)})
+    solution = solve_assembly(members, [AssemblyJoint("lid", {"box": 1, "lid": 2}, assembly)])
+    # A turn the other way is a turn about the opposite axis.
+    assert turns(solution) == [(2, (0, -1, 0), (10, 1, 0), 0.5)]
+
+
+def test_a_turn_and_a_slide_must_agree_like_two_slides():
+    """One joint lets the lid turn out and another only lets it slide: neither frees it."""
+    members = [member(1, "box", size=9), member(2, "lid"), member(3, "catch")]
+    hinge = FreedomAssembly(reference="box", freedoms={"lid": (AssemblyMotion.turn_about(create_v3(0, 0, 0), Z, 1.0),)})
+    joints = [AssemblyJoint("hinge", {"box": 1, "lid": 2}, hinge),
+              AssemblyJoint("catch", {"catch": 3, "lid": 2}, pull("catch", lid=(X, 1)))]
+    solution = solve_assembly(members, joints, [AssemblyStage("lid", members="lid")])
+    assert "lid cannot leave" in solution.problems[0].message
+    assert any("a turn about (0, 0, 1)" in line for line in solution.problems[0].diagnostics)
+
+
+def test_a_screw_is_skipped_with_a_warning():
+    members = [member(1, "box", size=9), member(2, "lid")]
+    assembly = FreedomAssembly(reference="box", freedoms={"lid": (AssemblyMotion.screw(create_v3(0, 0, 0), Z, 1, 1.0),)})
     solution = solve_assembly(members, [AssemblyJoint("lid", {"box": 1, "lid": 2}, assembly)],
                               [AssemblyStage("lid", members="lid")])
     assert "lid cannot leave" in solution.problems[0].message
-    assert any("a move that turns is not supported yet" in warning for warning in solution.warnings)
+    assert any("turns and slides at once" in warning for warning in solution.warnings)
+
+
+def key_lock():
+    """A bolt (2) that slides out of a case (1) only once a key (3) has turned a quarter in the case.
+
+    The key's turn does not part it from the bolt; the case lets the key turn freely and never go.
+    """
+    axis = create_v3(0, 0, 0)
+    members = [member(1, "case", size=9), member(2, "bolt", size=2), member(3, "key", size=1)]
+    joints = [
+        AssemblyJoint("bolt in case", {"case": 1, "bolt": 2}, pull("case", bolt=(X, 1))),
+        AssemblyJoint("key on bolt", {"key": 3, "bolt": 2}, StatedAssembly(reference="bolt", states={
+            "assembled": [StatedStep("key", AssemblyMotion.turn_about(axis, Z, 1.5), to="turned")],
+            "turned": [StatedStep("bolt", AssemblyMotion.slide_along(X, 0.5), to="apart", leaves=True)],
+        })),
+        AssemblyJoint("key in case", {"case": 1, "key": 3}, FreedomAssembly(
+            reference="case", freedoms={}, permitted={"key": (AssemblyMotion.turn_about(axis, Z, 1),)})),
+    ]
+    return members, joints
+
+
+# 🐪
+def test_a_timber_that_stays_moves_to_let_another_leave():
+    members, joints = key_lock()
+    solution = solve_assembly(members, joints, [AssemblyStage("bolt", members="bolt")])
+    assert not solution.problems
+    # The key turns by exactly what its joint with the bolt asks, then the bolt slides out.
+    assert turns(solution) == [(3, (0, 0, 1), (0, 0, 0), 1.5)]
+    assert [sorted(m.member_key for m in step.movements) for step in solution.steps] == [[3], [2]]
+    assert moves(solution)[1] == ("bolt", {2: ((1, 0, 0), 1)})
+
+
+def test_a_proposed_plan_uses_an_unlocking_move():
+    members, joints = key_lock()
+    solution = solve_assembly(members, joints)
+    assert solution.proposed and taken(solution.stages[0], members) == ["bolt"]
+    assert turns(solution) == [(3, (0, 0, 1), (0, 0, 0), 1.5)]
+    # The case never lets the key go, and says so.
+    assert [problem.message for problem in solution.problems] == ["no plan could be proposed for: case, key"]
+
+
+def test_a_move_no_other_joint_allows_unlocks_nothing():
+    """Without the case letting the key turn, the key is stuck and so is the bolt."""
+    members, joints = key_lock()
+    solution = solve_assembly(members, joints[:2] + [AssemblyJoint("key in case", {"case": 1, "key": 3}, pull("case", key=(Z, 1)))],
+                              [AssemblyStage("bolt", members="bolt")])
+    assert "bolt cannot leave" in solution.problems[0].message
+    assert not turns(solution)
+
+
+def test_a_frame_no_plan_can_be_proposed_for_says_what_holds_each_timber():
+    members = [member(1, "a"), member(2, "b")]
+    joints = [AssemblyJoint("up", {"a": 1, "b": 2}, pull("a", b=(Z, 1))),
+              AssemblyJoint("across", {"a": 1, "b": 2}, pull("a", b=(X, 1)))]
+    solution = solve_assembly(members, joints)
+    assert solution.problems[0].message == "no plan could be proposed for: a, b"
+    assert any(line.startswith("b: joint 'up' with a") for line in solution.problems[0].diagnostics)
 
 
 def test_a_move_with_several_axes_is_refused():

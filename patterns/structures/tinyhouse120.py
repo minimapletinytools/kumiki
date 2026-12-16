@@ -1571,8 +1571,8 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
     )
     frame = replace(frame, footprints=[footprint])
 
-    # Taken apart from the roof down. The walls form a ring no single timber can leave, so each
-    # wall slides out whole and is taken apart afterwards.
+    # Taken apart from the roof down. The walls form a ring no single timber can leave, so the front
+    # and back walls slide out whole, away from each other, and are taken apart afterwards.
     back_rafter_direction = rafters[1].get_length_direction_global()
     off_the_seats = create_v3(scalar(0), -back_rafter_direction[2], back_rafter_direction[1])
     if off_the_seats[2] < 0:
@@ -1591,10 +1591,8 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
         AssemblyStage("upper studs", members="* Upper Stud *", distance=feet(1)),
         AssemblyStage("loft beams", members="Loft Beam *", distance=feet(1)),
         AssemblyStage("floor joists", members="Floor Joist ?", distance=feet(1)),
-        AssemblyStage("front wall", units=[["Front*", "Mid-Height Front Beam"]], distance=feet(3)),
-        AssemblyStage("long floor joists", members="Floor Joist FM*", distance=feet(1)),
-        AssemblyStage("side walls", distance=feet(2),
-                      units=[["Left*", "Mid-Height Left Beam"], ["Right*", "Mid-Height Right Beam"]]),
+        AssemblyStage("front and back walls", distance=feet(3),
+                      units=[["Front*", "Mid-Height Front Beam"], ["Back*", "Mid-Height Back Beam"]]),
         AssemblyStage("corner posts", members="*Corner Post", distance=feet(1)),
         AssemblyStage("mid-height beams", members="Mid-Height * Beam", distance=feet(1)),
         AssemblyStage("lower studs", members="* Lower Stud *", distance=feet(1, 2)),

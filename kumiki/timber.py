@@ -3296,6 +3296,7 @@ def _assembly_graph(frame: Frame) -> Optional[Tuple[List[AssemblyMember], List[A
                 tags=tuple(tag.name for tag in timber.ticket.tags),
                 size=timber.length * timber.size[0] * timber.size[1],
                 orientation=timber.transform.orientation.matrix,
+                origin=timber.transform.position,
             )
         return key
 
@@ -3350,6 +3351,15 @@ def _assembly_graph(frame: Frame) -> Optional[Tuple[List[AssemblyMember], List[A
                     for key, given in freedoms.items()
                 },
                 suborders=suborders,
+                # A turn the joint allows but is never freed by: any amount, and it stays joined.
+                permitted={
+                    key: tuple(
+                        AssemblyMotion.turn_about(reference.transform.global_to_local(dof.axis_position),
+                                                  to_local * dof.axis_direction, 1)
+                        for freedom in given for dof in freedom.rotations if dof.freed_after_angle is None
+                    )
+                    for key, given in freedoms.items()
+                },
             )
         assembly_joints.append(AssemblyJoint(name=name, members=keys, assembly=assembly))
     return list(members.values()), assembly_joints

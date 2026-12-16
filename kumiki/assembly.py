@@ -10,7 +10,7 @@ This module knows nothing of timbers: it works on AssemblyMember and AssemblyJoi
 depends only on kumiki.rule. ``solve_frame_assembly`` in timber.py turns a Frame into them.
 
 The solver trusts what the joints declare and checks no collisions. Its first version handles
-slides only: a move that turns is skipped with a warning.
+slides and turns about a fixed axis: a move that does both at once is skipped with a warning.
 """
 
 import math
@@ -36,6 +36,8 @@ from kumiki.rule import (
 _PARALLEL_DOT_TOLERANCE = 1e-6
 # Lengths below this are zero.
 _ZERO_EPSILON = 1e-9
+# Two turn axes further apart than this are different axes.
+_SAME_AXIS_TOLERANCE = 1e-6
 # The longest list of slides searched for one unit.
 _MAX_SLIDES = 6
 
@@ -159,6 +161,8 @@ class AssemblyMove:
         mover: The joint's own key for the member that moves.
         axes: The motions the move spans. Exactly one for now; several will mean any combination.
         leaves: At full travel the mover is out of the joint.
+        runs_free: The mover may go any amount this way and the joint stays as it is. The motion's
+            amounts then give only its sense.
         token: The joint's own note of which move this is. The solver passes it back untouched.
     """
 
@@ -166,6 +170,7 @@ class AssemblyMove:
     axes: Tuple[AssemblyMotion, ...]
     leaves: bool = False
     token: Hashable = None
+    runs_free: bool = False
 
     def __post_init__(self) -> None:
         if len(self.axes) != 1:
@@ -203,25 +208,28 @@ class FreedomAssembly:
     # Per member key, its ways out, in the reference's local frame.
     freedoms: Mapping[str, Tuple[AssemblyMotion, ...]]
     suborders: Mapping[str, int] = field(default_factory=dict)
+    # Per member key, the ways it may move without leaving: any amount, and the joint is unchanged.
+    permitted: Mapping[str, Tuple[AssemblyMotion, ...]] = field(default_factory=dict)
 
     def start(self) -> State:
         return frozenset()
 
     def moves_at(self, state: State) -> Sequence[AssemblyMove]:
         assert isinstance(state, frozenset)
-        waiting = [key for key, motions in self.freedoms.items() if motions and key not in state]
+        waiting = [key for key in {**self.freedoms, **self.permitted}
+                   if key not in state and (self.freedoms.get(key) or self.permitted.get(key))]
         if not waiting:
             return ()
         first = min(self.suborders.get(key, 0) for key in waiting)
+        now = [key for key in waiting if self.suborders.get(key, 0) == first]
         return tuple(
-            AssemblyMove(mover=key, axes=(motion,), leaves=True)
-            for key in waiting if self.suborders.get(key, 0) == first
-            for motion in self.freedoms[key]
+            [AssemblyMove(mover=key, axes=(motion,), leaves=True) for key in now for motion in self.freedoms.get(key, ())]
+            + [AssemblyMove(mover=key, axes=(motion,), runs_free=True) for key in now for motion in self.permitted.get(key, ())]
         )
 
     def after(self, state: State, move: AssemblyMove) -> State:
         assert isinstance(state, frozenset)
-        return state | {move.mover}
+        return state | {move.mover} if move.leaves else state
 
 
 @dataclass(frozen=True)
@@ -281,6 +289,7 @@ class AssemblyMember:
         tags: Names a stage can select it by.
         size: Its volume. The largest member stays when a proposed stage could take them all.
         orientation: Its local axes in world space, as columns. None is the identity.
+        origin: Where its local frame sits in world space. None is the world's origin.
         rides_with: The member it moves with, for an accessory its joint says nothing about.
     """
 
@@ -292,6 +301,7 @@ class AssemblyMember:
     size: Numeric = 0
     orientation: Optional[Matrix] = None
     rides_with: Optional[int] = None
+    origin: Optional[V3] = None
 
 
 @dataclass(frozen=True)
@@ -378,20 +388,29 @@ class AssemblyStage:
 
 
 @dataclass(frozen=True)
+class MemberRotation:
+    """A right-handed turn by ``angle`` radians about an axis in world space."""
+
+    axis_position: V3
+    axis_direction: Direction3D
+    angle: Numeric
+
+
+@dataclass(frozen=True)
 class MemberMovement:
     """One member's movement within one step.
 
     ``exact`` movements must not be scaled: they are part of how a joint comes apart. The others
-    may be stretched by a consumer's spacing multiplier.
+    may be stretched by a consumer's spacing multiplier. A turn has ``rotation`` set and no distance.
     """
 
     member_key: int
     direction: Direction3D
     distance: Numeric
     exact: bool = False
-    # Read by consumers written for the earlier solver: nothing is dragged, and nothing turns yet.
+    # Read by consumers written for the earlier solver: nothing is dragged.
     dragged: bool = False
-    rotation: None = None
+    rotation: Optional[MemberRotation] = None
 
 
 @dataclass(frozen=True)
@@ -426,11 +445,16 @@ class AssemblyProblem:
 
 @dataclass(frozen=True)
 class UnitResult:
-    """What one unit of a stage does: its slides in order, or why it cannot leave."""
+    """What one unit of a stage does: its slides in order, or why it cannot leave.
+
+    A turn is listed in ``turns`` as (point on the axis, axis, radians). A timber that only moves
+    to let another leave is listed as a unit of its own.
+    """
 
     members: Tuple[str, ...]
     slides: Tuple[Tuple[Direction3D, Numeric], ...]
     problem: Optional[AssemblyProblem] = None
+    turns: Tuple[Tuple[V3, Direction3D, Numeric], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -485,6 +509,56 @@ def _same_direction(a: _Float3, b: _Float3) -> bool:
     return _dot3(a, b) >= 1.0 - _PARALLEL_DOT_TOLERANCE
 
 
+def _cross3(a: _Float3, b: _Float3) -> _Float3:
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def _same_motion(a: _Float3, a_pivot: Optional[_Float3], b: _Float3, b_pivot: Optional[_Float3]) -> bool:
+    """Two slides the same way, or two turns the same way about the same line."""
+    if not _same_direction(a, b) or (a_pivot is None) != (b_pivot is None):
+        return False
+    if a_pivot is None or b_pivot is None:
+        return True
+    return _norm3(_cross3(_add3(a_pivot, _scale3(b_pivot, -1.0)), a)) < _SAME_AXIS_TOLERANCE
+
+
+# How far a member has been moved from where it was built: (rotation rows, translation).
+_Rows = Tuple[_Float3, _Float3, _Float3]
+_Pose = Tuple[_Rows, _Float3]
+_NO_TURN: _Rows = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+_UNMOVED: _Pose = (_NO_TURN, (0.0, 0.0, 0.0))
+
+
+def _rotate3(rows: _Rows, v: _Float3) -> _Float3:
+    return (_dot3(rows[0], v), _dot3(rows[1], v), _dot3(rows[2], v))
+
+
+def _leg_pose(direction: _Float3, amount: float, pivot: Optional[_Float3]) -> _Pose:
+    """The pose change of one leg: a slide by `amount`, or a turn of `amount` radians about `pivot`."""
+    if pivot is None:
+        return (_NO_TURN, _scale3(direction, amount))
+    x, y, z = direction
+    c, s = math.cos(amount), math.sin(amount)
+    k = 1.0 - c
+    rows: _Rows = ((c + x * x * k, x * y * k - z * s, x * z * k + y * s),
+                   (y * x * k + z * s, c + y * y * k, y * z * k - x * s),
+                   (z * x * k - y * s, z * y * k + x * s, c + z * z * k))
+    return (rows, _add3(pivot, _scale3(_rotate3(rows, pivot), -1.0)))
+
+
+def _then(first: _Pose, second: _Pose) -> _Pose:
+    """The pose after `first` and then `second`."""
+    columns = tuple((first[0][0][c], first[0][1][c], first[0][2][c]) for c in range(3))
+    rows = tuple(tuple(_dot3(second[0][r], columns[c]) for c in range(3)) for r in range(3))
+    return (rows, _add3(_rotate3(second[0], first[1]), second[1]))  # type: ignore[return-value]
+
+
+def _way_text(direction: _Float3, amount: float, pivot: Optional[_Float3]) -> str:
+    if pivot is None:
+        return f"{_direction_text(direction)} by {amount:.4g}"
+    return f"a turn about {_direction_text(direction)} through {_direction_text(pivot)} by {math.degrees(amount):.4g} degrees"
+
+
 def _direction_text(direction: _Float3) -> str:
     return "(" + ", ".join(f"{0.0 if abs(x) < 5e-4 else x:.3g}" for x in direction) + ")"
 
@@ -496,8 +570,11 @@ def _direction_text(direction: _Float3) -> str:
 
 # A joint as the search sees it: its state, and the keys of members out of it.
 _Sim = Tuple[State, FrozenSet[str]]
-# A slide a joint offers a unit: world direction, distance, the move, and the member key that leaves by it.
-_Offer = Tuple[_Float3, float, AssemblyMove]
+# A way a joint offers a unit, in world space: direction, amount, the move, and a point on the axis.
+# With no point it is a slide of `amount`; with one, a turn of `amount` radians about that line.
+_Offer = Tuple[_Float3, float, AssemblyMove, Optional[_Float3]]
+# One leg of a path: direction, amount, exact, and the point on the axis of a turn.
+_Leg = Tuple[_Float3, float, bool, Optional[_Float3]]
 
 
 class _World:
@@ -526,29 +603,55 @@ class _World:
                     (rows[1][0], rows[1][1], rows[1][2]),
                     (rows[2][0], rows[2][1], rows[2][2]),
                 )
+        self.origins: Dict[int, _Float3] = {
+            member.key: _float3(member.origin) for member in members if member.origin is not None
+        }
+        # How far each member has been moved. Absent is unmoved.
+        self.poses: Dict[int, _Pose] = {}
         self.warnings: List[str] = []
         self._warned: Set[str] = set()
 
     def clone(self) -> "_World":
         other = object.__new__(_World)
         other.members, other.joints, other.joints_of, other.axes = self.members, self.joints, self.joints_of, self.axes
+        other.origins = self.origins
         other.sims = list(self.sims)
         other.gone = set(self.gone)
-        other.warnings, other._warned = [], set()
+        other.poses = dict(self.poses)
+        # A warning is about the frame, so one raised while trying something still counts.
+        other.warnings, other._warned = self.warnings, self._warned
         return other
+
+    def displace(self, unit: FrozenSet[int], legs: Sequence[_Leg]) -> None:
+        """Record that `unit` has moved by `legs`."""
+        for direction, amount, _, pivot in legs:
+            step = _leg_pose(direction, amount, pivot)
+            for member in unit:
+                self.poses[member] = _then(self.poses.get(member, _UNMOVED), step)
 
     def warn_once(self, message: str) -> None:
         if message not in self._warned:
             self._warned.add(message)
             self.warnings.append(message)
 
-    def to_world(self, joint: AssemblyJoint, local: _Float3) -> _Float3:
-        """Return a direction in the joint's reference member's local frame, in world space."""
+    def placed(self, joint: AssemblyJoint, motion: AssemblyMotion, unit: FrozenSet[int],
+               moved: Optional[_Pose]) -> Tuple[_Float3, Optional[_Float3]]:
+        """Return a motion's axis in world space, and a point on it for a turn.
+
+        The motion is in the joint's reference member's local frame, so it goes where that member
+        has gone: `moved` is how far `unit` has moved in the search, on top of the world's poses.
+        """
         assert joint.assembly is not None
-        axes = self.axes.get(joint.members[joint.assembly.reference])
-        if axes is None:
-            return local
-        return (_dot3(axes[0], local), _dot3(axes[1], local), _dot3(axes[2], local))
+        reference = joint.members[joint.assembly.reference]
+        axes = self.axes.get(reference) or _NO_TURN
+        pose = self.poses.get(reference, _UNMOVED)
+        if moved is not None and reference in unit:
+            pose = _then(pose, moved)
+        direction = _rotate3(pose[0], _rotate3(axes, _float3(motion.axis_direction)))
+        if motion.axis_position is None:
+            return direction, None
+        built = _add3(self.origins.get(reference, (0.0, 0.0, 0.0)), _rotate3(axes, _float3(motion.axis_position)))
+        return direction, _add3(_rotate3(pose[0], built), pose[1])
 
     def active(self, joint_index: int, left: FrozenSet[str], gone: Set[int]) -> Set[int]:
         """Return the members still in the joint, `gone` being those that have left the frame."""
@@ -563,8 +666,9 @@ class _World:
         active = self.active(joint_index, sim[1], gone)
         return bool(active & unit) and bool(active - unit)
 
-    def offers(self, joint_index: int, sim: _Sim, unit: FrozenSet[int], gone: Set[int]) -> List[_Offer]:
-        """Return the slides the joint allows `unit`, each as the unit's own world direction."""
+    def offers(self, joint_index: int, sim: _Sim, unit: FrozenSet[int], gone: Set[int],
+               moved: Optional[_Pose] = None) -> List[_Offer]:
+        """Return the ways the joint allows `unit` to move, each as the unit's own motion in world space."""
         joint = self.joints[joint_index]
         assembly = joint.assembly
         assert assembly is not None
@@ -575,20 +679,30 @@ class _World:
             if mover is None or move.mover in sim[1] or mover in gone:
                 continue
             motion = move.axes[0]
-            if abs(_number(motion.turn)) > _ZERO_EPSILON:
-                self.warn_once(f"joint '{joint.name}': a move that turns is not supported yet, and was skipped")
+            slide, turn = _number(motion.slide), _number(motion.turn)
+            turns = abs(turn) > _ZERO_EPSILON
+            if turns and (abs(slide) > _ZERO_EPSILON or motion.axis_position is None):
+                self.warn_once(f"joint '{joint.name}': a move that turns and slides at once, or turns about no "
+                               "point, is not supported yet, and was skipped")
                 continue
-            direction = self.to_world(joint, _float3(motion.axis_direction))
-            distance = _number(motion.slide)
+            direction, pivot = self.placed(joint, motion, unit, moved)
+            amount = slide
+            if turns:
+                amount = abs(turn)
+                if turn < 0:
+                    direction = _scale3(direction, -1.0)
+            else:
+                pivot = None
             rest = active - {mover}
             if mover in unit and not rest & unit:
-                found.append((direction, distance, move))
+                found.append((direction, amount, move, pivot))
             elif mover not in unit and rest and rest <= unit and not self.members[mover].is_accessory:
-                found.append((_scale3(direction, -1.0), distance, move))
+                # The unit moving the other way is the same parting.
+                found.append((_scale3(direction, -1.0), amount, move, pivot))
         return found
 
-    def pops(self, joint_index: int, sim: _Sim, unit: FrozenSet[int],
-             gone: Set[int]) -> List[Tuple[int, _Float3, float, AssemblyMove]]:
+    def pops(self, joint_index: int, sim: _Sim, unit: FrozenSet[int], gone: Set[int],
+             moved: Optional[_Pose] = None) -> List[Tuple[int, _Float3, float, AssemblyMove]]:
         """Return the accessories the joint lets leave now: (member, world direction, distance, move)."""
         joint = self.joints[joint_index]
         assembly = joint.assembly
@@ -601,18 +715,17 @@ class _World:
             motion = move.axes[0]
             if not self.members[mover].is_accessory or not move.leaves or abs(_number(motion.turn)) > _ZERO_EPSILON:
                 continue
-            found.append((mover, self.to_world(joint, _float3(motion.axis_direction)), _number(motion.slide), move))
+            found.append((mover, self.placed(joint, motion, unit, moved)[0], _number(motion.slide), move))
         return found
 
 
 @dataclass
 class _Path:
-    """How one unit leaves: the accessories popped for it, then its slides."""
+    """How one unit leaves: the accessories popped for it, then its slides and turns."""
 
     unit: FrozenSet[int]
     pops: List[Tuple[int, _Float3, float]]
-    # (world direction, distance, exact)
-    slides: List[Tuple[_Float3, float, bool]]
+    slides: List[_Leg]
     problem: Optional[AssemblyProblem] = None
     # Units that move at once in one solved motion share a gang: their slides keep their ratio.
     gang: Optional[int] = None
@@ -624,13 +737,13 @@ def _held_joints(world: _World, unit: FrozenSet[int]) -> List[int]:
 
 
 def _pop_all(world: _World, held: Sequence[int], sims: Dict[int, _Sim], unit: FrozenSet[int],
-             popped: List[Tuple[int, _Float3, float]], gone: Set[int]) -> None:
+             popped: List[Tuple[int, _Float3, float]], gone: Set[int], moved: Optional[_Pose] = None) -> None:
     """Take every accessory the held joints let leave, until none is offered. Changes its arguments."""
     progressed = True
     while progressed:
         progressed = False
         for index in held:
-            for member, direction, distance, move in world.pops(index, sims[index], unit, gone):
+            for member, direction, distance, move in world.pops(index, sims[index], unit, gone, moved):
                 assembly = world.joints[index].assembly
                 assert assembly is not None
                 state, left = sims[index]
@@ -641,42 +754,49 @@ def _pop_all(world: _World, held: Sequence[int], sims: Dict[int, _Sim], unit: Fr
                 break
 
 
-def _try_slide(world: _World, held: Sequence[int], sims: Dict[int, _Sim], unit: FrozenSet[int], gone: Set[int],
-               direction: _Float3) -> Tuple[Optional[Tuple[float, bool, Dict[int, _Sim]]], Optional[int]]:
-    """Slide `unit` along `direction` as far as its joints ask.
+def _try_motion(world: _World, held: Sequence[int], sims: Dict[int, _Sim], unit: FrozenSet[int], gone: Set[int],
+                direction: _Float3, pivot: Optional[_Float3] = None, moved: Optional[_Pose] = None,
+                ) -> Tuple[Optional[Tuple[float, bool, Dict[int, _Sim]]], Optional[int]]:
+    """Slide `unit` along `direction`, or turn it about the line through `pivot`, as far as its joints ask.
 
-    Returns ((distance, exact, the joints afterwards), None), or (None, the joint that forbids it).
+    Returns ((amount, exact, the joints afterwards), None), or (None, the joint that forbids it).
     """
     taken: List[Tuple[int, float, AssemblyMove]] = []
     for index in held:
         if not world.holds(index, sims[index], unit, gone):
             continue
-        match = next((offer for offer in world.offers(index, sims[index], unit, gone)
-                      if _same_direction(offer[0], direction)), None)
-        if match is None:
+        matches = [offer for offer in world.offers(index, sims[index], unit, gone, moved)
+                   if _same_motion(offer[0], offer[3], direction, pivot)]
+        if not matches:
             return None, index
+        # One that changes the joint before one that only lets the unit pass.
+        match = min(matches, key=lambda offer: offer[2].runs_free)
         taken.append((index, match[1], match[2]))
     if not taken:
         return None, None
-    exact = [distance for _, distance, move in taken if not move.leaves]
+    asked = [(index, needed, move) for index, needed, move in taken if not move.runs_free]
+    if not asked:
+        # Every joint lets it pass and none is changed by it.
+        return None, taken[0][0]
+    exact = [needed for _, needed, move in asked if not move.leaves]
     if exact:
-        # A step that does not leave must go exactly its distance, and nothing may need more.
-        distance = exact[0]
-        tolerance = 1e-9 + 1e-6 * abs(distance)
-        blocker = next((index for index, needed, move in taken
-                        if (not move.leaves and abs(needed - distance) > tolerance)
-                        or (move.leaves and needed > distance + tolerance)), None)
+        # A step that does not leave must go exactly its amount, and nothing may need more.
+        amount = exact[0]
+        tolerance = 1e-9 + 1e-6 * abs(amount)
+        blocker = next((index for index, needed, move in asked
+                        if (not move.leaves and abs(needed - amount) > tolerance)
+                        or (move.leaves and needed > amount + tolerance)), None)
         if blocker is not None:
             return None, blocker
     else:
-        distance = max(needed for _, needed, _ in taken)
+        amount = max(needed for _, needed, _ in asked)
     after = dict(sims)
     for index, _, move in taken:
         assembly = world.joints[index].assembly
         assert assembly is not None
         state, left = sims[index]
         after[index] = (assembly.after(state, move), left | {move.mover} if move.leaves else left)
-    return (distance, bool(exact), after), None
+    return (amount, bool(exact), after), None
 
 
 def _describe_block(world: _World, held: Sequence[int], sims: Dict[int, _Sim], unit: FrozenSet[int], gone: Set[int],
@@ -691,10 +811,10 @@ def _describe_block(world: _World, held: Sequence[int], sims: Dict[int, _Sim], u
             for member in world.active(index, sims[index][1], gone) - unit
             if not world.members[member].is_accessory
         )
-        ways = sorted({f"{_direction_text(direction)} by {distance:.4g}"
-                       for direction, distance, _ in world.offers(index, sims[index], unit, gone)})
+        ways = sorted({_way_text(direction, amount, pivot) + (" (any amount, and it stays joined)" if move.runs_free else "")
+                       for direction, amount, move, pivot in world.offers(index, sims[index], unit, gone)})
         lines.append(f"joint '{world.joints[index].name}' with {', '.join(others) or 'an accessory'}: allows "
-                     + ("; ".join(ways) if ways else "no slide"))
+                     + ("; ".join(ways) if ways else "no move"))
     return tuple(lines)
 
 
@@ -717,6 +837,7 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
                 left = left | {key for key, member in joint.members.items() if member in unit}
             world.sims[index] = (state, left)
         world.gone = gone
+        world.displace(unit, path.slides)
         return path
 
     def stuck(problem: AssemblyProblem) -> _Path:
@@ -733,11 +854,11 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
     if stage.move is not None:
         direction = _float3(safe_normalize_vector(stage.move.direction))
         given = None if stage.move.distance is None else _number(stage.move.distance)
-        result, blocker = _try_slide(world, held, sims, unit, gone, direction)
+        result, blocker = _try_motion(world, held, sims, unit, gone, direction)
         if stage.force or (result is None and blocker is None):
             # Forced, or held by nothing: it goes as it was told to.
             distance = given if given is not None else (result[0] if result is not None else 0.0)
-            return finish(_Path(unit, popped, [(direction, distance, False)] if distance > 0 else []), sims, gone)
+            return finish(_Path(unit, popped, [(direction, distance, False, None)] if distance > 0 else []), sims, gone)
         if result is None:
             assert blocker is not None
             problem = AssemblyProblem(
@@ -752,37 +873,77 @@ def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage
             problem = AssemblyProblem(stage.name, f"{names}: the stage's move {_direction_text(direction)} does not free it",
                                       _describe_block(world, held, after, unit, gone, stage_of))
             return stuck(problem)
-        return finish(_Path(unit, popped, [(direction, distance if exact or given is None else given, exact)]), after, gone)
+        return finish(_Path(unit, popped, [(direction, distance if exact or given is None else given, exact, None)]),
+                      after, gone)
 
-    # Breadth first over lists of slides, shortest first.
-    queue = deque([(sims, gone, popped, [])])
+    # Breadth first over lists of slides and turns, shortest first.
+    start: Tuple[Dict[int, _Sim], Set[int], List[Tuple[int, _Float3, float]], List[_Leg], Optional[_Pose]] = (
+        sims, gone, popped, [], None)
+    queue = deque([start])
     seen = {tuple(sims[index] for index in held)}
     while queue:
-        now, now_gone, now_popped, slides = queue.popleft()
+        now, now_gone, now_popped, legs, moved = queue.popleft()
         if free(now, now_gone):
-            return finish(_Path(unit, now_popped, slides), now, now_gone)
-        if len(slides) >= _MAX_SLIDES:
+            return finish(_Path(unit, now_popped, legs), now, now_gone)
+        if len(legs) >= _MAX_SLIDES:
             continue
-        directions: List[_Float3] = []
+        ways: List[Tuple[_Float3, Optional[_Float3]]] = []
         for index in held:
             if world.holds(index, now[index], unit, now_gone):
-                for direction, _, _ in world.offers(index, now[index], unit, now_gone):
-                    if not any(_same_direction(direction, known) for known in directions):
-                        directions.append(direction)
-        for direction in directions:
-            result, _ = _try_slide(world, held, now, unit, now_gone, direction)
+                for direction, _, _, pivot in world.offers(index, now[index], unit, now_gone, moved):
+                    if not any(_same_motion(direction, pivot, *known) for known in ways):
+                        ways.append((direction, pivot))
+        for direction, pivot in ways:
+            result, _ = _try_motion(world, held, now, unit, now_gone, direction, pivot, moved)
             if result is None:
                 continue
-            distance, exact, after = result
+            amount, exact, after = result
+            after_moved = _then(moved or _UNMOVED, _leg_pose(direction, amount, pivot))
             after_gone, after_popped = set(now_gone), list(now_popped)
-            _pop_all(world, held, after, unit, after_popped, after_gone)
+            _pop_all(world, held, after, unit, after_popped, after_gone, after_moved)
             key = tuple(after[index] for index in held)
             if key not in seen:
                 seen.add(key)
-                queue.append((after, after_gone, after_popped, slides + [(direction, distance, exact)]))
-    problem = AssemblyProblem(stage.name, f"{names} cannot leave: no slide is allowed by every joint holding it",
+                queue.append((after, after_gone, after_popped, legs + [(direction, amount, exact, pivot)], after_moved))
+    problem = AssemblyProblem(stage.name, f"{names} cannot leave: no move is allowed by every joint holding it",
                               _describe_block(world, held, sims, unit, gone, stage_of))
     return stuck(problem)
+
+
+def _unlock(world: _World, units: Sequence[FrozenSet[int]], stage: AssemblyStage,
+            stage_of: Mapping[int, str]) -> Optional[_Path]:
+    """Make one move of a timber that stays joined, after which one of `units` can leave.
+
+    The timber is on the other side of a joint holding the unit, and every joint holding the timber
+    must allow the move. Returns the move as a path, or None with `world` untouched.
+    """
+    for unit in units:
+        for index in _held_joints(world, unit):
+            for helper in sorted(world.active(index, world.sims[index][1], world.gone) - unit):
+                if world.members[helper].is_accessory:
+                    continue
+                mover = next((other for other in units if helper in other), frozenset({helper}))
+                held = _held_joints(world, mover)
+                sims = {at: world.sims[at] for at in held}
+                for direction, _, move, pivot in world.offers(index, sims[index], mover, world.gone):
+                    if move.runs_free:
+                        continue
+                    result, _ = _try_motion(world, held, sims, mover, world.gone, direction, pivot)
+                    if result is None:
+                        continue
+                    amount, _, after = result
+                    if not any(world.holds(at, after[at], mover, world.gone) for at in held):
+                        # It would simply leave: that is a stage of its own, not an unlocking move.
+                        continue
+                    leg: _Leg = (direction, amount, True, pivot)
+                    trial = world.clone()
+                    for at, sim in after.items():
+                        trial.sims[at] = sim
+                    trial.displace(mover, [leg])
+                    if _solve_unit(trial, unit, stage, stage_of, trial=True).problem is None:
+                        world.sims, world.poses = trial.sims, trial.poses
+                        return _Path(mover, [], [leg])
+    return None
 
 
 # The most combinations of rays tried for one simultaneous move, and the most searched for uneven speeds.
@@ -899,11 +1060,12 @@ def _solve_together(world: _World, units: Sequence[FrozenSet[int]], gang: int) -
                 if key in seen:
                     continue
                 seen.add(key)
-                ways = [(direction, distance) for direction, distance, move in world.offers(index, sims[index], unit, gone)
-                        if move.leaves]
+                # Slides that leave only: a turn is made by one unit on its own.
+                ways = [(direction, distance) for direction, distance, move, pivot
+                        in world.offers(index, sims[index], unit, gone) if move.leaves and pivot is None]
                 if other >= 0:
-                    ways += [(_scale3(direction, -1.0), distance)
-                             for direction, distance, move in world.offers(index, sims[index], units[other], gone) if move.leaves]
+                    ways += [(_scale3(direction, -1.0), distance) for direction, distance, move, pivot
+                             in world.offers(index, sims[index], units[other], gone) if move.leaves and pivot is None]
                 distinct: List[Tuple[_Float3, float]] = []
                 for way in ways:
                     if not any(_same_direction(way[0], known[0]) for known in distinct):
@@ -951,8 +1113,9 @@ def _solve_together(world: _World, units: Sequence[FrozenSet[int]], gang: int) -
         for at, unit in enumerate(units):
             travel = _scale3((velocities[3 * at], velocities[3 * at + 1], velocities[3 * at + 2]), time)
             length = _norm3(travel)
-            slides = [(_scale3(travel, 1.0 / length), length, False)] if length > _ZERO_EPSILON else []
+            slides: List[_Leg] = [(_scale3(travel, 1.0 / length), length, False, None)] if length > _ZERO_EPSILON else []
             result.append(_Path(unit, popped[at], slides, gang=gang))
+            world.displace(unit, slides)
         for index, sim in sims.items():
             world.sims[index] = sim
         for at_joint in parted:
@@ -1018,7 +1181,8 @@ def _share_a_joint(world: _World, a: FrozenSet[int], b: FrozenSet[int]) -> bool:
 
 def _same_path(a: _Path, b: _Path) -> bool:
     return len(a.slides) == len(b.slides) and all(
-        _same_direction(x[0], y[0]) and x[2] == y[2] and (not x[2] or abs(x[1] - y[1]) < 1e-9)
+        _same_motion(x[0], x[3], y[0], y[3]) and x[2] == y[2]
+        and (not (x[2] or x[3] is not None) or abs(x[1] - y[1]) < 1e-9)
         for x, y in zip(a.slides, b.slides))
 
 
@@ -1044,7 +1208,17 @@ def _stage_units(stage: AssemblyStage, free: Sequence[AssemblyMember]) -> List[F
     return units
 
 
-def _movement(key: int, vector: _Float3, exact: bool) -> Optional[MemberMovement]:
+# What one member does in one beat: its slide as a vector, exact, and its turn as (direction, radians, pivot).
+_Beat = Tuple[_Float3, bool, Optional[Tuple[_Float3, float, _Float3]]]
+_STILL: _Beat = ((0.0, 0.0, 0.0), False, None)
+
+
+def _movement(key: int, beat: _Beat) -> Optional[MemberMovement]:
+    vector, exact, turn = beat
+    if turn is not None:
+        direction, angle, pivot = turn
+        return MemberMovement(member_key=key, direction=create_v3(*direction), distance=0, exact=True,
+                              rotation=MemberRotation(create_v3(*pivot), create_v3(*direction), angle))
     length = _norm3(vector)
     if length < _ZERO_EPSILON:
         return None
@@ -1066,8 +1240,9 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
         if member.rides_with is not None:
             riders.setdefault(member.rides_with, []).append(member.key)
 
-    # Each unit leaves on its own where it can, in whatever order lets it. Those that cannot are
-    # moved all at once, which may free some to leave on their own again. `found` is in solved order.
+    # Each unit leaves on its own where it can, in whatever order lets it. For those that cannot, a
+    # timber that stays is moved to let one go; failing that they are moved all at once, which may
+    # free some to leave on their own again. `found` is in solved order.
     found: List[_Path] = []
     waiting = list(units)
     rounds = 0
@@ -1082,7 +1257,14 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
                     found.append(_solve_unit(world, unit, stage, stage_of))
                     waiting.remove(unit)
                     progressed = True
-        if len(waiting) < 2 or stage.move is not None or rounds >= _MAX_ROUNDS_TOGETHER:
+        if not waiting or rounds >= _MAX_ROUNDS_TOGETHER:
+            break
+        unlocking = None if stage.force else _unlock(world, waiting, stage, stage_of)
+        if unlocking is not None:
+            found.append(unlocking)
+            rounds += 1
+            continue
+        if len(waiting) < 2 or stage.move is not None:
             break
         together = _solve_together(world, waiting, gang=rounds)
         if together is None:
@@ -1094,16 +1276,17 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
 
     # A unit's last slide may go further than its joints need, unless it is one that must be exact.
     # Units moved at once are stretched by one factor, which keeps their joints parting as solved.
-    stretchable = [path for path in found if path.slides and not path.slides[-1][2]]
+    stretchable = [path for path in found if path.slides and not path.slides[-1][2] and path.slides[-1][3] is None]
     asked = 0.0 if stage.distance is None else _number(stage.distance)
     longest = max((path.slides[-1][1] for path in stretchable), default=0.0)
     ganged = max((path.slides[-1][1] for path in stretchable if path.gang is not None), default=0.0)
     for path in stretchable:
-        direction, needed, _ = path.slides[-1]
+        direction, needed, _, _ = path.slides[-1]
         if path.gang is not None:
-            path.slides[-1] = (direction, needed * max(1.0, (asked if not stage.uniform else max(asked, longest)) / ganged), False)
+            path.slides[-1] = (direction, needed * max(1.0, (asked if not stage.uniform else max(asked, longest)) / ganged),
+                               False, None)
         else:
-            path.slides[-1] = (direction, max(asked, longest if stage.uniform else needed), False)
+            path.slides[-1] = (direction, max(asked, longest if stage.uniform else needed), False, None)
 
     # Units that share a joint go one after another, unless they take the same path or move at once.
     wave = [0] * len(found)
@@ -1114,42 +1297,43 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
                     or _same_path(found[earlier], found[later])
                 wave[later] = max(wave[later], wave[earlier] + (0 if same else 1))
 
-    beats: List[Dict[int, Tuple[_Float3, bool]]] = []
-    pops: Dict[int, Tuple[_Float3, bool]] = {}
+    beats: List[Dict[int, _Beat]] = []
+    pops: Dict[int, _Beat] = {}
     for path in found:
         for member, direction, distance in path.pops:
-            pops[member] = (_scale3(direction, distance), False)
+            pops[member] = (_scale3(direction, distance), False, None)
     if pops:
         beats.append(pops)
     for level in range(max(wave, default=-1) + 1):
         in_wave = [path for path, at in zip(found, wave) if at == level]
         for leg in range(max((len(path.slides) for path in in_wave), default=0)):
-            beat: Dict[int, Tuple[_Float3, bool]] = {}
+            beat: Dict[int, _Beat] = {}
             for path in in_wave:
                 if leg < len(path.slides):
-                    direction, distance, exact = path.slides[leg]
+                    direction, amount, exact, pivot = path.slides[leg]
+                    made: _Beat = ((_scale3(direction, amount), exact, None) if pivot is None
+                                   else ((0.0, 0.0, 0.0), True, (direction, amount, pivot)))
                     for member in path.unit:
                         for key in [member, *riders.get(member, ())]:
-                            beat[key] = (_scale3(direction, distance), exact)
+                            beat[key] = made
             if beat:
                 beats.append(beat)
 
     steps: List[AssemblyStep] = []
     popped_here = set(pops)
     for beat in beats:
-        if not anchored and in_stage:
-            moved = [vector for key, (vector, _) in beat.items() if key in in_stage]
+        if not anchored and in_stage and not any(turn is not None for _, _, turn in beat.values()):
+            moved = [vector for key, (vector, _, _) in beat.items() if key in in_stage]
             if moved:
                 mean = _scale3((sum(v[0] for v in moved), sum(v[1] for v in moved), sum(v[2] for v in moved)),
                                1.0 / len(in_stage))
                 carried = set(in_stage) | popped_here
                 for member in in_stage:
                     carried.update(riders.get(member, ()))
-                beat = {key: (_add3(beat.get(key, ((0.0, 0.0, 0.0), False))[0], _scale3(mean, -1.0)),
-                              beat.get(key, ((0.0, 0.0, 0.0), False))[1])
+                beat = {key: (_add3(beat.get(key, _STILL)[0], _scale3(mean, -1.0)), beat.get(key, _STILL)[1], None)
                         for key in carried | set(beat)}
-        movements = [made for key, (vector, exact) in sorted(beat.items())
-                     if (made := _movement(key, vector, exact)) is not None]
+        movements = [movement for key, one in sorted(beat.items())
+                     if (movement := _movement(key, one)) is not None]
         if movements:
             steps.append(AssemblyStep(stage=index, name=stage.name, substep=len(steps) + 1, movements=tuple(movements)))
     return steps, problems, found
@@ -1181,10 +1365,16 @@ def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJ
         able = [member for member in standing
                 if _solve_unit(world, frozenset({member.key}), probe, {}, trial=True).problem is None]
         if not able:
-            # None can leave on its own: all of them at once, if one motion parts them.
-            if _solve_together(world.clone(), [frozenset({member.key}) for member in standing], 0) is None:
+            # None can leave on its own. Those one move of another timber lets go, or failing that
+            # all of them at once, if one motion parts them.
+            unlocked = world.clone()
+            if _unlock(unlocked, [frozenset({member.key}) for member in standing], probe, {}) is not None:
+                able = [member for member in standing
+                        if _solve_unit(unlocked, frozenset({member.key}), probe, {}, trial=True).problem is None]
+            elif _solve_together(world.clone(), [frozenset({member.key}) for member in standing], 0) is not None:
+                able = list(standing)
+            else:
                 break
-            able = list(standing)
         else:
             # The largest timber stays put while anything else can go.
             largest = max(standing, key=lambda member: (_number(member.size), member.key))
@@ -1250,7 +1440,13 @@ def solve_assembly(
     if held and not proposed:
         warnings.append("in no stage, and still joined to each other: " + ", ".join(held))
     elif len(held) > 1:
-        problems.append(AssemblyProblem(None, "no plan could be proposed for: " + ", ".join(held)))
+        blocks: List[str] = []
+        for member in _timbers_held(world):
+            unit = frozenset({member.key})
+            joints_held = _held_joints(world, unit)
+            blocks.extend(f"{member.name}: {line}" for line in _describe_block(
+                world, joints_held, {at: world.sims[at] for at in joints_held}, unit, world.gone, {}))
+        problems.append(AssemblyProblem(None, "no plan could be proposed for: " + ", ".join(held), tuple(blocks)))
     return AssemblySolution(steps=tuple(steps), warnings=tuple(warnings), problems=tuple(problems),
                             stages=tuple(plan), proposed=proposed)
 
@@ -1266,8 +1462,10 @@ def try_stage(
     return [
         UnitResult(
             members=tuple(sorted(world.members[key].name for key in path.unit)),
-            slides=tuple((create_v3(*direction), distance) for direction, distance, _ in path.slides),
+            slides=tuple((create_v3(*direction), amount) for direction, amount, _, pivot in path.slides if pivot is None),
             problem=path.problem,
+            turns=tuple((create_v3(*pivot), create_v3(*direction), amount)
+                        for direction, amount, _, pivot in path.slides if pivot is not None),
         )
         for path in (paths_of[len(earlier)] if len(paths_of) > len(earlier) else [])
     ]
