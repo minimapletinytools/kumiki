@@ -2098,7 +2098,7 @@ class TestJointAssembly:
         _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True, suborders=True)
         _, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True, suborders=True)
         frame = Frame.from_joints([joint_one, joint_two], name="assembly test")
-        frame = frame.with_assembly([
+        frame = frame.with_assembly_beta([
             AssemblyStage("first", members=frame.timbers_matching("beam_one")),
             AssemblyStage("second", members=joint_two.cuttings["a"].timber),
         ])
@@ -2131,7 +2131,7 @@ class TestJointAssembly:
         _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
         _, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
         frame = Frame.from_joints([joint_one, joint_two])
-        frame = frame.with_assembly([AssemblyStage("first", members=frame.timbers_matching("beam_one"))])
+        frame = frame.with_assembly_beta([AssemblyStage("first", members=frame.timbers_matching("beam_one"))])
 
         results = try_frame_stage(frame, AssemblyStage("next", members=frame.timbers_matching("beam_*")))
 
@@ -2161,10 +2161,10 @@ class TestJointAssembly:
         stranger, _, other_joint = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
         frame = Frame.from_joints([joint_one])
         with pytest.raises(ValueError, match="names a timber that is not in this frame"):
-            frame.with_assembly([AssemblyStage("s", members=[post_one, stranger])])
+            frame.with_assembly_beta([AssemblyStage("s", members=[post_one, stranger])])
         with pytest.raises(ValueError, match="names a joint that is not in this frame"):
-            frame.with_assembly([AssemblyStage("s", members=post_one, moves=[AssemblyMotion.slide_along(create_v3(0, 0, 1), 1)],
-                                               override=AssemblyOverride.REPLACE_JOINTS, joints=other_joint)])
+            frame.with_assembly_beta([AssemblyStage("s", members=post_one, moves=[AssemblyMotion.slide_along(create_v3(0, 0, 1), 1)],
+                                               override=AssemblyOverride.PERSUADE, joints=other_joint)])
 
     def test_solve_frame_assembly_returns_none_without_freedoms(self):
         _, _, joint = self.build_joint()
@@ -2190,7 +2190,7 @@ class TestJointAssembly:
         frame = Frame.from_joints([compound], name="compound assembly")
 
         for direction, distance in ((create_v3(0, 0, 1), 4), (create_v3(1, 0, 0), 2)):
-            solution = solve_frame_assembly(frame.with_assembly([
+            solution = solve_frame_assembly(frame.with_assembly_beta([
                 AssemblyStage("a", members=timber_a, moves=[AssemblyMotion.slide_along(direction, 0)])]))
             assert solution is not None and not solution.problems
             assert [(m.member_key, float(m.distance)) for m in solution.steps[0].movements] == [

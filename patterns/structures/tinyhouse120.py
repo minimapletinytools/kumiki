@@ -1579,12 +1579,12 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
         off_the_seats = -off_the_seats
     named = frame.timbers_matching
     back_rafters, front_rafters = named("Back Rafter *"), named("Front Rafter *")
-    return frame.with_assembly([
+    return frame.with_assembly_beta([
         # Square off their seats. The tongue and fork at the peak only declares slides in the roof's
         # plane, so those joints are not asked. The seats on the plate and ridge still are.
         AssemblyStage("back rafters", members=back_rafters,
                       moves=[AssemblyMotion.slide_along(off_the_seats, feet(2))],
-                      override=AssemblyOverride.REPLACE_JOINTS,
+                      override=AssemblyOverride.PERSUADE,
                       joints=frame.joints_between(back_rafters, front_rafters)),
         AssemblyStage("front rafters", members=front_rafters, distance=feet(2)),
         AssemblyStage("ridge beam", members=named("Ridge Beam"), distance=feet(2)),

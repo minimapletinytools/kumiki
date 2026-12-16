@@ -135,7 +135,7 @@ def assembly_preview_demo(k: Optional[Kiwari] = None) -> Frame:
         ),
         mortise_into_side(back_cross, TimberEnd.BOTTOM, left_side),
     ]
-    return Frame.from_joints(joints, name="Assembly Preview Demo").with_assembly([
+    return Frame.from_joints(joints, name="Assembly Preview Demo").with_assembly_beta([
         AssemblyStage("right side", units=[[right_side, brace]]),
         AssemblyStage("front cross", members=front_cross),
         AssemblyStage("back cross", members=back_cross),

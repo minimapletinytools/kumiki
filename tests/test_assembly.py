@@ -291,18 +291,18 @@ def test_replacing_joints_stops_asking_them_and_still_asks_the_others():
     lift = AssemblyMotion.slide_along(Z, 0.4)
     assert "not allowed by joint 'housing'" in solve_assembly(members, joints, [by_hand(lift)]).problems[0].message
     replaced = solve_assembly(members, joints, [
-        by_hand(lift, override=AssemblyOverride.REPLACE_JOINTS, joints=[joints[1]])])
+        by_hand(lift, override=AssemblyOverride.PERSUADE, joints=[joints[1]])])
     assert not replaced.problems and moves(replaced) == [("beam", {2: ((0, 0, 1), 0.4)})]
     # The joint that is still asked refuses a move it does not allow.
     refused = solve_assembly(members, joints, [
-        by_hand(AssemblyMotion.slide_along(Y, 0.4), override=AssemblyOverride.REPLACE_JOINTS, joints=[joints[1]])])
+        by_hand(AssemblyMotion.slide_along(Y, 0.4), override=AssemblyOverride.PERSUADE, joints=[joints[1]])])
     assert "not allowed by joint 'tenon'" in refused.problems[0].message
 
 
 def test_replacing_a_joint_that_does_not_hold_the_unit_is_a_problem():
     members, joints = plate_on_two_posts()
     solution = solve_assembly(members, joints, [
-        by_hand(AssemblyMotion.slide_along(Z, 0.4), override=AssemblyOverride.REPLACE_JOINTS, joints=joints[2])])
+        by_hand(AssemblyMotion.slide_along(Z, 0.4), override=AssemblyOverride.PERSUADE, joints=joints[2])])
     assert "none of the joints given to replace holds it" in solution.problems[0].message
 
 
@@ -329,9 +329,9 @@ def test_an_override_must_be_written_whole():
     lift = AssemblyMotion.slide_along(Z, 1)
     with pytest.raises(ValueError, match="needs moves"):
         AssemblyStage("beam", members=[2], override=AssemblyOverride.UNCHECKED)
-    with pytest.raises(ValueError, match="joints are given with override REPLACE_JOINTS"):
-        AssemblyStage("beam", members=[2], moves=[lift], override=AssemblyOverride.REPLACE_JOINTS)
-    with pytest.raises(ValueError, match="joints are given with override REPLACE_JOINTS"):
+    with pytest.raises(ValueError, match="joints are given with override PERSUADE"):
+        AssemblyStage("beam", members=[2], moves=[lift], override=AssemblyOverride.PERSUADE)
+    with pytest.raises(ValueError, match="joints are given with override PERSUADE"):
         AssemblyUnit([2], moves=[lift], joints=[10])
 
 
@@ -383,7 +383,7 @@ def test_a_stage_naming_what_is_not_in_the_frame_is_a_problem():
     members, joints = plate_on_two_posts()
     solution = solve_assembly(members, joints, [
         AssemblyStage("beam", members=[2, 77], moves=[AssemblyMotion.slide_along(Z, 1)],
-                      override=AssemblyOverride.REPLACE_JOINTS, joints=[11, 78])])
+                      override=AssemblyOverride.PERSUADE, joints=[11, 78])])
     assert [problem.message for problem in solution.problems] == [
         "1 of the stage's timbers are not timbers of this frame", "1 of the stage's joints are not joints of this frame"]
 

@@ -2784,7 +2784,7 @@ class Joint:
     # say. Its keys are the cuttings' and accessories' keys. None: the members' freedoms are used.
     assembly: Optional[JointAssembly] = field(default=None, compare=False)
 
-    def with_assembly(self, assembly: Optional[JointAssembly]) -> 'Joint':
+    def with_assembly_beta(self, assembly: Optional[JointAssembly]) -> 'Joint':
         """Return this joint coming apart as `assembly` says, in place of its members' freedoms."""
         return replace(self, assembly=assembly)
 
@@ -2945,7 +2945,7 @@ class Frame:
                             f"of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame. Get handles "
                             "from this frame's cut timbers, not from another build.")
 
-    def with_assembly(self, stages: Iterable[AssemblyStage]) -> 'Frame':
+    def with_assembly_beta(self, stages: Iterable[AssemblyStage]) -> 'Frame':
         """Return this frame taken apart by `stages`, in disassembly order, in place of any it had.
 
         Raises:

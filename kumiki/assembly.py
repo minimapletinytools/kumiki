@@ -370,21 +370,21 @@ class AssemblyOverride(Enum):
     """How far moves written by hand are checked against the joints holding the unit.
 
     GUIDE: every joint must allow each move. The moves only choose the way.
-    REPLACE_JOINTS: the joints named are not asked, as if the moves were their freedoms, and are
+    PERSUADE: the joints named are not asked, as if the moves were their freedoms, and are
         parted afterwards. Every other joint must allow each move.
     UNCHECKED: no joint is asked. The unit goes as written and is out of every joint.
     """
 
     GUIDE = "guide"
-    REPLACE_JOINTS = "replace_joints"
+    PERSUADE = "persuade"
     UNCHECKED = "unchecked"
 
 
 def _check_override(what: str, moves: Sequence[AssemblyMotion], override: AssemblyOverride, joints: Sequence[str]) -> None:
     if override is not AssemblyOverride.GUIDE and not moves:
         raise ValueError(f"{what}: override {override.name} needs moves to take")
-    if (override is AssemblyOverride.REPLACE_JOINTS) != bool(reference_keys(joints)):
-        raise ValueError(f"{what}: joints are given with override REPLACE_JOINTS, and only with it")
+    if (override is AssemblyOverride.PERSUADE) != bool(reference_keys(joints)):
+        raise ValueError(f"{what}: joints are given with override PERSUADE, and only with it")
 
 
 @dataclass(frozen=True)
@@ -396,7 +396,7 @@ class AssemblyUnit:
         moves: Its slides and turns in order, in world space. Empty: the stage's, or solved.
             A slide of no distance goes as far as the joints ask.
         override: How far `moves` are checked.
-        joints: The joints REPLACE_JOINTS does not ask.
+        joints: The joints PERSUADE does not ask.
     """
 
     members: References
@@ -422,7 +422,7 @@ class AssemblyStage:
         moves: Slides and turns written by hand, in world space, taken by every unit in place of
             solved ones. A slide of no distance goes as far as the joints ask.
         override: How far `moves` are checked.
-        joints: The joints REPLACE_JOINTS does not ask.
+        joints: The joints PERSUADE does not ask.
         uniform: Stretch every unit's last slide to the longest in the stage.
         distance: How far each unit's last slide goes, when that is further than its joints need:
             room to see the stage apart.

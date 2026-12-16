@@ -74,7 +74,7 @@ state of every joint it is in.
 ## Assembly plan
 
 ```python
-frame.with_assembly([
+frame.with_assembly_beta([
     AssemblyStage("rafters", members=rafters),
     AssemblyStage("bents",   units=[bent_1, bent_2]),
     AssemblyStage("posts",   members=frame.timbers_tagged("post"), moves=[AssemblyMotion.slide_along(create_v3(0, 0, -1), 0)]),
@@ -94,7 +94,7 @@ timbers and joints up for a plan written away from the variables:
 | `joints_between(timbers, others)` | joints that cut one of each |
 
 A timber is known by its ticket, so a reference still holds after the timber has been cut.
-`with_assembly` refuses a plan that names a timber or joint the frame does not have.
+`with_assembly_beta` refuses a plan that names a timber or joint the frame does not have.
 
 - `members`: each one leaves on its own.
 - `units`: each entry is one rigid set, which moves as a whole and stays joined within itself.
@@ -111,13 +111,13 @@ timbers its own. `override` says how far they are checked:
 | `AssemblyOverride` | The joints holding the unit |
 |---|---|
 | `GUIDE` (the default) | All must allow each move. The moves only choose the way, for example which branch of a joint. |
-| `REPLACE_JOINTS` | Those given in `joints` are not asked, as if the moves were their freedoms, and are parted afterwards. The rest must allow each move. |
+| `PERSUADE` | Those given in `joints` are not asked, as if the moves were their freedoms, and are parted afterwards. The rest must allow each move. |
 | `UNCHECKED` | None is asked. The unit goes as written and is out of every joint. |
 
 ```python
 AssemblyStage("back rafters", members=back_rafters,
               moves=[AssemblyMotion.slide_along(off_the_seats, feet(2))],
-              override=AssemblyOverride.REPLACE_JOINTS,
+              override=AssemblyOverride.PERSUADE,
               joints=frame.joints_between(back_rafters, front_rafters))
 ```
 
@@ -126,7 +126,7 @@ not leave and is not exactly its amount, is a problem. If none of the joints
 given holds the unit, that is a problem too.
 
 To change what one joint allows for every plan, give the joint itself an assembly:
-`joint.with_assembly(StatedAssembly(...))`.
+`joint.with_assembly_beta(StatedAssembly(...))`.
 
 ### Solving a stage
 
