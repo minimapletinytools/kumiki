@@ -106,3 +106,26 @@ A first attempt sized the tenon in the leg's own axes, which is deprecated and t
 of the legs, since the legs at different corners face different ways. Sizing it relative to the joint fixed that.
 
 Checked as before: it builds with no warnings and no two timbers intersect.
+
+## 7
+
+> lest try something funny, put a brace between the front right leg and front plalte ,and back left leg and back plate. the brace should be at 60 degrees (more vertical than horizontal) and held in with a mortise and tenon joint the plate should be 4mm thinner than the legs and also make the legs 4mm thinner than the top plate so there is a cliff wher ethey meet.
+
+| Asked for | What was built |
+|---|---|
+| A brace from the front right leg to the front plate, and from the back left leg to the back plate | Two braces placed with `join_timbers`, each leaning in towards the middle of the table |
+| 60 degrees, more vertical than horizontal | 60 degrees from horizontal |
+| Mortise and tenon | A 3/4 inch tenon at each end, `cut_mortise_and_tenon_joint_on_plane_aligned_timbers` |
+| Legs 4 mm thinner than the plate | Legs are 2 1/2 inches less 4 mm, square. The plates are centred on them, so the step is 2 mm on each side |
+| "the plate should be 4mm thinner than the legs" | Read as the brace: it is 4 mm thinner than the leg, again 2 mm each side. The plate cannot be both thinner and thicker than the legs |
+
+Two things were moved to make room on the leg, which the prompt did not ask for. A brace this steep covers 2 1/2
+inches of the leg's height, and the girt and the splice left only 1 1/2 between them:
+
+- the girts are 1/2 inch lower, centred 2 1/2 inches up;
+- the leg splices are 1 inch higher, now from about 6 3/4 to 11 1/2 inches.
+
+The basic mortise and tenon was tried first. On a brace it sizes the tenon along the brace's own direction, which ran
+it deep into the leg and into the girt's tenon. The intersection check caught it, and the tenon is now a set 3/4 inch.
+
+Checked as before: it builds with no warnings and no two of the 23 timbers intersect.

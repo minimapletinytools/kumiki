@@ -15,13 +15,17 @@ a four-sided gooseneck (shiho kama tsugi). Plates, girts and rafters are placed 
 with `attach_face_aligned_timber`; the top boards are `Board`s placed directly.
 
 The long plates are split between two rafters and spliced with a hakosen tsugi, its keyed faces
-turned in and down, sit on the legs
-with pegged mortise and tenons, and meet the short plates in mitered and keyed laps of three fingers. The girts go
-into the legs as nuki ends (sage kama), below the leg splices. The rafters sit a quarter of
-their height into the plates in cross laps with narrowed mouths, and run an inch past them. Each top board slides onto the rafters from
+turned in and down. They sit on the legs with pegged mortise and tenons and meet the short plates
+in mitered and keyed laps of three fingers. The girts go into the legs as nuki ends (sage kama),
+below the leg splices. Two braces at 60 degrees, placed with `join_timbers`, go into a leg and a
+plate with short tenons. The rafters sit a quarter of their height into the plates in cross laps
+with narrowed mouths, and run an inch past them. Each top board slides onto the rafters from
 outside on stopped sliding dovetails, and the two boards meet in a tongue and groove.
 
-Most joints are the basic variants, sized from their timbers. Sizes and offsets are source
+Legs are 4 mm narrower than the plates and braces 4 mm narrower than the legs, which leaves a
+step where they meet.
+
+Several joints are the basic variants, sized from their timbers. Sizes and offsets are source
 constants; it does not expose Kiwari controls.
 
 `japanese_coffee_table.md` beside this file lists the prompts it was written from.
@@ -42,16 +46,24 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     base_length = inches(40)
     base_width = inches(20)
 
-    leg_size = create_v2(inches(5, 2), inches(5, 2))
     leg_height = inches(25, 2)
-    leg_splice_height = inches(21, 2)
+    # Where the splice's goosenecks end. They reach down twice the leg's width from here.
+    leg_splice_height = inches(23, 2)
 
     plate_size = create_v2(inches(5, 2), inches(5, 2))
+    # A leg is narrower than the plate it carries, and a brace narrower than its leg: a step at each meeting.
+    reveal = mm(4)
+    leg_size = create_v2(plate_size[0] - reveal, plate_size[0] - reveal)
+    brace_size = create_v2(leg_size[0] - reveal, inches(5, 4))   # thickness, width
+    brace_angle = degrees(60)   # from horizontal
+    brace_tenon_length = inches(3, 4)
+    # Where the middle of a brace meets its leg's inside face: between the girt and the splice.
+    brace_height_on_leg = inches(21, 4)
     peg_size = mm(15)
     plate_overhang = inches(3)
 
     girt_size = create_v2(inches(2), inches(1))   # 2 tall, 1 thick
-    girt_height = inches(3)
+    girt_height = inches(5, 2)
 
     footprint = Footprint([
         create_v2(0, 0),                      # 0: front left
@@ -226,6 +238,35 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
                 shape=PegShape.SQUARE, size=peg_size,
                 peg_positions=[(tenon_length / 2, scalar(0))]),
         ))
+
+    # -- Braces: front right leg to front plate, back left leg to back plate ---------------------
+    # A brace runs from centerline to centerline, so its start on the leg's centerline is lower
+    # than where it crosses the leg's face.
+    brace_slope = tan(brace_angle)
+    brace_start_height = brace_height_on_leg - brace_slope * leg_size[0] / 2
+    brace_run = (leg_height + plate_size[1] / 2 - brace_start_height) / brace_slope
+    for lower_leg, plate_piece, toward_middle, name in (
+            (front_right_lower, front_plate_right, -1, "Front Brace"),
+            (back_left_lower, back_plate_left, 1, "Back Brace")):
+        meets_plate_at = lower_leg.get_bottom_position_global()[0] + brace_run * toward_middle
+        brace = join_timbers(
+            lower_leg, plate_piece,
+            location_on_timber1=brace_start_height,
+            location_on_timber2=meets_plate_at - plate_piece.get_bottom_position_global()[0],
+            size=brace_size,
+            orientation_width_vector=along_y,
+            ticket=TimberTicket(path=name, tags=(GenericTag("brace"),)),
+        )
+        # A short tenon at each end. The basic one follows the brace deep into the leg, where it
+        # would meet the girt's.
+        for brace_end, receiving in ((TimberEnd.BOTTOM, lower_leg), (TimberEnd.TOP, plate_piece)):
+            joints.append(cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
+                ButtJointTimberArrangement(butt_timber=brace, receiving_timber=receiving, butt_timber_end=brace_end),
+                tenon_length=brace_tenon_length,
+                tenon_width_relative_to_joint=brace_size[1] * scalar(3, 4),
+                tenon_height_relative_to_joint=brace_size[0] / 3,
+                mortise_depth=brace_tenon_length,
+            ))
 
     # -- Plate corners: mitered and keyed lap (hako aikaki shachi sen shiguchi) -------------------
     for long_half, long_end, short_plate, short_end in (
