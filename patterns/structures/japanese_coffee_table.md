@@ -45,3 +45,27 @@ key along the rafter. The boards still slide on from outside and the housings st
 
 Checked: the frame builds with no warnings, every timber is one solid, and no two timbers intersect. It was looked at
 in headless renders only, not in the Kigumi viewer.
+
+## 3
+
+> can yo ucheckout in main worktre
+
+No change to the table. The agent had been working in a separate git worktree; it checked the branch out in the
+main one so the frame could be opened there.
+
+## 4
+
+> ok a few thing,s make the table top a bit bigger/widre than the base. lessen the overlap betwene the rafters and the plates. extend the rafters by 1 inch beyond the plate.
+
+Three sizes changed, and nothing else:
+
+| Asked for | Before | After |
+|---|---|---|
+| Top bigger and wider than the base | 2 inches past the plates at the ends, 1 1/2 at the sides | 4 at the ends, 3 at the sides: 54 x 26 inches |
+| Less overlap between rafters and plates | A rafter let half its height (1 inch) into the plates | A quarter (1/2 inch), so each lap is 1/4 inch deep |
+| Rafters 1 inch beyond the plate | Rafter ends flush with the plates' outer faces | 1 inch past them, front and back |
+
+The smaller overlap raises the top by 1/2 inch, to 17 inches. The dovetails still stop 1 inch from the rafter ends,
+which now puts the end of each housing 3 inches in from the top's outer edge.
+
+Checked as before: it builds with no warnings and no two timbers intersect.

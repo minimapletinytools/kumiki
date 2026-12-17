@@ -16,8 +16,8 @@ with `attach_face_aligned_timber`; the top boards are `Board`s placed directly.
 
 The long plates are split and spliced with a kanawa tsugi under the middle rafter, sit on the legs
 with pegged mortise and tenons, and meet the short plates in mitered and keyed laps. The girts go
-into the legs as nuki ends (sage kama), below the leg splices. The rafters stand half their height
-above the plates in cross laps with narrowed mouths. Each top board slides onto the rafters from
+into the legs as nuki ends (sage kama), below the leg splices. The rafters sit a quarter of
+their height into the plates in cross laps with narrowed mouths, and run an inch past them. Each top board slides onto the rafters from
 outside on stopped sliding dovetails, and the two boards meet in a tongue and groove.
 
 Most joints are the basic variants, sized from their timbers. Sizes and offsets are source
@@ -105,18 +105,20 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
 
     # -- The short plates and the rafters run front to back, placed along the front plate -------
     rafter_size = create_v2(inches(3, 2), inches(2))   # 1 1/2 wide, 2 tall
-    # A rafter is let half its height into the plates and stands half above them.
-    rafter_rise = plate_size[1] / 2
+    # A rafter is let a quarter of its height into the plates and stands the rest above them.
+    rafter_overlap = rafter_size[1] / 4
+    rafter_rise = plate_size[1] / 2 + rafter_size[1] / 2 - rafter_overlap
+    rafter_overhang = inches(1)
     # Just inside the legs, clear of their tenons.
     rafter_gap_from_leg = inches(1, 2)
 
-    def across(distance_from_left_end: Numeric, size: V2, rise: Numeric, name: str, tag: str) -> Timber:
+    def across(distance_from_left_end: Numeric, size: V2, rise: Numeric, overhang: Numeric, name: str, tag: str) -> Timber:
         return attach_face_aligned_timber(
             original_timber=front_plate,
             size=size,
             original_timber_long_face_that_attached_timber_points_to=toward(front_plate, back_plate),
             attached_timber_length_or_target=back_plate,
-            attached_timber_stickout=Stickout.symmetric(scalar(0), StickoutReference.OUTSIDE),
+            attached_timber_stickout=Stickout.symmetric(overhang, StickoutReference.OUTSIDE),
             original_timber_end_to_measure_from_for_length_position=TimberEnd.BOTTOM,
             length_position_measurement=distance_from_left_end,
             lateral_position_measurement=-rise,   # the lateral axis points down here
@@ -124,24 +126,25 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
         )
 
     frame_length = front_plate.length
-    left_plate = across(plate_size[0] / 2, plate_size, scalar(0), "Left Plate", "plate")
-    right_plate = across(frame_length - plate_size[0] / 2, plate_size, scalar(0), "Right Plate", "plate")
+    left_plate = across(plate_size[0] / 2, plate_size, scalar(0), scalar(0), "Left Plate", "plate")
+    right_plate = across(frame_length - plate_size[0] / 2, plate_size, scalar(0), scalar(0), "Right Plate", "plate")
 
     first_rafter_position = plate_overhang + leg_size[0] + rafter_gap_from_leg + rafter_size[0] / 2
-    left_rafter = across(first_rafter_position, rafter_size, rafter_rise, "Left Rafter", "rafter")
-    middle_rafter = across(frame_length / 2, rafter_size, rafter_rise, "Middle Rafter", "rafter")
-    right_rafter = across(frame_length - first_rafter_position, rafter_size, rafter_rise, "Right Rafter", "rafter")
+    left_rafter = across(first_rafter_position, rafter_size, rafter_rise, rafter_overhang, "Left Rafter", "rafter")
+    middle_rafter = across(frame_length / 2, rafter_size, rafter_rise, rafter_overhang, "Middle Rafter", "rafter")
+    right_rafter = across(frame_length - first_rafter_position, rafter_size, rafter_rise, rafter_overhang, "Right Rafter", "rafter")
 
     # -- The two top boards run the long way, lowered onto the rafters by the dovetail's depth ----
     top_thickness = inches(7, 8)
-    top_overhang_ends = inches(2)
-    top_overhang_sides = inches(3, 2)
+    # Past the plates. The top is larger than the base all round and covers the rafter ends.
+    top_overhang_ends = inches(4)
+    top_overhang_sides = inches(3)
     dovetail_depth = inches(3, 8)
     tongue_depth = top_thickness / 3
 
     top_length = frame_length + top_overhang_ends * 2
     half_top_width = base_width / 2 + top_overhang_sides
-    rafter_top = leg_height + plate_size[1] + rafter_size[1] / 2
+    rafter_top = leg_height + plate_size[1] + rafter_size[1] - rafter_overlap
     top_centre_height = rafter_top - dovetail_depth + top_thickness / 2
     top_left_end = -plate_overhang - top_overhang_ends
     along_x, along_y = create_v3(1, 0, 0), create_v3(0, 1, 0)
