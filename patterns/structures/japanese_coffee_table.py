@@ -47,6 +47,7 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     leg_splice_height = inches(21, 2)
 
     plate_size = create_v2(inches(5, 2), inches(5, 2))
+    peg_size = mm(15)
     plate_overhang = inches(3)
 
     girt_size = create_v2(inches(2), inches(1))   # 2 tall, 1 thick
@@ -209,9 +210,22 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     # -- Legs into the long plates: pegged mortise and tenon --------------------------------------
     for upper_leg, plate_half in ((front_left_upper, front_plate_left), (front_right_upper, front_plate_right),
                                   (back_right_upper, back_plate_right), (back_left_upper, back_plate_left)):
-        joints.append(cut_basic_mortise_and_tenon_joint(
-            ButtJointTimberArrangement(butt_timber=upper_leg, receiving_timber=plate_half, butt_timber_end=TimberEnd.TOP),
-            use_peg=True))
+        # The basic tenon's proportions, written out so the peg can be sized: 3/4 of the leg along
+        # the plate, 1/3 of it across, 3/4 of the way up through the plate.
+        tenon_length = plate_size[1] * scalar(3, 4)
+        outward = -along_y if upper_leg in (front_left_upper, front_right_upper) else along_y
+        joints.append(cut_mortise_and_tenon_joint_on_face_aligned_timbers(
+            # The peg goes in through the face of the plate that looks out of the table.
+            ButtJointTimberArrangement(butt_timber=upper_leg, receiving_timber=plate_half, butt_timber_end=TimberEnd.TOP,
+                                       front_face_on_butt_timber=face_toward(upper_leg, outward)),
+            tenon_length=tenon_length,
+            tenon_width_relative_to_joint=leg_size[0] * scalar(3, 4),   # along the plate
+            tenon_height_relative_to_joint=leg_size[1] / 3,             # across it
+            mortise_depth=tenon_length,
+            peg_parameters=SimplePegParameters(
+                shape=PegShape.SQUARE, size=peg_size,
+                peg_positions=[(tenon_length / 2, scalar(0))]),
+        ))
 
     # -- Plate corners: mitered and keyed lap (hako aikaki shachi sen shiguchi) -------------------
     for long_half, long_end, short_plate, short_end in (

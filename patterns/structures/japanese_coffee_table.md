@@ -91,3 +91,18 @@ The two splices are staggered, one towards each end, so the two plates are not w
 did not ask for that.
 
 Checked as before: it builds with no warnings and no two timbers intersect.
+
+## 6
+
+> the peg on the post to plate joints should be like 15mm
+
+The four leg pegs are 15 mm square, up from about 3.5 mm. The basic mortise and tenon sizes its own peg (a sixth of
+the tenon's thinnest dimension), so the joint is now written out with
+`cut_mortise_and_tenon_joint_on_face_aligned_timbers` and the same tenon the basic variant cut: 3/4 of the leg along
+the plate, 1/3 across, 3/4 of the way up through the plate. Each peg sits at the middle of the tenon's length and
+enters through the outside face of its plate.
+
+A first attempt sized the tenon in the leg's own axes, which is deprecated and turned the tenon a quarter turn on two
+of the legs, since the legs at different corners face different ways. Sizing it relative to the joint fixed that.
+
+Checked as before: it builds with no warnings and no two timbers intersect.
