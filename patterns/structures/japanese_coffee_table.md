@@ -69,3 +69,25 @@ The smaller overlap raises the top by 1/2 inch, to 17 inches. The dovetails stil
 which now puts the end of each housing 3 inches in from the top's outer edge.
 
 Checked as before: it builds with no warnings and no two timbers intersect.
+
+## 5
+
+> make the tabletop a litle bigger staill,and then can you do 3 fingers on the keyed miter joints. then remov ethe 2 kanawa tsugis, instead relpace them with 2 hakosen tsugi joints, the front and top faces should face outwards and downards so that the keyed faces are not visible. the joints should eb between thearfters so that no rafter is sitting on top of a splice joint.
+
+| Asked for | What changed |
+|---|---|
+| Top a little bigger still | 5 inches past the plates at the ends and 4 at the sides: 56 x 28 inches |
+| 3 fingers on the keyed miters | The corners use `cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(..., num_laps=3)` in place of the basic variant, which cuts two |
+| Hakosen tsugi in place of the kanawa tsugi | `cut_basic_practice_hakosen_tsugi_on_coaxial_matched_square_timbers` on both long plates |
+| Splices between the rafters | The front plate is split midway between the left and middle rafters, the back plate midway between the middle and right ones. Each splice is 6 1/4 inches long in a 14 3/4 inch gap |
+
+One instruction was not followed to the letter. The prompt says the front and top faces should face outwards and
+downwards "so that the keyed faces are not visible". In this joint the keys enter through the front and top faces, so
+facing the front face outwards would put a key on the outside of the table. The agent went by the stated purpose: the
+front face looks into the table and the top face looks down. The outside and the upper face of each plate show one
+square line.
+
+The two splices are staggered, one towards each end, so the two plates are not weakened at the same place. The prompt
+did not ask for that.
+
+Checked as before: it builds with no warnings and no two timbers intersect.

@@ -14,8 +14,9 @@ Legs stand inside the corners of a footprint and are split with `split_timber`, 
 a four-sided gooseneck (shiho kama tsugi). Plates, girts and rafters are placed from other timbers
 with `attach_face_aligned_timber`; the top boards are `Board`s placed directly.
 
-The long plates are split and spliced with a kanawa tsugi under the middle rafter, sit on the legs
-with pegged mortise and tenons, and meet the short plates in mitered and keyed laps. The girts go
+The long plates are split between two rafters and spliced with a hakosen tsugi, its keyed faces
+turned in and down, sit on the legs
+with pegged mortise and tenons, and meet the short plates in mitered and keyed laps of three fingers. The girts go
 into the legs as nuki ends (sage kama), below the leg splices. The rafters sit a quarter of
 their height into the plates in cross laps with narrowed mouths, and run an inch past them. Each top board slides onto the rafters from
 outside on stopped sliding dovetails, and the two boards meet in a tongue and groove.
@@ -137,8 +138,8 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     # -- The two top boards run the long way, lowered onto the rafters by the dovetail's depth ----
     top_thickness = inches(7, 8)
     # Past the plates. The top is larger than the base all round and covers the rafter ends.
-    top_overhang_ends = inches(4)
-    top_overhang_sides = inches(3)
+    top_overhang_ends = inches(5)
+    top_overhang_sides = inches(4)
     dovetail_depth = inches(3, 8)
     tongue_depth = top_thickness / 3
 
@@ -185,21 +186,25 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
             dado_width=leg_width / 8,
         ))
 
-    # -- Long plates: split in the middle and spliced with a kanawa tsugi -------------------------
+    # -- Long plates: split between two rafters and spliced with a hakosen tsugi ----------------
+    # Midway between the left and middle rafters on the front plate, and between the middle and
+    # right ones on the back plate, so no rafter sits on a splice.
+    splice_position = (first_rafter_position + frame_length / 2) / 2
     front_plate_left, front_plate_right = split_timber(
-        front_plate, frame_length / 2,
+        front_plate, splice_position,
         ticket1=TimberTicket(path="Front Plate (left)", tags=(GenericTag("plate"),)),
         ticket2=TimberTicket(path="Front Plate (right)", tags=(GenericTag("plate"),)))
     back_plate_left, back_plate_right = split_timber(
-        back_plate, frame_length / 2,
+        back_plate, frame_length - splice_position,
         ticket1=TimberTicket(path="Back Plate (left)", tags=(GenericTag("plate"),)),
         ticket2=TimberTicket(path="Back Plate (right)", tags=(GenericTag("plate"),)))
-    # The scarf shows on the outside of the table.
-    for left_half, right_half, outward in ((front_plate_left, front_plate_right, -along_y),
-                                           (back_plate_left, back_plate_right, along_y)):
-        joints.append(cut_basic_kanawa_tsugi_on_aligned_timbers(SpliceJointTimberArrangement(
-            timber1=left_half, timber2=right_half, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM,
-            front_face_on_timber1=face_toward(left_half, outward))))
+    # The two keyed faces look into the table and down, so the outside and the top show one square line.
+    for left_piece, right_piece, inward in ((front_plate_left, front_plate_right, along_y),
+                                            (back_plate_left, back_plate_right, -along_y)):
+        joints.append(cut_basic_practice_hakosen_tsugi_on_coaxial_matched_square_timbers(SpliceJointTimberArrangement(
+            timber1=left_piece, timber2=right_piece, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM,
+            front_face_on_timber1=face_toward(left_piece, inward),
+            top_face_on_timber1=face_toward(left_piece, -up))))
 
     # -- Legs into the long plates: pegged mortise and tenon --------------------------------------
     for upper_leg, plate_half in ((front_left_upper, front_plate_left), (front_right_upper, front_plate_right),
@@ -214,9 +219,11 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
             (front_plate_right, TimberEnd.TOP, right_plate, TimberEnd.BOTTOM),
             (back_plate_right, TimberEnd.TOP, right_plate, TimberEnd.TOP),
             (back_plate_left, TimberEnd.BOTTOM, left_plate, TimberEnd.TOP)):
-        joints.append(cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(CornerJointTimberArrangement(
-            timber1=long_half, timber2=short_plate, timber1_end=long_end, timber2_end=short_end,
-            front_face_on_timber1=face_toward(long_half, up))))
+        joints.append(cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
+            CornerJointTimberArrangement(
+                timber1=long_half, timber2=short_plate, timber1_end=long_end, timber2_end=short_end,
+                front_face_on_timber1=face_toward(long_half, up)),
+            num_laps=3))
 
     # -- Girts into the legs: nuki end (sage kama), wedged from above ----------------------------
     for girt_timber, front_leg, back_leg in ((left_girt, front_left_lower, back_left_lower),
@@ -228,7 +235,7 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
 
     # -- Rafters onto the plates: cross laps with narrowed mouths ---------------------------------
     for rafter, plate_halves in ((left_rafter, (front_plate_left, back_plate_left)),
-                                 (middle_rafter, (front_plate_left, front_plate_right, back_plate_left, back_plate_right)),
+                                 (middle_rafter, (front_plate_right, back_plate_left)),
                                  (right_rafter, (front_plate_right, back_plate_right))):
         for plate_half in plate_halves:
             joints.append(cut_basic_cross_lap_joint(CrossJointTimberArrangement(
