@@ -1,0 +1,264 @@
+# Last checked on kumiki 0.9.17
+"""Purpose
+-------
+Build a coffee table held together by Japanese joinery: nine kinds of joint and no fasteners.
+Use it to see how splices, corner, cross and board joints are fitted around shared timbers.
+
+Concepts demonstrated — overview
+-------------------------------
+Furniture; small structure; orthogonal, face-aligned frame; splices; boards; decorative cuts.
+
+Concepts demonstrated — details
+------------------------------
+Legs stand inside the corners of a footprint and are split with `split_timber`, then spliced with
+a four-sided gooseneck (shiho kama tsugi). Plates, girts and rafters are placed from other timbers
+with `attach_face_aligned_timber`; the top boards are `Board`s placed directly.
+
+The long plates are split and spliced with a kanawa tsugi under the middle rafter, sit on the legs
+with pegged mortise and tenons, and meet the short plates in mitered and keyed laps. The girts go
+into the legs as nuki ends (sage kama), below the leg splices. The rafters stand half their height
+above the plates in cross laps with narrowed mouths. Each top board slides onto the rafters from
+outside on stopped sliding dovetails, and the two boards meet in a tongue and groove.
+
+Most joints are the basic variants, sized from their timbers. Sizes and offsets are source
+constants; it does not expose Kiwari controls.
+
+`japanese_coffee_table.md` beside this file lists the prompts it was written from.
+"""
+
+__title__ = {"en": "Japanese joinery coffee table", "ja": "継手仕口のコーヒーテーブル"}
+
+from dataclasses import replace
+from typing import List, Optional, Tuple
+
+from kumiki import *
+from kumiki.timber import compute_timber_orientation
+
+
+@frame
+def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
+    # The long sides are the front and back (along X), the short sides the left and right (along Y).
+    base_length = inches(40)
+    base_width = inches(20)
+
+    leg_size = create_v2(inches(5, 2), inches(5, 2))
+    leg_height = inches(25, 2)
+    leg_splice_height = inches(21, 2)
+
+    plate_size = create_v2(inches(5, 2), inches(5, 2))
+    plate_overhang = inches(3)
+
+    girt_size = create_v2(inches(2), inches(1))   # 2 tall, 1 thick
+    girt_height = inches(3)
+
+    footprint = Footprint([
+        create_v2(0, 0),                      # 0: front left
+        create_v2(base_length, 0),            # 1: front right
+        create_v2(base_length, base_width),   # 2: back right
+        create_v2(0, base_width),             # 3: back left
+    ])  # type: ignore[arg-type]
+
+    def leg(corner: int, name: str) -> Tuple[Timber, Timber]:
+        whole = create_vertical_timber_on_footprint_corner(
+            footprint, corner, leg_height, FootprintLocation.INSIDE, leg_size, ticket=name)
+        return split_timber(whole, leg_splice_height,
+                            ticket1=TimberTicket(path=f"{name} (lower)", tags=(GenericTag("leg"),)),
+                            ticket2=TimberTicket(path=f"{name} (upper)", tags=(GenericTag("leg"),)))
+
+    front_left_lower, front_left_upper = leg(0, "Front Left Leg")
+    front_right_lower, front_right_upper = leg(1, "Front Right Leg")
+    back_right_lower, back_right_upper = leg(2, "Back Right Leg")
+    back_left_lower, back_left_upper = leg(3, "Back Left Leg")
+
+    def toward(timber: Timber, other: Timber) -> TimberLongFace:
+        return timber.get_closest_oriented_long_face_from_global_direction(
+            other.get_bottom_position_global() - timber.get_bottom_position_global())
+
+    def plate(left_leg: Timber, right_leg: Timber, name: str) -> Timber:
+        return attach_face_aligned_timber(
+            original_timber=left_leg,
+            size=plate_size,
+            original_timber_long_face_that_attached_timber_points_to=toward(left_leg, right_leg),
+            attached_timber_length_or_target=right_leg,
+            attached_timber_stickout=Stickout.symmetric(plate_overhang, StickoutReference.OUTSIDE),
+            original_timber_end_to_measure_from_for_length_position=TimberEnd.TOP,
+            length_position_measurement=-plate_size[1] / 2,
+            ticket=name,
+        )
+
+    front_plate = plate(front_left_upper, front_right_upper, "Front Plate")
+    back_plate = plate(back_left_upper, back_right_upper, "Back Plate")
+
+    def girt(front_leg: Timber, back_leg: Timber, name: str) -> Timber:
+        return attach_face_aligned_timber(
+            original_timber=front_leg,
+            size=girt_size,
+            original_timber_long_face_that_attached_timber_points_to=toward(front_leg, back_leg),
+            attached_timber_length_or_target=back_leg,
+            original_timber_end_to_measure_from_for_length_position=TimberEnd.BOTTOM,
+            length_position_measurement=girt_height,
+            ticket=TimberTicket(path=name, tags=(GenericTag("girt"),)),
+        )
+
+    left_girt = girt(front_left_lower, back_left_lower, "Left Girt")
+    right_girt = girt(front_right_lower, back_right_lower, "Right Girt")
+
+    # -- The short plates and the rafters run front to back, placed along the front plate -------
+    rafter_size = create_v2(inches(3, 2), inches(2))   # 1 1/2 wide, 2 tall
+    # A rafter is let half its height into the plates and stands half above them.
+    rafter_rise = plate_size[1] / 2
+    # Just inside the legs, clear of their tenons.
+    rafter_gap_from_leg = inches(1, 2)
+
+    def across(distance_from_left_end: Numeric, size: V2, rise: Numeric, name: str, tag: str) -> Timber:
+        return attach_face_aligned_timber(
+            original_timber=front_plate,
+            size=size,
+            original_timber_long_face_that_attached_timber_points_to=toward(front_plate, back_plate),
+            attached_timber_length_or_target=back_plate,
+            attached_timber_stickout=Stickout.symmetric(scalar(0), StickoutReference.OUTSIDE),
+            original_timber_end_to_measure_from_for_length_position=TimberEnd.BOTTOM,
+            length_position_measurement=distance_from_left_end,
+            lateral_position_measurement=-rise,   # the lateral axis points down here
+            ticket=TimberTicket(path=name, tags=(GenericTag(tag),)),
+        )
+
+    frame_length = front_plate.length
+    left_plate = across(plate_size[0] / 2, plate_size, scalar(0), "Left Plate", "plate")
+    right_plate = across(frame_length - plate_size[0] / 2, plate_size, scalar(0), "Right Plate", "plate")
+
+    first_rafter_position = plate_overhang + leg_size[0] + rafter_gap_from_leg + rafter_size[0] / 2
+    left_rafter = across(first_rafter_position, rafter_size, rafter_rise, "Left Rafter", "rafter")
+    middle_rafter = across(frame_length / 2, rafter_size, rafter_rise, "Middle Rafter", "rafter")
+    right_rafter = across(frame_length - first_rafter_position, rafter_size, rafter_rise, "Right Rafter", "rafter")
+
+    # -- The two top boards run the long way, lowered onto the rafters by the dovetail's depth ----
+    top_thickness = inches(7, 8)
+    top_overhang_ends = inches(2)
+    top_overhang_sides = inches(3, 2)
+    dovetail_depth = inches(3, 8)
+    tongue_depth = top_thickness / 3
+
+    top_length = frame_length + top_overhang_ends * 2
+    half_top_width = base_width / 2 + top_overhang_sides
+    rafter_top = leg_height + plate_size[1] + rafter_size[1] / 2
+    top_centre_height = rafter_top - dovetail_depth + top_thickness / 2
+    top_left_end = -plate_overhang - top_overhang_ends
+    along_x, along_y = create_v3(1, 0, 0), create_v3(0, 1, 0)
+
+    def top_board(width: Numeric, centre_y: Numeric, name: str) -> Board:
+        return Board(
+            length=top_length,
+            size=create_v2(width, top_thickness),
+            transform=Transform(position=create_v3(top_left_end, centre_y, top_centre_height),
+                                orientation=compute_timber_orientation(along_x, along_y)),
+            ticket=BoardTicket(path=name, tags=(GenericTag("top"),)),
+        )
+
+    # The front board carries the tongue, so it is wider by the tongue's depth.
+    front_top = top_board(half_top_width + tongue_depth,
+                          base_width / 2 - half_top_width / 2 + tongue_depth / 2, "Front Top")
+    back_top = top_board(half_top_width, base_width / 2 + half_top_width / 2, "Back Top")
+
+    joints: List[Joint] = []
+    up = create_v3(0, 0, 1)
+
+    def face_toward(timber: PerfectTimberWithin, direction: V3) -> TimberLongFace:
+        return timber.get_closest_oriented_long_face_from_global_direction(direction)
+
+    # -- Legs: a four-sided gooseneck splice (shiho kama tsugi) with dadoes ------------------------
+    leg_width = leg_size[0]
+    gooseneck_length = leg_width * 2
+    for lower, upper in ((front_left_lower, front_left_upper), (front_right_lower, front_right_upper),
+                         (back_right_lower, back_right_upper), (back_left_lower, back_left_upper)):
+        joints.append(cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(
+            SpliceJointTimberArrangement(timber1=lower, timber2=upper, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM),
+            gooseneck_length=gooseneck_length,
+            timber1_shoulder_position_from_timber1_end=gooseneck_length,
+            gooseneck_small_width=leg_width / 4,
+            gooseneck_large_width=leg_width / 2,
+            gooseneck_head_length=gooseneck_length / 3,
+            dado_depth=leg_width / 4,
+            dado_width=leg_width / 8,
+        ))
+
+    # -- Long plates: split in the middle and spliced with a kanawa tsugi -------------------------
+    front_plate_left, front_plate_right = split_timber(
+        front_plate, frame_length / 2,
+        ticket1=TimberTicket(path="Front Plate (left)", tags=(GenericTag("plate"),)),
+        ticket2=TimberTicket(path="Front Plate (right)", tags=(GenericTag("plate"),)))
+    back_plate_left, back_plate_right = split_timber(
+        back_plate, frame_length / 2,
+        ticket1=TimberTicket(path="Back Plate (left)", tags=(GenericTag("plate"),)),
+        ticket2=TimberTicket(path="Back Plate (right)", tags=(GenericTag("plate"),)))
+    # The scarf shows on the outside of the table.
+    for left_half, right_half, outward in ((front_plate_left, front_plate_right, -along_y),
+                                           (back_plate_left, back_plate_right, along_y)):
+        joints.append(cut_basic_kanawa_tsugi_on_aligned_timbers(SpliceJointTimberArrangement(
+            timber1=left_half, timber2=right_half, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM,
+            front_face_on_timber1=face_toward(left_half, outward))))
+
+    # -- Legs into the long plates: pegged mortise and tenon --------------------------------------
+    for upper_leg, plate_half in ((front_left_upper, front_plate_left), (front_right_upper, front_plate_right),
+                                  (back_right_upper, back_plate_right), (back_left_upper, back_plate_left)):
+        joints.append(cut_basic_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(butt_timber=upper_leg, receiving_timber=plate_half, butt_timber_end=TimberEnd.TOP),
+            use_peg=True))
+
+    # -- Plate corners: mitered and keyed lap (hako aikaki shachi sen shiguchi) -------------------
+    for long_half, long_end, short_plate, short_end in (
+            (front_plate_left, TimberEnd.BOTTOM, left_plate, TimberEnd.BOTTOM),
+            (front_plate_right, TimberEnd.TOP, right_plate, TimberEnd.BOTTOM),
+            (back_plate_right, TimberEnd.TOP, right_plate, TimberEnd.TOP),
+            (back_plate_left, TimberEnd.BOTTOM, left_plate, TimberEnd.TOP)):
+        joints.append(cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(CornerJointTimberArrangement(
+            timber1=long_half, timber2=short_plate, timber1_end=long_end, timber2_end=short_end,
+            front_face_on_timber1=face_toward(long_half, up))))
+
+    # -- Girts into the legs: nuki end (sage kama), wedged from above ----------------------------
+    for girt_timber, front_leg, back_leg in ((left_girt, front_left_lower, back_left_lower),
+                                             (right_girt, front_right_lower, back_right_lower)):
+        for girt_end, leg_timber in ((TimberEnd.BOTTOM, front_leg), (TimberEnd.TOP, back_leg)):
+            joints.append(cut_basic_nuki_end_joint_on_face_aligned_timbers(ButtJointTimberArrangement(
+                butt_timber=girt_timber, receiving_timber=leg_timber, butt_timber_end=girt_end,
+                top_face_on_butt_timber=face_toward(girt_timber, up))))
+
+    # -- Rafters onto the plates: cross laps with narrowed mouths ---------------------------------
+    for rafter, plate_halves in ((left_rafter, (front_plate_left, back_plate_left)),
+                                 (middle_rafter, (front_plate_left, front_plate_right, back_plate_left, back_plate_right)),
+                                 (right_rafter, (front_plate_right, back_plate_right))):
+        for plate_half in plate_halves:
+            joints.append(cut_basic_cross_lap_joint(CrossJointTimberArrangement(
+                timber1=plate_half, timber2=rafter, front_face_on_timber1=face_toward(plate_half, up))))
+
+    # -- Top boards onto the rafters: stopped sliding dovetails, slid on from the outside --------
+    dovetail_inset = inches(1)
+    for board, outer_end in ((front_top, TimberFace.BOTTOM), (back_top, TimberFace.TOP)):
+        for rafter in (left_rafter, middle_rafter, right_rafter):
+            joints.append(cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
+                ButtJointBoardArrangement(
+                    butt_timber=rafter, receiving_timber=board,
+                    butt_timber_face=rafter.get_closest_oriented_face_from_global_direction(up),
+                    front_face_on_butt_timber=outer_end),
+                dovetail_depth=dovetail_depth,
+                dovetail_small_width=rafter_size[0] / 2,
+                dovetail_angle=acos(scalar(1, 6)),
+                # Stopped short of the outer end only: with no length given the dovetail runs on to
+                # the rafter's far end, so the two boards share one key and neither cut removes
+                # the other's.
+                shorten_dovetail_by=dovetail_inset,
+            ))
+
+    # -- The two boards to each other: tongue and groove ------------------------------------------
+    joints.append(cut_basic_tongue_and_groove_joint(front_top, back_top))
+
+    # -- Rounded ends on the boards --------------------------------------------------------------
+    rounded_end_radius = inches(18)
+    for board in (front_top, back_top):
+        for end in (TimberFace.BOTTOM, TimberFace.TOP):
+            joints.append(cut_practice_rounded_end_decoration(
+                timber=board, rounded_face=TimberFace.FRONT, rounded_end=end,
+                radius=rounded_end_radius, distance_from_end=rounded_end_radius))
+
+    frame = Frame.from_joints(joints, name="Japanese joinery coffee table")
+    return replace(frame, footprints=[footprint])
