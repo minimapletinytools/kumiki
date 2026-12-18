@@ -1116,6 +1116,7 @@
           "board_in_grooved_frame",
           "side_to_face",
           "end_to_face",
+          "end_to_face_with_locking_keys",
           "well_floor"
         ],
         "patterns": [
@@ -1161,6 +1162,15 @@
           },
           {
             "names": {
+              "en": "End to face, with locking keys",
+              "ja": "\u6728\u53e3\u304b\u3089\u5e73\u9762\u3078\u3001\u6813\u4ed8\u304d"
+            },
+            "path": "board/sliding_dovetail/end_to_face_with_locking_keys",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Well floor",
               "ko": "\uc6b0\ubb3c\ub9c8\ub8e8"
             },
@@ -1173,7 +1183,7 @@
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "4aa821ad65150a5722f80d8f92e9f70d2404cbbbee7f7160f770b76e1c58e93f",
+      "sha256": "55b11613fdf566ad8cd0a4f5291a849eb15a1e7deed287a133dc96c35d1d84b8",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -8377,7 +8387,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-16T04:09:04.493581+00:00",
+  "generated_at": "2026-12-18T02:18:20.204888+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

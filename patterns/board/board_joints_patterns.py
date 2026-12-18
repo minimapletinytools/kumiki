@@ -283,6 +283,30 @@ def sliding_dovetail_end_to_face(k: Optional[Kiwari] = None) -> Joint:
         k.length("depth"), k.length("width"), k.angle("angle"))
 
 
+SLIDING_DOVETAIL_KEYS = kiwari(
+    key_width=kiwari.length(inches(1, 2), minimum=inches(1, 8), about="The keys' size along the slide"),
+    key_length=kiwari.length(inches(1), minimum=inches(1, 2), about="The keys' size across the dovetail"),
+    key_depth=kiwari.length(inches(1, 4), minimum=inches(1, 8), about="How far the keys go into the receiving board"),
+    tip_position=kiwari.length(inches(1, 4), about="How far the keys' tips sit past the butt board's top face"),
+)
+
+
+@pattern("board/sliding_dovetail/end_to_face_with_locking_keys",
+         name={"en": "End to face, with locking keys", "ja": "木口から平面へ、栓付き"}, kiwari=SLIDING_DOVETAIL_KEYS)
+def sliding_dovetail_end_to_face_with_locking_keys(k: Optional[Kiwari] = None) -> Joint:
+    k = SLIDING_DOVETAIL_KEYS.resolve(k)
+    arrangement = create_canonical_example_board_butt_joint_boards_end_to_face()
+    # One key an inch in from each edge of the butt board.
+    keys = [SlidingDovetailKeyParameters(
+        key_width=k.length("key_width"), key_length=k.length("key_length"), key_depth=k.length("key_depth"),
+        tip_position_past_top_face_on_butt_timber=k.length("tip_position"),
+        key_offset_from_front_face_on_butt_timber=offset,
+    ) for offset in (inches(1), inches(5))]
+    return cut_practice_sliding_dovetail_joint_with_locking_keys(
+        replace(arrangement, top_face_on_butt_timber=TimberFace.FRONT),
+        dovetail_depth=inches(1, 4), dovetail_small_width=inches(1, 2), dovetail_angle=degrees(80), keys=keys)
+
+
 WELL_FLOOR = kiwari(
     board_count=kiwari.count(5, minimum=1, maximum=20, about="How many boards fill the floor"),
     board_depth=kiwari.length(inches(3, 2), minimum=inches(1, 2), about="Thickness of the boards"),
