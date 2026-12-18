@@ -285,7 +285,7 @@ def sliding_dovetail_end_to_face(k: Optional[Kiwari] = None) -> Joint:
 
 SLIDING_DOVETAIL_KEYS = kiwari(
     key_width=kiwari.length(inches(1, 2), minimum=inches(1, 8), about="The keys' size along the slide"),
-    key_length=kiwari.length(inches(1), minimum=inches(1, 2), about="The keys' size across the dovetail"),
+    key_length=kiwari.length(inches(3, 2), minimum=inches(1, 2), about="The keys' size across the dovetail"),
     key_depth=kiwari.length(inches(1, 4), minimum=inches(1, 8), about="How far the keys go into the receiving board"),
     tip_position=kiwari.length(inches(1, 4), about="How far the keys' tips sit past the butt board's top face"),
 )
