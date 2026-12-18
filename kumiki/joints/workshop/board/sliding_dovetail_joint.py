@@ -270,14 +270,15 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
         label=CutCSGLabel("sliding_dovetail"),
     )
 
-    escape_freed_after = s_housing_front - s_housing_back
+    # The housing is open at the receiving timber's back, so the dovetail leaves that way.
+    escape_freed_after = s_tongue_front - s_housing_back
     butt_cutting = replace(
         butt_cutting,
-        assembly_freedom=AssemblyFreedom.translation(slide_dir, freed_after=escape_freed_after),
+        assembly_freedom=AssemblyFreedom.translation(-slide_dir, freed_after=escape_freed_after),
     )
     receiving_cutting = replace(
         receiving_cutting,
-        assembly_freedom=AssemblyFreedom.translation(-slide_dir, freed_after=escape_freed_after),
+        assembly_freedom=AssemblyFreedom.translation(slide_dir, freed_after=escape_freed_after),
     )
 
     return with_print_clearance_on_contacts(Joint(

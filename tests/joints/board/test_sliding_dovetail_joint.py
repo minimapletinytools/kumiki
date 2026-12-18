@@ -97,3 +97,16 @@ def test_needs_top_face_and_keys():
         _cut([])
     with pytest.raises(AssertionError):
         replace(_arrangement(), top_face_on_butt_timber=TimberFace.RIGHT)
+
+
+def test_dovetail_leaves_by_the_open_end_of_its_housing():
+    arrangement = _arrangement()
+    joint = _cut([_key()], arrangement)
+    in_receiving = _contains(joint, arrangement.receiving_timber)
+    # The housing stops at the butt board's front face (z = 24) and is open at the back.
+    assert in_receiving(0, 3, 25)
+    assert not in_receiving(0, 3, -47)
+    slide = joint.cuttings["butt_timber"].assembly_freedom.translations[0]
+    assert slide.direction.equals(create_v3(0, 0, -1))
+    assert safe_equality_test(slide.freed_after, inches(9))
+    assert joint.cuttings["receiving_timber"].assembly_freedom.translations[0].direction.equals(create_v3(0, 0, 1))
