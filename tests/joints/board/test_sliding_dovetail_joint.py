@@ -23,7 +23,7 @@ def _key(**changes):
     """Return a key 1/2" wide, 1" long and 1/4" deep, its tip 1/4" past the top face and its middle 1" in from the front."""
     return replace(SlidingDovetailKeyParameters(
         key_width=inches(1, 2), key_length=inches(1), key_depth=inches(1, 4),
-        tip_position_past_top_face_on_butt_timber=inches(1, 4),
+        key_start_position_past_top_face_on_butt_timber=inches(1, 4),
         key_offset_from_front_face_on_butt_timber=inches(1)), **changes)
 
 

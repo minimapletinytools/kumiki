@@ -299,7 +299,7 @@ def sliding_dovetail_end_to_face_with_locking_keys(k: Optional[Kiwari] = None) -
     # One key an inch in from each edge of the butt board.
     keys = [SlidingDovetailKeyParameters(
         key_width=k.length("key_width"), key_length=k.length("key_length"), key_depth=k.length("key_depth"),
-        tip_position_past_top_face_on_butt_timber=k.length("tip_position"),
+        key_start_position_past_top_face_on_butt_timber=k.length("tip_position"),
         key_offset_from_front_face_on_butt_timber=offset,
     ) for offset in (inches(1), inches(5))]
     return cut_practice_sliding_dovetail_joint_with_locking_keys(

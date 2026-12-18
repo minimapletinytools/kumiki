@@ -301,7 +301,7 @@ class SlidingDovetailKeyParameters:
         key_width: the key's size along the slide axis.
         key_length: the key's size along the top-bottom axis.
         key_depth: how far the key reaches into the receiving timber from the shoulder.
-        tip_position_past_top_face_on_butt_timber: where the key's top end sits, measured out from
+        key_start_position_past_top_face_on_butt_timber: where the key's top end sits, measured out from
             top_face_on_butt_timber. The key runs down from there by key_length.
         top_extra_housing_space: how far the housing in the receiving timber runs on above the key's
             tip. The key goes in here, so it should be at least key_length. `None` is key_length.
@@ -313,7 +313,7 @@ class SlidingDovetailKeyParameters:
     key_width: Numeric
     key_length: Numeric
     key_depth: Numeric
-    tip_position_past_top_face_on_butt_timber: Numeric
+    key_start_position_past_top_face_on_butt_timber: Numeric
     top_extra_housing_space: Optional[Numeric] = None
     bottom_extra_housing_space: Optional[Numeric] = None
     key_offset_from_front_face_on_butt_timber: Numeric = scalar(0)
@@ -407,7 +407,7 @@ def cut_practice_sliding_dovetail_joint_with_locking_keys(
         key_tip_global = (
             depth_dir * (shoulder_depth + key.key_depth / scalar(2))
             + slide_dir * (front_face_slide - key.key_offset_from_front_face_on_butt_timber)
-            + top_dir * (top_face_height + key.tip_position_past_top_face_on_butt_timber)
+            + top_dir * (top_face_height + key.key_start_position_past_top_face_on_butt_timber)
         )
         key_transform = Transform(position=key_tip_global, orientation=key_orientation)
 
