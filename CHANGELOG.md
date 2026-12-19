@@ -16,6 +16,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   crossing is divided along its diagonals, each timber keeping the two quarters toward its own ends. With its basic version, Japanese
   name aliases and patterns.
 
+#### Fixed
+- Web: a timber whose cutter is not convex and overlaps it (the coffee table's right-hand plate halves) got no geometry, with
+  "cannot import name 'Mesh' from 'manifold3d'". The overlap check went through `trimesh.boolean`, which the web build
+  cannot run.
+
 ### kigumi
 
 #### Added

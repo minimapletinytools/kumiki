@@ -192,3 +192,20 @@ def test_the_lapped_gooseneck_on_a_turned_post_has_no_slivers(monkeypatch):
     monkeypatch.setattr(coplanar_cuts, "_sweep_out_of", lambda base, cutter, reach: (
         sweep(base, cutter, reach) if coplanar_cuts._is_convex(cutter.mesh, cutter) else cutter))
     assert slivers() > 0
+
+
+def test_overlap_asks_manifold_itself_not_trimesh(monkeypatch):
+    """The web build's manifold3d has only what kumiki calls, which trimesh.boolean goes beyond."""
+    import trimesh
+    from kumiki.csg import coplanar_cuts
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("trimesh.boolean was called")
+
+    monkeypatch.setattr(trimesh.boolean, "intersection", refuse)
+    box = trimesh.creation.box((1, 1, 1))
+    near, far = box.copy(), box.copy()
+    near.apply_translation((0.5, 0, 0))
+    far.apply_translation((2, 0, 0))
+    assert coplanar_cuts._overlap(box, near)
+    assert not coplanar_cuts._overlap(box, far)

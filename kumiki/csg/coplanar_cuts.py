@@ -157,8 +157,18 @@ def _sweep_into_neighbours(bodies: list[_Body], convex: list[bool]) -> list[_Bod
 
 def _overlap(first: trimesh.Trimesh, second: trimesh.Trimesh) -> bool:
     """Return whether two closed meshes share any volume."""
-    shared = trimesh.boolean.intersection([first, second], engine="manifold")
-    return len(shared.faces) > 0 and abs(_volume(shared)) > 1e-9 * min(_volume(first), _volume(second))
+    # Not trimesh.boolean: it needs more of manifold3d than the web build has.
+    from manifold3d import Manifold, Mesh64, OpType
+
+    solids = [Manifold(Mesh64(vert_properties=np.array(mesh.vertices, dtype=np.float64).reshape(-1, 3),
+                              tri_verts=np.array(mesh.faces, dtype=np.uint64).reshape(-1, 3)))
+              for mesh in (first, second)]
+    found = Manifold.batch_boolean(solids, OpType.Intersect).to_mesh64()
+    faces = np.asarray(found.tri_verts, dtype=np.int64).reshape(-1, 3)
+    if len(faces) == 0:
+        return False
+    shared = trimesh.Trimesh(np.asarray(found.vert_properties, dtype=float)[:, :3], faces, process=False)
+    return abs(_volume(shared)) > 1e-9 * min(_volume(first), _volume(second))
 
 
 def _depth_inside(points: np.ndarray, direction: np.ndarray, body: _Body) -> float:
