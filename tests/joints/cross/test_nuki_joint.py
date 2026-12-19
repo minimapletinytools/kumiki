@@ -3,8 +3,10 @@
 import math
 from dataclasses import replace
 
+import numpy as np
 import pytest
 from kumiki import *
+from tests.joints.assembly_steps import slides_of
 from kumiki.assembly import Ordering
 from kumiki.timber import CSGAccessory
 
@@ -169,17 +171,17 @@ def test_no_notch_leaves_the_nuki_uncut_and_free_along_its_length():
     joint = _cut()
     assert joint.cuttings["nuki"].negative_csg is None
     assert _occupants(joint, create_v3(0, 0, 18.5)) == ["nuki"]
-    directions = {round(float(dof.direction[0])) for dof in joint.cuttings["nuki"].assembly_freedom.translations}
-    assert directions == {1, -1}
-    assert all(float(dof.direction[2]) == pytest.approx(0)
-               for dof in joint.cuttings["nuki"].assembly_freedom.translations)
+    # Either way along the nuki.
+    assert len(joint.assembly.states[list(joint.assembly.states)[-1]]) == 2
+    (direction, _, _), = slides_of(joint, "nuki", "post")
+    assert abs(direction[0]) == pytest.approx(1) and direction[2] == pytest.approx(0)
 
 
-def test_notched_nuki_lifts_as_it_escapes():
+def test_notched_nuki_lifts_off_the_ridge_then_slides_out():
     joint = _cut(notch_depth=1)
-    for name, lift in (("nuki", 1), ("post", -1)):
-        for dof in joint.cuttings[name].assembly_freedom.translations:
-            assert lift * float(dof.direction[2]) > 0
+    (lift, height, exact), (out, _, _) = slides_of(joint, "nuki", "post")
+    assert np.allclose(lift, [0, 0, 1]) and exact and height == pytest.approx(1)
+    assert abs(out[0]) == pytest.approx(1) and out[2] == pytest.approx(0)
 
 
 def test_invalid_arrangements_raise():

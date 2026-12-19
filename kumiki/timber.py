@@ -3411,6 +3411,48 @@ def _assembly_graph(frame: Frame) -> Optional[Tuple[List[AssemblyMember], List[A
     return list(members.values()), assembly_joints
 
 
+def assembly_in_slides(
+    reference_key: str,
+    reference: PerfectTimberWithin,
+    mover_key: str,
+    slides: Sequence[Union[Tuple[Direction3D, Numeric], Sequence[Tuple[Direction3D, Numeric]]]],
+    accessories: Optional[Mapping[str, Accessory]] = None,
+) -> StatedAssembly:
+    """Return a joint assembly in which `mover_key` leaves by several slides in turn.
+
+    Each slide is (global direction, distance), or a list of them where any one will do. Every
+    slide but the last goes exactly its distance; after the last the mover has left. The accessories
+    that have an assembly_freedom leave first, in order.
+
+    Args:
+        reference_key: The joint's key for `reference`, its first cutting's.
+        reference: The timber the slides are kept relative to.
+        mover_key: The joint's key for the timber that slides. The other moving the opposite way is the same.
+        slides: The slides, first to last.
+        accessories: The joint's accessories.
+    """
+    to_local = reference.transform.orientation.matrix.T
+    steps: List[List[Tuple[str, Direction3D, Numeric]]] = []
+    for key, accessory in (accessories or {}).items():
+        freedom = accessory.assembly_freedom
+        if freedom is not None and freedom.translations:
+            steps.append([(key, freedom.translations[0].direction, freedom.translations[0].freed_after)])
+    first_slide = len(steps)
+    for slide in slides:
+        one = len(slide) == 2 and not isinstance(slide[0], (tuple, list))
+        choices = cast(Sequence[Tuple[Direction3D, Numeric]], [slide] if one else slide)
+        steps.append([(mover_key, direction, distance) for direction, distance in choices])
+    names = ["assembled", *(f"step {index}" for index in range(1, len(steps))), "apart"]
+    return StatedAssembly(reference=reference_key, states={
+        names[index]: [
+            StatedStep(mover, AssemblyMotion.slide_along(to_local * direction, distance), to=names[index + 1],
+                       leaves=index < first_slide or index == len(steps) - 1)
+            for mover, direction, distance in choices
+        ]
+        for index, choices in enumerate(steps)
+    })
+
+
 def solve_frame_assembly(
     frame: Frame,
     should_cancel: Optional[Callable[[], bool]] = None,

@@ -11,12 +11,30 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Added
+- `assembly_in_slides`: a joint's assembly as several slides of one timber in turn, after its accessories leave.
+
+#### Changed
+- Joints that take two moves to come apart say so, in place of one diagonal move that passed through the other timber:
+  - Blind housed dovetail (yose ari): slides back into the entry mortise, then lifts out.
+  - Nuki joint: lifts off the ridge, then slides out either way.
+  - Rebated oblique and dadoed scarf (kanawa), blind dadoed and rebated scarf (kakushi kanawa) and L-shaped dadoed and rebated
+    scarf (hakosen): the keys come out, the timbers slide along the scarf until the tongues clear the dadoes, then part
+    sideways. Their keys now leave on their own; they used to stay with the first timber.
+  These joints' cuttings no longer carry an `assembly_freedom`; `joint.assembly` has the moves.
+- Wedged half dovetail mortise and tenon, and the nuki end joint: the tenon leaves along its own sloped side (it rises
+  `dovetail_depth` over `tenon_depth`), where it used to leave at the wedge's angle.
+- `cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers`: the dadoes are an eighth of the
+  narrower face deep (it was the wider face's). On oblong timbers they were deeper than the keys are wide, so the joint could
+  not close up to come apart.
+
 #### Fixed
 - Assembly: a joint that cuts one timber only (a decorative cut) no longer warns that it says nothing of how it comes apart.
 
 ### kigumi
 
 #### Fixed
+- A frame whose joints all state their own assembly (`joint.assembly`) got no disassembly timeline.
 - The assembly timeline's warning mark showed nothing on hover. It now shows its warnings, and a click prints them to the
   log.
 - A frame that asks for a proposed assembly plan no longer gets a warning mark for having one.

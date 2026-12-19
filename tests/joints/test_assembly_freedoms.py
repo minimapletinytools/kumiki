@@ -221,9 +221,9 @@ class TestLockedJointFreedoms:
             ),
         )
 
-        expected_angle = 10 * 3.141592653589793 / 180.0
-        expected_tenon_direction = (sin(expected_angle), -cos(expected_angle), 0.0)
-        expected_mortise_direction = (-sin(expected_angle), cos(expected_angle), 0.0)
+        # Along the tenon's sloped side: it rises the dovetail's depth over the tenon's.
+        expected_tenon_direction = (1 / 17 ** 0.5, -4 / 17 ** 0.5, 0.0)
+        expected_mortise_direction = (-1 / 17 ** 0.5, 4 / 17 ** 0.5, 0.0)
 
         assert_authored_translation(joint.cuttings["butt_timber"].assembly_freedom, expected_tenon_direction)
         assert_authored_translation(joint.cuttings["receiving_timber"].assembly_freedom, expected_mortise_direction)

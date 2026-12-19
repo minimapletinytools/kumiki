@@ -283,30 +283,25 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
 
     # The nuki lifts off the ridge along the post, then slides out either way along its own length. The
     # shorter way out is listed first.
-    lift_global = post_direction_global * (notch_depth / sin_crossing)
 
-    def nuki_escape(sign: int) -> AssemblyFreedom:
-        slide = mortise_length / 2 + (nuki_distance_to_crossing if sign > 0 else nuki.length - nuki_distance_to_crossing)
-        escape_global = nuki_direction_global * (sign * slide) + lift_global
-        return AssemblyFreedom.translation(escape_global, freed_after=safe_norm(escape_global))
-
-    def post_escape(sign: int) -> AssemblyFreedom:
-        dof = nuki_escape(sign).translations[0]
-        return AssemblyFreedom.translation(-dof.direction, freed_after=dof.freed_after)
+    def slide_out(sign: int) -> Tuple[Direction3D, Numeric]:
+        return (nuki_direction_global * sign,
+                mortise_length / 2 + (nuki_distance_to_crossing if sign > 0 else nuki.length - nuki_distance_to_crossing))
 
     near_end = 1 if nuki_distance_to_crossing * 2 <= nuki.length else -1
+    slides: list = [[slide_out(near_end), slide_out(-near_end)]]
+    if safe_compare(notch_depth, 0, Comparison.GT):
+        slides.insert(0, (post_direction_global, notch_depth / sin_crossing))
 
     post_cut = Cutting(
         timber=post,
         negative_csg=adopt_csg(None, post.transform, mortise_global),
         label=CutCSGLabel("mortise_cut"),
-        assembly_freedom=AssemblyFreedom.combine(post_escape(near_end), post_escape(-near_end)),
     )
     nuki_cut = Cutting(
         timber=nuki,
         negative_csg=nuki_negative_csg,
         label=CutCSGLabel("notch_cut"),
-        assembly_freedom=AssemblyFreedom.combine(nuki_escape(near_end), nuki_escape(-near_end)),
     )
 
     return Joint(
@@ -316,4 +311,5 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
         },
         ticket=JointTicket(joint_type="nuki"),
         jointAccessories=accessories,
+        assembly=assembly_in_slides(post.ticket.path, post, nuki.ticket.path, slides, accessories),
     )

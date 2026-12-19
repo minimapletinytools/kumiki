@@ -5,6 +5,7 @@ Tests for cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matche
 import numpy as np
 import pytest
 from kumiki import *
+from tests.joints.assembly_steps import slides_of
 from kumiki.construction import KumikiArrangementError
 from kumiki.joints.workshop import basic_joints as basic
 from kumiki.rule import as_ndarray
@@ -187,18 +188,16 @@ def test_the_tip_tongues_follow_both_scarfs():
 
 def test_the_timbers_come_apart_along_both_scarfs():
     scarf = Scarf()
-    freedom = scarf.joint.cuttings["timber1"].assembly_freedom
-    assert freedom is not None
-    direction = as_ndarray(freedom.translations[0].direction)
+    (direction, distance, exact), (sideways, _, _) = slides_of(scarf.joint, "timber1", "timber2")
     lean = float(SHOULDER) / float(SCARF)
     run = np.sqrt(1 - lean ** 2)
     assert direction @ scarf.axes[0] > 0
     # Square to both scarf faces' normals.
     assert abs(direction @ (lean * scarf.axes[0] + run * scarf.axes[1])) < 1e-9
     assert abs(direction @ (lean * scarf.axes[0] + run * scarf.axes[2])) < 1e-9
-    other = scarf.joint.cuttings["timber2"].assembly_freedom
-    assert other is not None
-    assert np.allclose(as_ndarray(other.translations[0].direction), -direction)
+    # Far enough along the timbers for the tongues to clear the dadoes, then off sideways.
+    assert exact and distance * (direction @ scarf.axes[0]) == pytest.approx(DADO_DEPTH)
+    assert abs(sideways @ scarf.axes[0]) < 1e-9
 
 
 @pytest.mark.parametrize("kwargs, message", [
@@ -270,7 +269,8 @@ def test_the_basic_version_sizes_oblong_timbers_from_both_faces(monkeypatch):
     seen = sizes_passed_by_the_basic_version(
         monkeypatch, basic.cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers, splice())
     assert seen["scarf_length"] == pytest.approx(2.5 * wide)
-    assert seen["dado_depth"] == pytest.approx(wide / 8)
+    # No deeper than the keys are wide, or the timbers could not close up to come apart.
+    assert seen["dado_depth"] == pytest.approx(narrow / 8)
     lean = seen["rebated_shoulder_depth"] / seen["scarf_length"]
     dado = seen["rebated_shoulder_depth"] / np.sqrt(1 - lean ** 2)
     assert dado == pytest.approx(narrow / 6)

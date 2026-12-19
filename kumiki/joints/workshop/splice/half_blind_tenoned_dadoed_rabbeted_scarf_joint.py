@@ -246,8 +246,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     )
 
     disassembly_direction = u_dir * (p4[0] - corner[0]) + v_dir * (p4[1] - corner[1])
-    timber1_freedom = AssemblyFreedom.translation(-disassembly_direction, freed_after=DD)
-    timber2_freedom = AssemblyFreedom.translation(disassembly_direction, freed_after=DD)
+    disassembly_direction = safe_normalize_vector(disassembly_direction)
 
     timber1_cut = Cutting(
         timber=timber1,
@@ -255,7 +254,6 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         maybe_bottom_end_cut_distance_from_bottom=left_boundary_distance_from_bottom if timber1_end == TimberEnd.BOTTOM else None,
         negative_csg=timber1_negative_csg_local,
         label=CutCSGLabel("scarf_cut"),
-        assembly_freedom=timber1_freedom,
     )
 
     timber2_cut = Cutting(
@@ -264,7 +262,6 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         maybe_bottom_end_cut_distance_from_bottom=right_boundary_distance_from_bottom if timber2_end == TimberEnd.BOTTOM else None,
         negative_csg=timber2_negative_csg_local,
         label=CutCSGLabel("scarf_cut"),
-        assembly_freedom=timber2_freedom,
     )
     front_face_dir = arrangement.timber1.get_face_direction_global(arrangement.front_face_on_timber1)
 
@@ -276,6 +273,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         shape=PegShape.SQUARE,
         forward_length=depth_size * scalar(3 / 5),
         stickout_length=depth_size * scalar(3 / 5),
+        assembly_freedom=AssemblyFreedom.translation(-front_face_dir, freed_after=depth_size * scalar(6, 5)),
     )
 
     return with_print_clearance_on_contacts(Joint(
@@ -285,6 +283,12 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         },
         ticket=JointTicket(joint_type="half_blind_tenoned_dadoed_rabbeted_scarf"),
         jointAccessories={"peg": peg},
+        # With the peg out, timber2 slides along the scarf until the tongues clear the dadoes, then
+        # leaves sideways, either way.
+        assembly=assembly_in_slides(timber1.ticket.path, timber1, timber2.ticket.path, [
+            (disassembly_direction, DD),
+            [(front_face_dir, depth_size), (-front_face_dir, depth_size)],
+        ], {"peg": peg}),
     ))
 
 

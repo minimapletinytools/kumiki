@@ -8750,7 +8750,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 1575,
+          "lineno": 1612,
           "name": "example"
         }
       ],
@@ -8759,7 +8759,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/tinyhouse120.py",
-      "sha256": "e5ba9db29df6e4d25c40bcd21656f434a692e9b5e4b1d5a4b57ba0c3964c3195",
+      "sha256": "e61120273821c74b48e4ce3659177c7cb770f07d781a751c400d343607638677",
       "title": {
         "en": "Tiny house 120",
         "ja": "\u30bf\u30a4\u30cb\u30fc\u30cf\u30a6\u30b9 120"
@@ -8789,7 +8789,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T16:52:24.847665+00:00",
+  "generated_at": "2026-12-19T17:18:49.625341+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
