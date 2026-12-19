@@ -9,6 +9,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Fixed
+- Assembly: a joint that cuts one timber only (a decorative cut) no longer warns that it says nothing of how it comes apart.
+
 ## [kumiki 0.9.18 / kigumi 0.9.19] - 2026-12-18
 
 ### kumiki

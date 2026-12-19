@@ -17,8 +17,8 @@ Recipe notes
 N-Legged Stool Structure
 
 An n-legged stool consisting of a round flat seat, n legs arranged with circular
-symmetry splaying out by 10 degrees, and a ring of stretchers.
-All members (seat, legs, stretchers) are round timbers.
+symmetry splaying out, and a ring of stretchers. The seat is a board cut to a disc;
+the legs and stretchers are round timbers. It is short and stout.
 """
 
 from typing import Optional
@@ -30,13 +30,13 @@ from kumiki.ticket import TimberTicket
 def n_legged_stool(k: Optional[Kiwari] = None) -> Frame:
     k = kiwari(
         legs=kiwari.count(4, minimum=3, maximum=12, about="How many legs the stool stands on"),
-        stool_height=kiwari.length(mm(450), about="Floor to the top of the seat"),
+        stool_height=kiwari.length(mm(280), about="Floor to the top of the seat"),
         seat_diameter=kiwari.length(mm(300)),
-        seat_thickness=kiwari.length(mm(40)),
-        leg_diameter=kiwari.length(mm(35)),
-        stretcher_diameter=kiwari.length(mm(25)),
-        stretcher_height=kiwari.length(mm(150), about="Floor to the stretcher ring"),
-        splay_angle=kiwari.angle(degrees(30), minimum=0, maximum=degrees(45),
+        seat_thickness=kiwari.length(mm(45)),
+        leg_diameter=kiwari.length(mm(48)),
+        stretcher_diameter=kiwari.length(mm(24)),
+        stretcher_height=kiwari.length(mm(90), about="Floor to the stretcher ring"),
+        splay_angle=kiwari.angle(degrees(14), minimum=0, maximum=degrees(45),
                           about="How far the legs lean out"),
     ).resolve(k)
 
@@ -52,7 +52,7 @@ def n_legged_stool(k: Optional[Kiwari] = None) -> Frame:
     splay_angle_rad = k.angle("splay_angle")
 
     # 1. Stool Seat
-    # Seat is a horizontal regular rectangular timber running along the X axis.
+    # The seat is a square board along the X axis, cut round below.
     # Thickness is vertical (local X) and depth is horizontal (local Y).
     seat = create_timber(
         bottom_position=create_v3(-seat_diameter / scalar(2), scalar(0), stool_height - seat_thickness / scalar(2)),
@@ -64,7 +64,6 @@ def n_legged_stool(k: Optional[Kiwari] = None) -> Frame:
     )
 
     # 2. Stool Legs
-    # Splay angle is 10 degrees away from the center of the seat board.
     cos_splay = cos(splay_angle_rad)
     sin_splay = sin(splay_angle_rad)
 
@@ -147,7 +146,21 @@ def n_legged_stool(k: Optional[Kiwari] = None) -> Frame:
         stretchers.append(stretcher)
 
     # 4. Jointing everything together
-    joints = []
+    # The seat's corners come off, leaving a disc.
+    seat_center = create_v3(scalar(0), scalar(0), stool_height - seat_thickness / scalar(2))
+    up = create_v3(scalar(0), scalar(0), scalar(1))
+    outside_the_disc = Difference(
+        RectangularPrism(size=create_v2(seat_diameter * 2, seat_diameter * 2),
+                         transform=Transform(position=seat_center, orientation=Orientation.identity()),
+                         start_distance=-seat_thickness, end_distance=seat_thickness),
+        [Cylinder(axis_direction=up, radius=seat_diameter / scalar(2), position=seat_center)],
+        label=CutCSGLabel("seat_corners"),
+    )
+    joints = [Joint(
+        cuttings={"Seat": Cutting(timber=seat, negative_csg=adopt_csg(None, seat.transform, outside_the_disc),
+                                  label=CutCSGLabel("round_seat"))},
+        ticket=JointTicket(joint_type="round_seat"),
+    )]
 
     # Legs to Seat: through-mortise-and-tenon
     # Tenon diameter = leg_diameter * 0.7
