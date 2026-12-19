@@ -414,7 +414,7 @@ def cut_roof_slope_trim_joint(wall_timbers: list[Timber], roof_plane_point: V3, 
     )
 
 
-def create_supporting_roof_cut_timber() -> CutTimber:
+def cut_supporting_roof_joint() -> Joint:
     """
     Creates the sloped roof over the supporting structure:
     - 18" overhang on all sides
@@ -487,10 +487,8 @@ def create_supporting_roof_cut_timber() -> CutTimber:
         housed_timbers=[cutout_timber],
     )
 
-    return CutTimber(
-        timber=roof_timber,
-        cuts=[roof_joint.cuttings["housing_timber"]],
-    )
+    # Keep the cutout block out of the frame.
+    return replace(roof_joint, cuttings={"housing_timber": roof_joint.cuttings["housing_timber"]})
 
 
 def compute_front_beam_height() -> Numeric:
@@ -636,7 +634,7 @@ def create_cot_rim_joists() -> list[Timber]:
 def cut_rim_joist_corner_joints(
     posts: list[Timber],
     rim_joists: list[Timber],
-) -> tuple[dict[str, list[Cutting]], list[Accessory], dict[str, Joint]]:
+) -> list[Joint]:
     """
     Connects each of the rim joists to the corner posts using mortise and tenon joints:
     - Tenon positions come from the receiving post's reference feature: the tenon's face
@@ -802,16 +800,7 @@ def cut_rim_joist_corner_joints(
         "left_tl": j_left_tl,
     }
 
-    cuts_by_path: dict[str, list[Cutting]] = {}
-    accessories: list[Accessory] = []
-
-    for j in joints.values():
-        for cutting in j.cuttings.values():
-            path = cutting.timber.ticket.path
-            cuts_by_path.setdefault(path, []).append(cutting)
-        accessories.extend(j.jointAccessories.values())
-
-    return cuts_by_path, accessories, joints
+    return list(joints.values())
 
 
 def create_cot_lower_rafter() -> Timber:
@@ -974,7 +963,7 @@ def cut_rail_and_post_joints(
     stepped_girts: list[Timber],
     upper_front_studs: list[Timber],
     floor_joists: list[Timber],
-) -> tuple[dict[str, list[Cutting]], list[Accessory], dict[str, Joint]]:
+) -> list[Joint]:
     """
     Connects rails, posts, roof beams, lower rafter, stepped girts, upper front studs, floor joists, and rim joists:
     - Tenons are positioned from the receiving timber's reference feature: the tenon's face
@@ -1517,17 +1506,7 @@ def cut_rail_and_post_joints(
         "joist_3_back": j_joist_3_back,
     }
 
-    cuts_by_path: dict[str, list[Cutting]] = {}
-    accessories: list[Accessory] = []
-
-    for j in joints.values():
-        for cutting in j.cuttings.values():
-            if cutting.negative_csg is not None:
-                path = cutting.timber.ticket.path
-                cuts_by_path.setdefault(path, []).append(cutting)
-        accessories.extend(j.jointAccessories.values())
-
-    return cuts_by_path, accessories, joints
+    return list(joints.values())
 
 
 def create_cot_rafters() -> list[Timber]:
@@ -1585,7 +1564,7 @@ def create_cot_rafters() -> list[Timber]:
 def cut_rafter_housing_joints(
     roof_beams: list[Timber],
     rafters: list[Timber],
-) -> tuple[dict[str, list[Cutting]], dict[str, Joint]]:
+) -> list[Joint]:
     """
     Cuts recessed housing notches (0.25" deep) in the front and back roof plates for the 7 rafters.
     """
@@ -1593,10 +1572,7 @@ def cut_rafter_housing_joints(
     j_front_housing = cut_free_house_joint(housing_timber=front_beam, housed_timbers=rafters)
     j_back_housing = cut_free_house_joint(housing_timber=back_beam, housed_timbers=rafters)
 
-    return {
-        front_beam.ticket.path: [j_front_housing.cuttings["housing_timber"]],
-        back_beam.ticket.path: [j_back_housing.cuttings["housing_timber"]],
-    }, {"rafters_front": j_front_housing, "rafters_back": j_back_housing}
+    return [j_front_housing, j_back_housing]
 
 
 def create_cot_floor_joists() -> list[Timber]:
@@ -2624,23 +2600,9 @@ def supporting_structure(k: Optional[Kiwari] = None) -> Frame:
     roof_plane_datum = create_v3(scalar(0), -house_inside_corner_y, roof_front_wall_z)
     wall_trim_joint = cut_roof_slope_trim_joint([top_wall, left_wall], roof_plane_datum, roof_slope_deg)
 
-    cut_top_wall = CutTimber(
-        timber=top_wall,
-        cuts=[wall_trim_joint.cuttings["wall_timber_0"]],
-    )
-    cut_left_wall = CutTimber(
-        timber=left_wall,
-        cuts=[wall_trim_joint.cuttings["wall_timber_1"]],
-    )
-
     # 3. Supporting structure sloped roof
-    cut_roof = create_supporting_roof_cut_timber()
-
-    return Frame(
-        cut_timbers=[cut_top_wall, cut_left_wall, cut_roof],
-        name="Supporting Structure",
-        footprints=[house_footprint],
-    )
+    frame = Frame.from_joints([wall_trim_joint, cut_supporting_roof_joint()], name="Supporting Structure")
+    return replace(frame, footprints=[house_footprint])
 
 
 @frame
@@ -2659,61 +2621,28 @@ def cat_corner_cot(k: Optional[Kiwari] = None) -> Frame:
     cot_floor_boards = create_cot_floor_boards()
 
     # 2. Cut mortise and tenon joints and housing joints
-    rim_cuts_by_path, rim_pegs, rim_joints = cut_rim_joist_corner_joints(cot_posts, cot_rim_joists)
-    rail_cuts_by_path, rail_pegs, rail_joints = cut_rail_and_post_joints(
-        posts=cot_posts,
-        rails_and_studs=cot_rails_and_studs,
-        roof_beams=cot_roof_beams,
-        rim_joists=cot_rim_joists,
-        lower_rafter=cot_lower_rafter,
-        stepped_girts=cot_stepped_girts,
-        upper_front_studs=cot_upper_front_studs,
-        floor_joists=cot_floor_joists,
-    )
-    rafter_housing_cuts, rafter_joints = cut_rafter_housing_joints(cot_roof_beams, cot_rafters)
+    joints = [
+        *cut_rim_joist_corner_joints(cot_posts, cot_rim_joists),
+        *cut_rail_and_post_joints(
+            posts=cot_posts,
+            rails_and_studs=cot_rails_and_studs,
+            roof_beams=cot_roof_beams,
+            rim_joists=cot_rim_joists,
+            lower_rafter=cot_lower_rafter,
+            stepped_girts=cot_stepped_girts,
+            upper_front_studs=cot_upper_front_studs,
+            floor_joists=cot_floor_joists,
+        ),
+        *cut_rafter_housing_joints(cot_roof_beams, cot_rafters),
+    ]
 
-    all_cuts: dict[str, list[Cutting]] = {}
-    for path, cuts in rim_cuts_by_path.items():
-        all_cuts.setdefault(path, []).extend(cuts)
-    for path, cuts in rail_cuts_by_path.items():
-        all_cuts.setdefault(path, []).extend(cuts)
-    for path, cuts in rafter_housing_cuts.items():
-        all_cuts.setdefault(path, []).extend(cuts)
-
-    all_accessories = rim_pegs + rail_pegs
-
-    # Build CutTimbers for posts, rim joists, rails, studs, beams, lower rafter, stepped girts, upper studs, floor joists, rafters, and boards
-    cut_posts = [CutTimber(timber=p, cuts=all_cuts.get(p.ticket.path, [])) for p in cot_posts]
-    cut_rim_joists = [CutTimber(timber=r, cuts=all_cuts.get(r.ticket.path, [])) for r in cot_rim_joists]
-    cut_rails_and_studs = [CutTimber(timber=m, cuts=all_cuts.get(m.ticket.path, [])) for m in cot_rails_and_studs]
-    cut_roof_beams = [CutTimber(timber=bm, cuts=all_cuts.get(bm.ticket.path, [])) for bm in cot_roof_beams]
-    cut_lower_rafter = CutTimber(timber=cot_lower_rafter, cuts=all_cuts.get(cot_lower_rafter.ticket.path, []))
-    cut_stepped_girts = [CutTimber(timber=g, cuts=all_cuts.get(g.ticket.path, [])) for g in cot_stepped_girts]
-    cut_upper_front_studs = [CutTimber(timber=s, cuts=all_cuts.get(s.ticket.path, [])) for s in cot_upper_front_studs]
-    cut_floor_joists = [CutTimber(timber=j, cuts=all_cuts.get(j.ticket.path, [])) for j in cot_floor_joists]
-    cut_rafters = [CutTimber(timber=rf) for rf in cot_rafters]
-
-    # 3. Infill wall boards for all 3 bays
-    cot_infill_boards = create_cot_infill_boards()
-
-    frame = Frame(
-        cut_timbers=[
-            *cut_posts,
-            *cut_rim_joists,
-            *cut_rails_and_studs,
-            *cut_roof_beams,
-            cut_lower_rafter,
-            *cut_stepped_girts,
-            *cut_upper_front_studs,
-            *cut_floor_joists,
-            *cut_rafters,
-            *[CutTimber(b) for b in cot_infill_boards],
-            *[CutTimber(fb) for fb in cot_floor_boards],
-        ],
-        accessories=all_accessories,
+    # 3. Infill wall boards for all 3 bays, and the floor boards: no joints
+    frame = Frame.from_joints(
+        joints,
+        additional_unjointed_timbers=[*create_cot_infill_boards(), *cot_floor_boards],
         name="Cat Corner Cot",
-        footprints=[cot_footprint],
     )
+    frame = replace(frame, footprints=[cot_footprint])
     members = dict(zip(["post_bl", "post_br", "post_tr", "post_tl", "post_upper"], cot_posts))
     members.update(zip(["rim_front", "rim_right", "rim_back", "rim_left"], cot_rim_joists))
     members.update(zip(["rail_front", "stud_mid", "door_post", "rail_right"], cot_rails_and_studs))

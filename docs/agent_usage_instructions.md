@@ -198,6 +198,8 @@ Mark the function that builds your frame with `@frame`. Kigumi finds it and rend
 
 Use `Frame.from_joints` to merge cuts on shared timbers across multiple joints.
 
+Do not build a frame with `Frame(cut_timbers=[...])` or assemble `CutTimber`s by hand: the frame then has no record of its joints, and a cut or an accessory is easy to drop. Pass timbers that have no joints as `additional_unjointed_timbers`, and add footprints or drawings afterwards with `dataclasses.replace(frame, footprints=[...])`.
+
 ```python
 @frame
 def my_frame(k: Optional[Kiwari] = None) -> Frame:
