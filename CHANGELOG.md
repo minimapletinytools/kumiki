@@ -13,6 +13,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Added
 - `assembly_in_slides`: a joint's assembly as several slides of one timber in turn, after its accessories leave.
+- Oscar's shed (`patterns/structures/oscarshed.py`) has drawings: the whole frame, each wall, the floor, the roof and each
+  distinct piece.
 
 #### Changed
 - Assembly: timbers in a stage take turns. A timber can slide part way, stop where one of its joints' steps ends, let

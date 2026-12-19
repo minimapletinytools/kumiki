@@ -12,7 +12,8 @@ Concepts demonstrated — details
 An 8-by-4-foot footprint supports mudsills, posts, beams, and infill members. Five parallel
 rafters span unequal-height top plates to form a single-pitch roof; housing cuts seat them in
 the plates. The two sides and three back bays are filled with 1x6 boards set into grooves
-in the frame. Dimensions and counts are source constants.
+in the frame. Dimensions and counts are source constants. Drawings: the whole frame, each wall,
+the floor, the roof and each distinct piece, every view fitted to its timbers.
 Recipe notes
 ------------
 Oscar's Shed - A simple timber frame shed structure
@@ -21,11 +22,13 @@ Built using the Kumiki API
 
 __title__ = {"en": "Oscar's shed", "ja": "オスカーの小屋"}
 
+from dataclasses import replace
 from typing import Optional
 
 from kumiki import *
 from kumiki.timber import Frame
 from kumiki.ticket import TimberTicket
+from kumiki.csg.required_features import required_features
 from kumiki.joints.workshop.basic_joints import cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
 
 
@@ -1190,7 +1193,111 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
     # Joists now have dovetail joints, so no unjointed timbers
     unjointed_timbers = []
     
-    return Frame.from_joints(all_joints, additional_unjointed_timbers=unjointed_timbers, name="Oscar's Shed")
+    frame = Frame.from_joints(all_joints, additional_unjointed_timbers=unjointed_timbers, name="Oscar's Shed")
+    return replace(frame, drawings=shed_drawings(frame))
+
+
+# ============================================================================
+# DRAWINGS
+# ============================================================================
+# No view is given a scale, so each fits its timbers to its part of the page.
+
+ACROSS, DEEP, UP = create_v3(1, 0, 0), create_v3(0, 1, 0), create_v3(0, 0, 1)
+ABOVE, BELOW, LEFT, RIGHT = DimensionSide.ABOVE, DimensionSide.BELOW, DimensionSide.LEFT, DimensionSide.RIGHT
+ANGLE = MeasurementKind(MeasurementOperation.ANGLE, MeasurementSpace.PROJECTED)
+
+
+def _ends(cut: CutTimber) -> tuple:
+    """Return the two cut surfaces square to the timber that are furthest apart along it."""
+    along = []
+    for required in required_features(cut):
+        handle = required.handle
+        where = handle.feature.locate_simple_unbounded(handle.owner)
+        if where is None or not hasattr(where, "normal") or "centerplane" in handle.feature.name:
+            continue
+        normal = [float(v) for v in where.normal]
+        if abs(normal[2]) > 0.999 * sum(v * v for v in normal) ** 0.5:
+            along.append((float(where.point[2]), handle))
+    along.sort(key=lambda found: found[0])
+    return along[0][1], along[-1][1]
+
+
+def shed_drawings(frame: Frame) -> list:
+    """Return the shed's drawings: the whole frame, each wall, the floor, the roof, then each distinct piece."""
+    cuts = {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
+
+    def face(path: str, direction: V3):
+        """The face of the timber named `path` that faces `direction`."""
+        cut = cuts[path]
+        return cut.face(cut.timber.get_closest_oriented_face_from_global_direction(direction))
+
+    def span(first: str, first_toward: V3, second: str, second_toward: V3, side: DimensionSide, lane: int = 1) -> Measure:
+        return Measure(face(first, first_toward), face(second, second_toward), placement=Beside(side, lane))
+
+    def chain(paths: list, toward: V3, side: DimensionSide, lane: int = 1) -> list:
+        """Each timber to the next, same edge to same edge, sharing a lane."""
+        return [span(a, toward, b, toward, side, lane) for a, b in zip(paths, paths[1:])]
+
+    def sheet(name: str, paths: list, **measurements: list) -> Drawing:
+        return Drawing(name=name, timbers=[cuts[path].timber for path in paths], viewports=elevation_viewports(),
+                       measurements={view.title(): measures for view, measures in measurements.items()})
+
+    rafters = sorted((path for path in cuts if path.startswith("Rafter")))
+    joists = sorted((path for path in cuts if path.startswith("Joist")))
+    back_posts = ["Back Left Post", "Back Middle-Left Post", "Back Middle-Right Post", "Back Right Post"]
+    front_girt = ["Front Girt Left", "Front Girt Middle", "Front Girt Right"]
+    mudsills = ["Front Mudsill", "Right Mudsill", "Back Mudsill", "Left Mudsill"]
+
+    slices = [
+        sheet("Oscar's shed", list(cuts),
+              front=[*chain(back_posts, -ACROSS, BELOW),
+                     span("Left Mudsill", -ACROSS, "Right Mudsill", ACROSS, BELOW, 2),
+                     *chain(rafters, -ACROSS, ABOVE),
+                     span(rafters[0], -ACROSS, rafters[-1], ACROSS, ABOVE, 2),
+                     span("Front Mudsill", -UP, "Front Girt Left", -UP, LEFT),
+                     span("Front Mudsill", -UP, "Front Top Plate", UP, LEFT, 2)],
+              right=[span("Front Right Post", -DEEP, "Back Right Post", -DEEP, BELOW),
+                     span("Front Mudsill", -DEEP, "Back Mudsill", DEEP, BELOW, 2),
+                     span("Right Mudsill", -UP, "Right Side Girt", -UP, LEFT),
+                     span("Back Mudsill", -UP, "Back Top Plate", UP, LEFT, 2),
+                     span("Front Mudsill", -UP, "Front Top Plate", UP, LEFT, 3),
+                     # The roof's pitch, from the side girt.
+                     Measure(face(rafters[-1], UP), face("Right Side Girt", UP), kind=ANGLE)],
+              top=[*chain(["Left Mudsill", *joists, "Right Mudsill"], -ACROSS, BELOW),
+                   span("Front Top Plate", -DEEP, "Back Top Plate", -DEEP, LEFT),
+                   span(rafters[0], -DEEP, rafters[0], DEEP, LEFT, 2)]),
+        sheet("Front wall", ["Front Mudsill", "Front Left Post", "Front Right Post", *front_girt, "Front Top Plate"],
+              front=[span("Front Left Post", -ACROSS, "Front Right Post", ACROSS, BELOW),
+                     span("Front Top Plate", -ACROSS, "Front Top Plate", ACROSS, ABOVE),
+                     span("Front Mudsill", UP, "Front Girt Left", -UP, LEFT),
+                     span("Front Mudsill", UP, "Front Top Plate", -UP, LEFT, 2)]),
+        sheet("Back wall", ["Back Mudsill", *back_posts, "Back Top Plate"],
+              front=[*chain(back_posts, -ACROSS, BELOW),
+                     span("Back Left Post", -ACROSS, "Back Right Post", ACROSS, BELOW, 2),
+                     span("Back Top Plate", -ACROSS, "Back Top Plate", ACROSS, ABOVE),
+                     span("Back Mudsill", UP, "Back Top Plate", -UP, LEFT)]),
+        *(sheet(f"{side} wall", [f"{side} Mudsill", f"Front {side} Post", f"Back {side} Post", f"{side} Side Girt"],
+                right=[span(f"Front {side} Post", -DEEP, f"Back {side} Post", DEEP, BELOW),
+                       span(f"{side} Mudsill", UP, f"{side} Side Girt", -UP, LEFT)])
+          for side in ("Left", "Right")),
+        sheet("Floor", [*mudsills, *joists],
+              top=[*chain(["Left Mudsill", *joists, "Right Mudsill"], -ACROSS, BELOW),
+                   span("Left Mudsill", -ACROSS, "Right Mudsill", ACROSS, BELOW, 2),
+                   span("Front Mudsill", -DEEP, "Back Mudsill", DEEP, LEFT)]),
+        sheet("Roof", ["Front Top Plate", "Back Top Plate", *rafters],
+              top=[*chain(rafters, -ACROSS, BELOW),
+                   span(rafters[0], -ACROSS, rafters[-1], ACROSS, BELOW, 2),
+                   span("Front Top Plate", -DEEP, "Back Top Plate", DEEP, LEFT)]),
+    ]
+
+    pieces = []
+    for group in match_timbers([cut for cut in frame.cut_timbers if "board" not in {tag.name for tag in cut.timber.ticket.tags}]):
+        cut = group.representative
+        count = f" ×{1 + len(group.matches)}" if group.matches else ""
+        length = Measure(*_ends(cut), placement=Beside(ABOVE))
+        pieces.append(Drawing(name=cut.timber.ticket.path + count, timbers=[cut.timber],
+                              viewports=shop_drawing_viewports(), measurements={"Front": [length]}))
+    return [*slices, *pieces]
 
 
 @frame
