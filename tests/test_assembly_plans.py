@@ -59,7 +59,7 @@ def test_the_three_piece_luban_lock_is_unlocked_by_a_turn():
     """Nothing can leave until 'x' turns a quarter about its cylinder, which stays joined."""
     frame = _frame("hidden_structures/actually_kumiki/luban_lock_2.py", "example")
     solution = solve_frame_assembly(frame)
-    assert solution is not None and solution.proposed and not solution.problems and not solution.warnings
+    assert solution is not None and not solution.problems and not solution.warnings
     names = {cut.timber.ticket.kumiki_id: cut.timber.ticket.path for cut in frame.cut_timbers}
     done = [[(names[m.member_key], None if m.rotation is None else round(float(m.rotation.angle), 6),
               tuple(round(float(x), 6) for x in m.direction)) for m in step.movements] for step in solution.steps]

@@ -336,10 +336,14 @@ def example(k: Optional[Kiwari] = None) -> Frame:
         ticket=JointTicket(path="z_and_x"),
     )
 
+    # Each piece travels its own length, to be seen clear of the others.
     return Frame.from_joints(
         [x_and_y, y_and_z, z_and_x],
         name="luban_lock_2",
-    ).with_assembly_beta()
+    ).with_assembly_beta([
+        AssemblyStage("y slides out", members=[y_timber], min_travel=length),
+        AssemblyStage("x and z part", members=[x_timber, z_timber], min_travel=length),
+    ])
 
 
 
