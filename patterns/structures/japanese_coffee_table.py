@@ -18,9 +18,10 @@ The long plates are split between two rafters and spliced with a hakosen tsugi, 
 turned in and down. They sit on the legs with pegged mortise and tenons and meet the short plates
 in mitered and keyed laps of three fingers. The girts go into the legs as nuki ends (sage kama),
 below the leg splices. The rafters sit a quarter of their height into the plates in cross laps
-with narrowed mouths, and run an inch past them. Each top board slides onto the rafters from
-outside on stopped sliding dovetails and is locked there by a loose key across each one. The keys
-are drawn 1 mm, so they press the two boards together where they meet in a tongue and groove.
+with narrowed mouths, and run an inch past them. Each top board slides toward the middle of the
+table: on the middle rafter along a stopped sliding dovetail, locked by a loose key, and on the
+outer rafters into blind housed dovetails (yose ari). The key is drawn 1 mm, so it presses the
+two boards together where they meet in a tongue and groove.
 
 Legs are 4 mm narrower than the plates, which leaves a step where they meet.
 
@@ -261,7 +262,7 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
             joints.append(cut_basic_cross_lap_joint(CrossJointTimberArrangement(
                 timber1=plate_half, timber2=rafter, front_face_on_timber1=face_toward(plate_half, up))))
 
-    # -- Top boards onto the rafters: stopped sliding dovetails, slid on from the outside --------
+    # -- Top boards onto the rafters: a keyed sliding dovetail in the middle, yose ari outside ----
     dovetail_inset = inches(1)
     # A loose key across each dovetail, let into the board from below beside the rafter. Its housing
     # in the board is drawn toward the outside, so driving it in pushes the board toward the middle
@@ -272,23 +273,48 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
         key_start_position_past_top_face_on_butt_timber=rafter_size[0]*0.5,
         key_offset_from_front_face_on_butt_timber=inches(4),
         housing_draw_offset=key_draw)
-    for board, outer_end in ((front_top, TimberFace.BOTTOM), (back_top, TimberFace.TOP)):
-        for rafter in (left_rafter, middle_rafter, right_rafter):
-            joints.append(cut_practice_sliding_dovetail_joint_with_locking_keys(
+    yose_ari_length = inches(2)
+    yose_ari_offset = inches(2)
+    seam_y = base_width / 2
+    for board, outer_end, inward in ((front_top, TimberFace.BOTTOM, along_y), (back_top, TimberFace.TOP, -along_y)):
+        # The middle rafter: a keyed sliding dovetail.
+        joints.append(cut_practice_sliding_dovetail_joint_with_locking_keys(
+            ButtJointBoardArrangement(
+                butt_timber=middle_rafter, receiving_timber=board,
+                butt_timber_face=middle_rafter.get_closest_oriented_face_from_global_direction(up),
+                front_face_on_butt_timber=outer_end,
+                top_face_on_butt_timber=middle_rafter.get_closest_oriented_face_from_global_direction(along_x)),
+            dovetail_depth=dovetail_depth,
+            dovetail_small_width=rafter_size[0] / 2,
+            dovetail_angle=acos(scalar(1, 6)),
+            keys=[key],
+            # Stopped short of the outer end only: with no length given the dovetail runs on to
+            # the rafter's far end, so the two boards share one tail and neither cut removes
+            # the other's.
+            shorten_dovetail_by=dovetail_inset,
+        ))
+        # The outer rafters: blind housed dovetails (yose ari). The board drops over the tenons,
+        # then slides toward the middle of the table.
+        for rafter in (left_rafter, right_rafter):
+            joint = cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
                 ButtJointBoardArrangement(
                     butt_timber=rafter, receiving_timber=board,
                     butt_timber_face=rafter.get_closest_oriented_face_from_global_direction(up),
-                    front_face_on_butt_timber=outer_end,
-                    top_face_on_butt_timber=rafter.get_closest_oriented_face_from_global_direction(along_x)),
-                dovetail_depth=dovetail_depth,
+                    top_face_on_butt_timber=outer_end),
                 dovetail_small_width=rafter_size[0] / 2,
-                dovetail_angle=acos(scalar(1, 6)),
-                keys=[key],
-                # Stopped short of the outer end only: with no length given the dovetail runs on to
-                # the rafter's far end, so the two boards share one tail and neither cut removes
-                # the other's.
-                shorten_dovetail_by=dovetail_inset,
-            ))
+                dovetail_angle=atan(scalar(1, 6)),
+                dovetail_length=yose_ari_length,
+                dovetail_depth=dovetail_depth,
+                dovetail_offset_from_top_face=yose_ari_offset,
+            )
+            # The cut lowers the whole rafter around its tenon; keep it to this board's half, so
+            # it leaves the other board's tenon standing.
+            cutting = joint.cuttings[rafter.ticket.path]
+            this_half = adopt_csg(None, rafter.transform, HalfSpace(normal=-inward, offset=safe_dot_product(-inward, along_y) * seam_y))
+            joints.append(replace(joint, cuttings={
+                **joint.cuttings,
+                rafter.ticket.path: replace(cutting, negative_csg=Intersection(cutting.negative_csg, this_half)),
+            }))
 
     # -- The two boards to each other: tongue and groove ------------------------------------------
     joints.append(cut_basic_tongue_and_groove_joint(front_top, back_top))
