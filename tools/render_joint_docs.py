@@ -1181,7 +1181,10 @@ FACES = {
     'shiho-kama-tsugi': _splice_faces,
     'shiho-ari-tsugi': _splice_faces,
     'mechigai-tsugi': _splice_faces,
-    'yose-ari': lambda: given(create_canonical_example_butt_joint_timbers(), 'butt_timber_end', 'front_face_on_butt_timber'),
+    'yose-ari': lambda: given(
+        replace(create_canonical_example_butt_joint_timbers(), front_face_on_butt_timber=TimberLongFace.RIGHT,
+                top_face_on_butt_timber=TimberLongFace.RIGHT.rotate_right()),
+        'butt_timber_end', 'front_face_on_butt_timber', 'top_face_on_butt_timber'),
     'sumi-niho-kama-tsugi': _splice_faces,
     'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
                                           'top_face_on_timber1'),

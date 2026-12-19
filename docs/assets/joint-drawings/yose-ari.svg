@@ -125,6 +125,10 @@
       <circle cx="167.45" cy="69.71" r="2.6" stroke="none" />
       <polygon stroke="none" points="167.45,23.71 164.05,34.71 170.85,34.71" />
       <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="173.45" y="40.71" stroke="#f3f1ea">front_face_on_butt_timber</text>
+      <line x1="64.47" y1="134.70" x2="26.37" y2="156.70" />
+      <circle cx="64.47" cy="134.70" r="2.6" stroke="none" />
+      <polygon stroke="none" points="24.64,157.70 35.86,155.14 32.46,149.25" />
+      <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="32.37" y="171.70" stroke="#f3f1ea">top_face_on_butt_timber</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Butt timber</text>
