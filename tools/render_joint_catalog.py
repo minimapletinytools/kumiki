@@ -154,6 +154,8 @@ ENTRIES = [
       "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("shiho-ari-tsugi", basic.example_basic_four_sided_dovetail_splice_joint,
       "cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
+    E("mechigai-tsugi", basic.example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint,
+      "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers", "mortise-and-tenon", "variant", "splice"),
     E("sumi-niho-kama-tsugi", basic.example_basic_diagonal_gooseneck_splice_joint,
       "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("cross-lap", basic.example_basic_cross_lap_joint, "cut_plain_cross_lap_joint", "lap", "main", "cross"),

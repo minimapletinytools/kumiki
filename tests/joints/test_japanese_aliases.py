@@ -16,6 +16,7 @@ ALIASES = {
     "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers": ("いすか継ぎ", "isuka_tsugi"),
     "cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers": ("四方いすか継ぎ", "shiho_isuka_tsugi"),
     "cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers": ("四方蟻継ぎ", "shiho_ari_tsugi"),
+    "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers": ("目違い継ぎ", "mechigai_tsugi"),
     "cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers": ("四方鎌継ぎ", "shiho_kama_tsugi"),
     "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers": ("隅二方鎌継ぎ", "sumi_niho_kama_tsugi"),
     "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers": ("隠し金輪継ぎ", "kakushi_kanawa_tsugi"),
