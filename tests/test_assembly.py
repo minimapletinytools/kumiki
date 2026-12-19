@@ -47,6 +47,10 @@ def moves(solution):
                          for m in step.movements}) for step in solution.steps]
 
 
+def direction(move):
+    return tuple(round(float(x)) for x in move.direction)
+
+
 def pick(members, *patterns):
     """Return the members whose name matches one of the glob `patterns`."""
     return [m for m in members if any(fnmatchcase(m.name, pattern) for pattern in patterns)]
@@ -244,12 +248,15 @@ def two_step(reference, mover, first):
         "loose": [StatedStep(mover, AssemblyMotion.slide_along(Z, 0.1), to="apart", leaves=True)]})
 
 
-def test_exact_steps_of_two_joints_must_agree():
+def test_a_slide_stopped_short_by_one_joint_is_finished_by_moving_the_other_timber():
     members = [member(1, "a", size=9), member(2, "b"), member(3, "c", size=9)]
     joints = [AssemblyJoint("left", {"a": 1, "b": 2}, two_step("a", "b", 0.02)),
               AssemblyJoint("right", {"c": 3, "b": 2}, two_step("c", "b", 0.03))]
     solution = solve_assembly(members, joints, [AssemblyStage("b", members=pick(members, "b"))])
-    assert "b cannot leave" in solution.problems[0].message
+    assert not solution.problems
+    # 'b' stops where the left joint ends its slide, 'c' goes the rest of the right joint's, then 'b' lifts.
+    assert [[(move.member_key, direction(move), pytest.approx(float(move.distance))) for move in step.movements]
+            for step in solution.steps] == [[(2, (1, 0, 0), 0.02)], [(3, (-1, 0, 0), 0.01)], [(2, (0, 0, 1), 0.1)]]
     joints[1] = AssemblyJoint("right", {"c": 3, "b": 2}, two_step("c", "b", 0.02))
     assert not solve_assembly(members, joints, [AssemblyStage("b", members=pick(members, "b"))]).problems
 
@@ -266,8 +273,10 @@ def test_moves_written_by_hand_guide_the_solver_and_are_checked():
     # A slide of no distance goes as far as the joint asks.
     solved = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(Z, 0))])
     assert not solved.problems and moves(solved) == [("beam", {2: ((0, 0, 1), 0.1)})]
+    # A slide short of what the joint asks is made, and the rest of the way out is solved.
     short = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(Z, 0.05))])
-    assert "must go at least 0.1" in short.problems[0].message
+    assert not short.problems
+    assert moves(short) == [("beam", {2: ((0, 0, 1), pytest.approx(0.05))}), ("beam", {2: ((0, 0, 1), pytest.approx(0.05))})]
     wrong = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(X, 0.3))])
     assert "not allowed by joint 'tenon'" in wrong.problems[0].message
 
@@ -287,9 +296,9 @@ def test_several_moves_by_hand_are_taken_in_order():
     solution = solve_assembly(members, joints, [stage])
     assert not solution.problems
     assert moves(solution) == [("beam", {2: ((1, 0, 0), 0.02)}), ("beam", {2: ((0, 0, 1), 0.3)})]
-    # A step that does not leave must go exactly its distance.
+    # A step that does not leave stops the timber where it ends.
     off = solve_assembly(members, joints, [by_hand(AssemblyMotion.slide_along(X, 0.05), AssemblyMotion.slide_along(Z, 0.3))])
-    assert "must go exactly 0.02" in off.problems[0].message
+    assert "must go no further than 0.02" in off.problems[0].message
 
 
 def plate_on_two_posts():
@@ -649,3 +658,70 @@ def test_timbers_that_no_motion_parts_are_still_a_problem():
     assert [problem.message.split(":")[0] for problem in solution.problems] == [
         "a cannot leave"]
     assert not solution.steps
+
+
+def one_slide(reference, mover, along, length):
+    """A joint whose mover slides `length` along `along` and is then out."""
+    return StatedAssembly(reference=reference, states={
+        "assembled": [StatedStep(mover, AssemblyMotion.slide_along(along, length), to="apart", leaves=True)]})
+
+
+def board_on_a_rafter_and_a_long_dovetail():
+    """A board held two ways: it slides 0.02 to free a rafter under it, and 0.3 to leave a dovetail."""
+    members = [member(1, "board"), member(2, "rafter"), member(3, "middle", size=9)]
+    joints = [AssemblyJoint("yose ari", {"rafter": 2, "board": 1}, two_step("rafter", "board", 0.02)),
+              AssemblyJoint("dovetail", {"middle": 3, "board": 1}, one_slide("middle", "board", X, 0.3))]
+    return members, joints
+
+
+def moves_of(solution):
+    return [[(move.member_key, direction(move), pytest.approx(float(move.distance))) for move in step.movements]
+            for step in solution.steps]
+
+
+def test_a_timber_free_to_slide_itself_does_so():
+    members, joints = board_on_a_rafter_and_a_long_dovetail()
+    solution = solve_assembly(members, joints, [AssemblyStage("top", members=pick(members, "board", "rafter"))])
+    assert not solution.problems
+    # Only the board holds the rafter, so the rafter makes the yose ari's slide and drops; then the board goes.
+    assert moves_of(solution) == [[(2, (-1, 0, 0), 0.02)], [(2, (0, 0, -1), 0.3)], [(1, (1, 0, 0), 0.3)]]
+
+
+def test_a_joint_part_way_along_a_slide_allows_only_that_slide():
+    members, joints = board_on_a_rafter_and_a_long_dovetail()
+    # The rafter stays, so the board would have to lift off it while still on the dovetail.
+    solution = solve_assembly(members, joints, [AssemblyStage("board", members=pick(members, "board"))])
+    assert "board cannot leave" in solution.problems[0].message
+    # A unit that cannot get out is not moved at all.
+    assert moves_of(solution) == []
+
+
+def test_written_moves_that_do_not_free_a_unit_are_made_and_the_rest_is_solved():
+    members, joints = board_on_a_rafter_and_a_long_dovetail()
+    board, rafter = pick(members, "board", "rafter")
+    written = AssemblyUnit([board], moves=[AssemblyMotion.slide_along(X, 0.02)])
+    solution = solve_assembly(members, joints, [AssemblyStage("top", members=[written, rafter])])
+    assert not solution.problems
+    # The rafter leaves first. The board's written 0.02 is a stop part way along the dovetail; the rest is solved.
+    assert moves_of(solution) == [[(2, (-1, 0, 0), 0.02)], [(2, (0, 0, -1), 0.28)],
+                                  [(1, (1, 0, 0), 0.02)], [(1, (1, 0, 0), 0.28)]]
+    # With the rafter staying, the board makes its written move and is then reported as held.
+    solution = solve_assembly(members, joints, [AssemblyStage("top", members=[written])])
+    assert "board cannot leave" in solution.problems[0].message
+    assert moves_of(solution) == [[(1, (1, 0, 0), 0.02)]]
+
+
+def test_timbers_take_turns_when_none_can_leave_outright():
+    # Two boards over one rafter. Each slides its own way, still on the middle dovetail, before the
+    # rafter can drop; then each slides the rest of the way off.
+    members = [member(1, "front"), member(2, "back"), member(3, "rafter"), member(4, "middle", size=9)]
+    joints = [AssemblyJoint("front yose ari", {"rafter": 3, "front": 1}, two_step("rafter", "front", 0.02)),
+              AssemblyJoint("back yose ari", {"rafter": 3, "back": 2}, StatedAssembly(reference="rafter", states={
+                  "assembled": [StatedStep("back", AssemblyMotion.slide_along(-X, 0.02), to="loose")],
+                  "loose": [StatedStep("back", AssemblyMotion.slide_along(Z, 0.1), to="apart", leaves=True)]})),
+              AssemblyJoint("front dovetail", {"middle": 4, "front": 1}, one_slide("middle", "front", X, 0.3)),
+              AssemblyJoint("back dovetail", {"middle": 4, "back": 2}, one_slide("middle", "back", -X, 0.3))]
+    solution = solve_assembly(members, joints, [AssemblyStage("top", members=pick(members, "front", "back", "rafter"))])
+    assert not solution.problems
+    assert moves_of(solution) == [[(1, (1, 0, 0), 0.02), (2, (-1, 0, 0), 0.02)], [(3, (0, 0, -1), 0.28)],
+                                  [(1, (1, 0, 0), 0.28), (2, (-1, 0, 0), 0.28)]]
