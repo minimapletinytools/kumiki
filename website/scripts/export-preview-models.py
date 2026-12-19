@@ -3,7 +3,9 @@
 
 Each model merges all timbers into one indexed mesh (`t`) and all accessories
 into another (`a`), with sharp dihedral edges (`e`) precomputed so the browser
-does zero per-member edge extraction and renders every frame in <= 4 draw calls.
+does zero per-member edge extraction and renders every frame in <= 5 draw calls.
+A timber mesh lists its stock faces first, then the faces the joinery cut; `s` is
+how many indices the stock faces take, so the viewer can colour the cuts apart.
 The joints are exported exploded: taken apart as Kigumi's assembly preview takes
 them, at its default spacing.
 
@@ -30,7 +32,7 @@ from kumiki.kigumi_at_home import RenderMode, _accessory_to_trimesh, _cut_timber
 from patterns.structures import dovetailed_sawhorse, tinyhouse120  # noqa: E402
 from patterns.mixed import mortise_and_tenon_joints_patterns  # noqa: E402
 from patterns.splice import half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns as kanawa  # noqa: E402
-from kumiki import (Frame, SingleDovetailSizeParameter, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
+from kumiki import (Frame, SingleDovetailSizeParameter, TimberFace, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
                     cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches, scalar)
 from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers  # noqa: E402
 from kumiki.timber import solve_frame_assembly  # noqa: E402
@@ -62,13 +64,14 @@ def half_blind_dovetail_boards() -> Frame:
 
 
 def keyed_mitered_lap() -> Frame:
-    """A mitered and keyed lap with five fingers."""
+    """The five fingers mitered and keyed lap pattern, on shorter timbers."""
     from dataclasses import replace
-    arrangement = replace(create_canonical_example_right_angle_corner_joint_timbers(timber_length=inches(16)),
-                          front_face_on_timber1=TimberLongFace.RIGHT)
+    arrangement = replace(
+        create_canonical_example_right_angle_corner_joint_timbers(
+            timber_size=create_v2(inches(7), inches(7)), timber_length=inches(24)),
+        front_face_on_timber1=TimberLongFace.RIGHT)
     joint = cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
-        arrangement=arrangement, num_laps=5, lap_thickness=inches(5, 8),
-        lap_start_distance_from_reference_miter_face=inches(3, 8), distance_between_lap_and_outside=inches(1, 2))
+        arrangement=arrangement, num_laps=5, lap_thickness=inches(1), distance_between_lap_and_outside=inches(3, 2))
     return Frame.from_joints([joint], name="Mitered and keyed lap")
 
 
@@ -180,22 +183,44 @@ def _sharp_edge_pairs(mesh) -> np.ndarray:
     return np.vstack(sharp)
 
 
-def _merge_meshes(meshes) -> dict:
-    """Merge a list of trimeshes into flat rounded-mm vertex, triangle, and edge index arrays."""
+def _cut_faces(mesh, timber) -> np.ndarray:
+    """Return, for each face of a timber's mesh, whether the joinery cut it: stock faces lie on the
+    timber's bounding box in its own axes, as on the joints page."""
+    position = np.array([float(v) for v in timber.get_bottom_position_global()])
+    axes = np.array([[float(v) for v in timber.get_face_direction_global(face)]
+                     for face in (TimberFace.RIGHT, TimberFace.FRONT, TimberFace.TOP)])
+    local = (np.asarray(mesh.vertices) - position) @ axes.T
+    corners = local[np.asarray(mesh.faces)]
+    low, high = local.min(axis=0), local.max(axis=0)
+    on_box = np.zeros(len(corners), dtype=bool)
+    for bound in (low, high):
+        on_box |= np.any(np.all(np.abs(corners - bound) < 1e-6, axis=1), axis=1)
+    return ~on_box
+
+
+def _merge_meshes(meshes, cut_flags=None) -> dict:
+    """Merge a list of trimeshes into flat rounded-mm vertex, triangle, and edge index arrays.
+    With `cut_flags` (per mesh, per face), stock faces come first and `s` counts their indices."""
     verts: list[float] = []
     faces: list[int] = []
+    cut: list[int] = []
     edges: list[int] = []
     offset = 0
-    for mesh in meshes:
+    for index, mesh in enumerate(meshes):
         if len(mesh.vertices) == 0 or len(mesh.faces) == 0:
             continue
         verts.extend(round(float(c) * 1000.0, 1) for p in mesh.vertices for c in p)
-        faces.extend(int(i) + offset for tri in mesh.faces for i in tri)
+        flags = cut_flags[index] if cut_flags is not None else np.zeros(len(mesh.faces), dtype=bool)
+        for tri, is_cut in zip(mesh.faces, flags):
+            (cut if is_cut else faces).extend(int(i) + offset for i in tri)
         edge_pairs = _sharp_edge_pairs(mesh)
         if len(edge_pairs) > 0:
             edges.extend(int(i) + offset for pair in edge_pairs for i in pair)
         offset += len(mesh.vertices)
-    return {"v": verts, "f": faces, "e": edges}
+    merged = {"v": verts, "f": faces + cut, "e": edges}
+    if cut_flags is not None:
+        merged["s"] = len(faces)
+    return merged
 
 
 def _quaternion_rotate(q, points: np.ndarray) -> np.ndarray:
@@ -218,7 +243,8 @@ def _exploded_moves(frame: Frame) -> dict:
     """Each member's full disassembly, by kumiki_id: (quaternion, shift, offset), as Kigumi's
     assembly-timeline.js works them out at the end of the timeline. A point p ends at
     rotate(quaternion, p) + shift + offset."""
-    solution = solve_frame_assembly(frame)
+    # A frame is only taken apart once it has an assembly plan; an empty one is proposed from its joints.
+    solution = solve_frame_assembly(frame if frame.assembly is not None else frame.with_assembly_beta())
     if solution is None:
         raise RuntimeError(f"{frame.name}: no assembly to explode")
     if solution.failure is not None:
@@ -267,6 +293,7 @@ def export_frame(slug: str, builder, exploded=None) -> None:
     """Build a frame and write its pre-merged timbers and accessories to OUT_DIR/{slug}.json."""
     frame = builder()
     timbers = [(ct.timber.ticket.kumiki_id, _cut_timber_to_trimesh(ct, RenderMode.FULL_CUTS)) for ct in frame.cut_timbers]
+    cut_flags = [_cut_faces(mesh, ct.timber) for (_, mesh), ct in zip(timbers, frame.cut_timbers)]
     accessories = [(acc.ticket.kumiki_id, _accessory_to_trimesh(acc)) for acc in frame.accessories]
     moves = {}
     if exploded:
@@ -283,7 +310,7 @@ def export_frame(slug: str, builder, exploded=None) -> None:
         for mesh in timber_meshes + accessory_meshes:
             mesh.apply_transform(turn)
     payload = {
-        "t": _merge_meshes(timber_meshes),
+        "t": _merge_meshes(timber_meshes, cut_flags),
         "a": _merge_meshes(accessory_meshes),
     }
 
