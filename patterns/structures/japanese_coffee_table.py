@@ -266,10 +266,10 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     # A loose key across each dovetail, let into the board from below beside the rafter. Its housing
     # in the board is drawn toward the outside, so driving it in pushes the board toward the middle
     # of the table, against the other board.
-    key_draw = mm(1)
+    key_draw = mm(-1)
     key = SlidingDovetailKeyParameters(
-        key_width=inches(1, 2), key_length=rafter_size[0], key_depth=inches(1, 4),
-        key_start_position_past_top_face_on_butt_timber=scalar(0),
+        key_width=inches(1, 2), key_length=rafter_size[0]*2, key_depth=inches(1, 4),
+        key_start_position_past_top_face_on_butt_timber=rafter_size[0]*0.5,
         key_offset_from_front_face_on_butt_timber=inches(4),
         housing_draw_offset=key_draw)
     for board, outer_end in ((front_top, TimberFace.BOTTOM), (back_top, TimberFace.TOP)):

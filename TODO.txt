@@ -1,3 +1,50 @@
+::12/17/2026 more joints
+
+cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
+mechigai tsugi
+
+depth
+front_side_stub_width
+top_side_stub_width = None # defaults to front_side_stub_width
+plus_front_offset = 0 # offsets the center of the + towards front face
+plus_top_offset = 0 # offset the center of the + towards top face
+position the joint like you do with other splice joints
+creates a + shaped tenon center on timber 1 centerline and offset by the parameters
+the size of the + shape is based on the width, frontr_side_stub_width is the width of the stub as seen from the front side
+------
+
+
+butt_splice_joint_with_insert.py
+
+butt splice with dovetail insert
+ari kata tsugi 
+args:
+dovetail_short_width
+dovetail_angle
+dovetail_length
+dovetail_depth
+dovetail_lateral_offset = 0
+
+butt splice with hammerhead insert
+hammer_total_length
+hammer_head_length
+hammer_large_width
+hammer_short_width
+hammer_depth
+the hammer always tapers down to the short width at 45 degrees
+
+------
+
+cut_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timber
+kai no kuchi tsugi
+length (shoulder to shoulder)
+dado_width
+dado_depth
+cut_x_to_timber_edges = False
+the rotation of the joint is such that the "positive" part of the joint is on the front face on timber 1
+if cut_x_to_timber_edges is true the X is cut such that they go from center to each of the edges, if it's false it's always at 45 degrees. IF the timber is square ,than this parameter doesn't matter.
+
+
 
 
 
@@ -276,9 +323,17 @@ DONE-prompt here should hav ea copy prompt for external agent button
 DONE-after sharing, the dialog box sohuld have both "copy link" and "open link" buttons
 DONE-figure out web sversion stl export story
 DONE-check dedault sizes on kakushi kanawa tusgi
+DONE-add hako kakushi tsugi alias that asserts square cross section and may have diferent basic dimensions
+DONE-reply to jon
+DONEw-replace github screenshot with new 12x16 frame and image on website too
 
--add hako kakushi tsugi alias that asserts square cross ection and may have diferent basic dimensions
+DONE-improve loading when opening shared frames
+-make a joinery bench, you need to do the double keyed locking dovetail thingy for the tabletop, actually would be pretty cool if you could do the locking spinning joint thingy lol
+-review and merge the assembly PR
 
+-do the sharing with owner plan
+
+-do 4x different corner joints
 -consider making compound joints a class thats hierarchical
 -maybe do some gable board demos or whatever (need gable board joints
 -share japanese joints on reddit
@@ -2464,6 +2519,43 @@ IGNORE- you need a better system for determining timber orientation after each t
 
 
 :: ARCHIVE
+
+
+
+:: 12/17/2026 keyed sliding dovetail joint
+
+extract cut_practice_sliding_dovetail_joint_on_orthogonal_boards from its file and add to sliding_dovetail_joint.py
+
+add cut_practice_sliding_dovetail_joint_with_locking_keys
+
+same args but no taper angle and adds 
+
+class SlidingDovetailKeyParameters
+  key_width
+  key_length
+  key_depth
+  tip_position_past_top_face_on_butt_timber
+  top_extra_housing_space = None
+  bottom_extra_housing_space = None
+  key_offset_from_front_face_on_butt_timber = 0
+
+also add top_face_on_butt_timber to ButtJointBoardArrangement
+the key is positioned such that it is at tip_position_past_top_face_on_butt_timber and extends downards by length 
+
+if top_extra_housing_space is none then it is set to length, warn if it is less than length
+if bottom_extra_housing_space is none then it is set to 0
+
+so the key drops into the housing and slides from front to back (for assembly, just do the slide for now, leave a commenvt on the drop in step for when we have 2 stage assemblies)
+
+the center of the key is determined by key_offset_from_front offsetting inwards from the front face of the butt time
+
+it calls cut_practice_sliding_dovetail_joint_on_orthogonal_boards internally and then adds the keys 
+
+
+
+
+
+
 :: 12/13/2026 well floor
 
 cut_well_floor_joint -> Joint
