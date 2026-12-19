@@ -378,7 +378,7 @@ Tool("export", "Write the frame to an STL", lambda t: export(frame, t.number("sc
 
 A frame can be "disassembled" by providing a set of steps. `frame.with_assembly_beta()` proposes a disassembly from the joints however this is often ugly in which case you can propose your own.
 
-Stages are in disassembly order (roof first). Give timbers by reference, not by name; `frame.timbers_matching("Back Rafter *")` looks them up.
+Stages are in disassembly order (roof first). Give timbers and joints by reference, not by name: pass the timber and joint objects you already hold, or lists of them. `frame.timbers_matching("Back Rafter *")` is only a helper that looks such timbers up by ticket path (likewise `timbers_tagged`, `joints_matching`, `joints_of`, `joints_between`); it returns the same objects.
 
 ```python
 named = frame.timbers_matching
@@ -387,7 +387,7 @@ frame = frame.with_assembly_beta([
     AssemblyStage("plates", members=named("Top Plate *"), min_travel=feet(1)),
     # a ring no single timber can leave: slide each wall out whole, then take it apart
     AssemblyStage("front and back walls", members=[AssemblyUnit(named("Front*")), AssemblyUnit(named("Back*"))], min_travel=feet(3)),
-    AssemblyStage("posts", members=named("* Post")),
+    AssemblyStage("posts", members=[front_left_post, front_right_post, back_posts]),   # the timbers themselves, or lists of them
 ])
 ```
 
