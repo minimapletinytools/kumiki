@@ -192,7 +192,8 @@ const totalSlides = 1 + screenshots.length;
   controls.hidden = false;
 
   // --- Lazy Three.js 3D frame preview ---------------------------------------
-  interface MergedPart { v: number[]; f: number[]; e: number[]; }
+  // `s`: how many of `f`'s indices are stock faces; the rest are faces the joinery cut.
+  interface MergedPart { v: number[]; f: number[]; e: number[]; s?: number; }
   interface PackedFrame { t: MergedPart; a: MergedPart; }
 
   const viewerRoot = root.querySelector<HTMLElement>('[data-viewer-root]');
@@ -277,50 +278,37 @@ const totalSlides = 1 + screenshots.length;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.NoToneMapping;
 
+        // The joints page's indigo drawing style: washi paper, stock faces a soft grey, the faces
+        // the joinery cut in pale indigo, indigo ink edges.
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0xf6f6f2);
+        scene.background = new THREE.Color(0xf3f1ea);
 
         const camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 200000);
         camera.up.set(0, 0, 1);
 
-        // Lightweight studio lighting for matte Lambert timber materials.
-        scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd8d2c5, 1.4));
-        const keyLight = new THREE.DirectionalLight(0xfff6e8, 1.1);
-        keyLight.position.set(5000, -7000, 9000);
+        // Mostly even light, so faces shade a little by where they turn, as in a drawing.
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xdddbd2, 2.9));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 0.35);
+        keyLight.position.set(-4500, -6000, 6500);
         scene.add(keyLight);
-        const fillLight = new THREE.DirectionalLight(0xdce8f8, 0.5);
-        fillLight.position.set(-6000, 5000, 4000);
-        scene.add(fillLight);
 
-        const timberMat = new THREE.MeshLambertMaterial({
-          color: 0xe3cca6,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        });
-        const timberXrayMat = new THREE.MeshLambertMaterial({
-          color: 0xe3cca6,
-          transparent: true,
-          opacity: 0.34,
-          depthWrite: false,
-          side: THREE.FrontSide,
-        });
-        const accMat = new THREE.MeshLambertMaterial({
-          color: 0xb06d3c,
-          polygonOffset: true,
-          polygonOffsetFactor: 1,
-          polygonOffsetUnits: 1,
-        });
-        const edgeMat = new THREE.LineBasicMaterial({
-          color: 0x564331,
-          transparent: true,
-          opacity: 0.58,
-        });
-        const accEdgeMat = new THREE.LineBasicMaterial({
-          color: 0x3b2412,
-          transparent: true,
-          opacity: 0.72,
-        });
+        const solid = { flatShading: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 };
+        const xray = { flatShading: true, transparent: true, depthWrite: false, side: THREE.FrontSide };
+        const STOCK = 0xf6f5f0;
+        const CUT = 0xb9c8dc;
+        const INK = 0x22385a;
+        // One material per group of a timber mesh: stock faces, then cut faces.
+        const timberMats = [
+          new THREE.MeshLambertMaterial({ color: STOCK, ...solid }),
+          new THREE.MeshLambertMaterial({ color: CUT, ...solid }),
+        ];
+        const timberXrayMats = [
+          new THREE.MeshLambertMaterial({ color: STOCK, opacity: 0.42, ...xray }),
+          new THREE.MeshLambertMaterial({ color: CUT, opacity: 0.5, ...xray }),
+        ];
+        const accMat = new THREE.MeshLambertMaterial({ color: 0x7f97bb, ...solid });
+        const edgeMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.85 });
+        const accEdgeMat = new THREE.LineBasicMaterial({ color: INK });
 
         interface CachedFrame {
           group: import('three').Group;
@@ -545,11 +533,16 @@ const totalSlides = 1 + screenshots.length;
             const geo = new THREE.BufferGeometry();
             geo.setAttribute('position', posAttr);
             geo.setIndex(part.f);
+            if (!isAccessory) {
+              const stock = part.s ?? part.f.length;
+              geo.addGroup(0, stock, 0);
+              geo.addGroup(stock, part.f.length - stock, 1);
+            }
             geo.computeVertexNormals();
             geo.computeBoundingBox();
             if (geo.boundingBox) bounds.union(geo.boundingBox);
 
-            const mesh = new THREE.Mesh(geo, isAccessory ? accMat : (xrayOn ? timberXrayMat : timberMat));
+            const mesh = new THREE.Mesh(geo, isAccessory ? accMat : (xrayOn ? timberXrayMats : timberMats));
             mesh.frustumCulled = false;
             group.add(mesh);
             if (!isAccessory) timberMesh = mesh;
@@ -584,7 +577,7 @@ const totalSlides = 1 + screenshots.length;
 
           if (currentGroup && currentGroup !== cached.group) currentGroup.visible = false;
           cached.group.visible = true;
-          if (cached.timberMesh) cached.timberMesh.material = xrayOn ? timberXrayMat : timberMat;
+          if (cached.timberMesh) cached.timberMesh.material = xrayOn ? timberXrayMats : timberMats;
           currentGroup = cached.group;
           activeFrameId = id;
 
@@ -600,7 +593,7 @@ const totalSlides = 1 + screenshots.length;
 
         function setXray(on: boolean) {
           xrayOn = on;
-          const mat = on ? timberXrayMat : timberMat;
+          const mat = on ? timberXrayMats : timberMats;
           for (const cached of builtFrames.values()) {
             if (cached.timberMesh) cached.timberMesh.material = mat;
           }
@@ -670,7 +663,7 @@ const totalSlides = 1 + screenshots.length;
     position: relative;
     height: clamp(320px, 55vh, 520px);
     width: 100%;
-    background: #f6f6f2;
+    background: #f3f1ea;
     overflow: hidden;
   }
   .shot-link { display: block; width: 100%; height: 100%; cursor: zoom-in; background: var(--sheet); }
@@ -680,7 +673,7 @@ const totalSlides = 1 + screenshots.length;
     position: absolute;
     inset: 0;
     object-fit: contain;
-    background: #f6f6f2;
+    background: #f3f1ea;
     transition: opacity 0.25s ease;
   }
   .stage-3d .poster.hidden-poster { opacity: 0; pointer-events: none; }
