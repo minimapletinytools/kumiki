@@ -126,9 +126,12 @@ AssemblyStage("back rafters", members=back_rafters,
               joints=frame.joints_between(back_rafters, front_rafters))
 ```
 
-A slide of no distance goes as far as the joints ask. One that is too short, or a step that does
-not leave and is not exactly its amount, is a problem. If none of the joints
-given holds the unit, that is a problem too.
+A slide of no distance goes as far as the joints ask. One shorter than a joint asks stops the
+unit part way. One that goes past where a step that does not leave ends is a problem. If none of
+the joints given holds the unit, that is a problem too.
+
+Written moves need not take the unit out. They are made, and the rest of the way out is solved
+from there, by the unit itself or after other timbers of the stage have moved.
 
 To change what one joint allows for every plan, give the joint itself an assembly:
 `joint.with_assembly_beta(StatedAssembly(...))`.
@@ -141,20 +144,29 @@ Everything outside the stage that has not left yet stays put. For each unit, in 
    way the unit then slides goes on ahead of it, or the unit would run into it.
 2. Search for the shortest list of slides and turns that separates the unit from everything that
    stays. One is allowed when every joint still holding the unit offers it: the same direction for
-   a slide, the same axis line for a turn. A step that does not leave must travel exactly its
-   amount; a leaving step may travel further.
+   a slide, the same axis line for a turn. A slide goes to the first place a step that does not
+   leave ends. A joint asking for a longer slide is left part way along it, and until that slide
+   is finished it offers nothing else: a board half off a sliding dovetail cannot lift. A turn is
+   not stopped part way. A leaving step may travel further.
 3. If there is no such list, the stage has a problem naming the joint and what is on its other side.
 
 Units of one stage that share no joint move at the same time. Ones that do share a joint move one
 after another, unless they take the same path.
 
-### Unlocking moves
+### Unlocking moves: timbers take turns
 
-When a unit cannot leave, the solver looks for one move of a timber on the other side of a joint
-holding it: a key piece. Every joint holding that timber must allow the move, the timber must still
-be joined to something afterwards, and the unit must then be able to leave. The timber may be
-outside the stage; it moves and stays. This only arises with moves that do not leave: a table's
-step, or a `runs_free` turn.
+When no unit can leave, the solver looks for moves after which one can. Each is a move of one of
+the stage's units, or of a timber on the other side of a joint holding one. Every joint holding
+the mover must allow it, and the mover must still be joined to something afterwards. A mover
+outside the stage moves and stays; one in the stage is solved on later from where it stopped.
+
+The search is breadth first over lists of such moves, fewest first, so a move that leads nowhere is
+given up for another. It stops at `_MAX_UNLOCKING_MOVES` moves in a row or `_MAX_UNLOCKING_SEARCHED`
+frames looked at. A count, not a clock, so a frame solves the same way every time.
+
+The coffee table's top is the example (`patterns/structures/japanese_coffee_table.py`): each board
+slides 2 inches off its yose ari, still on the middle rafter's dovetail; the outer rafters can then
+drop out; the boards then slide the rest of the way off the middle rafter.
 
 `hidden_structures/actually_kumiki/luban_lock_2.py` is the example: 'x' turns a quarter about its
 cylinder, which lets 'y' slide out. Its X-Y joint is an authored table, since the turn does not part
@@ -210,11 +222,11 @@ An agent's loop: pick a group, try it, read the blockers, fix the group, write t
 
 ## Left out of the first version
 
-- Moves with several axes, and stopping partway along a move.
+- Moves with several axes. A joint that allows several directions is held to the one it starts along.
 - A motion at once through joints that need more than one move, or by turning: only slides that
   leave are used.
 - Screws: a move that turns and slides at once is skipped with a warning.
-- More than one unlocking move in a row, and an unlocking move of several timbers at once.
+- An unlocking move of several timbers at once, and stopping a turn part way.
 - A move that changes no joint: a unit cannot turn freely first to line up a later slide.
 - Computed joint assemblies, and pieces that block each other with no joint between them.
 - Collision checking of the paths.

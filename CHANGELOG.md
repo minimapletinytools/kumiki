@@ -15,6 +15,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `assembly_in_slides`: a joint's assembly as several slides of one timber in turn, after its accessories leave.
 
 #### Changed
+- Assembly: timbers in a stage take turns. A timber can slide part way, stop where one of its joints' steps ends, let
+  another timber leave, and go on. A joint part way along a slide allows only that slide. When nothing can leave outright
+  the solver searches for the fewest such moves that free something.
+- Assembly: moves written by hand (`moves=[...]`) need not take the unit out. They are made and the rest is solved from
+  there. A written slide shorter than a joint asks is a stop part way, where it was a problem. The problem "the moves
+  written for it do not free it" is gone; one that goes past where a step ends reads "must go no further than".
 - Joints that take two moves to come apart say so, in place of one diagonal move that passed through the other timber:
   - Blind housed dovetail (yose ari): slides back into the entry mortise, then lifts out.
   - Nuki joint: lifts off the ridge, then slides out either way.
