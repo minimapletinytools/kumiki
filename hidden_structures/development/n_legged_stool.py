@@ -212,4 +212,4 @@ def n_legged_stool(k: Optional[Kiwari] = None) -> Frame:
         )
         joints.append(joint_end)
 
-    return Frame.from_joints(joints, name=f"{n_int}-Legged Stool", kiwari=k)
+    return Frame.from_joints(joints, name=f"{n_int}-Legged Stool", kiwari=k).with_assembly_beta()
