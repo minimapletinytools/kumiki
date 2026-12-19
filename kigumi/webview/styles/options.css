@@ -460,6 +460,7 @@ kigumi-app[data-theme="light"] {
     background: var(--hv-control-bg-solid);
     color: var(--hv-text);
     font: 11px/1.35 'Segoe UI', sans-serif;
+    white-space: pre-line;
     pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }

@@ -32,6 +32,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Fixed
 - A frame whose joints all state their own assembly (`joint.assembly`) got no disassembly timeline.
+- The assembly timeline's warning mark showed nothing on hover. It now shows its warnings, and a click prints them to the
+  log.
+- A frame that asks for a proposed assembly plan no longer gets a warning mark for having one.
 
 ## [kumiki 0.9.18 / kigumi 0.9.19] - 2026-12-18
 

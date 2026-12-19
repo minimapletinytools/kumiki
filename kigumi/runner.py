@@ -3841,8 +3841,6 @@ def _build_assembly_payload(
     if problems is not None:
         # A plan is solved to its end whatever goes wrong in a stage, so its problems are not
         # where the timeline stops: they are listed with the warnings.
-        if getattr(solution, "proposed", False) and solution.steps:
-            warnings_payload.insert(0, "This frame has no assembly plan: one was worked out for it.")
         for problem in problems:
             where = f"stage '{problem.stage}': " if problem.stage else ""
             warnings_payload.append("\n".join([where + problem.message, *problem.diagnostics]))
