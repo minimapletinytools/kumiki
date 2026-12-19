@@ -10,7 +10,7 @@ const ABOUT_PARAGRAPHS = Object.freeze([
 
 const ABOUT_LINKS = Object.freeze([
     { label: 'GitHub', url: 'https://github.com/minimapletinytools/kumiki' },
-    { label: 'Discord', url: 'https://discord.gg/cQhUG7WJ8' },
+    { label: 'Discord', url: 'https://discord.gg/D6qsgvmXEt' },
     { label: 'GitHub Discussions', url: 'https://github.com/minimapletinytools/kumiki/discussions' },
 ]);
 

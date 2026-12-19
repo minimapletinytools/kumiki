@@ -732,7 +732,7 @@ function recentFoldersMenu() {
 const LINKS = Object.freeze({
     website: 'https://kumiki.build',
     docs: 'https://kumiki.build/docs/',
-    discord: 'https://discord.gg/cQhUG7WJ8',
+    discord: 'https://discord.gg/D6qsgvmXEt',
     discussions: 'https://github.com/minimapletinytools/kumiki/discussions',
 });
 

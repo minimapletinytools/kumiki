@@ -12,14 +12,14 @@
   <a href="https://kumiki.build">Website</a> ·
   <a href="https://kumiki.build/docs/">Docs</a> ·
   <a href="https://github.com/minimapletinytools/kumiki/discussions">Discussions</a> ·
-  <a href="https://discord.gg/cQhUG7WJ8">Discord</a>
+  <a href="https://discord.gg/D6qsgvmXEt">Discord</a>
 </p>
 
 <p align="center">
   <a href="https://pypi.org/project/kumiki/"><img alt="PyPI" src="https://img.shields.io/pypi/v/kumiki?label=kumiki"></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=minimaple.kigumi"><img alt="Kigumi" src="https://img.shields.io/open-vsx/v/minimaple/kigumi?label=kigumi"></a>
   <a href="https://github.com/minimapletinytools/kumiki/actions/workflows/pytest.yml"><img alt="Tests" src="https://github.com/minimapletinytools/kumiki/actions/workflows/pytest.yml/badge.svg"></a>
-  <a href="https://discord.gg/cQhUG7WJ8"><img alt="Discord" src="https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white"></a>
+  <a href="https://discord.gg/D6qsgvmXEt"><img alt="Discord" src="https://img.shields.io/badge/discord-join-5865F2?logo=discord&logoColor=white"></a>
 </p>
 
 ![A timber frame designed in Kumiki](docs/assets/12x16shed.png)
@@ -125,7 +125,7 @@ You can also export STEP or STL files and make drawings in other software.
 ## Community
 
 - **Questions and ideas:** [GitHub Discussions](https://github.com/minimapletinytools/kumiki/discussions)
-- **Chat:** [Discord](https://discord.gg/cQhUG7WJ8)
+- **Chat:** [Discord](https://discord.gg/D6qsgvmXEt)
 - **Bugs and feature requests:** [Issues](https://github.com/minimapletinytools/kumiki/issues)
 
 ## Contributing
