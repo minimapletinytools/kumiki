@@ -76,10 +76,10 @@
           "caption": "Based on Jack Sobon's iconic 12x16 shed · 62 timbers, 56 pegs",
           "alt": "Interactive 3D model of a traditional timber frame shed with knee braces, rafters, floor joists, and pegged joinery"
         },
-        "tinyhouse": {
-          "label": "Tiny house",
-          "caption": "Tiny house frame · 75 timbers, 42 pegs",
-          "alt": "Interactive 3D model of a two-story tiny house timber frame with loft beams, rafters, and mortise-and-tenon joinery"
+        "coffeetable": {
+          "label": "Joinery coffee table",
+          "caption": "Japanese joinery coffee table · 21 timbers, held by pegs, keys and wedges",
+          "alt": "Interactive 3D model of a coffee table built with Japanese joinery: spliced legs, keyed mitered corners and a top on dovetailed rafters"
         },
         "sawhorse": {
           "label": "Dovetailed sawhorse",
@@ -107,17 +107,17 @@
           "alt": "Interactive 3D model of a tusked mortise and tenon with its tusk, pulled apart"
         }
       },
-      "workspace": {
-        "caption": "Tiny house in Kigumi",
-        "alt": "A tiny-house frame in the 3D viewport, with the timber tree on the left and the agent panel on the right"
-      },
       "joint": {
-        "caption": "Inside a wedged tenon",
-        "alt": "A transparent mortised timber reveals the tenon and its two wedges"
+        "caption": "Inside a splined joint",
+        "alt": "Two beams meet a post from opposite sides; the post is see-through, showing the spline that ties the beams together and its two pegs"
+      },
+      "keyedLap": {
+        "caption": "Mitered and keyed lap",
+        "alt": "A mitered corner with one timber see-through, showing three interlocking fingers and the two keys that lock them"
       },
       "drawing": {
-        "caption": "Crosspiece shop drawing",
-        "alt": "Kigumi shows dimensioned faces of a crosspiece alongside a 3D view of its tenon and peg hole"
+        "caption": "Shed drawing with dimensions",
+        "alt": "Front, top and side views of a small timber frame shed with post spacing, rafter spacing, heights and roof pitch dimensioned, beside a 3D view"
       }
     },
     "featuresTitle": "How it works",

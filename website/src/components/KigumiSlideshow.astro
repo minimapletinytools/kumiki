@@ -14,7 +14,7 @@ const tryHref = browserBuild === 'false'
 
 const viewerFrames = [
   { id: 'shed', file: `${modelsBase}shed.json`, poster: `${photos}12x16shed.png`, ...s.frames.shed },
-  { id: 'tinyhouse', file: `${modelsBase}tinyhouse.json`, poster: `${photos}tinyhouse120_angle.png`, ...s.frames.tinyhouse },
+  { id: 'coffeetable', file: `${modelsBase}coffeetable.json`, poster: `${photos}joinery_coffee_table_preview.webp`, ...s.frames.coffeetable },
   { id: 'sawhorse', file: `${modelsBase}sawhorse.json`, poster: `${photos}kigumi-dovetailed-sawhorse-parameters.webp`, ...s.frames.sawhorse },
 ];
 // Single joints, taken apart (website/scripts/export-preview-models.py).
@@ -26,9 +26,9 @@ const viewerJoints = [
 ];
 
 const screenshots = [
-  { file: 'kigumi-tiny-house-workspace.webp', ...s.workspace },
-  { file: 'kigumi-wedged-tenon.webp', ...s.joint },
-  { file: 'kigumi-crosspiece-drawing.webp', ...s.drawing },
+  { file: 'kigumi-splined-joint-xray.webp', width: 1291, height: 1004, ...s.joint },
+  { file: 'kigumi-keyed-miter-lap.webp', width: 1246, height: 973, ...s.keyedLap },
+  { file: 'kigumi-shed-drawing.webp', width: 1284, height: 907, ...s.drawing },
 ];
 const totalSlides = 1 + screenshots.length;
 ---
@@ -66,8 +66,13 @@ const totalSlides = 1 + screenshots.length;
               </button>
             </>))}
           </div>
-          <button type="button" class="pill pill-xray" data-xray-btn aria-pressed="true">
-            {s.xray}
+          <button type="button" class="xray-btn" data-xray-btn aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M12 3 20 7.5v9L12 21 4 16.5v-9Z" />
+              <path d="M4 7.5 12 12l8-4.5M12 12v9" />
+              <path class="xray-hidden" d="M12 3v9M4 16.5 12 12l8 4.5" stroke-dasharray="1.6 2.2" />
+            </svg>
+            <span>{s.xray}</span>
           </button>
         </div>
 
@@ -86,11 +91,11 @@ const totalSlides = 1 + screenshots.length;
       </figcaption>
     </figure>
 
-    {screenshots.map(({ file, caption, alt }, i) => (
+    {screenshots.map(({ file, width, height, caption, alt }, i) => (
       <figure hidden>
         <div class="stage">
           <a href={photos + file} class="shot-link">
-            <img src={photos + file} alt={alt} width="1440" height="920" loading="lazy" />
+            <img src={photos + file} alt={alt} width={width} height={height} loading="lazy" />
           </a>
           <a class="try-corner" href={tryHref}>
             <span>{s.tryIt}</span>
@@ -206,7 +211,7 @@ const totalSlides = 1 + screenshots.length;
   const xrayBtn = root.querySelector<HTMLButtonElement>('[data-xray-btn]');
 
   let activeFrameId = viewerRoot?.dataset.defaultFrame ?? 'shed';
-  let xrayOn = true;
+  let xrayOn = false;
   let bootScheduled = false;
   let bootPromise: Promise<ViewerApi | null> | null = null;
   let viewerApi: ViewerApi | null = null;
@@ -699,7 +704,7 @@ const totalSlides = 1 + screenshots.length;
     z-index: 3;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 0.4rem;
     pointer-events: none;
@@ -733,15 +738,42 @@ const totalSlides = 1 + screenshots.length;
     background: var(--accent);
     color: #fff;
   }
-  .pill-xray {
+  /* A round button that tips and shows the cube's hidden edges when X-ray is on. */
+  .xray-btn {
+    appearance: none;
     pointer-events: auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.05rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
     background: rgba(255, 255, 255, 0.96);
-    border-color: var(--rule-strong);
+    color: var(--accent);
+    font: 600 0.62rem/1 var(--sans, sans-serif);
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(34, 56, 90, 0.22);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
-  .pill-xray[aria-pressed='true'] {
-    background: var(--ink);
-    border-color: var(--ink);
+  .xray-btn svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .xray-btn .xray-hidden { opacity: 0; transition: opacity 0.2s ease; }
+  .xray-btn:hover { transform: scale(1.08); box-shadow: 0 4px 14px rgba(34, 56, 90, 0.3); }
+  .xray-btn:hover svg { transform: rotate(-12deg); }
+  .xray-btn:active { transform: scale(0.94); }
+  .xray-btn[aria-pressed='true'] {
+    background: var(--accent);
     color: #fff;
+  }
+  .xray-btn[aria-pressed='true'] svg { transform: rotate(180deg); }
+  .xray-btn[aria-pressed='true'] .xray-hidden { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .xray-btn, .xray-btn svg { transition: none; }
+    .xray-btn:hover, .xray-btn:active { transform: none; }
   }
 
   .switcher-divider {
