@@ -442,6 +442,7 @@
           "cross_lap_joint",
           "cross_lap_joint_with_mouths",
           "simple_cog_cross_lap_joint",
+          "cross_lap_joint_with_X_shaped_notch",
           "house_joint",
           "plain",
           "with_stubby_tenons",
@@ -585,6 +586,15 @@
               "ja": "\u6e21\u308a\u816e\uff08\u30b3\u30b0\uff09"
             },
             "path": "basic_joints/simple_cog_cross_lap_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Cross-lap joint with mitered notch",
+              "ja": "\u305f\u3059\u304d\u639b\u6e21\u816e"
+            },
+            "path": "basic_joints/cross_lap_joint_with_X_shaped_notch",
             "pattern_type": "frame",
             "tags": []
           },
@@ -982,7 +992,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "03d87dfb388ea850bb6c1a2866265f574404b6a048818b5fa48404b524a448e2",
+      "sha256": "d6a529b21f5404be21db612a942c27125a285a915b70f83452a49c4846aadd01",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -4586,7 +4596,8 @@
           "cut_plain_cross_lap_house_joint",
           "cut_plain_cross_lap_joint",
           "cut_cross_lap_joint",
-          "cut_simple_cog_cross_lap_joint"
+          "cut_simple_cog_cross_lap_joint",
+          "cut_practice_cross_lap_joint_with_X_shaped_notch"
         ],
         "patterns": [
           {
@@ -4626,11 +4637,20 @@
             "path": "cross/cut_simple_cog_cross_lap_joint",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Cross-lap joint with mitered notch",
+              "ja": "\u305f\u3059\u304d\u639b\u6e21\u816e"
+            },
+            "path": "cross/cut_practice_cross_lap_joint_with_X_shaped_notch",
+            "pattern_type": "frame",
+            "tags": []
           }
         ]
       },
       "relative_path": "cross/plain_cross_lap_joint_patterns.py",
-      "sha256": "a4a2942f9f0f59a6044586e567636e3e2ec9ead3045a1c7ea8ccd9909ad8305f",
+      "sha256": "689c21460f45d954d6f601528f9132ff49fcc1f7f2f8a6c36fe4b3d4b37738d5",
       "title": {
         "en": "Cross lap joints",
         "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\uff09"
@@ -8612,7 +8632,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "ee0a0032a4e36849a16d3849cc60b2feb25cf53575bd6621e13f0bd4051cf9ae",
+      "sha256": "973982c4da0daddaf6bd67dc445de2c82d73827bb601668341029541e94c2da8",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -8789,7 +8809,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T17:40:12.235113+00:00",
+  "generated_at": "2026-12-19T23:07:25.178890+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

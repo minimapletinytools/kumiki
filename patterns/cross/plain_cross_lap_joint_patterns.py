@@ -151,3 +151,10 @@ def cut_simple_cog_cross_lap_joint_pattern(k: Optional[Kiwari] = None) -> Joint:
         create_canonical_example_cross_joint_timbers(lateral_offset=inches(2)),
         timber_1_mouth_width=k.length("timber_1_mouth_width"),
     )
+
+
+@pattern('cross/cut_practice_cross_lap_joint_with_X_shaped_notch', name={"en": "Cross-lap joint with mitered notch", "ja": "たすき掛渡腮"})
+def cut_practice_cross_lap_joint_with_X_shaped_notch_pattern() -> Joint:
+    """Timber2 lapped a sixth of its height over timber1, the crossing divided along its diagonals."""
+    return cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers(
+        create_canonical_example_cross_joint_timbers(lateral_offset=TIMBER_WIDTH * scalar(5, 6)))

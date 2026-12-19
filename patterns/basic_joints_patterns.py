@@ -40,6 +40,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_plain_cross_lap_house_joint,
     cut_basic_cross_lap_joint,
     cut_basic_simple_cog_cross_lap_joint,
+    cut_basic_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers,
     cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers,
     cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers_with_stubby_tenons,
     cut_basic_plain_splice_lap_joint_on_aligned_timbers,
@@ -233,6 +234,13 @@ def example_basic_cross_lap_joint_with_mouths() -> Joint:
 def example_basic_simple_cog_cross_lap_joint() -> Joint:
     arrangement = create_canonical_example_cross_joint_timbers(lateral_offset=inches(2))
     return cut_basic_simple_cog_cross_lap_joint(arrangement)
+
+
+@pattern("basic_joints/cross_lap_joint_with_X_shaped_notch", name={"en": "Cross-lap joint with mitered notch", "ja": "たすき掛渡腮"})
+def example_basic_cross_lap_joint_with_X_shaped_notch() -> Joint:
+    """Create a cross lap with an X-shaped notch (たすき掛渡腮 / Tasuki Gake Watari Ago), the timbers overlapping by a sixth of their height."""
+    arrangement = create_canonical_example_cross_joint_timbers(lateral_offset=inches(4) * scalar(5, 6))
+    return cut_basic_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers(arrangement)
 
 
 @pattern("basic_joints/house_joint", name={"en": "Housed joint", "ja": "大入れ"})

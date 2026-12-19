@@ -1270,6 +1270,16 @@ def cut_basic_simple_cog_cross_lap_joint(arrangement: CrossJointTimberArrangemen
     return cut_simple_cog_cross_lap_joint(arrangement, timber_1_mouth_width=timber2_width * scalar(4, 5))
 
 
+def cut_basic_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers(arrangement: CrossJointTimberArrangement) -> Joint:
+    """Cut a cross lap with an X-shaped notch (たすき掛渡腮 / Tasuki Gake Watari Ago); it takes no sizes."""
+    from .cross.cross_lap_joint import cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers
+    return cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers(arrangement)
+
+
+cut_basic_practice_たすき掛渡腮_joint_on_face_aligned_timbers = cut_basic_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers
+cut_basic_practice_tasuki_gake_watari_ago_joint_on_face_aligned_timbers = cut_basic_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers
+
+
 def cut_basic_plain_cross_lap_house_joint(arrangement: CrossJointTimberArrangement) -> Joint:
     """Cut a housing in the first timber for the second timber.
 

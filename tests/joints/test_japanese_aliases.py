@@ -12,6 +12,7 @@ ALIASES = {
     "cut_dropin_housed_butt_joint_on_face_aligned_timbers": ("大入れ仕口", "oire_shiguchi"),
     "cut_nuki_end_joint_on_face_aligned_timbers": ("下げ鎌", "sage_kama", "落とし鎌", "otoshi_kama"),
     "cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers": ("寄せ蟻枘仕口", "yose_ari_hozo_shiguchi"),
+    "cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers": ("たすき掛渡腮", "tasuki_gake_watari_ago"),
     "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers": ("箱相欠き車知栓仕口", "hako_aikaki_shachi_sen_shiguchi"),
     "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers": ("金輪継ぎ", "かなわつぎ", "kanawa_tsugi"),
     "cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers": ("いすか継ぎ", "isuka_tsugi"),
