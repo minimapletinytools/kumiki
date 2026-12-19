@@ -129,6 +129,8 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 | `cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(tenon_timber: TimberLike, mortise_timber: TimberLike, tenon_end: TimberEnd) -> Joint` | |
 | `cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
@@ -246,6 +248,7 @@ purpose, a short concept list, and implementation details. Public examples live 
 | [Wedged twin-tenon bench](../patterns/structures/wedged_tenon_bench.py) | Arched slab feet with two through-tenons per foot and two flush wedges per tenon | None |
 | [Double-sawhorse workbench](../patterns/structures/doublesawhorseworkbench.py) | Furniture; through/stopped tenons; cross-lapped stretcher and tool tray | None; source dimensions |
 | [Coffee table](../patterns/structures/coffee_table.py) | Furniture; several joints meeting shared legs; tusked stretchers and decorative cuts | None; source dimensions |
+| [Japanese joinery coffee table](../patterns/structures/japanese_coffee_table.py) | Furniture; nine kinds of Japanese joint on shared timbers: spliced legs and plates, keyed miters, nuki ends, cross laps, keyed sliding dovetails, tongue and groove; [the prompts it was written from](../patterns/structures/japanese_coffee_table.md) | None; source dimensions |
 | [Dovetailed sawhorse](../patterns/structures/dovetailed_sawhorse.py) | Non-square construction; splayed legs; tapered dovetails; router templates | Sizing and angles: height, timber dimensions, leg spacing and splay; separate template-tool controls |
 | [Wood character](../patterns/structures/ki_kanji.py) | Small sculpture; diagonal members; splined and pegged joints; curved profiles | None; source dimensions |
 | [Cross-lapped post](../patterns/structures/multi_cross_lap_post.py) | Three boards at 60-degree plan intervals; round stock; multi-member joinery | None; source dimensions and count |

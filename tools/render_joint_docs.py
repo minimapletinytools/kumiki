@@ -21,6 +21,7 @@ from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
     SpliceLapStubTenonParameters,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
@@ -938,6 +939,78 @@ def kakushi(joint, faces=()):
     return root
 
 
+def hakosen_arrangement():
+    """Return 4"x4" splice timbers with the scarfs showing on the front face and the upward face."""
+    timbers = create_canonical_example_splice_joint_timbers(timber_size=create_v2(inches(4), inches(4)))
+    return replace(timbers, front_face_on_timber1=TimberLongFace.FRONT, top_face_on_timber1=TimberLongFace.RIGHT)
+
+
+def hakosen_sizes(width):
+    """Return the basic proportions: half the scarf, the shoulder depth, the dado width and depth, and the L's thickness."""
+    scarf, dado_width = 2.5 * width, width / 6
+    shoulder = dado_width * scarf / np.sqrt(scarf ** 2 + dado_width ** 2)
+    return scarf / 2, shoulder, dado_width, width / 8, width / 2 - dado_width
+
+
+def offset_hakosen_example():
+    """Cut the basic L-shaped scarf proportions with the joint center inset."""
+    arrangement = hakosen_arrangement()
+    width = float(arrangement.timber1.size[0])
+    half, shoulder, _, dado, wall = hakosen_sizes(width)
+    return cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
+        arrangement, scarf_length=2 * half, rebated_shoulder_depth=shoulder, dado_depth=dado,
+        front_face_joint_centerline_lateral_distance_from_outer_face=wall,
+        top_face_joint_centerline_lateral_distance_from_outer_face=wall,
+        joint_center_relative_to_timber1_end=1.5 * width,
+    )
+
+
+def hakosen(joint, faces=()):
+    """Draw the L-shaped scarf's profile on the front and top faces, and both cut ends."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.RIGHT.to.face()))
+    width = float(timber.size[0])
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    center = nominal_end - 1.5 * width * axis
+    half, shoulder, _, dado, wall = hakosen_sizes(width)
+    face, line = width / 2, wall - width / 2
+    lean = shoulder / (2 * half)
+
+    def at(u, v, w):
+        """Return the point u into timber 1 from the keys, v toward the top face and w toward the front face."""
+        return center - u * axis + v * top + w * front
+
+    root = sheet('L-shaped dadoed and rebated scarf', 'The same scarf profile on the front face and the top face, and both cut ends.', rows=2)
+    # The scarf is two and a half widths long; leave a width of timber either side.
+    field = 4.5 * width
+    view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=field,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'scarf_length', (at(-half, face, face), at(half, face, face)), project, 40)
+    annotate(view, 'dado_depth', (at(-half, line, face), at(-half + dado, line, face)), project, -60, (470, 305))
+    # The rebated shoulder stands square to the scarf, across the key hole.
+    run = np.sqrt(1 - lean ** 2)
+    near = np.array([half - run * (half * run + shoulder / 2), lean * (half * run + shoulder / 2)])
+    far = near - shoulder * np.array([lean, run])
+    annotate(view, 'rebated_shoulder_depth', (at(near[0], line + near[1], face), at(far[0], line + far[1], face)), project, -30, (330, 150))
+    annotate(view, 'joint_center_relative_to_timber1_end', (at(0, -face, face), at(-1.5 * width, -face, face)),
+             project, -75, (330, 355))
+    annotate(view, 'front_face_joint_centerline_\nlateral_distance_from_outer_face', (at(half, -face, face), at(half, line, face)),
+             project, -40, (150, 290))
+    view, project = panel(root, 1, 'Scarf profile · top face', first, PLAN, center, [], field_width=field,
+                          up_hint=(0, 1, 0), labels=feature_labels(first, faces))
+    annotate(view, 'top_face_joint_centerline_\nlateral_distance_from_outer_face', (at(half, face, -face), at(half, face, line)),
+             project, -40, (190, 70))
+    panel(root, 2, 'Timber 1 · from behind and below', first, BELOW, center, [], field_width=field,
+          labels=feature_labels(first, faces))
+    panel(root, 3, 'Timber 2 · housing', second, FRONT_LEFT, center, [], field_width=field,
+          labels=feature_labels(second, faces))
+    return root
+
+
 def daimochi_arrangement():
     """Return 4"x5" splice timbers on edge, the scarf showing on the 5" front face."""
     timbers = create_canonical_example_splice_joint_timbers(timber_size=create_v2(inches(5), inches(4)))
@@ -1027,6 +1100,7 @@ FACES = {
     'sumi-niho-kama-tsugi': _splice_faces,
     'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
                                           'top_face_on_timber1'),
+    'hakosen-tsugi': lambda: given(hakosen_arrangement(), 'timber1_end', 'front_face_on_timber1', 'top_face_on_timber1'),
     'daimochi-tsugi': lambda: given(daimochi_arrangement(), 'timber1_end', 'front_face_on_timber1', 'top_face_on_timber1'),
     'drop-in-dovetail': lambda: given(
         replace(create_canonical_example_butt_joint_timbers(), front_face_on_butt_timber=TimberLongFace.RIGHT),
@@ -1053,6 +1127,7 @@ def main(only=()):
         'shiho-ari-tsugi': lambda faces: shiho_ari(offset_shiho_ari_example(), faces),
         'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
         'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
+        'hakosen-tsugi': lambda faces: hakosen(offset_hakosen_example(), faces),
         'daimochi-tsugi': lambda faces: daimochi(offset_daimochi_example(), faces),
         'drop-in-dovetail': lambda faces: dovetail(example_basic_dropin_dovetail_butt_joint(), faces),
     }

@@ -19,15 +19,14 @@ true when regenerating.
 
 - **Stopped mortise and tenon** (`cut_mortise_and_tenon_joint`): don't show `mortise_depth - tenon_length` or the tenon type in the tip clearance view. No peg.
 - **Kanawa-tsugi scarf** (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`): a third view of timber 1 alone, showing its other end, so `joint_center_relative_to_timber1_end` can be labelled.
-- **Three-way mitered tenon** (`cut_practice_simplified_rice_dumping_joint`): turn the rail tenon 90° about its length so it's clear what `timber_2_tenon_distance_from_outer_face` measures to. Label both post tenons `tenon_size`.
+- **Rice dumpling joint** (`cut_practice_simplified_rice_dumping_joint`): turn the rail tenon 90° about its length so it's clear what `timber_2_tenon_distance_from_outer_face` measures to. Label both post tenons `tenon_size`.
 - **Box corner** (`cut_uniform_finger_corner_joint`): label one finger `finger_width/finger_count` with "(provide one or the other)" underneath.
 - **Tapered finger splice** (`cut_uniform_finger_splice_joint`): the same finger label, placed on the finger's center rather than reached by witness lines.
 - **Splice lap** (`cut_plain_splice_lap_joint_on_aligned_timbers`): turn the mating lap 90° so it looks like it fits the first. Measure `lap_depth` at the shoulder, not the tip.
 - **Splined opposing double butt** (`cut_splined_opposing_double_butt_joint_on_face_aligned_timbers`): put the slot depth on the cut surface, where its edge shows.
 - **Drop-in housed butt** (`cut_dropin_housed_butt_joint_on_face_aligned_timbers`): measure `receiving_timber_shoulder_inset` from the bottom, where the edge shows and ends at the shoulder cut.
 - **Tusked through tenon** (`cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers`): measure the tusk's small width right where it is, without witness lines.
-- **Angled rectangular tenon** (`cut_mortise_and_tenon_joint`): tenon size dimensions on visible edges, checked with a screenshot. Turn the first view so the tenon looks like it fits its mortise.
-- **Angled round tenon** (`cut_round_mortise_and_tenon_joint`): turn the first view so the tenon looks like it fits its mortise.
+- **Round tenon** (`cut_round_mortise_and_tenon_joint`): a square butt joint, not an angled one. Turn the first view so the tenon looks like it fits its mortise.
 - **Through dovetail corner** (`cut_dovetail_corner_joint`): no dimensions on the through socket.
 - **Half-blind dovetail corner** (`cut_dovetail_corner_joint`): no distances dimension; the depth goes on the end surface.
 - **Sliding dovetail** (`cut_practice_sliding_dovetail_joint_on_orthogonal_boards`): the housing dimension goes on the board's surface.
@@ -41,6 +40,7 @@ true when regenerating.
 - **Four-sided dovetail splice** (`cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers`): not reviewed yet (added 2026-12-13). Drawn like the four-sided gooseneck: both cut ends from `FRONT_LEFT`, `dovetail_length` on timber 1's upper face. The width and angle show scaled there on the 4x5 canonical timbers, so they are not drawn.
 - **Lapped dovetail splice** (`cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers`): not reviewed yet (added 2026-12-13). Drawn like the lapped gooseneck: the tongue in `PLAN` with `dovetail_small_width`, `dovetail_length` and `dovetail_angle` (from the square line at the lap to the flank), and the socket from `BACK_RIGHT` with `dovetail_depth`. `lap_length` and `stub_tenons` are not drawn.
 - **Diagonal gooseneck splice** (`cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers`): not reviewed yet (added 2026-12-12). Both cut ends from `FRONT_LEFT`, the gooseneck's length and head length along the long edge it wraps (the widths lie square to the slide, inside the timber, so they are not drawn). Drawn with dadoes; `dado_depth` is measured along a long edge, `dado_width` is not drawn.
+- **L-shaped dadoed and rebated scarf** (`cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers`): not reviewed yet (added 2026-12-15). Drawn like the blind dadoed and rebated scarf on 4"x4" timbers: front face square on with the scarf's measures, top face square on with its own joint centerline distance, timber 1 from behind and below, timber 2's housing. The two long parameter names are captions on two lines.
 - **Blind dadoed and rebated scarf** (`cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`): not reviewed yet (added 2026-12-12). Front face square on for the scarf profile, top face square on for the middle cut, timber 1 from behind and below to show the scarf, timber 2 from the front to show the housing. Drawn on 3.5"x5.5" timbers, front face 5.5" and top face 3.5", not the canonical size: the joint is for non-square stock.
 - **Cross lap with narrowed mouths** (`cut_cross_lap_joint`): every view and the page renders look from `OFF_DIAGONAL` (or its mirror from below), not along the 45° diagonals, where the hidden-line pass lets an inner edge show through. Each mouth's width is measured on the cut face, between the corners where the other mouth's wall meets it.
 - **Cog** (`cut_simple_cog_cross_lap_joint`): the second timber is drawn from below with `timber_1_mouth_width` across its cut-back neck.
@@ -72,5 +72,5 @@ From the second joints page review (2026-12-04, PR #274):
 - Accessories (splines, wedges, pegs, keys) are a warmer wood than timbers, in both the renders and the diagrams.
 - Centerlines run across the whole timber, not just past the feature they locate.
 - When a measurement starts from a point in space with no corner there (an arc center), mark the point with a dot.
-- **Angled rectangular and round tenons**: both views look from the tenon side, so the shoulder shows.
+- **Round tenon**: both views look from the tenon side, so the shoulder shows.
 - **Sliding dovetail**: mark `dovetail_angle` on the tongue's end, from the line of the small width to the flank.

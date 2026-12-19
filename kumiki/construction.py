@@ -2043,6 +2043,13 @@ class SpliceJointTimberArrangement:
                 return "Timbers must be matched (the same cross-section)"
         return None
 
+    def check_square(self) -> Optional[str]:
+        """Return None if both timbers have a square cross-section, else an error message."""
+        for timber in (self.timber1, self.timber2):
+            if not safe_equality_test(timber.size[0], timber.size[1]):
+                return "Timbers must be square (the same width and height)"
+        return None
+
     def check_timbers_intersect(self) -> Optional[str]:
         """Return None if the timbers, extended past their ends, overlap, else an error message."""
         return _check_timbers_intersect(self.timber1, "timber1", True, self.timber2, "timber2", True)
@@ -2228,11 +2235,16 @@ class ButtJointBoardArrangement:
     receiving_timber: TimberLike
     butt_timber_face: TimberFace
     front_face_on_butt_timber: Optional[TimberFace] = None
+    top_face_on_butt_timber: Optional[TimberFace] = None
 
     
     def __post_init__(self):
         if self.front_face_on_butt_timber is not None:
             assert self.butt_timber_face.is_perpendicular(self.front_face_on_butt_timber), "front_face_on_butt_timber must be an orthogonal face to butt_timber_face"
+        if self.top_face_on_butt_timber is not None:
+            assert self.butt_timber_face.is_perpendicular(self.top_face_on_butt_timber), "top_face_on_butt_timber must be an orthogonal face to butt_timber_face"
+            if self.front_face_on_butt_timber is not None:
+                assert self.front_face_on_butt_timber.is_perpendicular(self.top_face_on_butt_timber), "top_face_on_butt_timber must be an orthogonal face to front_face_on_butt_timber"
 
     def check_orthogonal(self) -> Optional[str]:
         """Return None if timbers are orthogonal, else an error message.

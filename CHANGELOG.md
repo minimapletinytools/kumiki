@@ -26,6 +26,20 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   with the steps out of each (`StatedStep`), in the local frame of a reference member; `AssemblyMotion` is a slide, a turn or a
   screw. `joint.with_assembly_beta(...)` sets it on a joint a cut function returned. Joints that author `assembly_freedom` need no
   change.
+- Example frame `patterns/structures/japanese_coffee_table.py`: a coffee table held together by nine kinds of Japanese joint,
+  with the prompts it was written from beside it in `japanese_coffee_table.md`.
+- `SlidingDovetailKeyParameters.housing_draw_offset`: moves a locking key's housing in the receiving timber toward
+  `front_face_on_butt_timber`, leaving its slot in the butt timber, so the key draws the joint tight like a drawbored peg.
+- `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers` (箱隠し継ぎ / Hako Kakushi
+  Tsugi): the blind dadoed and rebated scarf joint for timbers that share a centerline and a square cross-section, which it
+  checks. Also `cut_basic_practice_...` and the aliases `cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers` and
+  `cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers`.
+- `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers`: a blind dadoed and rebated scarf with the
+  scarf, rebated shoulders and key on two faces instead of one, sized by `scarf_length`, `rebated_shoulder_depth`, `dado_depth` and
+  the thickness of the L on each face. Also `..._on_coaxial_matched_square_timbers` (箱栓継ぎ / Hakosen Tsugi) with the aliases
+  `cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers` and `cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers`,
+  `cut_basic_practice_...` for both, and the pattern `splice/L_shaped_dadoed_and_rebated_scarf_joint`.
+- `SpliceJointTimberArrangement.check_square`.
 - `cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers` (四方蟻継ぎ / Shiho Ari Tsugi): the four-sided gooseneck
   with a plain dovetail for each bar, sized by `dovetail_small_width`, `dovetail_angle` and `dovetail_length`, and no dadoes. Also
   `cut_basic_practice_...`, the aliases `cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers` and
@@ -42,6 +56,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   in from above where the timbers are cut open for it (막덮장 / makdeopjang). `make_practice_simple_well_floor` makes the boards too:
   they fill the space between a front and a back timber, flush with the top of the first side timber. Also the aliases
   `cut_practice_umulmaru_joint` and `make_practice_simple_umulmaru_floor`, and the pattern `board/well_floor`.
+- Pattern `basic_joints/round_mortise_and_tenon/face_aligned`: a round tenon on a square butt joint.
+- `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers` takes `bore_mortise_perpendicular_to_face`, which
+  cuts the mortise square to the mortise timber's face at a corner that is not square.
+
+#### Fixed
+- `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers`: at a corner that is not square the mortise timber ran
+  far past the corner, or was cut short of it. It now ends flush with the tenon timber's outer face, as at a square corner. The
+  tenon timber's nominal end is its tenon's tip.
 
 #### Changed
 - The disassembly solver is replaced, and a frame is only taken apart if it asks: `frame.with_assembly_beta()` with no stages
@@ -310,7 +332,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   (`CrossLapDiagonalMarking`). `cut_simple_cog_cross_lap_joint`: a cog, lapped only into timber1. Both have patterns, basic wrappers
   (`cut_basic_cross_lap_joint`, `cut_basic_simple_cog_cross_lap_joint`: mouths 4/5 of the timber they receive),
   and a diagram on the website's joints page.
-- The timber frame shed example, now "Learn to timber frame shed", has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
+- The timber frame shed example has shop drawings, dimensioned by hand: an overview and one sheet per distinct piece.
 - `cut_practice_circular_arc_cutout_decoration`: an arch cut into a long face partway along a timber, with a pattern.
 - The sawhorse example has arches under its feet and its top beam's ends cut at 75 degrees.
 - Print clearance: `with_print_clearance` marks a CSG's faces, some faces by name, or a joint's cuts (`on=` a timber);
@@ -1239,7 +1261,7 @@ Upgrade kumiki and kigumi together: the new kigumi runner imports parts of kumik
 
 #### Added
 
-- Added a "learn to timber frame shed" structure example (a full 61-timber shed frame).
+- Added a timber frame shed structure example (a full 61-timber shed frame).
 
 #### Fixed
 

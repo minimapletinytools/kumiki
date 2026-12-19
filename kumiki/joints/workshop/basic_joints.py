@@ -7,7 +7,7 @@ full control over dimensions and parameters, call the underlying cut_plain_*,
 cut_mortise_and_tenon_*, or cut_lapped_* functions directly.
 """
 
-from kumiki.construction import arrangement_error
+from kumiki.construction import arrangement_check, arrangement_error
 import warnings
 from dataclasses import replace
 from typing import Optional, List, Tuple, Union, cast
@@ -53,6 +53,7 @@ from .splice import (
     cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
 )
 from .cross import (
@@ -82,7 +83,7 @@ def cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArran
 
     The shallower rail limits the rail inset and tenon thickness.
 
-    [![Three-way mitered tenon](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
+    [![Rice dumpling joint](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
     """
     post, rail, receiver = arrangement.timber1, arrangement.timber2, arrangement.timber3
     width = min(*post.size,
@@ -1364,8 +1365,6 @@ def cut_basic_mortise_and_tenon_joint(
     and deepens the mortise to show the configurable cutter's layout.
 
     [![Tenon size and position, mortise depth and shoulder position](../../../assets/joint-drawings/mortise-and-tenon.svg)](../../../assets/joint-drawings/mortise-and-tenon.svg)
-
-    [![Angled rectangular tenon](../../../assets/joint-drawings/angled-tenon.svg)](../../../assets/joint-drawings/angled-tenon.svg)
     """
     from .mixed import cut_mortise_and_tenon_joint
     size, length, face = _basic_tenon_dimensions(arrangement)
@@ -1385,7 +1384,7 @@ def cut_basic_round_mortise_and_tenon_joint(arrangement: ButtJointTimberArrangem
     Start with a third of the smallest cross-section dimension of either timber
     and reduce it to fit the entry face.
 
-    [![Angled round tenon](../../../assets/joint-drawings/angled-round-tenon.svg)](../../../assets/joint-drawings/angled-round-tenon.svg)
+    [![Round tenon](../../../assets/joint-drawings/round-tenon.svg)](../../../assets/joint-drawings/round-tenon.svg)
     """
     from .mixed import cut_round_mortise_and_tenon_joint
     size, length, face = _basic_tenon_dimensions(arrangement, round_tenon=True)
@@ -1442,7 +1441,7 @@ def cut_basic_practice_sliding_dovetail_joint_on_orthogonal_boards(arrangement: 
 
     [![Sliding dovetail](../../../assets/joint-drawings/sliding-dovetail.svg)](../../../assets/joint-drawings/sliding-dovetail.svg)
     """
-    from .board.board_joints import cut_practice_sliding_dovetail_joint_on_orthogonal_boards, _lateral_positive_dovetail_face
+    from .board.sliding_dovetail_joint import cut_practice_sliding_dovetail_joint_on_orthogonal_boards, _lateral_positive_dovetail_face
     from kumiki.measuring import locate_face
     butt, receiving = arrangement.butt_timber, arrangement.receiving_timber
     front = arrangement.front_face_on_butt_timber
@@ -1561,6 +1560,92 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
 
 cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
 cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+
+
+def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a blind dadoed and rebated scarf joint (箱隠し継ぎ / Hako Kakushi Tsugi) with default
+    proportions on square timbers.
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must share a centerline and a square cross-section.
+
+    Returns:
+        Joint object containing the two CutTimbers and the peg.
+    """
+    arrangement_check(arrangement.check_coaxial_and_matched(), arrangement)
+    arrangement_check(arrangement.check_square(), arrangement)
+    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement)
+
+
+cut_basic_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
+cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
+
+
+def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates an L-shaped dadoed and rebated scarf joint with default proportions.
+
+    With W the wider of timber1's two faces and N the narrower: the scarf is 2.5 W long, centered on
+    timber1's end; the dadoes are W/8 deep and N/6 wide, which sets the rebated shoulders' depth; the
+    keys are square. On each face the dado nearer the middle ends on the face's centerline. An unset
+    front face defaults to FRONT.
+
+    [![L-shaped dadoed and rebated scarf](../../../assets/joint-drawings/hakosen-tsugi.svg)](../../../assets/joint-drawings/hakosen-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers and the two keys.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    front_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
+    wide, narrow = (front_width, top_width) if front_width > top_width else (top_width, front_width)
+    scarf_length = wide * scalar(5, 2)
+    dado_width = narrow / scalar(6)
+    # dado_width is the shoulder depth over the cosine of the scarf angle, whose sine is depth / scarf_length.
+    rebated_shoulder_depth = dado_width * scarf_length / sqrt(scarf_length ** 2 + dado_width ** 2)
+    return cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(
+        replace(arrangement, front_face_on_timber1=front_face),
+        scarf_length=scarf_length,
+        rebated_shoulder_depth=rebated_shoulder_depth,
+        front_face_joint_centerline_lateral_distance_from_outer_face=front_width / scalar(2) - dado_width,
+        top_face_joint_centerline_lateral_distance_from_outer_face=top_width / scalar(2) - dado_width,
+        dado_depth=wide / scalar(8),
+    )
+
+
+def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates an L-shaped dadoed and rebated scarf joint (箱栓継ぎ / Hakosen Tsugi) with default
+    proportions on square timbers.
+
+    With W the timbers' width: the scarf is 2.5 W long, centered on timber1's end; the L is W/3 thick
+    below and behind the tongue; the dadoes are W/8 deep and W/6 wide; the keys are square.
+
+    [![L-shaped dadoed and rebated scarf](../../../assets/joint-drawings/hakosen-tsugi.svg)](../../../assets/joint-drawings/hakosen-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial, matched and square.
+
+    Returns:
+        Joint object containing the two CutTimbers and the two keys.
+    """
+    arrangement_check(arrangement.check_square(), arrangement)
+    return cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(arrangement)
+
+
+cut_basic_practice_箱栓継ぎ_on_coaxial_matched_square_timbers = cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
+cut_basic_practice_hakosen_tsugi_on_coaxial_matched_square_timbers = cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
 
 
 def cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(
