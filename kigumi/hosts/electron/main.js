@@ -104,7 +104,7 @@ function appLocale() {
 }
 let logChannel = null;
 let workspaceFolder = null;
-const status = { message: null, level: 'info', progress: null, logBadge: false };
+const status = { message: null, level: 'info', progress: null, progressCover: false, logBadge: false };
 let statusTimer = null;
 let updates = null;
 
@@ -169,6 +169,7 @@ function shellStatus() {
         workspace: workspaceFolder ? { name: path.basename(workspaceFolder), path: workspaceFolder } : null,
         status: status.message ? { level: status.level, message: status.message } : null,
         progress: status.progress,
+        progressCover: status.progressCover,
         logBadge: status.logBadge,
         version: packageJson.version,
         about: aboutInfo(packageJson.version, [
@@ -226,8 +227,9 @@ function setStatus(level, message) {
     pushShellState();
 }
 
-function setProgress(title) {
+function setProgress(title, cover = false) {
     status.progress = title;
+    status.progressCover = Boolean(title && cover);
     pushShellState();
 }
 

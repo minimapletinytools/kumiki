@@ -64,7 +64,36 @@ function init() {
         command('keyCommand', binding.command);
     }, true);
 
+    // Over the whole window while the core works with nothing to show yet (a shared frame downloading).
+    const cover = document.createElement('div');
+    cover.className = 'progress-cover';
+    cover.setAttribute('role', 'status');
+    cover.hidden = true;
+    const coverCard = document.createElement('div');
+    coverCard.className = 'progress-cover-card';
+    const coverSpinner = document.createElement('span');
+    coverSpinner.className = 'codicon codicon-loading codicon-modifier-spin';
+    const coverText = document.createElement('span');
+    // Hidden by hand, it stays away until the work it was for is over.
+    let coverHidden = false;
+    const coverHide = document.createElement('button');
+    coverHide.type = 'button';
+    coverHide.className = 'progress-cover-hide codicon codicon-close';
+    coverHide.title = 'Hide';
+    coverHide.setAttribute('aria-label', 'Hide');
+    coverHide.addEventListener('click', () => {
+        coverHidden = true;
+        cover.hidden = true;
+    });
+    coverCard.append(coverSpinner, coverText, coverHide);
+    cover.appendChild(coverCard);
+    document.body.appendChild(cover);
+
     function render() {
+        const covered = Boolean(state.progress && state.progressCover);
+        if (!covered) coverHidden = false;
+        cover.hidden = !covered || coverHidden;
+        coverText.textContent = state.progress || '';
         frames.render(state.panels, (panel) => layout.shown(panel, state));
         layout.render(state);
         frames.setKeyBindings(state.keys && state.keys.dispatch ? state.keys.bindings : null);

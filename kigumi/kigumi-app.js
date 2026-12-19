@@ -1111,15 +1111,19 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
             host.showMessage('error', t('message.notAPublishLink'));
             return null;
         }
-        if (!getWorkspaceRoot() && !library.ready() && !(await prepareLibrary())) return null;
+        // Covered from here until its tab is there: before that there is nothing to look at.
         let opened;
         try {
-            opened = await host.withProgress(t('message.openingPublish'), () => publishes.open(id));
+            opened = await host.withProgress(t('message.openingPublish'), async () => {
+                if (!getWorkspaceRoot() && !library.ready() && !(await prepareLibrary())) return null;
+                return publishes.open(id);
+            }, { cover: true });
         } catch (error) {
             outputChannel.appendLine(`[share] [error] Opening ${id} failed: ${error.stack || error}`);
             host.showMessage('error', t('message.openPublishFailed', { error: error.message }));
             return null;
         }
+        if (!opened) return null;
         sidebarModel.changed();
         const { manifest, entryPath } = opened;
         await openFileInViewer(entryPath);

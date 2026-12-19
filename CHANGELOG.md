@@ -60,6 +60,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Changed
 - The edge modes "overlay" and "no overlay" are named "xray" and "no xray".
+- Opening a shared frame covers the window with a card saying so (app and web) until its tab is there, in place of only
+  the status bar's spinner. The card can be hidden.
 
 ## [kumiki 0.9.17 / kigumi 0.9.18] - 2026-12-13
 

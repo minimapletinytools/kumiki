@@ -5,6 +5,12 @@ const { createFileWatch } = require('./file-watch');
 /** Return the editor, panel, settings and workspace services shared by shell hosts. */
 function createShellHostServices({ connection, settings, workspaceFolder, documents, setProgress, log }) {
     const watchFiles = createFileWatch(log);
+    // Tasks under way, the latest last: its title shows, over the whole window while any asks for a cover.
+    const running = [];
+    const showProgress = () => {
+        const latest = running[running.length - 1];
+        setProgress(latest ? latest.title : null, running.some((one) => one.cover));
+    };
     return {
         ...createPanelInspection(connection),
         getConfig: (key, fallback) => settings.get(key, fallback),
@@ -34,9 +40,16 @@ function createShellHostServices({ connection, settings, workspaceFolder, docume
             return panel && panel.filePath ? { filePath: panel.filePath,
                 languageId: panel.filePath.endsWith('.py') ? 'python' : 'plaintext' } : null;
         },
-        async withProgress(title, task) {
-            setProgress(title);
-            try { return await task(); } finally { setProgress(null); }
+        async withProgress(title, task, options = {}) {
+            const entry = { title, cover: Boolean(options.cover) };
+            running.push(entry);
+            showProgress();
+            try {
+                return await task();
+            } finally {
+                running.splice(running.indexOf(entry), 1);
+                showProgress();
+            }
         },
         askText: (options) => connection.ask(options),
         pickOne: (items, options = {}) => connection.pick(items, options.placeholder),

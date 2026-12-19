@@ -147,3 +147,12 @@ test('log panels reuse the same tab and carry source filters and locations', () 
   connection.dispose();
   expect(dispose).toHaveBeenCalledTimes(1);
 });
+
+test('a covered task keeps the cover up through a plain one started inside it', async () => {
+  const { connection } = shell();
+  const shown = [];
+  const host = createShellHostServices({ connection, settings: {}, workspaceFolder: null,
+    documents: {}, setProgress: (title, cover) => shown.push([title, cover]), log: () => {} });
+  await host.withProgress('outer', () => host.withProgress('inner', async () => {}), { cover: true });
+  expect(shown).toEqual([['outer', true], ['inner', true], ['outer', true], [null, false]]);
+});

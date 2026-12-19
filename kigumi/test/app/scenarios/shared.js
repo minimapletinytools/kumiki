@@ -20,6 +20,9 @@ module.exports = {
             files: [{ path: 'little_shared_frame.py', sha256: SHA, size: text.length }] };
         const requests = [];
         const posted = [];
+        // The frame's file is held back until released, to see what shows while it downloads.
+        let release = () => {};
+        const held = new Promise((resolve) => { release = resolve; });
         const server = http.createServer((request, response) => {
             if (request.method === 'POST' && request.url === '/publishes') {
                 let body = '';
@@ -33,7 +36,7 @@ module.exports = {
             }
             requests.push(request.url);
             if (request.url === `/publishes/${ID}`) response.end(JSON.stringify(manifest));
-            else if (request.url === `/publishes/${ID}/files/${SHA}`) response.end(text);
+            else if (request.url === `/publishes/${ID}/files/${SHA}`) void held.then(() => response.end(text));
             else { response.statusCode = 404; response.end('{}'); }
         });
         await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -98,7 +101,18 @@ module.exports = {
                     && posted.length === 1 && posted[0].files.map((file) => file.path).join() === 'frame.py'
                     && /^\d+\.\d+\.\d+/.test(posted[0].kumikiVersion),
                 `${link} ${JSON.stringify(posted.map((one) => ({ files: one.files.map((file) => file.path), kumiki: one.kumikiVersion })))}`);
-            const entryPath = await runAppCommand('kigumi.openPublish', `https://kumiki.build/p/#${ID}`);
+            const opening = runAppCommand('kigumi.openPublish', `https://kumiki.build/p/#${ID}`);
+            const cover = () => inShell(`(() => {
+                const cover = document.querySelector('.progress-cover');
+                return cover && !cover.hidden ? cover.textContent : null;
+            })()`);
+            const covered = await waitFor(cover, { timeoutMs: 15000 }).catch(() => null);
+            check('while it downloads, the window says so', /shared frame/.test(covered || ''), String(covered));
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            await capture('shared-00c-downloading');
+            release();
+            const entryPath = await opening;
+            check('and stops saying so once it is open', (await cover()) === null);
             check('a share link downloads the frame', typeof entryPath === 'string' && fs.readFileSync(entryPath, 'utf8') === text,
                 `${entryPath} ${JSON.stringify(requests)}`);
             const drew = await waitFor(() => inShell(`(() => {

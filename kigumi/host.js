@@ -39,7 +39,8 @@
  *   modal yes/no: `warning` in red where the host can, `cancel` the no button's label, `inApp` in Kigumi's own
  *   dialog where the host has one (its text can be selected), `copy` ({label, text, done?}) a button that copies `text`
  *   (in Kigumi's dialog, without closing it)
- * @property {(title: string, task: () => Promise<any>) => Promise<any>} withProgress
+ * @property {(title: string, task: () => Promise<any>, options?: {cover?: boolean}) => Promise<any>} withProgress
+ *   `cover`: over the whole window where the host can, for work with nothing to look at meanwhile
  * @property {(url: string) => Promise<void>} openExternal
  * @property {(text: string) => Promise<void>} copyText  to the system clipboard
  * @property {(filePath: string) => Promise<void>} revealInFileManager  show a file or folder in Finder / Explorer

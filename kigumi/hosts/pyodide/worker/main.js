@@ -178,14 +178,16 @@ async function start() {
     let projectWatch = null;
     let shown = null;
     let progress = null;
+    let progressCover = false;
     let knownProjects = [];
 
     function setStatus(level, message) {
         shown = message ? { level, message } : null;
         connection.pushState();
     }
-    function setProgress(title) {
+    function setProgress(title, cover = false) {
         progress = title;
+        progressCover = Boolean(title && cover);
         connection.pushState();
     }
     async function runCommand(id, ...args) {
@@ -222,6 +224,7 @@ async function start() {
             example: exampleShown(),
             status: shown,
             progress,
+            progressCover,
             version: `${packageJson.version} · browser`,
             update: updates && updates.available ? { version: updates.available } : null,
             about: aboutInfo(packageJson.version, ['Kigumi in the browser. Your projects are kept in this browser.']),

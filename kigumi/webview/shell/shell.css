@@ -560,3 +560,45 @@ button.status-item:hover {
     outline: 2px solid var(--ka-focus);
     outline-offset: 1px;
 }
+
+.progress-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.progress-cover[hidden] {
+    display: none;
+}
+
+.progress-cover-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100vw - 48px);
+    padding: 16px 22px;
+    border: 1px solid var(--ka-border);
+    border-radius: 8px;
+    background: var(--ka-overlay-bg);
+    box-shadow: 0 4px 20px var(--ka-shadow);
+    color: var(--ka-fg);
+    font-size: 14px;
+}
+
+.progress-cover-hide {
+    margin-left: 8px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ka-muted);
+    cursor: pointer;
+}
+
+.progress-cover-hide:hover {
+    background: var(--ka-hover);
+}
