@@ -2198,7 +2198,8 @@
           }
         },
         "pattern_names": [
-          "splined_opposing_double_butt_joint"
+          "splined_opposing_double_butt_joint",
+          "splined_opposing_double_butt_joint_with_stub_tenons"
         ],
         "patterns": [
           {
@@ -2211,11 +2212,20 @@
             "tags": [
               "main"
             ]
+          },
+          {
+            "names": {
+              "en": "Splined opposing double butt joint with stub tenons",
+              "ja": "\u96c7\u3044\u6798\u3067\u5411\u304b\u3044\u5408\u3046\u4ed5\u53e3\uff08\u77ed\u6798\u4ed8\u304d\uff09"
+            },
+            "path": "butt/splined_opposing_double_butt_joint_with_stub_tenons",
+            "pattern_type": "frame",
+            "tags": []
           }
         ]
       },
       "relative_path": "butt/splined_opposing_double_butt_joint_patterns.py",
-      "sha256": "709ae0f7c2ff34ac7c994e4fa14e6325d808d3bf61cc6fc635304349a1f66db0",
+      "sha256": "95a38346dd3130b4d4d09dfd2cc0100388984f75a0bc83c468ffee0f23137a76",
       "title": {
         "en": "Splined opposing double butt joint",
         "ja": "\u96c7\u3044\u6798\u3067\u5411\u304b\u3044\u5408\u3046\u4ed5\u53e3"
@@ -3357,7 +3367,8 @@
         },
         "pattern_names": [
           "cut_mitered_and_keyed_lap_joint_90",
-          "cut_mitered_and_keyed_lap_joint_130"
+          "cut_mitered_and_keyed_lap_joint_130",
+          "cut_mitered_and_keyed_lap_joint_five_fingers"
         ],
         "patterns": [
           {
@@ -3377,11 +3388,20 @@
             "path": "corner/mitered_and_keyed_lap_joint/cut_mitered_and_keyed_lap_joint_130",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Five fingers",
+              "ja": "\u4e94\u679a\u7d44"
+            },
+            "path": "corner/mitered_and_keyed_lap_joint/cut_mitered_and_keyed_lap_joint_five_fingers",
+            "pattern_type": "frame",
+            "tags": []
           }
         ]
       },
       "relative_path": "corner/mitered_and_keyed_lap_joint_patterns.py",
-      "sha256": "4746936cd35c00d2bdd79947987446694fcfbae3c07c2f3ff93ec56fc0c6a93e",
+      "sha256": "16da69f1dc0fedad3b7c07e519f3e7facd0205fc4bf39cbcdb18738e4892888e",
       "title": {
         "en": "Mitered and keyed lap joints",
         "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
@@ -8769,7 +8789,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T16:13:30.777897+00:00",
+  "generated_at": "2026-12-19T16:27:04.267870+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
