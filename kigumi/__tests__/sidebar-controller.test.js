@@ -222,3 +222,24 @@ test('MCP is set up in the agent panel: the sidebar has no switch or state for i
   expect(state.options.map((o) => o.key)).not.toContain('mcp.enabled');
   expect(state).not.toHaveProperty('mcp');
 });
+
+test('"More options" opens the viewer\'s options, and the page is told whether a viewer is open', async () => {
+  setHost(settingsHost());
+  let open = false;
+  const showViewerOptions = jest.fn();
+  const surface = fakeSurface();
+  const controller = new SidebarController(fakeModel(TREE), {
+    runCommand: jest.fn(), hasViewer: () => open, showViewerOptions,
+  });
+  controller.attach(surface);
+  const hasViewer = () => surface.posted.filter((m) => m.type === 'sidebarState').pop().hasViewer;
+
+  controller.postState();
+  expect(hasViewer()).toBe(false);
+  open = true;
+  controller.postState();
+  expect(hasViewer()).toBe(true);
+
+  await surface.send({ type: 'sidebarMoreOptions' });
+  expect(showViewerOptions).toHaveBeenCalledTimes(1);
+});

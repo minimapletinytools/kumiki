@@ -424,6 +424,8 @@
   "sidebar.options.autoRefresh": "Auto refresh on file change",
   "sidebar.options.agent": "Agent panel",
   "sidebar.options.assemblyPreview": "Assembly preview (beta)",
+  "sidebar.options.more": "More options...",
+  "sidebar.options.moreNeedsFrame": "Open a frame for more options",
   "sidebar.openProject": "Open Project…",
   "sidebar.openProject.desc": "Choose a project to open",
   "sidebar.recentProject.desc": "Recent",

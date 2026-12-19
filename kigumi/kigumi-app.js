@@ -243,6 +243,11 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
     const sidebarController = new SidebarController(sidebarModel, {
         runCommand: (command, ...args) => host.runCommand(command, ...args),
         log: (message, level) => outputChannel.appendLine(`[kigumi] ${message}`, level),
+        hasViewer: () => allSessions().some((session) => !session.isDisposed),
+        showViewerOptions: () => {
+            const session = findSessionFromOptions();
+            if (session) session.showOptions();
+        },
     });
     disposables.push(sidebarController, sidebarModel);
 
@@ -1326,6 +1331,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 if (patternSessions.get(disposedSlotName) === patternSession) {
                     patternSessions.delete(disposedSlotName);
                 }
+                sidebarController.postState();
             },
             {
                 slotName,
@@ -1338,6 +1344,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
             }
         );
         patternSessions.set(slotName, patternSession);
+        sidebarController.postState();
         await patternSession.initialize();
         patternSession.reveal();
         await patternSession.refresh(refreshReason);
@@ -1408,6 +1415,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 if (frameSessions.get(disposedFilePath) === session) {
                     frameSessions.delete(disposedFilePath);
                 }
+                sidebarController.postState();
             },
             { slotName: 'main', sessionType: 'main', openInSplitView, autoRefreshOnFileChange, onSelection: recordSelection,
                 updateKumiki: runProjectHeaderUpdateAction,
@@ -1420,6 +1428,7 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
                 } }
         );
         frameSessions.set(normalizedFilePath || filePath, session);
+        sidebarController.postState();
         await session.initialize();
         return session;
     }

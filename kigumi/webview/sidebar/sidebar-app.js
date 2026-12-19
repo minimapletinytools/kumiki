@@ -50,6 +50,7 @@ class KigumiSidebar extends LitElement {
         selectedKey: { state: true },
         menuState: { state: true },
         options: { state: true },
+        hasViewer: { state: true },
         sections: { state: true },
         form: { state: true },
         phonePage: { state: true },
@@ -68,6 +69,8 @@ class KigumiSidebar extends LitElement {
         this.menuState = null;
         // The switches under "Kigumi options" (sidebar-controller.js sidebarOptions).
         this.options = [];
+        // Whether a frame is open in a viewer, which has the rest of the options.
+        this.hasViewer = false;
         // Which titled sections are open: project status open, options closed, until toggled.
         this.sections = { status: true, options: false, ...(saved.sections || {}) };
         // Keys of unlisted folders already asked for (sidebarExpand).
@@ -105,6 +108,7 @@ class KigumiSidebar extends LitElement {
             this.groupByPatternbook = message.groupByPatternbook !== false;
             this.isScanning = !!message.isScanning;
             this.options = Array.isArray(message.options) ? message.options : [];
+            this.hasViewer = message.hasViewer === true;
             const unlisted = new Set();
             const walk = (nodes) => nodes.forEach((one) => {
                 if (one.lazyDir) unlisted.add(one.key);
@@ -321,6 +325,10 @@ class KigumiSidebar extends LitElement {
         return html`
             <div class="ks-options">
                 ${this.options.map((option) => this.renderOption(option))}
+                <button class="ks-more-options" type="button" ?disabled=${!this.hasViewer}
+                    @click=${() => post({ type: 'sidebarMoreOptions' })}>
+                    ${t(this.hasViewer ? 'sidebar.options.more' : 'sidebar.options.moreNeedsFrame')}
+                </button>
             </div>`;
     }
 
