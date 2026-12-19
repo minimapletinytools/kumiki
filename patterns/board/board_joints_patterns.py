@@ -307,6 +307,24 @@ def sliding_dovetail_end_to_face_with_locking_keys(k: Optional[Kiwari] = None) -
         dovetail_depth=inches(1, 4), dovetail_small_width=inches(1, 2), dovetail_angle=degrees(80), keys=keys)
 
 
+BLIND_HOUSED_DOVETAIL = kiwari(
+    small_width=kiwari.length(inches(3, 8), minimum=inches(1, 8), maximum=inches(3, 4), about="The dovetail's width at the shoulder"),
+    depth=kiwari.length(inches(1, 2), minimum=inches(1, 8), maximum=inches(7, 8), about="How far the dovetail goes into the receiving board"),
+    length=kiwari.length(inches(2), minimum=inches(1, 2), maximum=inches(5, 2), about="The dovetail's length along its slide"),
+    offset_from_top_face=kiwari.length(inches(1), minimum=inches(0), maximum=inches(1), about="How far the dovetail sits in from the butt board's top face"),
+)
+
+
+@pattern("board/blind_housed_dovetail", name={"en": "Blind housed dovetail", "ja": "寄せ蟻"}, kiwari=BLIND_HOUSED_DOVETAIL)
+def blind_housed_dovetail_end_to_face(k: Optional[Kiwari] = None) -> Joint:
+    k = BLIND_HOUSED_DOVETAIL.resolve(k)
+    arrangement = create_canonical_example_board_butt_joint_boards_end_to_face()
+    return cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
+        replace(arrangement, top_face_on_butt_timber=TimberFace.RIGHT, front_face_on_butt_timber=TimberFace.FRONT),
+        dovetail_small_width=k.length("small_width"), dovetail_angle=atan(scalar(1, 6)), dovetail_depth=k.length("depth"),
+        dovetail_length=k.length("length"), dovetail_offset_from_top_face=k.length("offset_from_top_face"))
+
+
 WELL_FLOOR = kiwari(
     board_count=kiwari.count(5, minimum=1, maximum=20, about="How many boards fill the floor"),
     board_depth=kiwari.length(inches(3, 2), minimum=inches(1, 2), about="Thickness of the boards"),

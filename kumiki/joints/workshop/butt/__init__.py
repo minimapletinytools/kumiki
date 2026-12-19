@@ -31,12 +31,22 @@ from .wedged_half_dovetail_joint import (
     cut_otoshi_kama_joint_on_face_aligned_timbers,
     cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers,
 )
+from .blind_housed_dovetail_joint import (
+    cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers,
+    cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers,
+    cut_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers,
+    cut_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers,
+)
 from .splined_opposing_double_butt_joint import (
     cut_splined_opposing_double_butt_joint_on_face_aligned_timbers,
     StubbyMiniTenon,
 )
 
 __all__ = [
+    "cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers",
+    "cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers",
+    "cut_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers",
+    "cut_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers",
     "cut_plain_butt_joint",
     "cut_plain_butt_joint_on_face_aligned_timbers",
     "cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers",

@@ -48,6 +48,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers,
     cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers,
     cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers,
+    cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers,
     cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers,
     cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
     cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers,
@@ -378,6 +379,13 @@ def example_basic_lapped_dovetail_joint_without_stub_tenon(position=None) -> Joi
     arrangement = create_canonical_example_splice_joint_timbers(position)
     return cut_basic_half_lapped_dovetail_joint_on_face_aligned_timbers(
         replace(arrangement, front_face_on_timber1=TimberLongFace.RIGHT))
+
+
+@pattern("basic_joints/blind_housed_dovetail_joint", name={"en": "Blind housed dovetail joint", "ja": "寄せ蟻枘仕口"})
+def example_basic_blind_housed_dovetail_joint(position=None) -> Joint:
+    """Create a basic blind housed dovetail (寄せ蟻枘仕口 / Yose Ari Hozo Shiguchi) on the canonical butt joint timbers."""
+    return cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(
+        create_canonical_example_butt_joint_timbers(position))
 
 
 @pattern("basic_joints/dropin_dovetail_butt_joint", name={"en": "Drop-in dovetail butt joint", "ja": "蟻落し"})

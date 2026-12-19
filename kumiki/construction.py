@@ -1662,6 +1662,17 @@ class ButtJointTimberArrangement:
 
 
 
+    def to_board_arrangement(self) -> "ButtJointBoardArrangement":
+        """Return the same arrangement as a ButtJointBoardArrangement whose butt face is the butt timber's end."""
+        front, top = self.front_face_on_butt_timber, self.top_face_on_butt_timber
+        return ButtJointBoardArrangement(
+            butt_timber=self.butt_timber,
+            receiving_timber=self.receiving_timber,
+            butt_timber_face=self.butt_timber_end.to.face(),
+            front_face_on_butt_timber=None if front is None else front.to.face(),
+            top_face_on_butt_timber=None if top is None else top.to.face(),
+        )
+
     def _check_front_face_orientation(self) -> Optional[str]:
         """Return None if front_face_on_butt_timber (when set) is parallel to
         the joint alignment plane, else an error message.

@@ -177,6 +177,8 @@ ENTRIES = [
     E("finger-splice", CATALOG["finger-splice"], "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers", "finger", "variant", "splice"),
     E("through-dovetails", CATALOG["through-dovetails"], "cut_dovetail_corner_joint", "dovetail", "main", "corner"),
     E("half-blind-dovetails", CATALOG["half-blind-dovetails"], "cut_dovetail_corner_joint", "dovetail", "variant", "corner"),
+    E("yose-ari", basic.example_basic_blind_housed_dovetail_joint,
+      "cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers", "dovetail", "variant", "butt"),
     E("sliding-dovetail", CATALOG["sliding-dovetail"],
       "cut_practice_sliding_dovetail_joint_on_orthogonal_boards", "dovetail", "variant", "board"),
     E("free-sliding-dovetail", example_free_sliding_dovetail, "cut_free_dovetail_joint", "dovetail", "variant", "free"),
