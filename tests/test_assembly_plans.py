@@ -90,3 +90,6 @@ def test_the_stool_comes_apart_in_one_step_at_three_speeds():
     assert solution is not None and solution.proposed and not solution.problems and not solution.warnings
     assert [len(step.movements) for step in solution.steps] == [9]
     assert len({round(float(movement.distance), 6) for movement in solution.steps[0].movements}) == 3
+    # Its seat is cut round by a joint of one timber, which is nothing to warn about.
+    assert any(len(joint.cuttings) == 1 for joint in _frame(
+        "hidden_structures/development/n_legged_stool.py", "n_legged_stool").source_joints)

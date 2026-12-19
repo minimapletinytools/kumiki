@@ -1548,7 +1548,8 @@ def _run(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJoint], sta
          should_cancel: Optional[Callable[[], bool]]) -> Tuple[_World, List[AssemblyStep], List[AssemblyProblem], List[List[_Path]]]:
     world = _World(members, joints)
     for joint in joints:
-        if joint.assembly is None:
+        # A joint of one member, a decorative cut, has nothing to hold.
+        if joint.assembly is None and len(set(joint.members.values())) > 1:
             world.warn_once(f"joint '{joint.name}' says nothing of how it comes apart, and holds nothing")
     timbers = [member for member in members if not member.is_accessory]
     steps: List[AssemblyStep] = []

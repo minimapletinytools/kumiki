@@ -28,6 +28,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   narrower face deep (it was the wider face's). On oblong timbers they were deeper than the keys are wide, so the joint could
   not close up to come apart.
 
+#### Fixed
+- Assembly: a joint that cuts one timber only (a decorative cut) no longer warns that it says nothing of how it comes apart.
+
 ### kigumi
 
 #### Fixed
