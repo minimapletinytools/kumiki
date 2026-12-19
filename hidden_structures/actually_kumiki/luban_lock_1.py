@@ -309,4 +309,4 @@ def example(k: Optional[Kiwari] = None) -> Frame:
             x_pz_into_z_my, x_mz_into_z_my,
         ],
         name="luban_lock_1",
-    )
+    ).with_assembly_beta()

@@ -5,7 +5,7 @@ Tests for Kumiki timber framing system
 import pytest
 from kumiki.rule import Orientation
 import warnings
-from kumiki.timber import _get_rough_size_and_offset, FrameWarning
+from kumiki.timber import _assembly_graph, _get_rough_size_and_offset, FrameWarning, try_frame_stage
 from kumiki import *
 from tests.testing_shavings import (
     create_standard_vertical_timber,
@@ -2043,7 +2043,7 @@ class TestGetRoughSizeAndOffset:
 
 
 class TestJointAssembly:
-    """Tests for Joint.with_order and solve_frame_assembly."""
+    """Tests for solve_frame_assembly and the frame's assembly plan."""
 
     def build_joint(self, ticket_a="post", ticket_b="beam", offset_x=0,
                     freedoms=False, suborders=False):
@@ -2094,88 +2094,80 @@ class TestJointAssembly:
         )
         return timber_a, timber_b, joint
 
-    def test_with_order_uniform_preserves_suborders(self):
-        _, _, joint = self.build_joint(suborders=True)
-
-        ordered = joint.with_order(2)
-
-        assert ordered.cuttings["a"].assembly_ordering == Ordering(2, 1)
-        assert ordered.cuttings["b"].assembly_ordering == Ordering(2, 1)
-        assert ordered.jointAccessories["peg"].assembly_ordering == Ordering(2, 0)
-        # The original joint is untouched (immutability), timber refs preserved.
-        assert joint.cuttings["a"].assembly_ordering == Ordering(0, 1)
-        assert ordered.cuttings["a"].timber is joint.cuttings["a"].timber
-
-    def test_with_order_mapping_by_key_and_object(self):
-        timber_a, timber_b, joint = self.build_joint()
-        peg = joint.jointAccessories["peg"]
-
-        # Object references are unhashable (sympy content), so the per-member
-        # form also accepts (reference, order) pairs.
-        ordered = joint.with_order([("a", 1), (timber_b, 2), (peg, 3)])
-
-        assert ordered.cuttings["a"].assembly_ordering == Ordering(1, 0)
-        assert ordered.cuttings["b"].assembly_ordering == Ordering(2, 0)
-        assert ordered.jointAccessories["peg"].assembly_ordering == Ordering(3, 0)
-
-    def test_with_order_mapping_partial_keeps_unnamed(self):
-        _, _, joint = self.build_joint()
-
-        ordered = joint.with_order({"a": 5})
-
-        assert ordered.cuttings["a"].assembly_ordering == Ordering(5, 0)
-        assert ordered.cuttings["b"].assembly_ordering == Ordering(0, 0)
-        assert ordered.jointAccessories["peg"].assembly_ordering == Ordering(0, 0)
-
-    def test_with_order_rejects_unknown_references(self):
-        _, _, joint = self.build_joint()
-        _, foreign_timber, _ = self.build_joint(ticket_a="x", ticket_b="y", offset_x=50)
-
-        with pytest.raises(ValueError, match="unknown member key"):
-            joint.with_order({"nope": 1})
-        with pytest.raises(ValueError, match="not a timber or accessory"):
-            joint.with_order([(foreign_timber, 1)])
-
-    def test_with_order_mapping_rejects_suborder_precedence_violations(self):
-        # The peg (suborder 0) must come out before the cuttings (suborder 1);
-        # explicit orders may not invert or collapse that.
-        _, _, joint = self.build_joint(suborders=True)
-
-        with pytest.raises(ValueError, match="must be extracted before"):
-            joint.with_order({"peg": 3, "a": 1, "b": 1})
-        with pytest.raises(ValueError, match="must be extracted before"):
-            joint.with_order({"peg": 1, "a": 1, "b": 1})
-
-        # A compliant refinement is fine.
-        ordered = joint.with_order({"peg": 1, "a": 2, "b": 2})
-        assert ordered.jointAccessories["peg"].assembly_ordering == Ordering(1, 0)
-        assert ordered.cuttings["a"].assembly_ordering == Ordering(2, 0)
-
     def test_solve_frame_assembly_end_to_end(self):
         _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True, suborders=True)
         _, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True, suborders=True)
-        joint_one = joint_one.with_order(1)
-        joint_two = joint_two.with_order(2)
         frame = Frame.from_joints([joint_one, joint_two], name="assembly test")
+        frame = frame.with_assembly_beta([
+            AssemblyStage("first", members=frame.timbers_matching("beam_one")),
+            AssemblyStage("second", members=joint_two.cuttings["a"].timber),
+        ])
 
         solution = solve_frame_assembly(frame)
 
         assert solution is not None
-        assert solution.failure is None
-        # Pegs pop at (n, 0), one timber separates the joint at (n, 1).
-        assert [step.ordering for step in solution.steps] == [
-            Ordering(1, 0), Ordering(1, 1), Ordering(2, 0), Ordering(2, 1),
+        assert not solution.problems and not solution.warnings and not solution.proposed
+        # In each stage the peg pops, then the staged timber leaves the way its joint allows.
+        assert [(step.name, step.substep) for step in solution.steps] == [
+            ("first", 1), ("first", 2), ("second", 1), ("second", 2),
         ]
-        peg_step = solution.steps[0]
-        assert len(peg_step.movements) == 1
-        assert peg_step.movements[0].member_key == joint_one.jointAccessories["peg"].ticket.kumiki_id
-        # Both sides are freed by the cut, but the joint only needs one member
-        # to depart; the other is skipped as already separated.
-        assert len(solution.steps[1].movements) == 1
-        assert solution.steps[1].movements[0].member_key in {
-            joint_one.cuttings["a"].timber.ticket.kumiki_id,
-            joint_one.cuttings["b"].timber.ticket.kumiki_id,
-        }
+        moved = [[(movement.member_key, tuple(float(x) for x in movement.direction)) for movement in step.movements]
+                 for step in solution.steps]
+        assert moved == [
+            [(joint_one.jointAccessories["peg"].ticket.kumiki_id, (0.0, 1.0, 0.0))],
+            [(joint_one.cuttings["b"].timber.ticket.kumiki_id, (0.0, 0.0, -1.0))],
+            [(joint_two.jointAccessories["peg"].ticket.kumiki_id, (0.0, 1.0, 0.0))],
+            [(joint_two.cuttings["a"].timber.ticket.kumiki_id, (0.0, 0.0, 1.0))],
+        ]
+
+    def test_a_frame_is_taken_apart_only_when_asked_and_by_a_proposed_plan_when_given_no_stages(self):
+        _, _, joint = self.build_joint(freedoms=True, suborders=True)
+        frame = Frame.from_joints([joint], name="no plan")
+        assert solve_frame_assembly(frame) is None
+        solution = solve_frame_assembly(frame.with_assembly_beta())
+
+        assert solution is not None and solution.proposed and not solution.problems
+        # The peg pops; then the two timbers part evenly, and the peg is carried with the one that gives way.
+        assert [len(step.movements) for step in solution.steps] == [1, 3]
+
+    def test_try_frame_stage_solves_a_stage_after_the_frames_own(self):
+        _, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
+        _, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
+        frame = Frame.from_joints([joint_one, joint_two])
+        frame = frame.with_assembly_beta([AssemblyStage("first", members=frame.timbers_matching("beam_one"))])
+
+        results = try_frame_stage(frame, AssemblyStage("next", members=frame.timbers_matching("beam_*")))
+
+        # beam_one has left already, so only beam_two is still there to take.
+        assert [(result.members, result.problem) for result in results] == [(("beam_two",), None)]
+        assert [tuple(float(x) for x in direction) for direction, _ in results[0].slides] == [(0.0, 0.0, -1.0)]
+
+    def test_a_frame_looks_up_the_timbers_and_joints_a_stage_names(self):
+        post_one, beam_one, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
+        post_two, _, joint_two = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
+        frame = Frame.from_joints([joint_one, joint_two])
+
+        def paths(timbers):
+            return [timber.ticket.path for timber in timbers]
+
+        assert paths(frame.timbers_matching("post_*")) == ["post_one", "post_two"]
+        assert paths(frame.timbers_matching("beam_one", "post_two")) == ["beam_one", "post_two"]
+        assert frame.timbers_matching("Post_*") == []
+        assert frame.joints_matching("post_one_*") == [joint_one]
+        assert frame.joints_matching("test_joint") == [joint_one, joint_two]
+        assert frame.joints_of(post_two) == [joint_two]
+        assert frame.joints_between(post_one, [beam_one, post_two]) == [joint_one]
+        assert frame.joints_between(post_one, post_two) == []
+
+    def test_a_plan_naming_what_is_not_in_the_frame_is_refused(self):
+        post_one, _, joint_one = self.build_joint(ticket_a="post_one", ticket_b="beam_one", freedoms=True)
+        stranger, _, other_joint = self.build_joint(ticket_a="post_two", ticket_b="beam_two", offset_x=50, freedoms=True)
+        frame = Frame.from_joints([joint_one])
+        with pytest.raises(ValueError, match="names a timber that is not in this frame"):
+            frame.with_assembly_beta([AssemblyStage("s", members=[post_one, stranger])])
+        with pytest.raises(ValueError, match="names a joint that is not in this frame"):
+            frame.with_assembly_beta([AssemblyStage("s", members=post_one, moves=[AssemblyMotion.slide_along(create_v3(0, 0, 1), 1)],
+                                               override=AssemblyOverride.PERSUADE, joints=other_joint)])
 
     def test_solve_frame_assembly_returns_none_without_freedoms(self):
         _, _, joint = self.build_joint()
@@ -2183,16 +2175,16 @@ class TestJointAssembly:
 
         assert solve_frame_assembly(frame) is None
 
-    def test_solve_frame_assembly_combines_duplicate_timber_entries(self):
-        # A compound-style joint where the same timber appears under two
-        # cutting keys: freedoms union, earliest ordering wins.
+    def test_a_timber_cut_under_two_keys_of_a_joint_is_one_member_of_it(self):
+        # A compound-style joint where the same timber appears under two cutting keys: its ways out
+        # are those of both.
         timber_a, timber_b, joint = self.build_joint()
         freedom_up = AssemblyFreedom.translation(create_v3(0, 0, 1), freed_after=scalar(4))
         freedom_x = AssemblyFreedom.translation(create_v3(1, 0, 0), freed_after=scalar(2))
         compound = Joint(
             cuttings={
-                "a": Cutting(timber=timber_a, assembly_freedom=freedom_up, assembly_ordering=Ordering(2, 0), negative_csg=EmptyCSG()),
-                "a_2": Cutting(timber=timber_a, assembly_freedom=freedom_x, assembly_ordering=Ordering(1, 0), negative_csg=EmptyCSG()),
+                "a": Cutting(timber=timber_a, assembly_freedom=freedom_up, negative_csg=EmptyCSG()),
+                "a_2": Cutting(timber=timber_a, assembly_freedom=freedom_x, negative_csg=EmptyCSG()),
                 "b": Cutting(timber=timber_b, negative_csg=EmptyCSG()),
             },
             ticket=joint.ticket,
@@ -2200,14 +2192,24 @@ class TestJointAssembly:
         )
         frame = Frame.from_joints([compound], name="compound assembly")
 
-        solution = solve_frame_assembly(frame)
+        for direction, distance in ((create_v3(0, 0, 1), 4), (create_v3(1, 0, 0), 2)):
+            solution = solve_frame_assembly(frame.with_assembly_beta([
+                AssemblyStage("a", members=timber_a, moves=[AssemblyMotion.slide_along(direction, 0)])]))
+            assert solution is not None and not solution.problems
+            assert [(m.member_key, float(m.distance)) for m in solution.steps[0].movements] == [
+                (timber_a.ticket.kumiki_id, float(distance))]
 
-        assert solution is not None
-        assert solution.failure is None
-        assert len(solution.steps) == 1
-        step = solution.steps[0]
-        assert step.ordering == Ordering(1, 0)
-        assert step.movements[0].member_key == timber_a.ticket.kumiki_id
+    def test_a_joints_motions_follow_its_reference_timber(self):
+        """A flat freedom is kept in its joint's reference timber's frame, and read back from it."""
+        _, _, joint = self.build_joint(freedoms=True)
+        graph = _assembly_graph(Frame.from_joints([joint]))
+        assert graph is not None
+        _, joints = graph
+        assembly = joints[0].assembly
+        assert assembly is not None and assembly.reference == "a"
+        lift = next(move for move in assembly.moves_at(assembly.start()) if move.mover == "a")
+        # The timber stands on end: its local +Z is the world's.
+        assert tuple(float(x) for x in lift.axes[0].axis_direction) == (0.0, 0.0, 1.0)
 
 
 class TestCutTimberJoints:

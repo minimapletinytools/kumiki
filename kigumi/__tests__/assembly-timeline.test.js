@@ -228,3 +228,41 @@ describe('timeline marks', () => {
     expect(getScrubMax(steps, failure)).toBe(4);
   });
 });
+
+describe('a frame taken apart by a plan', () => {
+  const { getStageName } = AssemblyTimeline;
+  const payload = () => normalizeAssemblyPayload({
+    steps: [
+      { order: 1, suborder: 0, substep: 1, label: 'rafters', movements: [movement('rafter#0', [0, 0, 1], 2)] },
+      { order: 2, suborder: 0, substep: 1, label: 'upper', movements: [movement('upper#0', [1, 0, 0], 0.5, { exact: true })] },
+      { order: 2, suborder: 0, substep: 2, label: 'upper', movements: [movement('upper#0', [0, 0, 1], 2)] },
+    ],
+  });
+
+  test('a step keeps its stage name, and a mark carries it as its title', () => {
+    const { steps } = payload();
+    expect(steps.map((step) => step.label)).toEqual(['rafters', 'upper', 'upper']);
+    expect(getTimelineMarks(steps)).toEqual([
+      { value: 1, label: '1', kind: 'order', name: 'rafters' },
+      { value: 2, label: '2', kind: 'order', name: 'upper' },
+      { value: 3, label: '', kind: 'substep' },
+    ]);
+  });
+
+  test('the stage under the scrub position is named', () => {
+    const { steps } = payload();
+    expect(getStageName(steps, 0)).toBe('');
+    expect(getStageName(steps, 0.4)).toBe('1 · rafters');
+    expect(getStageName(steps, 1)).toBe('1 · rafters');
+    expect(getStageName(steps, 2.5)).toBe('2 · upper');
+    expect(getStageName(steps, 99)).toBe('2 · upper');
+    expect(getStageName([{ order: 1, movements: [] }], 1)).toBe('');
+  });
+
+  test('an exact movement is not stretched by the spacing multiplier', () => {
+    const { steps } = payload();
+    const offsets = computeAssemblyOffsets(steps, 3, 2);
+    expect(offsets.get('rafter#0')).toEqual([0, 0, 4]);
+    expect(offsets.get('upper#0')).toEqual([0.5, 0, 4]);
+  });
+});

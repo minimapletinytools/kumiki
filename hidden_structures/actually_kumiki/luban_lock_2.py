@@ -31,14 +31,14 @@ Timber 'x' cut:
       (negative 1/2 × 1/2 × 1 prism minus positive cylinder)
 
 Disassembly: 'x' turns 90° about the cylinder axis, 'y' slides out along +X,
-then 'z' slides out along +Y.
+then 'z' slides out along +Y. The X-Y joint is a StatedAssembly: the turn does not part it.
 """
 
 from typing import Optional
 
 from kumiki import *
 from kumiki.csg.cutcsg import RectangularPrism, Cylinder, Difference, SolidUnion
-from kumiki.assembly import RotationDof, TranslationDof
+from kumiki.assembly import AssemblyMotion, RotationDof, StatedAssembly, StatedStep
 
 
 # --- Dimensions -----------------------------------------------------------
@@ -291,66 +291,47 @@ def example(k: Optional[Kiwari] = None) -> Frame:
         p_neg_x_neg_y_pos_z,
     ])
 
-    # -- Assembly Freedoms --------------------------------------------------
-    # 1. Between X and Y: X rotates about cylinder axis by +90°, then is free.
-    #    Cylinder axis runs along +X at Y = -0.25", Z = +0.25".
+    # -- How it comes apart ---------------------------------------------------
+    # 'x' turns a quarter about its cylinder, which lets 'y' slide out along +X; 'z' then lifts off
+    # 'x' along +Y.
     PX = create_v3(scalar(1), scalar(0), scalar(0))
     PY = create_v3(scalar(0), scalar(1), scalar(0))
-    cyl_axis_pos = create_v3(scalar(0), -quarter, quarter)
+    # The cylinder's axis in x_timber's own frame, where its length is local Z.
+    cylinder_point = create_v3(-quarter, quarter, scalar(0))
+    along_x_timber = create_v3(scalar(0), scalar(0), scalar(1))
 
-    rot_x = RotationDof(
-        axis_position=cyl_axis_pos,
-        axis_direction=PX,
-        freed_after_angle=degrees(90),
-    )
-    rot_neg_x = RotationDof(
-        axis_position=cyl_axis_pos,
-        axis_direction=-PX,
-        freed_after_angle=degrees(90),
-    )
-
-    freedom_x_in_xy = AssemblyFreedom(rotations=(rot_x,))
-    freedom_y_in_xy = AssemblyFreedom(rotations=(rot_neg_x,))
-
-    # 2. Between Y and Z: Y moves in +X and is free after 1.
-    freedom_y_in_yz = AssemblyFreedom.translation(PX, freeme)
-    freedom_z_in_yz = AssemblyFreedom.translation(-PX, freeme)
-
-    # 3. Between Z and X: Z moves in +Y and is free after 1.
-    #    X's rotation about the cylinder axis is permitted but does not free this joint.
-    permitted_rot_x = RotationDof(axis_position=cyl_axis_pos, axis_direction=PX, freed_after_angle=None)
-    permitted_rot_neg_x = RotationDof(axis_position=cyl_axis_pos, axis_direction=-PX, freed_after_angle=None)
-    trans_z_in_zx = TranslationDof(direction=PY, freed_after=freeme)
-    freedom_z_in_zx = AssemblyFreedom(
-        translations=(trans_z_in_zx,),
-        rotations=(permitted_rot_neg_x,),
-    )
-    freedom_x_in_zx = AssemblyFreedom(rotations=(permitted_rot_x,))
-
-    # -- Joints -------------------------------------------------------------
-    # Joint between X and Y:
+    # X and Y: a table, since the turn does not part them. It only opens the way for 'y'.
     x_and_y = Joint(
         cuttings={
-            "x": Cutting(timber=x_timber, negative_csg=x_negative_csg, assembly_freedom=freedom_x_in_xy),
-            "y": Cutting(timber=y_timber, assembly_freedom=freedom_y_in_xy),
+            "x": Cutting(timber=x_timber, negative_csg=x_negative_csg),
+            "y": Cutting(timber=y_timber),
         },
         ticket=JointTicket(path="x_and_y"),
+        assembly=StatedAssembly(reference="x", states={
+            "assembled": [StatedStep("x", AssemblyMotion.turn_about(cylinder_point, along_x_timber, degrees(90)), to="turned")],
+            "turned": [StatedStep("y", AssemblyMotion.slide_along(along_x_timber, freeme), to="apart", leaves=True)],
+        }),
     )
 
-    # Joint between Y and Z:
+    # Y and Z: 'y' slides out along +X.
     y_and_z = Joint(
         cuttings={
-            "y": Cutting(timber=y_timber, negative_csg=y_negative_csg, assembly_freedom=freedom_y_in_yz),
-            "z": Cutting(timber=z_timber, assembly_freedom=freedom_z_in_yz),
+            "y": Cutting(timber=y_timber, negative_csg=y_negative_csg,
+                         assembly_freedom=AssemblyFreedom.translation(PX, freeme)),
+            "z": Cutting(timber=z_timber),
         },
         ticket=JointTicket(path="y_and_z"),
     )
 
-    # Joint between Z and X:
+    # Z and X: 'z' lifts off along +Y. 'x' may turn about its cylinder here, which frees nothing.
+    cylinder_point_global = create_v3(scalar(0), -quarter, quarter)
     z_and_x = Joint(
         cuttings={
-            "z": Cutting(timber=z_timber, negative_csg=z_negative_csg, assembly_freedom=freedom_z_in_zx),
-            "x": Cutting(timber=x_timber, assembly_freedom=freedom_x_in_zx),
+            "z": Cutting(timber=z_timber, negative_csg=z_negative_csg,
+                         assembly_freedom=AssemblyFreedom.translation(PY, freeme)),
+            "x": Cutting(timber=x_timber, assembly_freedom=AssemblyFreedom(rotations=(
+                RotationDof(axis_position=cylinder_point_global, axis_direction=PX, freed_after_angle=None),
+            ))),
         },
         ticket=JointTicket(path="z_and_x"),
     )
@@ -358,7 +339,7 @@ def example(k: Optional[Kiwari] = None) -> Frame:
     return Frame.from_joints(
         [x_and_y, y_and_z, z_and_x],
         name="luban_lock_2",
-    )
+    ).with_assembly_beta()
 
 
 

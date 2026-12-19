@@ -576,13 +576,17 @@ class MovementWire(TypedDict, total=False):
     direction: Vec3
     distance: float
     dragged: bool
+    # Not to be scaled by the viewer's spacing: part of how a joint comes apart.
+    exact: bool
     rotation: RotationWire
 
 
-class AssemblyStepWire(TypedDict):
+class AssemblyStepWire(TypedDict, total=False):
     order: int
     suborder: int
     substep: int
+    # The stage's name, from a kumiki that takes frames apart by a plan.
+    label: str
     movements: List[MovementWire]
 
 
@@ -3809,6 +3813,7 @@ def _build_assembly_payload(
                 "direction": [_assembly_float(movement.direction[i, 0]) for i in range(3)],
                 "distance": _assembly_float(movement.distance),
                 "dragged": bool(movement.dragged),
+                "exact": bool(getattr(movement, "exact", False)),
             }
             if movement.rotation is not None:
                 rotation = movement.rotation
@@ -3818,15 +3823,28 @@ def _build_assembly_payload(
                     "angle": _assembly_float(rotation.angle),
                 }
             movements_payload.append(movement_payload)
-        steps_payload.append({
+        step_payload: AssemblyStepWire = {
             "order": int(step.ordering.order),
             "suborder": int(step.ordering.suborder),
             "substep": int(step.substep),
             "movements": movements_payload,
-        })
+        }
+        if isinstance(getattr(step, "name", None), str):
+            step_payload["label"] = step.name
+        steps_payload.append(step_payload)
 
+    warnings_payload = list(solution.warnings)
     failure_payload: Optional[AssemblyFailureWire] = None
-    if solution.failure is not None:
+    problems = getattr(solution, "problems", None)
+    if problems is not None:
+        # A plan is solved to its end whatever goes wrong in a stage, so its problems are not
+        # where the timeline stops: they are listed with the warnings.
+        if getattr(solution, "proposed", False) and solution.steps:
+            warnings_payload.insert(0, "This frame has no assembly plan: one was worked out for it.")
+        for problem in problems:
+            where = f"stage '{problem.stage}': " if problem.stage else ""
+            warnings_payload.append("\n".join([where + problem.message, *problem.diagnostics]))
+    elif solution.failure is not None:
         failure_payload = {
             "order": int(solution.failure.ordering.order),
             "suborder": int(solution.failure.ordering.suborder),
@@ -3836,7 +3854,7 @@ def _build_assembly_payload(
 
     return {
         "steps": steps_payload,
-        "warnings": list(solution.warnings),
+        "warnings": warnings_payload,
         "failure": failure_payload,
     }
 

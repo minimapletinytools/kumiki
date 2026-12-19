@@ -63,6 +63,8 @@ function normalizeMovement(raw) {
         direction: [direction[0], direction[1], direction[2]],
         distance: raw.distance,
         dragged: Boolean(raw.dragged),
+        // Part of how a joint comes apart: not stretched by the spacing multiplier.
+        exact: Boolean(raw.exact),
         rotation: normalizeRotation(raw.rotation),
     };
 }
@@ -103,6 +105,8 @@ function normalizeAssemblyPayload(raw) {
                 substep: isFiniteNumber(rawStep.substep) && rawStep.substep >= 1
                     ? Math.floor(rawStep.substep)
                     : 1,
+                // The stage's name, when the frame is taken apart by a plan.
+                label: typeof rawStep.label === 'string' && rawStep.label.length > 0 ? rawStep.label : null,
                 movements,
             });
         }
@@ -131,7 +135,7 @@ function computeAssemblyOffsets(steps, scrubValue, multiplier) {
             break;
         }
         for (const movement of steps[index].movements) {
-            const amount = movement.distance * scale * fraction;
+            const amount = movement.distance * (movement.exact ? 1 : scale) * fraction;
             const existing = offsets.get(movement.memberKey) || [0, 0, 0];
             offsets.set(movement.memberKey, [
                 existing[0] + movement.direction[0] * amount,
@@ -231,12 +235,28 @@ function getTimelineMarks(steps) {
         const step = stepList[index];
         const substep = isFiniteNumber(step.substep) && step.substep >= 1 ? step.substep : 1;
         if (substep === 1) {
-            marks.push({ value: index + 1, label: getStepLabel(step), kind: 'order' });
+            const mark = { value: index + 1, label: getStepLabel(step), kind: 'order' };
+            if (step.label) {
+                // The stage's name, for the mark's tooltip.
+                mark.name = step.label;
+            }
+            marks.push(mark);
         } else {
             marks.push({ value: index + 1, label: '', kind: 'substep' });
         }
     }
     return marks;
+}
+
+// The name of the stage the scrub position is in, or '' at the assembled end and
+// for steps that carry no name.
+function getStageName(steps, scrubValue) {
+    const stepList = Array.isArray(steps) ? steps : [];
+    if (stepList.length === 0 || !isFiniteNumber(scrubValue) || scrubValue <= 0) {
+        return '';
+    }
+    const step = stepList[Math.min(Math.ceil(scrubValue), stepList.length) - 1];
+    return step.label ? `${getStepLabel(step)} · ${step.label}` : '';
 }
 
 // The slider range spans the solved steps plus one extra slot for the
@@ -252,6 +272,7 @@ const AssemblyTimeline = {
     computeAssemblyRotations,
     getStepLabel,
     getTimelineMarks,
+    getStageName,
     getScrubMax,
 };
 

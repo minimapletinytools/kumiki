@@ -105,6 +105,7 @@ export const AssemblyMixin = (Base) => class extends Base {
         const { steps, warnings, failure } = this.assemblyData;
         const scrubMax = AssemblyTimeline.getScrubMax(steps, failure);
         const marks = AssemblyTimeline.getTimelineMarks(steps);
+        const stageName = AssemblyTimeline.getStageName(steps, this.assemblyScrubValue);
         const failureTooltip = failure
             ? [failure.message, ...failure.diagnostics.slice(0, 3)].join('\n')
             : '';
@@ -113,6 +114,7 @@ export const AssemblyMixin = (Base) => class extends Base {
                 aria-label=${t('viewer.assembly.ariaLabel')}
                 @pointerdown=${(event) => event.stopPropagation()}
                 @mousedown=${(event) => event.stopPropagation()}>
+                ${stageName ? html`<span id="assembly-timeline-stage" class="assembly-timeline-stage">${stageName}</span>` : ''}
                 <span class="assembly-timeline-end-label">${t('viewer.assembly.assembled')}</span>
                 <div class="assembly-timeline-track">
                     <input
@@ -130,6 +132,7 @@ export const AssemblyMixin = (Base) => class extends Base {
                                 ? 'assembly-timeline-mark assembly-timeline-mark-substep'
                                 : 'assembly-timeline-mark'}
                             data-left=${scrubMax > 0 ? String((mark.value / scrubMax) * 100) : '0'}
+                            title=${mark.name || ''}
                             >${mark.kind === 'substep' ? '·' : mark.label}</span>`)}
                     </div>
                 </div>

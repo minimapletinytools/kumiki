@@ -615,7 +615,7 @@ class TestJointAttribution:
 
     Derived, never stored. A Joint already owns its cuttings, so the reverse
     link is read from that rather than duplicated onto Cutting or CutCSG --
-    a second copy would need keeping in sync (with_order() rebuilds cuttings
+    a second copy would need keeping in sync (anything that rebuilds cuttings
     via replace(), so it genuinely can drift), and putting a joint ticket on
     CutCSG would make a pure geometry module carry a construction concept.
     """

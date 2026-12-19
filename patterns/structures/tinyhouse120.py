@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.0
+# Last checked on kumiki 0.9.17
 """Purpose
 -------
 Build a 120-square-foot timber-frame tiny house from floor beams through the roof.
@@ -12,6 +12,8 @@ Concepts demonstrated — details
 A 15-by-8-foot footprint organizes posts, beams, and wall members. King posts support a ridge
 beam; paired rafters run from the top plates to that ridge and extend at the eaves. Joint
 offsets accommodate members meeting the same post. Sizes and counts are source constants.
+An assembly plan takes the frame apart in stages: single timbers, whole walls as rigid units,
+and one forced move.
 Recipe notes
 ------------
 Tiny House 120 sqft - A 15' x 8' timber frame tiny house
@@ -1568,7 +1570,42 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
         name="Tiny House 120"
     )
     frame = replace(frame, footprints=[footprint])
-    return frame
+
+    # Taken apart from the roof down. The walls form a ring no single timber can leave, so the front
+    # and back walls slide out whole, away from each other, and are taken apart afterwards.
+    back_rafter_direction = rafters[1].get_length_direction_global()
+    off_the_seats = create_v3(scalar(0), -back_rafter_direction[2], back_rafter_direction[1])
+    if off_the_seats[2] < 0:
+        off_the_seats = -off_the_seats
+    named = frame.timbers_matching
+    back_rafters, front_rafters = named("Back Rafter *"), named("Front Rafter *")
+    return frame.with_assembly_beta([
+        # Square off their seats. The tongue and fork at the peak only declares slides in the roof's
+        # plane, so those joints are not asked. The seats on the plate and ridge still are.
+        AssemblyStage("back rafters", members=back_rafters,
+                      moves=[AssemblyMotion.slide_along(off_the_seats, feet(2))],
+                      override=AssemblyOverride.PERSUADE,
+                      joints=frame.joints_between(back_rafters, front_rafters)),
+        AssemblyStage("front rafters", members=front_rafters, min_travel=feet(2)),
+        AssemblyStage("ridge beam", members=named("Ridge Beam"), min_travel=feet(2)),
+        AssemblyStage("king posts", members=named("* King Post"), min_travel=feet(1)),
+        AssemblyStage("ridge support", members=named("Center Ridge Support Beam"), min_travel=feet(1)),
+        AssemblyStage("front and back plates", members=named("Top Plate * (Left-to-Right)"), min_travel=feet(2)),
+        AssemblyStage("side plates", members=named("Top Plate * (Front-to-Back)"), min_travel=feet(1)),
+        AssemblyStage("upper studs", members=named("* Upper Stud *"), min_travel=feet(1)),
+        AssemblyStage("loft beams", members=named("Loft Beam *"), min_travel=feet(1)),
+        AssemblyStage("floor joists", members=named("Floor Joist ?"), min_travel=feet(1)),
+        # Each wall is whatever of it is still standing: its rafters and studs have gone.
+        AssemblyStage("front and back walls", min_travel=feet(3),
+                      members=[AssemblyUnit(named("Front*", "Mid-Height Front Beam")),
+                               AssemblyUnit(named("Back*", "Mid-Height Back Beam"))]),
+        AssemblyStage("corner posts", members=named("*Corner Post"), min_travel=feet(1)),
+        AssemblyStage("mid-height beams", members=named("Mid-Height * Beam"), min_travel=feet(1)),
+        AssemblyStage("lower studs", members=named("* Lower Stud *"), min_travel=feet(1, 2)),
+        AssemblyStage("outer sills", min_travel=feet(1, 2),
+                      members=named("Front Bottom Beam [13]", "Back Bottom Beam [13]", "Left Bottom Beam ?", "Right Bottom Beam ?")),
+        AssemblyStage("middle posts", members=named("*Middle* Post"), min_travel=feet(1, 2)),
+    ])
 
 
 @frame

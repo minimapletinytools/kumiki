@@ -85,7 +85,7 @@ def test_basic_recipe_uses_timber_widths_and_fits_a_shallow_rail(rail_depth):
 def test_post_withdraws_before_rail_and_both_paths_clear():
     arrangement = create_canonical_example_tri_corner_timbers()
     frame = Frame.from_joints([cut_basic_practice_simplified_rice_dumping_joint(arrangement)])
-    solution = solve_frame_assembly(frame)
+    solution = solve_frame_assembly(frame.with_assembly_beta())
     assert solution is not None and solution.failure is None
     post_step, rail_step = solution.steps
     meshes = {ct.timber.ticket.kumiki_id: _cut_timber_to_trimesh(ct, RenderMode.FULL_CUTS) for ct in frame.cut_timbers}
@@ -97,8 +97,8 @@ def test_post_withdraws_before_rail_and_both_paths_clear():
     for a, b in combinations(solids.values(), 2):
         assert abs((a ^ b).volume()) < 1e-10
     for step, (timber, end) in zip((post_step, rail_step), arrangement.members):
-        primary, = [move for move in step.movements if not move.dragged]
-        assert primary.member_key == timber.ticket.kumiki_id
+        # The last two timbers part evenly, so the rail's step moves the other one the opposite way.
+        primary, = [move for move in step.movements if move.member_key == timber.ticket.kumiki_id]
         assert primary.direction.equals(-timber.get_face_direction_global(end))
         for _ in range(64):
             for move in step.movements:

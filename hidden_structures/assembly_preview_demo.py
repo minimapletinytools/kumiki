@@ -1,37 +1,28 @@
-# Last checked on kumiki 0.9.0
+# Last checked on kumiki 0.9.17
 """Purpose
 -------
-Exercise the assembly preview timeline and ordering warnings on a small frame.
+Exercise the assembly preview timeline on a small frame.
 
 Concepts demonstrated — overview
 -------------------------------
-Development example; simple frame; disassembly sequencing; angled brace.
+Development example; simple frame; an assembly plan; angled brace.
 
 Concepts demonstrated — details
 ------------------------------
-Joint orders stage peg removal and member extraction. A brace deliberately demonstrates the
-warning for dragging a later-ordered member. Dimensions are source constants; this is a
-viewer-behaviour fixture rather than a construction template.
+The frame's assembly plan takes it apart in four stages. Dimensions are source constants; this
+is a viewer-behaviour fixture rather than a construction template.
 Recipe notes
 ------------
 Assembly preview demo: an H-frame with a disassembly sequence.
 
-Joint cut functions author their own assembly freedoms (escape directions and
-travel) and suborders (pegs pop before their joint slides), so the assembly
-plan is just an order per joint via `with_order`:
+Joint cut functions say how their joints come apart (which way each member leaves, and that pegs
+come out first), so the plan only names who leaves in each stage:
 
-- Order 1: pegs pop (1.0), then the right side slides +X off both cross-timber
-  tenons (1.1). The brace is rigidly butt-jointed to it, so it gets dragged
-  along — and because the brace's own extraction is order 3, this also demos
-  the "dragged a later-ordered member" warning badge.
-- Order 2: the front-left peg pops (2.0), then the front cross slides out of
-  the left side's mortise (2.1).
-- Order 3: the (already dragged) brace pulls off the right side.
-- Order 4: the last peg pops (4.0), then the back cross and left side separate
-  (4.1).
-
-Scrub the timeline at the bottom of the kigumi viewer to step through the
-sequence; the disassembly spacing multiplier lives in the viewer options.
+- right side: its pegs pop, then the right side slides +X off both cross-timber tenons. The brace
+  goes with it as one unit, still butted to it.
+- front cross: its peg pops, then the front cross slides out of the left side's mortise.
+- back cross: the last peg pops, then the back cross leaves the left side.
+- brace: it comes off the right side it left with.
 """
 
 from kumiki import *
@@ -131,9 +122,9 @@ def assembly_preview_demo(k: Optional[Kiwari] = None) -> Frame:
         )
 
     joints = [
-        mortise_into_side(back_cross, TimberEnd.TOP, right_side).with_order(1),
-        mortise_into_side(front_cross, TimberEnd.TOP, right_side).with_order(1),
-        mortise_into_side(front_cross, TimberEnd.BOTTOM, left_side).with_order(2),
+        mortise_into_side(back_cross, TimberEnd.TOP, right_side),
+        mortise_into_side(front_cross, TimberEnd.TOP, right_side),
+        mortise_into_side(front_cross, TimberEnd.BOTTOM, left_side),
         cut_plain_butt_joint_on_face_aligned_timbers(
             arrangement=ButtJointTimberArrangement(
                 receiving_timber=right_side,
@@ -141,7 +132,13 @@ def assembly_preview_demo(k: Optional[Kiwari] = None) -> Frame:
                 butt_timber_end=TimberEnd.BOTTOM,
                 front_face_on_butt_timber=TimberLongFace.FRONT,
             ),
-        ).with_order(3),
-        mortise_into_side(back_cross, TimberEnd.BOTTOM, left_side).with_order(4),
+        ),
+        mortise_into_side(back_cross, TimberEnd.BOTTOM, left_side),
     ]
-    return Frame.from_joints(joints, name="Assembly Preview Demo")
+    return Frame.from_joints(joints, name="Assembly Preview Demo").with_assembly_beta([
+        AssemblyStage("right side", members=AssemblyUnit([right_side, brace])),
+        AssemblyStage("front cross", members=front_cross),
+        AssemblyStage("back cross", members=back_cross),
+        # A butt joint is free at once: the distance is what shows it apart.
+        AssemblyStage("brace", members=brace, min_travel=mm(150)),
+    ])

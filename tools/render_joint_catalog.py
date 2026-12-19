@@ -304,7 +304,7 @@ def joinery_overlaps(parts, offsets, right, up):
 
 def taken_apart(entry, frame, parts, right, up):
     """Return each member's offset in the taken-apart view, spread until the joinery shows."""
-    solution = solve_frame_assembly(frame)
+    solution = solve_frame_assembly(frame.with_assembly_beta())
     for spread in GAP_STEPS:
         offsets = exploded_offsets(frame, solution, spread)
         if not offsets and entry.separate:

@@ -42,12 +42,15 @@ def build_frame():
             ),
         },
         ticket=JointTicket(path="ab_joint", joint_type="test_joint"),
-    ).with_order(1)
+    )
 
     frame = Frame.from_joints(
         joints=[joint],
         name="Assembly Fixture Frame",
     )
+    # Ask for a proposed disassembly. An older kumiki takes every frame apart without being asked.
+    if hasattr(frame, "with_assembly_beta"):
+        frame = frame.with_assembly_beta()
     # A drawing the frame asks for, so the fixture covers the code source as
     # well as drawings made from a selection.
     return Frame(

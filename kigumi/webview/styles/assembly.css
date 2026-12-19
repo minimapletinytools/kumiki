@@ -88,3 +88,19 @@
     user-select: none;
     white-space: nowrap;
 }
+
+/* The stage the scrub position is in, above the track. */
+.assembly-timeline-stage {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translateX(-50%);
+    margin-bottom: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--hv-panel-bg, rgba(255, 255, 255, 0.9));
+    color: var(--hv-text, inherit);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+}

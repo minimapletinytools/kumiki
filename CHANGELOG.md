@@ -14,6 +14,20 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- Assembly plans: a frame is taken apart by stages written in its code, `frame.with_assembly_beta([AssemblyStage(...), ...])`, in
+  disassembly order. A stage names the timbers that leave (`members`, each on its own; an `AssemblyUnit` among them, a set as one rigid whole),
+  by reference: the timbers themselves, or lists of them. `Frame.timbers_matching`, `timbers_tagged`, `joints_matching`,
+  `joints_of` and `joints_between` look them up by ticket path, tag or the timbers they join. Each stage's motions are solved from the joints at every
+  build; a stage that cannot be done is reported with the joints that hold it. `moves=[AssemblyMotion...]` gives slides and turns by
+  hand, for the stage or for one `AssemblyUnit`; `override` says how far they are checked (`AssemblyOverride.GUIDE`, all joints;
+  `PERSUADE`, all but the ones given in `joints`; `UNCHECKED`, none). `min_travel` gives room (on a stage, or on one `AssemblyUnit`), and every member of a stage
+  travels the same distance.
+- `try_frame_stage(frame, stage)` solves one stage after the frame's own plan without adding it, and
+  `kumiki.assembly.propose_stages` works out a plan, or the rest of one.
+- `Joint.assembly`: how a joint comes apart, for one that takes more than one move. `StatedAssembly` writes it as named states
+  with the steps out of each (`StatedStep`), in the local frame of a reference member; `AssemblyMotion` is a slide, a turn or a
+  screw. `joint.with_assembly_beta(...)` sets it on a joint a cut function returned. Joints that author `assembly_freedom` need no
+  change.
 - Example frame `patterns/structures/japanese_coffee_table.py`: a coffee table held together by nine kinds of Japanese joint,
   with the prompts it was written from beside it in `japanese_coffee_table.md`.
 - `SlidingDovetailKeyParameters.housing_draw_offset`: moves a locking key's housing in the receiving timber toward
@@ -60,9 +74,23 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   far past the corner, or was cut short of it. It now ends flush with the tenon timber's outer face, as at a square corner. The
   tenon timber's nominal end is its tenon's tip.
 
+#### Changed
+- The disassembly solver is replaced, and a frame is only taken apart if it asks: `frame.with_assembly_beta()` with no stages
+  gets a proposed plan, and a frame it was never called on has none. In a proposed plan, round after round, every timber that
+  can leave does, and timbers that can only leave together are moved at once, straight out from their middle where that works.
+  It solves slides and turns about a fixed axis, and moves a timber that stays (a key piece) when that lets another leave. The
+  tiny house (`patterns/structures/tinyhouse120.py`) has a plan as an example.
+
+#### Removed
+- `Joint.with_order`: the order members leave in is the frame's assembly plan. `Ordering.order` is unused; `suborder` still puts
+  locking accessories first within a joint.
+- From `kumiki.assembly`: `JointMemberSpec`, `AssemblyFailure` and `AxisAlignedBoundingBox`. `AssemblyMember`,
+  `AssemblyJoint` and `solve_assembly` take the new model's arguments.
+
 ### kigumi
 
 #### Added
+- The assembly timeline names the stage under the slider, and lists a plan's problems with its warnings.
 - Options › geometry: an "edge line darkness" slider takes the theme's edge lines toward solid black, in colour and in opacity.
   At 0 they are as the theme draws them.
 
