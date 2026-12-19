@@ -16,8 +16,8 @@ TIMBER_LENGTH = inches(30)
 
 PLUS = kiwari(
     depth=kiwari.length(inches(2), minimum=inches(1, 4)),
-    front_side_stub_width=kiwari.length(inches(4, 3), minimum=inches(1, 4), maximum=inches(3)),
-    top_side_stub_width=kiwari.length(inches(4, 3), minimum=inches(1, 4), maximum=inches(3)),
+    stub_width_front=kiwari.length(inches(4, 3), minimum=inches(1, 4), maximum=inches(3)),
+    stub_width_top=kiwari.length(inches(4, 3), minimum=inches(1, 4), maximum=inches(3)),
     plus_front_offset=kiwari.length(inches(0), minimum=-inches(1, 4), maximum=inches(1, 4)),
     plus_top_offset=kiwari.length(inches(0), minimum=-inches(1, 4), maximum=inches(1, 4)),
 )
@@ -56,7 +56,7 @@ def create_plus_shaped_stub_mortise_and_tenon_splice_example(k: Optional[Kiwari]
             timber2_end=TimberEnd.BOTTOM,
         ),
         depth=depth,
-        stub_width=(k.length("front_side_stub_width"), k.length("top_side_stub_width")),
+        stub_width=(k.length("stub_width_front"), k.length("stub_width_top")),
         plus_front_offset=k.length("plus_front_offset"),
         plus_top_offset=k.length("plus_top_offset"),
     )

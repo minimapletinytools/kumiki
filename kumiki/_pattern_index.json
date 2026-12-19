@@ -8110,7 +8110,7 @@
         ]
       },
       "relative_path": "splice/plus_shaped_stub_mortise_and_tenon_splice_joint_patterns.py",
-      "sha256": "946aac0af2c9788f24ae443b5f10b5fe8a122db4a759f07fa167c678608df4fc",
+      "sha256": "a537be808149cc5c63582f4d78d53d24b2fdfd4c38485d8964435e34f7c56097",
       "title": {
         "en": "Plus-shaped stub tenon splice",
         "ja": "\u76ee\u9055\u3044\u7d99\u304e"
@@ -8584,7 +8584,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T05:11:55.779668+00:00",
+  "generated_at": "2026-12-19T05:19:58.133396+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
