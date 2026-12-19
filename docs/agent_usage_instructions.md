@@ -390,12 +390,12 @@ frame = frame.with_assembly_beta([
 ])
 ```
 
-- `members` each disassemble alone. Wrap a set in `AssemblyUnit(...)` to disassemble it as one rigid set. Units of one stage move together by the same distance, at least `min_travel`.
-- write one stage at a time. `try_frame_stage(frame, stage)` (`kumiki.timber`) says how each unit leaves, or which joints hold it and what is on their other side. A timber held on both sides usually means the group should be a unit, or something else has to leave first.
+- wrap timbers in `AssemblyUnit(...)` to disassemble it as one rigid set. Units of one stage move together by at least `min_travel`
+- test with `try_frame_stage(frame, stage)` (`kumiki.timber`)
 - `solve_frame_assembly(frame).problems` should be empty when you are done if everything is to be dissasembled.
 - You can guide steps with `moves=[AssemblyMotion.slide_along(direction, distance)]`. Use  `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` to skip checks on just those joints and `UNCHECKED` to skip all checks on joints touching those timbers. Persuading may be useful when real world tolerances allow something that the joint rules do not.
 
-See `patterns/structures/tinyhouse120.py` for a whole house.
+Generally speaking, frame dissasembly best with simple unit and member groupings. For a timber framed structure, dissasembly from top to bottom. For example, starting with the rafters, then the top plates, then the walls, then the mudsills, etc. See `patterns/structures/tinyhouse120.py` for a whole house example.
 
 ## Parameterizing with Kiwari
 
