@@ -19,7 +19,7 @@ const item = g.items[slug];
 
 const mediaBySlug: Record<GuideSlug, { hero: string; second: string; code?: string }> = {
   'timber-frame-shed-cad': {
-    hero: 'timber_frame_shed.png',
+    hero: '12x16shed.png',
     second: 'oscarshed_built.png',
     code: `footprint = Footprint.rectangle(feet(8), feet(12))\nsills = [create_horizontal_timber_on_footprint(footprint, i, inches(6), inches(6)) for i in range(4)]\n# Raise posts on the footprint, join plates and rafters, then cut joints:\nframe = Frame.from_joints(joints)`,
   },

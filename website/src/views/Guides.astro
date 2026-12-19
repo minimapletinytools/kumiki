@@ -9,7 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const s = strings(lang).guides;
 
 const guideDefs = [
-  { slug: 'timber-frame-shed-cad', image: 'timber_frame_shed.png' },
+  { slug: 'timber-frame-shed-cad', image: '12x16shed.png' },
   { slug: 'japanese-joinery-cad', image: 'joint_kanawa_tsugi.webp' },
   { slug: 'woodworking-shop-drawings', image: 'kigumi-shed-shop-drawing.webp' },
   { slug: 'cnc-step-timber-framing', image: 'kigumi-dovetailed-sawhorse-parameters.webp' },
@@ -26,7 +26,7 @@ const cards = guideDefs.map(({ slug, image }) => ({
   title={s.indexTitle}
   description={s.indexDescription}
   canonicalPath="/guides"
-  image="/photos/timber_frame_shed.png"
+  image="/photos/12x16shed.png"
   lang={lang}
   translated
 >
