@@ -42,6 +42,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers` takes `bore_mortise_perpendicular_to_face`, which
   cuts the mortise square to the mortise timber's face at a corner that is not square.
 
+#### Changed
+- Dovetailed sawhorse router templates: the socket template's four outer corners are cut off, until it measures the same corner
+  to corner as side to side at its widest (`trim_outer_corners`, on by default), and the tail template's clamp slot is 2.5 in
+  long, up from 1 in.
+
 #### Fixed
 - `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers`: at a corner that is not square the mortise timber ran
   far past the corner, or was cut short of it. It now ends flush with the tenon timber's outer face, as at a square corner. The

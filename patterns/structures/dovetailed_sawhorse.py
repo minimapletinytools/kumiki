@@ -159,11 +159,33 @@ def _ends_and_flanks(polygon: List[Tuple[float, float]], length_axis: np.ndarray
     return [ends if i in end_edges else flanks for i in range(len(polygon))]
 
 
+def _trim_corners(outside: List[Tuple[float, float]], opening: List[Tuple[float, float]],
+                  length_axis: np.ndarray) -> List[Tuple[float, float]]:
+    """Return four-cornered `outside` with its corners cut off, so it measures the same corner to corner
+    as side to side at its widest, across `length_axis` (2D).
+
+    Each cut is square to its diagonal, and each pair is centred on `opening` (the same corners, in the
+    same order), so the sharper corners lose more.
+    """
+    if len(outside) != 4 or len(opening) != 4:
+        raise ValueError("trimming the corners needs a four-cornered outline")
+    points, inner = np.array(outside), np.array(opening)
+    axis = length_axis / np.linalg.norm(length_axis)
+    span = float(np.ptp(points @ np.array([-axis[1], axis[0]])))
+    for i in range(2):
+        diagonal = points[i] - points[i + 2]
+        diagonal /= np.linalg.norm(diagonal)
+        middle = float(diagonal @ (inner[i] + inner[i + 2]) / 2)
+        outside = _clip_between(outside, diagonal, middle - span / 2, middle + span / 2)
+    return outside
+
+
 def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: Numeric, jig_width: Numeric,
                     jig_bottom: Numeric = 0, supports: int = 0, support_thickness: Numeric = mm(5),
                     chamfer: Optional[Tuple[Numeric, Numeric]] = None,
                     length_axis: Optional[np.ndarray] = None,
-                    sides: TemplateSides = TemplateSides.FOUR_SIDED, cut_depth: Numeric = 0) -> CutCSG:
+                    sides: TemplateSides = TemplateSides.FOUR_SIDED, cut_depth: Numeric = 0,
+                    trim_corners: bool = False) -> CutCSG:
     """Return a router template for cutting `face`'s outline: a frame jig_width wide round an opening.
 
     `face` is a convex planar outline, from `face_cross_section` (a face of a CSG) or `plane_cross_section`
@@ -182,12 +204,19 @@ def router_template(face: CrossSection, body: CutCSG, offset: Numeric, jig_top: 
     the end, an edge facing along `length_axis` (2D in the face, the outline's length), and along the flank. It leaves the template a little in each
     corner, so the router stops short of the corners, where the bit would blow out the edge of the piece
     as it comes through.
+
+    `trim_corners` cuts the template's own four corners off, until it is as far corner to corner as side
+    to side at its widest, across `length_axis`.
     """
     frame, region = face
     if len(region) != 1:
         raise ValueError(f"a router template needs one convex face outline, not {len(region)} pieces")
     opening = _offset_convex(region[0], float(offset))
     outside = _offset_convex(region[0], float(offset) + float(jig_width))
+    if trim_corners:
+        if length_axis is None:
+            raise ValueError("trimming the corners needs the outline's length axis")
+        outside = _trim_corners(outside, opening, length_axis)
 
     # Each support's centreline splits the way between the left and right sides in a fixed ratio, so it
     # runs parallel to them, or between their angles where they converge.
@@ -275,7 +304,7 @@ ROUTER_TEMPLATE = kiwari(
     clamp_width=kiwari.length(inches(1, 2), minimum=0, about="How wide each clamp slot is, to fit the clamp's jaw"),
     clamp_depth=kiwari.length(mm(9), minimum=0, about="How deep each clamp slot is, into the template's router side"),
     clamp_clearance=kiwari.length(inches(1, 4), minimum=0, hidden=True, about="How far the socket template's clamp slots stop short of its opening"),
-    tail_clamp_length=kiwari.length(inches(1), minimum=0, about="How far the tail template's clamp slot runs in from its top end"),
+    tail_clamp_length=kiwari.length(inches(5, 2), minimum=0, about="How far the tail template's clamp slot runs in from its top end"),
     leg_template_wide_runout=kiwari.length(mm(40), minimum=0, about="How far the leg template runs on past the socket "
                                                                     "at its wide end, along the leg, so the bit doesn't leave it"),
     leg_template_narrow_runout=kiwari.length(mm(20), minimum=0, about="The same at its narrow end"),
@@ -283,6 +312,8 @@ ROUTER_TEMPLATE = kiwari(
                                                     "(across the dovetail) and 5 mm along its sides, to prevent blowout "
                                                     "at the corners where the router leaves the wood. Remove the "
                                                     "material left in them by hand with a chisel instead. 4 sided only"),
+    trim_outer_corners=kiwari.flag(True, about="Cut the socket template's four outer corners off, until it measures "
+                                               "the same corner to corner as side to side at its widest"),
     add_jigs_and_accessories=kiwari.flag(True, about="Show the templates in the viewer, as extra accessories"),
 )
 
@@ -462,7 +493,7 @@ def _templates(beam: Timber, leg: Timber, socket: Cutting, t: Kiwari) -> Tuple[C
     chamfer = CORNER_CHAMFER if t.flag("chamfer_exiting_corners") and sides is TemplateSides.FOUR_SIDED else None
     socket_template = router_template((frame, [outline]), body, beam_offset, top, t.length("base_support_width"),
                                       t.length("bottom_depth"), t.count("supports"), t.length("support_thickness"),
-                                      chamfer, along, sides, abs(depth))
+                                      chamfer, along, sides, abs(depth), t.flag("trim_outer_corners"))
     # Clamp slots, into each template's router side: the socket's two run diagonally out to the top left
     # and bottom right from over the beam beside the opening, the tail's down from its narrow top end.
     width, depth_of_slot = t.length("clamp_width"), t.length("clamp_depth")

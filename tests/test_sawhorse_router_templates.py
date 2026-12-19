@@ -194,3 +194,20 @@ def test_the_two_sided_template_is_open_between_its_rails_down_to_the_cut(sawhor
 
     assert hits("2 sided, left and right") == 0
     assert hits("4 sided") > 0
+
+
+def test_trimmed_corners_leave_it_as_far_corner_to_corner_as_side_to_side(sawhorse):
+    module = sawhorse[0]
+    # Wider at the bottom, like the socket template: the bottom corners are the sharper ones.
+    outside = [(-0.10, 0.0), (0.10, 0.0), (0.08, 0.2), (-0.08, 0.2)]
+    opening = [(-0.05, 0.04), (0.05, 0.04), (0.04, 0.16), (-0.04, 0.16)]
+    trimmed = np.array(module._trim_corners(outside, opening, np.array([0.0, 1.0])))
+    assert len(trimmed) == 8
+    for corner, opposite in ((0, 2), (1, 3)):
+        diagonal = np.subtract(outside[corner], outside[opposite])
+        diagonal /= np.linalg.norm(diagonal)
+        assert np.ptp(trimmed @ diagonal) == pytest.approx(0.2)
+
+    def lost(corner):
+        return max(np.linalg.norm(trimmed - np.array(outside[corner]), axis=1).min(), 0)
+    assert lost(0) > lost(3) > 0
