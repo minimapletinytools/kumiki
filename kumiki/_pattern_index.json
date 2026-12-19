@@ -1116,6 +1116,7 @@
           "board_in_grooved_frame",
           "side_to_face",
           "end_to_face",
+          "end_to_face_with_locking_keys",
           "well_floor"
         ],
         "patterns": [
@@ -1161,6 +1162,15 @@
           },
           {
             "names": {
+              "en": "End to face, with locking keys",
+              "ja": "\u6728\u53e3\u304b\u3089\u5e73\u9762\u3078\u3001\u6813\u4ed8\u304d"
+            },
+            "path": "board/sliding_dovetail/end_to_face_with_locking_keys",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Well floor",
               "ko": "\uc6b0\ubb3c\ub9c8\ub8e8"
             },
@@ -1173,7 +1183,7 @@
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "4aa821ad65150a5722f80d8f92e9f70d2404cbbbee7f7160f770b76e1c58e93f",
+      "sha256": "db6816ad1a3d3d67a4b53afe7618267ed4c085e6e4deee38d17b36d494fee83c",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -8213,7 +8223,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 39,
+          "lineno": 44,
           "name": "japanese_coffee_table"
         }
       ],
@@ -8222,7 +8232,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "21b67f4f8db7b8c6630049ca1d3c37f9958266c89b60620992790aac3ed236da",
+      "sha256": "7fd2ad2eba2a5d514f55d5f31848e5bc89b0b1cf9dc71a9aac1ddc6d62fe937f",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -8399,7 +8409,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-17T02:32:06.601065+00:00",
+  "generated_at": "2026-12-19T00:15:06.320590+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
