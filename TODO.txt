@@ -1,5 +1,8 @@
 ::12/17/2026 more joints
 
+
+---
+
 cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
 mechigai tsugi
 
@@ -12,6 +15,40 @@ position the joint like you do with other splice joints
 creates a + shaped tenon center on timber 1 centerline and offset by the parameters
 the size of the + shape is based on the width, frontr_side_stub_width is the width of the stub as seen from the front side
 ------
+
+cut_pracitce_blind_housed_dovetail_joint_on_plane_aligned_timbers
+yose ari hozo shiguchi
+
+dovetail_small_width
+dovetail_angle
+dovetail_depth
+dovetail_length
+dovetail_housing_extra_length = 0 
+dovetail_offset_from_top_face = 0
+dovetail_taper_angle = 0
+lateral_offset = 0
+
+the dovetail start dovetail_offest_from_top_face distance away from the top face  and is dovetail_length long
+the main housing of the dovetail matches the dovetail on the butting timbern
+the housing is a prism cut that is the dovetail_width_widthxdovetail_depthx(dovetail_depth + dovetail_housing_extra_length) in size and sits just behind the main housing of the dovetail
+the assembly is such that the dovetail slides out into the prim cut and lifts out
+if a taper angel is provided, the narow side of the taper is towards the top face, and the wider part of the taper matches the untapered dovetail size
+
+cut_pracitce_blind_housed_dovetail_board_joint_on_plane_aligned_timbers
+same as above but uses board joint configuration (cut_pracitce_blind_housed_dovetail_joint_on_plane_aligned_timbers converting the arrangement accordingl, in fact, yo ucan add a helper to convert butt joint arranagment to a board butt joint arrangement)n
+
+
+-----
+
+tasuki gake watari ago
+cross-lap joint with mitered notch (alternative name on the pattern but not an alias, do we support multiple names on patterns?)
+cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers
+
+asserts that the timber do in facti ntersect and not more than 100% intersection
+takes no argument beside arrangement, the X shape goes from the center of the intersection to the corners of the intersection of the PTW and then extend out to the rough timber
+plesae document which side of teh X is kept on timber1 in the arrangement. you can add top_face_on_timber_1 to the consturction
+
+-----
 
 
 butt_splice_joint_with_insert.py
@@ -325,21 +362,21 @@ DONE-figure out web sversion stl export story
 DONE-check dedault sizes on kakushi kanawa tusgi
 DONE-add hako kakushi tsugi alias that asserts square cross section and may have diferent basic dimensions
 DONE-reply to jon
-DONEw-replace github screenshot with new 12x16 frame and image on website too
-
+DONE-replace github screenshot with new 12x16 frame and image on website too
 DONE-improve loading when opening shared frames
--make a joinery bench, you need to do the double keyed locking dovetail thingy for the tabletop, actually would be pretty cool if you could do the locking spinning joint thingy lol
--review and merge the assembly PR
+DONE-make a joinery bench, you need to do the double keyed locking dovetail thingy for the tabletop, actually would be pretty cool if you could do the locking spinning joint thingy lol
+DFONE-replace 2 of the things in coffee table with the hidden dovetail thingy
+DONE-review and merge the assembly PR
+DONE-shuffle options around a bit.
+  -global options shouldf say "more options in the options tab in the viewer", if a.viewer is alerady open, it jumps you over to there if you click the link
+DONE/IGNORE-make new version youtube shortt
 
 -do the sharing with owner plan
-
 -do 4x different corner joints
 -consider making compound joints a class thats hierarchical
 -maybe do some gable board demos or whatever (need gable board joints
 -share japanese joints on reddit
 -update instructions for which splice joint to use yee
--make new version youtube shortt
--maybe add kiwari to some other designs to make them more easy to customize.... and share them
 -msg youjin and steven RE website, steven for screenshots, youjin to do designs
 -can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
   -do this after generating the next round of joint docs
@@ -348,7 +385,6 @@ DONE-improve loading when opening shared frames
   -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
   -if per viewport, you would want a transform all option too, maybe transform all is just easier.
   -there's a "reset transforms" in each drawing
-
 -you want to add some structural patterns too (all the ones in your agent_usage_insturctions.md)
   -a singel pattern that shows the main members of a buliding (make an ultra simplified verison of learn ot timber frame shed to demonstrate this, no door, just mudsill, joist, girt, brace, rafter, tiebeam, top plate 
   -different truss style, these all 2 8x8 posts 10 feet apart. a tie beam sitting on top of that joint by mortise and tenon jonits, and then rafters on top of that at 45 degrees. the main members can be 8x8 as well and the barces should be 5x7s. use mortise and tenon joints in most places. use tongue and for kjoint where the arfters meet
@@ -359,7 +395,6 @@ DONE-improve loading when opening shared frames
     -scissor truss
   -nuki: make an L shaped stucture that has 3 posts on each side meeting at a corner. then add 3 rows of nuki spanning each side of the L. eeach row is offset on the other side so they don't cross at the intersection. At the interseciton use a cross nuki joint and let the nukis stick out by a few inches.s at the endso f the L use an end nuki joint.
   -mudsill corners: create a square frame out of 8x8s, using keyed miter tenon joint in one corner (have 5 fingers total), end mortise and tenon in the other corner, corner lap joint in another corner, and then a plain miter joint in the last corner.
-
 -better way to do tapered legs, round and square
 -do joint face roles or whatever just tag joint features better
 

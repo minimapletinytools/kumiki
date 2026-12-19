@@ -341,8 +341,8 @@ def example(k: Optional[Kiwari] = None) -> Frame:
         [x_and_y, y_and_z, z_and_x],
         name="luban_lock_2",
     ).with_assembly_beta([
-        AssemblyStage("y slides out", members=[y_timber], min_travel=length),
-        AssemblyStage("x and z part", members=[x_timber, z_timber], min_travel=length),
+        AssemblyStage("y slides out", members=[y_timber], min_travel=length/2),
+        AssemblyStage("x and z part", members=[x_timber, z_timber], min_travel=length/2),
     ])
 
 
