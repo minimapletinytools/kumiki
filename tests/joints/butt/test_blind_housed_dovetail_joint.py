@@ -136,7 +136,7 @@ def test_invalid_arguments():
     with pytest.raises(KumikiArrangementError, match="runs past"):
         CUT(arrangement, **{**SIZES, "dovetail_length": inches(4)})
     with pytest.raises(KumikiArrangementError, match="closes the dovetail"):
-        CUT(arrangement, **SIZES, dovetail_taper_angle=atan(scalar(1, 2)))
+        CUT(arrangement, **SIZES, dovetail_taper_angle=atan(scalar(1)))
     with pytest.raises(KumikiArrangementError, match="Timbers must be plane-aligned"):
         skew = create_timber(length=inches(20), size=create_v2(inches(4), inches(4)), bottom_position=create_v3(0, 0, inches(2)),
                              length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 1, 0), ticket="post")
