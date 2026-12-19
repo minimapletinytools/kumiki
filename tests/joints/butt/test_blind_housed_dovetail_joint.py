@@ -2,9 +2,12 @@
 Tests for cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers and its board version
 """
 
+import numpy as np
+from kumiki.rule import as_ndarray
 import pytest
 from dataclasses import replace
 from kumiki import *
+from tests.joints.assembly_steps import slides_of
 from kumiki.construction import KumikiArrangementError
 
 CUT = cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers
@@ -98,13 +101,13 @@ def test_leaning_post_keeps_its_dovetail_square_to_the_beam():
     assert not in_post(_q(32, 10), 0, _q(39, 10)) and in_beam(_q(32, 10), 0, _q(39, 10))
 
 
-def test_post_lifts_out():
+def test_post_slides_back_into_the_entry_mortise_then_lifts_out():
     post, beam = _timbers()
     joint = CUT(_arrangement(post, beam), **SIZES)
-    freedom = joint.cuttings["post"].assembly_freedom
-    assert freedom is not None
-    assert freedom.translations[0].direction.equals(create_v3(0, 0, 1))
-    assert safe_equality_test(freedom.translations[0].freed_after, inches(2))
+    (back, length, exact), (up, depth, _) = slides_of(joint, "post", "beam")
+    assert exact and length == pytest.approx(float(SIZES["dovetail_length"]))
+    assert back[2] == pytest.approx(0) and abs(back @ as_ndarray(beam.get_length_direction_global())) == pytest.approx(1)
+    assert np.allclose(up, [0, 0, 1]) and depth >= float(SIZES["dovetail_depth"]) - 1e-9
 
 
 def test_unset_faces_default_to_the_plane_of_the_timbers():

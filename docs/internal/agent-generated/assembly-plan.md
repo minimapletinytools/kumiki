@@ -64,6 +64,10 @@ are in the reference member's local frame, so they follow the joint when its tim
        "closed":    [StatedStep("timber2", AssemblyMotion.slide_along(across,  depth),     to="apart",  leaves=True)],
    })
    ```
+   `assembly_in_slides(reference_key, reference, mover_key, slides, accessories)` (`kumiki.timber`) writes
+   that table for the usual case: the accessories leave, then one timber makes several slides in
+   turn, given in world space. These joint functions use it: the blind housed dovetail (yose ari),
+   the nuki joint, and the three keyed scarfs (kanawa, kakushi kanawa, hakosen).
 3. **A computed answer.** Any object with the three methods, for example one that asks the geometry
    how far a piece can go. Not built; the interface is there for puzzle boxes.
 
@@ -215,4 +219,4 @@ An agent's loop: pick a group, try it, read the blockers, fix the group, write t
 - Computed joint assemblies, and pieces that block each other with no joint between them.
 - Collision checking of the paths.
 - Agent tools in Kigumi for `try_stage`; today that is a Python call.
-- Joint functions authoring tables: every joint function still authors flat freedoms.
+- Tables on the rest of the joint functions: only those that need more than one move author one.

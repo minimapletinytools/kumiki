@@ -214,7 +214,7 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
     timber2_cut_end = distance_from_bottom(timber2, half)
 
     # Timber2 leaves along both scarfs at once, a slide that also rises toward the top and front faces.
-    disassembly_direction = -u_dir * cos_scarf_angle + (top_dir + depth_dir) * sin_scarf_angle
+    disassembly_direction = safe_normalize_vector(-u_dir * cos_scarf_angle + (top_dir + depth_dir) * sin_scarf_angle)
     # The slide that carries the tip tongues dado_depth along the timbers.
     freed_after = DD * sqrt(scalar(1) + sin_scarf_angle ** 2) / cos_scarf_angle
     timber1_cut = Cutting(
@@ -223,7 +223,6 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
         maybe_bottom_end_cut_distance_from_bottom=timber1_cut_end if timber1_end == TimberEnd.BOTTOM else None,
         negative_csg=timber1_negative_csg_local,
         label=CutCSGLabel("scarf_cut"),
-        assembly_freedom=AssemblyFreedom.translation(-disassembly_direction, freed_after=freed_after),
     )
     timber2_cut = Cutting(
         timber=timber2,
@@ -231,7 +230,6 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
         maybe_bottom_end_cut_distance_from_bottom=timber2_cut_end if timber2_end == TimberEnd.BOTTOM else None,
         negative_csg=timber2_negative_csg_local,
         label=CutCSGLabel("scarf_cut"),
-        assembly_freedom=AssemblyFreedom.translation(disassembly_direction, freed_after=freed_after),
     )
 
     def key(into_dir: Direction3D, face_distance: Numeric, across_dir: Direction3D, center: Numeric,
@@ -241,24 +239,33 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
         transform = Transform(position=joint_center_global + across_dir * center + into_dir * face_distance, orientation=orientation)
         forward_length = face_distance - (other_center + rise)
         stickout_length = face_distance * scalar(2) / scalar(5)
+        freedom = AssemblyFreedom.translation(into_dir, freed_after=forward_length + stickout_length)
         if SSW == SSD:
             return Peg(transform=transform, size=SSD, shape=PegShape.SQUARE,
-                       forward_length=forward_length, stickout_length=stickout_length)
+                       forward_length=forward_length, stickout_length=stickout_length, assembly_freedom=freedom)
         # A Peg is square or round.
         return CSGAccessory(transform=transform, positive_csg=RectangularPrism(
             size=create_v2(SSW, SSD), transform=Transform.identity(),
-            start_distance=-stickout_length, end_distance=forward_length))
+            start_distance=-stickout_length, end_distance=forward_length), assembly_freedom=freedom)
 
+    keys = {
+        "front_peg": key(depth_dir, front, top_dir, center_v, center_w, depth_dir),
+        "top_peg": key(top_dir, top, depth_dir, center_w, center_v, top_dir),
+    }
     return with_print_clearance_on_contacts(Joint(
         cuttings={
             timber1.ticket.path: with_print_clearance(timber1_cut),
             timber2.ticket.path: timber2_cut,
         },
         ticket=JointTicket(joint_type="L_shaped_dadoed_and_rebated_scarf"),
-        jointAccessories={
-            "front_peg": key(depth_dir, front, top_dir, center_v, center_w, depth_dir),
-            "top_peg": key(top_dir, top, depth_dir, center_w, center_v, top_dir),
-        },
+        jointAccessories=keys,
+        # With the keys out, timber2 slides along both scarfs until the tongues clear the dadoes,
+        # then leaves away from the top face or the front face.
+        assembly=assembly_in_slides(timber1.ticket.path, timber1, timber2.ticket.path, [
+            (disassembly_direction, freed_after),
+            [(-top_dir, timber1.get_size_in_face_normal_axis(top_face)),
+             (-depth_dir, timber1.get_size_in_face_normal_axis(front_face))],
+        ], keys),
     ))
 
 

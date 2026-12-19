@@ -3729,9 +3729,11 @@ def _serialize_frame_parts(
 
 
 def _frame_has_assembly_freedoms(frame: 'Frame') -> bool:
-    """Return whether any joint member declares an assembly freedom."""
+    """Return whether any joint, or joint member, says how it comes apart."""
     source_joints = list(getattr(frame, "source_joints", ()) or ())
     for joint in source_joints:
+        if getattr(joint, "assembly", None) is not None:
+            return True
         for cutting in joint.cuttings.values():
             if cutting.assembly_freedom is not None:
                 return True

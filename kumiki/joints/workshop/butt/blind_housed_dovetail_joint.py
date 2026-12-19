@@ -162,21 +162,17 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
                  for point in reach]
         end_cut = max(along) if butt_face == TimberFace.TOP else min(along)
 
-    # Assembly: the dovetail slides back into the entry mortise, then lifts out. AssemblyFreedom
-    # holds one move, so only the lift is recorded.
     butt_cutting = Cutting(
         timber=butt_timber,
         maybe_top_end_cut_distance_from_bottom=end_cut if butt_face == TimberFace.TOP else None,
         maybe_bottom_end_cut_distance_from_bottom=end_cut if butt_face == TimberFace.BOTTOM else None,
         negative_csg=adopt_csg(None, butt_timber.transform, butt_negative),
         label=CutCSGLabel("blind_housed_dovetail_tenon_cut"),
-        assembly_freedom=AssemblyFreedom.translation(-depth_dir, freed_after=dovetail_depth),
     )
     receiving_cutting = Cutting(
         timber=receiving_timber,
         negative_csg=adopt_csg(None, receiving_timber.transform, receiving_negative),
         label=CutCSGLabel("blind_housed_dovetail_housing_cut"),
-        assembly_freedom=AssemblyFreedom.translation(depth_dir, freed_after=dovetail_depth),
     )
 
     return with_print_clearance_on_contacts(Joint(
@@ -186,6 +182,9 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
         },
         ticket=JointTicket(joint_type="blind_housed_dovetail"),
         jointAccessories={},
+        # The dovetail slides back into the entry mortise, then lifts out of it.
+        assembly=assembly_in_slides(butt_timber.ticket.path, butt_timber, butt_timber.ticket.path,
+                                    [(-slide_dir, dovetail_length), (-depth_dir, dovetail_depth)]),
     ))
 
 

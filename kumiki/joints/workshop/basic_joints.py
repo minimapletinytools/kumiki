@@ -1652,7 +1652,7 @@ def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matche
     Creates an L-shaped dadoed and rebated scarf joint with default proportions.
 
     With W the wider of timber1's two faces and N the narrower: the scarf is 2.5 W long, centered on
-    timber1's end; the dadoes are W/8 deep and N/6 wide, which sets the rebated shoulders' depth; the
+    timber1's end; the dadoes are N/8 deep and N/6 wide, which sets the rebated shoulders' depth; the
     keys are square. On each face the dado nearer the middle ends on the face's centerline. An unset
     front face defaults to FRONT.
 
@@ -1679,7 +1679,7 @@ def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matche
         rebated_shoulder_depth=rebated_shoulder_depth,
         front_face_joint_centerline_lateral_distance_from_outer_face=front_width / scalar(2) - dado_width,
         top_face_joint_centerline_lateral_distance_from_outer_face=top_width / scalar(2) - dado_width,
-        dado_depth=wide / scalar(8),
+        dado_depth=narrow / scalar(8),
     )
 
 

@@ -32,8 +32,7 @@ from kumiki.rule import (
     safe_dot_product,
     safe_equality_test,
     scalar,
-    cos,
-    sin,
+    sqrt,
 )
 from kumiki.csg.cutcsg import (
     CutCSG,
@@ -173,17 +172,15 @@ def cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers(
     tip_position_local = tenon_timber.transform.global_to_local(tenon_tip_position_global)
     tip_z_local = tip_position_local[2]
 
-    wedge_angle = wedge_accessory_parameters.wedge_angle
-    cos_angle = cos(wedge_angle)
-    sin_angle = sin(wedge_angle)
 
     top_face_dir = tenon_timber.get_face_direction_global(
         dovetail_top_side_on_butt_timber.to.face()
     )
 
-    tenon_disassembly_dir = -cos_angle * shoulder_result.butt_direction + sin_angle * top_face_dir
-    mortise_disassembly_dir = cos_angle * shoulder_result.butt_direction - sin_angle * top_face_dir
-    freed_dist = tenon_depth / cos_angle
+    # The tenon leaves along its own sloped side: it rises dovetail_depth over tenon_depth.
+    freed_dist = sqrt(tenon_depth ** 2 + dovetail_depth ** 2)
+    tenon_disassembly_dir = (-shoulder_result.butt_direction * tenon_depth + top_face_dir * dovetail_depth) / freed_dist
+    mortise_disassembly_dir = -tenon_disassembly_dir
 
     timber_suborder = 1 if geo.wedge_accessory_csg is not None else 0
     tenon_cut_no_relief = Cutting(

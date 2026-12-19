@@ -5,6 +5,7 @@ Tests for cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
 import numpy as np
 import pytest
 from kumiki import *
+from tests.joints.assembly_steps import slides_of
 from kumiki.construction import KumikiArrangementError
 from kumiki.rule import as_ndarray
 
@@ -178,13 +179,14 @@ def test_the_tip_tongues_follow_both_faces_of_the_scarf():
     assert scarf.owners(tip + DADO_DEPTH, -thin, -thin) == ["timber1"]
 
 
-def test_the_timbers_come_apart_along_the_scarf():
+def test_the_timbers_slide_along_the_scarf_then_part_sideways():
     scarf = Scarf()
-    freedom = scarf.joint.cuttings["timber1"].assembly_freedom
-    assert freedom is not None
-    direction = as_ndarray(freedom.translations[0].direction)
-    assert direction @ scarf.axes[0] > 0
-    assert abs(direction @ scarf.axes[2]) < 1e-9
+    (along, distance, exact), (sideways, _, _) = slides_of(scarf.joint, "timber1", "timber2")
+    assert along @ scarf.axes[0] > 0
+    assert abs(along @ scarf.axes[2]) < 1e-9
+    # Far enough along the timbers for the tongues to clear the dadoes.
+    assert exact and distance * (along @ scarf.axes[0]) == pytest.approx(DADO_DEPTH)
+    assert abs(sideways @ scarf.axes[0]) < 1e-9
 
 
 @pytest.mark.parametrize("kwargs, message", [

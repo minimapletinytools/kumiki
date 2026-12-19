@@ -187,14 +187,14 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     timber1_cut_end = distance_from_bottom(timber1, -half)
     timber2_cut_end = distance_from_bottom(timber2, half)
 
-    disassembly_direction = u_dir * (step_near[0] - shoulder[0]) + top_dir * (step_near[1] - shoulder[1])
+    disassembly_direction = safe_normalize_vector(
+        u_dir * (step_near[0] - shoulder[0]) + top_dir * (step_near[1] - shoulder[1]))
     timber1_cut = Cutting(
         timber=timber1,
         maybe_top_end_cut_distance_from_bottom=timber1_cut_end if timber1_end == TimberEnd.TOP else None,
         maybe_bottom_end_cut_distance_from_bottom=timber1_cut_end if timber1_end == TimberEnd.BOTTOM else None,
         negative_csg=timber1_negative_csg_local,
         label=CutCSGLabel("scarf_cut"),
-        assembly_freedom=AssemblyFreedom.translation(-disassembly_direction, freed_after=DD),
     )
     timber2_cut = Cutting(
         timber=timber2,
@@ -202,7 +202,6 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         maybe_bottom_end_cut_distance_from_bottom=timber2_cut_end if timber2_end == TimberEnd.BOTTOM else None,
         negative_csg=timber2_negative_csg_local,
         label=CutCSGLabel("scarf_cut"),
-        assembly_freedom=AssemblyFreedom.translation(disassembly_direction, freed_after=DD),
     )
 
     # The peg goes in from the front face and stops at the middle cut.
@@ -210,15 +209,17 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     peg_transform = Transform(position=joint_center_global + depth_dir * (depth_size / scalar(2)), orientation=peg_orientation)
     peg_forward_length = depth_size / scalar(2) - middle_cut
     peg_stickout_length = depth_size / scalar(5)
+    peg_freedom = AssemblyFreedom.translation(depth_dir, freed_after=peg_forward_length + peg_stickout_length)
     peg: Accessory
     if SSW == SSD:
         peg = Peg(transform=peg_transform, size=SSD, shape=PegShape.SQUARE,
-                  forward_length=peg_forward_length, stickout_length=peg_stickout_length)
+                  forward_length=peg_forward_length, stickout_length=peg_stickout_length,
+                  assembly_freedom=peg_freedom)
     else:
         # A Peg is square or round.
         peg = CSGAccessory(transform=peg_transform, positive_csg=RectangularPrism(
             size=create_v2(SSW, SSD), transform=Transform.identity(),
-            start_distance=-peg_stickout_length, end_distance=peg_forward_length))
+            start_distance=-peg_stickout_length, end_distance=peg_forward_length), assembly_freedom=peg_freedom)
 
     return with_print_clearance_on_contacts(Joint(
         cuttings={
@@ -227,6 +228,12 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         },
         ticket=JointTicket(joint_type="blind_dadoed_and_rebated_scarf"),
         jointAccessories={"peg": peg},
+        # With the peg out, timber2 slides along the scarf until the tongues clear the dadoes, then
+        # leaves away from the top face or the front face.
+        assembly=assembly_in_slides(timber1.ticket.path, timber1, timber2.ticket.path, [
+            (disassembly_direction, DD / Abs(safe_dot_product(disassembly_direction, u_dir))),
+            [(-top_dir, timber1.get_size_in_face_normal_axis(top_face)), (-depth_dir, depth_size)],
+        ], {"peg": peg}),
     ))
 
 #TODO add _on_coaxial_matched_square_timbers variant that asserts the timber is square
