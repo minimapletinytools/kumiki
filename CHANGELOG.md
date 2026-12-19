@@ -18,7 +18,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `joints_of` and `joints_between` look them up by ticket path, tag or the timbers they join. Each stage's motions are solved from the joints at every
   build; a stage that cannot be done is reported with the joints that hold it. `moves=[AssemblyMotion...]` gives slides and turns by
   hand, for the stage or for one `AssemblyUnit`; `override` says how far they are checked (`AssemblyOverride.GUIDE`, all joints;
-  `PERSUADE`, all but the ones given in `joints`; `UNCHECKED`, none). `distance` gives room, and every member of a stage
+  `PERSUADE`, all but the ones given in `joints`; `UNCHECKED`, none). `min_travel` gives room (on a stage, or on one `AssemblyUnit`), and every member of a stage
   travels the same distance.
 - `try_frame_stage(frame, stage)` solves one stage after the frame's own plan without adding it, and
   `kumiki.assembly.propose_stages` works out a plan, or the rest of one.

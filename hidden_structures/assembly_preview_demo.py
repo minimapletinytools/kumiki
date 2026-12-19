@@ -140,5 +140,5 @@ def assembly_preview_demo(k: Optional[Kiwari] = None) -> Frame:
         AssemblyStage("front cross", members=front_cross),
         AssemblyStage("back cross", members=back_cross),
         # A butt joint is free at once: the distance is what shows it apart.
-        AssemblyStage("brace", members=brace, distance=mm(150)),
+        AssemblyStage("brace", members=brace, min_travel=mm(150)),
     ])

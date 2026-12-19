@@ -397,12 +397,15 @@ class AssemblyUnit:
             A slide of no distance goes as far as the joints ask.
         override: How far `moves` are checked.
         joints: The joints PERSUADE does not ask.
+        min_travel: The least its last slide goes, in place of the stage's. The unit is then left
+            out of the stage's `uniform` stretch.
     """
 
     members: References
     moves: Sequence[AssemblyMotion] = ()
     override: AssemblyOverride = AssemblyOverride.GUIDE
     joints: References = ()
+    min_travel: Optional[Numeric] = None
 
     def __post_init__(self) -> None:
         if not reference_keys(self.members):
@@ -424,8 +427,8 @@ class AssemblyStage:
         override: How far `moves` are checked.
         joints: The joints PERSUADE does not ask.
         uniform: Stretch every unit's last slide to the longest in the stage.
-        distance: How far each unit's last slide goes, when that is further than its joints need:
-            room to see the stage apart.
+        min_travel: The least each unit's last slide goes, when that is further than its joints
+            need: room to see the stage apart. Each unit goes its own solved way.
 
     Timbers and joints are given by reference: the timbers and joints themselves, or lists of them.
     A stage takes those of its timbers that are still joined to something. One that left on its
@@ -439,7 +442,7 @@ class AssemblyStage:
     override: AssemblyOverride = AssemblyOverride.GUIDE
     joints: References = ()
     uniform: bool = True
-    distance: Optional[Numeric] = None
+    min_travel: Optional[Numeric] = None
 
     def __post_init__(self) -> None:
         if isinstance(self.units, AssemblyUnit) or not isinstance(self.units, (list, tuple)):
@@ -1393,12 +1396,18 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
     # A unit's last slide may go further than its joints need, unless it is one that must be exact.
     # Units moved at once are stretched by one factor, which keeps their joints parting as solved.
     stretchable = [path for path in found if path.slides and not path.slides[-1][2] and path.slides[-1][3] is None]
-    asked = 0.0 if stage.distance is None else _number(stage.distance)
-    longest = max((path.slides[-1][1] for path in stretchable), default=0.0)
+    asked = 0.0 if stage.min_travel is None else _number(stage.min_travel)
+    # A unit given its own least travel takes that alone.
+    own = {at: _number(entry.min_travel) for at, path in enumerate(stretchable) for entry in stage.units
+           if isinstance(entry, AssemblyUnit) and entry.min_travel is not None and path.gang is None
+           and path.unit.intersection(reference_keys(entry.members))}
+    longest = max((path.slides[-1][1] for at, path in enumerate(stretchable) if at not in own), default=0.0)
     ganged = max((path.slides[-1][1] for path in stretchable if path.gang is not None), default=0.0)
-    for path in stretchable:
+    for at, path in enumerate(stretchable):
         direction, needed, _, _ = path.slides[-1]
-        if path.gang is not None:
+        if at in own:
+            path.slides[-1] = (direction, max(own[at], needed), False, None)
+        elif path.gang is not None:
             path.slides[-1] = (direction, needed * max(1.0, (asked if not stage.uniform else max(asked, longest)) / ganged),
                                False, None)
         else:

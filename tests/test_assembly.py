@@ -138,8 +138,13 @@ def test_every_member_of_a_stage_travels_the_stages_longest_distance():
     assert moves(solution) == [("rafters", {2: ((0, 0, 1), 0.08), 3: ((0, 0, 1), 0.08), 4: ((0, 0, 1), 0.08)})]
     uneven = solve_assembly(members, joints, [AssemblyStage("rafters", members=pick(members, "rafter *"), uniform=False)])
     assert moves(uneven) == [("rafters", {2: ((0, 0, 1), 0.05), 3: ((0, 0, 1), 0.08), 4: ((0, 0, 1), 0.02)})]
-    spaced = solve_assembly(members, joints, [AssemblyStage("rafters", members=pick(members, "rafter *"), distance=0.5)])
+    spaced = solve_assembly(members, joints, [AssemblyStage("rafters", members=pick(members, "rafter *"), min_travel=0.5)])
     assert {distance for _, by in moves(spaced) for _, distance in by.values()} == {0.5}
+    # One unit with its own least travel goes that far; the others still share the longest.
+    one, others = pick(members, "rafter *")[0], pick(members, "rafter *")[1:]
+    mixed = solve_assembly(members, joints, [AssemblyStage(
+        "rafters", members=others, units=[AssemblyUnit(one, min_travel=0.3)])])
+    assert moves(mixed) == [("rafters", {2: ((0, 0, 1), 0.3), 3: ((0, 0, 1), 0.08), 4: ((0, 0, 1), 0.08)})]
 
 
 def wall():
@@ -208,7 +213,7 @@ def kanawa():
 # 🐪
 def test_a_joint_that_takes_several_moves_is_taken_apart_in_order():
     members, joints = kanawa()
-    solution = solve_assembly(members, joints, [AssemblyStage("upper", members=pick(members, "timber2"), distance=0.5)])
+    solution = solve_assembly(members, joints, [AssemblyStage("upper", members=pick(members, "timber2"), min_travel=0.5)])
     assert not solution.problems
     assert moves(solution) == [
         ("upper", {9: ((0, 1, 0), 0.3)}),
@@ -423,7 +428,7 @@ def test_a_member_turns_out_of_its_joint():
     members = [member(1, "box", size=9), member(2, "lid")]
     assembly = FreedomAssembly(reference="box", freedoms={"lid": (AssemblyMotion.turn_about(create_v3(0, 2, 0), Z, 1.0),)})
     solution = solve_assembly(members, [AssemblyJoint("lid", {"box": 1, "lid": 2}, assembly)],
-                              [AssemblyStage("lid", members=pick(members, "lid"), distance=5)])
+                              [AssemblyStage("lid", members=pick(members, "lid"), min_travel=5)])
     assert not solution.problems and not solution.warnings
     # A turn is never stretched, and has no distance.
     assert turns(solution) == [(2, (0, 0, 1), (0, 2, 0), 1.0)]
@@ -598,7 +603,7 @@ def test_timbers_that_can_only_leave_together_move_at_once_and_evenly():
     proposed = solve_assembly(members, joints)
     assert proposed.proposed and not proposed.problems and moves(proposed)[0][1] == moved
     # Room asked for stretches them all by one factor.
-    spaced = solve_assembly(members, joints, [AssemblyStage("all", members=pick(members, "arm *"), distance=1.0)])
+    spaced = solve_assembly(members, joints, [AssemblyStage("all", members=pick(members, "arm *"), min_travel=1.0)])
     assert {distance for _, by in moves(spaced) for _, distance in by.values()} == {1.0}
 
 

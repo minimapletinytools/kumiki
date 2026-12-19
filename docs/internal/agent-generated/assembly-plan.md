@@ -172,7 +172,7 @@ the six-piece Luban lock both come apart at step 1.
 
 ### Even motion
 
-- **One distance per stage.** Each unit's last slide is stretched to the longest in the stage.
+- **One distance per stage.** Each unit's last slide is stretched to the longest in the stage, and to the stage's `min_travel`. An `AssemblyUnit` with its own `min_travel` takes that alone.
   `uniform=False` turns that off.
 - **One clock per stage.** Everything in a step starts and stops together.
 - **Nothing left to push against.** When a stage holds every member still standing, its motion is
