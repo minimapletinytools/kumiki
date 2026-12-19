@@ -328,4 +328,29 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
                 radius=rounded_end_radius, distance_from_end=rounded_end_radius))
 
     frame = Frame.from_joints(joints, name="Japanese joinery coffee table")
-    return replace(frame, footprints=[footprint])
+    return replace(with_disassembly(frame), footprints=[footprint])
+
+
+def with_disassembly(frame: Frame) -> Frame:
+    """Return the table taken apart: the top with its rafters, the stretchers, the legs, then each of
+    those sets into its timbers."""
+    tagged, named = frame.timbers_tagged, frame.timbers_matching
+    top = [*tagged("top"), *tagged("rafter")]
+    outer_rafters = named("Left Rafter", "Right Rafter")
+    down = create_v3(0, 0, -1)
+    return frame.with_assembly_beta([
+        AssemblyStage("top and rafters", members=AssemblyUnit(top), min_travel=inches(8)),
+        # The end plates slide out of the corner laps; each spliced plate then lifts off its leg tenons.
+        AssemblyStage("stretchers", min_travel=inches(6), members=[
+            *named("Left Plate", "Right Plate"), AssemblyUnit(named("Front Plate*")), AssemblyUnit(named("Back Plate*"))]),
+        # A girt is tenoned into a leg at each end, so it only comes free as its legs part.
+        AssemblyStage("legs", members=[*tagged("leg"), *tagged("girt")], min_travel=inches(6)),
+        # In the shop the boards first part by the yose ari's 2 inch slide, still on the middle
+        # rafter's dovetail. A stage cannot stop a timber partway, so the outer rafters are dropped by hand.
+        AssemblyStage("outer rafters", min_travel=inches(4), members=[
+            AssemblyUnit([rafter], moves=[AssemblyMotion.slide_along(down, inches(4))],
+                         override=AssemblyOverride.PERSUADE, joints=frame.joints_between(rafter, tagged("top")))
+            for rafter in outer_rafters]),
+        AssemblyStage("top boards", members=[*tagged("top"), *named("Middle Rafter")], min_travel=inches(4)),
+        AssemblyStage("plate splices", members=named("Front Plate*", "Back Plate*"), min_travel=inches(4)),
+    ])

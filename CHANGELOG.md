@@ -13,6 +13,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Added
 - `assembly_in_slides`: a joint's assembly as several slides of one timber in turn, after its accessories leave.
+- The Japanese joinery coffee table comes apart in stages: the top with its rafters, the stretchers, the legs, then each set
+  into its timbers.
 - Oscar's shed (`patterns/structures/oscarshed.py`) has drawings: the whole frame, each wall, the floor, the roof and each
   distinct piece.
 

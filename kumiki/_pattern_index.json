@@ -8612,7 +8612,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "149d7b1894237cacf34acc63e0673c111f63a0688e02438113011315cbfa4db6",
+      "sha256": "ee0a0032a4e36849a16d3849cc60b2feb25cf53575bd6621e13f0bd4051cf9ae",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -8728,7 +8728,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 1197,
+          "lineno": 1304,
           "name": "example"
         }
       ],
@@ -8737,7 +8737,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/oscarshed.py",
-      "sha256": "e4fa55f632951db02307e32e1c806a78625a90d3475c7ea202846b9be9fe5451",
+      "sha256": "a248e798fe59fd24dd415db48b3cf21d3f5036a89892ec7df0a13d69426d14a2",
       "title": {
         "en": "Oscar's shed",
         "ja": "\u30aa\u30b9\u30ab\u30fc\u306e\u5c0f\u5c4b"
@@ -8789,7 +8789,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T17:18:49.625341+00:00",
+  "generated_at": "2026-12-19T17:40:12.235113+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
