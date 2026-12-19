@@ -1,6 +1,6 @@
 """
 Kumiki - Cross lap joint construction functions: the plain cross lap, the cross lap with narrowed
-mouths, the cog and the cross lap housing.
+mouths, the cog, the cross lap housing and the cross lap with an X-shaped notch.
 """
 
 from dataclasses import dataclass, replace
@@ -664,3 +664,139 @@ def cut_plain_cross_lap_house_joint(arrangement: CrossJointTimberArrangement) ->
         AssertionError: If the timbers don't intersect or are parallel.
     """
     return cut_plain_cross_lap_joint(arrangement, cut_ratio=scalar(1, 1))
+
+
+def cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers(
+    arrangement: CrossJointTimberArrangement,
+) -> Joint:
+    """
+    Cut a cross lap with an X-shaped notch (たすき掛渡腮 / Tasuki Gake Watari Ago) where two
+    timbers cross and overlap part way.
+
+    Look along the lap direction: the perfect timbers within cross in a rectangle. Its two
+    diagonals, extended out to the rough timbers, split it into four quarters. Over the height
+    where the timbers overlap, each timber keeps the two quarters that point to its own ends and
+    loses the two that point to the other timber's ends. So timber1 is notched in from its two
+    side faces to a point at the middle, and so is timber2.
+
+    Args:
+        arrangement: Cross-joint arrangement of two crossing timbers whose lapped faces are
+            parallel. front_face_on_timber1 is the face of timber1 that timber2 laps over; if
+            None, it is the face nearest timber2.
+
+    Raises:
+        AssertionError: If the timbers are parallel or do not overlap, their lapped faces are not
+            parallel, or either reaches past the other's far face.
+    """
+    error = arrangement.check_timbers_intersect()
+    assert error is None, error
+    layout = _locate_lap(arrangement, scalar(1, 2))
+    timberA, timberB = layout.timberA, layout.timberB
+    up_global = layout.timberA_normal_global
+    assert are_vectors_parallel(up_global, timberB.get_face_direction_global(layout.timberB_cut_face)), (
+        "Timbers must be face-aligned, with the lapped faces parallel"
+    )
+    lengthA_global = timberA.get_length_direction_global()
+    lengthB_global = timberB.get_length_direction_global()
+    acrossA_global = cross_product(up_global, lengthA_global)
+    acrossB_global = cross_product(up_global, lengthB_global)
+
+    overlap = safe_dot_product(layout.faceA_position_global - layout.faceB_position_global, up_global)
+    assert safe_compare(overlap, 0, Comparison.GT), "Timbers must overlap along the lap direction"
+    for name, timber, face in (("timber1", timberA, layout.timberA_cut_face), ("timber2", timberB, layout.timberB_cut_face)):
+        height = timber.get_size_in_face_normal_axis(face)
+        assert safe_compare(overlap, height, Comparison.LE), (
+            f"The timbers overlap by {float(overlap):.4f}, more than {name}'s height {float(height):.4f}"
+        )
+
+    # Plan coordinates from where the centerlines cross on timberA's lapped face: x along timberA,
+    # y across it; q is measured across timberB.
+    skew = safe_dot_product(lengthB_global, acrossA_global)
+    bottomA_global = timberA.get_bottom_position_global()
+    origin_global = (
+        bottomA_global
+        + lengthA_global * (safe_dot_product(bottomA_global - timberB.get_bottom_position_global(), acrossB_global) / skew)
+        + up_global * safe_dot_product(layout.faceA_position_global - bottomA_global, up_global)
+    )
+    alongB = create_v2(safe_dot_product(lengthB_global, lengthA_global), skew)
+    acrossB = create_v2(-skew, alongB[0])
+    perfect_y = _lateral_half_widths(timberA, acrossA_global, rough=False)
+    rough_y = _lateral_half_widths(timberA, acrossA_global, rough=True)
+    perfect_q = _lateral_half_widths(timberB, acrossB_global, rough=False)
+    rough_q = _lateral_half_widths(timberB, acrossB_global, rough=True)
+    half_y = (perfect_y[1] + perfect_y[-1]) / 2
+    half_q = (perfect_q[1] + perfect_q[-1]) / 2
+    # From the crossing's center, its corners are at +-toward_A +-toward_B.
+    toward_A = create_v2(half_q / skew, 0)
+    toward_B = alongB * (half_y / skew)
+    center = alongB * ((perfect_y[1] - perfect_y[-1]) / 2 / skew) - create_v2((perfect_q[1] - perfect_q[-1]) / 2 / skew, 0)
+    reach = 2 * Max((rough_q[1] + rough_q[-1]) / half_q, (rough_y[1] + rough_y[-1]) / half_y)
+
+    def height_range(timber: TimberLike) -> tuple[Numeric, Numeric]:
+        """Return the rough timber's (bottom, top) along the lap direction, from timberA's lapped face."""
+        middle = safe_dot_product(timber.get_bottom_position_global() - origin_global, up_global)
+        halves = _lateral_half_widths(timber, up_global, rough=True)
+        return middle - halves[-1], middle + halves[1]
+
+    bottomA, topA = height_range(timberA)
+    bottomB, topB = height_range(timberB)
+
+    def quarter(toward: V2, sideways: V2) -> Profile:
+        """Return the quarter between the diagonals on the `toward` side of the center, within both rough timbers."""
+        if safe_compare(toward[0] * sideways[1] - toward[1] * sideways[0], 0, Comparison.LT):
+            sideways = -sideways
+        points: Profile = [center, center + reach * (toward - sideways), center + reach * (toward + sideways)]
+        for normal, offset in (
+            (create_v2(0, -1), -rough_y[1]), (create_v2(0, 1), -rough_y[-1]),
+            (-acrossB, -rough_q[1]), (acrossB, -rough_q[-1]),
+        ):
+            points = _clip_profile(points, normal, offset)
+        return points
+
+    plan_transform_global = Transform(
+        position=origin_global,
+        orientation=Orientation.from_z_and_x(up_global, lengthA_global),
+    )
+
+    def notch(timber: TimberLike, toward: V2, sideways: V2, start: Optional[Numeric], end: Optional[Numeric]) -> CutCSG:
+        points = quarter(toward, sideways)
+        quarter_global = ConvexPolygonExtrusion(
+            points=points,
+            transform=plan_transform_global,
+            start_distance=start,
+            end_distance=end,
+            feature_overrides=[FeatureOverride((FeatureCategory.SIDE, i), None, _CROSSING_FACE) for i in range(len(points))],
+            label=CutCSGLabel("x_notch"),
+        )
+        assert quarter_global.is_valid(), "X-shaped notch quarter is not a valid convex polygon"
+        return adopt_csg(None, timber.transform, quarter_global)
+
+    # Each timber loses the other's quarters over the other's height, open where its own wood ends first.
+    startA = bottomB if safe_compare(bottomA, bottomB, Comparison.LT) else None
+    endA = topB if safe_compare(topA, topB, Comparison.GT) else None
+    startB = bottomA if safe_compare(bottomB, bottomA, Comparison.LT) else None
+    endB = topA if safe_compare(topB, topA, Comparison.GT) else None
+    cuttingA = Cutting(
+        timber=timberA,
+        negative_csg=SolidUnion(
+            [notch(timberA, sign * toward_B, toward_A, startA, endA) for sign in (1, -1)], label=CutCSGLabel("x_notches")),
+        label=CutCSGLabel("x_notch_cut"),
+        assembly_freedom=AssemblyFreedom.translation(-up_global, freed_after=overlap),
+    )
+    cuttingB = Cutting(
+        timber=timberB,
+        negative_csg=SolidUnion(
+            [notch(timberB, sign * toward_A, toward_B, startB, endB) for sign in (1, -1)], label=CutCSGLabel("x_notches")),
+        label=CutCSGLabel("x_notch_cut"),
+        assembly_freedom=AssemblyFreedom.translation(up_global, freed_after=overlap),
+    )
+
+    return with_print_clearance_on_contacts(Joint(
+        cuttings={"timberA": with_print_clearance(cuttingA), "timberB": cuttingB},
+        ticket=JointTicket(joint_type="cross_lap_with_x_shaped_notch"),
+        jointAccessories={},
+    ))
+
+
+cut_practice_たすき掛渡腮_joint_on_face_aligned_timbers = cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers
+cut_practice_tasuki_gake_watari_ago_joint_on_face_aligned_timbers = cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers

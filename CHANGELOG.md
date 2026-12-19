@@ -9,6 +9,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers` (たすき掛渡腮 / Tasuki Gake Watari Ago): a cross lap whose
+  crossing is divided along its diagonals, each timber keeping the two quarters toward its own ends. With its basic version, Japanese
+  name aliases and patterns.
+
 ### kigumi
 
 #### Added
