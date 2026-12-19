@@ -1597,7 +1597,8 @@ def create_tinyhouse120(center: Optional[V3] = None) -> Frame:
         AssemblyStage("floor joists", members=named("Floor Joist ?"), min_travel=feet(1)),
         # Each wall is whatever of it is still standing: its rafters and studs have gone.
         AssemblyStage("front and back walls", min_travel=feet(3),
-                      units=[named("Front*", "Mid-Height Front Beam"), named("Back*", "Mid-Height Back Beam")]),
+                      members=[AssemblyUnit(named("Front*", "Mid-Height Front Beam")),
+                               AssemblyUnit(named("Back*", "Mid-Height Back Beam"))]),
         AssemblyStage("corner posts", members=named("*Corner Post"), min_travel=feet(1)),
         AssemblyStage("mid-height beams", members=named("Mid-Height * Beam"), min_travel=feet(1)),
         AssemblyStage("lower studs", members=named("* Lower Stud *"), min_travel=feet(1, 2)),

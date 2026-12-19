@@ -76,7 +76,7 @@ state of every joint it is in.
 ```python
 frame.with_assembly_beta([
     AssemblyStage("rafters", members=rafters),
-    AssemblyStage("bents",   units=[bent_1, bent_2]),
+    AssemblyStage("bents",   members=[AssemblyUnit(bent_1), AssemblyUnit(bent_2)]),
     AssemblyStage("posts",   members=frame.timbers_tagged("post"), moves=[AssemblyMotion.slide_along(create_v3(0, 0, -1), 0)]),
 ])
 ```
@@ -97,7 +97,8 @@ A timber is known by its ticket, so a reference still holds after the timber has
 `with_assembly_beta` refuses a plan that names a timber or joint the frame does not have.
 
 - `members`: each one leaves on its own.
-- `units`: each entry is one rigid set, which moves as a whole and stays joined within itself.
+- `AssemblyUnit(timbers)` among `members`: one rigid set, which moves as a whole and stays joined
+  within itself. A plain list is never a unit: it is flattened.
 - `moves`: slides and turns written by hand, in world coordinates, in place of solved ones. See
   below.
 - A timber that has already left is skipped, so a late `frame.timbers_matching("*")` means
@@ -105,7 +106,7 @@ A timber is known by its ticket, so a reference still holds after the timber has
 
 ### Moves written by hand
 
-A stage's `moves` are taken by every unit in it. An `AssemblyUnit` in `units` gives one set of
+A stage's `moves` are taken by every unit in it. An `AssemblyUnit` gives one set of
 timbers its own. `override` says how far they are checked:
 
 | `AssemblyOverride` | The joints holding the unit |

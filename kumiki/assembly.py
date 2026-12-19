@@ -389,7 +389,7 @@ def _check_override(what: str, moves: Sequence[AssemblyMotion], override: Assemb
 
 @dataclass(frozen=True)
 class AssemblyUnit:
-    """One rigid set of timbers in a stage, with its own moves written by hand.
+    """One rigid set of timbers in a stage's `members`, which may have its own moves written by hand.
 
     Attributes:
         members: The timbers of the unit.
@@ -419,9 +419,8 @@ class AssemblyStage:
 
     Attributes:
         name: Shown on the timeline and in messages.
-        members: Timbers that each leave on their own.
-        units: Sets of timbers that each leave as one rigid whole, staying joined within. An
-            AssemblyUnit gives a set its own moves.
+        members: The timbers that leave. Each leaves on its own, unless it is in an AssemblyUnit:
+            a set that leaves as one rigid whole, staying joined within.
         moves: Slides and turns written by hand, in world space, taken by every unit in place of
             solved ones. A slide of no distance goes as far as the joints ask.
         override: How far `moves` are checked.
@@ -437,7 +436,6 @@ class AssemblyStage:
 
     name: str
     members: References = ()
-    units: Sequence[Union[References, AssemblyUnit]] = ()
     moves: Sequence[AssemblyMotion] = ()
     override: AssemblyOverride = AssemblyOverride.GUIDE
     joints: References = ()
@@ -445,23 +443,49 @@ class AssemblyStage:
     min_travel: Optional[Numeric] = None
 
     def __post_init__(self) -> None:
-        if isinstance(self.units, AssemblyUnit) or not isinstance(self.units, (list, tuple)):
-            raise TypeError(f"AssemblyStage {self.name!r}: units is a list, one entry for each unit")
         if not self.member_keys():
             raise ValueError(f"AssemblyStage {self.name!r}: no timber is given")
         _check_override(f"AssemblyStage {self.name!r}", self.moves, self.override, self.joints)
 
+    def units(self) -> List[AssemblyUnit]:
+        """Return the AssemblyUnits among `members`, in order."""
+        found: List[AssemblyUnit] = []
+
+        def walk(one: References) -> None:
+            if isinstance(one, AssemblyUnit):
+                found.append(one)
+            elif isinstance(one, (list, tuple)):
+                for inner in one:
+                    walk(inner)
+
+        walk(self.members)
+        return found
+
+    def single_keys(self) -> Tuple[int, ...]:
+        """Return the keys of the timbers that leave on their own."""
+        singles: List[Reference] = []
+
+        def walk(one: References) -> None:
+            if isinstance(one, (list, tuple)):
+                for inner in one:
+                    walk(inner)
+            elif not isinstance(one, AssemblyUnit):
+                singles.append(one)
+
+        walk(self.members)
+        return reference_keys(singles)
+
     def unit_keys(self) -> List[Tuple[int, ...]]:
-        """Return the keys of each of `units`, in order."""
-        return [reference_keys(entry.members if isinstance(entry, AssemblyUnit) else entry) for entry in self.units]
+        """Return the keys of each AssemblyUnit, in order."""
+        return [reference_keys(unit.members) for unit in self.units()]
 
     def member_keys(self) -> Tuple[int, ...]:
         """Return the keys of every timber the stage names."""
-        return reference_keys([self.unit_keys(), self.members])
+        return reference_keys([self.unit_keys(), self.single_keys()])
 
     def joint_keys(self) -> Tuple[int, ...]:
         """Return the keys of every joint the stage or one of its units names."""
-        return reference_keys([self.joints, [entry.joints for entry in self.units if isinstance(entry, AssemblyUnit)]])
+        return reference_keys([self.joints, [unit.joints for unit in self.units()]])
 
 
 # ============================================================================
@@ -903,14 +927,14 @@ def _describe_block(world: _World, held: Sequence[int], sims: Dict[int, _Sim], u
 def _written(world: _World, stage: AssemblyStage, unit: FrozenSet[int],
              ) -> Tuple[Sequence[AssemblyMotion], AssemblyOverride, Tuple[int, ...]]:
     """Return the moves written by hand for `unit`: its own AssemblyUnit's, or else the stage's."""
-    for entry in stage.units:
-        if isinstance(entry, AssemblyUnit) and entry.moves and unit.intersection(reference_keys(entry.members)):
+    for entry in stage.units():
+        if entry.moves and unit.intersection(reference_keys(entry.members)):
             return entry.moves, entry.override, reference_keys(entry.joints)
     return stage.moves, stage.override, reference_keys(stage.joints)
 
 
 def _has_written(stage: AssemblyStage) -> bool:
-    return bool(stage.moves) or any(isinstance(entry, AssemblyUnit) and entry.moves for entry in stage.units)
+    return bool(stage.moves) or any(entry.moves for entry in stage.units())
 
 
 def _solve_unit(world: _World, unit: FrozenSet[int], stage: AssemblyStage, stage_of: Mapping[int, str],
@@ -1310,8 +1334,8 @@ def _same_path(a: _Path, b: _Path) -> bool:
 
 
 def _stage_units(stage: AssemblyStage, free: Sequence[AssemblyMember]) -> List[FrozenSet[int]]:
-    """Return the stage's units as member keys, of the members in `free`: each of `units`, then
-    each of `members` alone."""
+    """Return the stage's units as member keys, of the members in `free`: each AssemblyUnit, then
+    each other timber alone."""
     available = {member.key for member in free}
     units: List[FrozenSet[int]] = []
     taken: Set[int] = set()
@@ -1320,7 +1344,7 @@ def _stage_units(stage: AssemblyStage, free: Sequence[AssemblyMember]) -> List[F
         if keys:
             units.append(keys)
             taken |= keys
-    for key in reference_keys(stage.members):
+    for key in stage.single_keys():
         if key in available and key not in taken:
             units.append(frozenset({key}))
             taken.add(key)
@@ -1398,8 +1422,8 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
     stretchable = [path for path in found if path.slides and not path.slides[-1][2] and path.slides[-1][3] is None]
     asked = 0.0 if stage.min_travel is None else _number(stage.min_travel)
     # A unit given its own least travel takes that alone.
-    own = {at: _number(entry.min_travel) for at, path in enumerate(stretchable) for entry in stage.units
-           if isinstance(entry, AssemblyUnit) and entry.min_travel is not None and path.gang is None
+    own = {at: _number(entry.min_travel) for at, path in enumerate(stretchable) for entry in stage.units()
+           if entry.min_travel is not None and path.gang is None
            and path.unit.intersection(reference_keys(entry.members))}
     longest = max((path.slides[-1][1] for at, path in enumerate(stretchable) if at not in own), default=0.0)
     ganged = max((path.slides[-1][1] for path in stretchable if path.gang is not None), default=0.0)

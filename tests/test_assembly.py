@@ -143,7 +143,7 @@ def test_every_member_of_a_stage_travels_the_stages_longest_distance():
     # One unit with its own least travel goes that far; the others still share the longest.
     one, others = pick(members, "rafter *")[0], pick(members, "rafter *")[1:]
     mixed = solve_assembly(members, joints, [AssemblyStage(
-        "rafters", members=others, units=[AssemblyUnit(one, min_travel=0.3)])])
+        "rafters", members=[others, AssemblyUnit(one, min_travel=0.3)])])
     assert moves(mixed) == [("rafters", {2: ((0, 0, 1), 0.3), 3: ((0, 0, 1), 0.08), 4: ((0, 0, 1), 0.08)})]
 
 
@@ -165,7 +165,7 @@ def test_a_unit_leaves_whole_and_is_taken_apart_afterwards():
     alone = solve_assembly(members, joints, [AssemblyStage("girt", members=pick(members, "girt"))])
     assert "girt cannot leave" in alone.problems[0].message
     solution = solve_assembly(members, joints, [
-        AssemblyStage("wall", units=[pick(members, "* post", "girt")]),
+        AssemblyStage("wall", members=AssemblyUnit(pick(members, "* post", "girt"))),
         AssemblyStage("posts", members=pick(members, "* post")),
     ])
     assert not solution.problems and not solution.warnings
@@ -333,7 +333,7 @@ def test_unchecked_moves_ask_no_joint():
 
 def test_a_unit_can_have_its_own_moves():
     members, joints = rafters()
-    stage = AssemblyStage("rafters", uniform=False, units=[
+    stage = AssemblyStage("rafters", uniform=False, members=[
         AssemblyUnit(members[1], moves=[AssemblyMotion.slide_along(Z, 0.7)]), members[2]])
     solution = solve_assembly(members, joints, [stage])
     assert not solution.problems
@@ -385,14 +385,12 @@ def test_a_stage_names_timbers_and_joints_by_reference():
     # A key, a member, anything with a ticket, a cut timber, nested to any depth, each once.
     assert reference_keys([1, members[1], [_Ticketed(3), (cut_timber, 1)]]) == (1, 2, 3)
     assert reference_keys(joints[1]) == (11,)
-    stage = AssemblyStage("s", members=members[0], units=[[members[1], members[2]]])
-    assert stage.unit_keys() == [(2, 3)] and stage.member_keys() == (2, 3, 1)
+    stage = AssemblyStage("s", members=[members[0], AssemblyUnit([members[1], members[2]])])
+    assert stage.unit_keys() == [(2, 3)] and stage.single_keys() == (1,) and stage.member_keys() == (2, 3, 1)
     with pytest.raises(TypeError, match="is a name, not a reference"):
         AssemblyStage("s", members="beam")
     with pytest.raises(ValueError, match="no timber is given"):
         AssemblyStage("s", members=[])
-    with pytest.raises(TypeError, match="units is a list"):
-        AssemblyStage("s", units=AssemblyUnit([1]))  # type: ignore[arg-type]
 
 
 def test_a_stage_naming_what_is_not_in_the_frame_is_a_problem():
@@ -554,7 +552,7 @@ def test_a_proposed_plan_peels_round_after_round_and_stops_where_nothing_can_lea
     assert solution.proposed and "no plan could be proposed for: a, b" in solution.problems[0].message
     # The rest of a plan can be proposed after stages written by hand.
     wall_members, wall_joints = wall()
-    rest = propose_stages(wall_members, wall_joints, earlier=[AssemblyStage("wall", units=[pick(wall_members, "* post", "girt")])])
+    rest = propose_stages(wall_members, wall_joints, earlier=[AssemblyStage("wall", members=AssemblyUnit(pick(wall_members, "* post", "girt")))])
     assert [taken(stage, wall_members) for stage in rest] == [["left post", "right post"]]
     assert [stage.name for stage in rest] == ["step 2"]
 
@@ -564,7 +562,7 @@ def test_try_stage_reports_each_unit_without_adding_the_stage():
     results = try_stage(members, joints, [], AssemblyStage("girt", members=pick(members, "girt")))
     assert [result.members for result in results] == [("girt",)]
     assert results[0].problem is not None and not results[0].slides
-    results = try_stage(members, joints, [AssemblyStage("wall", units=[pick(members, "* post", "girt")])],
+    results = try_stage(members, joints, [AssemblyStage("wall", members=AssemblyUnit(pick(members, "* post", "girt")))],
                         AssemblyStage("posts", members=pick(members, "* post")))
     assert [(result.members, [tuple(float(x) for x in direction) for direction, _ in result.slides])
             for result in results] == [(("left post",), [(-1.0, 0.0, 0.0)]), (("right post",), [(1.0, 0.0, 0.0)])]

@@ -384,12 +384,12 @@ frame = frame.with_assembly_beta([
     AssemblyStage("rafters", members=named("* Rafter *"), min_travel=feet(2)),   # each leaves on its own
     AssemblyStage("plates", members=named("Top Plate *"), min_travel=feet(1)),
     # a ring no single timber can leave: slide each wall out whole, then take it apart
-    AssemblyStage("front and back walls", units=[named("Front*"), named("Back*")], min_travel=feet(3)),
+    AssemblyStage("front and back walls", members=[AssemblyUnit(named("Front*")), AssemblyUnit(named("Back*"))], min_travel=feet(3)),
     AssemblyStage("posts", members=named("* Post")),
 ])
 ```
 
-- `members` each disassemble alone, `units` each disassemble as one rigid set. Units of one stage move together by the same distance, at least `min_travel`.
+- `members` each disassemble alone. Wrap a set in `AssemblyUnit(...)` to disassemble it as one rigid set. Units of one stage move together by the same distance, at least `min_travel`.
 - write one stage at a time. `try_frame_stage(frame, stage)` (`kumiki.timber`) says how each unit leaves, or which joints hold it and what is on their other side. A timber held on both sides usually means the group should be a unit, or something else has to leave first.
 - `solve_frame_assembly(frame).problems` should be empty when you are done if everything is to be dissasembled.
 - You can guide steps with `moves=[AssemblyMotion.slide_along(direction, distance)]`. Use  `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` to skip checks on just those joints and `UNCHECKED` to skip all checks on joints touching those timbers. Persuading may be useful when real world tolerances allow something that the joint rules do not.
