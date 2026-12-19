@@ -54,8 +54,8 @@ def _half(n):
 def test_plus_tenon_and_the_corner_blocks_around_it(timber1_end):
     """Front FRONT (+y), top RIGHT (+x). The front side stub is x from -1 to 0, the top side stub y from 0 to 2."""
     timber1, timber2 = _timbers(timber1_end)
-    joint = CUT(_arrangement(timber1, timber2, timber1_end), DEPTH, front_side_stub_width=inches(1),
-                top_side_stub_width=inches(2), plus_front_offset=inches(1), plus_top_offset=-inches(1, 2))
+    joint = CUT(_arrangement(timber1, timber2, timber1_end), DEPTH, stub_width=(inches(1), inches(2)),
+                plus_front_offset=inches(1), plus_top_offset=-inches(1, 2))
     assert set(joint.cuttings) == {"timber1", "timber2"} and not joint.jointAccessories
     in1, in2 = _solids(timber1, timber2, joint, timber1_end)
 
@@ -75,7 +75,7 @@ def test_plus_tenon_and_the_corner_blocks_around_it(timber1_end):
 
 def test_defaults_center_a_plus_of_one_width_with_its_tip_at_the_end():
     timber1, timber2 = _timbers()
-    joint = CUT(_arrangement(timber1, timber2), DEPTH, front_side_stub_width=inches(1))
+    joint = CUT(_arrangement(timber1, timber2), DEPTH, stub_width=inches(1))
     in1, _in2 = _solids(timber1, timber2, joint, TimberEnd.TOP)
     for x, y in ((0, _half(5)), (_half(3), 0), (_half(1) / 2, -_half(5)), (-_half(3), -_half(1) / 2)):
         assert in1(-1, x, y)
@@ -85,7 +85,7 @@ def test_defaults_center_a_plus_of_one_width_with_its_tip_at_the_end():
 
 def test_shoulder_set_back_from_the_end():
     timber1, timber2 = _timbers()
-    joint = CUT(_arrangement(timber1, timber2), DEPTH, front_side_stub_width=inches(1),
+    joint = CUT(_arrangement(timber1, timber2), DEPTH, stub_width=inches(1),
                 timber1_shoulder_position_from_timber1_end=inches(5))
     in1, in2 = _solids(timber1, timber2, joint, TimberEnd.TOP)
     assert in1(-4, 0, 0) and not in2(-4, 0, 0)
@@ -96,7 +96,7 @@ def test_shoulder_set_back_from_the_end():
 
 def test_timbers_pull_apart_along_their_length():
     timber1, timber2 = _timbers()
-    joint = CUT(_arrangement(timber1, timber2), DEPTH, front_side_stub_width=inches(1))
+    joint = CUT(_arrangement(timber1, timber2), DEPTH, stub_width=inches(1))
     freedom1, freedom2 = (joint.cuttings[name].assembly_freedom for name in ("timber1", "timber2"))
     assert freedom1 is not None and freedom2 is not None
     slide = freedom1.translations[0]
@@ -109,10 +109,10 @@ def test_invalid_arguments_raise():
     timber1, timber2 = _timbers()
     arrangement = _arrangement(timber1, timber2)
     with pytest.raises(KumikiArrangementError, match="front face"):
-        CUT(arrangement, DEPTH, front_side_stub_width=inches(4))
+        CUT(arrangement, DEPTH, stub_width=inches(4))
     with pytest.raises(KumikiArrangementError, match="top face"):
-        CUT(arrangement, DEPTH, front_side_stub_width=inches(1), plus_front_offset=inches(3))
+        CUT(arrangement, DEPTH, stub_width=inches(1), plus_front_offset=inches(3))
     with pytest.raises(KumikiArrangementError, match="at least depth"):
-        CUT(arrangement, DEPTH, front_side_stub_width=inches(1), timber1_shoulder_position_from_timber1_end=inches(1))
+        CUT(arrangement, DEPTH, stub_width=inches(1), timber1_shoulder_position_from_timber1_end=inches(1))
     with pytest.raises(KumikiArrangementError, match="adjacent"):
-        CUT(_arrangement(timber1, timber2, top=TimberLongFace.BACK), DEPTH, front_side_stub_width=inches(1))
+        CUT(_arrangement(timber1, timber2, top=TimberLongFace.BACK), DEPTH, stub_width=inches(1))

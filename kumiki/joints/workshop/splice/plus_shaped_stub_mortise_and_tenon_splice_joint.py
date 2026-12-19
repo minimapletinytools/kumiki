@@ -2,7 +2,7 @@
 Kumiki - Plus-shaped stub mortise and tenon splice joint (Mechigai Tsugi) construction function
 """
 
-from typing import Optional
+from typing import Optional, Tuple, Union
 
 from kumiki.timber import *
 from kumiki.construction import *
@@ -15,8 +15,7 @@ from kumiki.csg.print_clearance import with_print_clearance, with_print_clearanc
 def cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(
     arrangement: SpliceJointTimberArrangement,
     depth: Numeric,
-    front_side_stub_width: Numeric,
-    top_side_stub_width: Optional[Numeric] = None,
+    stub_width: Union[Numeric, Tuple[Numeric, Numeric]],
     plus_front_offset: Numeric = scalar(0),
     plus_top_offset: Numeric = scalar(0),
     timber1_shoulder_position_from_timber1_end: Optional[Numeric] = None,
@@ -35,9 +34,9 @@ def cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbe
         arrangement: Splice arrangement; the timbers must be coaxial and matched. Timber1 carries
             the tenon. front_face_on_timber1 and top_face_on_timber1, when set, must be adjacent.
         depth: Length of the tenon along the timbers, from the shoulder to its tip.
-        front_side_stub_width: Width of the stub that shows on the front face and the one opposite.
-        top_side_stub_width: Width of the stub that shows on the top face and the one opposite.
-            None for front_side_stub_width.
+        stub_width: Width of both stubs, or a (front, top) pair: the width of the stub that shows
+            on the front face and the one opposite, then of the stub that shows on the top face
+            and the one opposite.
         plus_front_offset: Distance of the middle of the + from timber1's centerline, + toward the front face.
         plus_top_offset: Distance of the middle of the + from timber1's centerline, + toward the top face.
         timber1_shoulder_position_from_timber1_end: Distance from timber1's end inward to the
@@ -58,8 +57,7 @@ def cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbe
         None if fx * tx + fy * ty == 0 else "front_face_on_timber1 and top_face_on_timber1 must be adjacent faces",
         arrangement,
     )
-    if top_side_stub_width is None:
-        top_side_stub_width = front_side_stub_width
+    front_side_stub_width, top_side_stub_width = stub_width if isinstance(stub_width, tuple) else (stub_width, stub_width)
     S = depth if timber1_shoulder_position_from_timber1_end is None else timber1_shoulder_position_from_timber1_end
     # The timber's size toward the front face, and toward the top face.
     front_size = timber1.get_size_in_face_normal_axis(front_face.to.face())

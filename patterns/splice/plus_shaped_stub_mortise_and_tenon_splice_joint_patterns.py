@@ -56,8 +56,7 @@ def create_plus_shaped_stub_mortise_and_tenon_splice_example(k: Optional[Kiwari]
             timber2_end=TimberEnd.BOTTOM,
         ),
         depth=depth,
-        front_side_stub_width=k.length("front_side_stub_width"),
-        top_side_stub_width=k.length("top_side_stub_width"),
+        stub_width=(k.length("front_side_stub_width"), k.length("top_side_stub_width")),
         plus_front_offset=k.length("plus_front_offset"),
         plus_top_offset=k.length("plus_top_offset"),
     )

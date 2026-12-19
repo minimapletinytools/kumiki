@@ -730,8 +730,7 @@ def cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched
     return cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(
         arrangement,
         depth=min(front_size, top_size) / scalar(2),
-        front_side_stub_width=top_size / scalar(3),
-        top_side_stub_width=front_size / scalar(3),
+        stub_width=(top_size / scalar(3), front_size / scalar(3)),
     )
 
 

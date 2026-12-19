@@ -857,11 +857,11 @@ def mechigai(joint, faces=()):
     center = nominal_end - depth / 2 * axis
     view, project = panel(root, 0, 'Timber 1', first, BACK_RIGHT, center, [], field_width=MECHIGAI_WIDTH,
                           labels=feature_labels(first, faces))
-    annotate(view, 'front_side_stub_width', (on_front(0, -front_stub / 2), on_front(0, front_stub / 2)), project, 30,
+    annotate(view, 'stub_width (front)', (on_front(0, -front_stub / 2), on_front(0, front_stub / 2)), project, 30,
              caption_at=(150, 120))
     annotate(view, 'depth', (on_top(-depth, -side * top_stub / 2), on_top(0, -side * top_stub / 2)), project, 30,
              caption_at=(330, 345))
-    annotate(view, 'top_side_stub_width', (on_top(0, -top_stub / 2), on_top(0, top_stub / 2)), project, -30,
+    annotate(view, 'stub_width (top)', (on_top(0, -top_stub / 2), on_top(0, top_stub / 2)), project, -30,
              caption_at=(455, 330))
     panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=MECHIGAI_WIDTH,
           labels=feature_labels(second, faces))

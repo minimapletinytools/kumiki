@@ -303,7 +303,7 @@
     "id": "mechigai-tsugi",
     "exploded": true,
     "function": "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers",
-    "signature": "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    depth: Union[float, int],\n    front_side_stub_width: Union[float, int],\n    top_side_stub_width: Union[float, int, NoneType] = None,\n    plus_front_offset: Union[float, int] = 0.0,\n    plus_top_offset: Union[float, int] = 0.0,\n    timber1_shoulder_position_from_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    depth: Union[float, int],\n    stub_width: Union[float, int, Tuple[Union[float, int], Union[float, int]]],\n    plus_front_offset: Union[float, int] = 0.0,\n    plus_top_offset: Union[float, int] = 0.0,\n    timber1_shoulder_position_from_timber1_end: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers",
     "family": "mortise-and-tenon",
     "kind": "variant",
