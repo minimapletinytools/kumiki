@@ -6,6 +6,7 @@
 
 import { html } from 'lit';
 import { ASSEMBLY_PREVIEW_ENABLED, AssemblyTimeline, t, vscode } from './viewer-shared.js';
+import { showOptionTooltip, hideOptionTooltip } from './option-tooltip.js';
 
 export const AssemblyMixin = (Base) => class extends Base {
     setAssemblyData(assemblyData) {
@@ -85,6 +86,13 @@ export const AssemblyMixin = (Base) => class extends Base {
         }
     }
 
+    logAssemblyWarnings() {
+        const lines = (this.assemblyData && this.assemblyData.warnings) || [];
+        if (lines.length && vscode) {
+            vscode.postMessage({ type: 'assemblyFailureLog', lines });
+        }
+    }
+
     renderAssemblyTimeline() {
         if (!ASSEMBLY_PREVIEW_ENABLED || this.isInDrawing) {
             return '';
@@ -144,7 +152,11 @@ export const AssemblyMixin = (Base) => class extends Base {
                         @click=${() => this.logAssemblyFailure()}>✕</button>`
                     : html`<span class="assembly-timeline-end-label">${t('viewer.assembly.disassembled')}</span>`}
                 ${warnings.length > 0
-                    ? html`<span class="assembly-timeline-warnings" title=${warnings.join('\n')}>⚠ ${warnings.length}</span>`
+                    ? html`<span class="assembly-timeline-warnings"
+                        data-tooltip=${warnings.join('\n\n')}
+                        @mouseover=${showOptionTooltip}
+                        @mouseleave=${hideOptionTooltip}
+                        @click=${() => this.logAssemblyWarnings()}>⚠ ${warnings.length}</span>`
                     : ''}
             </div>
         `;
