@@ -1,11 +1,12 @@
 // The explorer: the workspace scanned, and All Files opened folder by folder down to a frame,
-// opened in a viewer from its right-click menu, and revealed in the file manager from it.
+// opened in a viewer from its right-click menu, and revealed in the file manager from it. "More options"
+// under Kigumi options opens the view's options, once a frame is open.
 
 const path = require('path');
 
 module.exports = {
     name: 'explorer',
-    async run({ check, inShell, waitFor, capture, runAppCommand, connection, settings, REPO, FRAME }) {
+    async run({ check, inShell, waitFor, capture, runAppCommand, connection, settings, shownPage, REPO, FRAME }) {
         const sidebar = await waitFor(async () => {
             const snapshot = await runAppCommand('kigumi.testGetSidebarSnapshot', { forceRefresh: false });
             return snapshot && snapshot.state.workspaceRoot && !snapshot.state.isScanning ? snapshot : null;
@@ -25,6 +26,16 @@ module.exports = {
             const row = (key) => doc.querySelector('.ks-row[data-key="' + CSS.escape(key) + '"]');
             ${body}
         })()`);
+        const moreOptions = () => inExplorer(`const one = doc.querySelector('.ks-more-options');
+            return one && { text: one.textContent.trim(), disabled: one.disabled };`);
+        // Kigumi options starts closed, and is left closed.
+        const toggleOptions = () => inExplorer(`doc.querySelector('[data-section="options"] .ks-section-header').click(); return true;`);
+        await toggleOptions();
+        const withoutFrame = await waitFor(moreOptions, { timeoutMs: 5000 }).catch(() => null);
+        await toggleOptions();
+        check('with no frame open, Kigumi options says to open one for more', withoutFrame && withoutFrame.disabled
+            && withoutFrame.text === 'Open a frame for more options', JSON.stringify(withoutFrame));
+
         const firstRow = await inExplorer(`const first = doc.querySelector('.ks-tree .ks-row');
             return first && { key: first.dataset.key, expanded: first.getAttribute('aria-expanded') };`);
         check('All files is the explorer\'s first row, collapsed', firstRow && firstRow.key === 'files-root' && firstRow.expanded === 'false',
@@ -55,6 +66,17 @@ module.exports = {
                 return snapshot && snapshot.exists ? snapshot : null;
             }, { timeoutMs: 60000 }).catch(() => null);
             check('right-click > Open in Viewer on a frame in All files opens it', choseOpen && openedFromMenu && connection().tabs.tabs.length === 1);
+
+            await toggleOptions();
+            const withFrame = await waitFor(async () => { const one = await moreOptions(); return one && !one.disabled ? one : null; },
+                { timeoutMs: 10000 }).catch(() => null);
+            await inExplorer(`doc.querySelector('.ks-more-options').click(); return true;`);
+            const page = await waitFor(async () => ((await shownPage()) === 'options' ? 'options' : null), { timeoutMs: 10000 })
+                .catch(() => shownPage());
+            check('"More options..." opens the view\'s options', withFrame && withFrame.text === 'More options...' && page === 'options',
+                `${JSON.stringify(withFrame)} ${page}`);
+            await capture('01b-more-options');
+            await toggleOptions();
 
             // Revealing is caught here rather than opening Finder.
             const host = require('../../../host').getHost();

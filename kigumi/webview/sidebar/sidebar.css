@@ -150,6 +150,27 @@ button {
     cursor: pointer;
 }
 
+.ks-more-options {
+    align-self: flex-start;
+    /* In line with the checkboxes above. */
+    margin: 2px 0 0 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--vscode-textLink-foreground, #006ab1);
+    font: inherit;
+    cursor: pointer;
+}
+
+.ks-more-options:hover:not(:disabled) {
+    text-decoration: underline;
+}
+
+.ks-more-options:disabled {
+    color: var(--ks-muted);
+    cursor: default;
+}
+
 .ks-status-row {
     display: flex;
     align-items: flex-start;

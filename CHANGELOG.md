@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Added
+- Kigumi options (the explorer) ends with "More options...", which opens the options of the frame in view. With no frame
+  open it reads "Open a frame for more options".
+
 ## [kumiki 0.9.19 / kigumi 0.9.20] - 2026-12-19
 
 ### kumiki

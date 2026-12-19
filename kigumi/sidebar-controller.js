@@ -62,11 +62,15 @@ class SidebarController {
      * @param {object} options
      * @param {(command: string, ...args: any[]) => Promise<any>} options.runCommand
      * @param {(line: string) => void} [options.log]
+     * @param {() => boolean} [options.hasViewer] whether a frame is open in a viewer
+     * @param {() => any} [options.showViewerOptions] opens that viewer's options
      */
-    constructor(model, { runCommand, log = () => {} }) {
+    constructor(model, { runCommand, log = () => {}, hasViewer = () => false, showViewerOptions = () => {} }) {
         this.model = model;
         this.runCommand = runCommand;
         this.log = log;
+        this.hasViewer = hasViewer;
+        this.showViewerOptions = showViewerOptions;
         this.surface = null;
         this._nodes = new Map();
         this._selected = null;
@@ -111,6 +115,7 @@ class SidebarController {
             type: 'sidebarState',
             tree,
             options: sidebarOptions(getHost()),
+            hasViewer: this.hasViewer() === true,
             groupByPatternbook: this.model.getGroupByPatternbook(),
             isScanning: this.model.state.isScanning,
         }).catch((error) => this.log(`[sidebar] post failed: ${error.message || error}`, 'error'));
@@ -150,6 +155,8 @@ class SidebarController {
                 if (known && typeof message.value === 'boolean') {
                     await getHost().updateConfig(message.key, message.value);
                 }
+            } else if (message.type === 'sidebarMoreOptions') {
+                await this.showViewerOptions();
             } else if (message.type === 'sidebarExpand') {
                 const folder = this._nodes.get(message.key);
                 if (folder && folder.lazyDir) {

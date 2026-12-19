@@ -896,6 +896,14 @@ class FrameViewSession {
         }
     }
 
+    /** Bring the view forward with its options showing. */
+    showOptions() {
+        if (this.panel) {
+            this.panel.reveal();
+            this.panel.postMessage({ type: 'showSidebarTab', tab: 'options' });
+        }
+    }
+
     /**
      * Swap this session to point at a new pattern slot without recreating the panel.
      * Call this after the new slot has already been loaded in the runner.

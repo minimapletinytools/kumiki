@@ -1841,6 +1841,13 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             return;
         }
 
+        if (message.type === 'showSidebarTab') {
+            // On a phone the pages are sheets (viewer-compact.js).
+            if (this.formFactor === 'phone') this.compactChrome.openSheet(message.tab);
+            else this.sidebar.show(message.tab);
+            return;
+        }
+
         if (message.type === 'sourceChangeState') {
             const payload = (message.payload && typeof message.payload === 'object') ? message.payload : {};
             if (typeof payload.sourceHasPendingChanges === 'boolean') {

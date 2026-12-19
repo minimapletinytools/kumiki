@@ -424,6 +424,8 @@
   "sidebar.options.autoRefresh": "ファイル変更時に自動更新",
   "sidebar.options.agent": "エージェントパネル",
   "sidebar.options.assemblyPreview": "組立プレビュー(ベータ)",
+  "sidebar.options.more": "その他のオプション…",
+  "sidebar.options.moreNeedsFrame": "フレームを開くと、その他のオプションを使えます",
   "sidebar.openProject": "プロジェクトを開く…",
   "sidebar.openProject.desc": "開くプロジェクトを選びます",
   "sidebar.recentProject.desc": "最近使ったもの",
