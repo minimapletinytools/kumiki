@@ -5,7 +5,9 @@ applyTo: "kumiki/**,tests/**"
 
 # Kumiki Library Authoring Rules
 
-## worktrees and PRs
+## Development Lifecycle
+
+### worktrees and PRs
 
 - The developer will usually be running several agents at once and making changes by hand so be mindful not to commit other changes.
 - For smaller things, by default, make changes directly on the main worktree/branch.
@@ -13,6 +15,12 @@ applyTo: "kumiki/**,tests/**"
 - If there is another agent working, then consider making changes on a worktree, but collaborating with the agent in the main worktree is also reasonable.
 - If the developer asks for something else always do that instead.
 - When opening PRs, always include screenshots demonstrating the relevant changes when possible, especially for joint changes.
+
+### releases
+- changes for the next release are tracked in CHANGELOG.md, after each change also update the changelog
+- any potential breaking changes should be logged in more detail, otherwise they can be shorter
+- updates to examples and patterns can be lumped into one line, for example "updated several patterns"
+- prefer patches over minor version bumps when possible, discuss with the prompter if uncertain
 
 ## documentation
 - docs are marked with 🧑🤖 emojis indicating how much they are human vs agent authored.
