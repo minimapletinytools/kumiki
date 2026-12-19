@@ -2235,11 +2235,16 @@ class ButtJointBoardArrangement:
     receiving_timber: TimberLike
     butt_timber_face: TimberFace
     front_face_on_butt_timber: Optional[TimberFace] = None
+    top_face_on_butt_timber: Optional[TimberFace] = None
 
     
     def __post_init__(self):
         if self.front_face_on_butt_timber is not None:
             assert self.butt_timber_face.is_perpendicular(self.front_face_on_butt_timber), "front_face_on_butt_timber must be an orthogonal face to butt_timber_face"
+        if self.top_face_on_butt_timber is not None:
+            assert self.butt_timber_face.is_perpendicular(self.top_face_on_butt_timber), "top_face_on_butt_timber must be an orthogonal face to butt_timber_face"
+            if self.front_face_on_butt_timber is not None:
+                assert self.front_face_on_butt_timber.is_perpendicular(self.top_face_on_butt_timber), "top_face_on_butt_timber must be an orthogonal face to front_face_on_butt_timber"
 
     def check_orthogonal(self) -> Optional[str]:
         """Return None if timbers are orthogonal, else an error message.
