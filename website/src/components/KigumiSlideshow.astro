@@ -26,9 +26,9 @@ const viewerJoints = [
 ];
 
 const screenshots = [
-  { file: 'kigumi-splined-joint-xray.webp', width: 1291, height: 1004, ...s.joint },
-  { file: 'kigumi-keyed-miter-lap.webp', width: 1246, height: 973, ...s.keyedLap },
-  { file: 'kigumi-shed-drawing.webp', width: 1284, height: 907, ...s.drawing },
+  { file: 'kigumi-tiny-house-workspace.webp', ...s.workspace },
+  { file: 'kigumi-wedged-tenon.webp', ...s.joint },
+  { file: 'kigumi-crosspiece-drawing.webp', ...s.drawing },
 ];
 const totalSlides = 1 + screenshots.length;
 ---
@@ -91,11 +91,11 @@ const totalSlides = 1 + screenshots.length;
       </figcaption>
     </figure>
 
-    {screenshots.map(({ file, width, height, caption, alt }, i) => (
+    {screenshots.map(({ file, caption, alt }, i) => (
       <figure hidden>
         <div class="stage">
           <a href={photos + file} class="shot-link">
-            <img src={photos + file} alt={alt} width={width} height={height} loading="lazy" />
+            <img src={photos + file} alt={alt} width="1440" height="920" loading="lazy" />
           </a>
           <a class="try-corner" href={tryHref}>
             <span>{s.tryIt}</span>
