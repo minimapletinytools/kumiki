@@ -76,10 +76,10 @@
           "caption": "Based on Jack Sobon's iconic 12x16 shed · 62 timbers, 56 pegs",
           "alt": "Interactive 3D model of a traditional timber frame shed with knee braces, rafters, floor joists, and pegged joinery"
         },
-        "tinyhouse": {
-          "label": "Tiny house",
-          "caption": "Tiny house frame · 75 timbers, 42 pegs",
-          "alt": "Interactive 3D model of a two-story tiny house timber frame with loft beams, rafters, and mortise-and-tenon joinery"
+        "coffeetable": {
+          "label": "Joinery coffee table",
+          "caption": "Japanese joinery coffee table · 21 timbers, held by pegs, keys and wedges",
+          "alt": "Interactive 3D model of a coffee table built with Japanese joinery: spliced legs, keyed mitered corners and a top on dovetailed rafters"
         },
         "sawhorse": {
           "label": "Dovetailed sawhorse",

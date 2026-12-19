@@ -29,7 +29,7 @@ OUT_DIR = ROOT / "website" / "public" / "models"
 sys.path.insert(0, str(ROOT))
 
 from kumiki.kigumi_at_home import RenderMode, _accessory_to_trimesh, _cut_timber_to_trimesh  # noqa: E402
-from patterns.structures import dovetailed_sawhorse, tinyhouse120  # noqa: E402
+from patterns.structures import dovetailed_sawhorse, japanese_coffee_table  # noqa: E402
 from patterns.mixed import mortise_and_tenon_joints_patterns  # noqa: E402
 from patterns.splice import half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns as kanawa  # noqa: E402
 from kumiki import (Frame, SingleDovetailSizeParameter, TimberFace, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
@@ -146,7 +146,7 @@ TURNED = {"keyedlap": 45.0}
 # (slug, builder, how it is exploded: None for assembled, else (spread scale, adjustment or None)).
 MODELS = [
     ("shed", _load_frame("12x16_shed.py", "shed_12x16"), None),
-    ("tinyhouse", tinyhouse120.example, None),
+    ("coffeetable", japanese_coffee_table.japanese_coffee_table, None),
     ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse, None),
     ("dovetail", half_blind_dovetail_boards, (0.5, None)),
     ("keyedlap", keyed_mitered_lap, (1.0, _keyed_lap)),
