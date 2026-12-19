@@ -51,6 +51,7 @@ from .splice import (
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
+    cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
     cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
@@ -703,6 +704,38 @@ def cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbe
 
 cut_basic_practice_四方蟻継ぎ_on_coaxial_matched_timbers = cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers
 cut_basic_practice_shiho_ari_tsugi_on_coaxial_matched_timbers = cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers
+
+
+def cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates a plus-shaped stub mortise and tenon splice (目違い継ぎ / Mechigai Tsugi) with default proportions.
+
+    The + is centered. Each stub is 1/3 of the face it shows on wide, and the tenon is half the
+    smaller face's width long with its tip at timber1's end.
+
+    [![Plus-shaped stub tenon splice](../../../assets/joint-drawings/mechigai-tsugi.svg)](../../../assets/joint-drawings/mechigai-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers.
+    """
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
+    front_size = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
+    top_size = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
+    return cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(
+        arrangement,
+        depth=min(front_size, top_size) / scalar(2),
+        stub_width=(top_size / scalar(3), front_size / scalar(3)),
+    )
+
+
+cut_basic_目違い継ぎ_on_coaxial_matched_timbers = cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
+cut_basic_mechigai_tsugi_on_coaxial_matched_timbers = cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
 
 
 def cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(

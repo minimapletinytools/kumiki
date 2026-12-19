@@ -86,8 +86,16 @@ from .l_shaped_dadoed_and_rebated_scarf_joint import (
     cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers,
     cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers,
 )
+from .plus_shaped_stub_mortise_and_tenon_splice_joint import (
+    cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers,
+    cut_目違い継ぎ_on_coaxial_matched_timbers,
+    cut_mechigai_tsugi_on_coaxial_matched_timbers,
+)
 
 __all__ = [
+    "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers",
+    "cut_目違い継ぎ_on_coaxial_matched_timbers",
+    "cut_mechigai_tsugi_on_coaxial_matched_timbers",
     "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers",
     "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
     "cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers",

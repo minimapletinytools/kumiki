@@ -37,6 +37,7 @@ from patterns.basic_joints_patterns import (
     example_basic_dropin_dovetail_butt_joint,
     example_basic_lapped_dovetail_joint,
     example_basic_lapped_gooseneck_joint,
+    example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint,
     example_basic_tongue_and_fork_joint,
 )
 
@@ -46,6 +47,7 @@ OUT = Path(__file__).resolve().parents[1] / "docs/assets/joint-drawings"
 WIDTH, HEIGHT = 560, 380
 FIELD_WIDTH = 0.34
 SPLICE_OVERVIEW_WIDTH = 0.60
+MECHIGAI_WIDTH = 0.42
 BACK_RIGHT = (1, 1, 1)
 FRONT_LEFT = (-1, -1, 1)
 TENON_END = (0, 1, 0)
@@ -830,6 +832,42 @@ def shiho_ari(joint, faces=()):
     return root
 
 
+def mechigai(joint, faces=()):
+    """Draw both cut ends of the plus-shaped stub tenon splice, with the tenon's measures on timber 1."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    width, height = float(timber.size[0]), float(timber.size[1])
+    # The basic joint's sizes; the canonical front face is the one across the width.
+    depth, front_stub, top_stub = min(width, height) / 2, height / 3, width / 3
+    # Timber 1 is seen from its cut end; the face of each pair that the camera sees there.
+    side = max((1, -1), key=lambda sign: sign * across @ np.array(BACK_RIGHT))
+    lift = max((1, -1), key=lambda sign: sign * up @ np.array(BACK_RIGHT))
+
+    def on_front(u, y):
+        return nominal_end + u * axis + side * width / 2 * across + y * up
+
+    def on_top(u, x):
+        return nominal_end + u * axis + lift * height / 2 * up + x * across
+
+    root = sheet('Plus-shaped stub tenon splice', 'Both cut ends: a stub tenon shaped like a plus, and the four corner blocks that fit around it.')
+    center = nominal_end - depth / 2 * axis
+    view, project = panel(root, 0, 'Timber 1', first, BACK_RIGHT, center, [], field_width=MECHIGAI_WIDTH,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'stub_width (front)', (on_front(0, -front_stub / 2), on_front(0, front_stub / 2)), project, 30,
+             caption_at=(150, 120))
+    annotate(view, 'depth', (on_top(-depth, -side * top_stub / 2), on_top(0, -side * top_stub / 2)), project, 30,
+             caption_at=(330, 345))
+    annotate(view, 'stub_width (top)', (on_top(0, -top_stub / 2), on_top(0, top_stub / 2)), project, -30,
+             caption_at=(455, 330))
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=MECHIGAI_WIDTH,
+          labels=feature_labels(second, faces))
+    return root
+
+
 def offset_sumi_niho_kama_example():
     """Cut the basic diagonal gooseneck with its shoulder inset a timber depth past the gooseneck."""
     arrangement = create_canonical_example_splice_joint_timbers()
@@ -1097,6 +1135,7 @@ FACES = {
     'isuka-tsugi': _splice_faces,
     'shiho-kama-tsugi': _splice_faces,
     'shiho-ari-tsugi': _splice_faces,
+    'mechigai-tsugi': _splice_faces,
     'sumi-niho-kama-tsugi': _splice_faces,
     'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
                                           'top_face_on_timber1'),
@@ -1125,6 +1164,7 @@ def main(only=()):
         'isuka-tsugi': lambda faces: isuka(offset_isuka_example(), scarf_length, valley, faces),
         'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
         'shiho-ari-tsugi': lambda faces: shiho_ari(offset_shiho_ari_example(), faces),
+        'mechigai-tsugi': lambda faces: mechigai(example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint(), faces),
         'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
         'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
         'hakosen-tsugi': lambda faces: hakosen(offset_hakosen_example(), faces),
