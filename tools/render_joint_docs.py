@@ -34,6 +34,7 @@ from kumiki.joints.workshop.splice import (
 from kumiki.timber import CSGAccessory
 from kumiki.rule import as_ndarray, format_angle, format_length
 from patterns.basic_joints_patterns import (
+    example_basic_blind_housed_dovetail_joint,
     example_basic_dropin_dovetail_butt_joint,
     example_basic_lapped_dovetail_joint,
     example_basic_lapped_gooseneck_joint,
@@ -48,12 +49,15 @@ WIDTH, HEIGHT = 560, 380
 FIELD_WIDTH = 0.34
 SPLICE_OVERVIEW_WIDTH = 0.60
 MECHIGAI_WIDTH = 0.42
+YOSE_ARI_WIDTH = 0.42
 BACK_RIGHT = (1, 1, 1)
 FRONT_LEFT = (-1, -1, 1)
 TENON_END = (0, 1, 0)
 PLAN = (0, 0, 1)
 SIDE = (0, -1, 0)
 BELOW = (1, 1, -1)
+YOSE_ARI_TENON = (1, 1, 1)
+YOSE_ARI_HOUSING = (-1, -1, 1)
 # Dimensions in vermilion against the indigo linework; feature labels in sumi.
 INK = "#b5452f"
 LABEL_INK = "#2b2a28"
@@ -868,6 +872,47 @@ def mechigai(joint, faces=()):
     return root
 
 
+def yose_ari(joint, faces=()):
+    """Draw the blind housed dovetail's tenon with its measures, and the housing with its entry mortise."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    butt, receiving = cuts['butt_timber'], cuts['receiving_timber']
+    timber, beam = butt.timber, receiving.timber
+    # The basic joint's sizes on the canonical timbers: front RIGHT, top its rotate_right().
+    front, top = TimberLongFace.RIGHT, TimberLongFace.RIGHT.rotate_right()
+    depth_dir = as_ndarray(timber.get_length_direction_global())
+    slide, lateral = (as_ndarray(timber.get_face_direction_global(face)) for face in (top, front))
+    slide_size, lateral_size = (float(timber.get_size_in_face_normal_axis(face)) for face in (top, front))
+    entry = beam.get_closest_oriented_face_from_global_direction(-timber.get_length_direction_global())
+    thickness = float(beam.get_size_in_face_normal_axis(entry))
+    depth, length, offset, small = thickness / 3, slide_size / 3, slide_size / 6, lateral_size / 3
+    large = small + 2 * depth / 6
+    center = as_ndarray(beam.get_bottom_position_global()) + float(beam.length) / 2 * as_ndarray(beam.get_length_direction_global())
+    origin = center - thickness / 2 * depth_dir + slide_size / 2 * slide
+
+    def at(s, across, deep=0.0):
+        return origin + s * slide + across * lateral + deep * depth_dir
+
+    root = sheet('Blind housed dovetail', 'The dovetail tenon on the butt timber, and the dovetail housing with its entry mortise in the receiving timber.')
+    view, project = panel(root, 0, 'Butt timber', butt, YOSE_ARI_TENON, at(-slide_size / 2, 0), [], field_width=YOSE_ARI_WIDTH,
+                          labels=feature_labels(butt, faces))
+
+    def beside(point, dx, dy):
+        x, y = project(point)
+        return x + dx, y + dy
+
+    annotate(view, 'dovetail_small_width', (at(-offset, -small / 2), at(-offset, small / 2)), project, 30,
+             caption_at=beside(at(-offset, 0), -150, 90))
+    annotate(view, 'dovetail_depth', (at(-offset, large / 2), at(-offset, large / 2, depth)), project, 20,
+             caption_at=beside(at(-offset, large / 2, depth), 130, -50))
+    annotate(view, 'dovetail_length', (at(-offset - length, -large / 2, depth), at(-offset, -large / 2, depth)), project, -24,
+             caption_at=beside(at(-offset - length / 2, -large / 2, depth), 60, 90))
+    annotate(view, 'dovetail_offset_from_top_face', (at(-offset, lateral_size / 2), at(0, lateral_size / 2)), project, 24,
+             caption_at=beside(at(-offset / 2, lateral_size / 2), -110, -45))
+    panel(root, 1, 'Receiving timber', receiving, YOSE_ARI_HOUSING, at(-slide_size / 2, 0), [], field_width=YOSE_ARI_WIDTH,
+          labels=feature_labels(receiving, faces))
+    return root
+
+
 def offset_sumi_niho_kama_example():
     """Cut the basic diagonal gooseneck with its shoulder inset a timber depth past the gooseneck."""
     arrangement = create_canonical_example_splice_joint_timbers()
@@ -1136,6 +1181,7 @@ FACES = {
     'shiho-kama-tsugi': _splice_faces,
     'shiho-ari-tsugi': _splice_faces,
     'mechigai-tsugi': _splice_faces,
+    'yose-ari': lambda: given(create_canonical_example_butt_joint_timbers(), 'butt_timber_end', 'front_face_on_butt_timber'),
     'sumi-niho-kama-tsugi': _splice_faces,
     'kakushi-kanawa-tsugi': lambda: given(kakushi_arrangement(), 'timber1_end', 'front_face_on_timber1',
                                           'top_face_on_timber1'),
@@ -1165,6 +1211,7 @@ def main(only=()):
         'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
         'shiho-ari-tsugi': lambda faces: shiho_ari(offset_shiho_ari_example(), faces),
         'mechigai-tsugi': lambda faces: mechigai(example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint(), faces),
+        'yose-ari': lambda faces: yose_ari(example_basic_blind_housed_dovetail_joint(), faces),
         'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
         'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
         'hakosen-tsugi': lambda faces: hakosen(offset_hakosen_example(), faces),

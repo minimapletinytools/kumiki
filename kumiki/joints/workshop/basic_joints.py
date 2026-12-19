@@ -27,6 +27,7 @@ from .butt import (
     cut_plain_butt_joint_on_face_aligned_timbers,
     cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers,
     cut_dropin_dovetail_butt_joint_on_face_aligned_timbers,
+    cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers,
     cut_dropin_housed_butt_joint_on_face_aligned_timbers,
     cut_wedged_half_dovetail_joint_on_face_aligned_timbers as cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers,
     cut_splined_opposing_double_butt_joint_on_face_aligned_timbers,
@@ -1055,6 +1056,34 @@ def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
 
 cut_basic_蟻落し_joint_on_face_aligned_timbers = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
 cut_basic_ari_otoshi_joint_on_face_aligned_timbers = cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
+
+
+def cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(arrangement: ButtJointTimberArrangement) -> Joint:
+    """Cut a centered, untapered blind housed dovetail (寄せ蟻枘仕口 / Yose Ari Hozo Shiguchi) with a 1:6 flare.
+
+    The dovetail is a third of the butt timber wide and a third long, a sixth in from the top
+    face, and a third of the receiving timber deep.
+
+    [![Blind housed dovetail](../../../assets/joint-drawings/yose-ari.svg)](../../../assets/joint-drawings/yose-ari.svg)
+    """
+    butt, receiving = arrangement.butt_timber, arrangement.receiving_timber
+    front = arrangement.front_face_on_butt_timber or butt.get_closest_oriented_long_face_from_global_direction(
+        arrangement.compute_normalized_timber_cross_product())
+    top = arrangement.top_face_on_butt_timber or front.rotate_right()
+    entry = receiving.get_closest_oriented_face_from_global_direction(-butt.get_face_direction_global(arrangement.butt_timber_end))
+    slide_size = butt.get_size_in_face_normal_axis(top)
+    return cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(
+        replace(arrangement, front_face_on_butt_timber=front, top_face_on_butt_timber=top),
+        dovetail_small_width=butt.get_size_in_face_normal_axis(front) / 3,
+        dovetail_angle=atan(scalar(1, 6)),
+        dovetail_depth=receiving.get_size_in_face_normal_axis(entry) / 3,
+        dovetail_length=slide_size / 3,
+        dovetail_offset_from_top_face=slide_size / 6,
+    )
+
+
+cut_basic_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers = cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers
+cut_basic_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers = cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers
 
 
 def cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers(
