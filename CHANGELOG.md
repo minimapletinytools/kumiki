@@ -14,6 +14,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - Example frame `patterns/structures/japanese_coffee_table.py`: a coffee table held together by nine kinds of Japanese joint,
   with the prompts it was written from beside it in `japanese_coffee_table.md`.
+- `SlidingDovetailKeyParameters.housing_draw_offset`: moves a locking key's housing in the receiving timber toward
+  `front_face_on_butt_timber`, leaving its slot in the butt timber, so the key draws the joint tight like a drawbored peg.
 - `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers` (箱隠し継ぎ / Hako Kakushi
   Tsugi): the blind dadoed and rebated scarf joint for timbers that share a centerline and a square cross-section, which it
   checks. Also `cut_basic_practice_...` and the aliases `cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers` and

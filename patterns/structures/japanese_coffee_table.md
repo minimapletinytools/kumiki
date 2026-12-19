@@ -129,3 +129,24 @@ The basic mortise and tenon was tried first. On a brace it sizes the tenon along
 it deep into the leg and into the girt's tenon. The intersection check caught it, and the tenon is now a set 3/4 inch.
 
 Checked as before: it builds with no warnings and no two of the 23 timbers intersect.
+
+## 8
+
+> back to the joinery bench, please get ird of the 60 degree braces we added, and then for the sliding dovetails on the tabletop, repalec withem with keyed ones (we just merged this new joint) the keys should be slightly offset into the center so that the keys push the table top boards into each other holder them in place (offset by 1 mm)
+
+| Asked for | What was built |
+|---|---|
+| Remove the 60 degree braces | Both braces and their tenons are gone: 21 timbers. The legs stay 4 mm narrower than the plates |
+| Keyed sliding dovetails on the top | `cut_practice_sliding_dovetail_joint_with_locking_keys`, one key for each board on each rafter: six keys, 1/2 by 1/4 inch and as long as the rafter is wide, 4 inches in from the rafter's end |
+| Keys offset 1 mm toward the centre, pressing the boards together | Each key's housing in the board is 1 mm further out than its slot in the rafter, so driving the key in pushes the board inward |
+
+The joint had no way to offset a key between its two timbers, so `SlidingDovetailKeyParameters` gained
+`housing_draw_offset`, which moves the housing in the receiving timber and leaves the slot in the butt timber.
+
+A key goes in from below: its housing in the board runs on beside the rafter by the key's own length, the key goes up
+into that, then slides across the dovetail. The key is drawn in the rafter's slot, so in the model it overlaps the
+board by the 1 mm it would press on.
+
+The girts and leg splices were not moved back to where they were before the braces.
+
+Checked as before: it builds with no warnings and no two of the 21 timbers intersect.

@@ -17,13 +17,12 @@ with `attach_face_aligned_timber`; the top boards are `Board`s placed directly.
 The long plates are split between two rafters and spliced with a hakosen tsugi, its keyed faces
 turned in and down. They sit on the legs with pegged mortise and tenons and meet the short plates
 in mitered and keyed laps of three fingers. The girts go into the legs as nuki ends (sage kama),
-below the leg splices. Two braces at 60 degrees, placed with `join_timbers`, go into a leg and a
-plate with short tenons. The rafters sit a quarter of their height into the plates in cross laps
+below the leg splices. The rafters sit a quarter of their height into the plates in cross laps
 with narrowed mouths, and run an inch past them. Each top board slides onto the rafters from
-outside on stopped sliding dovetails, and the two boards meet in a tongue and groove.
+outside on stopped sliding dovetails and is locked there by a loose key across each one. The keys
+are drawn 1 mm, so they press the two boards together where they meet in a tongue and groove.
 
-Legs are 4 mm narrower than the plates and braces 4 mm narrower than the legs, which leaves a
-step where they meet.
+Legs are 4 mm narrower than the plates, which leaves a step where they meet.
 
 Several joints are the basic variants, sized from their timbers. Sizes and offsets are source
 constants; it does not expose Kiwari controls.
@@ -51,14 +50,9 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     leg_splice_height = inches(23, 2)
 
     plate_size = create_v2(inches(5, 2), inches(5, 2))
-    # A leg is narrower than the plate it carries, and a brace narrower than its leg: a step at each meeting.
+    # A leg is narrower than the plate it carries: a step where they meet.
     reveal = mm(4)
     leg_size = create_v2(plate_size[0] - reveal, plate_size[0] - reveal)
-    brace_size = create_v2(leg_size[0] - reveal, inches(5, 4))   # thickness, width
-    brace_angle = degrees(60)   # from horizontal
-    brace_tenon_length = inches(3, 4)
-    # Where the middle of a brace meets its leg's inside face: between the girt and the splice.
-    brace_height_on_leg = inches(21, 4)
     peg_size = mm(15)
     plate_overhang = inches(3)
 
@@ -239,35 +233,6 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
                 peg_positions=[(tenon_length / 2, scalar(0))]),
         ))
 
-    # -- Braces: front right leg to front plate, back left leg to back plate ---------------------
-    # A brace runs from centerline to centerline, so its start on the leg's centerline is lower
-    # than where it crosses the leg's face.
-    brace_slope = tan(brace_angle)
-    brace_start_height = brace_height_on_leg - brace_slope * leg_size[0] / 2
-    brace_run = (leg_height + plate_size[1] / 2 - brace_start_height) / brace_slope
-    for lower_leg, plate_piece, toward_middle, name in (
-            (front_right_lower, front_plate_right, -1, "Front Brace"),
-            (back_left_lower, back_plate_left, 1, "Back Brace")):
-        meets_plate_at = lower_leg.get_bottom_position_global()[0] + brace_run * toward_middle
-        brace = join_timbers(
-            lower_leg, plate_piece,
-            location_on_timber1=brace_start_height,
-            location_on_timber2=meets_plate_at - plate_piece.get_bottom_position_global()[0],
-            size=brace_size,
-            orientation_width_vector=along_y,
-            ticket=TimberTicket(path=name, tags=(GenericTag("brace"),)),
-        )
-        # A short tenon at each end. The basic one follows the brace deep into the leg, where it
-        # would meet the girt's.
-        for brace_end, receiving in ((TimberEnd.BOTTOM, lower_leg), (TimberEnd.TOP, plate_piece)):
-            joints.append(cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
-                ButtJointTimberArrangement(butt_timber=brace, receiving_timber=receiving, butt_timber_end=brace_end),
-                tenon_length=brace_tenon_length,
-                tenon_width_relative_to_joint=brace_size[1] * scalar(3, 4),
-                tenon_height_relative_to_joint=brace_size[0] / 3,
-                mortise_depth=brace_tenon_length,
-            ))
-
     # -- Plate corners: mitered and keyed lap (hako aikaki shachi sen shiguchi) -------------------
     for long_half, long_end, short_plate, short_end in (
             (front_plate_left, TimberEnd.BOTTOM, left_plate, TimberEnd.BOTTOM),
@@ -298,18 +263,29 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
 
     # -- Top boards onto the rafters: stopped sliding dovetails, slid on from the outside --------
     dovetail_inset = inches(1)
+    # A loose key across each dovetail, let into the board from below beside the rafter. Its housing
+    # in the board is drawn toward the outside, so driving it in pushes the board toward the middle
+    # of the table, against the other board.
+    key_draw = mm(1)
+    key = SlidingDovetailKeyParameters(
+        key_width=inches(1, 2), key_length=rafter_size[0], key_depth=inches(1, 4),
+        key_start_position_past_top_face_on_butt_timber=scalar(0),
+        key_offset_from_front_face_on_butt_timber=inches(4),
+        housing_draw_offset=key_draw)
     for board, outer_end in ((front_top, TimberFace.BOTTOM), (back_top, TimberFace.TOP)):
         for rafter in (left_rafter, middle_rafter, right_rafter):
-            joints.append(cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
+            joints.append(cut_practice_sliding_dovetail_joint_with_locking_keys(
                 ButtJointBoardArrangement(
                     butt_timber=rafter, receiving_timber=board,
                     butt_timber_face=rafter.get_closest_oriented_face_from_global_direction(up),
-                    front_face_on_butt_timber=outer_end),
+                    front_face_on_butt_timber=outer_end,
+                    top_face_on_butt_timber=rafter.get_closest_oriented_face_from_global_direction(along_x)),
                 dovetail_depth=dovetail_depth,
                 dovetail_small_width=rafter_size[0] / 2,
                 dovetail_angle=acos(scalar(1, 6)),
+                keys=[key],
                 # Stopped short of the outer end only: with no length given the dovetail runs on to
-                # the rafter's far end, so the two boards share one key and neither cut removes
+                # the rafter's far end, so the two boards share one tail and neither cut removes
                 # the other's.
                 shorten_dovetail_by=dovetail_inset,
             ))

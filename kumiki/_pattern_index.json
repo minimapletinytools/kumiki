@@ -8223,7 +8223,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 44,
+          "lineno": 43,
           "name": "japanese_coffee_table"
         }
       ],
@@ -8232,7 +8232,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "7fd2ad2eba2a5d514f55d5f31848e5bc89b0b1cf9dc71a9aac1ddc6d62fe937f",
+      "sha256": "37c19da35b5e63eeb8bcc5c5a98a51df43f42ccabee32f67c03a6f8c33db5410",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -8409,7 +8409,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T00:15:06.320590+00:00",
+  "generated_at": "2026-12-19T00:17:13.654925+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
