@@ -9,6 +9,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.18 / kigumi 0.9.19] - 2026-12-18
+
 ### kumiki
 
 #### Added
@@ -50,6 +52,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Dovetailed sawhorse router templates: the socket template's four outer corners are cut off, until it measures the same corner
   to corner as side to side at its widest (`trim_outer_corners`, on by default), and the tail template's clamp slot is 2.5 in
   long, up from 1 in.
+- `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`: the scarf is twice the front face's width
+  long (it was twice the top face's), and the dadoes are an eighth of it deep, down from a seventh.
 
 #### Fixed
 - `cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers`: at a corner that is not square the mortise timber ran
@@ -63,6 +67,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   At 0 they are as the theme draws them.
 
 #### Changed
+- Frame rows in the tree show the lock and eye icons.
 - The edge modes "overlay" and "no overlay" are named "xray" and "no xray".
 - Opening a shared frame covers the window with a card saying so (app and web) until its tab is there, in place of only
   the status bar's spinner. The card can be hidden.

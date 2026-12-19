@@ -224,7 +224,7 @@ def test_the_basic_version_is_sized_from_the_front_and_top_faces_widths(monkeypa
     basic.cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(SpliceJointTimberArrangement(
         timber1=timbers.timber1, timber2=timbers.timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM))
     # Front face FRONT, top face RIGHT: the front face is W wide and the top face H.
-    assert seen == dict(scarf_length=2 * H, rebated_shoulder_depth=W / 7, rebated_shoulder_width=W / 6, dado_depth=W / 7)
+    assert seen == dict(scarf_length=2 * W, rebated_shoulder_depth=W / 7, rebated_shoulder_width=W / 6, dado_depth=W / 8)
 
 
 def _square_pair(size2=None, shift=0):
