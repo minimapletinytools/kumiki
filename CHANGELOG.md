@@ -9,6 +9,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
+
 ### kumiki
 
 #### Added
