@@ -1076,8 +1076,8 @@ def cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(arra
         replace(arrangement, front_face_on_butt_timber=front, top_face_on_butt_timber=top),
         dovetail_small_width=butt.get_size_in_face_normal_axis(front) / 3,
         dovetail_angle=atan(scalar(1, 6)),
-        dovetail_depth=receiving.get_size_in_face_normal_axis(entry) / 3,
         dovetail_length=slide_size / 3,
+        dovetail_depth=receiving.get_size_in_face_normal_axis(entry) / 3,
         dovetail_offset_from_top_face=slide_size / 6,
     )
 

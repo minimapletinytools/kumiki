@@ -1378,7 +1378,7 @@
         ]
       },
       "relative_path": "butt/blind_housed_dovetail_joint_patterns.py",
-      "sha256": "7e5f34803bdc5e94c2b7ed932f7db6ebce3adbd20de0bf3a43c80e11ed8506c9",
+      "sha256": "7261b855261ec1af785ff95ffcba368814dac4dac9fa4b4044becde0c04fd433",
       "title": {
         "en": "Blind housed dovetail joint",
         "ja": "\u5bc4\u305b\u87fb\u6798\u4ed5\u53e3"
@@ -8769,7 +8769,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T05:48:09.336884+00:00",
+  "generated_at": "2026-12-19T16:13:30.777897+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

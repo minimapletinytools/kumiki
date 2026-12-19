@@ -16,12 +16,12 @@ TIMBER_SIZE = inches(4)
 OPTIONS = kiwari(
     dovetail_small_width=kiwari.length(inches(1), minimum=inches(1, 4), maximum=inches(2)),
     dovetail_angle=kiwari.angle(atan(scalar(1, 4)), minimum=degrees(0), maximum=degrees(30)),
-    dovetail_depth=kiwari.length(inches(3, 2), minimum=inches(1, 4), maximum=inches(3)),
     dovetail_length=kiwari.length(inches(3, 2), minimum=inches(1, 2), maximum=inches(7, 4)),
-    dovetail_housing_extra_length=kiwari.length(inches(0), minimum=inches(0), maximum=inches(1)),
+    dovetail_depth=kiwari.length(inches(3, 2), minimum=inches(1, 4), maximum=inches(3)),
+    dovetail_lateral_offset=kiwari.length(inches(0), minimum=-inches(1, 4), maximum=inches(1, 4)),
     dovetail_offset_from_top_face=kiwari.length(inches(1, 2), minimum=inches(0), maximum=inches(1)),
+    dovetail_housing_extra_length=kiwari.length(inches(0), minimum=inches(0), maximum=inches(1)),
     dovetail_taper_angle=kiwari.angle(degrees(0), minimum=degrees(0), maximum=degrees(5)),
-    lateral_offset=kiwari.length(inches(0), minimum=-inches(1, 4), maximum=inches(1, 4)),
 )
 
 
@@ -45,12 +45,12 @@ def create_blind_housed_dovetail_joint_example(k: Optional[Kiwari] = None, *, po
             front_face_on_butt_timber=TimberLongFace.FRONT, top_face_on_butt_timber=TimberLongFace.RIGHT),
         dovetail_small_width=k.length("dovetail_small_width"),
         dovetail_angle=k.angle("dovetail_angle"),
-        dovetail_depth=k.length("dovetail_depth"),
         dovetail_length=k.length("dovetail_length"),
-        dovetail_housing_extra_length=k.length("dovetail_housing_extra_length"),
+        dovetail_depth=k.length("dovetail_depth"),
+        dovetail_lateral_offset=k.length("dovetail_lateral_offset"),
         dovetail_offset_from_top_face=k.length("dovetail_offset_from_top_face"),
+        dovetail_housing_extra_length=k.length("dovetail_housing_extra_length"),
         dovetail_taper_angle=k.angle("dovetail_taper_angle"),
-        lateral_offset=k.length("lateral_offset"),
     )
     return Frame.from_joints([joint], name="Blind housed dovetail joint")
 

@@ -84,7 +84,7 @@ def test_taper_narrows_the_dovetail_toward_the_top_face():
 @pytest.mark.parametrize("front, side", [(TimberLongFace.FRONT, 1), (TimberLongFace.BACK, -1)])
 def test_lateral_offset_moves_the_dovetail_toward_the_front_face(front, side):
     post, beam = _timbers()
-    joint = CUT(_arrangement(post, beam, front=front), **SIZES, lateral_offset=inches(1, 2))
+    joint = CUT(_arrangement(post, beam, front=front), **SIZES, dovetail_lateral_offset=inches(1, 2))
     in_post, _in_beam = _solids(post, beam, joint)
     assert in_post(1, side * _q(13, 10), _q(21, 10)) and not in_post(1, -side * _q(8, 10), _q(21, 10))
 
@@ -132,7 +132,7 @@ def test_invalid_arguments():
     with pytest.raises(KumikiArrangementError, match="thickness"):
         CUT(arrangement, **{**SIZES, "dovetail_depth": inches(4), "dovetail_angle": scalar(0)})
     with pytest.raises(KumikiArrangementError, match="fit across"):
-        CUT(arrangement, **SIZES, lateral_offset=inches(3, 2))
+        CUT(arrangement, **SIZES, dovetail_lateral_offset=inches(3, 2))
     with pytest.raises(KumikiArrangementError, match="runs past"):
         CUT(arrangement, **{**SIZES, "dovetail_length": inches(4)})
     with pytest.raises(KumikiArrangementError, match="closes the dovetail"):

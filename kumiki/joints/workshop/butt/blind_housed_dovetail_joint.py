@@ -18,12 +18,12 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
     arrangement: ButtJointBoardArrangement,
     dovetail_small_width: Numeric,
     dovetail_angle: Numeric,
-    dovetail_depth: Numeric,
     dovetail_length: Numeric,
-    dovetail_housing_extra_length: Numeric = scalar(0),
+    dovetail_depth: Numeric,
+    dovetail_lateral_offset: Numeric = scalar(0),
     dovetail_offset_from_top_face: Numeric = scalar(0),
+    dovetail_housing_extra_length: Numeric = scalar(0),
     dovetail_taper_angle: Numeric = scalar(0),
-    lateral_offset: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a blind housed dovetail (寄せ蟻枘仕口 / Yose Ari Hozo Shiguchi): the butt timber ends in a
@@ -39,14 +39,14 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
             the dovetail must be parallel to the receiving timber's entry face.
         dovetail_small_width: Width of the dovetail at the shoulder.
         dovetail_angle: Angle each flank leans out from the shoulder's normal.
-        dovetail_depth: Depth of the dovetail into the receiving timber.
         dovetail_length: Length of the dovetail along the slide.
-        dovetail_housing_extra_length: Length of the entry mortise beyond dovetail_length.
+        dovetail_depth: Depth of the dovetail into the receiving timber.
+        dovetail_lateral_offset: Distance of the dovetail from the butt timber's centerline, +
+            toward front_face_on_butt_timber when set.
         dovetail_offset_from_top_face: Distance from the butt timber's top face to the dovetail.
+        dovetail_housing_extra_length: Length of the entry mortise beyond dovetail_length.
         dovetail_taper_angle: Angle each flank closes in toward the top face. The end away from
             the top face keeps the untapered size.
-        lateral_offset: Distance of the dovetail from the butt timber's centerline, + toward
-            front_face_on_butt_timber when set.
 
     Returns:
         Joint with both cut timbers.
@@ -70,7 +70,7 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
     # Right-handed profile frame: x lateral, y depth, z slide.
     lateral_dir = cross_product(depth_dir, slide_dir)
     if safe_dot_product(lateral_dir, front_dir) < 0:
-        lateral_offset = -lateral_offset
+        dovetail_lateral_offset = -dovetail_lateral_offset
 
     flare = dovetail_depth * tan(dovetail_angle)
     large_width = dovetail_small_width + 2 * flare
@@ -89,7 +89,7 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
                       else "dovetail_taper_angle closes the dovetail to nothing before its end")
     arrangement_check(None if dovetail_depth < receiving_timber.get_size_in_face_normal_axis(entry_face)
                       else "dovetail_depth must be less than the receiving timber's thickness", arrangement)
-    arrangement_check(None if Abs(lateral_offset) + large_width / 2 <= lateral_size / 2
+    arrangement_check(None if Abs(dovetail_lateral_offset) + large_width / 2 <= lateral_size / 2
                       else "the dovetail's wide face must fit across the butt timber", arrangement)
     arrangement_check(None if dovetail_offset_from_top_face + dovetail_length <= slide_size
                       else "dovetail_offset_from_top_face + dovetail_length runs past the butt timber", arrangement)
@@ -112,10 +112,10 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
     half_small = dovetail_small_width / 2
     dovetail: CutCSG = ConvexPolygonExtrusion(
         points=[
-            create_v2(lateral_offset - half_small, scalar(0)),
-            create_v2(lateral_offset - half_small - flare, dovetail_depth),
-            create_v2(lateral_offset + half_small + flare, dovetail_depth),
-            create_v2(lateral_offset + half_small, scalar(0)),
+            create_v2(dovetail_lateral_offset - half_small, scalar(0)),
+            create_v2(dovetail_lateral_offset - half_small - flare, dovetail_depth),
+            create_v2(dovetail_lateral_offset + half_small + flare, dovetail_depth),
+            create_v2(dovetail_lateral_offset + half_small, scalar(0)),
         ],
         transform=Transform(position=origin, orientation=orientation),
         start_distance=s_back,
@@ -128,7 +128,7 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
         flanks: List[CutCSG] = []
         for sign in (1, -1):
             outward = lateral_dir * sign - depth_dir * tan(dovetail_angle) + slide_dir * tan(dovetail_taper_angle)
-            on_flank = origin + lateral_dir * (lateral_offset + sign * half_small) + slide_dir * s_back
+            on_flank = origin + lateral_dir * (dovetail_lateral_offset + sign * half_small) + slide_dir * s_back
             scale = safe_magnitude(outward)
             flanks.append(HalfSpace(normal=-outward / scale, offset=-safe_dot_product(outward, on_flank) / scale,
                                     label=CutCSGLabel("dovetail_taper_flank")))
@@ -136,7 +136,7 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
 
     entry = RectangularPrism(
         size=create_v2(large_width, dovetail_depth),
-        transform=Transform(position=origin + lateral_dir * lateral_offset + depth_dir * (dovetail_depth / 2),
+        transform=Transform(position=origin + lateral_dir * dovetail_lateral_offset + depth_dir * (dovetail_depth / 2),
                             orientation=orientation),
         start_distance=s_entry,
         end_distance=s_back,
@@ -153,7 +153,7 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
         half_top = top_dir * (butt_timber.get_size_in_face_normal_axis(top_face) / 2)
         half_front = front_dir * (lateral_size / 2)
         center = top_plane.point - half_top
-        reach = [origin + lateral_dir * (lateral_offset + sign * large_width / 2) + depth_dir * dovetail_depth + slide_dir * s
+        reach = [origin + lateral_dir * (dovetail_lateral_offset + sign * large_width / 2) + depth_dir * dovetail_depth + slide_dir * s
                  for sign in (1, -1) for s in (s_back, s_front)]
         for corner in (center + a * half_top + b * half_front for a in (1, -1) for b in (1, -1)):
             reach.append(corner + butt_dir * (
@@ -193,12 +193,12 @@ def cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(
     arrangement: ButtJointTimberArrangement,
     dovetail_small_width: Numeric,
     dovetail_angle: Numeric,
-    dovetail_depth: Numeric,
     dovetail_length: Numeric,
-    dovetail_housing_extra_length: Numeric = scalar(0),
+    dovetail_depth: Numeric,
+    dovetail_lateral_offset: Numeric = scalar(0),
     dovetail_offset_from_top_face: Numeric = scalar(0),
+    dovetail_housing_extra_length: Numeric = scalar(0),
     dovetail_taper_angle: Numeric = scalar(0),
-    lateral_offset: Numeric = scalar(0),
 ) -> Joint:
     """
     Cut a blind housed dovetail (寄せ蟻枘仕口 / Yose Ari Hozo Shiguchi) on the end of a butt timber.
@@ -225,12 +225,12 @@ def cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(
         replace(arrangement, front_face_on_butt_timber=front, top_face_on_butt_timber=top).to_board_arrangement(),
         dovetail_small_width=dovetail_small_width,
         dovetail_angle=dovetail_angle,
-        dovetail_depth=dovetail_depth,
         dovetail_length=dovetail_length,
-        dovetail_housing_extra_length=dovetail_housing_extra_length,
+        dovetail_depth=dovetail_depth,
+        dovetail_lateral_offset=dovetail_lateral_offset,
         dovetail_offset_from_top_face=dovetail_offset_from_top_face,
+        dovetail_housing_extra_length=dovetail_housing_extra_length,
         dovetail_taper_angle=dovetail_taper_angle,
-        lateral_offset=lateral_offset,
     )
 
 
