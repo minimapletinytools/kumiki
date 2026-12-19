@@ -101,7 +101,7 @@ def simple_simultaneous_assembly(k: Optional[Kiwari] = None) -> Frame:
             receiving_timber=recv_timber,
             butt_timber=butt_timber,
             butt_timber_end=TimberEnd.BOTTOM,
-            front_face_on_butt_timber=TimberLongFace.FRONT,
+            front_face_on_butt_timber=TimberLongFace.LEFT,
         )
 
         # Cut the mortise and tenon joint
@@ -112,7 +112,8 @@ def simple_simultaneous_assembly(k: Optional[Kiwari] = None) -> Frame:
             tenon_size=tenon_size,
             tenon_length=tenon_len,
             mortise_depth=mortise_d,
-            mortise_shoulder_distance_from_centerline_or_centerplane = timber_size[0] / scalar(2)
+            mortise_shoulder_distance_from_centerline_or_centerplane = timber_size[0] / scalar(2),
+            bore_mortise_perpendicular_to_face = True
         )
         joints.append(joint)
 
