@@ -336,21 +336,16 @@ def with_disassembly(frame: Frame) -> Frame:
     those sets into its timbers."""
     tagged, named = frame.timbers_tagged, frame.timbers_matching
     top = [*tagged("top"), *tagged("rafter")]
-    outer_rafters = named("Left Rafter", "Right Rafter")
-    down = create_v3(0, 0, -1)
     return frame.with_assembly_beta([
-        AssemblyStage("top and rafters", members=AssemblyUnit(top), min_travel=inches(8)),
+        # High enough that its rafters, dropped out later, stay clear of the plates.
+        AssemblyStage("top and rafters", members=AssemblyUnit(top), min_travel=inches(16)),
         # The end plates slide out of the corner laps; each spliced plate then lifts off its leg tenons.
         AssemblyStage("stretchers", min_travel=inches(6), members=[
             *named("Left Plate", "Right Plate"), AssemblyUnit(named("Front Plate*")), AssemblyUnit(named("Back Plate*"))]),
         # A girt is tenoned into a leg at each end, so it only comes free as its legs part.
         AssemblyStage("legs", members=[*tagged("leg"), *tagged("girt")], min_travel=inches(6)),
-        # In the shop the boards first part by the yose ari's 2 inch slide, still on the middle
-        # rafter's dovetail. A stage cannot stop a timber partway, so the outer rafters are dropped by hand.
-        AssemblyStage("outer rafters", min_travel=inches(4), members=[
-            AssemblyUnit([rafter], moves=[AssemblyMotion.slide_along(down, inches(4))],
-                         override=AssemblyOverride.PERSUADE, joints=frame.joints_between(rafter, tagged("top")))
-            for rafter in outer_rafters]),
-        AssemblyStage("top boards", members=[*tagged("top"), *named("Middle Rafter")], min_travel=inches(4)),
+        # Each board slides 2 inches off its yose ari, still on the middle rafter's dovetail; the outer
+        # rafters then drop out, and the boards slide the rest of the way off the middle rafter.
+        AssemblyStage("top boards and rafters", members=top, min_travel=inches(4)),
         AssemblyStage("plate splices", members=named("Front Plate*", "Back Plate*"), min_travel=inches(4)),
     ])
