@@ -110,3 +110,13 @@ def test_dovetail_leaves_by_the_open_end_of_its_housing():
     assert slide.direction.equals(create_v3(0, 0, -1))
     assert safe_equality_test(slide.freed_after, inches(9))
     assert joint.cuttings["receiving_timber"].assembly_freedom.translations[0].direction.equals(create_v3(0, 0, 1))
+
+
+def test_draw_offset_moves_the_housing_alone_toward_the_front_face():
+    arrangement = _arrangement()
+    joint = _cut([_key(housing_draw_offset=inches(1, 8))], arrangement)
+    in_butt = _contains(joint, arrangement.butt_timber)
+    in_receiving = _contains(joint, arrangement.receiving_timber)
+    # The slot stays at z from 14 to 18; the housing is now from 15 to 19.
+    assert not in_butt(0, 3, 14.5) and in_butt(0, 3, 18.5)
+    assert in_receiving(-5, 3, 14.5) and not in_receiving(-5, 3, 18.5)

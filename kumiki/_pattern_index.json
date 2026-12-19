@@ -8217,6 +8217,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/japanese_coffee_table.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "japanese_coffee_table",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 43,
+          "name": "japanese_coffee_table"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_japanese_coffee_table",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/japanese_coffee_table.py",
+      "sha256": "37c19da35b5e63eeb8bcc5c5a98a51df43f42ccabee32f67c03a6f8c33db5410",
+      "title": {
+        "en": "Japanese joinery coffee table",
+        "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
+      },
+      "warnings": []
+    },
     "patterns/structures/ki_kanji.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "ki_kanji",
@@ -8387,7 +8409,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-18T23:55:59.062294+00:00",
+  "generated_at": "2026-12-19T00:17:13.654925+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

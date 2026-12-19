@@ -309,6 +309,9 @@ class SlidingDovetailKeyParameters:
             key's bottom end. `None` is 0.
         key_offset_from_front_face_on_butt_timber: where the middle of the key's width is, measured
             from front_face_on_butt_timber, + going into the butt timber.
+        housing_draw_offset: moves the housing in the receiving timber toward front_face_on_butt_timber
+            by this much, while the slot in the butt timber and the key stay. Driving the key in then
+            draws the receiving timber further onto the dovetail, like a drawbored peg.
     """
     key_width: Numeric
     key_length: Numeric
@@ -317,6 +320,7 @@ class SlidingDovetailKeyParameters:
     top_extra_housing_space: Optional[Numeric] = None
     bottom_extra_housing_space: Optional[Numeric] = None
     key_offset_from_front_face_on_butt_timber: Numeric = scalar(0)
+    housing_draw_offset: Numeric = scalar(0)
 
 
 def _with_more_cut(cutting: Cutting, more: List[CutCSG]) -> Cutting:
@@ -411,10 +415,14 @@ def cut_practice_sliding_dovetail_joint_with_locking_keys(
         )
         key_transform = Transform(position=key_tip_global, orientation=key_orientation)
 
-        def key_prism(start: Numeric, end: Numeric, label: CutCSGLabel = CutCSGLabel.NoLabel()) -> RectangularPrism:
+        housing_transform = Transform(position=key_tip_global + slide_dir * key.housing_draw_offset,
+                                      orientation=key_orientation)
+
+        def key_prism(start: Numeric, end: Numeric, label: CutCSGLabel = CutCSGLabel.NoLabel(),
+                      transform: Transform = key_transform) -> RectangularPrism:
             return RectangularPrism(
                 size=create_v2(key.key_width, key.key_depth),
-                transform=key_transform,
+                transform=transform,
                 start_distance=start,
                 end_distance=end,
                 label=label,
@@ -424,7 +432,7 @@ def cut_practice_sliding_dovetail_joint_with_locking_keys(
             None, butt_timber.transform, key_prism(-key.key_length, scalar(0), CutCSGLabel("key_slot")))))
         receiving_key_cuts.append(with_print_clearance(adopt_csg(
             None, receiving_timber.transform,
-            key_prism(-key.key_length - bottom_extra, top_extra, CutCSGLabel("key_housing")))))
+            key_prism(-key.key_length - bottom_extra, top_extra, CutCSGLabel("key_housing"), housing_transform))))
 
         # TODO two stage assembly: the key first drops into the housing above the dovetail, along depth_dir.
         accessories[f"key{index}"] = CSGAccessory(
