@@ -1441,7 +1441,7 @@ def cut_basic_practice_sliding_dovetail_joint_on_orthogonal_boards(arrangement: 
 
     [![Sliding dovetail](../../../assets/joint-drawings/sliding-dovetail.svg)](../../../assets/joint-drawings/sliding-dovetail.svg)
     """
-    from .board.board_joints import cut_practice_sliding_dovetail_joint_on_orthogonal_boards, _lateral_positive_dovetail_face
+    from .board.sliding_dovetail_joint import cut_practice_sliding_dovetail_joint_on_orthogonal_boards, _lateral_positive_dovetail_face
     from kumiki.measuring import locate_face
     butt, receiving = arrangement.butt_timber, arrangement.receiving_timber
     front = arrangement.front_face_on_butt_timber
