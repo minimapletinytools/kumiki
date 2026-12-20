@@ -27,6 +27,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Every joint pattern is a frame with a proposed assembly (`with_assembly_beta()`), so Kigumi can take it apart. The plain
   butt, tongue and fork, plain miter, cross lap and butt splice patterns keep their joints for it.
 - Mitered and keyed lap: the two timbers part straight off the miter face, each moving the same.
+- A file of patterns shown together as a grid has a proposed assembly too, and each pattern in it comes apart as it does
+  alone: timbers that share no joint no longer set each other's travel, nor take a share of each other's motion.
 
 #### Fixed
 - Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`) slides along the scarf until it has gone
