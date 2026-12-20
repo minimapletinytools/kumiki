@@ -13,6 +13,17 @@ A `Shot` has a `build` function (returns a Frame or a Joint) and a list of `Segm
 lasts some seconds and says what is reached by its end; anything it leaves out stays as it was.
 One segment can change several at once, e.g. turn the camera while a parameter grows.
 
+A value can keep its own time with a `Tween`: `delay` seconds into the segment, taking `seconds`,
+and running on over later segments if that is longer. The shot lasts until the last one ends.
+
+```python
+segments=[
+    Segment(2, assembly=1, azimuth=Tween(360, delay=1, seconds=6)),  # the turn starts mid-disassembly
+    Segment(3),
+    Segment(2, assembly=0),                                          # and ends as it goes back together
+]
+```
+
 | Segment value | Meaning |
 |---|---|
 | `assembly` | 0 assembled, 1 taken apart, through the frame's assembly steps |

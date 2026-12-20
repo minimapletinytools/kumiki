@@ -28,21 +28,36 @@ class State:
 
 
 @dataclass(frozen=True)
+class Tween:
+    """A value reached on its own clock: starting `delay` seconds into its segment and taking `seconds`.
+
+    It may run on past the segment's end, over the ones after. With no `seconds` it ends with the
+    segment, and with no `ease` it takes the segment's.
+    """
+
+    to: object
+    delay: float = 0.0
+    seconds: float | None = None
+    ease: str | None = None
+
+
+@dataclass(frozen=True)
 class Segment:
     """A stretch of a shot. Each value given is reached at its end; the rest stay as they are.
 
-    A whole-number param is stepped through whole numbers. `caption` shows for the segment and those
-    after it, until one gives another ("" for none).
+    Any value may be a `Tween` instead, to start later or end at another time than the segment. A
+    whole-number param is stepped through whole numbers. `caption` shows from the segment's start
+    until another is given ("" for none).
     """
 
     seconds: float
-    assembly: float | None = None
-    azimuth: float | None = None
-    elevation: float | None = None
-    zoom: float | None = None
-    params: Mapping[str, float] = field(default_factory=dict)
-    opacity: Mapping[str, float] = field(default_factory=dict)
-    caption: str | None = None
+    assembly: float | Tween | None = None
+    azimuth: float | Tween | None = None
+    elevation: float | Tween | None = None
+    zoom: float | Tween | None = None
+    params: Mapping[str, float | Tween] = field(default_factory=dict)
+    opacity: Mapping[str, float | Tween] = field(default_factory=dict)
+    caption: str | Tween | None = None
     ease: str = "smooth"
 
 
@@ -68,54 +83,88 @@ class Shot:
     style: str = "indigo"
     description: str = ""
 
-    def keys(self) -> list[State]:
-        """Return the state at the start and at the end of each segment."""
-        states = [self.start]
+    def _tracks(self):
+        """Return each value's changes as (start, end, target, ease), in seconds, by (field, key)."""
+        tracks, clock = {}, 0.0
         for segment in self.segments:
-            last = states[-1]
-            states.append(State(
-                assembly=last.assembly if segment.assembly is None else segment.assembly,
-                azimuth=last.azimuth if segment.azimuth is None else segment.azimuth,
-                elevation=last.elevation if segment.elevation is None else segment.elevation,
-                zoom=last.zoom if segment.zoom is None else segment.zoom,
-                params={**last.params, **segment.params},
-                opacity={**last.opacity, **segment.opacity},
-                caption=last.caption if segment.caption is None else segment.caption,
-            ))
-        return states
+            given = [((name, None), getattr(segment, name)) for name in ("assembly", "azimuth", "elevation", "zoom", "caption")]
+            given += [((name, key), value) for name in ("params", "opacity") for key, value in getattr(segment, name).items()]
+            for track, value in given:
+                if value is None:
+                    continue
+                tween = value if isinstance(value, Tween) else Tween(value)
+                start = clock + tween.delay
+                # A caption changes at once.
+                lasts = 0 if track[0] == "caption" else segment.seconds - tween.delay if tween.seconds is None else tween.seconds
+                tracks.setdefault(track, []).append((start, start + max(lasts, 0), tween.to, tween.ease or segment.ease))
+            clock += segment.seconds
+        for changes in tracks.values():
+            changes.sort(key=lambda change: change[0])
+        return tracks, clock
+
+    def seconds(self) -> float:
+        """Return how long the shot lasts: its segments, or longer if a tween runs past them."""
+        tracks, clock = self._tracks()
+        return max([clock] + [end for changes in tracks.values() for _, end, _, _ in changes])
+
+    def at(self, time: float) -> State:
+        """Return the state `time` seconds in."""
+        tracks, _ = self._tracks()
+        values = {"params": dict(self.start.params), "opacity": dict(self.start.opacity)}
+        for (name, key), changes in tracks.items():
+            first = getattr(self.start, name) if key is None else getattr(self.start, name).get(key, 1.0 if name == "opacity" else changes[0][2])
+            value = _along(first, changes, time, whole=name == "params")
+            if key is None:
+                values[name] = value
+            else:
+                values[name][key] = value
+        return replace(self.start, **values)
+
+    def key_times(self) -> list[float]:
+        """Return the times a value starts or stops changing, with the shot's start and end."""
+        tracks, clock = self._tracks()
+        times = {0.0, clock, self.seconds()}
+        for segment_end in _running_total(segment.seconds for segment in self.segments):
+            times.add(segment_end)
+        for changes in tracks.values():
+            for start, end, _, _ in changes:
+                times.update((start, end))
+        return sorted(times)
+
+    def keys(self) -> list[State]:
+        """Return the state at each of `key_times`. Every value is at its extremes among these."""
+        return [self.at(time) for time in self.key_times()]
 
     def states(self) -> list[State]:
         """Return the state of every frame, in order."""
-        keys = self.keys()
-        frames = []
-        for segment, a, b in zip(self.segments, keys, keys[1:]):
-            count = max(1, round(segment.seconds * self.fps))
-            for index in range(count):
-                frames.append(_between(a, b, EASES[segment.ease]((index + 1) / count)))
-        return frames
+        return [self.at((index + 1) / self.fps) for index in range(max(1, round(self.seconds() * self.fps)))]
 
 
-def _mix(a, b, t):
-    return a + (b - a) * t
+def _running_total(values):
+    total = 0.0
+    for value in values:
+        total += value
+        yield total
 
 
-def _step(a, b, t):
-    """Return `_mix`, as a whole number when both ends are."""
-    value = _mix(a, b, t)
-    return round(value) if isinstance(a, int) and isinstance(b, int) else value
+def _along(first, changes, time, whole=False):
+    """Return a value at `time`: `first`, then through each of `changes` already begun.
 
-
-def _between(a: State, b: State, t: float) -> State:
-    """Return the state `t` of the way from `a` to `b`, with `b`'s caption."""
-    return replace(
-        b,
-        assembly=_mix(a.assembly, b.assembly, t),
-        azimuth=_mix(a.azimuth, b.azimuth, t),
-        elevation=_mix(a.elevation, b.elevation, t),
-        zoom=_mix(a.zoom, b.zoom, t),
-        params={key: _step(a.params.get(key, value), value, t) for key, value in b.params.items()},
-        opacity={key: _mix(a.opacity.get(key, 1.0), value, t) for key, value in b.opacity.items()},
-    )
+    A change starts from wherever the value is when it begins, so one may cut another short.
+    `whole` keeps the value a whole number between whole-number ends.
+    """
+    value = first
+    for index, (start, end, target, ease) in enumerate(changes):
+        if time < start:
+            break
+        if time >= end or not isinstance(target, (int, float)):
+            value = target
+            continue
+        began = _along(first, changes[:index], start, whole)
+        value = began + (target - began) * EASES[ease]((time - start) / (end - start))
+        if whole and isinstance(began, int) and isinstance(target, int):
+            value = round(value)
+    return value
 
 
 @dataclass(frozen=True)

@@ -78,11 +78,11 @@ def _sheet(name, pictures, columns, panel_size, style, title=""):
 
 
 def render_preview(shot: Shot, *, style=None):
-    """Render the shot's start and the end of each segment side by side, and return the PNG's path."""
+    """Render the shot's key states side by side, and return the PNG's path."""
     keys = shot.keys()
     size = (shot.size[0] // 3, shot.size[1] // 3)
     stage = _stage(shot, keys, style, size)
-    pictures = [(f"{index}: {sum(s.seconds for s in shot.segments[:index]):g}s", stage.draw(state)) for index, state in enumerate(keys)]
+    pictures = [(f"{time:g}s", stage.draw(state)) for time, state in zip(shot.key_times(), keys)]
     return _sheet(f"{shot.name}-preview", pictures, len(pictures), size, style or shot.style)
 
 
