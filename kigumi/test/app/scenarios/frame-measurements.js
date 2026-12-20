@@ -62,6 +62,22 @@ module.exports = {
             await sleep(6000);
             await capture('frame-measurements-3d');
 
+            // What the agent's measure tool runs: shown in the view at once, and not saved.
+            const ends = { a: { timber: 'Back Cross', feature: 'front' }, b: { timber: 'Back Cross', feature: 'back' } };
+            const measured = await runAppCommand('kigumi.automationMeasure', { filePath: file, ...ends, label: 'cross {value}' });
+            const drawn = await waitFor(() => inShell(`(() => {
+                const labels = [...${viewDoc}.querySelectorAll('#measurement-overlay .dim-label')].map((one) => one.textContent.trim());
+                return labels.some((label) => label.startsWith('cross ')) ? labels : null; })()`), { timeoutMs: 10000 }).catch(() => null);
+            const saved = fs.existsSync(path.join(path.dirname(file), '.kigumi', 'drawings', `${path.basename(file, '.py')}.json`));
+            check('a measurement the agent asks for is drawn in the 3D view with its value, unsaved',
+                measured && measured.ok && measured.value && measured.value.unit === 'length' && measured.value.value > 0
+                && drawn && drawn.length === 3 && !saved, JSON.stringify({ measured, drawn, saved }));
+            const gone = await runAppCommand('kigumi.automationMeasure', { filePath: file, ...ends, remove: true });
+            const missing = await runAppCommand('kigumi.automationMeasure', { filePath: file, a: { timber: 'Nope', feature: 'top' }, b: ends.b });
+            check('the agent can take it away again, and is told of a timber that is not there',
+                gone && gone.removed === true && missing && missing.ok === false && /The timbers are/.test(missing.error),
+                JSON.stringify({ gone, missing }));
+
             await runAppCommand('kigumi.automationDrawings', { filePath: file, open: 'noted side' });
             const onSheet = await waitFor(async () => { const found = await notes(); return found.some((one) => one.lines.join() === 'LEFT SIDE') ? found : null; },
                 { timeoutMs: 30000 }).catch(() => []);

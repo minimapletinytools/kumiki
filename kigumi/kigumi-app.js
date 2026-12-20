@@ -456,6 +456,16 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
             ok: true, filePath: session.filePath, ...(await session.drawings(options.open)),
         })),
 
+        // A measurement added, changed or removed for an agent, unsaved (runner.py agent_measure).
+        'kigumi.automationMeasure': async (options = {}) => withSession(options, async (session) => {
+            const { filePath: _filePath, slotName: _slotName, ...request } = options;
+            try {
+                return { ok: true, filePath: session.filePath, ...(await session.measure(request)) };
+            } catch (error) {
+                return { ok: false, reason: 'measure-failed', error: error.message || String(error), filePath: session.filePath };
+            }
+        }),
+
         'kigumi.automationGetCameraState': async (options = {}) => withSession(options, async (session) => {
             const payload = await session.getCameraState();
             return { ok: true, payload };
