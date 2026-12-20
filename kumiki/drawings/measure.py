@@ -1017,8 +1017,12 @@ class Beside(Placement):
             raise ValueError(f"Lanes count from 1, got {self.lane}")
 
 
+class Measurement:
+    """What a viewport's or the 3D view's `measurements` hold: a `Measure`, a `Note` or a `FeatureLabel`."""
+
+
 @dataclass(frozen=True)
-class Measure:
+class Measure(Measurement):
     """A dimension between two features in one viewport.
 
     Identity is the two anchors, the kind, and `measure_id` (for the same pair measured more than
@@ -1086,7 +1090,7 @@ class Measure:
 
 
 @dataclass(frozen=True)
-class FeatureLabel:
+class FeatureLabel(Measurement):
     """Text naming one feature in a viewport, drawn at the end of an arrow out of it.
 
     Only `Auto` placement for now; label_placement.place_label picks where the arrow goes.

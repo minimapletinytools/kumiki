@@ -14,7 +14,7 @@ from .csg.cutcsg import *
 from .csg.analysis import Analysis
 from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket
 from .drawings.drawing import Drawing
-from .drawings.measure import Measure
+from .drawings.measure import Measure, Measurement
 from .drawings.note import Note
 from .finishing import Finishing, FinishingCancelled, Tool
 from .assembly import (
@@ -2903,10 +2903,9 @@ class Frame:
     # Drawings the frame asks for. The drawings file may override these and add
     # its own; see .claude/plans/archive/drawing-mode-plan.md.
     drawings: Sequence[Drawing] = ()
-    # Measurements shown in the 3D view. Add them with with_measurements, which works out what they leave open.
-    measurements: Sequence[Measure] = ()
-    # Notes laid in the 3D view. Add them with with_notes.
-    notes: Sequence[Note] = ()
+    # What the 3D view is measured and noted with: Measures and Notes. Add them with with_measurements, which
+    # works out what a Measure leaves open.
+    measurements: Sequence[Measurement] = ()
     # The numbers this frame was built from, if it was built from any. Declared
     # inside the builder and handed back here, which is how kigumi learns what
     # it may adjust without a module-level declaration to go looking for.
@@ -2920,7 +2919,7 @@ class Frame:
 
     def __post_init__(self):
         # Whatever sequences it was given, it holds tuples: nothing in a frame can be changed.
-        for name in ("cut_timbers", "accessories", "source_joints", "footprints", "drawings", "measurements", "notes", "tools", "assembly"):
+        for name in ("cut_timbers", "accessories", "source_joints", "footprints", "drawings", "measurements", "tools", "assembly"):
             given = getattr(self, name)
             if given is not None and not isinstance(given, tuple):
                 object.__setattr__(self, name, tuple(given))
@@ -2961,7 +2960,7 @@ class Frame:
         """Raise if `note` sits at, or lies in the plane of, a feature that isn't on this frame's own timbers."""
         from .csg.feature_paths import FeatureHandle, to_feature_path
 
-        for handle in (note.at, note.plane):
+        for handle in (note.anchor, note.plane):
             if not isinstance(handle, FeatureHandle):
                 continue
             if self.cut_timber_of(handle.timber, analysis=analysis) is None:
@@ -2970,33 +2969,28 @@ class Frame:
                 raise ValueError(f"{where}: the note {note.text!r}'s feature {handle.feature.name!r} is not on a "
                                  f"node of {_timber_path_of(handle.timber)!r}'s CSG tree in this frame.")
 
-    def with_notes(self, notes: Iterable[Note], analysis: Optional[Analysis] = None) -> 'Frame':
-        """Return this frame with `notes` added to those its 3D view shows, each lying in its plane (the floor if it names none).
+    def with_measurements(self, measurements: Iterable[Measurement], analysis: Optional[Analysis] = None) -> 'Frame':
+        """Return this frame with `measurements` added to those its 3D view shows: `Measure`s and `Note`s.
 
-        Raises:
-            ValueError: If one names a feature that is not this frame's.
-        """
-        analysis = analysis or Analysis()
-        added = list(notes)
-        for note in added:
-            self._check_note_is_of_this_frame(note, "The frame's 3D notes", analysis)
-        return self._with_unchecked(notes=(*self.notes, *added))
-
-    def with_measurements(self, measurements: Iterable[Measure], analysis: Optional[Analysis] = None) -> 'Frame':
-        """Return this frame with `measurements` added to those its 3D view shows.
-
-        A measurement with no kind takes the first its two features admit in 3D (a distance where
+        A Measure with no kind takes the first its two features admit in 3D (a distance where
         there is one, else an angle), and one with no plane takes the plane they leave least open.
+        A Note lies in its plane, the floor if it names none.
 
         Raises:
-            ValueError: If one names a feature that is not this frame's, or has nothing to measure in 3D.
+            ValueError: If one names a feature that is not this frame's, or a Measure has nothing to measure in 3D.
         """
         from .csg.feature_paths import resolve_feature_path, to_feature_path
         from .drawings.kigumi_measuring_helpers import settled_in_three_d
 
         analysis = analysis or Analysis()
-        added = []
+        added: List[Measurement] = []
         for measure in measurements:
+            if isinstance(measure, Note):
+                self._check_note_is_of_this_frame(measure, "The frame's 3D measurements", analysis)
+                added.append(measure)
+                continue
+            if not isinstance(measure, Measure):
+                raise ValueError(f"The 3D view takes Measures and Notes, got {type(measure).__name__}")
             self._check_measure_is_of_this_frame(measure, "The frame's 3D measurements", analysis)
             # Where each feature is comes from its handle on the cut timber, found by its path.
             on_frame = []

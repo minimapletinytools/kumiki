@@ -2623,11 +2623,13 @@ def _three_d_measurements_entry() -> DrawingWire:
 
 
 class _FrameMeasurements:
-    """A frame's own 3D measurements (Frame.measurements), read as a code drawing's are."""
+    """A frame's own 3D measurements and notes (Frame.measurements), read as a code drawing's are."""
 
     def __init__(self, frame: 'Frame') -> None:
-        self._measures = tuple(getattr(frame, "measurements", None) or ())
-        self._notes = tuple(getattr(frame, "notes", None) or ())
+        # Those with two ends are dimensions; the rest are notes.
+        every = tuple(getattr(frame, "measurements", None) or ())
+        self._measures = tuple(one for one in every if hasattr(one, "anchor_a"))
+        self._notes = tuple(one for one in every if not hasattr(one, "anchor_a"))
 
     def measurements_by_viewport(self) -> Dict[str, Tuple[Any, ...]]:
         return {THREE_D_MEASUREMENTS_VIEWPORT: self._measures}
@@ -3080,9 +3082,8 @@ def collect_drawings(
     drawings: List[DrawingWire] = []
     overridden = set()
 
-    # The frame's own 3D measurements and notes are the code's side of the reserved 3D drawing.
-    in_three_d = getattr(frame, "measurements", None) or getattr(frame, "notes", None)
-    three_d = _FrameMeasurements(frame) if in_three_d else None
+    # The frame's own 3D measurements are the code's side of the reserved 3D drawing.
+    three_d = _FrameMeasurements(frame) if getattr(frame, "measurements", None) else None
     if three_d is not None and not any(entry["id"] == THREE_D_MEASUREMENTS_ID for entry in from_file):
         from_file.append(_three_d_measurements_entry())
 

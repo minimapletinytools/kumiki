@@ -14,7 +14,7 @@ costs most, then landing on what is already placed, leaving the viewport, and di
 """
 
 from dataclasses import dataclass, replace
-from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from ..csg.analysis import Analysis
 
 from typing_extensions import deprecated
@@ -324,7 +324,7 @@ def _piece_drawing(group: SymmetricTimberGroup, extra_views: Mapping[str, ViewAx
         rows(Viewport(label="Preview"), *(Viewport(label=label, camera=axes) for label, axes in extra_views.items())),
     )),)
     ids = _ids_by_label(viewports)
-    measurements: Dict[ViewportId, List] = {ids[labels[view]]: [] for view in labels}
+    measurements: Dict[Union[ViewportId, str], List] = {ids[labels[view]]: [] for view in labels}
     for pick in result.picks:
         measurements[ids[labels[pick.candidate.view]]].append(pick.candidate.measure)
     path = cut.timber.ticket.path
@@ -991,5 +991,9 @@ def with_placed_dimensions(drawing: Drawing, frame: 'Frame', page: Page = SHEET,
                 placement = replace(placement, offset=-placement.offset)
             measures[index] = replace(measures[index], placement=placement)
         measurements[ViewportId(viewport_id)] = measures
+    # Notes take no placing: they go back as they were.
+    for viewport_id, notes in drawing.notes_by_viewport().items():
+        key = ViewportId(viewport_id)
+        measurements[key] = [*measurements.get(key, ()), *notes]
     return replace(drawing, viewports=[_without_measurements(root) for root in drawing.roots],
                    measurements=measurements)
