@@ -239,6 +239,7 @@ def cut_free_dovetail_joint(dovetail_timber: TimberLike, receiving_timber: Timbe
 
     # The tongue slides out along the dovetail: either way when straight, toward the wide end when tapered.
     along = dovetail.origin.orientation.matrix[:, 2]
+    assert dovetail.forward_length is not None and dovetail.backward_length is not None
     travel = dovetail.forward_length + dovetail.backward_length
     if safe_zero_test(dovetail.taper_angle):
         leaving = entering = AssemblyFreedom.bidirectional_translation(along, freed_after=travel)
