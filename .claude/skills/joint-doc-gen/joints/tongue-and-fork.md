@@ -1,0 +1,24 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Tongue-and-fork corner
+
+## Use
+
+Corners where both timbers end: rafters at the ridge, sill corners, frames. Usually pegged through.
+
+Also called: bridle joint, open mortise and tenon, sanmai-hozo.
+
+## Example
+
+Canonical 4"×5" timbers at a right-angled corner.
+
+## View
+
+Front left. On the joints page the corner stays in the middle and the two timbers move off evenly.
+
+## Assembly
+
+The tongue slides into the fork along its timber's length.
+
+## Status
+
+Diagram reviewed 2026-11-22.

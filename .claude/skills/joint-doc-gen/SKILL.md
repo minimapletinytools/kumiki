@@ -47,7 +47,7 @@ Joints on this page are loosely tagged by the following so that they can be easi
 The joint diagrams are a key resource to help the user understand how to author each joint to their needs. The process for making one is as follows:
 
 - make a list of joints and pick one to work on
-- check for notes in [joint_diagram_notes.md](joint_diagram_notes.md)
+- read the joint's fact sheet, `joints/<id>.md` ([what a sheet holds](joints/README.md)), and the docstring of the function that draws it
 - review the joint API, its patterns, and how it's actually used in a frame.
 - take a screenshot of the joint patterns and analyze it
 - using the standard pattern constructors, render the joint and add measurements to it: take argument values from the joint's basic pattern (`patterns/basic_joints_patterns.py`) and timbers from `create_canonical_example_*_timbers` (`kumiki/example_shavings.py`), so every joint uses the same timber sizes
@@ -74,6 +74,18 @@ The joint diagrams are a key resource to help the user understand how to author 
 - Labels are just the argument name; don't say what kind of measurement it is.
 - Use X-ray rendering for hidden cuts (mortises, sockets), not for the rest.
 - The witness lines reaching to measurement anchors must look distinct from the timber's lines.
+- Centerlines run across the whole timber, not just past the feature they locate.
+- When a measurement starts from a point in space with no corner there (an arc center), mark the point with a dot.
+
+### joints page renders guidance
+
+For the assembled and taken-apart views, `tools/render_joint_catalog.py`:
+
+- Every joint gets a taken-apart view. When disassembly moves nothing (butts, miters), pull the timber that ends at the joint a little way off along its length (`separate=True`), so it's clear there's no joinery inside.
+- Nothing a joint adds (a wedge, a peg) may be hidden behind a timber. Turn the camera or flip a timber until it shows.
+- In a taken-apart view, no two members that moved apart may cover each other's joinery on screen. The script checks this and widens the gap until they're clear; it prints any joint it can't clear. Check the taken-apart contact sheet after regenerating anyway.
+- Splines stay where they're assembled; the timbers and pegs come off them (`accessories_stay=True`).
+- Accessories (splines, wedges, pegs, keys) are a warmer wood than timbers, in both the renders and the diagrams.
 
 ## joint pictures for search
 
@@ -88,6 +100,6 @@ After adding or changing a joint, run `python -m tools.check_joint_docs`, then `
 
 ## gathering feedback
 
-after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements for that joint's diagram and update the ongoing version controlled list of notes ([joint_diagram_notes.md](joint_diagram_notes.md)) that you will refer to when regenerating joint pages in the future.
+after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements and write each where you will find it when regenerating joint pages in the future: what is true of the joint in its fact sheet (`joints/<id>.md`), a rule for every joint in this file, and how a picture is drawn in the drawing script, in the docstring of the function that draws it.
 
 `python -m tools.joint_feedback_page --open` writes that page to `build/joint-feedback/index.html` and opens it: every joint's pictures in one sheet at the top, for a look across the whole set, then each joint. `--only <id>...` shows just the joints from this round. Read an exported file back with `python -m tools.joint_feedback_page --read <file>`, which lists the joints to modify and delete with their notes.

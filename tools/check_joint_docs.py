@@ -1,8 +1,8 @@
 """Check that every joint on the website's joints page is complete.
 
 Run with python -m tools.check_joint_docs. Each joint needs its entry in tools/render_joint_catalog.py, its record
-in website/src/data/joints.json, its renders and diagram under docs/assets/, and its name and description in
-website/src/i18n/en.json and ja.json. Exits 1 on any problem; notes don't fail it.
+in website/src/data/joints.json, its renders and diagram under docs/assets/, its name and description in
+website/src/i18n/en.json and ja.json, and its fact sheet in .claude/skills/joint-doc-gen/joints/. Exits 1 on any problem; notes don't fail it.
 """
 
 import json
@@ -13,6 +13,7 @@ from tools.render_joint_catalog import ENTRIES, MANIFEST, RENDERS, ROOT, describ
 
 DRAWINGS = ROOT / "docs/assets/joint-drawings"
 I18N = ROOT / "website/src/i18n"
+SHEETS = ROOT / ".claude/skills/joint-doc-gen/joints"
 
 
 def published_ids():
@@ -46,6 +47,12 @@ def check():
         problems.append(f"{extra}: render of no joint in joints.json")
     for extra in sorted({path.stem for path in DRAWINGS.glob("*.svg")} - set(records)):
         problems.append(f"{extra}: diagram of no joint in joints.json")
+
+    sheets = {path.stem for path in SHEETS.glob("*.md")} - {"README"}
+    for missing in sorted(set(entries) - sheets):
+        problems.append(f"{missing}: no fact sheet .claude/skills/joint-doc-gen/joints/{missing}.md")
+    for extra in sorted(sheets - set(entries)):
+        problems.append(f"{extra}: fact sheet of no joint in ENTRIES")
 
     for language in ("en", "ja"):
         joints = json.loads((I18N / f"{language}.json").read_text())["joints"]
