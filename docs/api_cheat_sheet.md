@@ -223,7 +223,7 @@ shop = Drawing(name="post", timbers=[post.timber], viewports=shop_drawing_viewpo
 frame = replace(frame, drawings=[shop])
 ```
 
-Measurements for the 3D view go on the frame itself. A kind or plane left out is worked out from the two features:
+Measurements for the 3D view go on the frame itself. The measurement kind and plane is worked out from the two features if it is not provided.
 
 ```python
 frame = frame.with_measurements([Measure(post.face(TimberFace.BOTTOM), post.face(TimberFace.TOP), label="post {value}")])
