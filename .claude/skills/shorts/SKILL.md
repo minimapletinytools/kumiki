@@ -54,6 +54,7 @@ python -m tools.shorts <name> --preview   # the key states side by side: look at
 python -m tools.shorts <name> --styles    # one state in every style
 python -m tools.shorts <name>             # the MP4 (or a still's PNG) and its description .txt
 python -m tools.shorts <name> --style sumi --size 1080x1080
+python -m tools.shorts <name> --fps 30      # a draft in half the time (shots are 60 fps)
 ```
 
 Look at the preview before rendering, and at a few frames of the MP4 after

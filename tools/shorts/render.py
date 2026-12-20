@@ -1,5 +1,7 @@
 """Render shots to MP4 and stills to PNG, under build/shorts/."""
 
+import multiprocessing
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -42,21 +44,38 @@ def _stage(shot: Shot, states, style, size):
                  size=size or shot.size, style=style or shot.style)
 
 
+_STAGE: Stage
+
+
+def _start(shot, style, size):
+    """Set up a drawing process's stage."""
+    global _STAGE
+    _STAGE = _stage(shot, shot.keys(), style, size)
+
+
+def _draw(job):
+    """Draw one (state, path) on this process's stage and return the path."""
+    state, path = job
+    return _write(_STAGE.draw(state), path)
+
+
 def render_shot(shot: Shot, *, style=None, size=None):
     """Render the shot and return its MP4's path. Its description goes in a .txt beside it."""
     states = shot.states()
-    stage = _stage(shot, shot.keys(), style, size)
     frames = OUT / shot.name / "frames"
     shutil.rmtree(frames, ignore_errors=True)
-    drawn, shown = [], []
+    jobs, shown = [], []
     for index, state in enumerate(states):
+        # A frame that repeats the one before is drawn once and held.
         if index == 0 or state != states[index - 1]:
-            drawn.append(_write(stage.draw(state), frames / f"{index:05d}.svg"))
-        shown.append(drawn[-1].with_suffix(".png"))
-        if index % 30 == 0:
-            print(f"  {shot.name}: frame {index} of {len(states)}", flush=True)
-    rasterize(drawn)
-    # A frame that repeats the one before is drawn once and held.
+            jobs.append((state, frames / f"{index:05d}.svg"))
+        shown.append(jobs[-1][1].with_suffix(".png"))
+    # Each process keeps one built subject, so a run of frames with the same params shares it.
+    with multiprocessing.get_context("spawn").Pool(min(os.cpu_count() or 1, len(jobs)), _start, (shot, style, size)) as pool:
+        for done, _ in enumerate(pool.imap(_draw, jobs, chunksize=4), 1):
+            if done % 60 == 0:
+                print(f"  {shot.name}: drew {done} of {len(jobs)} frames", flush=True)
+    rasterize(path for _, path in jobs)
     listing = frames / "frames.txt"
     listing.write_text("".join(f"file '{path}'\nduration {1 / shot.fps:.6f}\n" for path in shown) + f"file '{shown[-1]}'\n")
     out = OUT / f"{shot.name}.mp4"
