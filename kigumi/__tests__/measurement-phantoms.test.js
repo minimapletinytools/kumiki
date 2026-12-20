@@ -75,3 +75,20 @@ describe('a sliding dimension dragged past the end of its features', () => {
             { x: 0.7071, y: -0.7071, perWorld: 100 }, run, range)).toBeNull();
     });
 });
+
+describe('a note\'s lines', () => {
+    const { noteLines } = require('../webview/measurements.js');
+
+    test('without a box they are as written', () => {
+        expect(noteLines('one long line that is never wrapped\nand a second', 0.01, null))
+            .toEqual(['one long line that is never wrapped', 'and a second']);
+    });
+
+    test('in a box they wrap at its width, keeping a long word whole, and stop at its height', () => {
+        // Letters are taken as 0.55 of the text height: 10 fit across, and lines are 1.25 heights apart.
+        expect(noteLines('aaa bbb ccc ddd', 1, [5.5, 2.6])).toEqual(['aaa bbb', 'ccc ddd']);
+        expect(noteLines('aaa bbb ccc ddd', 1, [5.5, 1.3])).toEqual(['aaa bbb']);
+        expect(noteLines('extraordinarily long', 1, [5.5, 10])).toEqual(['extraordinarily', 'long']);
+        expect(noteLines('tiny box', 1, [0.1, 0.1])).toEqual(['tiny']);
+    });
+});

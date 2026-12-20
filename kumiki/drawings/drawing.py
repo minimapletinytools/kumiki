@@ -11,7 +11,9 @@ if TYPE_CHECKING:
 from ..rule import Numeric, V3, create_v3
 
 # Measuring lived here; its names are still importable from this module.
+from .note import Note
 from .measure import (  # noqa: F401
+    Measurement,
     MeasurementSpace,
     MeasurementOperation,
     MeasurementDirection,
@@ -218,7 +220,7 @@ class Viewport:
     padding: Numeric = 0
     subdivision: Optional[Subdivision] = None
     #: The dimensions drawn in this viewport. Only a leaf's are drawn.
-    measurements: Sequence['Measure'] = ()
+    measurements: Sequence['Measurement'] = ()
     #: Floating placement. Roots have these; the views inside a subdivision
     #: must not.
     rect: Optional[Rect] = None
@@ -393,8 +395,8 @@ class Drawing:
     #: layout.resolve_drawing needs one.
     page: Optional[Page] = None
 
-    #: Measurements by viewport: its name (`Viewport.id`, else its label) or, for now, its position ("0.0.0").
-    measurements: Mapping[ViewportId, Sequence[Measure]] = field(default_factory=dict)
+    #: Measurements (`Measure`s and `Note`s) by viewport: its name (`Viewport.id`, else its label) or, for now, its position ("0.0.0").
+    measurements: Mapping[Union[ViewportId, str], Sequence[Measurement]] = field(default_factory=dict)
 
     def __post_init__(self):
         object.__setattr__(self, 'timbers', tuple(self.timbers or ()))
@@ -406,6 +408,11 @@ class Drawing:
             viewport: tuple(measures)
             for viewport, measures in dict(self.measurements or {}).items()
         })
+        for measures in self.measurements.values():
+            for note in measures:
+                if isinstance(note, Note) and note.plane is not None:
+                    raise ValueError(f"Drawing {self.name!r}: the note {note.text!r} names a plane, but a "
+                                     "drawing's notes lie on the sheet")
 
         # None gets the default layout; () is kept.
         viewports = (default_viewports_for(len(self.timbers))
@@ -440,17 +447,29 @@ class Drawing:
             return key
         return names.get(key, key)
 
-    def measurements_by_viewport(self) -> Dict[str, Tuple[Measure, ...]]:
-        """Return the drawing's measurements, keyed by viewport name."""
-        collected: Dict[str, Tuple[Measure, ...]] = {}
-        for viewport_id, viewport in self.walk():
-            if viewport.measurements:
+    def _measurements_of(self, kind: type) -> Dict[str, tuple]:
+        """Return what the drawing's measurement lists hold of one class, keyed by viewport name."""
+        collected: Dict[str, tuple] = {}
+
+        def add(viewport_id, measures) -> None:
+            found = tuple(one for one in measures or () if isinstance(one, kind))
+            if found:
                 key = self.viewport_name(viewport_id)
-                collected[key] = collected.get(key, ()) + tuple(viewport.measurements)
+                collected[key] = collected.get(key, ()) + found
+
+        for viewport_id, viewport in self.walk():
+            add(viewport_id, viewport.measurements)
         for viewport_id, measures in self.measurements.items():
-            key = self.viewport_name(viewport_id)
-            collected[key] = collected.get(key, ()) + tuple(measures)
+            add(viewport_id, measures)
         return collected
+
+    def measurements_by_viewport(self) -> Dict[str, Tuple[Measure, ...]]:
+        """Return the drawing's dimensions (its `Measure`s), keyed by viewport name."""
+        return self._measurements_of(Measure)
+
+    def notes_by_viewport(self) -> Dict[str, Tuple[Note, ...]]:
+        """Return the drawing's notes (the `Note`s among its measurements), keyed by viewport name."""
+        return self._measurements_of(Note)
 
     def leaves(self) -> Iterator[Tuple[ViewportId, 'Viewport']]:
         """Return every leaf viewport (one with a camera) with its id."""

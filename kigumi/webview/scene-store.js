@@ -289,6 +289,8 @@ function normalizeViewport(spec, index, page) {
         members: Array.isArray(source.members) ? source.members.slice() : null,
         ghostOthers: source.ghostOthers !== false,
         measurements: Array.isArray(source.measurements) ? source.measurements.slice() : [],
+        // Text set in the view, from the frame's code (kumiki.drawings.note).
+        notes: Array.isArray(source.notes) ? source.notes.slice() : [],
     };
 }
 
