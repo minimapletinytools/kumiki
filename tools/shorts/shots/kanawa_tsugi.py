@@ -12,10 +12,10 @@ SHOT = Shot(
     build=offset_scarf_example,
     description=ABOUT,
     segments=[
-        Segment(1.5, caption="Kanawa tsugi 金輪継ぎ"),
-        Segment(3.5, assembly=1, ease="linear"),
+        Segment(0.5, caption="Kanawa tsugi 金輪継ぎ"),
+        Segment(2, assembly=1, ease="linear"),
         Segment(5, azimuth=360),
-        Segment(3.5, assembly=0, ease="linear"),
+        Segment(2, assembly=0, ease="linear"),
         Segment(1.5),
     ],
 )

@@ -5,12 +5,13 @@ description: make promotional shorts and stills of joints and frames (tools/shor
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 
 Shorts and stills are written as shot scripts in `tools/shorts/shots/`, one module each, and rendered
-to `build/shorts/` (not checked in). The model is in `tools/shorts/shot.py`.
+to `build/shorts/` (ignored by git, under `build/` in `.gitignore`). The model is in `tools/shorts/shot.py`.
 
 ## Writing a shot
 
 A `Shot` has a `build` function (returns a Frame or a Joint) and a list of `Segment`s. Each segment
 lasts some seconds and says what is reached by its end; anything it leaves out stays as it was.
+One segment can change several at once, e.g. turn the camera while a parameter grows.
 
 | Segment value | Meaning |
 |---|---|
@@ -31,8 +32,9 @@ lasts some seconds and says what is reached by its end; anything it leaves out s
   joint; keep their wording.
 - A `Still` is a grid of `Panel`s, each its own `build` and `State`.
 
-Start from `shots/kanawa_tsugi.py` (take apart, turn, put back), `shots/keyed_miter_growing.py`
-(a parameter sweep) or `shots/mortise_and_tenon_variations.py` (a still).
+The shots there now are examples to start from: `shots/kanawa_tsugi.py` (take apart, turn, put
+back), `shots/keyed_miter_growing.py` (a parameter sweep with a turn) and
+`shots/mortise_and_tenon_variations.py` (a still).
 
 ## Rendering
 

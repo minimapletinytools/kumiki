@@ -27,6 +27,12 @@ def test_every_frame_is_between_its_segments_ends():
     assert states[10] == states[14]
 
 
+def test_whole_number_ends_are_still_passed_through_smoothly():
+    states = _shot([Segment(1, assembly=1, azimuth=360), Segment(1, assembly=0, azimuth=0, ease="linear")]).states()
+    assert states[14].assembly == pytest.approx(0.5)
+    assert states[14].azimuth == pytest.approx(180)
+
+
 def test_whole_number_params_stay_whole():
     shot = _shot([Segment(1, params={"laps": 6, "size": 9.0}, ease="linear")], start=State(params={"laps": 2, "size": 3.0}))
     laps = [state.params["laps"] for state in shot.states()]

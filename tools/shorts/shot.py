@@ -64,7 +64,7 @@ class Shot:
     frame_on: str = "joint"
     gap: float = 0.8
     size: tuple = (1080, 1920)
-    fps: int = 30
+    fps: int = 60
     style: str = "indigo"
     description: str = ""
 
@@ -96,7 +96,12 @@ class Shot:
 
 
 def _mix(a, b, t):
-    value = a + (b - a) * t
+    return a + (b - a) * t
+
+
+def _step(a, b, t):
+    """Return `_mix`, as a whole number when both ends are."""
+    value = _mix(a, b, t)
     return round(value) if isinstance(a, int) and isinstance(b, int) else value
 
 
@@ -108,7 +113,7 @@ def _between(a: State, b: State, t: float) -> State:
         azimuth=_mix(a.azimuth, b.azimuth, t),
         elevation=_mix(a.elevation, b.elevation, t),
         zoom=_mix(a.zoom, b.zoom, t),
-        params={key: _mix(a.params.get(key, value), value, t) for key, value in b.params.items()},
+        params={key: _step(a.params.get(key, value), value, t) for key, value in b.params.items()},
         opacity={key: _mix(a.opacity.get(key, 1.0), value, t) for key, value in b.opacity.items()},
     )
 
