@@ -45,7 +45,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L67"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L66"
   },
   {
     "id": "corner-tenon",
@@ -213,7 +213,7 @@
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint.py#L21"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint.py#L23"
   },
   {
     "id": "kakushi-kanawa-tsugi",
@@ -225,7 +225,7 @@
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L17"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L18"
   },
   {
     "id": "hakosen-tsugi",
@@ -237,7 +237,7 @@
     "kind": "variant",
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/l_shaped_dadoed_and_rebated_scarf_joint.py#L265"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/l_shaped_dadoed_and_rebated_scarf_joint.py#L272"
   },
   {
     "id": "daimochi-tsugi",
@@ -369,7 +369,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_nuki_end_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L233"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L230"
   },
   {
     "id": "cross-lap-mouths",
@@ -418,6 +418,30 @@
     "arrangement": "splice",
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plain_splice_lap_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_splice_lap_joint.py#L15"
+  },
+  {
+    "id": "mitered-keyed-lap",
+    "exploded": true,
+    "function": "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers",
+    "signature": "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(\n    arrangement: kumiki.construction.CornerJointTimberArrangement,\n    lap_thickness: Union[float, int, NoneType] = None,\n    lap_start_distance_from_reference_miter_face: Union[float, int, NoneType] = None,\n    distance_between_lap_and_outside: Union[float, int, NoneType] = None,\n    num_laps: int = 2,\n    key_width: Union[float, int, NoneType] = None,\n    key_thickness: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers",
+    "family": "miter",
+    "kind": "variant",
+    "arrangement": "corner",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/mitered_and_keyed_lap_joint.py#L22"
+  },
+  {
+    "id": "diagonal-keyed-splice",
+    "exploded": true,
+    "function": "cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers",
+    "signature": "cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    lap_length: Union[float, int],\n    key_size: kumiki.rule.Matrix,\n    stub_tenon_width: Union[float, int],\n    stub_tenon_depth: Union[float, int],\n    stub_tenon_distance_from_timber_1_faces: Union[float, int],\n    key_symmetric_stickout: Union[float, int] = 0.0,\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": null,
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/diagonal_keyed_splice_joint.py#L23"
   },
   {
     "id": "right-angle-miter",
@@ -501,7 +525,7 @@
     "kind": "variant",
     "arrangement": "butt",
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/blind_housed_dovetail_joint.py#L192"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/blind_housed_dovetail_joint.py#L191"
   },
   {
     "id": "sliding-dovetail",

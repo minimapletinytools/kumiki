@@ -13,7 +13,8 @@ import kumiki.example_shavings as canonical
 from kumiki.csg.cutcsg import csg_children
 from kumiki.measuring import get_center_point_on_face_global
 from kumiki.geometry import Line, Plane, intersect_planes
-from kumiki.rule import as_ndarray, create_v3
+from kumiki.rule import as_ndarray, create_v2, create_v3
+from kumiki.joints.workshop.splice import cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
 from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
@@ -867,6 +868,44 @@ def grooved_frame(p):
     )
 
 
+def diagonal_keyed_splice_example():
+    """The diagonal keyed splice on the canonical splice timbers, in proportion to their size."""
+    arrangement = replace(canonical.create_canonical_example_splice_joint_timbers(),
+                          front_face_on_timber1=TimberLongFace.FRONT, top_face_on_timber1=TimberLongFace.RIGHT)
+    size = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT)
+    return cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers(
+        arrangement, lap_length=3 * size, key_size=create_v2(size / 4, size / 8), stub_tenon_width=size / 8,
+        stub_tenon_depth=size / 4, stub_tenon_distance_from_timber_1_faces=size / 8,
+        joint_center_relative_to_timber1_end=3 * size / 2 + size / 4,
+    )
+
+
+def diagonal_keyed_splice(p):
+    first, second = p.cuts.values()
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
+    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.RIGHT.to.face()))
+    size = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT))
+    height = float(timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT))
+    lap = 3 * size
+    end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    center = end - (lap / 2 + size / 4) * axis
+    # The split plane meets the outside along the two long edges that are on neither half's outside corner.
+    seam = center - front * size / 2 + top * height / 2
+    p.assembly(center, width=OVERVIEW)
+    p.view("First half", first, BELOW, center, width=OVERVIEW)
+    p.view("Second half", second, FRONT_LEFT, center,
+           Span("lap_length", seam - axis * lap / 2, seam + axis * lap / 2), width=OVERVIEW)
+
+
+def keyed_lap(p):
+    first, second = p.cuts.values()
+    p.assembly((0, 0, 0), BACK_RIGHT)
+    p.view("First timber", first, (-1, -2, 1), (0, 0, 0))
+    p.view("Second timber", second, OFF_DIAGONAL, (0, 0, 0))
+
+
 # Each entry names the basic pattern, the plate filename and the layout used for it.
 CATALOG = [
     (
@@ -895,6 +934,8 @@ CATALOG = [
      mouthed_cross_lap, 3),
     (basic.example_basic_simple_cog_cross_lap_joint, "cog", "Cog", partial(mouthed_cross_lap, cog=True), 3),
     (basic.basic_corner_lap, "corner-lap", "Corner lap", cross_lap, 2),
+    (basic.example_basic_mitered_and_keyed_lap_joint, "mitered-keyed-lap", "Mitered and keyed corner lap", keyed_lap, 3),
+    (diagonal_keyed_splice_example, "diagonal-keyed-splice", "Diagonal keyed splice", diagonal_keyed_splice, 3),
     (basic.example_basic_splice_lap_joint, "splice-lap", "Splice lap", splice_lap, 2),
     (
         basic.example_basic_splined_opposing_double_butt_joint,
@@ -976,6 +1017,10 @@ FACES = {
     "finger-splice": lambda: _splice(TimberLongFace.FRONT),
     "corner-lap": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
     "splice-lap": lambda: _splice(TimberLongFace.FRONT),
+    "mitered-keyed-lap": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "diagonal-keyed-splice": lambda: (Face("timber1", TimberEnd.TOP, "timber1_end"), Face("timber2", TimberEnd.BOTTOM, "timber2_end"),
+                                      Face("timber1", TimberLongFace.FRONT, "front_face_on_timber1"),
+                                      Face("timber1", TimberLongFace.RIGHT, "top_face_on_timber1")),
     "splined-double-butt": lambda: given(canonical.create_canonical_example_opposing_double_butt_joint_timbers(),
                                          "butt_timber_1_end", "front_face_on_butt_timber_1"),
     "splined-stub-tenons": lambda: given(canonical.create_canonical_example_opposing_double_butt_joint_timbers(),

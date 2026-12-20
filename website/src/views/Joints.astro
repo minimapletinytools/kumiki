@@ -33,21 +33,21 @@ const data = [
     joints: [
       {
         jp: '枘差し / Hozo-sashi',
+        page: 'mortise-and-tenon',
         fn: 'cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers',
-        href: 'https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_mortise_and_tenon_joint',
         drawing: { src: mortiseDrawing, alt: s.mortiseDrawing, height: 856 },
       },
       {
         jp: '車知栓仕口 / Shachi-sen',
+        page: 'wedged-half-dovetail',
         fn: 'cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers',
         drawing: drawing('wedged-half-dovetail', 856),
-        href: 'https://kumiki.build/docs/reference/joints/workshop/butt/',
       },
       {
         jp: '割り楔枘 / Warikusabi-hozo',
+        page: 'tusked-tenon',
         fn: 'cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers',
         drawing: drawing('tusked-tenon', 856),
-        href: 'https://kumiki.build/docs/reference/joints/workshop/mixed/',
       },
     ],
   },
@@ -58,21 +58,21 @@ const data = [
     joints: [
       {
         jp: '蟻落し仕口 / Ari-otoshi',
+        page: 'drop-in-dovetail',
         fn: 'cut_dropin_dovetail_butt_joint_on_face_aligned_timbers',
-        href: 'https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_dropin_dovetail_butt_joint_on_face_aligned_timbers',
         drawing: { src: dovetailDrawing, alt: s.dovetailDrawing, height: 428 },
       },
       {
         jp: '大入れ仕口 / Oire-shiguchi',
+        page: 'drop-in-housing',
         fn: 'cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers',
         drawing: drawing('drop-in-housing'),
-        href: 'https://kumiki.build/docs/reference/joints/workshop/butt/',
       },
       {
         jp: '雇い枘差し / Yatoi-hozo',
+        page: 'splined-double-butt',
         fn: 'cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers',
         drawing: drawing('splined-double-butt', 856),
-        href: 'https://kumiki.build/docs/reference/joints/workshop/butt/',
       },
     ],
   },
@@ -83,21 +83,21 @@ const data = [
     joints: [
       {
         jp: '腰掛鎌継ぎ / Koshikake Kama-tsugi',
+        page: 'lapped-gooseneck',
         fn: 'cut_basic_lapped_gooseneck_joint_on_aligned_timbers',
-        href: 'https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_lapped_gooseneck_joint_on_aligned_timbers',
         drawing: { src: gooseneckDrawing, alt: s.gooseneckDrawing, height: 428 },
       },
       {
         jp: '金輪継ぎ / Kanawa-tsugi',
+        page: 'kanawa-tsugi',
         fn: 'cut_basic_kanawa_tsugi_on_aligned_timbers',
-        href: 'https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers',
         drawing: { src: scarfDrawing, alt: s.scarfDrawing, height: 856 },
       },
       {
         jp: '相欠き継ぎ / Aikaki-tsugi',
+        page: 'splice-lap',
         fn: 'cut_basic_plain_splice_lap_joint_on_aligned_timbers',
         drawing: drawing('splice-lap'),
-        href: 'https://kumiki.build/docs/reference/joints/workshop/splice/',
       },
     ],
   },
@@ -108,30 +108,32 @@ const data = [
     joints: [
       {
         jp: '箱相欠き車知栓仕口 / Hako Aikaki Shachi-sen',
+        page: 'mitered-keyed-lap',
         fn: 'cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers',
-        drawing: undefined,
-        href: 'https://kumiki.build/docs/reference/joints/workshop/corner/',
+        drawing: drawing('mitered-keyed-lap', 856),
       },
       {
         jp: '組手 / Kumite',
+        page: 'tongue-and-fork',
         fn: 'cut_basic_tongue_and_fork_corner_joint_on_plane_aligned_timbers',
-        href: 'https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers',
         drawing: { src: bridleDrawing, alt: s.bridleDrawing, height: 428 },
       },
       {
         jp: '渡り腮 / Watari-ago',
+        page: 'cross-lap',
         fn: 'cut_basic_plain_cross_lap_joint_on_face_aligned_timbers',
         drawing: drawing('cross-lap'),
-        href: 'https://kumiki.build/docs/reference/joints/workshop/cross/',
       },
     ],
   },
 ];
 
-// Each category's words, in this language, with its data.
+// Each category's words, in this language, with its data. A joint links to its own page (`page` is its id in joints.json).
 const categories = data.map((cat) => {
   const words = s.categories[cat.id as keyof typeof s.categories];
-  return { ...cat, ...words, joints: cat.joints.map((joint, i) => ({ ...joint, name: words.joints[i] })) };
+  return { ...cat, ...words, joints: cat.joints.map((joint, i) => ({
+    ...joint, name: words.joints[i], href: localePath(lang, `/joints/${joint.page}`),
+  })) };
 });
 
 // The catalog: every joint's renders (tools/render_joint_catalog.py), with its tags for the filters.
