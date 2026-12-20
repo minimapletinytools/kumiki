@@ -1152,9 +1152,11 @@ def build_pattern_grid_frame(pattern_list: List[Any], padding: float = 0.5) -> A
         all_footprints.extend(getattr(translated, "footprints", None) or [])
         all_source_joints.extend(getattr(translated, "source_joints", None) or [])
 
-    return Frame(
+    grid = Frame(
         cut_timbers=all_cut_timbers,
         accessories=all_accessories,
         footprints=all_footprints,
         source_joints=all_source_joints if all_source_joints else None,
     )
+    # Taken apart by a proposed plan if any pattern is: each pattern comes apart where it stands.
+    return grid.with_assembly_beta() if any(f.assembly is not None for f in frames) else grid

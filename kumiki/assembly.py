@@ -760,6 +760,19 @@ class _World:
         other.warnings, other._warned = self.warnings, self._warned
         return other
 
+    def groups(self) -> List[FrozenSet[int]]:
+        """Return the members in groups that share no joint with each other."""
+        group: Dict[int, Set[int]] = {key: {key} for key in self.members}
+        for joint in self.joints:
+            keys = [key for key in joint.members.values() if key in group]
+            for key in keys[1:]:
+                first, other = group[keys[0]], group[key]
+                if first is not other:
+                    first |= other
+                    for moved in other:
+                        group[moved] = first
+        return [frozenset(one) for one in {id(one): one for one in group.values()}.values()]
+
     def displace(self, unit: FrozenSet[int], legs: Sequence[_Leg]) -> None:
         """Record that `unit` has moved by `legs`."""
         for direction, amount, _, pivot in legs:
@@ -1464,13 +1477,16 @@ def _movement(key: int, beat: _Beat) -> Optional[MemberMovement]:
 def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequence[FrozenSet[int]],
                  stage_of: Mapping[int, str]) -> Tuple[List[AssemblyStep], List[AssemblyProblem], List[_Path]]:
     in_stage = frozenset().union(*units) if units else frozenset()
-    # With no timber outside the stage holding it, the stage's motion is re-centred on its own members.
-    anchored = any(
-        not world.members[member].is_accessory
-        for key in in_stage for joint in world.joints_of.get(key, ())
-        if world.holds(joint, world.sims[joint], in_stage, world.gone)
-        for member in world.active(joint, world.sims[joint][1], world.gone) - in_stage
-    )
+    # Each group of joined members with no timber outside the stage holding it has its motion
+    # re-centred on its own members in the stage. Groups that share no joint do not move each other.
+    loose = [
+        group & in_stage for group in world.groups() if group & in_stage and not any(
+            not world.members[member].is_accessory
+            for key in group & in_stage for joint in world.joints_of.get(key, ())
+            if world.holds(joint, world.sims[joint], in_stage, world.gone)
+            for member in world.active(joint, world.sims[joint][1], world.gone) - in_stage
+        )
+    ]
     riders: Dict[int, List[int]] = {}
     for member in world.members.values():
         if member.rides_with is not None:
@@ -1525,10 +1541,17 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
     own = {at: _number(entry.min_travel) for at, path in enumerate(stretchable) for entry in stage.units()
            if entry.min_travel is not None and path.gang is None
            and path.unit.intersection(reference_keys(entry.members))}
-    longest = max((path.slides[-1][1] for at, path in enumerate(stretchable) if at not in own), default=0.0)
+    # The longest is of the unit's own group: timbers that share no joint do not set each other's travel.
+    group_of = {key: group for group in world.groups() for key in group}
+    longest_of: Dict[FrozenSet[int], float] = {}
+    for at, path in enumerate(stretchable):
+        if at not in own:
+            group = group_of[next(iter(path.unit))]
+            longest_of[group] = max(longest_of.get(group, 0.0), path.slides[-1][1])
     ganged = max((path.slides[-1][1] for path in stretchable if path.gang is not None), default=0.0)
     for at, path in enumerate(stretchable):
         direction, needed, _, _ = path.slides[-1]
+        longest = longest_of.get(group_of[next(iter(path.unit))], 0.0)
         if at in own:
             path.slides[-1] = (direction, max(own[at], needed), False, None)
         elif path.gang is not None:
@@ -1575,18 +1598,22 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
     steps: List[AssemblyStep] = []
     popped_here = set(pops)
     for beat in beats:
-        if not anchored and in_stage and not any(turn is not None for _, _, turn in beat.values()):
-            moved = [vector for key, (vector, _, _) in beat.items() if key in in_stage]
+        for staged in loose:
+            group = group_of[next(iter(staged))]
+            if any(turn is not None for key, (_, _, turn) in beat.items() if key in group):
+                continue
+            moved = [vector for key, (vector, _, _) in beat.items() if key in staged]
             if moved:
                 mean = _scale3((sum(v[0] for v in moved), sum(v[1] for v in moved), sum(v[2] for v in moved)),
-                               1.0 / len(in_stage))
-                carried = set(in_stage) | popped_here
-                for member in in_stage:
+                               1.0 / len(staged))
+                carried = set(staged) | (popped_here & group)
+                for member in staged:
                     carried.update(riders.get(member, ()))
+                carried.update(key for key in beat if key in group)
                 # Re-centring shares an exact slide among them all, so each share is exact.
-                exact = any(one[1] for one in beat.values())
-                beat = {key: (_add3(beat.get(key, _STILL)[0], _scale3(mean, -1.0)), exact, None)
-                        for key in carried | set(beat)}
+                exact = any(one[1] for key, one in beat.items() if key in group)
+                beat = {**beat, **{key: (_add3(beat.get(key, _STILL)[0], _scale3(mean, -1.0)), exact, None)
+                                   for key in carried}}
         movements = [movement for key, one in sorted(beat.items())
                      if (movement := _movement(key, one)) is not None]
         if movements:
@@ -1631,14 +1658,18 @@ def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJ
             else:
                 break
         else:
-            # The largest timber stays put while anything else can go. Two that part from each
-            # other both go, which spreads them evenly.
-            largest = max(standing, key=lambda member: (_number(member.size), member.key))
-            if largest in able and len(able) > 1:
-                able.remove(largest)
-                if len(standing) == 2:
-                    # Last, so the smaller is the one that turns if they part by a turn.
-                    able.append(largest)
+            # In each group of joined timbers the largest stays put while another of them can go.
+            # Two that part from each other both go, which spreads them evenly.
+            for group in world.groups():
+                held = [member for member in standing if member.key in group]
+                if not held:
+                    continue
+                largest = max(held, key=lambda member: (_number(member.size), member.key))
+                if largest in able and any(member in able for member in held if member is not largest):
+                    able.remove(largest)
+                    if len(held) == 2:
+                        # Last, so the smaller is the one that turns if they part by a turn.
+                        able.append(largest)
         stage = AssemblyStage(name=f"step {len(earlier) + len(stages) + 1}",
                               members=tuple(member.key for member in able))
         stages.append(stage)
