@@ -39,6 +39,8 @@ from .half_blind_tenoned_dadoed_rabbeted_scarf_joint import (
 )
 from .diagonal_keyed_splice_joint import (
     cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers,
+    cut_practice_対角の鍵付き継ぎ_on_aligned_timbers,
+    cut_practice_たいかくのかぎつきつぎ_on_aligned_timbers,
 )
 from .four_face_oblique_scarf_joint import (
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
@@ -128,6 +130,8 @@ __all__ = [
     "cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers",
     "cut_四方いすか継ぎ",
     "cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers",
+    "cut_practice_対角の鍵付き継ぎ_on_aligned_timbers",
+    "cut_practice_たいかくのかぎつきつぎ_on_aligned_timbers",
     "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
     "cut_uniform_finger_splice_joint",
     "cut_plain_butt_splice_joint_on_aligned_timbers",
