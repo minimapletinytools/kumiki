@@ -525,7 +525,7 @@ Here are some typical guidelines:
 
 ## mortise and tenon joint patterns
 
-### tenon sizing
+### sizing 
 
 As a general rule of thumb, the tenon should be 1/3 the width of the face its entering into in the mortise timber. Specifically, the tenon width and the width of wood housing on either side of the mortise hole should be similar in width. 
 
@@ -533,17 +533,25 @@ Thus, when butting a smaller timber into a larger one, you may want to do a "bar
 
 The height (the axis that aligns with the length axis of the mortise timber) should be slightly less than the height or width (depending on orientation) of the tenon timber. Bigger tenons are stronger and making it slightly smaller creates a nice lip on the shoulder that looks nicer. 
 
-### tenon positioning
+For angled mortise and tenons, especially when doing corner braces, by default set `bore_mortise_perpendicular_to_face` to `True`
+
+### positioning
 
 Although tenon position argument is specified in the tenon timber's local coordinates, it is often desireable to position the tenon in the mortise timbers coordinate as the positioning of the mortise hole is more structurally impactful. In general
 
 1. if the tenon timber is roughly in the middle (in both length and width) of the mortise timber, just set the tenon to be located at 0,0 for simplicity
 2. if the tenon is off to the side width wise (as in, in the orthogonal direction to centerline of the mortise timber), locate the tenon to be at the centerline of the mortise timber 
-3. if teh tenon is off to the end of the mortise timber, locate the tenon as far away from the end as possible to prevent the mortise from blowing out at the end
+3. if the tenon is off to the end of the mortise timber, locate the tenon as far away from the end as possible to prevent the mortise from blowing out at the end
 
 If you need to position the mortise from a long face of the mortise timber, you can using measuring.py to locate a distance away from the long face (locate_into_face) on the mortise timber and then mark it onto the tenon timber (mark_plane_from_edge_in_direction) which can then be used to get the relative measurement needed by the joint function.
 
-### double, triple and quadruple mortise and tenon joints
+### peg and wedge positioning
+
+As a rule of thumb, a peg of size X must have at least 1.5*X material in the tenon beyond the peg hole and at least x material between the peg and the shoulder on the mortise timber. e.g. a peg of size 1 inch should be positioned at 1.5" away from the shoulder and the tenon should be at least 3.5" long.
+
+Wedges are usually placed within 1/4 from the outside faces of the tenon. They must always be placed such that the wedge is peprendicular to the grain in the mortise timber such that when you drive in the wedge it pushes in the length direction of mortise timber to avoid splitting it.
+
+### mortise timbers with multiple intersecting tenons
 
 A mortise timber may have several mortise and tenon joints coming into it from different faces. We need to be careful so that the tenon geometry does not intersect in the timber. There are a few ways to deal with this:
 
