@@ -43,7 +43,7 @@ def _maybe_round_timber(timber, use_round_timbers: bool):
     )
 
 
-def make_miter_joint_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_miter_joint_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a basic miter joint example with non-axis-aligned timbers.
     Two timbers meet at their ends with a miter cut, at 67 degrees apart.
@@ -62,10 +62,10 @@ def make_miter_joint_example(position: V3, use_round_timbers=False) -> list[CutT
         timber2_end=arrangement.timber2_end
     )
     joint = cut_plain_miter_joint(miter_arrangement)
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_miter_joint_face_aligned_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_miter_joint_face_aligned_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a miter joint for face-aligned timbers.
     """
@@ -85,10 +85,10 @@ def make_miter_joint_face_aligned_example(position: V3, use_round_timbers=False)
     )
     joint = cut_plain_miter_joint_on_face_aligned_timbers(miter_arrangement)
 
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_miter_joint_3d_angles_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_miter_joint_3d_angles_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Miter joint with timbers at oblique 3D angles.
     """
@@ -125,19 +125,19 @@ def make_miter_joint_3d_angles_example(position: V3, use_round_timbers=False) ->
         timber2_end=TimberEnd.BOTTOM,
     )
     joint = cut_plain_miter_joint(arrangement)
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
 @pattern('corner/plain_miter_joint/cut_plain_miter_joint', name={"en": "Miter", "ja": "留め"}, tags=["main"])
 def cut_plain_miter_joint_pattern() -> Frame:
-    return Frame(cut_timbers=make_miter_joint_example(create_v3(0, 0, 0)), name='Plain Miter Joint')
+    return Frame.from_joints([make_miter_joint_example(create_v3(0, 0, 0))], name='Plain Miter Joint')
 
 
 @pattern('corner/plain_miter_joint/cut_plain_miter_joint_face_aligned', name={"en": "Face-aligned miter", "ja": "面を揃えた留め"})
 def cut_plain_miter_joint_face_aligned_pattern() -> Frame:
-    return Frame(cut_timbers=make_miter_joint_face_aligned_example(create_v3(0, 0, 0)), name='Plain Miter Joint (Face Aligned)')
+    return Frame.from_joints([make_miter_joint_face_aligned_example(create_v3(0, 0, 0))], name='Plain Miter Joint (Face Aligned)')
 
 
 @pattern('corner/plain_miter_joint/cut_plain_miter_joint_3d', name={"en": "Miter in 3D", "ja": "立体的な留め"})
 def cut_plain_miter_joint_3d_pattern() -> Frame:
-    return Frame(cut_timbers=make_miter_joint_3d_angles_example(create_v3(0, 0, 0)), name='Plain Miter Joint (3D)')
+    return Frame.from_joints([make_miter_joint_3d_angles_example(create_v3(0, 0, 0))], name='Plain Miter Joint (3D)')

@@ -311,6 +311,8 @@ class ViewportWire(TypedDict, total=False):
     members: Optional[List[str]]
     ghostOthers: bool
     measurements: List[MeasureWire]
+    # Text set in the view (kumiki.drawings.note.placed_note). The code's only: never saved.
+    notes: List[Dict[str, Any]]
 
 
 class DrawingWire(TypedDict, total=False):
@@ -2608,6 +2610,57 @@ def _viewer_measure_identity(measure: MeasureWire) -> Tuple[Any, str]:
     return (_measure_pair_identity(measure), str(measure.get("measureId") or ""))
 
 
+def _three_d_measurements_entry() -> DrawingWire:
+    """Return the reserved 3D drawing as the file holds it, with no measurements yet."""
+    return DrawingWire(
+        id=THREE_D_MEASUREMENTS_ID,
+        name=THREE_D_MEASUREMENTS_ID,
+        origin=ORIGIN_FILE,
+        page=None,
+        cameraControls=[],
+        viewports=[ViewportWire(id=THREE_D_MEASUREMENTS_VIEWPORT, measurements=[])],
+    )
+
+
+class _FrameMeasurements:
+    """A frame's own 3D measurements and notes (Frame.measurements), read as a code drawing's are."""
+
+    def __init__(self, frame: 'Frame') -> None:
+        # Those with two ends are dimensions; the rest are notes.
+        every = tuple(getattr(frame, "measurements", None) or ())
+        self._measures = tuple(one for one in every if hasattr(one, "anchor_a"))
+        self._notes = tuple(one for one in every if not hasattr(one, "anchor_a"))
+
+    def measurements_by_viewport(self) -> Dict[str, Tuple[Any, ...]]:
+        return {THREE_D_MEASUREMENTS_VIEWPORT: self._measures}
+
+    def notes_by_viewport(self) -> Dict[str, Tuple[Any, ...]]:
+        return {THREE_D_MEASUREMENTS_VIEWPORT: self._notes}
+
+
+def _attach_notes(scene: DrawingWire, declared: Any, frame: 'Frame', in_three_d: bool, analysis: Any = None) -> None:
+    """Attach a code drawing's notes to its viewports, placed in the world. An older kumiki has none."""
+    by_viewport = getattr(declared, "notes_by_viewport", lambda: {})()
+    if not by_viewport:
+        return
+    from kumiki.drawings.note import placed_note
+
+    for viewport in scene.get("viewports") or []:
+        placed = []
+        for note in by_viewport.get(str(viewport.get("id")), ()):
+            try:
+                wire = placed_note(note, frame, in_three_d, **_an(analysis))
+            except ValueError as error:
+                log_warning(str(error))
+                continue
+            if wire is None:
+                log_warning(f"the note {note.text!r} sits at a feature not on the frame's timbers, so it is skipped.")
+                continue
+            placed.append({**wire, "origin": ORIGIN_CODE})
+        if placed:
+            viewport["notes"] = placed
+
+
 def _measurement_slot(
     frame: 'Frame',
     example_path: Optional[Path],
@@ -2620,14 +2673,7 @@ def _measurement_slot(
     target = next((d for d in existing if d["id"] == drawing_id), None)
     if target is None and drawing_id == THREE_D_MEASUREMENTS_ID:
         # The reserved 3D drawing is created on its first measurement.
-        target = DrawingWire(
-            id=THREE_D_MEASUREMENTS_ID,
-            name=THREE_D_MEASUREMENTS_ID,
-            origin=ORIGIN_FILE,
-            page=None,
-            cameraControls=[],
-            viewports=[ViewportWire(id=THREE_D_MEASUREMENTS_VIEWPORT, measurements=[])],
-        )
+        target = _three_d_measurements_entry()
         pending.append(target)
         existing = existing + [target]
     if target is None:
@@ -3036,6 +3082,11 @@ def collect_drawings(
     drawings: List[DrawingWire] = []
     overridden = set()
 
+    # The frame's own 3D measurements are the code's side of the reserved 3D drawing.
+    three_d = _FrameMeasurements(frame) if getattr(frame, "measurements", None) else None
+    if three_d is not None and not any(entry["id"] == THREE_D_MEASUREMENTS_ID for entry in from_file):
+        from_file.append(_three_d_measurements_entry())
+
     for declared in list(getattr(frame, "drawings", None) or []):
         # The layout is always the code's. A file entry that wants a layout of
         # its own is a drawing of its own, which is what keeps adding one
@@ -3051,6 +3102,7 @@ def collect_drawings(
         _attach_measurements(scene, _measurements_by_viewport(declared, override, frame,
                                                               analysis=analysis), scene["name"], frame, turned,
                              analysis=analysis)
+        _attach_notes(scene, declared, frame, False, analysis=analysis)
         drawings.append(scene)
 
     for entry in from_file:
@@ -3071,9 +3123,15 @@ def collect_drawings(
         scene["origin"] = ORIGIN_FILE
         _lay_out_file_drawing(scene)
         turned = _aim_viewports(scene, frame, analysis=analysis)
-        _attach_measurements(scene, _measurements_by_viewport(None, entry, frame,
+        in_code = three_d if entry["id"] == THREE_D_MEASUREMENTS_ID else None
+        if in_code is not None:
+            # Its own viewports, so the code's measurements are not attached to the file's entry.
+            scene["viewports"] = [ViewportWire(**viewport) for viewport in entry.get("viewports") or []]
+        _attach_measurements(scene, _measurements_by_viewport(in_code, entry, frame,
                                                               analysis=analysis), scene["name"], frame, turned,
                              analysis=analysis)
+        if in_code is not None:
+            _attach_notes(scene, in_code, frame, True, analysis=analysis)
         drawings.append(scene)
 
     # Not in the file yet: either the drawing itself is unsaved, or the override
@@ -3366,6 +3424,7 @@ def _savable_drawing(drawing: DrawingWire) -> DrawingWire:
                 entry["id"] = viewport["id"]
         else:
             entry = ViewportWire(**viewport)
+            entry.pop("notes", None)
         entry["measurements"] = kept
         viewports.append(entry)
     # Ones that could not be placed keep their viewport, so they come back if it
@@ -4520,7 +4579,7 @@ def make_ready_event(state: RunnerState) -> ReadyEventWire:
             "get_default_drawing_for_debugging",
             "create_drawing_from_selection",
             "get_drawings", "save_drawings", "add_measurement",
-            "update_measurement", "delete_measurement", "restore_measurement", "feature_highlights",
+            "update_measurement", "delete_measurement", "restore_measurement", "agent_measure", "feature_highlights",
             "get_drawing_lines",
             "set_drawing_layout",
             "save_parameters",
@@ -5801,6 +5860,121 @@ def describe_timber(frame: Any, path: str) -> Dict[str, Any]:
                      "or name, index) for one of several, cut_timber.edge(a, b), cut_timber.corner(edge, face)."}
 
 
+def _agent_feature(frame: Any, end: Any, analysis: Any = None) -> AnchorWire:
+    """Return the feature an agent names, as a measurement's end.
+
+    `end` is {"timber": its path, "feature": a face (top, front, ...) or a name describe_timber lists,
+    "index": which of several}, or a feature path as the viewer's selection gives it.
+    """
+    from kumiki.csg.feature_paths import to_feature_path
+    from kumiki.timber_features import TimberFace
+
+    if not isinstance(end, Mapping):
+        raise ValueError(f"A measurement's end is {{timber, feature}}, got {end!r}")
+    if "csgPath" in end or "a" in end:
+        path = deserialize_feature_path(end)
+        if path is None:
+            raise ValueError(f"Not a feature path: {end!r}")
+        # Written out again, so where it was and what it looked like (a selection's) are left behind.
+        return cast(AnchorWire, serialize_feature_path(path))
+    cuts = {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
+    cut = cuts.get(str(end.get("timber") or ""))
+    if cut is None:
+        raise ValueError(f"No timber at {end.get('timber')!r}. The timbers are: {', '.join(sorted(cuts))}")
+    name = str(end.get("feature") or "")
+    faces = {face.name.lower(): face for face in TimberFace}
+    try:
+        handle = cut.face(faces[name.lower()]) if name.lower() in faces else cut.feature(name, end.get("index"))
+    except (KeyError, ValueError) as error:
+        raise ValueError(f"{cut.timber.ticket.path!r} has no feature {name!r} to measure to: {error}. "
+                         "describe the timber to list its features.") from error
+    path = to_feature_path(handle, frame, **_an(analysis))
+    if path is None:
+        raise ValueError(f"The feature {name!r} of {cut.timber.ticket.path!r} is not on the frame as built")
+    return cast(AnchorWire, serialize_feature_path(path))
+
+
+def agent_measure(ss: SlotState, payload: Mapping[str, Any]) -> Dict[str, Any]:
+    """Add, change or remove a measurement for an agent; return what it measures and the view it is in.
+
+    It is added unsaved, as one made by hand is. With no `drawing` it is the 3D view's; with one it
+    is on that drawing's `viewport`. Adding one for a pair already measured there replaces it, which
+    is how a dimension from the code is given another label or placement.
+    """
+    from kumiki.csg.feature_paths import resolve_feature_path
+    from kumiki.drawings.measure import Measure, MeasurementKind, MeasurementOperation, MeasurementSpace
+
+    frame = ss.frame
+    a, b = (_agent_feature(frame, payload.get(key), analysis=ss.analysis) for key in ("a", "b"))
+    scenes = _slot_drawings(ss)
+    wanted = payload.get("drawing")
+    if wanted in (None, "", "3d"):
+        drawing_id, viewport_id, in_three_d = THREE_D_MEASUREMENTS_ID, THREE_D_MEASUREMENTS_VIEWPORT, True
+    else:
+        drawing = next((one for one in scenes if wanted in (one.get("id"), one.get("name"))
+                        and one.get("id") != THREE_D_MEASUREMENTS_ID), None)
+        if drawing is None:
+            names = sorted(str(one.get("name")) for one in scenes if one.get("id") != THREE_D_MEASUREMENTS_ID)
+            raise ValueError(f"No drawing {wanted!r}. The drawings are: {', '.join(names) or 'none'}")
+        views = [str(view.get("id")) for view in drawing.get("viewports") or []
+                 if view.get("projection") == "orthographic"]
+        viewport_id = str(payload.get("viewport") or (views[0] if len(views) == 1 else ""))
+        if viewport_id not in views:
+            raise ValueError(f"Say which viewport of {drawing.get('name')!r} to measure on: {', '.join(views)}")
+        drawing_id, in_three_d = str(drawing["id"]), False
+
+    measure = MeasureWire(a=a, b=b, measureId=None)
+    if payload.get("remove") is True:
+        removed = delete_measurement(frame, ss.file_path, ss.pending_drawings, drawing_id, viewport_id, measure,
+                                     analysis=ss.analysis)
+        return {"removed": removed is not None, "drawing": drawing_id, "viewport": viewport_id,
+                "scenes": _slot_drawings(ss)}
+
+    asked = payload.get("kind")
+    if asked not in (None, "distance", "angle"):
+        raise ValueError(f"A measurement's kind is 'distance' or 'angle', got {asked!r}")
+    operation = {None: None, "distance": MeasurementOperation.DISTANCE, "angle": MeasurementOperation.ANGLE}[asked]
+    if in_three_d:
+        from kumiki.drawings.kigumi_measuring_helpers import settled_in_three_d
+
+        ends = [resolve_feature_path(cast(Any, deserialize_feature_path(end)), frame, **_an(ss.analysis)) for end in (a, b)]
+        if any(end is None for end in ends):
+            raise ValueError("One of the features is not on the frame as built")
+        kind = None if operation is None else MeasurementKind(operation, MeasurementSpace.THREE_D)
+        settled = settled_in_three_d(Measure(cast(Any, ends[0]), cast(Any, ends[1]), kind=kind), **_an(ss.analysis))
+        measure["kind"] = cast(Any, settled.kind).as_wire()
+        measure["plane"] = cast(Any, settled.plane).as_wire()
+    else:
+        # A dimension already there for the pair is the one meant: an override matches it on its kind and id.
+        pair = _measure_pair_identity(measure)
+        there = next((one for scene in scenes if scene.get("id") == drawing_id
+                      for view in scene.get("viewports") or [] if view.get("id") == viewport_id
+                      for one in view.get("measurements") or [] if _measure_pair_identity(one) == pair), None)
+        if there is not None:
+            measure["measureId"] = there.get("measureId")
+            measure["kind"] = there.get("kind")
+        if operation is not None:
+            measure["kind"] = cast(MeasureKindWire, MeasurementKind(operation, MeasurementSpace.PROJECTED).as_wire())
+    if isinstance(payload.get("label"), str):
+        measure["label"] = payload["label"]
+    placement = payload.get("placement")
+    if isinstance(placement, Mapping) and isinstance(placement.get("offset"), (int, float)):
+        measure["placement"] = cast(PlacementWire, {"offset": float(placement["offset"]),
+                                                    **({"along": float(placement["along"])}
+                                                       if isinstance(placement.get("along"), (int, float)) else {})})
+    add_measurement(frame, ss.file_path, ss.pending_drawings, drawing_id, viewport_id, measure, analysis=ss.analysis)
+
+    scenes = _slot_drawings(ss)
+    pair = _measure_pair_identity(measure)
+    shown = next((one for scene in scenes if scene.get("id") == drawing_id
+                  for view in scene.get("viewports") or [] if view.get("id") == viewport_id
+                  for one in view.get("measurements") or [] if _measure_pair_identity(one) == pair), None)
+    settled_wire = (shown or {}).get("settled") or {}
+    return {"value": settled_wire.get("value"), "kind": settled_wire.get("kind"), "reason": settled_wire.get("reason"),
+            "unresolved": (shown or {}).get("unresolved"), "drawing": drawing_id, "viewport": viewport_id,
+            "scenes": scenes}
+
+
 EXTRA_ACCESSORY_KEY_PREFIX = "accessory:extra#"
 
 
@@ -6071,6 +6245,10 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
         }), False
+
+    if command == "agent_measure":
+        ss = _resolve_slot(state, payload)
+        return state, make_success_response(request_id, command, agent_measure(ss, payload)), False
 
     if command == "update_measurement":
         ss = _resolve_slot(state, payload)

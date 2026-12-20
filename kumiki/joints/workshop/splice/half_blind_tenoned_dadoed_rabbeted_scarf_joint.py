@@ -283,11 +283,11 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         },
         ticket=JointTicket(joint_type="half_blind_tenoned_dadoed_rabbeted_scarf"),
         jointAccessories={"peg": peg},
-        # With the peg out, timber2 slides along the scarf until the tongues clear the dadoes, then
-        # leaves sideways, either way.
+        # With the peg out, timber2 slides along the scarf until it has gone dado_depth along the
+        # timbers and the tongues clear the dadoes. Then it leaves sideways, either way, or off the scarf.
         assembly=assembly_in_slides(timber1.ticket.path, timber1, timber2.ticket.path, [
-            (disassembly_direction, DD),
-            [(front_face_dir, depth_size), (-front_face_dir, depth_size)],
+            (disassembly_direction, DD / cos_scarf_angle),
+            [(front_face_dir, depth_size), (-front_face_dir, depth_size), (v_dir, H)],
         ], {"peg": peg}),
     ))
 

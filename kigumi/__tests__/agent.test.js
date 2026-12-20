@@ -4,7 +4,7 @@ const path = require('path');
 
 const { createPanelDirectory } = require('../agent/panel-directory');
 const { createKigumiTools } = require('../agent/tools');
-const { viewFrames, checkFrameTool, describeTool, describeFrameTool, drawingsTool } = require('../agent/frames');
+const { viewFrames, checkFrameTool, describeTool, describeFrameTool, drawingsTool, measureTool } = require('../agent/frames');
 const { sharedTools, agentTools, viewHost } = require('../agent/agent');
 const { startMcpHttpServer } = require('../agent/mcp-http');
 const { MCP_CLIENTS, mcpSetupText } = require('../agent/mcp-setup');
@@ -154,6 +154,31 @@ describe('the tools', () => {
         expect(ran).toEqual([['kigumi.automationDrawings', { filePath: '/p/a.py', open: 'West Foot' }]]);
 
         expect(textOf(await tool.run({ file_path: '/etc/evil.py' }))).toMatchObject({ ok: false, reason: 'outside-project' });
+    });
+
+    test('measure passes the two ends and the rest to the view showing the frame, opening one first if none does', async () => {
+        const ran = [];
+        let shown = [];
+        const panels = { list: () => shown.map((filePath) => ({ kind: 'viewer', filePath })) };
+        const tool = measureTool(viewFrames({ panels, files: { resolve: (file) => (file.startsWith('/p/') ? file : null) }, run: async (id, args) => {
+            ran.push([id, args]);
+            if (id === 'kigumi.automationOpenFileInViewer') return { ok: true, filePath: args.filePath };
+            if (id === 'kigumi.automationMeasure') return { ok: true, value: { unit: 'length', value: 2.4 } };
+            return { ok: true, entries: [] };
+        } }));
+        const ends = { a: { timber: 'Left Post', feature: 'left' }, b: { timber: 'Right Post', feature: 'right' } };
+
+        expect(tool.effect).toBe('run');
+        expect(textOf(await tool.run({ file_path: '/p/a.py', ...ends })).value).toEqual({ unit: 'length', value: 2.4 });
+        expect(ran.map(([id]) => id)).toEqual(['kigumi.automationOpenFileInViewer', 'kigumi.automationBuildReport', 'kigumi.automationMeasure']);
+
+        ran.length = 0;
+        shown = ['/p/a.py'];
+        await tool.run({ ...ends, drawing: 'Plan', viewport: 'Plan', label: 'span {value}', placement: { offset: 0.05 } });
+        expect(ran).toEqual([['kigumi.automationMeasure',
+            { ...ends, drawing: 'Plan', viewport: 'Plan', label: 'span {value}', placement: { offset: 0.05 }, filePath: undefined }]]);
+
+        expect(textOf(await tool.run({ file_path: '/etc/evil.py', ...ends }))).toMatchObject({ ok: false, reason: 'outside-project' });
     });
 
     test('check_frame takes a file in the project, relative or absolute, and refuses one outside', async () => {

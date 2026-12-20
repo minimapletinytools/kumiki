@@ -30,7 +30,7 @@ def _maybe_round_timber(timber, use_round_timbers: bool):
     )
 
 
-def make_house_joint_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_house_joint_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a housed joint (housing / dado joint).
     One timber (housing timber) gets a rectangular groove cut into it,
@@ -70,10 +70,10 @@ def make_house_joint_example(position: V3, use_round_timbers=False) -> list[CutT
     )
     joint = cut_plain_cross_lap_house_joint(house_arrangement)
 
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_cross_lap_joint_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_cross_lap_joint_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a cross lap joint where two timbers cross each other.
     Each timber has a relief cut halfway through (cut_ratio=0.5) so they fit together flush.
@@ -108,17 +108,17 @@ def make_cross_lap_joint_example(position: V3, use_round_timbers=False) -> list[
         cut_ratio=scalar(1, 2),
     )
 
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
 @pattern('cross/cut_plain_cross_lap_house_joint', name={"en": "Cross lap housing", "ja": "渡り腮"}, tags=["main"])
 def cut_plain_cross_lap_house_joint_pattern() -> Frame:
-    return Frame(cut_timbers=make_house_joint_example(create_v3(0, 0, 0)), name='Plain Cross Lap House Joint')
+    return Frame.from_joints([make_house_joint_example(create_v3(0, 0, 0))], name='Plain Cross Lap House Joint')
 
 
 @pattern('cross/cut_plain_cross_lap_joint', name={"en": "Cross lap joint", "ja": "相欠き（十字）"})
 def cut_plain_cross_lap_joint_pattern() -> Frame:
-    return Frame(cut_timbers=make_cross_lap_joint_example(create_v3(0, 0, 0)), name='Plain Cross Lap Joint')
+    return Frame.from_joints([make_cross_lap_joint_example(create_v3(0, 0, 0))], name='Plain Cross Lap Joint')
 
 
 MOUTHS = kiwari(

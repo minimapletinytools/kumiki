@@ -10,6 +10,7 @@
  *   describe(file, timber) where its timbers are (frame-description.js describeFrame), or with `timber` that
  *                  timber's faces and joints and the features they name; or { ok: false, … }; optional
  *   drawings(file, open) a view's drawings, after going to `open`; the active view's with no file; optional
+ *   measure(file, request) add, change or remove a measurement in a view, unsaved; optional
  * check and rebuild resolve to a build report: { ok, error, entries: [{ level, message }] }. A file is
  * relative to the project folder or absolute; check refuses one outside the project and the folders
  * the agent may read.
@@ -60,6 +61,18 @@ function viewFrames({ panels, run, files }) {
                 }
             }
             return run('kigumi.automationDrawings', { filePath: target || undefined, open });
+        },
+        async measure(file, request) {
+            let target = null;
+            if (file) {
+                target = resolved(file);
+                if (!target) return { ok: false, reason: 'outside-project', filePath: file };
+                if (!this.shows(target)) {
+                    const built = await this.check(target);
+                    if (built && built.reason) return built;
+                }
+            }
+            return run('kigumi.automationMeasure', { ...request, filePath: target || undefined });
         },
         rebuild(file) {
             return Promise.resolve(run('kigumi.automationBuildReport', { filePath: file, reason: 'agent edit' }))
@@ -137,4 +150,43 @@ function drawingsTool(frames) {
     };
 }
 
-module.exports = { viewFrames, checkFrameTool, describeTool, describeFrameTool, drawingsTool };
+/** One end of a measurement: a timber's face or a feature `describe` lists, or a feature path from a selection. */
+const END = z.union([
+    z.object({
+        timber: z.string().describe('The timber\'s name (its path), as describe_frame lists it.'),
+        feature: z.string().describe('A face (top, bottom, front, back, left, right) or a feature name describe lists for the timber.'),
+        index: z.number().int().optional().describe('Which one, when the timber has several features of that name.'),
+    }),
+    z.object({}).passthrough().describe('A feature path, as get_selection_history gives a selected feature.'),
+]);
+
+/** The measure tool over `frames`: a measurement shown in a view, not saved. */
+function measureTool(frames) {
+    return {
+        name: 'measure',
+        description: 'Measure between two features of a frame and show the dimension in its view: the 3D view, or with '
+            + 'drawing and viewport a view of a drawing. Returns the value. The measurement is not saved and is gone when '
+            + 'the view is rebuilt from a changed file, so use it to answer a question ("how far apart are the posts?") '
+            + 'or to try a placement. A measurement that should stay part of the design goes in the frame\'s code: '
+            + 'Measure(...) in a Drawing, or frame.with_measurements([...]) for the 3D view. Measuring a pair already '
+            + 'measured there replaces it, so a label or placement changes a dimension the code declares. remove takes it away.',
+        shape: {
+            file_path: z.string().optional().describe('A .py frame file: relative to the project folder, or absolute inside it. Defaults to the active view\'s.'),
+            a: END,
+            b: END,
+            kind: z.enum(['distance', 'angle']).optional().describe('Defaults to a distance where the two admit one, else an angle.'),
+            label: z.string().optional().describe('The dimension\'s text; {value} is replaced by the measurement.'),
+            drawing: z.string().optional().describe('A drawing\'s name or id. Leave out for the 3D view.'),
+            viewport: z.string().optional().describe('The drawing\'s view to measure on, by name ("Front"). Needed when it has more than one flat view.'),
+            placement: z.object({
+                offset: z.number().describe('How far the dimension line sits from the work, in metres; negative for the other side.'),
+                along: z.number().optional().describe('How far the text is slid along the line, in metres.'),
+            }).optional(),
+            remove: z.boolean().optional().describe('Take the measurement of this pair away instead.'),
+        },
+        effect: 'run',
+        run: async ({ file_path: filePath, ...request }) => [{ type: 'text', text: JSON.stringify(await frames.measure(filePath, request), null, 2) }],
+    };
+}
+
+module.exports = { viewFrames, checkFrameTool, describeTool, describeFrameTool, drawingsTool, measureTool };

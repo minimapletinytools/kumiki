@@ -14,6 +14,35 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
   `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`.
+- `Frame.with_measurements([Measure(...), ...])`: measurements for the 3D view, written in the frame's code and held in
+  `Frame.measurements`. A measurement with no kind is a distance where its two features admit one, else an angle; one with no
+  plane takes the plane they leave least open.
+- `Note(text, anchor, offset, font_size, box_size, plane)`: a measurement that is only text, at a feature or a point. It goes
+  where a `Measure` does: in a drawing's `measurements` by viewport, set flat on the sheet in the sheet's sizes, or in
+  `Frame.with_measurements([...])`, laid in the 3D view in its `plane` (the floor, `FLOOR_PLANE`, if it names none) in the
+  world's sizes. Text wraps at the box's width and stops at its height. `Measure`, `Note` and `FeatureLabel` are all
+  `Measurement`s.
+
+#### Changed
+- Every joint pattern is a frame with a proposed assembly (`with_assembly_beta()`), so Kigumi can take it apart. The plain
+  butt, tongue and fork, plain miter, cross lap and butt splice patterns keep their joints for it.
+- Mitered and keyed lap: the two timbers part straight off the miter face, each moving the same.
+
+#### Fixed
+- Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`) slides along the scarf until it has gone
+  `dado_depth` along the timbers, then leaves sideways, either way, or off the scarf.
+- A slide that must go an exact distance stays exact for both timbers when a lone joint's two timbers share it. One of the
+  two was stretched by the viewer's spacing before.
+
+### kigumi
+
+#### Added
+- The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
+- Agent tool `measure`: measures between two features (a timber's face, a feature `describe` lists, or a selected feature)
+  and draws the dimension in the 3D view or a drawing's view, returning the value. It is not saved. Measuring a pair again
+  replaces it, which gives a dimension from the code another label or placement; `remove` takes one away.
+- Notes (`Note`) are drawn in a drawing's views and, lying in their planes, in the 3D view. They are drawn over the frame, not
+  hidden behind it, and cannot be made or moved by hand.
 
 ### kigumi
 

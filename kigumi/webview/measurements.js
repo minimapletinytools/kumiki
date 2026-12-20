@@ -671,7 +671,43 @@ function formatMeasureLabel(label, value) {
     return label == null ? value : label.replaceAll('{value}', () => value);
 }
 
+/** A note is drawn this tall, in pixels, and scaled to its size. */
+const NOTE_FONT_PX = 100;
+/** A note's line spacing, in text heights. */
+const NOTE_LINE_HEIGHT = 1.25;
+/** How wide a letter is taken to be when wrapping, in text heights. */
+const NOTE_LETTER_WIDTH = 0.55;
+
+/**
+ * The lines a note's text is set in: as written without a box, else wrapped at the box's width
+ * (a word longer than a line is kept whole) and cut off at its height.
+ */
+function noteLines(text, fontSize, boxSize) {
+    const written = String(text).split('\n');
+    if (!boxSize) {
+        return written;
+    }
+    const perLine = Math.max(1, Math.floor(boxSize[0] / (NOTE_LETTER_WIDTH * fontSize)));
+    const lines = [];
+    for (const paragraph of written) {
+        let line = '';
+        for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+            if (line && line.length + 1 + word.length > perLine) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = line ? `${line} ${word}` : word;
+            }
+        }
+        lines.push(line);
+    }
+    return lines.slice(0, Math.max(1, Math.floor(boxSize[1] / (NOTE_LINE_HEIGHT * fontSize))));
+}
+
 const KigumiMeasurements = {
+    noteLines,
+    NOTE_FONT_PX,
+    NOTE_LINE_HEIGHT,
     formatMeasureLabel,
     BROKEN_REASONS,
     isBroken,
@@ -700,4 +736,4 @@ const KigumiMeasurements = {
     DEGENERATE_PIXELS,
 };
 
-export { formatMeasureLabel, BROKEN_REASONS, isBroken, DELETED_ORIGIN, isDeleted, measurementKey, offsetForPointer, alongForPointer, slideRange, slidePlacementForPointer, phantomSegment, anchorReference, normalizeKind, measureSpace, kindName, kindWire, hasDirection, measurementStatus, settledStatus, planeMatchesView, PLANE_MATCH_EPSILON, dimensionLayout, angleLayout, angleArcPoints, angleLabelPoint, DEGENERATE_PIXELS };
+export { noteLines, NOTE_FONT_PX, NOTE_LINE_HEIGHT, formatMeasureLabel, BROKEN_REASONS, isBroken, DELETED_ORIGIN, isDeleted, measurementKey, offsetForPointer, alongForPointer, slideRange, slidePlacementForPointer, phantomSegment, anchorReference, normalizeKind, measureSpace, kindName, kindWire, hasDirection, measurementStatus, settledStatus, planeMatchesView, PLANE_MATCH_EPSILON, dimensionLayout, angleLayout, angleArcPoints, angleLabelPoint, DEGENERATE_PIXELS };

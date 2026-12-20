@@ -25,7 +25,7 @@ PatternLambda = Callable[..., Union[Frame, CutCSG]]
 def make_pattern_from_joint(joint_func: Callable[..., Joint]) -> PatternLambda:
     """
     Convert a joint function (no args, returns a joint with cut_timbers and jointAccessories)
-    to a pattern lambda that accepts center and returns a Frame with all timbers and
+    to a pattern lambda that accepts center and returns a Frame, with a proposed assembly, with all timbers and
     accessories translated by center.
     """
     def pattern_lambda(center: V3, kiwari: Optional[Kiwari] = None) -> Frame:
@@ -95,7 +95,8 @@ def make_pattern_from_joint(joint_func: Callable[..., Joint]) -> PatternLambda:
             accessories=translated_accessories,
             source_joints=[translated_joint],
             kiwari=kiwari,
-        )
+        # A joint pattern is taken apart by a proposed plan.
+        ).with_assembly_beta()
 
     return pattern_lambda
 
@@ -160,12 +161,14 @@ def make_pattern_from_frame(frame_func: Callable[..., Frame]) -> PatternLambda:
                 else:
                     translated_accessories.append(accessory)
 
+        # The joints are kept as cut, for the assembly: its own plan, or a proposed one.
         return Frame(
             cut_timbers=translated_timbers,
             accessories=translated_accessories,
             name=frame.name,
             kiwari=kiwari if kiwari is not None else frame.kiwari,
-        )
+            source_joints=frame.source_joints,
+        ).with_assembly_beta(frame.assembly)
 
     return pattern_lambda
 

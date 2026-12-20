@@ -43,7 +43,7 @@ def _maybe_round_timber(timber, use_round_timbers: bool):
     )
 
 
-def make_tongue_and_fork_butt_joint_90_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_tongue_and_fork_butt_joint_90_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a tongue-and-fork butt joint at 90 degrees using canonical butt joint timbers.
     """
@@ -52,10 +52,10 @@ def make_tongue_and_fork_butt_joint_90_example(position: V3, use_round_timbers=F
         timber_config=_maybe_round_timber_config(use_round_timbers),
     )
     joint = cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers(arrangement, shoulder_inset = inches(1))
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_tongue_and_fork_butt_joint_angled_inset_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_tongue_and_fork_butt_joint_angled_inset_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a tongue-and-fork butt joint at 138 degrees.
     The butt (tongue) timber approaches the receiving (fork) timber at an angle.
@@ -90,10 +90,10 @@ def make_tongue_and_fork_butt_joint_angled_inset_example(position: V3, use_round
         butt_timber_end=TimberEnd.BOTTOM,
     )
     joint = cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers(arrangement, shoulder_inset = inches(1))
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_tongue_and_fork_butt_joint_angled_example(position: V3, use_round_timbers=False, shoulder_inset=scalar(0)) -> list[CutTimber]:
+def make_tongue_and_fork_butt_joint_angled_example(position: V3, use_round_timbers=False, shoulder_inset=scalar(0)) -> Joint:
     """
     Create a tongue-and-fork butt joint at 138 degrees, shoulder flush with the receiving
     (fork) timber's entry face (no inset).
@@ -128,13 +128,13 @@ def make_tongue_and_fork_butt_joint_angled_example(position: V3, use_round_timbe
         butt_timber_end=TimberEnd.BOTTOM,
     )
     joint = cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers(arrangement, shoulder_inset=shoulder_inset)
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
 @pattern('butt/tongue_and_fork/tongue_and_fork_butt_joint_90', name={"en": "At 90°", "ja": "90°"}, tags=["main"], kiwari=ROUND_STOCK)
 def tongue_and_fork_butt_joint_90_pattern(k: Optional[Kiwari] = None) -> Frame:
     on_round = ROUND_STOCK.resolve(k).flag("round_timbers")
-    return Frame(cut_timbers=make_tongue_and_fork_butt_joint_90_example(create_v3(0, 0, 0), use_round_timbers=on_round), name="Tongue and Fork Butt Joint 90°")
+    return Frame.from_joints([make_tongue_and_fork_butt_joint_90_example(create_v3(0, 0, 0), use_round_timbers=on_round)], name="Tongue and Fork Butt Joint 90°")
 
 
 ANGLED_OPTIONS = kiwari(
@@ -146,9 +146,9 @@ ANGLED_OPTIONS = kiwari(
 @pattern('butt/tongue_and_fork/tongue_and_fork_butt_joint_angled', name={"en": "Angled", "ja": "斜め"}, kiwari=ANGLED_OPTIONS)
 def tongue_and_fork_butt_joint_angled_pattern(k: Optional[Kiwari] = None) -> Frame:
     on_round = ANGLED_OPTIONS.resolve(k).flag("round_timbers")
-    return Frame(cut_timbers=make_tongue_and_fork_butt_joint_angled_example(create_v3(0, 0, 0), use_round_timbers=on_round, shoulder_inset=ANGLED_OPTIONS.resolve(k).length("shoulder_inset")), name="Tongue and Fork Butt Joint (Angled)")
+    return Frame.from_joints([make_tongue_and_fork_butt_joint_angled_example(create_v3(0, 0, 0), use_round_timbers=on_round, shoulder_inset=ANGLED_OPTIONS.resolve(k).length("shoulder_inset"))], name="Tongue and Fork Butt Joint (Angled)")
 
 
 def tongue_and_fork_butt_joint_angled_inset_pattern(k: Optional[Kiwari] = None) -> Frame:
     on_round = ROUND_STOCK.resolve(k).flag("round_timbers")
-    return Frame(cut_timbers=make_tongue_and_fork_butt_joint_angled_inset_example(create_v3(0, 0, 0), use_round_timbers=on_round), name="Tongue and Fork Butt Joint (Angled + Inset)")
+    return Frame.from_joints([make_tongue_and_fork_butt_joint_angled_inset_example(create_v3(0, 0, 0), use_round_timbers=on_round)], name="Tongue and Fork Butt Joint (Angled + Inset)")
