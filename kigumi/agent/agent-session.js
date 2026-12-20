@@ -10,7 +10,7 @@
  *                   agent:toolResult {id, isError, text}, agent:toolImages {id, before, after},
  *                   agent:notice {text, key?, params?}, agent:context {tokens, window},
  *                   agent:permission {requestId, toolName, input}, agent:done {isError, error?, costUsd?},
- *                   agent:error {message, key?, params?}, agent:conversations {items, current}, agent:replay {events},
+ *                   agent:error {message, key?, params?}, agent:replay {events},
  *                   agent:checkpoint {turn, files}, agent:restored {turn}, agent:restoreConflict {turn, files},
  *                   agent:queued {id, text}, agent:dequeued {id}, agent:userMessage {text, images, about?, pictures?},
  *                   agent:todos {items}, agent:files {files}, agent:mcp {state}
@@ -61,7 +61,7 @@ const HANDLERS = {
     'agent:ready'() {
         this.postState();
         if (this.mcp) this.postMcp();
-        // The panel (re)loaded: show what it had, or, the first time, the latest conversation.
+        // The panel (re)loaded: show what it had, or, the first time, the project's saved session.
         if (this.conversation.log.length) {
             this.postRaw({ type: 'agent:replay', events: this.conversation.render() });
         } else if (!this.restored) {
@@ -81,9 +81,8 @@ const HANDLERS = {
     'agent:stop'() {
         this.stop();
     },
-    'agent:clear'() {
-        this.stop();
-        this.startConversation();
+    'agent:resetSession'() {
+        this.resetSession();
     },
     'agent:unqueue'({ id }) {
         this.queue = this.queue.filter((queued) => queued.id !== id);
@@ -114,25 +113,10 @@ const HANDLERS = {
         this._tryStore(() => this.conversations.clear());
         this.startConversation();
         this.postRaw({ type: 'agent:replay', events: [] });
-        this.postConversations();
         this.postState();
     },
     'agent:listFiles'() {
         void this._listFiles().then((files) => this.postRaw({ type: 'agent:files', files }));
-    },
-    'agent:listConversations'() {
-        this.postConversations();
-    },
-    'agent:openConversation'({ id }) {
-        if (!this.busy) this.openConversation(id);
-    },
-    'agent:deleteConversation'({ id }) {
-        if (this._project()) this.conversations.remove(this._project(), id);
-        if (this.conversation.id === id) {
-            this.stop();
-            this.startConversation();
-        }
-        this.postConversations();
     },
     'agent:signIn'({ provider }) {
         if (!this.account) return;
@@ -314,12 +298,18 @@ class AgentSession {
         this.postRaw({ type: 'agent:replay', events: this.conversation.render() });
     }
 
-    postConversations() {
-        this.postRaw({
-            type: 'agent:conversations',
-            items: this._project() ? this.conversations.list(this._project()) : [],
-            current: this.conversation.id,
-        });
+    /** Stop, delete everything saved of the project's session, and start an empty one. */
+    resetSession() {
+        this.stop();
+        const project = this._project();
+        if (project) {
+            this._tryStore(() => {
+                for (const { id } of this.conversations.list(project)) this.conversations.remove(project, id);
+            });
+        }
+        this.startConversation();
+        this.postRaw({ type: 'agent:replay', events: [] });
+        this.postState();
     }
 
     _saveConversation(conversation, firstText) {
