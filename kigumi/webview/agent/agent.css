@@ -657,10 +657,8 @@ body.agent-off .agent-off-note {
 }
 body.agent-off .agent-messages,
 body.agent-off .agent-footer,
-body.agent-off .history-menu,
 body.agent-off #model-select,
-body.agent-off #btn-history,
-body.agent-off #btn-clear {
+body.agent-off #btn-reset {
     display: none;
 }
 
@@ -738,66 +736,6 @@ body.agent-off #btn-clear {
 
 .context-meter.is-high {
     color: var(--ka-error);
-}
-
-.history-menu {
-    max-height: 50%;
-    overflow-y: auto;
-    border-bottom: 1px solid var(--ka-border);
-    background: var(--ka-chrome-bg);
-    font-size: 12px;
-}
-
-.history-menu[hidden] {
-    display: none;
-}
-
-.history-item {
-    display: flex;
-    align-items: center;
-}
-
-.history-item.is-current .history-title {
-    font-weight: 600;
-}
-
-.history-open {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 6px 12px;
-    background: none;
-    border: none;
-    color: var(--ka-fg);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.history-open:hover {
-    background: var(--ka-hover);
-}
-
-.history-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.history-when {
-    color: var(--ka-muted);
-    white-space: nowrap;
-}
-
-.history-delete {
-    margin-right: 8px;
-}
-
-.history-empty {
-    padding: 8px 12px;
-    color: var(--ka-muted);
 }
 
 /* Markdown in replies (markdown.js) */
@@ -1350,7 +1288,6 @@ body.is-phone .phone-collapse {
 /* Folded: only the text box, or the bar that opens the sheet while the agent is off. */
 body.is-phone:not(.is-sheet-open) .agent-header,
 body.is-phone:not(.is-sheet-open) .settings-row,
-body.is-phone:not(.is-sheet-open) .history-menu,
 body.is-phone:not(.is-sheet-open) .bypass-banner,
 body.is-phone:not(.is-sheet-open) .agent-off-note,
 body.is-phone:not(.is-sheet-open) .messages-wrap,

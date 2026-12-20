@@ -61,9 +61,13 @@ const canRun = typeof electron === 'string' && fs.existsSync(electron) && (proce
         expect(result.off).toEqual({ settings: true, chat: false, note: true });
     });
 
-    test('history, new conversation, and stop while busy each ask the session', () => {
-        expect(result.history).toEqual({ type: 'agent:listConversations' });
-        expect(result.clear).toEqual({ type: 'agent:clear' });
+    test('resetting the session warns first and asks only when confirmed; stop while busy asks the session', () => {
+        expect(result.oldButtons).toBe(false);
+        expect(result.resetRefused).toBe(0);
+        // The page has few strings here, so the warning shows as its key.
+        expect(result.resetWarning).toBe('agent.reset.confirm');
+        expect(require('../i18n/locales/en.json')['agent.reset.confirm']).toMatch(/permanently destroys/);
+        expect(result.reset).toEqual({ type: 'agent:resetSession' });
         expect(result.stop).toEqual({ type: 'agent:stop' });
     });
 

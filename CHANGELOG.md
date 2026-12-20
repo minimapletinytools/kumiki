@@ -15,6 +15,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
   `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`.
 
+### kigumi
+
+#### Changed
+- Agent panel: one session per project. The new conversation button and the list of past conversations are gone. A reset button
+  in the header deletes the session, after a warning that this permanently destroys the agent's context.
+
 ## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
 
 ### kumiki
