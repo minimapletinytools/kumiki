@@ -19,8 +19,7 @@
             <span class="agent-title"><span class="codicon codicon-sparkle"></span> <span data-i18n="agent.title">Agent</span></span>
             <div class="agent-actions">
                 <select id="model-select" class="model-select" title="Model" data-i18n-title="agent.model"></select>
-                <button id="btn-history" class="icon-btn" title="Past conversations" data-i18n-title="agent.history"><span class="codicon codicon-history"></span></button>
-                <button id="btn-clear" class="icon-btn" title="New conversation" data-i18n-title="agent.new"><span class="codicon codicon-add"></span></button>
+                <button id="btn-reset" class="icon-btn" title="Reset session" data-i18n-title="agent.reset"><span class="codicon codicon-debug-restart"></span></button>
             </div>
         </header>
 
@@ -76,9 +75,6 @@
                 <button id="settings-collapse" class="settings-collapse" type="button"><span data-i18n="agent.settings.collapse">Collapse</span> <span class="codicon codicon-chevron-up"></span></button>
             </div>
         </section>
-        <div id="history-menu" class="history-menu" hidden>
-            <div id="history-list"></div>
-        </div>
         <div id="bypass-banner" class="bypass-banner" hidden>Not asking before changes</div>
         <div class="agent-off-note" data-i18n="agent.off">The built-in agent is off. Turn it on in MCP and agent settings, above.</div>
         <div class="messages-wrap">
