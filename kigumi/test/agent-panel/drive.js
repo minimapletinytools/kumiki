@@ -114,12 +114,12 @@ app.whenReady().then(async () => {
         result.clearConversations = await posted('agent:clearConversations', from);
 
         from = await count();
-        await run('document.getElementById("btn-history").click()');
-        result.history = await posted('agent:listConversations', from);
-
-        from = await count();
-        await run('document.getElementById("btn-clear").click()');
-        result.clear = await posted('agent:clear', from);
+        await run(`(() => { window.confirm = () => false; document.getElementById('btn-reset').click(); })()`);
+        result.resetRefused = (await count()) - from;
+        await run(`(() => { window.confirm = (text) => { window.__resetWarning = text; return true; }; document.getElementById('btn-reset').click(); })()`);
+        result.reset = await posted('agent:resetSession', from);
+        result.resetWarning = await run('window.__resetWarning');
+        result.oldButtons = await run('Boolean(document.getElementById("btn-history") || document.getElementById("btn-clear") || document.getElementById("history-menu"))');
 
         await send({ type: 'agent:replay', events: [
             { type: 'agent:userMessage', text: 'a sawhorse please', images: 0 },

@@ -1,16 +1,8 @@
 // The panel's settings row (Agent Settings and MCP: the MCP server, the built-in agent on or off,
 // how freely it changes things, tools always allowed, the longest step, opening at startup, the key,
-// how long past conversations are kept), past conversations, the banner saying plan mode is on, and
+// how long the saved session is kept), the banner saying plan mode is on, and
 // the permission menu under the box.
 import { t } from './i18n.js';
-
-function ago(time) {
-    const minutes = Math.round((Date.now() - new Date(time).getTime()) / 60000);
-    if (minutes < 1) return t('agent.ago.now');
-    if (minutes < 60) return t('agent.ago.minutes', { minutes });
-    if (minutes < 60 * 24) return t('agent.ago.hours', { hours: Math.round(minutes / 60) });
-    return new Date(time).toLocaleDateString();
-}
 
 function size(bytes) {
     if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -24,7 +16,7 @@ export class Menus {
     /** `saved` and `save` keep whether the settings row is open, across reloads. */
     constructor(elements, { post, saved = {}, save = () => {} }) {
         Object.assign(this, elements, { post, save });
-        const { settingsToggle, settingsCollapse, historyButton, historyMenu, startupToggle, outputLimit, retention, keyInput,
+        const { settingsToggle, settingsCollapse, startupToggle, outputLimit, retention, keyInput,
             mcpToggle, agentToggle, clearButton, permissionSelect } = elements;
         this.modeRadios = [...this.settingsMenu.querySelectorAll('input[name="permission-mode"]')];
         this.allowedTools = [];
@@ -40,10 +32,6 @@ export class Menus {
         settingsCollapse.addEventListener('click', () => {
             setOpen(false);
             settingsToggle.scrollIntoView({ block: 'nearest' });
-        });
-        historyButton.addEventListener('click', () => {
-            historyMenu.hidden = !historyMenu.hidden;
-            if (!historyMenu.hidden) post({ type: 'agent:listConversations' });
         });
         const setSetting = (key, value) => post({ type: 'agent:setSetting', key, value });
         for (const radio of this.modeRadios) radio.addEventListener('change', () => setSetting('agent.permissionMode', radio.value));
@@ -82,10 +70,6 @@ export class Menus {
         chevron.classList.toggle('codicon-chevron-right', !open);
     }
 
-    closeHistory() {
-        this.historyMenu.hidden = true;
-    }
-
     showSettings(settings, conversationBytes) {
         this.agentOn = settings['agent.enabled'] === true;
         document.body.classList.toggle('agent-off', !this.agentOn);
@@ -94,7 +78,6 @@ export class Menus {
         this.mcpPromptsToggle.checked = settings['mcp.prompts'] === true;
         this.showMcpPrompts();
         this.agentSettings.hidden = !this.agentOn;
-        if (!this.agentOn) this.closeHistory();
         this.showRow();
         const mode = settings['agent.permissionMode'] || 'auto';
         for (const radio of this.modeRadios) radio.checked = radio.value === mode;
@@ -184,24 +167,4 @@ export class Menus {
         this.mcpDetails.replaceChildren(serving, all, el('div', 'settings-hint-block', t('agent.mcp.copyFor')), setups, next, agents);
     }
 
-    showConversations({ items = [], current }) {
-        if (!items.length) {
-            this.historyList.replaceChildren(el('div', 'history-empty', t('agent.history.empty')));
-            return;
-        }
-        this.historyList.replaceChildren(...items.map((item) => {
-            const row = el('div', 'history-item' + (item.id === current ? ' is-current' : ''));
-            const open = Object.assign(el('button', 'history-open'), { type: 'button' });
-            open.append(el('span', 'history-title', item.title || t('agent.history.untitled')), el('span', 'history-when', ago(item.updatedAt)));
-            open.addEventListener('click', () => {
-                this.post({ type: 'agent:openConversation', id: item.id });
-                this.closeHistory();
-            });
-            const remove = Object.assign(el('button', 'icon-btn history-delete'), { type: 'button', title: t('agent.history.delete') });
-            remove.appendChild(el('span', 'codicon codicon-trash'));
-            remove.addEventListener('click', () => this.post({ type: 'agent:deleteConversation', id: item.id }));
-            row.append(open, remove);
-            return row;
-        }));
-    }
 }

@@ -23,6 +23,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
 
+### kigumi
+
+#### Changed
+- Agent panel: one session per project. The new conversation button and the list of past conversations are gone. A reset button
+  in the header deletes the session, after a warning that this permanently destroys the agent's context.
+
 ## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
 
 ### kumiki
