@@ -142,6 +142,11 @@ def settled_in_three_d(measure: Measure, look=CODE_MEASUREMENT_LOOK, analysis: O
     """
     one, other = world_geometry(measure.anchor_a), world_geometry(measure.anchor_b)
     names = f"{measure.anchor_a.feature.name!r} to {measure.anchor_b.feature.name!r}"
+    for handle, geometry in ((measure.anchor_a, one), (measure.anchor_b, other)):
+        if geometry is None:
+            raise ValueError(f"The feature {handle.feature.name!r} of {handle.timber.ticket.path!r} has no flat face, "
+                             "straight edge or point to measure to in 3D (the end of a timber that runs on into a "
+                             "joint has none: measure to the joint's shoulder)")
     kind = measure.kind
     if kind is None:
         kinds = three_d_kinds(one, other)

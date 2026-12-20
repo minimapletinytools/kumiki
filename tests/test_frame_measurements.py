@@ -119,3 +119,68 @@ def test_they_are_not_written_to_the_drawings_file_and_sit_beside_those_made_by_
     path = Path(runner.write_drawings_file(example, runner.collect_drawings(measured, example, pending)))
     (saved,) = json.loads(path.read_text())["drawings"]
     assert len(saved["viewports"][0]["measurements"]) == 1
+
+
+def _slot(runner, frame, tmp_path):
+    """What agent_measure reads of a runner slot."""
+    from types import SimpleNamespace
+    example = tmp_path / "frame.py"
+    example.write_text("")
+    return SimpleNamespace(frame=frame, file_path=example, pending_drawings=[], analysis=runner._new_analysis(),
+                           finishing_job=None, finishing_done=True)
+
+
+def test_the_agents_measure_is_shown_unsaved_and_says_what_it_measures(frame, tmp_path):
+    runner = _load_runner()
+    slot = _slot(runner, frame, tmp_path)
+    ends = {"a": {"timber": "Left Side", "feature": "bottom"}, "b": {"timber": "Left Side", "feature": "top"}}
+
+    made = runner.agent_measure(slot, {**ends, "label": "side {value}"})
+    assert made["value"] == {"unit": "length", "value": pytest.approx(0.6)}
+    assert (made["drawing"], made["viewport"]) == (runner.THREE_D_MEASUREMENTS_ID, runner.THREE_D_MEASUREMENTS_VIEWPORT)
+    (shown,) = _three_d(runner, frame, slot.file_path, slot.pending_drawings)
+    assert shown["origin"] == runner.ORIGIN_FILE and shown["label"] == "side {value}"
+    # Unsaved: nothing is written until the drawings are saved.
+    assert not runner._drawings_file_path(slot.file_path).exists()
+
+    # The same pair again replaces it.
+    runner.agent_measure(slot, {**ends, "label": "again"})
+    assert [one["label"] for one in _three_d(runner, frame, slot.file_path, slot.pending_drawings)] == ["again"]
+
+    assert runner.agent_measure(slot, {**ends, "remove": True})["removed"] is True
+    assert not _three_d(runner, frame, slot.file_path, slot.pending_drawings)
+
+
+def test_the_agents_measure_on_a_drawing_changes_a_dimension_the_code_declares(frame, tmp_path):
+    runner = _load_runner()
+    slot = _slot(runner, frame, tmp_path)
+    scenes = runner._slot_drawings(slot)
+    drawing = next(one for one in scenes if one["id"] != runner.THREE_D_MEASUREMENTS_ID
+                   and any(view.get("measurements") for view in one["viewports"]))
+    view = next(view for view in drawing["viewports"] if view.get("measurements"))
+    declared = view["measurements"][0]
+
+    # The ends as a selection gives them, with where they are and all.
+    changed = runner.agent_measure(slot, {"a": declared["a"], "b": declared["b"],
+                                          "drawing": drawing["name"], "viewport": view["id"], "label": "overall {value}",
+                                          "placement": {"offset": 0.05}})
+    assert changed["drawing"] == drawing["id"] and changed["value"]["unit"] == "length"
+    after = next(one for one in runner._slot_drawings(slot) if one["id"] == drawing["id"])
+    measures = next(one for one in after["viewports"] if one["id"] == view["id"])["measurements"]
+    overridden = [one for one in measures if one["origin"] == runner.ORIGIN_OVERRIDDEN]
+    assert len(measures) == len(view["measurements"]) and len(overridden) == 1
+    assert overridden[0]["label"] == "overall {value}" and overridden[0]["placement"]["offset"] == pytest.approx(0.05)
+
+
+def test_the_agents_measure_says_what_it_cannot_find(frame, tmp_path):
+    runner = _load_runner()
+    slot = _slot(runner, frame, tmp_path)
+    top = {"timber": "Left Side", "feature": "top"}
+    with pytest.raises(ValueError, match="The timbers are: .*Left Side"):
+        runner.agent_measure(slot, {"a": {"timber": "Nope", "feature": "top"}, "b": top})
+    with pytest.raises(ValueError, match="no feature 'lid'"):
+        runner.agent_measure(slot, {"a": {"timber": "Left Side", "feature": "lid"}, "b": top})
+    with pytest.raises(ValueError, match="The drawings are: "):
+        runner.agent_measure(slot, {"a": {"timber": "Left Side", "feature": "bottom"}, "b": top, "drawing": "nope"})
+    with pytest.raises(ValueError, match="'distance' or 'angle'"):
+        runner.agent_measure(slot, {"a": {"timber": "Left Side", "feature": "bottom"}, "b": top, "kind": "height"})

@@ -4578,7 +4578,7 @@ def make_ready_event(state: RunnerState) -> ReadyEventWire:
             "get_default_drawing_for_debugging",
             "create_drawing_from_selection",
             "get_drawings", "save_drawings", "add_measurement",
-            "update_measurement", "delete_measurement", "restore_measurement", "feature_highlights",
+            "update_measurement", "delete_measurement", "restore_measurement", "agent_measure", "feature_highlights",
             "get_drawing_lines",
             "set_drawing_layout",
             "save_parameters",
@@ -5859,6 +5859,121 @@ def describe_timber(frame: Any, path: str) -> Dict[str, Any]:
                      "or name, index) for one of several, cut_timber.edge(a, b), cut_timber.corner(edge, face)."}
 
 
+def _agent_feature(frame: Any, end: Any, analysis: Any = None) -> AnchorWire:
+    """Return the feature an agent names, as a measurement's end.
+
+    `end` is {"timber": its path, "feature": a face (top, front, ...) or a name describe_timber lists,
+    "index": which of several}, or a feature path as the viewer's selection gives it.
+    """
+    from kumiki.csg.feature_paths import to_feature_path
+    from kumiki.timber_features import TimberFace
+
+    if not isinstance(end, Mapping):
+        raise ValueError(f"A measurement's end is {{timber, feature}}, got {end!r}")
+    if "csgPath" in end or "a" in end:
+        path = deserialize_feature_path(end)
+        if path is None:
+            raise ValueError(f"Not a feature path: {end!r}")
+        # Written out again, so where it was and what it looked like (a selection's) are left behind.
+        return cast(AnchorWire, serialize_feature_path(path))
+    cuts = {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
+    cut = cuts.get(str(end.get("timber") or ""))
+    if cut is None:
+        raise ValueError(f"No timber at {end.get('timber')!r}. The timbers are: {', '.join(sorted(cuts))}")
+    name = str(end.get("feature") or "")
+    faces = {face.name.lower(): face for face in TimberFace}
+    try:
+        handle = cut.face(faces[name.lower()]) if name.lower() in faces else cut.feature(name, end.get("index"))
+    except (KeyError, ValueError) as error:
+        raise ValueError(f"{cut.timber.ticket.path!r} has no feature {name!r} to measure to: {error}. "
+                         "describe the timber to list its features.") from error
+    path = to_feature_path(handle, frame, **_an(analysis))
+    if path is None:
+        raise ValueError(f"The feature {name!r} of {cut.timber.ticket.path!r} is not on the frame as built")
+    return cast(AnchorWire, serialize_feature_path(path))
+
+
+def agent_measure(ss: SlotState, payload: Mapping[str, Any]) -> Dict[str, Any]:
+    """Add, change or remove a measurement for an agent; return what it measures and the view it is in.
+
+    It is added unsaved, as one made by hand is. With no `drawing` it is the 3D view's; with one it
+    is on that drawing's `viewport`. Adding one for a pair already measured there replaces it, which
+    is how a dimension from the code is given another label or placement.
+    """
+    from kumiki.csg.feature_paths import resolve_feature_path
+    from kumiki.drawings.measure import Measure, MeasurementKind, MeasurementOperation, MeasurementSpace
+
+    frame = ss.frame
+    a, b = (_agent_feature(frame, payload.get(key), analysis=ss.analysis) for key in ("a", "b"))
+    scenes = _slot_drawings(ss)
+    wanted = payload.get("drawing")
+    if wanted in (None, "", "3d"):
+        drawing_id, viewport_id, in_three_d = THREE_D_MEASUREMENTS_ID, THREE_D_MEASUREMENTS_VIEWPORT, True
+    else:
+        drawing = next((one for one in scenes if wanted in (one.get("id"), one.get("name"))
+                        and one.get("id") != THREE_D_MEASUREMENTS_ID), None)
+        if drawing is None:
+            names = sorted(str(one.get("name")) for one in scenes if one.get("id") != THREE_D_MEASUREMENTS_ID)
+            raise ValueError(f"No drawing {wanted!r}. The drawings are: {', '.join(names) or 'none'}")
+        views = [str(view.get("id")) for view in drawing.get("viewports") or []
+                 if view.get("projection") == "orthographic"]
+        viewport_id = str(payload.get("viewport") or (views[0] if len(views) == 1 else ""))
+        if viewport_id not in views:
+            raise ValueError(f"Say which viewport of {drawing.get('name')!r} to measure on: {', '.join(views)}")
+        drawing_id, in_three_d = str(drawing["id"]), False
+
+    measure = MeasureWire(a=a, b=b, measureId=None)
+    if payload.get("remove") is True:
+        removed = delete_measurement(frame, ss.file_path, ss.pending_drawings, drawing_id, viewport_id, measure,
+                                     analysis=ss.analysis)
+        return {"removed": removed is not None, "drawing": drawing_id, "viewport": viewport_id,
+                "scenes": _slot_drawings(ss)}
+
+    asked = payload.get("kind")
+    if asked not in (None, "distance", "angle"):
+        raise ValueError(f"A measurement's kind is 'distance' or 'angle', got {asked!r}")
+    operation = {None: None, "distance": MeasurementOperation.DISTANCE, "angle": MeasurementOperation.ANGLE}[asked]
+    if in_three_d:
+        from kumiki.drawings.kigumi_measuring_helpers import settled_in_three_d
+
+        ends = [resolve_feature_path(cast(Any, deserialize_feature_path(end)), frame, **_an(ss.analysis)) for end in (a, b)]
+        if any(end is None for end in ends):
+            raise ValueError("One of the features is not on the frame as built")
+        kind = None if operation is None else MeasurementKind(operation, MeasurementSpace.THREE_D)
+        settled = settled_in_three_d(Measure(cast(Any, ends[0]), cast(Any, ends[1]), kind=kind), **_an(ss.analysis))
+        measure["kind"] = cast(Any, settled.kind).as_wire()
+        measure["plane"] = cast(Any, settled.plane).as_wire()
+    else:
+        # A dimension already there for the pair is the one meant: an override matches it on its kind and id.
+        pair = _measure_pair_identity(measure)
+        there = next((one for scene in scenes if scene.get("id") == drawing_id
+                      for view in scene.get("viewports") or [] if view.get("id") == viewport_id
+                      for one in view.get("measurements") or [] if _measure_pair_identity(one) == pair), None)
+        if there is not None:
+            measure["measureId"] = there.get("measureId")
+            measure["kind"] = there.get("kind")
+        if operation is not None:
+            measure["kind"] = cast(MeasureKindWire, MeasurementKind(operation, MeasurementSpace.PROJECTED).as_wire())
+    if isinstance(payload.get("label"), str):
+        measure["label"] = payload["label"]
+    placement = payload.get("placement")
+    if isinstance(placement, Mapping) and isinstance(placement.get("offset"), (int, float)):
+        measure["placement"] = cast(PlacementWire, {"offset": float(placement["offset"]),
+                                                    **({"along": float(placement["along"])}
+                                                       if isinstance(placement.get("along"), (int, float)) else {})})
+    add_measurement(frame, ss.file_path, ss.pending_drawings, drawing_id, viewport_id, measure, analysis=ss.analysis)
+
+    scenes = _slot_drawings(ss)
+    pair = _measure_pair_identity(measure)
+    shown = next((one for scene in scenes if scene.get("id") == drawing_id
+                  for view in scene.get("viewports") or [] if view.get("id") == viewport_id
+                  for one in view.get("measurements") or [] if _measure_pair_identity(one) == pair), None)
+    settled_wire = (shown or {}).get("settled") or {}
+    return {"value": settled_wire.get("value"), "kind": settled_wire.get("kind"), "reason": settled_wire.get("reason"),
+            "unresolved": (shown or {}).get("unresolved"), "drawing": drawing_id, "viewport": viewport_id,
+            "scenes": scenes}
+
+
 EXTRA_ACCESSORY_KEY_PREFIX = "accessory:extra#"
 
 
@@ -6129,6 +6244,10 @@ def handle_request(state: RunnerState, request: Dict[str, Any]) -> Tuple[RunnerS
         return state, make_success_response(request_id, command, {
             "scenes": _slot_drawings(ss),
         }), False
+
+    if command == "agent_measure":
+        ss = _resolve_slot(state, payload)
+        return state, make_success_response(request_id, command, agent_measure(ss, payload)), False
 
     if command == "update_measurement":
         ss = _resolve_slot(state, payload)

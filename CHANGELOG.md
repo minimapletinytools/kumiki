@@ -26,6 +26,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Added
 - The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
+- Agent tool `measure`: measures between two features (a timber's face, a feature `describe` lists, or a selected feature)
+  and draws the dimension in the 3D view or a drawing's view, returning the value. It is not saved. Measuring a pair again
+  replaces it, which gives a dimension from the code another label or placement; `remove` takes one away.
 - Notes (`Note`) are drawn in a drawing's views and, lying in their planes, in the 3D view. They are drawn over the frame, not
   hidden behind it, and cannot be made or moved by hand.
 

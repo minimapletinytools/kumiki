@@ -828,6 +828,21 @@ class FrameViewSession {
         return this._requestWebviewAction('drawings', 'drawings', open ? { open } : {});
     }
 
+    /**
+     * Add, change or remove a measurement for an agent (runner.py agent_measure), and show the view the result.
+     * It is unsaved, as one made by hand is until saved.
+     */
+    async measure(request) {
+        if (!this.runnerSession || this.isDisposed) {
+            throw new Error(`No frame is built for ${this.filePath}`);
+        }
+        const { scenes, ...result } = await this.runnerSession.slotRequest('agent_measure', this.slotName, request);
+        if (!this.isDisposed) {
+            this._postToWebview({ type: 'scenes', payload: { scenes: scenes || [], enter: false } });
+        }
+        return result;
+    }
+
     setCameraState(cameraState, options = {}) {
         return this._requestWebviewAction('setCameraState', 'set-camera-state', {
             cameraState,
