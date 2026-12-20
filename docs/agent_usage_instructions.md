@@ -338,7 +338,7 @@ Use **`unknown_features(frame, drawing)`** (`kumiki.drawings.auto_drawings`) to 
 - **To answer a question or show something for now** ("how far is it from post to post?"), use the `measure` tool. It draws the dimension in the view and returns the value. It is not saved.
 - **For a measurement that is part of the design**, change the frame's code: `Measure(...)` in a `Drawing`, or `frame.with_measurements([...])` for the 3D view.
 
-Measurements in the 3D view are usually short lived; those on drawings are usually kept. Text that measures nothing is a `Note`: in a `Drawing`'s `notes`, or `frame.with_notes([...])` for the 3D view.
+Measurements in the 3D view are usually short lived; those on drawings are usually kept. Text that measures nothing is a `Note`. It goes in the same lists as a `Measure`, and only in code.
 
 ### Automatic Drawings
 
