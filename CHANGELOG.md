@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
+  `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`.
+
 ## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
 
 ### kumiki

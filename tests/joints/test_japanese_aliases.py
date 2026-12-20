@@ -71,6 +71,12 @@ def test_nuki_end_joint_answers_to_its_english_name():
     assert getattr(kumiki, "cut_basic_" + name) is kumiki.cut_basic_nuki_end_joint_on_face_aligned_timbers
 
 
+def test_diagonal_keyed_splice_answers_to_its_japanese_names():
+    joint = kumiki.cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
+    for name in ("対角の鍵付き継ぎ", "taikaku_no_kagitsuki_tsugi"):
+        assert getattr(kumiki, f"cut_practice_{name}_on_aligned_timbers") is joint
+
+
 @pytest.mark.parametrize("old", sorted(DEPRECATED))
 def test_old_name_is_deprecated_for_the_current_one(old):
     new = DEPRECATED[old]
