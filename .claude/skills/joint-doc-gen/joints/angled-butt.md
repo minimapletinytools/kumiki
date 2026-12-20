@@ -1,0 +1,24 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Angled butt joint
+
+## Use
+
+A brace or strut trimmed to the face it meets, held by fasteners.
+
+Also called: angled butt joint.
+
+## Example
+
+The canonical brace arrangement.
+
+## View
+
+Back right, where the brace's cut end shows.
+
+## Assembly
+
+The end is set against the face.
+
+## Status
+
+Diagram reviewed 2026-11-22.

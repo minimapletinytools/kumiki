@@ -1,0 +1,24 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Wedged half-dovetail
+
+## Use
+
+A beam that must not pull out of a post. The tenon goes in, drops onto its dovetailed side, and the wedge fills the gap above.
+
+Also called: sage-kama, half-dovetail through tenon.
+
+## Example
+
+Canonical 4"×5" timbers. On the joints page the mortise timber is reversed so the wedge faces the camera.
+
+## View
+
+Front left, wedge toward the camera. Nothing may hide the wedge.
+
+## Assembly
+
+The tenon enters the mortise at a slant and settles onto its dovetailed side; then the wedge is driven in along the tenon.
+
+## Status
+
+Diagram reviewed 2026-11-22.
