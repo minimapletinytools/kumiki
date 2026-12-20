@@ -20,23 +20,23 @@
     </g>
     <g>
       <g data-member="Tongue section" opacity="1">
-        <path stroke-width="0.5" d="M197.64706 190 L197.64706 -267.17274 L320.14613 190 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M226.61403 239.41176 L239.85387 190 L320.14613 190 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M333.38597 239.41176 L226.61403 239.41176 L320.14613 190 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M197.64706 -715.88235 L362.35294 -715.88235 L362.35294 -600.23022 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M197.64706 -267.17274 L197.64706 -715.88235 L362.35294 -600.23022 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M320.14613 190 L197.64706 -267.17274 L362.35294 -600.23022 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M362.35294 190 L320.14613 190 L362.35294 -600.23022 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M197.64706 -267.17274 L320.14613 190 L197.64706 190 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M226.61403 239.41176 L239.85387 190 L320.14613 190 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M333.38597 239.41176 L226.61403 239.41176 L320.14613 190 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M320.14613 190 L197.64706 -267.17274 L197.64706 -715.88235 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M362.35294 190 L320.14613 190 L197.64706 -715.88235 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M362.35294 -715.88235 L362.35294 190 L197.64706 -715.88235 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M197.64706 190 L197.64706 -267.17274 L320.14613 190 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M226.61403 239.41176 L239.85387 190 L320.14613 190 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M333.38597 239.41176 L226.61403 239.41176 L320.14613 190 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M197.64706 -715.88235 L362.35294 -715.88235 L362.35294 -600.23022 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M197.64706 -267.17274 L197.64706 -715.88235 L362.35294 -600.23022 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M320.14613 190 L197.64706 -267.17274 L362.35294 -600.23022 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M362.35294 190 L320.14613 190 L362.35294 -600.23022 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M197.64706 -267.17274 L320.14613 190 L197.64706 190 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M226.61403 239.41176 L239.85387 190 L320.14613 190 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M333.38597 239.41176 L226.61403 239.41176 L320.14613 190 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M320.14613 190 L197.64706 -267.17274 L197.64706 -715.88235 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M362.35294 190 L320.14613 190 L197.64706 -715.88235 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M362.35294 -715.88235 L362.35294 190 L197.64706 -715.88235 Z" fill="#d9d6cc" stroke="#d9d6cc" />
         <path stroke-width="0.5" d="M320.14612 190.00005 L320.14613 190 L320.14613 190 L333.38597 239.41176 L333.38595 239.41176 Z" fill="#aab8ca" stroke="#aab8ca" />
         <path stroke-width="0.5" d="M239.85387 190 L239.85388 190.00005 L239.85388 190.00005 L226.61405 239.41176 L226.61403 239.41176 L226.61403 239.41176 L239.85387 190 Z" fill="#a3b0c2" stroke="#a3b0c2" />
-        <path stroke-width="0.5" d="M320.14613 190 L333.38597 239.41176 L226.61403 239.41176 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M239.85387 190 L320.14613 190 L226.61403 239.41176 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M320.14613 190 L333.38597 239.41176 L226.61403 239.41176 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M239.85387 190 L320.14613 190 L226.61403 239.41176 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -65,7 +65,7 @@
       <line x1="249.00" y1="193.00" x2="243.00" y2="187.00" />
       <line x1="246.00" y1="239.41" x2="246.00" y2="190.00" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="246.00" y1="214.71" x2="140.00" y2="340.00" />
-      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(140.00 355.00) rotate(0.00)">depth</text>
+      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(140.00 355.00) rotate(0.00)">dovetail.depth</text>
     </g>
     <g class="dimension" stroke-width="1.3" fill="#b5452f" stroke="#b5452f">
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="247.06" y1="194.00" x2="247.06" y2="228.00" />
@@ -74,13 +74,13 @@
       <line x1="309.94" y1="227.00" x2="315.94" y2="221.00" />
       <line x1="247.06" y1="224.00" x2="312.94" y2="224.00" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="280.00" y1="224.00" x2="420.00" y2="340.00" />
-      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 355.00) rotate(0.00)">width</text>
+      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 355.00) rotate(0.00)">dovetail.width</text>
     </g>
     <g class="dimension" fill="#b5452f">
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="320.15" y1="190.00" x2="320.15" y2="239.41" />
       <path stroke-width="1.8" d="M320.15 228.54 A38.54 38.54 0 0 0 330.12 227.23" fill="none" stroke="#b5452f" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="325.13" y1="227.88" x2="394.00" y2="114.00" />
-      <text text-anchor="middle" font-size="15" x="394" y="108">dovetail_angle</text>
+      <text text-anchor="middle" font-size="15" x="394" y="108">dovetail.dovetail_angle</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="19" y="31" fill="#463a2c">Tongue section</text>
@@ -162,7 +162,7 @@
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="250.16" y1="240.01" x2="366.62" y2="172.77" />
       <path stroke-width="1.8" d="M341.00 187.56 L340.33 187.18 L339.67 186.80 L338.99 186.43 L338.32 186.06 L337.64 185.69 L336.95 185.32 L336.26 184.96 L335.56 184.60 L334.86 184.24 L334.16 183.89 L333.45 183.54 L332.73 183.19" fill="none" stroke="#b5452f" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="336.87" y1="185.38" x2="414.00" y2="97.00" />
-      <text text-anchor="middle" font-size="15" x="414" y="91">taper_angle</text>
+      <text text-anchor="middle" font-size="15" x="414" y="91">dovetail.taper_angle</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Dovetail socket</text>

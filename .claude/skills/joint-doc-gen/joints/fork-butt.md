@@ -13,7 +13,7 @@ Canonical 4"×5" timbers.
 
 ## View
 
-Front left for the tongue, back right for the fork, so each cut faces the reader.
+Front left for the tongue, back right for the fork, so each cut faces the reader. The fork's finger is measured at its tip, not at the shoulder.
 
 ## Assembly
 
@@ -21,4 +21,4 @@ The fork slides over the tongue along the butt timber's length.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

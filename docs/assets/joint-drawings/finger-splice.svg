@@ -20,16 +20,16 @@
     </g>
     <g>
       <g data-member="Finger pitch at mid-length" opacity="1">
-        <path stroke-width="0.5" d="M-150.76923 135.29231 L-150.76923 9.0769231 L352.36923 9.0769231 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M352.36923 72.4 L-150.76923 135.29231 L352.36923 9.0769231 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M-150.76923 280.03077 L-150.76923 135.29231 L207.63077 90.492308 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 235.23077 L-150.76923 280.03077 L207.63077 90.492308 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 144.76923 L352.36923 162.86154 L352.36923 217.13846 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 235.23077 L207.63077 144.76923 L352.36923 217.13846 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M-150.76923 370.92308 L-150.76923 280.03077 L207.63077 235.23077 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 370.92308 L-150.76923 370.92308 L207.63077 235.23077 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 370.92308 L207.63077 289.50769 L352.36923 307.6 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M352.36923 370.92308 L207.63077 370.92308 L352.36923 307.6 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M-150.76923 135.29231 L-150.76923 9.0769231 L352.36923 9.0769231 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M352.36923 72.4 L-150.76923 135.29231 L352.36923 9.0769231 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M-150.76923 280.03077 L-150.76923 135.29231 L207.63077 90.492308 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 235.23077 L-150.76923 280.03077 L207.63077 90.492308 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 144.76923 L352.36923 162.86154 L352.36923 217.13846 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 235.23077 L207.63077 144.76923 L352.36923 217.13846 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M-150.76923 370.92308 L-150.76923 280.03077 L207.63077 235.23077 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 370.92308 L-150.76923 370.92308 L207.63077 235.23077 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 370.92308 L207.63077 289.50769 L352.36923 307.6 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M352.36923 370.92308 L207.63077 370.92308 L352.36923 307.6 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -83,7 +83,6 @@
       </text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,9.08 280.00,9.08 280.00,370.92 280.00,370.92" />
       <line x1="352.37" y1="45.26" x2="396.37" y2="45.26" />
       <circle cx="352.37" cy="45.26" r="2.6" stroke="none" />
       <polygon stroke="none" points="398.37,45.26 387.37,41.86 387.37,48.66" />
@@ -108,13 +107,13 @@
     </g>
     <g>
       <g data-member="Taper at the flank" opacity="1">
-        <path stroke-width="0.5" d="M352.36923 9.0769231 L710.76923 9.0769231 L710.76923 370.92308 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M352.36923 370.92308 L352.36923 9.0769231 L710.76923 370.92308 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 90.492308 L352.36923 72.4 L352.36923 162.86154 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 144.76923 L207.63077 90.492308 L352.36923 162.86154 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M352.36923 217.13846 L352.36923 307.6 L316.6441 303.13436 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 235.23077 L352.36923 217.13846 L316.6441 303.13436 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M207.63077 289.50769 L207.63077 235.23077 L316.6441 303.13436 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M352.36923 9.0769231 L710.76923 9.0769231 L710.76923 370.92308 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M352.36923 370.92308 L352.36923 9.0769231 L710.76923 370.92308 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 90.492308 L352.36923 72.4 L352.36923 162.86154 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 144.76923 L207.63077 90.492308 L352.36923 162.86154 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M352.36923 217.13846 L352.36923 307.6 L316.6441 303.13436 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 235.23077 L352.36923 217.13846 L316.6441 303.13436 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M207.63077 289.50769 L207.63077 235.23077 L316.6441 303.13436 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -158,7 +157,6 @@
       <text text-anchor="middle" font-size="15" x="365" y="60">taper_angle</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,9.08 280.00,9.08 280.00,370.92 280.00,370.92" />
       <line x1="207.63" y1="117.63" x2="163.63" y2="117.63" />
       <circle cx="207.63" cy="117.63" r="2.6" stroke="none" />
       <polygon stroke="none" points="161.63,117.63 172.63,121.03 172.63,114.23" />

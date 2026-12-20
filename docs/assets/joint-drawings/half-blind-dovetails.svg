@@ -20,12 +20,12 @@
     </g>
     <g>
       <g data-member="Tail layout" opacity="1">
-        <path stroke-width="0.5" d="M2253.2314 11.037908 L2253.2314 345.72026 L349.72549 345.72026 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M349.72549 11.037908 L2253.2314 11.037908 L349.72549 345.72026 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M349.72549 106.32941 L349.72549 250.42876 L210.27451 273.67059 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M210.27451 83.087582 L349.72549 106.32941 L210.27451 273.67059 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M349.72549 106.32941 L349.72549 250.42876 L210.27451 273.67059 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M210.27451 83.087582 L349.72549 106.32941 L210.27451 273.67059 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M2253.2314 11.037908 L2253.2314 345.72026 L349.72549 345.72026 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M349.72549 11.037908 L2253.2314 11.037908 L349.72549 345.72026 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M349.72549 106.32941 L349.72549 250.42876 L210.27451 273.67059 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M210.27451 83.087582 L349.72549 106.32941 L210.27451 273.67059 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M349.72549 106.32941 L349.72549 250.42876 L210.27451 273.67059 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M210.27451 83.087582 L349.72549 106.32941 L210.27451 273.67059 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -66,7 +66,6 @@
       <text text-anchor="middle" font-size="15" x="396" y="55">dovetails[0].angle</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="245.14,345.72 245.14,11.04 245.14,11.04 245.14,345.72" />
       <line x1="210.27" y1="245.32" x2="166.27" y2="245.32" />
       <circle cx="210.27" cy="245.32" r="2.6" stroke="none" />
       <polygon stroke="none" points="164.27,245.32 175.27,248.72 175.27,241.92" />
@@ -141,7 +140,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(208.54 141.07) rotate(30.00)">dovetails[0].depth</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="230.70,288.68 230.70,15.41 378.61,100.81 378.61,374.08" />
       <line x1="260.28" y1="254.52" x2="222.17" y2="276.52" />
       <circle cx="260.28" cy="254.52" r="2.6" stroke="none" />
       <polygon stroke="none" points="220.44,277.52 231.67,274.97 228.27,269.08" />

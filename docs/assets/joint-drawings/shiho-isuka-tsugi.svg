@@ -73,7 +73,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(339.41 283.22) rotate(-30.00)">scarf_length</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="447.63,83.54 447.63,6.11 531.45,54.51 531.45,131.93" />
       <line stroke-dasharray="4 3" x1="347.05" y1="186.13" x2="385.16" y2="164.13" />
       <circle cx="347.05" cy="186.13" r="2.6" stroke="none" />
       <polygon stroke="none" points="386.89,163.13 375.66,165.68 379.06,171.57" />
@@ -141,7 +140,6 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="447.63,83.54 447.63,6.11 531.45,54.51 531.45,131.93" />
       <line x1="212.95" y1="224.84" x2="174.84" y2="246.84" />
       <circle cx="212.95" cy="224.84" r="2.6" stroke="none" />
       <polygon stroke="none" points="173.11,247.84 184.34,245.29 180.94,239.40" />
@@ -166,10 +164,10 @@
     </g>
     <g>
       <g data-member="Timber 1 · joint center from the nominal end" opacity="1">
-        <path stroke-width="0.5" d="M795.38012 190 L948.88889 230.93567 L641.87135 230.93567 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M641.87135 230.93567 L68.77193 230.93567 L68.77193 149.06433 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M795.38012 190 L641.87135 230.93567 L68.77193 149.06433 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M641.87135 149.06433 L795.38012 190 L68.77193 149.06433 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M795.38012 190 L948.88889 230.93567 L641.87135 230.93567 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M641.87135 230.93567 L68.77193 230.93567 L68.77193 149.06433 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M795.38012 190 L641.87135 230.93567 L68.77193 149.06433 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M641.87135 149.06433 L795.38012 190 L68.77193 149.06433 Z" fill="#d9d6cc" stroke="#d9d6cc" />
         <path stroke-width="0.5" d="M795.38012 190 L641.87159 149.06439 L641.87159 149.06433 L795.38012 149.06433 Z" fill="#adbbce" stroke="#adbbce" />
         <path stroke-width="0.5" d="M795.38012 190 L795.38012 149.06433 L948.88889 149.06433 Z" fill="#adbbce" stroke="#adbbce" />
       </g>

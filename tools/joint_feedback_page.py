@@ -1,7 +1,8 @@
 """Write a local page for reviewing the joints page's pictures, and read the comments it exports.
 
 Run with python -m tools.joint_feedback_page. Writes build/joint-feedback/index.html: every joint's pictures in
-one sheet, then each joint with its signature, a keep / modify / delete choice and a notes box. Comments are kept
+one sheet, then each joint with its signature, a keep / modify / delete choice and a notes box. A joint whose
+measurements are locked in shows 🦇 beside its name. Comments are kept
 in the browser as they are typed, and can be copied or exported as JSON.
 
 --only <id>... shows just those joints; --open opens the page; --read <file> prints an exported file as a to-do list.
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "website/src/data/joints.json"
 STRINGS = ROOT / "website/src/i18n/en.json"
 ASSETS = ROOT / "docs/assets"
+SHEETS = ROOT / ".claude/skills/joint-doc-gen/joints"
 OUT = ROOT / "build/joint-feedback/index.html"
 SITE = "https://kumiki.build/joints/"
 DECISIONS = ("keep", "modify", "delete")
@@ -130,7 +132,7 @@ for (const joint of joints) {
   }
   const link = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
   document.getElementById('joints').append(el('section', { class: 'joint', id: joint.id, 'data-joint': joint.id },
-    el('h3', {}, joint.name),
+    el('h3', {}, joint.locked ? `${joint.name} 🦇` : joint.name),
     el('div', { class: 'meta' }, `${joint.id} · ${joint.family} · ${joint.arrangement} · ${joint.kind} `,
       link(joint.page, 'page'), link(joint.api, 'API'), link(joint.source, 'source')),
     el('div', { class: 'cols' }, pictures, el('div', {}, el('pre', {}, joint.signature), choice, notes))));
@@ -184,6 +186,10 @@ def joints_for_page(out, only=()):
         raise SystemExit(f"no joint {sorted(unknown)} in {MANIFEST.relative_to(ROOT)}")
     names = json.loads(STRINGS.read_text())["joints"]["drawingTitles"]
 
+    def sheet(joint_id):
+        path = SHEETS / f"{joint_id}.md"
+        return path.read_text() if path.exists() else ""
+
     def picture(relative):
         path = ASSETS / relative
         return Path(os.path.relpath(path, out.parent)).as_posix() if path.exists() else None
@@ -195,6 +201,7 @@ def joints_for_page(out, only=()):
         "assembled": picture(f"joint-renders/{record['id']}-assembled.svg"),
         "exploded": picture(f"joint-renders/{record['id']}-exploded.svg") if record["exploded"] else None,
         "diagram": picture(f"joint-drawings/{record['id']}.svg"),
+        "locked": "🦇" in sheet(record["id"]),
     } for record in records if not only or record["id"] in only]
 
 

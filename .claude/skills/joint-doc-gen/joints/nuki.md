@@ -21,4 +21,4 @@ The nuki slides through the mortise, drops over the ridge, and a wedge is driven
 
 ## Status
 
-Diagram not reviewed.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

@@ -109,7 +109,6 @@
       </text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="252.59,353.55 252.59,58.10 307.41,26.45 307.41,321.90" />
       <line x1="307.41" y1="324.01" x2="345.52" y2="346.01" />
       <circle cx="307.41" cy="324.01" r="2.6" stroke="none" />
       <polygon stroke="none" points="347.25,347.01 339.43,338.56 336.03,344.45" />
@@ -218,7 +217,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(280.00 355.00) rotate(0.00)">mating board thickness</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="252.59,321.90 252.59,26.45 307.41,58.10 307.41,353.55" />
       <line x1="252.59" y1="264.92" x2="214.48" y2="286.92" />
       <circle cx="252.59" cy="264.92" r="2.6" stroke="none" />
       <polygon stroke="none" points="212.75,287.92 223.97,285.36 220.57,279.47" />

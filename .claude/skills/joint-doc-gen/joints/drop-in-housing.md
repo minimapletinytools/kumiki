@@ -21,4 +21,4 @@ The end drops into the housing from above.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

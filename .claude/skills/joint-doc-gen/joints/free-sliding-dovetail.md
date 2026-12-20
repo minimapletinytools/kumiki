@@ -7,7 +7,7 @@ A dovetail between timbers that are not square to each other or not aligned, pla
 
 ## Example
 
-A 100 mm post against a 100 mm beam, from the free dovetail patterns.
+A 100 mm post against a 100 mm beam, from the free dovetail patterns. Its sizes are fields of the `FreeDovetailShape` it is given, so they are labelled `dovetail.width`, `dovetail.depth` and so on.
 
 ## View
 
@@ -19,4 +19,4 @@ The tongue slides into the socket from the side.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

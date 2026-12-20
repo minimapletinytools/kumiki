@@ -86,7 +86,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(200.00 350.00) rotate(0.00)">tongue_thickness</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="220.02,309.08 220.02,172.45 367.93,87.05 367.93,223.69" />
       <line x1="367.93" y1="240.77" x2="406.04" y2="262.77" />
       <circle cx="367.93" cy="240.77" r="2.6" stroke="none" />
       <polygon stroke="none" points="407.77,263.77 399.94,255.32 396.54,261.21" />
@@ -183,7 +182,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(270.00 356.00) rotate(0.00)">(stock thickness − tongue_thickness) / 2</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="192.07,223.69 192.07,87.05 339.98,172.45 339.98,309.08" />
       <line x1="192.07" y1="268.09" x2="153.96" y2="290.09" />
       <circle cx="192.07" cy="268.09" r="2.6" stroke="none" />
       <polygon stroke="none" points="152.23,291.09 163.46,288.54 160.06,282.65" />

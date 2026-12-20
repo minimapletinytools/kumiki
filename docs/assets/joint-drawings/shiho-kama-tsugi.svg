@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg font-family="system-ui, sans-serif" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 856">
+<svg font-family="system-ui, sans-serif" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 428">
   <title>Four-sided gooseneck splice</title>
   <desc>Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face, a dado at every long edge.</desc>
   <rect width="100%" height="100%" fill="#f3f1ea" />
@@ -211,7 +211,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(240.74 170.39) rotate(-30.00)">dado_depth</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="388.96,117.41 388.96,39.99 472.78,88.38 472.78,165.80" />
       <line stroke-dasharray="4 3" x1="380.58" y1="155.16" x2="418.68" y2="133.16" />
       <circle cx="380.58" cy="155.16" r="2.6" stroke="none" />
       <polygon stroke="none" points="420.42,132.16 409.19,134.71 412.59,140.60" />
@@ -421,7 +420,6 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="388.96,117.41 388.96,39.99 472.78,88.38 472.78,165.80" />
       <line x1="212.95" y1="244.20" x2="174.84" y2="266.20" />
       <circle cx="212.95" cy="244.20" r="2.6" stroke="none" />
       <polygon stroke="none" points="173.11,267.20 184.34,264.64 180.94,258.75" />
@@ -429,5 +427,5 @@
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Timber 2</text>
-  <path d="M0 46H1120 M0 428H1120 M0 474H1120 M560 0v856" stroke="#d1c8b8" />
+  <path d="M0 46H1120 M560 0v428" stroke="#d1c8b8" />
 </svg>

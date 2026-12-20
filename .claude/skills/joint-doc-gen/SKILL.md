@@ -61,9 +61,9 @@ The joint diagrams are a key resource to help the user understand how to author 
 - **Presets.** Every view uses one of the presets defined at the top of `tools/render_joint_docs.py` (`FRONT_LEFT`, `BACK_RIGHT`, `PLAN`, `SIDE`, `TENON_END`) and `tools/joint_doc_patterns.py` (`FRONT_RIGHT`, `BELOW`, `END`). Add a preset there rather than a one-off direction.
 - **One frame of reference per joint.** Pick the assembled view first: `FRONT_LEFT` by default, `PLAN` for joints in one plane (miters, corner laps), `SIDE` for long splices. Draw each member as it sits in the assembly, from the same side, turned only as far as needed to show its cut. Don't flip a member's view just because another preset shows more of it.
 - **Members look like they fit.** Show a mating part turned the way it goes into its partner: a tenon facing its mortise, a mating lap rolled to meet the first lap. A reader should see the parts slide together.
-- **Show the shape.** Use an orthographic preset when the profile is the point: `PLAN` for a dovetail socket, turned so the flare shows; `END` for tail layouts and scarf profiles. Use an isometric preset when depth matters.
+- **Show the shape.** Use an orthographic preset when the profile is the point: `PLAN` for a dovetail socket, turned so the flare shows; `END` for tail layouts and scarf profiles. Use an isometric preset when depth matters. When a profile shows at its true size from only one direction (a dovetail on one face, a gooseneck along a diagonal), look straight at it from there and measure it in that view.
 - **Measure visible edges.** Turn the view so each dimensioned edge is in sight, and put the dimension on the cut surface where that edge is: not on a hidden edge, not at the tip when the shoulder is meant, and not reached by long witness lines. If no turn shows the edge, add a view, e.g. the whole timber to reach its far end.
-- **Add views; don't crowd them.** One view per idea: the assembled joint, then one per member with arguments to show. Simple joints (butt, butt splice, miter) get only the assembled view and no measurements.
+- **Add views; don't crowd them.** One view per idea: the assembled joint, then one per member with arguments to show. Simple joints (butt, butt splice, miter) get only the assembled view and no measurements. No empty panels on a sheet.
 - **Check with a screenshot.** Render, look, and fix flips and hidden anchors before moving on.
 
 ### measurement rules
@@ -76,6 +76,10 @@ The joint diagrams are a key resource to help the user understand how to author 
 - The witness lines reaching to measurement anchors must look distinct from the timber's lines.
 - Centerlines run across the whole timber, not just past the feature they locate.
 - When a measurement starts from a point in space with no corner there (an arc center), mark the point with a dot.
+- Offset a dimension away from the cut, onto clear stock or off the timber, so it doesn't cross another dimension.
+- A face or end label is an arrow and its name only: no outline of the end's cross-section.
+- In an X-ray view the timber's cuts show through in the cut color, and what sits inside it (a wedge, the other timber) is drawn solid.
+- A view square on to one face draws the stock in a deeper tone, so the timber stands off the paper.
 
 ### joints page renders guidance
 
@@ -85,7 +89,7 @@ For the assembled and taken-apart views, `tools/render_joint_catalog.py`:
 - Nothing a joint adds (a wedge, a peg) may be hidden behind a timber. Turn the camera or flip a timber until it shows.
 - In a taken-apart view, no two members that moved apart may cover each other's joinery on screen. The script checks this and widens the gap until they're clear; it prints any joint it can't clear. Check the taken-apart contact sheet after regenerating anyway.
 - Splines stay where they're assembled; the timbers and pegs come off them (`accessories_stay=True`).
-- Accessories (splines, wedges, pegs, keys) are a warmer wood than timbers, in both the renders and the diagrams.
+- Accessories (splines, wedges, pegs, keys) are one warm wood color on every face, with no cut color, in both the renders and the diagrams.
 
 ## joint pictures for search
 
@@ -101,5 +105,7 @@ After adding or changing a joint, run `python -m tools.check_joint_docs`, then `
 ## gathering feedback
 
 after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements and write each where you will find it when regenerating joint pages in the future: what is true of the joint in its fact sheet (`joints/<id>.md`), a rule for every joint in this file, and how a picture is drawn in the drawing script, in the docstring of the function that draws it.
+
+When I say to lock a joint's measurements in, put 🦇 on the `Measurements:` line of its sheet's Status. 🦇 means the measurements are good enough: they don't need more work to be passable. Leave a 🦇 joint's measurements as they are unless I ask for a change.
 
 `python -m tools.joint_feedback_page --open` writes that page to `build/joint-feedback/index.html` and opens it: every joint's pictures in one sheet at the top, for a look across the whole set, then each joint. `--only <id>...` shows just the joints from this round. Read an exported file back with `python -m tools.joint_feedback_page --read <file>`, which lists the joints to modify and delete with their notes.

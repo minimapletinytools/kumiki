@@ -104,7 +104,8 @@ CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
 E = Entry
 ENTRIES = [
     E("mortise-and-tenon", offset_tenon_example, "cut_mortise_and_tenon_joint", "mortise-and-tenon", "main", "butt"),
-    E("round-tenon", CATALOG["round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt"),
+    E("round-tenon", CATALOG["round-tenon"], "cut_round_mortise_and_tenon_joint", "mortise-and-tenon", "variant", "butt",
+      basic="cut_basic_round_mortise_and_tenon_joint"),
     E("tusked-tenon", basic.example_basic_tusked_mortise_and_tenon_joint,
       "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers", "mortise-and-tenon", "variant", "butt"),
     E("wedged-half-dovetail", facing_wedge_example,
@@ -189,7 +190,7 @@ ENTRIES = [
     E("free-sliding-dovetail", example_free_sliding_dovetail, "cut_free_dovetail_joint", "dovetail", "variant", "free"),
     E("free-tapered-dovetail", example_free_tapered_dovetail, "cut_free_dovetail_joint", "dovetail", "variant", "free"),
     E("tongue-and-groove", CATALOG["tongue-and-groove"], "cut_tongue_and_groove_joint", "groove", "main", "board",
-      toward=(-1, -2, 4), focus="top"),
+      toward=(-1, -2, 4), focus="top", centered=True),
     E("grooved-frame", example_board_in_grooved_frame,
       "cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers", "groove", "variant", "board",
       focus="top"),
@@ -242,10 +243,14 @@ def separation(frame, solids):
     return {cut.timber.ticket.kumiki_id: np.sign(low + high) * along * BUTT_GAP * depth(frame)}
 
 
-def end_box(frame):
-    """Return the corners of a cube one timber depth wide, just under the first timber's TOP end."""
-    timber = frame.cut_timbers[0].timber
-    end = as_ndarray(timber.get_bottom_position_global()) + as_ndarray(timber.get_length_direction_global()) * float(timber.length)
+def end_box(frame, every=False):
+    """Return the corners of a cube one timber depth wide, just under the first timber's TOP end.
+
+    With `every`, the cube sits between all the timbers' TOP ends.
+    """
+    ends = [as_ndarray(timber.get_bottom_position_global()) + as_ndarray(timber.get_length_direction_global()) * float(timber.length)
+            for timber in (cut.timber for cut in frame.cut_timbers[:None if every else 1])]
+    end = np.mean(ends, axis=0)
     reach = depth(frame) / 2
     return np.array([end + np.array([x, y, z]) for x in (-reach, reach) for y in (-reach, reach) for z in (-reach, 0)])
 
@@ -360,7 +365,7 @@ def render(entry, frame):
     up = np.cross(toward, right)
     offsets = taken_apart(entry, frame, parts, right, up)
     if entry.focus == "top":
-        corners = end_box(frame)
+        corners = end_box(frame, every=entry.centered)
     else:
         corners = joint_box([DrawingSolid(root, placement) for _, _, root, placement in parts])
     spots = np.concatenate([corners] + [corners + offset for offset in offsets.values()])
@@ -375,7 +380,8 @@ def render(entry, frame):
             offset = moved.get(key, np.zeros(3))
             solids[f"member-{key}"] = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
                                                        orientation=placement.orientation))
-        svg = render_view(solids, set(), camera, WIDTH, HEIGHT)
+        accessories = {f"member-{key}": {"accessory": True} for key, kind, *_ in parts if kind != "timber"}
+        svg = render_view(solids, set(), camera, WIDTH, HEIGHT, appearances=accessories)
         if state == "assembled":
             label_faces(entry, frame, parts, svg, camera)
         ET.ElementTree(svg).write(RENDERS / f"{entry.id}-{state}.svg", encoding="unicode")

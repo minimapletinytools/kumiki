@@ -127,7 +127,6 @@
       <circle cx="339.16" cy="320.88" r="2.6" stroke="none" />
       <polygon stroke="none" points="379.00,343.88 371.17,335.43 367.77,341.32" />
       <text font-size="13" font-style="italic" stroke-width="4" paint-order="stroke" stroke-linejoin="round" x="383.27" y="337.88" stroke="#f3f1ea">rounded_face</text>
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="132.09,139.84 250.42,208.16 427.91,105.68 309.58,37.36" />
       <line x1="280.00" y1="122.76" x2="280.00" y2="78.76" />
       <circle cx="280.00" cy="122.76" r="2.6" stroke="none" />
       <polygon stroke="none" points="280.00,76.76 276.60,87.76 283.40,87.76" />
@@ -152,23 +151,23 @@
     </g>
     <g>
       <g data-member="Profile" opacity="1">
-        <path stroke-width="0.5" d="M154.49412 190 L405.50588 2072.5882 L154.49412 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M154.49412 190 L156.90568 165.51502 L405.50588 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M156.90568 165.51502 L164.04768 141.97098 L405.50588 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.64567 120.27267 L405.50588 190 L164.04768 141.97098 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M191.25394 101.25394 L395.95232 141.97098 L175.64567 120.27267 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M210.27267 85.645673 L395.95232 141.97098 L191.25394 101.25394 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M231.97098 74.047684 L395.95232 141.97098 L210.27267 85.645673 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M164.04768 141.97098 L405.50588 190 L405.50588 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M255.51502 66.905678 L395.95232 141.97098 L231.97098 74.047684 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M280 64.494118 L349.72733 85.645673 L255.51502 66.905678 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M304.48498 66.905678 L328.02902 74.047684 L280 64.494118 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M395.95232 141.97098 L403.09432 165.51502 L175.64567 120.27267 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M328.02902 74.047684 L349.72733 85.645673 L280 64.494118 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M349.72733 85.645673 L368.74606 101.25394 L255.51502 66.905678 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M403.09432 165.51502 L405.50588 190 L175.64567 120.27267 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M368.74606 101.25394 L384.35433 120.27267 L255.51502 66.905678 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.35433 120.27267 L395.95232 141.97098 L255.51502 66.905678 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M154.49412 190 L405.50588 2072.5882 L154.49412 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M154.49412 190 L156.90568 165.51502 L405.50588 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M156.90568 165.51502 L164.04768 141.97098 L405.50588 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.64567 120.27267 L405.50588 190 L164.04768 141.97098 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M191.25394 101.25394 L395.95232 141.97098 L175.64567 120.27267 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M210.27267 85.645673 L395.95232 141.97098 L191.25394 101.25394 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M231.97098 74.047684 L395.95232 141.97098 L210.27267 85.645673 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M164.04768 141.97098 L405.50588 190 L405.50588 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M255.51502 66.905678 L395.95232 141.97098 L231.97098 74.047684 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M280 64.494118 L349.72733 85.645673 L255.51502 66.905678 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M304.48498 66.905678 L328.02902 74.047684 L280 64.494118 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M395.95232 141.97098 L403.09432 165.51502 L175.64567 120.27267 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M328.02902 74.047684 L349.72733 85.645673 L280 64.494118 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M349.72733 85.645673 L368.74606 101.25394 L255.51502 66.905678 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M403.09432 165.51502 L405.50588 190 L175.64567 120.27267 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M368.74606 101.25394 L384.35433 120.27267 L255.51502 66.905678 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.35433 120.27267 L395.95232 141.97098 L255.51502 66.905678 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">

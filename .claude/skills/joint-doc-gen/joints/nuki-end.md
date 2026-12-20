@@ -21,4 +21,4 @@ The nuki enters at a slant and drops onto its undercut; the wedge is driven in a
 
 ## Status
 
-Diagram not reviewed.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.
