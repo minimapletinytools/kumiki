@@ -398,7 +398,7 @@ class Drawing:
     measurements: Mapping[ViewportId, Sequence[Measure]] = field(default_factory=dict)
 
     #: Notes by viewport, keyed as `measurements` is.
-    notes: Mapping[ViewportId, Sequence[Note]] = field(default_factory=dict)
+    notes: Mapping[Union[ViewportId, str], Sequence[Note]] = field(default_factory=dict)
 
     def __post_init__(self):
         object.__setattr__(self, 'timbers', tuple(self.timbers or ()))

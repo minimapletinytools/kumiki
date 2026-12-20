@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from kumiki import FLOOR_PLANE, Note, TimberFace, mm
+from kumiki import FLOOR_PLANE, Note, TimberFace, create_v3, mm
 from kumiki.drawings.drawing import Drawing, shop_drawing_viewports
 from kumiki.drawings.measure import MeasurementPlane
 from kumiki.drawings.note import DEFAULT_SHEET_FONT_SIZE, DEFAULT_WORLD_FONT_SIZE, placed_note
@@ -64,7 +64,7 @@ def test_a_3d_note_lies_on_the_floor_unless_it_names_a_plane(frame):
     assert (on_face["fontSize"], on_face["boxSize"], on_face["offset"]) == (
         pytest.approx(0.02), pytest.approx([0.2, 0.08]), pytest.approx([0.005, 0.01]))
 
-    tilted = _placed(Note("x", at=(0, 0, 0), plane=MeasurementPlane(at=(0, 0, 0), normal=(0, -1, 0))), frame, True)
+    tilted = _placed(Note("x", at=(0, 0, 0), plane=MeasurementPlane(at=create_v3(0, 0, 0), normal=create_v3(0, -1, 0))), frame, True)
     assert tilted["right"] == pytest.approx([1.0, 0.0, 0.0]) and tilted["up"] == pytest.approx([0.0, 0.0, 1.0])
     assert _placed(Note("y", at=(0, 0, 0), plane=FLOOR_PLANE), frame, True)["up"] == [0.0, 1.0, 0.0]
 
