@@ -43,6 +43,7 @@ from .drawings.drawing import (Drawing, ELEVATION_IDS, Length, Page, Portion, Sh
                       FeatureLabel, Measure, MeasurementDirection, MeasurementFeature,
                       MeasurementKind, MeasurementOperation, MeasurementPlacement,
                       MeasurementSpace, kinds_for, Placement, Auto, Offset, Beside, DimensionSide)
+from .drawings.note import FLOOR_PLANE, Note
 from .timber import *
 from .footprint import *
 from .construction import *

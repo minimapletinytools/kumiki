@@ -206,6 +206,13 @@
     opacity: 0.85;
 }
 
+/* A note is in the background: quieter than a dimension, and with nothing to click. */
+.drawing-note text {
+    fill: var(--hv-title);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
 .dim-label {
     fill: var(--hv-title);
     font-size: 11px;

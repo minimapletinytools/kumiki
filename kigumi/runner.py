@@ -311,6 +311,8 @@ class ViewportWire(TypedDict, total=False):
     members: Optional[List[str]]
     ghostOthers: bool
     measurements: List[MeasureWire]
+    # Text set in the view (kumiki.drawings.note.placed_note). The code's only: never saved.
+    notes: List[Dict[str, Any]]
 
 
 class DrawingWire(TypedDict, total=False):
@@ -2624,10 +2626,37 @@ class _FrameMeasurements:
     """A frame's own 3D measurements (Frame.measurements), read as a code drawing's are."""
 
     def __init__(self, frame: 'Frame') -> None:
-        self._measures = tuple(frame.measurements)
+        self._measures = tuple(getattr(frame, "measurements", None) or ())
+        self._notes = tuple(getattr(frame, "notes", None) or ())
 
     def measurements_by_viewport(self) -> Dict[str, Tuple[Any, ...]]:
         return {THREE_D_MEASUREMENTS_VIEWPORT: self._measures}
+
+    def notes_by_viewport(self) -> Dict[str, Tuple[Any, ...]]:
+        return {THREE_D_MEASUREMENTS_VIEWPORT: self._notes}
+
+
+def _attach_notes(scene: DrawingWire, declared: Any, frame: 'Frame', in_three_d: bool, analysis: Any = None) -> None:
+    """Attach a code drawing's notes to its viewports, placed in the world. An older kumiki has none."""
+    by_viewport = getattr(declared, "notes_by_viewport", lambda: {})()
+    if not by_viewport:
+        return
+    from kumiki.drawings.note import placed_note
+
+    for viewport in scene.get("viewports") or []:
+        placed = []
+        for note in by_viewport.get(str(viewport.get("id")), ()):
+            try:
+                wire = placed_note(note, frame, in_three_d, **_an(analysis))
+            except ValueError as error:
+                log_warning(str(error))
+                continue
+            if wire is None:
+                log_warning(f"the note {note.text!r} sits at a feature not on the frame's timbers, so it is skipped.")
+                continue
+            placed.append({**wire, "origin": ORIGIN_CODE})
+        if placed:
+            viewport["notes"] = placed
 
 
 def _measurement_slot(
@@ -3051,8 +3080,9 @@ def collect_drawings(
     drawings: List[DrawingWire] = []
     overridden = set()
 
-    # The frame's own 3D measurements are the code's side of the reserved 3D drawing.
-    three_d = _FrameMeasurements(frame) if getattr(frame, "measurements", None) else None
+    # The frame's own 3D measurements and notes are the code's side of the reserved 3D drawing.
+    in_three_d = getattr(frame, "measurements", None) or getattr(frame, "notes", None)
+    three_d = _FrameMeasurements(frame) if in_three_d else None
     if three_d is not None and not any(entry["id"] == THREE_D_MEASUREMENTS_ID for entry in from_file):
         from_file.append(_three_d_measurements_entry())
 
@@ -3071,6 +3101,7 @@ def collect_drawings(
         _attach_measurements(scene, _measurements_by_viewport(declared, override, frame,
                                                               analysis=analysis), scene["name"], frame, turned,
                              analysis=analysis)
+        _attach_notes(scene, declared, frame, False, analysis=analysis)
         drawings.append(scene)
 
     for entry in from_file:
@@ -3098,6 +3129,8 @@ def collect_drawings(
         _attach_measurements(scene, _measurements_by_viewport(in_code, entry, frame,
                                                               analysis=analysis), scene["name"], frame, turned,
                              analysis=analysis)
+        if in_code is not None:
+            _attach_notes(scene, in_code, frame, True, analysis=analysis)
         drawings.append(scene)
 
     # Not in the file yet: either the drawing itself is unsaved, or the override
@@ -3390,6 +3423,7 @@ def _savable_drawing(drawing: DrawingWire) -> DrawingWire:
                 entry["id"] = viewport["id"]
         else:
             entry = ViewportWire(**viewport)
+            entry.pop("notes", None)
         entry["measurements"] = kept
         viewports.append(entry)
     # Ones that could not be placed keep their viewport, so they come back if it

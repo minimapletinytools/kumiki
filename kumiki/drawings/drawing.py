@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 from ..rule import Numeric, V3, create_v3
 
 # Measuring lived here; its names are still importable from this module.
+from .note import Note
 from .measure import (  # noqa: F401
     MeasurementSpace,
     MeasurementOperation,
@@ -396,6 +397,9 @@ class Drawing:
     #: Measurements by viewport: its name (`Viewport.id`, else its label) or, for now, its position ("0.0.0").
     measurements: Mapping[ViewportId, Sequence[Measure]] = field(default_factory=dict)
 
+    #: Notes by viewport, keyed as `measurements` is.
+    notes: Mapping[ViewportId, Sequence[Note]] = field(default_factory=dict)
+
     def __post_init__(self):
         object.__setattr__(self, 'timbers', tuple(self.timbers or ()))
         if not self.drawing_id:
@@ -406,6 +410,14 @@ class Drawing:
             viewport: tuple(measures)
             for viewport, measures in dict(self.measurements or {}).items()
         })
+        object.__setattr__(self, 'notes', {
+            viewport: tuple(notes) for viewport, notes in dict(self.notes or {}).items()
+        })
+        for notes in self.notes.values():
+            for note in notes:
+                if note.plane is not None:
+                    raise ValueError(f"Drawing {self.name!r}: the note {note.text!r} names a plane, but a "
+                                     "drawing's notes lie on the sheet")
 
         # None gets the default layout; () is kept.
         viewports = (default_viewports_for(len(self.timbers))
@@ -450,6 +462,14 @@ class Drawing:
         for viewport_id, measures in self.measurements.items():
             key = self.viewport_name(viewport_id)
             collected[key] = collected.get(key, ()) + tuple(measures)
+        return collected
+
+    def notes_by_viewport(self) -> Dict[str, Tuple[Note, ...]]:
+        """Return the drawing's notes, keyed by viewport name."""
+        collected: Dict[str, Tuple[Note, ...]] = {}
+        for viewport_id, notes in self.notes.items():
+            key = self.viewport_name(viewport_id)
+            collected[key] = collected.get(key, ()) + tuple(notes)
         return collected
 
     def leaves(self) -> Iterator[Tuple[ViewportId, 'Viewport']]:

@@ -989,6 +989,8 @@ export const MeasuringMixin = (Base) => class extends Base {
 
         this._drawWorkingViewportOutline(overlay, pageRect, element.offsetHeight);
         this._drawLayoutEditing(overlay, pageRect);
+        // Notes first, so dimensions are drawn over them.
+        this._drawNotes(overlay, pageRect);
         for (const viewport of this.viewports) {
             for (const measure of (viewport.spec.measurements || [])) {
                 if (!KigumiMeasurements.isDeleted(measure) && this.showsXrayMeasure(viewport, measure)) {
@@ -1068,6 +1070,79 @@ export const MeasuringMixin = (Base) => class extends Base {
                 }
             }
         }
+    }
+
+    /** Every note of what is shown: each drawing view's own, or the 3D view's (kept with its measurements). */
+    _drawNotes(overlay, pageRect) {
+        if (this.activePage) {
+            for (const viewport of this.viewports) {
+                for (const note of (viewport.spec.notes || [])) {
+                    this._drawNote(overlay, viewport, pageRect, note);
+                }
+            }
+            return;
+        }
+        const viewport = this.viewports[0];
+        const drawing = this.sceneStore.drawings().find((one) => one.id === THREE_D_MEASUREMENTS_ID);
+        if (!viewport || !drawing || this.measurementsHidden) {
+            return;
+        }
+        for (const pane of drawing.viewports || []) {
+            for (const note of pane.notes || []) {
+                this._drawNote(overlay, viewport, pageRect, note);
+            }
+        }
+    }
+
+    /**
+     * One note (kumiki.drawings.note.placed_note): text set at a point in the world.
+     *
+     * On a sheet it is upright and sized in the sheet's own units. In 3D it lies in its plane:
+     * the text's across and up are the plane's, taken where the note sits, so it is exact in an
+     * orthographic view and close in perspective.
+     */
+    _drawNote(overlay, viewport, pageRect, note) {
+        const origin = this._projectToPage(note.at, viewport, pageRect);
+        if (!origin.inFront) {
+            return;
+        }
+        // One unit of the note's own sizes, across and up, in pixels.
+        let across;
+        let up;
+        if (note.space === 'world') {
+            // A step the size of the text, so perspective is taken where the note is.
+            const step = note.fontSize;
+            const reach = (axis) => {
+                const end = this._projectToPage(note.at.map((part, i) => part + axis[i] * step), viewport, pageRect);
+                return [(end.x - origin.x) / step, (end.y - origin.y) / step];
+            };
+            across = reach(note.right);
+            up = reach(note.up);
+        } else {
+            const perMetre = this.activePage ? pageRect.width / this.activePage.width : 1;
+            across = [perMetre, 0];
+            up = [0, -perMetre];
+        }
+        const lines = KigumiMeasurements.noteLines(note.text, note.fontSize, note.boxSize);
+        const [dx, dy] = note.offset || [0, 0];
+        // Text is drawn NOTE_FONT_PX tall and scaled to its size, since a font a few thousandths tall does not render.
+        const scale = note.fontSize / KigumiMeasurements.NOTE_FONT_PX;
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('class', 'drawing-note');
+        group.setAttribute('transform', `matrix(${across[0] * scale} ${across[1] * scale} ${-up[0] * scale} ${-up[1] * scale} `
+            + `${origin.x + across[0] * dx + up[0] * dy} ${origin.y + across[1] * dx + up[1] * dy})`);
+        // The offset is to the lower left corner; lines run down from the box's top, or sit on the corner without one.
+        const top = note.boxSize ? -note.boxSize[1] / scale : -(lines.length * KigumiMeasurements.NOTE_LINE_HEIGHT * KigumiMeasurements.NOTE_FONT_PX);
+        lines.forEach((line, index) => {
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', 0);
+            text.setAttribute('y', top + (index + 0.8) * KigumiMeasurements.NOTE_LINE_HEIGHT * KigumiMeasurements.NOTE_FONT_PX);
+            // Through the style object: the page's policy refuses a style attribute set as text.
+            text.style.fontSize = `${KigumiMeasurements.NOTE_FONT_PX}px`;
+            text.textContent = line;
+            group.appendChild(text);
+        });
+        overlay.appendChild(group);
     }
 
     /** Where a world point lands on the page, in the viewport's own pixels. */

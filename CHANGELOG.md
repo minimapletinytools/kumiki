@@ -17,11 +17,17 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `Frame.with_measurements([Measure(...), ...])`: measurements for the 3D view, written in the frame's code and held in
   `Frame.measurements`. A measurement with no kind is a distance where its two features admit one, else an angle; one with no
   plane takes the plane they leave least open.
+- `Note(text, at, offset, font_size, box_size, plane)`: text set at a feature or a point. A drawing takes them by viewport
+  (`Drawing(notes={"Front": [...]})`), set flat on the sheet in the sheet's sizes. `Frame.with_notes([...])` lays them in the 3D
+  view, each in its `plane` (the floor, `FLOOR_PLANE`, if it names none) in the world's sizes. Text wraps at the box's width and
+  stops at its height.
 
 ### kigumi
 
 #### Added
 - The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
+- Notes (`Note`) are drawn in a drawing's views and, lying in their planes, in the 3D view. They are drawn over the frame, not
+  hidden behind it, and cannot be made or moved by hand.
 
 ## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
 
