@@ -1,0 +1,29 @@
+"""The mitered and keyed lap joint taking more fingers as its timbers grow."""
+
+from kumiki import create_v2, cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches
+from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers
+from tools.joint_doc_patterns import OFF_DIAGONAL
+from tools.shorts.shot import Segment, Shot, State
+
+
+def build(size, laps):
+    """Return the joint in timbers `size` inches thick, with `laps` fingers."""
+    arrangement = create_canonical_example_right_angle_corner_joint_timbers(
+        timber_size=create_v2(inches(size), inches(size * 1.25)))
+    return cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(arrangement, num_laps=laps)
+
+
+SHOT = Shot(
+    name="keyed_miter_growing",
+    build=build,
+    toward=OFF_DIAGONAL,
+    start=State(zoom=2.2, params={"size": 3.0, "laps": 2}),
+    description="A mitered and keyed lap joint (箱相欠き車知栓仕口): bigger timbers, more fingers.",
+    segments=[
+        Segment(1, caption="Mitered and keyed lap 箱相欠き車知栓仕口"),
+        Segment(2.5, assembly=1),
+        Segment(6, zoom=1, params={"size": 9.0, "laps": 6}),
+        Segment(2.5, assembly=0),
+        Segment(1),
+    ],
+)

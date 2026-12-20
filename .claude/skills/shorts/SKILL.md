@@ -1,0 +1,59 @@
+---
+name: shorts
+description: make promotional shorts and stills of joints and frames (tools/shorts)
+---
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+
+Shorts and stills are written as shot scripts in `tools/shorts/shots/`, one module each, and rendered
+to `build/shorts/` (not checked in). The model is in `tools/shorts/shot.py`.
+
+## Writing a shot
+
+A `Shot` has a `build` function (returns a Frame or a Joint) and a list of `Segment`s. Each segment
+lasts some seconds and says what is reached by its end; anything it leaves out stays as it was.
+
+| Segment value | Meaning |
+|---|---|
+| `assembly` | 0 assembled, 1 taken apart, through the frame's assembly steps |
+| `azimuth`, `elevation` | degrees the camera has turned and risen from the shot's `toward` |
+| `zoom` | 1 fits everything the shot ever shows; 2 is twice as close |
+| `params` | keyword arguments of `build`; give their starting values in `Shot.start` |
+| `opacity` | by glob of a timber's ticket path, 0 hidden to 1 |
+| `caption` | text on the picture from this segment on; `""` removes it |
+
+- A frame with its own assembly plan (`with_assembly_beta`) is taken apart by it; any other by a
+  proposed plan.
+- A whole-number param steps through whole numbers. Edges jump when a count changes: that is
+  expected.
+- `frame_on="joint"` frames where the members meet and lets the timbers run off the picture;
+  `"everything"` keeps every member in view.
+- `Shot.description` is the text to post with the short. Take it from what the user wrote about the
+  joint; keep their wording.
+- A `Still` is a grid of `Panel`s, each its own `build` and `State`.
+
+Start from `shots/kanawa_tsugi.py` (take apart, turn, put back), `shots/keyed_miter_growing.py`
+(a parameter sweep) or `shots/mortise_and_tenon_variations.py` (a still).
+
+## Rendering
+
+```sh
+python -m tools.shorts <name> --preview   # the key states side by side: look at this first
+python -m tools.shorts <name> --styles    # one state in every style
+python -m tools.shorts <name>             # the MP4 (or a still's PNG) and its description .txt
+python -m tools.shorts <name> --style sumi --size 1080x1080
+```
+
+Look at the preview before rendering, and at a few frames of the MP4 after
+(`ffmpeg -i x.mp4 -vf "select='not(mod(n,60))',scale=360:-1,tile=8x1" -frames:v 1 tile.png`).
+Rasterizing needs `npm install` in `website/` (for sharp) and encoding needs ffmpeg.
+
+## Styles
+
+The styles are `STYLES` in `tools/joint_style.py`, each a `JointStyle`. Add one there. `indigo` is
+the joints page's, so changing it changes the website's pictures.
+
+## Limits
+
+- This draws with the SVG renderer: orthographic, and slow on big frames (the 117-member tiny house
+  takes about half a minute a frame). Joints and small structures only, for now.
+- No measurements or labels on the picture yet.

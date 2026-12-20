@@ -1,0 +1,107 @@
+"""Render shots to MP4 and stills to PNG, under build/shorts/."""
+
+import shutil
+import subprocess
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from tools.joint_style import STYLES
+
+from .shot import Shot, Still
+from .svg_backend import Stage, grid
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "build/shorts"
+
+
+def _sharp_home():
+    """Return the folder whose node_modules has sharp: this checkout's website/, or the main checkout's."""
+    shared = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    for checkout in (ROOT, (ROOT / shared).resolve().parent):
+        if (checkout / "website/node_modules/sharp").is_dir():
+            return checkout / "website"
+    raise SystemExit("sharp is not installed: run npm install in website/")
+
+
+def rasterize(svgs):
+    """Write a PNG beside each SVG file and return the PNGs' paths."""
+    svgs = [str(path) for path in svgs]
+    for start in range(0, len(svgs), 200):
+        subprocess.run(["node", str(Path(__file__).with_name("rasterize.cjs")), str(_sharp_home()), *svgs[start:start + 200]], check=True)
+    return [Path(path).with_suffix(".png") for path in svgs]
+
+
+def _write(svg, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    ET.ElementTree(svg).write(path, encoding="unicode")
+    return path
+
+
+def _stage(shot: Shot, states, style, size):
+    return Stage(shot.build, states, toward=shot.toward, frame_on=shot.frame_on, gap=shot.gap,
+                 size=size or shot.size, style=style or shot.style)
+
+
+def render_shot(shot: Shot, *, style=None, size=None):
+    """Render the shot and return its MP4's path. Its description goes in a .txt beside it."""
+    states = shot.states()
+    stage = _stage(shot, shot.keys(), style, size)
+    frames = OUT / shot.name / "frames"
+    shutil.rmtree(frames, ignore_errors=True)
+    drawn, shown = [], []
+    for index, state in enumerate(states):
+        if index == 0 or state != states[index - 1]:
+            drawn.append(_write(stage.draw(state), frames / f"{index:05d}.svg"))
+        shown.append(drawn[-1].with_suffix(".png"))
+        if index % 30 == 0:
+            print(f"  {shot.name}: frame {index} of {len(states)}", flush=True)
+    rasterize(drawn)
+    # A frame that repeats the one before is drawn once and held.
+    listing = frames / "frames.txt"
+    listing.write_text("".join(f"file '{path}'\nduration {1 / shot.fps:.6f}\n" for path in shown) + f"file '{shown[-1]}'\n")
+    out = OUT / f"{shot.name}.mp4"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
+                    "-vf", f"fps={shot.fps},format=yuv420p", "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", str(out)],
+                   check=True)
+    _describe(shot)
+    return out
+
+
+def _describe(piece):
+    if piece.description:
+        (OUT / f"{piece.name}.txt").write_text(piece.description + "\n")
+
+
+def _sheet(name, pictures, columns, panel_size, style, title=""):
+    svg = _write(grid(pictures, columns, panel_size, STYLES[style], title), OUT / f"{name}.svg")
+    return rasterize([svg])[0]
+
+
+def render_preview(shot: Shot, *, style=None):
+    """Render the shot's start and the end of each segment side by side, and return the PNG's path."""
+    keys = shot.keys()
+    size = (shot.size[0] // 3, shot.size[1] // 3)
+    stage = _stage(shot, keys, style, size)
+    pictures = [(f"{index}: {sum(s.seconds for s in shot.segments[:index]):g}s", stage.draw(state)) for index, state in enumerate(keys)]
+    return _sheet(f"{shot.name}-preview", pictures, len(pictures), size, style or shot.style)
+
+
+def render_styles(shot: Shot):
+    """Render the shot's most taken-apart key state in every style, and return the PNG's path."""
+    keys = shot.keys()
+    state = max(keys, key=lambda key: key.assembly)
+    size = (shot.size[0] // 2, shot.size[1] // 2)
+    pictures = [(name, _stage(shot, keys, name, size).draw(state)) for name in STYLES]
+    return _sheet(f"{shot.name}-styles", pictures, len(pictures), size, "indigo")
+
+
+def render_still(still: Still, *, style=None):
+    """Render the still and return its PNG's path."""
+    style = style or still.style
+    pictures = []
+    for panel in still.panels:
+        stage = Stage(lambda build=panel.build: build(), [panel.state], toward=panel.toward, frame_on=panel.frame_on,
+                      gap=still.gap, size=still.panel_size, style=style)
+        pictures.append((panel.title, stage.draw(panel.state)))
+    _describe(still)
+    return _sheet(still.name, pictures, still.columns, still.panel_size, style, still.title)
