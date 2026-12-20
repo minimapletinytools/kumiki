@@ -2608,6 +2608,28 @@ def _viewer_measure_identity(measure: MeasureWire) -> Tuple[Any, str]:
     return (_measure_pair_identity(measure), str(measure.get("measureId") or ""))
 
 
+def _three_d_measurements_entry() -> DrawingWire:
+    """Return the reserved 3D drawing as the file holds it, with no measurements yet."""
+    return DrawingWire(
+        id=THREE_D_MEASUREMENTS_ID,
+        name=THREE_D_MEASUREMENTS_ID,
+        origin=ORIGIN_FILE,
+        page=None,
+        cameraControls=[],
+        viewports=[ViewportWire(id=THREE_D_MEASUREMENTS_VIEWPORT, measurements=[])],
+    )
+
+
+class _FrameMeasurements:
+    """A frame's own 3D measurements (Frame.measurements), read as a code drawing's are."""
+
+    def __init__(self, frame: 'Frame') -> None:
+        self._measures = tuple(frame.measurements)
+
+    def measurements_by_viewport(self) -> Dict[str, Tuple[Any, ...]]:
+        return {THREE_D_MEASUREMENTS_VIEWPORT: self._measures}
+
+
 def _measurement_slot(
     frame: 'Frame',
     example_path: Optional[Path],
@@ -2620,14 +2642,7 @@ def _measurement_slot(
     target = next((d for d in existing if d["id"] == drawing_id), None)
     if target is None and drawing_id == THREE_D_MEASUREMENTS_ID:
         # The reserved 3D drawing is created on its first measurement.
-        target = DrawingWire(
-            id=THREE_D_MEASUREMENTS_ID,
-            name=THREE_D_MEASUREMENTS_ID,
-            origin=ORIGIN_FILE,
-            page=None,
-            cameraControls=[],
-            viewports=[ViewportWire(id=THREE_D_MEASUREMENTS_VIEWPORT, measurements=[])],
-        )
+        target = _three_d_measurements_entry()
         pending.append(target)
         existing = existing + [target]
     if target is None:
@@ -3036,6 +3051,11 @@ def collect_drawings(
     drawings: List[DrawingWire] = []
     overridden = set()
 
+    # The frame's own 3D measurements are the code's side of the reserved 3D drawing.
+    three_d = _FrameMeasurements(frame) if getattr(frame, "measurements", None) else None
+    if three_d is not None and not any(entry["id"] == THREE_D_MEASUREMENTS_ID for entry in from_file):
+        from_file.append(_three_d_measurements_entry())
+
     for declared in list(getattr(frame, "drawings", None) or []):
         # The layout is always the code's. A file entry that wants a layout of
         # its own is a drawing of its own, which is what keeps adding one
@@ -3071,7 +3091,11 @@ def collect_drawings(
         scene["origin"] = ORIGIN_FILE
         _lay_out_file_drawing(scene)
         turned = _aim_viewports(scene, frame, analysis=analysis)
-        _attach_measurements(scene, _measurements_by_viewport(None, entry, frame,
+        in_code = three_d if entry["id"] == THREE_D_MEASUREMENTS_ID else None
+        if in_code is not None:
+            # Its own viewports, so the code's measurements are not attached to the file's entry.
+            scene["viewports"] = [ViewportWire(**viewport) for viewport in entry.get("viewports") or []]
+        _attach_measurements(scene, _measurements_by_viewport(in_code, entry, frame,
                                                               analysis=analysis), scene["name"], frame, turned,
                              analysis=analysis)
         drawings.append(scene)

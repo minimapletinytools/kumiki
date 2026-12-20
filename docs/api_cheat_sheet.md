@@ -223,6 +223,12 @@ shop = Drawing(name="post", timbers=[post.timber], viewports=shop_drawing_viewpo
 frame = replace(frame, drawings=[shop])
 ```
 
+Measurements for the 3D view go on the frame itself. The measurement kind and plane is worked out from the two features if it is not provided.
+
+```python
+frame = frame.with_measurements([Measure(post.face(TimberFace.BOTTOM), post.face(TimberFace.TOP), label="post {value}")])
+```
+
 `with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing` (kumiki/drawings/auto_drawings.py) generate drawings; they are deprecated.
 
 Slow drawing work can go in a finishing routine (`frame.with_finishing`, `Finishing.add_drawing`). Use the `kumiki_source` tool to see the following files:

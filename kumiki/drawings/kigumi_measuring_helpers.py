@@ -13,7 +13,7 @@ from ..csg.feature_paths import FeatureHandle
 from ..csg.cutcsg import CutCSG
 from ..geometry import Line, Plane, Point, unit_vector
 from ..rule import V3, as_ndarray, create_v3
-from .measure import (DEGENERATE_SEPARATION, AngleRays, LineSpan, MeasureSpan, MeasurementDirection,
+from .measure import (DEGENERATE_SEPARATION, AngleRays, FromViewport, LineSpan, Measure, MeasureSpan, MeasurementDirection,
                         MeasurementKind, MeasurementOperation, MeasurementPlane, MeasurementSpace, ViewAxes,
                         angle_between, angle_rays, distance_anchors, measures_nothing, pair_separation,
                         project_geometry_for_measuring, projected_kinds, slide_axis, three_d_kinds)
@@ -128,6 +128,33 @@ def measurement_plane(one: Optional[Located], other: Optional[Located], at_one, 
     at = at if at is not None else np.zeros(3)
     return MeasurementPlane(at=create_v3(*(float(part) for part in at)),
                             normal=create_v3(*(float(part) for part in normal)))
+
+
+#: The way a 3D measurement written in code is looked at when its plane is worked out: from the front left, above.
+CODE_MEASUREMENT_LOOK = create_v3(1, 1, -1)
+
+
+def settled_in_three_d(measure: Measure, look=CODE_MEASUREMENT_LOOK, analysis: Optional[Analysis] = None) -> Measure:
+    """Return a measurement for the 3D view with the kind and plane it leaves open worked out.
+
+    Raises:
+        ValueError: If the two features admit no 3D measurement, or the kind given is a drawing's.
+    """
+    one, other = world_geometry(measure.anchor_a), world_geometry(measure.anchor_b)
+    names = f"{measure.anchor_a.feature.name!r} to {measure.anchor_b.feature.name!r}"
+    kind = measure.kind
+    if kind is None:
+        kinds = three_d_kinds(one, other)
+        if not kinds:
+            raise ValueError(f"The measurement {names} has nothing to measure in 3D")
+        kind = kinds[0]
+    elif kind.space is not MeasurementSpace.THREE_D:
+        raise ValueError(f"The measurement {names} is of a kind taken on a drawing; a 3D one is a distance or an angle")
+    plane = measure.plane
+    if isinstance(plane, FromViewport):
+        plane = measurement_plane(one, other, feature_anchor(measure.anchor_a, analysis=analysis),
+                                  feature_anchor(measure.anchor_b, analysis=analysis), look)
+    return replace(measure, kind=kind, plane=plane)
 
 
 # --- what a measurement comes to --------------------------------------------------------------
