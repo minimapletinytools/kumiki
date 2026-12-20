@@ -73,7 +73,7 @@ def test_nuki_end_joint_answers_to_its_english_name():
 
 def test_diagonal_keyed_splice_answers_to_its_japanese_names():
     joint = kumiki.cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
-    for name in ("対角の鍵付き継ぎ", "たいかくのかぎつきつぎ"):
+    for name in ("対角の鍵付き継ぎ", "taikaku_no_kagitsuki_tsugi"):
         assert getattr(kumiki, f"cut_practice_{name}_on_aligned_timbers") is joint
 
 

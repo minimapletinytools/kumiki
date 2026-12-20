@@ -31,7 +31,7 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
-    Cut a diagonal keyed splice (対角の鍵付き継ぎ / たいかくのかぎつきつぎ): each timber end is halved along a
+    Cut a diagonal keyed splice (対角の鍵付き継ぎ / Taikaku no Kagitsuki Tsugi): each timber end is halved along a
     diagonal of the cross-section, the halves lap, and each half ends in an L-shaped blind stub tenon.
 
     Timber1 keeps the half whose outside is `arrangement.front_face_on_timber1` and
@@ -251,4 +251,4 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
 
 
 cut_practice_対角の鍵付き継ぎ_on_aligned_timbers = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
-cut_practice_たいかくのかぎつきつぎ_on_aligned_timbers = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
+cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers = cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
