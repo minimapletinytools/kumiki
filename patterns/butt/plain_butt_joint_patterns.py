@@ -44,7 +44,7 @@ def _maybe_round_timber(timber, use_round_timbers: bool):
     )
 
 
-def make_butt_joint_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_butt_joint_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a butt joint where one timber butts into another.
     The butt timber is cut square; the receiving timber is uncut.
@@ -71,10 +71,10 @@ def make_butt_joint_example(position: V3, use_round_timbers=False) -> list[CutTi
     )
     joint = cut_plain_butt_joint_on_face_aligned_timbers(butt_arrangement)
 
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_butt_joint_3d_angles_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_butt_joint_3d_angles_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Butt joint with the butt timber approaching at an oblique 3D angle, meeting
     the receiving timber at mid-height.
@@ -115,16 +115,16 @@ def make_butt_joint_3d_angles_example(position: V3, use_round_timbers=False) -> 
         butt_timber=butt,
         butt_timber_end=TimberEnd.TOP,
     ))
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
 @pattern('butt/plain_butt_joint/plain_butt_joint', name={"en": "Plain butt joint", "ja": "突き付け"}, kiwari=ROUND_STOCK)
 def plain_butt_joint_pattern(k: Optional[Kiwari] = None) -> Frame:
     on_round = ROUND_STOCK.resolve(k).flag("round_timbers")
-    return Frame(cut_timbers=make_butt_joint_example(create_v3(0, 0, 0), use_round_timbers=on_round), name="Plain Butt Joint")
+    return Frame.from_joints([make_butt_joint_example(create_v3(0, 0, 0), use_round_timbers=on_round)], name="Plain Butt Joint")
 
 
 @pattern('butt/plain_butt_joint/plain_butt_joint_3d', name={"en": "Plain butt joint in 3D", "ja": "立体的な突き付け"}, kiwari=ROUND_STOCK)
 def plain_butt_joint_3d_pattern(k: Optional[Kiwari] = None) -> Frame:
     on_round = ROUND_STOCK.resolve(k).flag("round_timbers")
-    return Frame(cut_timbers=make_butt_joint_3d_angles_example(create_v3(0, 0, 0), use_round_timbers=on_round), name="Plain Butt Joint (3D)")
+    return Frame.from_joints([make_butt_joint_3d_angles_example(create_v3(0, 0, 0), use_round_timbers=on_round)], name="Plain Butt Joint (3D)")

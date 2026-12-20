@@ -24,7 +24,7 @@ def _maybe_round_timber_config(use_round_timbers: bool):
     )
 
 
-def make_tongue_and_fork_corner_joint_90_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_tongue_and_fork_corner_joint_90_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a tongue-and-fork corner joint at 90 degrees using canonical right-angle timbers.
     """
@@ -33,10 +33,10 @@ def make_tongue_and_fork_corner_joint_90_example(position: V3, use_round_timbers
         timber_config=_maybe_round_timber_config(use_round_timbers),
     )
     joint = cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers(arrangement)
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
-def make_tongue_and_fork_corner_joint_135_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_tongue_and_fork_corner_joint_135_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a tongue-and-fork corner joint at 135 degrees.
     """
@@ -46,14 +46,14 @@ def make_tongue_and_fork_corner_joint_135_example(position: V3, use_round_timber
         timber_config=_maybe_round_timber_config(use_round_timbers),
     )
     joint = cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers(arrangement)
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
 @pattern('corner/tongue_and_fork_corner_joint/cut_tongue_and_fork_corner_joint_90', name={"en": "At 90°", "ja": "90°"})
 def cut_tongue_and_fork_corner_joint_90_pattern() -> Frame:
-    return Frame(cut_timbers=make_tongue_and_fork_corner_joint_90_example(create_v3(0, 0, 0)), name='Tongue and Fork Corner Joint 90°')
+    return Frame.from_joints([make_tongue_and_fork_corner_joint_90_example(create_v3(0, 0, 0))], name='Tongue and Fork Corner Joint 90°')
 
 
 @pattern('corner/tongue_and_fork_corner_joint/cut_tongue_and_fork_corner_joint_135', name={"en": "At 135°", "ja": "135°"})
 def cut_tongue_and_fork_corner_joint_135_pattern() -> Frame:
-    return Frame(cut_timbers=make_tongue_and_fork_corner_joint_135_example(create_v3(0, 0, 0)), name='Tongue and Fork Corner Joint 135°')
+    return Frame.from_joints([make_tongue_and_fork_corner_joint_135_example(create_v3(0, 0, 0))], name='Tongue and Fork Corner Joint 135°')

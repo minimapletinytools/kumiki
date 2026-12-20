@@ -47,3 +47,50 @@ def test_timbers_do_not_overlap_on_the_way_out(path):
                     solids[move.member_key] = solids[move.member_key].translate(
                         [float(v) * float(move.distance) / BEATS for v in move.direction])
             assert max(abs((a ^ b).volume()) for a, b in combinations(solids.values(), 2)) < SLIVER
+
+
+def test_mitered_and_keyed_lap_parts_evenly_off_the_miter():
+    frame = PATTERNS["basic_joints/mitered_and_keyed_lap_joint"].raise_at().with_assembly_beta()
+    solution = solve_frame_assembly(frame)
+    assert solution is not None and not solution.problems
+    solids = {cut.timber.ticket.kumiki_id: _solid(cut) for cut in frame.cut_timbers}
+    (one, other) = [move for move in solution.steps[-1].movements if move.member_key in solids]
+    along = {cut.timber.ticket.kumiki_id: np.array(cut.timber.get_length_direction_global(), dtype=float).ravel()
+             for cut in frame.cut_timbers}
+    # Each timber goes the same way against its own length as the other does against its.
+    assert float(one.distance) == pytest.approx(float(other.distance))
+    lean = [abs(float(np.array(move.direction, dtype=float).ravel() @ along[move.member_key])) for move in (one, other)]
+    assert lean[0] == pytest.approx(lean[1]) and lean[0] == pytest.approx(np.sqrt(0.5))
+    for beat in range(1, BEATS + 1):
+        moved = [solids[move.member_key].translate([float(v) * float(move.distance) * beat / BEATS for v in move.direction])
+                 for move in (one, other)]
+        assert abs((moved[0] ^ moved[1]).volume()) < SLIVER
+
+
+def test_kanawa_slides_dado_depth_along_the_scarf_then_leaves_any_of_three_ways():
+    frame = PATTERNS["basic_joints/half_blind_tenoned_dadoed_rabbeted_scarf_joint"].raise_at().with_assembly_beta()
+    joint = frame.source_joints[0]
+    stays, goes = [cut for cut in frame.cut_timbers]
+    to_global = np.array(stays.timber.transform.orientation.matrix, dtype=float).reshape(3, 3)
+    length = np.array(stays.timber.get_length_direction_global(), dtype=float).ravel()
+    states = joint.assembly.states
+    (slide,) = [step for step in states["step 1"] if not step.leaves]
+    scarf = to_global @ np.array(slide.motion.axis_direction, dtype=float).ravel() * float(slide.motion.slide)
+    # timber_width / 5 of the canonical timbers, measured along them.
+    assert abs(scarf @ length) == pytest.approx(float(stays.timber.size[0]) / 5)
+    still, slid = _solid(stays), _solid(goes).translate(list(scarf))
+    ways = states[slide.to]
+    assert len(ways) == 3 and all(step.leaves for step in ways)
+    for step in ways:
+        way = to_global @ np.array(step.motion.axis_direction, dtype=float).ravel() * float(step.motion.slide)
+        for beat in range(BEATS + 1):
+            assert abs((still ^ slid.translate(list(way * beat / BEATS))).volume()) < SLIVER
+
+
+def test_an_exact_slide_shared_between_two_timbers_is_exact_for_both():
+    frame = PATTERNS["basic_joints/half_blind_tenoned_dadoed_rabbeted_scarf_joint"].raise_at().with_assembly_beta()
+    solution = solve_frame_assembly(frame)
+    assert solution is not None
+    timbers = {cut.timber.ticket.kumiki_id for cut in frame.cut_timbers}
+    scarf_slide = [move for move in solution.steps[1].movements if move.member_key in timbers]
+    assert len(scarf_slide) == 2 and all(move.exact for move in scarf_slide)

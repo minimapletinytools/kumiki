@@ -23,6 +23,17 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   world's sizes. Text wraps at the box's width and stops at its height. `Measure`, `Note` and `FeatureLabel` are all
   `Measurement`s.
 
+#### Changed
+- Every joint pattern is a frame with a proposed assembly (`with_assembly_beta()`), so Kigumi can take it apart. The plain
+  butt, tongue and fork, plain miter, cross lap and butt splice patterns keep their joints for it.
+- Mitered and keyed lap: the two timbers part straight off the miter face, each moving the same.
+
+#### Fixed
+- Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`) slides along the scarf until it has gone
+  `dado_depth` along the timbers, then leaves sideways, either way, or off the scarf.
+- A slide that must go an exact distance stays exact for both timbers when a lone joint's two timbers share it. One of the
+  two was stretched by the viewer's spacing before.
+
 ### kigumi
 
 #### Added
