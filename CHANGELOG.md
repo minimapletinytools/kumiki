@@ -30,6 +30,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Notes (`Note`) are drawn in a drawing's views and, lying in their planes, in the 3D view. They are drawn over the frame, not
   hidden behind it, and cannot be made or moved by hand.
 
+### kigumi
+
+#### Changed
+- Agent panel: one session per project. The new conversation button and the list of past conversations are gone. A reset button
+  in the header deletes the session, after a warning that this permanently destroys the agent's context.
+
 ## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
 
 ### kumiki

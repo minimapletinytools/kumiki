@@ -33,8 +33,8 @@ const composer = new Composer({
     conversation.userBubble(text, { imageUrls });
 } });
 const menus = new Menus({
-    settingsToggle: $('settings-toggle'), settingsCollapse: $('settings-collapse'), settingsMenu: $('settings-menu'), historyButton: $('btn-history'), historyMenu: $('history-menu'),
-    historyList: $('history-list'), alwaysAllowed: $('always-allowed'), startupToggle: $('setting-startup'), outputLimit: $('setting-output-limit'),
+    settingsToggle: $('settings-toggle'), settingsCollapse: $('settings-collapse'), settingsMenu: $('settings-menu'),
+    alwaysAllowed: $('always-allowed'), startupToggle: $('setting-startup'), outputLimit: $('setting-output-limit'),
     retention: $('setting-retention'), usage: $('conversation-usage'), clearButton: $('clear-conversations'),
     mcpSettings: $('mcp-settings'), mcpToggle: $('setting-mcp'), mcpDetails: $('mcp-details'),
     mcpPrompts: $('mcp-prompts'), mcpPromptsToggle: $('setting-mcp-prompts'), mcpPromptsNote: $('mcp-prompts-note'),
@@ -57,10 +57,11 @@ function reset() {
     composer.forgetFiles();
 }
 
-$('btn-clear').addEventListener('click', () => {
-    post({ type: 'agent:clear' });
+// One session per project: resetting it deletes what the agent knows of the conversation.
+$('btn-reset').addEventListener('click', () => {
+    if (!window.confirm(t('agent.reset.confirm'))) return;
+    post({ type: 'agent:resetSession' });
     reset();
-    menus.closeHistory();
 });
 // In the browser version the panel says how the agent can be run there (agent.html, .web-agent-notice).
 if (new URLSearchParams(location.search).get('host') === 'web') document.body.classList.add('host-web');
@@ -106,7 +107,6 @@ const HANDLERS = {
         if (!busy) conversation.endThinking();
     },
     'agent:replay': (message) => replay(message.events || []),
-    'agent:conversations': (message) => menus.showConversations(message),
     'agent:context': (message) => status.showContext(message),
     'agent:text': (message) => conversation.appendText(message.text || ''),
     'agent:reasoning': (message) => conversation.appendReasoning(message.text || ''),

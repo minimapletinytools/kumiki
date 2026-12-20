@@ -762,7 +762,7 @@ describe('the agent session', () => {
 
         agent.handle({ type: 'agent:clearConversations' });
         expect(calls).toEqual(['prune', 'prune', 'clear']);
-        expect(posted.map((message) => message.type)).toEqual(expect.arrayContaining(['agent:replay', 'agent:conversations']));
+        expect(posted.map((message) => message.type)).toEqual(expect.arrayContaining(['agent:replay']));
     });
 
     test('signed in, requests carry the account\'s token; a turn ends with its cost and the balance is fetched again', async () => {
@@ -867,14 +867,17 @@ describe('the agent session', () => {
         expect(replay.events[0]).toEqual({ type: 'agent:userMessage', text: 'make me a sawhorse', images: 0 });
         expect(replay.events).toContainEqual({ type: 'agent:text', text: 'A sawhorse, then.' });
 
-        // It carries on the same conversation; a new one starts empty.
+        // It carries on the same conversation; resetting deletes it, and the next starts empty.
         await again.prompt('longer legs');
         expect(saved.size).toBe(1);
         expect(saved.get(only.id).log.filter((entry) => entry.role)).toHaveLength(4);
-        again.handle({ type: 'agent:clear' });
+        posted.length = 0;
+        again.handle({ type: 'agent:resetSession' });
         expect(again.conversation.log).toEqual([]);
+        expect(saved.size).toBe(0);
+        expect(posted).toContainEqual({ type: 'agent:replay', events: [] });
         await again.prompt('something else').catch(() => {});
-        expect(saved.size).toBe(2);
+        expect(saved.size).toBe(1);
     });
 
         test('a request made while the agent works waits, then runs; one can be taken back', async () => {
@@ -1049,7 +1052,7 @@ describe('the agent session', () => {
 
         const turn = agent.prompt('the old request');
         await new Promise((resolve) => setTimeout(resolve, 10));
-        agent.handle({ type: 'agent:clear' });
+        agent.handle({ type: 'agent:resetSession' });
         release();
         await turn;
 
