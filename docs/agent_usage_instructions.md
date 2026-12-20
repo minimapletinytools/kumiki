@@ -545,11 +545,15 @@ Although tenon position argument is specified in the tenon timber's local coordi
 
 If you need to position the mortise from a long face of the mortise timber, you can using measuring.py to locate a distance away from the long face (locate_into_face) on the mortise timber and then mark it onto the tenon timber (mark_plane_from_edge_in_direction) which can then be used to get the relative measurement needed by the joint function.
 
-### peg and wedge positioning
+### pegs and wedges
+
+Pegs are typically 1/3 the size of the width of the tenon face they are entering into. Wedges are typically 2-6mm.
 
 As a rule of thumb, a peg of size X must have at least 1.5*X material in the tenon beyond the peg hole and at least x material between the peg and the shoulder on the mortise timber. e.g. a peg of size 1 inch should be positioned at 1.5" away from the shoulder and the tenon should be at least 3.5" long.
 
 Wedges are usually placed within 1/4 from the outside faces of the tenon. They must always be placed such that the wedge is peprendicular to the grain in the mortise timber such that when you drive in the wedge it pushes in the length direction of mortise timber to avoid splitting it.
+
+
 
 ### mortise timbers with multiple intersecting tenons
 
