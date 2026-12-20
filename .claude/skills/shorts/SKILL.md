@@ -26,13 +26,16 @@ segments=[
 
 | Segment value | Meaning |
 |---|---|
-| `assembly` | 0 assembled, 1 taken apart, through the frame's assembly steps |
+| `assembly` | 0 assembled, 1 taken apart, through the frame's assembly steps; or `after("stage name")`, where that stage is done |
 | `azimuth`, `elevation` | degrees the camera has turned and risen from the shot's `toward` |
 | `zoom` | 1 fits everything the shot ever shows; 2 is twice as close |
 | `params` | keyword arguments of `build`; give their starting values in `Shot.start` |
 | `opacity` | by glob of a timber's ticket path, 0 hidden to 1 |
 | `caption` | text on the picture from this segment on; `""` removes it |
 
+- Each assembly step starts and stops smoothly by itself (`Shot.assembly_ease`), so give an
+  assembly segment `ease="linear"`. To time a stage by itself, give it its own segment ending
+  `after` it, as `shots/double_sawhorse_workbench.py` does; going back together, the stage before.
 - A frame with its own assembly plan (`with_assembly_beta`) is taken apart by it; any other by a
   proposed plan.
 - A whole-number param steps through whole numbers. Edges jump when a count changes: that is

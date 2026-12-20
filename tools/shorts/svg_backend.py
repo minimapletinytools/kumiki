@@ -16,7 +16,7 @@ from kumiki.timber import solve_frame_assembly
 from tools.joint_style import STYLES, render_view
 from tools.render_joint_catalog import box_of, corners_of, depth, joint_box, members
 
-from .shot import State
+from .shot import EASES, State
 
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
 # The subject's bounding sphere fills this much of the picture's shorter side.
@@ -26,13 +26,14 @@ FILL = 0.9
 class Subject:
     """A built frame: its members and the steps that take it apart."""
 
-    def __init__(self, built, gap):
+    def __init__(self, built, gap, ease="linear"):
         frame = built if isinstance(built, Frame) else Frame.from_joints([built])
         self.frame = frame if frame.assembly is not None else frame.with_assembly_beta()
         self.parts = list(members(self.frame))
         solution = solve_frame_assembly(self.frame)
         self.steps = solution.steps if solution else ()
         self.gap = gap * depth(self.frame)
+        self.ease = EASES[ease]
         self._solids = {key: DrawingSolid(root, placement) for key, _, root, placement in self.parts}
 
     def placements(self, assembly):
@@ -41,7 +42,7 @@ class Subject:
                   for key, _, _, placement in self.parts}
         scrub = min(max(assembly, 0), 1) * len(self.steps)
         for index, step in enumerate(self.steps):
-            fraction = min(max(scrub - index, 0), 1)
+            fraction = self.ease(min(max(scrub - index, 0), 1))
             if fraction <= 0:
                 break
             for move in step.movements:
@@ -64,6 +65,10 @@ class Subject:
             solid.placement = Transform(position=create_v3(*position), orientation=Orientation(Matrix(rotation.tolist())))
             solids[f"member-{key}"] = solid
         return solids
+
+    def stages(self):
+        """Return each step's stage name, in order."""
+        return [step.name for step in self.steps]
 
     def spots(self, assembly, frame_on):
         """Return the points a camera must keep in view."""
@@ -104,8 +109,9 @@ def view_axes(toward, azimuth=0.0, elevation=0.0):
 class Stage:
     """Draws the states of one subject from one fixed framing."""
 
-    def __init__(self, build, states, *, toward, frame_on, gap, size, style):
+    def __init__(self, build, states, *, toward, frame_on, gap, size, style, assembly_ease="linear"):
         self.build, self.toward, self.frame_on, self.gap = build, toward, frame_on, gap
+        self.assembly_ease = assembly_ease
         # Wobbled lines take ten times as long to rasterize, and shimmer when they move.
         self.size, self.style = size, replace(STYLES[style], wobble=0)
         self._subjects = {}
@@ -116,7 +122,7 @@ class Stage:
     def subject(self, params):
         key = tuple(sorted(params.items()))
         if key not in self._subjects:
-            self._subjects = {key: Subject(self.build(**params), self.gap)}
+            self._subjects = {key: Subject(self.build(**params), self.gap, self.assembly_ease)}
         return self._subjects[key]
 
     def draw(self, state: State):

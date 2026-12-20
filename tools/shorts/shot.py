@@ -28,6 +28,21 @@ class State:
 
 
 @dataclass(frozen=True)
+class After:
+    """An `assembly` value: where the stage named `stage`, or the `stage`-th one counting from 1, is done.
+
+    Stages are the frame's assembly plan's, in disassembly order; a frame with no plan has "step 1",
+    "step 2" and so on. Going back together, `After` the stage before is where a stage is undone.
+    """
+
+    stage: str | int
+
+
+def after(stage) -> After:
+    return After(stage)
+
+
+@dataclass(frozen=True)
 class Tween:
     """A value reached on its own clock: starting `delay` seconds into its segment and taking `seconds`.
 
@@ -51,7 +66,7 @@ class Segment:
     """
 
     seconds: float
-    assembly: float | Tween | None = None
+    assembly: float | After | Tween | None = None
     azimuth: float | Tween | None = None
     elevation: float | Tween | None = None
     zoom: float | Tween | None = None
@@ -65,7 +80,8 @@ class Segment:
 class Shot:
     """A short: what to build and what happens to it.
 
-    `build` is called with `params` as keyword arguments and returns a Frame or a Joint. `toward` is
+    `build` is called with `params` as keyword arguments and returns a Frame or a Joint. Each step
+    of the assembly starts and stops by `assembly_ease`, whatever the segments' own. `toward` is
     the direction from the subject to the camera at the start. `frame_on` is "joint", where the
     members meet, or "everything". `gap` is how far past free a leaving member goes, in timber
     depths. `description` is the text to post with the short.
@@ -78,6 +94,7 @@ class Shot:
     toward: tuple = (-1, -1, 1)
     frame_on: str = "joint"
     gap: float = 0.8
+    assembly_ease: str = "smooth"
     size: tuple = (1080, 1920)
     fps: int = 60
     style: str = "indigo"
@@ -93,6 +110,8 @@ class Shot:
                 if value is None:
                     continue
                 tween = value if isinstance(value, Tween) else Tween(value)
+                if isinstance(tween.to, After):
+                    raise ValueError("this shot names assembly stages: place them with with_stages first")
                 start = clock + tween.delay
                 # A caption changes at once.
                 lasts = 0 if track[0] == "caption" else segment.seconds - tween.delay if tween.seconds is None else tween.seconds
@@ -101,6 +120,28 @@ class Shot:
         for changes in tracks.values():
             changes.sort(key=lambda change: change[0])
         return tracks, clock
+
+    def with_stages(self, stages: Sequence[str]) -> "Shot":
+        """Return this shot with each `After` as a number. `stages` is every assembly step's stage name, in order.
+
+        Raises ValueError for a stage that is not among them.
+        """
+        names = list(dict.fromkeys(stages))
+
+        def placed(value):
+            if isinstance(value, Tween):
+                return replace(value, to=placed(value.to))
+            if not isinstance(value, After):
+                return value
+            if isinstance(value.stage, int) and 1 <= value.stage <= len(names):
+                name = names[value.stage - 1]
+            elif value.stage in names:
+                name = value.stage
+            else:
+                raise ValueError(f"no assembly stage {value.stage!r}: the stages are {names}")
+            return (len(stages) - list(reversed(stages)).index(name)) / len(stages)
+
+        return replace(self, segments=[replace(segment, assembly=placed(segment.assembly)) for segment in self.segments])
 
     def seconds(self) -> float:
         """Return how long the shot lasts: its segments, or longer if a tween runs past them."""

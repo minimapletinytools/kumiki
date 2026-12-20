@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 from tools.joint_style import STYLES
 
 from .shot import Shot, Still
-from .svg_backend import Stage, grid
+from .svg_backend import Stage, Subject, grid
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/shorts"
@@ -41,7 +41,12 @@ def _write(svg, path):
 
 def _stage(shot: Shot, states, style, size):
     return Stage(shot.build, states, toward=shot.toward, frame_on=shot.frame_on, gap=shot.gap,
-                 size=size or shot.size, style=style or shot.style)
+                 size=size or shot.size, style=style or shot.style, assembly_ease=shot.assembly_ease)
+
+
+def _staged(shot: Shot):
+    """Return the shot with its named assembly stages placed, by the frame its starting params build."""
+    return shot.with_stages(Subject(shot.build(**shot.start.params), shot.gap).stages())
 
 
 _STAGE: Stage
@@ -61,6 +66,7 @@ def _draw(job):
 
 def render_shot(shot: Shot, *, style=None, size=None):
     """Render the shot and return its MP4's path. Its description goes in a .txt beside it."""
+    shot = _staged(shot)
     states = shot.states()
     frames = OUT / shot.name / "frames"
     shutil.rmtree(frames, ignore_errors=True)
@@ -98,6 +104,7 @@ def _sheet(name, pictures, columns, panel_size, style, title=""):
 
 def render_preview(shot: Shot, *, style=None):
     """Render the shot's key states side by side, and return the PNG's path."""
+    shot = _staged(shot)
     keys = shot.keys()
     size = (shot.size[0] // 3, shot.size[1] // 3)
     stage = _stage(shot, keys, style, size)
@@ -107,6 +114,7 @@ def render_preview(shot: Shot, *, style=None):
 
 def render_styles(shot: Shot):
     """Render the shot's most taken-apart key state in every style, and return the PNG's path."""
+    shot = _staged(shot)
     keys = shot.keys()
     state = max(keys, key=lambda key: key.assembly)
     size = (shot.size[0] // 2, shot.size[1] // 2)

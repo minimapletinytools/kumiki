@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from patterns import basic_joints_patterns as basic
-from tools.shorts.shot import Segment, Shot, State, Tween
+from tools.shorts.shot import Segment, Shot, State, Tween, after
 from tools.shorts.svg_backend import Subject, view_axes
 
 
@@ -47,6 +47,17 @@ def test_a_later_change_starts_from_where_the_value_is():
     assert shot.at(1.5).zoom == pytest.approx(1.5)
 
 
+def test_named_stages_are_placed_where_their_last_step_ends():
+    stages = ["top", "legs", "legs", "posts"]
+    shot = _shot([Segment(1, assembly=after("top")), Segment(1, assembly=Tween(after("legs"), delay=0.5)), Segment(1, assembly=after(3))])
+    with pytest.raises(ValueError, match="with_stages"):
+        shot.keys()
+    assert [segment.assembly if not isinstance(segment.assembly, Tween) else segment.assembly.to
+            for segment in shot.with_stages(stages).segments] == [0.25, 0.75, 1.0]
+    with pytest.raises(ValueError, match="roof"):
+        _shot([Segment(1, assembly=after("roof"))]).with_stages(stages)
+
+
 def test_whole_number_ends_are_still_passed_through_smoothly():
     states = _shot([Segment(1, assembly=1, azimuth=360), Segment(1, assembly=0, azimuth=0, ease="linear")]).states()
     assert states[14].assembly == pytest.approx(0.5)
@@ -79,3 +90,17 @@ def test_members_start_in_place_and_end_apart():
     assert moved
     half = subject.placements(0.5)
     assert any(not np.allclose(half[key][1], end[key][1]) for key in moved)
+
+
+def test_each_step_eases_by_itself():
+    joint = basic.example_basic_mortise_and_tenon_joint()
+    plain, eased = Subject(joint, gap=0.8), Subject(joint, gap=0.8, ease="smooth")
+    key = plain.steps[0].movements[0].member_key
+
+    def travel(subject, assembly):
+        return np.linalg.norm(subject.placements(assembly)[key][1] - subject.placements(0)[key][1])
+
+    step = 1 / len(plain.steps)
+    assert 0 < travel(eased, step / 4) < travel(plain, step / 4)
+    assert travel(eased, step / 2) == pytest.approx(travel(plain, step / 2))
+    assert travel(eased, step) == pytest.approx(travel(plain, step))
