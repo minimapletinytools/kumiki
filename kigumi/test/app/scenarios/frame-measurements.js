@@ -46,7 +46,12 @@ module.exports = {
             const notes = () => inShell(`[...${viewDoc}.querySelectorAll('#measurement-overlay .drawing-note')].map((one) => ({
                 lines: [...one.querySelectorAll('text')].map((line) => line.textContent),
                 matrix: one.getAttribute('transform').match(/-?[\\d.e-]+/g).map(Number) }))`);
-            const laid = await notes();
+            // Once the camera has come to rest on the frame.
+            const laid = await waitFor(async () => {
+                const found = await notes();
+                const flat = found.find((one) => one.lines.join() === 'FLOOR');
+                return flat && Math.abs(flat.matrix[1]) > 1e-4 ? found : null;
+            }, { timeoutMs: 30000 }).catch(() => notes());
             const floor = laid.find((one) => one.lines.join() === 'FLOOR');
             const wrapped = laid.find((one) => one.lines.length > 1);
             // Seen from above at an angle, text on the floor leans: its across is not level on screen.
@@ -59,7 +64,7 @@ module.exports = {
             await capture('frame-measurements-3d');
 
             await runAppCommand('kigumi.automationDrawings', { filePath: file, open: 'noted side' });
-            const onSheet = await waitFor(async () => { const found = await notes(); return found.length ? found : null; },
+            const onSheet = await waitFor(async () => { const found = await notes(); return found.some((one) => one.lines.join() === 'LEFT SIDE') ? found : null; },
                 { timeoutMs: 30000 }).catch(() => []);
             check('a drawing\'s note is set upright on its sheet',
                 onSheet.length === 1 && onSheet[0].lines.join() === 'LEFT SIDE' && Math.abs(onSheet[0].matrix[1]) < 1e-9
