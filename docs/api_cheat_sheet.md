@@ -229,11 +229,11 @@ Measurements for the 3D view go on the frame itself. A kind or plane left out is
 frame = frame.with_measurements([Measure(post.face(TimberFace.BOTTOM), post.face(TimberFace.TOP), label="post {value}")])
 ```
 
-A `Note` is text at a feature or a point. On a drawing it lies on the sheet and its sizes are the sheet's; in the 3D view it lies in `plane` (the floor by default) and its sizes are the world's:
+A `Note` is a measurement that is only text, at a feature or a point, and goes in the same lists as a `Measure`. On a drawing it lies on the sheet and its sizes are the sheet's; in the 3D view it lies in `plane` (the floor by default) and its sizes are the world's:
 
 ```python
-Drawing(name="post", timbers=[post.timber], notes={"Front": [Note("NORTH POST", at=post.face(TimberFace.BOTTOM), font_size=mm(5))]})
-frame = frame.with_notes([Note("slab by others", at=(0, 0, 0), font_size=inches(4), box_size=(feet(3), feet(1)))])
+Drawing(name="post", timbers=[post.timber], measurements={"Front": [Note("NORTH POST", anchor=post.face(TimberFace.BOTTOM), font_size=mm(5))]})
+frame = frame.with_measurements([Note("slab by others", anchor=(0, 0, 0), font_size=inches(4), box_size=(feet(3), feet(1)))])
 ```
 
 `with_auto_drawings`, `with_drawings`, `plan_drawing` and `piece_drawing` (kumiki/drawings/auto_drawings.py) generate drawings; they are deprecated.

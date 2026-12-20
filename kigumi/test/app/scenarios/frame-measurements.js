@@ -1,4 +1,4 @@
-// A frame's own 3D measurements and notes (Frame.with_measurements, with_notes): the 3D view draws them, the
+// A frame's own 3D measurements and notes (Frame.with_measurements): the 3D view draws them, the
 // measurements marked as the code's and the notes lying in their planes. A drawing's note is set on its sheet.
 
 const fs = require('fs');
@@ -14,13 +14,12 @@ def measured_frame(k: Optional[Kiwari] = None) -> Frame:
     left, right = (built.cut_timber_of(one) for one in built.timbers_matching("Left Side", "Right Side"))
     from kumiki.drawings.drawing import Drawing, shop_drawing_viewports
     noted = Drawing(name="noted side", timbers=[left.timber], viewports=shop_drawing_viewports(),
-                    notes={"Front": [Note("LEFT SIDE", at=left.face(TimberFace.BOTTOM), font_size=mm(8))]})
+                    measurements={"Front": [Note("LEFT SIDE", anchor=left.face(TimberFace.BOTTOM), font_size=mm(8))]})
     return replace(built, drawings=[*built.drawings, noted]).with_measurements([
         Measure(left.face(TimberFace.BOTTOM), left.face(TimberFace.TOP), label="side {value}"),
         Measure(left.face(TimberFace.LEFT), right.face(TimberFace.RIGHT)),
-    ]).with_notes([
-        Note("FLOOR", at=(0, 0, 0), font_size=mm(60)),
-        Note("a note on the side of this timber, wrapped in its box", at=left.face(TimberFace.RIGHT),
+        Note("FLOOR", anchor=(0, 0, 0), font_size=mm(60)),
+        Note("a note on the side of this timber, wrapped in its box", anchor=left.face(TimberFace.RIGHT),
              plane=left.face(TimberFace.RIGHT), font_size=mm(20), box_size=(mm(220), mm(80))),
     ])
 `;

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Optional, Sequence, Union
 
 from ..rule import V2, V3, Numeric, create_v2, create_v3, mm
-from .measure import MeasurementPlane
+from .measure import Measurement, MeasurementPlane
 
 if TYPE_CHECKING:
     from ..csg.feature_paths import FeatureHandle
@@ -18,8 +18,8 @@ DEFAULT_WORLD_FONT_SIZE = mm(100)
 
 
 @dataclass(frozen=True)
-class Note:
-    """Text set at a feature or a point.
+class Note(Measurement):
+    """A measurement that measures nothing: text set at a feature or a point. It goes where a `Measure` does.
 
     On a drawing it lies flat on the sheet, and its sizes are the sheet's (a `font_size` of
     `mm(3.5)` prints 3.5 mm tall). In the 3D view it lies in `plane`, and its sizes are the world's.
@@ -27,8 +27,8 @@ class Note:
 
     text: str
     #: Where it sits: a feature, which it follows as the frame changes, or a point in the world.
-    at: Union['FeatureHandle', V3, Sequence[float]]
-    #: How far from `at` its lower left corner is: across, then up, as the text reads.
+    anchor: Union['FeatureHandle', V3, Sequence[float]]
+    #: How far from `anchor` its lower left corner is: across, then up, as the text reads.
     offset: Union[V2, Sequence[Numeric], None] = None
     #: The height of its text. None takes the default for where it is shown.
     font_size: Optional[Numeric] = None
@@ -52,10 +52,10 @@ class Note:
             raise ValueError(f"A note's font_size is above zero, got {self.font_size!r}")
         from ..csg.feature_paths import FeatureHandle
 
-        if not isinstance(self.at, FeatureHandle):
-            if len(self.at) != 3:
-                raise ValueError(f"A note's at is a feature or a point [x, y, z], got {self.at!r}")
-            object.__setattr__(self, "at", create_v3(*self.at))
+        if not isinstance(self.anchor, FeatureHandle):
+            if len(self.anchor) != 3:
+                raise ValueError(f"A note's anchor is a feature or a point [x, y, z], got {self.anchor!r}")
+            object.__setattr__(self, "anchor", create_v3(*self.anchor))
 
 
 def placed_note(note: Note, frame, in_three_d: bool, analysis=None) -> Optional[dict]:
@@ -78,7 +78,7 @@ def placed_note(note: Note, frame, in_three_d: bool, analysis=None) -> Optional[
         path = to_feature_path(handle, frame, analysis=analysis)
         return None if path is None else resolve_feature_path(path, frame, analysis=analysis)
 
-    at = note.at
+    at = note.anchor
     if isinstance(at, FeatureHandle):
         handle = on_frame(at)
         cut_timber = None if handle is None else frame.cut_timber_of(handle.timber, analysis=analysis)
