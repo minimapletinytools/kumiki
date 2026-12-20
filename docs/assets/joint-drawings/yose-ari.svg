@@ -116,7 +116,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(120.11 118.50) rotate(0.00)">dovetail_offset_from_top_face</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="974.47,577.13 974.47,466.52 854.74,535.65 854.74,646.26" />
       <line x1="319.91" y1="213.04" x2="358.02" y2="235.04" />
       <circle cx="319.91" cy="213.04" r="2.6" stroke="none" />
       <polygon stroke="none" points="359.75,236.04 351.92,227.60 348.52,233.49" />

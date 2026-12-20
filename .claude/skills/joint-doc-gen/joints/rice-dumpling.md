@@ -21,4 +21,4 @@ One rail tenons into the other; then the pair drops onto the post's two tenons.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Diagram reviewed 2026-12-20.

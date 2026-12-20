@@ -1,7 +1,8 @@
 """The drawing styles of the joints page renders, the joint drawings and the shorts.
 
 INDIGO, the default: hairline indigo edges on washi paper, stock faces in a soft grey tone, and the
-faces the joinery cut in pale indigo, so the cuts read at a glance.
+faces the joinery cut in pale indigo, so the cuts read at a glance. Accessories (wedges, pegs, splines, keys) are
+one warm wood tone.
 """
 
 from dataclasses import dataclass
@@ -21,6 +22,9 @@ class JointStyle:
     stock_surface: str = "#f6f5f0"
     # The faces the joinery cut.
     cut_surface: str = "#b9c8dc"
+    # Stock seen square on, where no second face sets it off from the paper; the stock tone if None.
+    flat_stock_surface: str | None = "#e2dfd5"
+    accessory_surface: str = "#e0bd8b"
     # How far a face turned fully from the light darkens.
     shade: float = 0.12
     edge_width: float = 0.6
@@ -34,10 +38,11 @@ INDIGO = JointStyle()
 STYLES = {
     "indigo": INDIGO,
     "blueprint": JointStyle(paper="#1d3557", ink="#e6eef7", stock_surface="#27456e", cut_surface="#5b86b8",
-                            shade=0.2, paper_grain=0),
+                            shade=0.2, paper_grain=0, flat_stock_surface=None, accessory_surface="#c9a36b"),
     "sumi": JointStyle(paper="#1c1b19", ink="#ece6d8", stock_surface="#2d2b27", cut_surface="#a8643c",
-                       shade=0.25, paper_grain=0),
-    "kraft": JointStyle(paper="#d9c3a0", ink="#3a2a1c", stock_surface="#ecdcbd", cut_surface="#c98a5a", shade=0.15),
+                       shade=0.25, paper_grain=0, flat_stock_surface=None, accessory_surface="#c9a36b"),
+    "kraft": JointStyle(paper="#d9c3a0", ink="#3a2a1c", stock_surface="#ecdcbd", cut_surface="#c98a5a", shade=0.15,
+                       flat_stock_surface=None, accessory_surface="#b9834f"),
 }
 PAPER = INDIGO.paper
 _LIGHT = np.array([-0.45, -0.6, 0.65]) / np.linalg.norm([-0.45, -0.6, 0.65])
@@ -63,21 +68,23 @@ def _filters(defs, style):
                   values="0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.22 1.1 0 0 0 -0.45")
 
 
-def _faces(members, view):
-    """Yield each member's key and its visible faces as (path, how lit, whether the joinery cut it)."""
+def _faces(members, view, see_through=()):
+    """Yield each member's key and its visible faces as (path, how lit, whether the joinery cut it).
+
+    A member in `see_through` hides no faces, its own included, so the cuts inside it show.
+    """
     keys = list(members)
-    triangles, owners = [], []
-    for index, key in enumerate(keys):
-        solid = members[key]
-        triangles.extend(view.world(solid.triangles @ solid.rotation.T + solid.origin))
-        owners.extend([index] * len(solid.triangles))
-    occluders = S.ProjectedFaces(np.asarray(triangles).reshape(-1, 3, 3), np.asarray(owners))
+    projected_members = {key: view.world(members[key].triangles @ members[key].rotation.T + members[key].origin)
+                         for key in keys}
+
+    triangles = [t for key in keys if key not in see_through for t in projected_members[key]]
+    occluders = S.ProjectedFaces(np.asarray(triangles).reshape(-1, 3, 3), np.zeros(len(triangles), int))
     for key in keys:
         solid = members[key]
         local = solid.triangles
         # Stock faces lie on the member's bounding box; everything inside it was cut.
         low, high = local.reshape(-1, 3).min(axis=0), local.reshape(-1, 3).max(axis=0)
-        projected = view.world(local @ solid.rotation.T + solid.origin)
+        projected = projected_members[key]
         normals = -np.cross(projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0])
         lengths = np.linalg.norm(normals, axis=1)
         faces = []
@@ -98,10 +105,18 @@ def _faces(members, view):
 
 
 def render_view(members, ghosts, camera, width, height, *args, appearances=None, shading=False, paper=True,
-                style=INDIGO, **kwargs):
-    """Render like `render_svg_view`, in `style`. Members drawn see-through stay see-through."""
+                style=INDIGO, flat=False, **kwargs):
+    """Render like `render_svg_view`, in `style`; `flat` draws the stock in the style's tone for a view square on to a face.
+
+    Members drawn see-through stay see-through, and are drawn over the others. A member whose appearance has
+    `accessory` set is drawn in the accessory tone.
+    """
+    stock = style.flat_stock_surface if flat and style.flat_stock_surface else style.stock_surface
     appearances = appearances or {}
-    base = S.render_svg_view(members, ghosts, camera, width, height, *args, appearances=appearances, shading=False,
+    # The base renderer wants every key; the fills it draws from them are not used.
+    full = {key: {"surface": stock, "edge": style.ink, "opacity": 1, "edgeOpacity": 1, "width": 1, **appearance}
+            for key, appearance in appearances.items()}
+    base = S.render_svg_view(members, ghosts, camera, width, height, *args, appearances=full, shading=False,
                              **kwargs)
     view = S._Viewport(camera, width, height)
     svg = ET.Element("svg", {"xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 {width} {height}"})
@@ -113,16 +128,21 @@ def render_view(members, ghosts, camera, width, height, *args, appearances=None,
     if style.wobble:
         outline.set("filter", "url(#ink-wobble)")
     bodies = ET.SubElement(svg, "g")
-    for key, faces in _faces({k: s for k, s in members.items() if k not in ghosts}, view):
+    shown = {k: s for k, s in members.items() if k not in ghosts and appearances.get(k, {}).get("opacity", 1) > 0}
+    see_through = {k for k in shown if appearances.get(k, {}).get("opacity", 1) < 1}
+    drawn = sorted(_faces(shown, view, see_through), key=lambda member: member[0] in see_through)
+    for key, faces in drawn:
         opacity = appearances.get(key, {}).get("opacity", 1)
-        if opacity <= 0 or not faces:
+        if not faces:
             continue
+        accessory = appearances.get(key, {}).get("accessory", False)
         silhouette = " ".join(path for path, _, _ in faces)
         if opacity >= 1:
             ET.SubElement(outline, "path", d=silhouette)
         group = ET.SubElement(bodies, "g", {"data-member": key, "opacity": f"{opacity:.3g}"})
         for path, lit, cut in faces:
-            color = _hex(_rgb(style.cut_surface if cut else style.stock_surface) * (1 - style.shade * (1 - lit)))
+            surface = style.accessory_surface if accessory else style.cut_surface if cut else stock
+            color = _hex(_rgb(surface) * (1 - style.shade * (1 - lit)))
             ET.SubElement(group, "path", d=path, fill=color, stroke=color, attrib={"stroke-width": "0.5"})
     edges = base.find("g[@class='edges']")
     if edges is None:

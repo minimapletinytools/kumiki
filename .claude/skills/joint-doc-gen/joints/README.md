@@ -22,7 +22,8 @@ Each sheet has these headings, in this order. Add a heading when a new kind of o
   canonical timbers with the basic pattern's values.
 - **View**: the angle the joint looks best from and what must be in sight.
 - **Assembly**: how it goes together, in order, for a taken-apart view or an animation.
-- **Status**: what has been reviewed, and when.
+- **Status**: what has been reviewed, and when. `Measurements: 🦇` means the diagram's measurements are
+  locked in: good enough to pass without more work. Leave them as they are unless asked to change them.
 
 `python -m tools.check_joint_docs` lists a joint with no sheet and a sheet with no joint.
 

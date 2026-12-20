@@ -78,7 +78,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(280.00 355.00) rotate(0.00)">lap_length</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="294.79,420.57 294.79,283.94 146.88,198.54 146.88,335.17" />
       <line x1="191.25" y1="292.48" x2="153.15" y2="314.48" />
       <circle cx="191.25" cy="292.48" r="2.6" stroke="none" />
       <polygon stroke="none" points="151.42,315.48 162.64,312.92 159.24,307.03" />
@@ -151,7 +150,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(203.54 142.97) rotate(-30.00)">lap_depth</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="87.72,352.25 87.72,215.62 235.63,130.22 235.63,266.86" />
       <line x1="309.58" y1="326.63" x2="347.69" y2="348.63" />
       <circle cx="309.58" cy="326.63" r="2.6" stroke="none" />
       <polygon stroke="none" points="349.42,349.63 341.59,341.19 338.19,347.08" />

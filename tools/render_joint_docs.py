@@ -63,8 +63,8 @@ INK = "#b5452f"
 LABEL_INK = "#2b2a28"
 WITNESS = {"stroke": "#d07a63", "stroke-dasharray": "1 3", "stroke-linecap": "round", "stroke-width": "1.45"}
 STOCK = ("timber (rough, extended)",)
-# Accessories (splines, wedges, pegs) are a warmer wood than the timbers they join.
-ACCESSORY_SURFACE = '#cfa47a'
+# How solid a timber drawn in X-ray is.
+XRAY_OPACITY = 0.3
 
 
 def feature(cut, path, name):
@@ -214,9 +214,6 @@ def draw_labels(view, project, labels, toward, occluders, width=WIDTH, height=HE
             continue
         start, head = placed.start, placed.head
         run = (head - start) / np.linalg.norm(head - start)
-        if placed.outline:
-            ET.SubElement(group, 'polygon', fill='none', attrib={'stroke-dasharray': '5 3', 'stroke-width': '1'},
-                          points=' '.join(f'{x:.2f},{y:.2f}' for x, y in placed.outline))
         if placed.end_on:
             # The drafting marks for an arrow out of the page (a dot) and into it (a cross).
             ET.SubElement(group, 'circle', cx=f'{start[0]:.2f}', cy=f'{start[1]:.2f}', r='6', fill=PAPER)
@@ -250,8 +247,7 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
     right /= np.linalg.norm(right)
     up = np.cross(toward, right)
     camera = dict(center=center, right=right, up=up, width=field_width, height=field_width * HEIGHT / pixel_width)
-    surface = ACCESSORY_SURFACE if isinstance(cut, CSGAccessory) else '#f0dfbf'
-    appearance = dict(surface=surface, edge='#5d4b36', opacity=0.28 if xray else 1, edgeOpacity=1, width=1.5)
+    appearance = dict(opacity=XRAY_OPACITY if xray else 1, edgeOpacity=1, width=1.5, accessory=isinstance(cut, CSGAccessory))
     if mesh_outline:
         # Use the finished surface silhouette where several intersecting roundovers share a corner.
         from kumiki.csg.triangles import triangulate_cutcsg
@@ -267,9 +263,12 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
     appearances = {title: appearance}
     for name, body, pose, *accessory in companions:
         solids[name] = DrawingSolid(body, pose)
-        appearances[name] = {**appearance, 'surface': ACCESSORY_SURFACE if accessory else '#d4c5a9'}
+        # What sits inside an X-rayed timber is drawn solid.
+        appearances[name] = {**appearance, 'opacity': 1, 'accessory': bool(accessory)}
+    # A view along an axis shows one face of the stock.
+    face_on = np.count_nonzero(preset) == 1
     view = render_view(solids, set(), camera, pixel_width, HEIGHT, appearances=appearances, shading=True,
-                       edge_mode='xray' if xray else 'noOverlay')
+                       edge_mode='xray' if xray else 'noOverlay', flat=face_on)
     row, column = divmod(slot, 2)
     top = row * (HEIGHT + 48)
     view.attrib.update(x=str(column * WIDTH), y=str(top + 47), width=str(pixel_width), height=str(HEIGHT), overflow='hidden')
@@ -659,14 +658,18 @@ def shiho(joint, scarf_length, valley_position, faces=()):
     return root
 
 
-def annotate_plan_angle(view, measure, vertex, reference, flank, caption, *, project=None):
-    """Draw a plan angle from a reference ray to a flank on the same face."""
+def annotate_plan_angle(view, measure, vertex, reference, flank, caption, *, project=None, both=False, radius=None):
+    """Draw a plan angle from a reference ray to a flank on the same face.
+
+    `both` draws the flank's ray too. `radius` is the arc's, in the units of the points; it fits the shorter ray if None.
+    """
     run, side = reference - vertex, flank - vertex
     a, b = run / np.linalg.norm(run), side / np.linalg.norm(side)
     turn = np.arctan2(a[0] * b[1] - a[1] * b[0], a @ b)
     if np.isclose(turn, 0):
         return
-    radius = 0.78 * min(np.linalg.norm(run), np.linalg.norm(side))
+    if radius is None:
+        radius = 0.78 * min(np.linalg.norm(run), np.linalg.norm(side))
     start, stop = vertex + radius * a, vertex + radius * b
     arc = (f'M{start[0]:.2f} {start[1]:.2f} A{radius:.2f} {radius:.2f} '
            f'0 0 {int(turn > 0)} {stop[0]:.2f} {stop[1]:.2f}')
@@ -679,6 +682,8 @@ def annotate_plan_angle(view, measure, vertex, reference, flank, caption, *, pro
         vertex, reference, start, stop = map(project, (vertex, reference, start, stop))
     group = ET.SubElement(view, 'g', attrib={'class': 'dimension', 'fill': INK})
     line(group, vertex, reference, WITNESS)
+    if both:
+        line(group, vertex, flank if project is None else project(flank), WITNESS)
     ET.SubElement(group, 'path', d=arc, fill='none', stroke=INK, attrib={'stroke-width': '1.8'})
     line(group, (start + stop) / 2, (caption[0], caption[1] + 6), WITNESS)
     ET.SubElement(group, 'text', x=str(caption[0]), y=str(caption[1]),
@@ -747,7 +752,7 @@ def isuka(joint, scarf_length, valley_position, faces=()):
     tips = [c for c in corners if solid.contains_point(timber.transform.global_to_local(
         create_v3(*at(-v + 0.9 * s, *(0.98 * np.array(c))))))]
     tip = max(tips, key=lambda c: at(0, *c) @ np.array(FRONT_LEFT))
-    root = sheet('Double-faced halved oblique scarf', 'Both cut ends: each half is cut on the opposite diagonal.', rows=2)
+    root = sheet('Double-faced halved oblique scarf', 'Both cut ends: each half is cut on the opposite diagonal.')
     center = at(-v + s / 2, 0, 0)
     view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
@@ -786,7 +791,7 @@ def shiho_kama(joint, faces=()):
     def on_face(u, y):
         return nominal_end + u * axis + side * width / 2 * across + y * up
 
-    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face, a dado at every long edge.', rows=2)
+    root = sheet('Four-sided gooseneck splice', 'Both cut ends: two gooseneck bars run across the diagonal, one gooseneck to a face, a dado at every long edge.')
     center = nominal_end + (-shoulder + length / 2) * axis
     view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
@@ -811,27 +816,31 @@ def offset_shiho_ari_example():
 
 
 def shiho_ari(joint, faces=()):
-    """Draw both cut ends of the four-sided dovetail, with the length measured on timber 1's upper face."""
+    """Draw timber 1's front face square on, where the dovetail shows true, with its measures; and timber 2's cut end."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
     timber = first.timber
     axis = as_ndarray(timber.get_length_direction_global())
-    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    front_face = (create_canonical_example_splice_joint_timbers().front_face_on_timber1 or TimberLongFace.FRONT).to.face()
+    front = np.round(as_ndarray(timber.get_face_direction_global(front_face)), 9)
+    # Up the sheet, so timber 1's end points right.
+    across = np.cross(front, axis)
     nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
     width, depth = float(timber.size[0]), float(timber.size[1])
-    length, shoulder = width, width + depth
-    # The face across the width shows the widths scaled by depth / width.
-    small = width / 4 * depth / width
-    side = max((1, -1), key=lambda sign: sign * across @ np.array(FRONT_LEFT))
+    length, shoulder, small = width, width + depth, width / 4
+    large = small + 2 * length / 6
 
     def on_face(u, y):
-        return nominal_end + u * axis + side * width / 2 * across + y * up
+        return nominal_end + u * axis + float(timber.get_size_in_face_normal_axis(front_face)) / 2 * front + y * across
 
-    root = sheet('Four-sided dovetail splice', 'Both cut ends: two dovetail bars run across the diagonal, one dovetail to a face.')
+    root = sheet('Four-sided dovetail splice', 'Timber 1\'s front face, where a dovetail shows at its true size, and timber 2\'s cut end.')
     center = nominal_end + (-shoulder + length / 2) * axis
-    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
-                          labels=feature_labels(first, faces))
-    annotate(view, 'dovetail_length', (on_face(-shoulder, -small / 2), on_face(-shoulder + length, -small / 2)), project, -60)
+    view, project = panel(root, 0, 'Timber 1 · front face', first, tuple(front), on_face(-shoulder + length / 2, 0), [],
+                          up_hint=tuple(across), labels=feature_labels(first, faces))
+    annotate(view, 'dovetail_small_width', (on_face(-shoulder, -small / 2), on_face(-shoulder, small / 2)), project, 30, (120, 70))
+    annotate(view, 'dovetail_length', (on_face(-shoulder, -large / 2), on_face(-shoulder + length, -large / 2)), project, -50)
+    neck, square, tip = on_face(-shoulder, small / 2), on_face(-shoulder + length, small / 2), on_face(-shoulder + length, large / 2)
+    annotate_plan_angle(view, 'dovetail_angle', project(neck), project(square), project(tip), (440, 70))
     panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
           labels=feature_labels(second, faces))
     return root
@@ -927,37 +936,43 @@ def offset_sumi_niho_kama_example():
 
 
 def sumi_niho_kama(joint, faces=()):
-    """Draw both cut ends of the diagonal gooseneck, with the lengths measured along the long edge it wraps."""
+    """Draw both cut ends looking straight at a long edge the gooseneck wraps, where its profile shows true, with its measures on timber 1."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
     timber = first.timber
+    arrangement = create_canonical_example_splice_joint_timbers()
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
     axis = as_ndarray(timber.get_length_direction_global())
-    front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
-    top = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.rotate_right().to.face()))
+    front, top = (as_ndarray(timber.get_face_direction_global(face.to.face())) for face in (front_face, top_face))
+    half_front, half_top = (float(timber.get_size_in_face_normal_axis(face.to.face())) / 2 for face in (front_face, top_face))
     nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
-    width = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right().to.face()))
-    depth = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT.to.face()))
-    length, shoulder = 2 * width, 2 * width + depth
-    head = length / 3
-    # The gooseneck's centerline leaves the timber along two long edges; measure on the one nearer the camera.
-    edge = depth / 2 * front + width / 2 * top
-    edge = edge if edge @ np.array(FRONT_LEFT) > 0 else -edge
+    # The gooseneck slides in along the diagonal to this long edge; its widths are square to that.
+    edge = half_front * front + half_top * top
+    slide = edge / np.linalg.norm(edge)
+    across = np.cross(slide, axis)
+    width, depth = float(timber.size[0]), float(timber.size[1])
+    span = 2 * width * depth / float(np.hypot(width, depth))
+    length, shoulder, head = 2 * width, 2 * width + depth, 2 * width / 3
+    small, large, dado_depth, dado_width = span / 4, span / 2, width / 4, span / 8
 
-    def on_edge(u):
-        return nominal_end + u * axis + edge
+    def at(u, w):
+        return nominal_end + u * axis + edge + w * across
 
-    root = sheet('Diagonal gooseneck splice', 'Both cut ends: one gooseneck runs through the timber from long edge to long edge, a dado at each of the other two.', rows=2)
-    center = nominal_end + (-shoulder + length / 2) * axis
-    view, project = panel(root, 0, 'Timber 1', first, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+    root = sheet('Diagonal gooseneck splice', 'Both cut ends seen along the diagonal the gooseneck runs on: its profile at true size on timber 1, and the socket it slides into on timber 2.')
+    center = at(-shoulder + length / 2, 0)
+    views = dict(field_width=0.46, up_hint=tuple(across))
+    view, project = panel(root, 0, 'Timber 1 · along the diagonal', first, tuple(slide), center, [], **views,
                           labels=feature_labels(first, faces))
-    annotate(view, 'gooseneck_length', (on_edge(-shoulder), on_edge(-shoulder + length)), project, -70)
-    annotate(view, 'gooseneck_head_length', (on_edge(-shoulder + length - head), on_edge(-shoulder + length)), project, 60)
-    # The dadoes stand at the other two long edges; measure the one nearer the camera.
-    dado_edge = depth / 2 * front - width / 2 * top
-    dado_edge = dado_edge if dado_edge @ np.array(FRONT_LEFT) > 0 else -dado_edge
-    dado_foot = nominal_end - shoulder * axis + dado_edge
-    annotate(view, 'dado_depth', (dado_foot, dado_foot + width / 4 * axis), project, 75)
-    panel(root, 1, 'Timber 2', second, FRONT_LEFT, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
+    tip, neck = -shoulder + length, -shoulder + (length - head) / 2
+    annotate(view, 'gooseneck_length', (at(-shoulder, -large / 2), at(tip, -large / 2)), project, -34)
+    annotate(view, 'gooseneck_head_length', (at(tip - head, large / 2), at(tip, large / 2)), project, 30, (430, 60))
+    annotate(view, 'gooseneck_small_width', (at(neck, -small / 2), at(neck, small / 2)), project, 0, (250, 60))
+    annotate(view, 'gooseneck_large_width', (at(tip - head, -large / 2), at(tip - head, large / 2)), project, 0, (420, 345))
+    annotate(view, 'dado_depth', (at(-shoulder, span / 2), at(-shoulder + dado_depth, span / 2)), project, 24, (110, 60))
+    annotate(view, 'dado_width', (at(-shoulder + dado_depth, -span / 2), at(-shoulder + dado_depth, -span / 2 + dado_width)),
+             project, -24, (110, 345))
+    panel(root, 1, 'Timber 2 · along the diagonal', second, tuple(slide), center, [], **views,
           labels=feature_labels(second, faces))
     return root
 

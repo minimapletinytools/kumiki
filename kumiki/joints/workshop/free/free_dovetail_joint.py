@@ -237,13 +237,24 @@ def cut_free_dovetail_joint(dovetail_timber: TimberLike, receiving_timber: Timbe
     # remove the resulting shape from the dovetail timber
     tongue_cut = adopt_csg(dovetail.origin, dovetail_timber.transform, waste)
 
+    # The tongue slides out along the dovetail: either way when straight, toward the wide end when tapered.
+    along = dovetail.origin.orientation.matrix[:, 2]
+    travel = dovetail.forward_length + dovetail.backward_length
+    if safe_zero_test(dovetail.taper_angle):
+        leaving = entering = AssemblyFreedom.bidirectional_translation(along, freed_after=travel)
+    else:
+        out = along if safe_compare(dovetail.taper_angle, 0, Comparison.LT) else -along
+        leaving = AssemblyFreedom.translation(out, freed_after=travel)
+        entering = AssemblyFreedom.translation(-out, freed_after=travel)
+
     # return the joint
     return with_print_clearance_on_contacts(Joint(
         cuttings={
             "dovetail_timber": Cutting(timber=dovetail_timber, negative_csg=tongue_cut,
-                                       label=CutCSGLabel("free_dovetail")),
+                                       label=CutCSGLabel("free_dovetail"), assembly_freedom=leaving),
             "receiving_timber": with_print_clearance(Cutting(timber=receiving_timber, negative_csg=socket,
-                                                             label=CutCSGLabel("free_dovetail"))),
+                                                             label=CutCSGLabel("free_dovetail"),
+                                                             assembly_freedom=entering)),
         },
         ticket=JointTicket(joint_type="free_dovetail"),
         jointAccessories={},

@@ -147,7 +147,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(455.00 330.00) rotate(0.00)">stub_width (top)</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="315.92,293.70 315.92,183.09 196.18,113.96 196.18,224.57" />
       <line x1="256.05" y1="225.95" x2="217.95" y2="247.95" />
       <circle cx="256.05" cy="225.95" r="2.6" stroke="none" />
       <polygon stroke="none" points="216.21,248.95 227.44,246.39 224.04,240.50" />
@@ -284,7 +283,6 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="244.08,196.91 244.08,86.30 363.82,155.43 363.82,266.04" />
       <line x1="232.10" y1="212.12" x2="194.00" y2="234.12" />
       <circle cx="232.10" cy="212.12" r="2.6" stroke="none" />
       <polygon stroke="none" points="192.27,235.12 203.49,232.57 200.09,226.68" />

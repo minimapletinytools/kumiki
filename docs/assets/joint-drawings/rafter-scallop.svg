@@ -83,11 +83,11 @@
     </g>
     <g>
       <g data-member="Profile" opacity="1">
-        <path stroke-width="0.5" d="M280 310.05773 L531.01176 2072.5882 L280 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M280 310.05773 L302.15028 268.61746 L531.01176 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M302.15028 268.61746 L332.50381 168.5553 L531.01176 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.50381 168.5553 L342.75294 64.494118 L531.01176 64.494118 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.50381 168.5553 L531.01176 64.494118 L531.01176 2072.5882 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M280 310.05773 L531.01176 2072.5882 L280 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M280 310.05773 L302.15028 268.61746 L531.01176 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M302.15028 268.61746 L332.50381 168.5553 L531.01176 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.50381 168.5553 L342.75294 64.494118 L531.01176 64.494118 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.50381 168.5553 L531.01176 64.494118 L531.01176 2072.5882 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">

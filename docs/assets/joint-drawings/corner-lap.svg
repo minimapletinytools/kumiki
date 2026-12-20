@@ -88,7 +88,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 355.00) rotate(0.00)">notch length</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="396.65,240.27 396.65,103.64 248.74,189.03 248.74,325.67" />
       <line stroke-dasharray="4 3" x1="143.98" y1="179.78" x2="105.87" y2="157.78" />
       <circle cx="143.98" cy="179.78" r="2.6" stroke="none" />
       <polygon stroke="none" points="104.14,156.78 111.97,165.23 115.37,159.34" />
@@ -186,7 +185,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 37.00) rotate(0.00)">overlap × (1 − cut_ratio)</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="194.60,307.62 194.60,170.99 248.74,54.33 248.74,190.97" />
       <line x1="105.02" y1="162.93" x2="61.54" y2="156.20" />
       <circle cx="105.02" cy="162.93" r="2.6" stroke="none" />
       <polygon stroke="none" points="59.56,155.90 69.91,160.94 70.95,154.22" />
