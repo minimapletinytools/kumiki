@@ -221,7 +221,8 @@ def exploded_offsets(frame, solution, spread=1):
     for step in solution.steps if solution else ():
         for move in step.movements:
             if move.rotation is None and not move.dragged:
-                offset = as_ndarray(move.direction) * (float(move.distance) + gap)
+                # An exact slide is part of how the joint comes apart: it gets no gap.
+                offset = as_ndarray(move.direction) * (float(move.distance) + (0 if move.exact else gap))
                 offsets[move.member_key] = offsets.get(move.member_key, 0) + offset
     return offsets
 

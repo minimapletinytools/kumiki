@@ -30,7 +30,7 @@ def _maybe_round_timber_config(use_round_timbers: bool):
     )
 
 
-def make_splice_joint_example(position: V3, use_round_timbers=False) -> list[CutTimber]:
+def make_splice_joint_example(position: V3, use_round_timbers=False) -> Joint:
     """
     Create a splice joint where two aligned timbers are joined end-to-end.
     Both timbers are cut at angles to create a scarf joint.
@@ -52,9 +52,9 @@ def make_splice_joint_example(position: V3, use_round_timbers=False) -> list[Cut
     )
     joint = cut_plain_butt_splice_joint_on_aligned_timbers(splice_arrangement)
 
-    return [CutTimber(cutting.timber, cuts=[cutting]) for cutting in joint.cuttings.values()]
+    return joint
 
 
 @pattern('splice/plain_butt_splice_joint', name={"en": "Butt splice", "ja": "突き付け継ぎ"}, tags=["main"])
 def plain_butt_splice_joint_pattern() -> Frame:
-    return Frame(cut_timbers=make_splice_joint_example(create_v3(0, 0, 0)), name='Plain Butt Splice Joint')
+    return Frame.from_joints([make_splice_joint_example(create_v3(0, 0, 0))], name='Plain Butt Splice Joint')

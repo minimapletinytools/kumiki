@@ -67,9 +67,8 @@ class TestTongueAndForkButtJoint:
         the centerline intersection distance to encompass the full angled cut.
         """
         from patterns.butt.tongue_and_fork_butt_joint_patterns import make_tongue_and_fork_butt_joint_angled_example
-        cut_timbers = make_tongue_and_fork_butt_joint_angled_example(create_v3(0, 0, 0))
-        fork_cut_timber = [ct for ct in cut_timbers if "butt" in str(ct.timber.ticket)][0]
-        fork_cut = fork_cut_timber.cuts[0]
+        joint = make_tongue_and_fork_butt_joint_angled_example(create_v3(0, 0, 0))
+        fork_cut = [cutting for cutting in joint.cuttings.values() if "butt" in str(cutting.timber.ticket)][0]
 
         assert fork_cut.maybe_bottom_end_cut_distance_from_bottom is not None
         # At 138 degrees, the furthest tip distance is strictly less (further into joint / further out from top)

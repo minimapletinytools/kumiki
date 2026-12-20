@@ -1583,7 +1583,9 @@ def _solve_stage(world: _World, index: int, stage: AssemblyStage, units: Sequenc
                 carried = set(in_stage) | popped_here
                 for member in in_stage:
                     carried.update(riders.get(member, ()))
-                beat = {key: (_add3(beat.get(key, _STILL)[0], _scale3(mean, -1.0)), beat.get(key, _STILL)[1], None)
+                # Re-centring shares an exact slide among them all, so each share is exact.
+                exact = any(one[1] for one in beat.values())
+                beat = {key: (_add3(beat.get(key, _STILL)[0], _scale3(mean, -1.0)), exact, None)
                         for key in carried | set(beat)}
         movements = [movement for key, one in sorted(beat.items())
                      if (movement := _movement(key, one)) is not None]

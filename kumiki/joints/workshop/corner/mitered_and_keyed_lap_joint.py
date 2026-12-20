@@ -454,14 +454,19 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         rough_end_cut_B.offset if timberB_end == TimberEnd.TOP else -rough_end_cut_B.offset
     )
 
+    # Straight off the miter face is the same move for both timbers, so it comes first.
+    parting_direction = safe_normalize_vector(directionA - directionB)
+    parting_distance = max(timberB.get_size_in_direction_3d(directionA), timberA.get_size_in_direction_3d(directionB))
+
     cutA = Cutting(
         timber=timberA,
         maybe_top_end_cut_distance_from_bottom=rough_end_cut_A_z if timberA_end == TimberEnd.TOP else None,
         maybe_bottom_end_cut_distance_from_bottom=rough_end_cut_A_z if timberA_end == TimberEnd.BOTTOM else None,
         negative_csg=negative_csg_A,
         label=CutCSGLabel("mitered_lap_cut"),
-        assembly_freedom=AssemblyFreedom.translation(
-            -directionA, freed_after=timberB.get_size_in_direction_3d(directionA)
+        assembly_freedom=AssemblyFreedom.combine(
+            AssemblyFreedom.translation(-parting_direction, freed_after=parting_distance),
+            AssemblyFreedom.translation(-directionA, freed_after=timberB.get_size_in_direction_3d(directionA)),
         ),
         assembly_ordering=Ordering(0, 0),
     )
@@ -472,8 +477,9 @@ def cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers(
         maybe_bottom_end_cut_distance_from_bottom=rough_end_cut_B_z if timberB_end == TimberEnd.BOTTOM else None,
         negative_csg=negative_csg_B,
         label=CutCSGLabel("mitered_lap_cut"),
-        assembly_freedom=AssemblyFreedom.translation(
-            -directionB, freed_after=timberA.get_size_in_direction_3d(directionB)
+        assembly_freedom=AssemblyFreedom.combine(
+            AssemblyFreedom.translation(parting_direction, freed_after=parting_distance),
+            AssemblyFreedom.translation(-directionB, freed_after=timberA.get_size_in_direction_3d(directionB)),
         ),
         assembly_ordering=Ordering(0, 0),
     )

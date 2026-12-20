@@ -86,7 +86,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         corner_to_p4_v = -sin(scarf_angle) * scarf_hypotneuse
         expected_direction = safe_normalize_vector(u_dir * corner_to_p4_u + v_dir * corner_to_p4_v)
 
-        # With the peg out, timber2 slides that way by dado_depth, then leaves sideways.
+        # With the peg out, timber2 slides that way until it has gone dado_depth along the timbers, then leaves sideways.
         frame = Frame.from_joints([joint]).with_assembly_beta()
         solution = solve_frame_assembly(frame)
         assert solution is not None and not solution.problems
@@ -95,7 +95,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         assert len(slides) == 2
         assert safe_magnitude(slides[0].direction - expected_direction) < scalar(1e-9)
         # The two part evenly, so each goes half of it.
-        assert float(slides[0].distance) == pytest.approx(float(DD) / 2)
+        assert float(slides[0].distance) == pytest.approx(float(DD / cos(scarf_angle)) / 2)
         front_dir = timber1.get_face_direction_global(front_face_on_timber1)
         assert abs(float(safe_dot_product(slides[1].direction, front_dir))) == pytest.approx(1)
 
