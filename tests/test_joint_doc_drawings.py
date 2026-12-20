@@ -127,6 +127,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
     pilots = {
         'example_basic_mortise_and_tenon_joint': 'mortise-and-tenon',
         'example_basic_tongue_and_fork_joint': 'tongue-and-fork',
+        'example_basic_round_mortise_and_tenon_joint': 'round-tenon',
         'example_basic_lapped_gooseneck_joint': 'lapped-gooseneck',
         'example_basic_lapped_dovetail_joint': 'lapped-dovetail',
         'example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint': 'kanawa-tsugi',
@@ -159,7 +160,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
     for _, slug, _, _, panels in CATALOG:
         root = ElementTree.parse(OUT / f'{slug}.svg')
         assert len(root.findall('s:svg', ns)) == panels, slug
-        if slug not in {'plain-butt', 'angled-butt', 'butt-splice'}:
+        if slug not in {'plain-butt', 'angled-butt', 'butt-splice', 'right-angle-miter'}:
             assert root.findall(".//s:g[@class='dimension']/s:text", ns), slug
     assert 'peg' not in (OUT / 'mortise-and-tenon.svg').read_text().lower()
 

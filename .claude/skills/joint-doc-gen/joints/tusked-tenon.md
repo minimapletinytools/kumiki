@@ -21,4 +21,5 @@ The tenon goes through the mortise along the butt timber's length; then the tusk
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Measurements: 🦇 since 2026-12-20.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

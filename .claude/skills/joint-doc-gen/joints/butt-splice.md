@@ -21,4 +21,5 @@ The ends are set together.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Measurements: 🦇 since 2026-12-20.
+Diagram reviewed 2026-12-20.

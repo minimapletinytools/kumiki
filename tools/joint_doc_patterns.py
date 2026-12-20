@@ -15,6 +15,9 @@ from kumiki.csg.triangles import triangulate_cutcsg
 from kumiki.measuring import get_center_point_on_face_global
 from kumiki.geometry import Line, Plane, intersect_planes
 from kumiki.rule import Transform, as_ndarray, create_v2, create_v3
+from kumiki.drawings.svg import DrawingSolid
+from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
+from kumiki.joints.workshop.mixed import cut_round_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
 from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
@@ -65,6 +68,8 @@ class Span:
     offset: float = 34
     # Mark the start with a dot when it is a point in space (an arc center) rather than a visible corner.
     dot: bool = False
+    # Draw the dimension on the side of its edge away from its caption.
+    flip: bool = False
 
 
 def _walk(root):
@@ -92,6 +97,12 @@ def corners(cut, name, *, only_child=False):
         for n, h in primitive_features(cut, primitive).items()
         if n.startswith("corner.")
     }
+
+
+def world_points(cut):
+    """Return the vertices of a cut timber's finished surface, in world space."""
+    solid = DrawingSolid(cut.render_timber_with_cuts_csg_local(), cut.timber.transform)
+    return solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin
 
 
 def axis_span(label, point, plane, *, offset=34):
@@ -126,7 +137,7 @@ class Plate:
 
     def view(
         self, title, cut, preset, center, *spans, width=FIELD_WIDTH, xray=False, companions=(), mesh_outline=False,
-        labels=None,
+        labels=None, up_hint=None,
     ):
         view, project = panel(
             self.root,
@@ -140,7 +151,7 @@ class Plate:
             xray=xray,
             companions=companions,
             mesh_outline=mesh_outline,
-            up_hint=(0, 1, 0) if preset == PLAN else (0, 0, 1),
+            up_hint=up_hint or ((0, 1, 0) if preset == PLAN else (0, 0, 1)),
             labels=self.labels(cut) if labels is None else labels,
         )
         self.slot += 1
@@ -168,11 +179,11 @@ class Plate:
                 if abs(x - prev[0]) < margin + half_width and abs(caption[1] - prev[1]) < 21:
                     caption[1] += 24 if top else -24
             captions.append((caption.copy(), margin))
-            offset = span.offset if (caption - (a + b) / 2) @ normal > 0 else -span.offset
+            offset = span.offset if ((caption - (a + b) / 2) @ normal > 0) != span.flip else -span.offset
             annotate(view, span.label, (span.start, span.end), project, offset, caption)
         return view, project
 
-    def assembly(self, center, preset=FRONT_LEFT, width=FIELD_WIDTH, spans=()):
+    def assembly(self, center, preset=FRONT_LEFT, width=FIELD_WIDTH, spans=(), up_hint=None):
         cut, *others = self.cuts.values()
         bodies = [
             (c.timber.ticket.path, c.render_timber_with_cuts_csg_local(), c.timber.transform) for c in others
@@ -180,19 +191,23 @@ class Plate:
         bodies.extend((k, a.get_csg_local(), a.transform, "accessory") for k, a in (self.accessories or {}).items())
         # A sheet of the assembly alone labels every timber on it.
         labels = self.labels(*self.cuts.values()) if self.panels == 1 else None
-        return self.view("Assembled joint", cut, preset, center, *spans, width=width, companions=bodies, labels=labels)
+        return self.view("Assembled joint", cut, preset, center, *spans, width=width, companions=bodies, labels=labels,
+                         up_hint=up_hint)
 
 
-def plain(plate, *, brace=False, miter=False):
-    """Draw the assembled joint alone, with no measurements; a miter in plan, with its corner angle and no end cut view."""
+def plain(plate, *, brace=False, miter=False, angle=False):
+    """Draw the assembled joint alone, with no measurements; a miter in plan, with `angle` between its centerlines."""
     cuts = list(plate.cuts.values())
     center = (0.055, 0.55, 0) if brace else (0, 0, 0)
     if miter:
         view, project = plate.assembly(center, PLAN, width=OVERVIEW)
-        vertex = np.array(center)
-        directions = [as_ndarray(c.timber.get_length_direction_global()) for c in cuts]
-        first, second = (project(vertex + 0.12 * d) for d in directions)
-        annotate_plan_angle(view, "corner_angle", project(vertex), first, second, (380, 84))
+        if angle:
+            vertex = np.array(center)
+            directions = [as_ndarray(c.timber.get_length_direction_global()) for c in cuts]
+            first, second = (project(vertex + 0.3 * d) for d in directions)
+            between = sum(directions) / np.linalg.norm(sum(directions))
+            caption = project(vertex + 0.13 * between) + (0, 5)
+            annotate_plan_angle(view, "corner_angle", project(vertex), first, second, caption, both=True, radius=70)
     else:
         plate.assembly(center, width=OVERVIEW)
 
@@ -231,6 +246,7 @@ def cross_lap(plate, *, house=False):
                 else "notch length",
                 a,
                 b,
+                flip=house,
             ),
             axis_span(
                 "overlap" if house else "overlap × cut_ratio" if cut is first else "overlap × (1 − cut_ratio)",
@@ -315,7 +331,7 @@ def housed(p):
         a,
         BACK_RIGHT,
         (v[4] + v[2]) / 2,
-        Span("housing_width", v[6], v[7]),
+        Span("housing_width", v[6], v[7], flip=True),
         Span("housing_length", v[5], v[6]),
     )
     p.view(
@@ -661,15 +677,28 @@ def fork_butt(p):
         foot_on_plane(np.array([float(b.timber.size[1]) / 2, -float(a.timber.size[1]) / 2, 0]), f) for f in planes
     ]
     p.view("Receiving tongue", a, FRONT_LEFT, (0, 0, 0), Span("tongue_thickness", *pts))
+    # Measure the fork's upper finger at its tip.
+    end = canonical.create_canonical_example_butt_joint_timbers().butt_timber_end
+    along = as_ndarray(b.timber.get_face_direction_global(end))
+    upper = max(pts, key=lambda pt: pt[2])
+    tip = upper + along * ((world_points(b) - upper) @ along).max()
     p.view(
         "Mating fork",
         b,
         BACK_RIGHT,
         (0, 0, 0),
-        axis_span(
-            "(stock thickness − tongue_thickness) / 2", max(pts, key=lambda pt: pt[2]), stock_plane(b, "right")
-        ),
+        axis_span("(stock thickness − tongue_thickness) / 2", tip, stock_plane(b, "right")),
     )
+
+
+def round_tenon_example():
+    """The basic round tenon at one and a half times its diameter."""
+    arrangement = canonical.create_canonical_example_butt_joint_timbers()
+    size, length, face = _basic_tenon_dimensions(arrangement, round_tenon=True)
+    return cut_round_mortise_and_tenon_joint(
+        arrangement, diameter=size[0] * 3 / 2, tenon_length=length, mortise_depth=length,
+        set_mortise_shoulder_parallel_to_face=face,
+        mortise_shoulder_distance_from_centerline_or_centerplane=arrangement.receiving_timber.get_size_in_face_normal_axis(face) / 2)
 
 
 def angled_tenon(p, *, corner=False, round_profile=False):
@@ -680,9 +709,10 @@ def angled_tenon(p, *, corner=False, round_profile=False):
     if round_profile:
         n = node(a, "tenon")
         center = as_ndarray(a.timber.transform.local_to_global(n.position))
-        tip = center + axis * float(n.end_distance)
+        tip = as_ndarray(a.timber.transform.local_to_global(n.position + n.axis_direction * n.end_distance))
+        axis = (tip - center) / np.linalg.norm(tip - center)
         across = as_ndarray(a.timber.get_width_direction_global()) * float(n.radius)
-        profile = [Span("diameter", tip - across, tip + across)]
+        profile = [Span("diameter", tip - across, tip + across, inline=True)]
     else:
         v = corners(a, "tenon")
         tip = (v[4] + v[6]) / 2
@@ -749,7 +779,7 @@ def board_edge(p):
     p.view(
         "Groove at board end",
         b,
-        (-1, 1, -1),
+        (1, 1, -1),
         w[1],
         Span("tongue_width", w[0], w[3]),
         Span("tongue_depth + groove_extra_depth", w[1], w[0]),
@@ -836,7 +866,7 @@ def accessory_points(accessory):
 
 
 def free_dovetail(p, *, tapered=False):
-    """Draw the tongue's section with its depth, width and angle, and the socket turned so the dovetail shape shows, with the taper angle if tapered."""
+    """Draw the tongue's section with the FreeDovetailShape's depth, width and angle, and the socket turned so the dovetail shape shows, with the taper angle if tapered."""
     post, beam = p.cuts.values()
     v = corners(post, "dovetail")
     back, front = (v[0] + v[1]) / 2, (v[4] + v[5]) / 2
@@ -847,16 +877,16 @@ def free_dovetail(p, *, tapered=False):
     mid_left, mid_right = (v[i] + fraction * (v[i + 4] - v[i]) for i in (0, 1))
     depth = (v[2] + v[3]) / 2
     view, project = p.view(
-        "Tongue section", post, SIDE, center, Span("depth", back, depth), Span("width", mid_left, mid_right)
+        "Tongue section", post, SIDE, center, Span("dovetail.depth", back, depth), Span("dovetail.width", mid_left, mid_right)
     )
     square = v[1] + (depth - back)
-    annotate_plan_angle(view, "dovetail_angle", project(v[1]), project(square), project(v[2]), (394, 108))
+    annotate_plan_angle(view, "dovetail.dovetail_angle", project(v[1]), project(square), project(v[2]), (394, 108))
     view, project = p.view("Dovetail socket", beam, FRONT_RIGHT, center, width=FIELD_WIDTH)
     if tapered:
         ref = v[1] + (front - back)
         annotate_plan_angle(
             view,
-            "taper_angle",
+            "dovetail.taper_angle",
             v[1][:2],
             ref[:2],
             v[5][:2],
@@ -902,23 +932,55 @@ def diagonal_keyed_splice_example():
 
 
 def diagonal_keyed_splice(p):
-    """Draw the assembly and each half, the second with lap_length along the seam."""
+    """Draw the assembly and both halves from one side, turned so the first half's cut faces the reader, with lap_length;
+    then its stub tenon, its key slot and the loose key, each with its sizes."""
     first, second = p.cuts.values()
+    (key,) = p.accessories.values()
     timber = first.timber
     axis = as_ndarray(timber.get_length_direction_global())
     front = as_ndarray(timber.get_face_direction_global(TimberLongFace.FRONT.to.face()))
     top = as_ndarray(timber.get_face_direction_global(TimberLongFace.RIGHT.to.face()))
     size = float(timber.get_size_in_face_normal_axis(TimberLongFace.FRONT))
     height = float(timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT))
-    lap = 3 * size
+    # The example's sizes, as diagonal_keyed_splice_example gives them.
+    lap, key_along, stub_width, stub_depth, inset = 3 * size, size / 4, size / 8, size / 4, size / 8
+    # stub_tenon_distance_from_timber_1_faces is not drawn: the tenon hides the ledge it leaves.
     end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
     center = end - (lap / 2 + size / 4) * axis
-    # The split plane meets the outside along the two long edges that are on neither half's outside corner.
-    seam = center - front * size / 2 + top * height / 2
-    p.assembly(center, width=OVERVIEW)
-    p.view("First half", first, BELOW, center, width=OVERVIEW)
-    p.view("Second half", second, FRONT_LEFT, center,
-           Span("lap_length", seam - axis * lap / 2, seam + axis * lap / 2), width=OVERVIEW)
+    # The split plane holds the timber's axis and this diagonal, which the key runs along.
+    diagonal = size * front - height * top
+    reach = np.linalg.norm(diagonal) / 2
+    diagonal /= 2 * reach
+    # The halves are the same part, half a turn about the diagonal apart: turn the usual view with them.
+    toward, up = (2 * (v @ diagonal) * diagonal - v for v in (np.array(FRONT_LEFT, float), np.array((0.0, 0.0, 1.0))))
+    turned = dict(up_hint=tuple(up))
+    # The seam along the long edge nearer the reader.
+    seam = center + diagonal * reach * np.sign(diagonal @ toward)
+    p.assembly(center, tuple(toward), width=OVERVIEW, **turned)
+    p.view("First half", first, tuple(toward), center,
+           Span("lap_length", seam - axis * lap / 2, seam + axis * lap / 2), width=OVERVIEW, **turned)
+    p.view("Second half · as it meets the first", second, tuple(toward), center, width=OVERVIEW, **turned)
+
+    def on_end(along, toward_front, toward_top):
+        """Return a point `along` past the first half's end, at these distances from the timber's centerline."""
+        return center + (lap / 2 + along) * axis + toward_front * front + toward_top * top
+
+    # The L's leg under the top face, and the corner inside the L.
+    leg = height / 2 - inset
+    corner = (size / 2 - inset - stub_width, leg - stub_width)
+    p.view(
+        "Stub tenon", first, tuple(toward), on_end(stub_depth / 2, 0, leg / 2),
+        Span("stub_tenon_width", on_end(stub_depth, 0, leg - stub_width), on_end(stub_depth, 0, leg), offset=0),
+        Span("stub_tenon_depth", on_end(0, *corner), on_end(stub_depth, *corner)),
+        width=0.26, **turned,
+    )
+    p.view("Key slot", first, tuple(toward), seam,
+           Span("key_size[0]", seam - axis * key_along / 2, seam + axis * key_along / 2), width=0.3, **turned)
+    points = accessory_points(key)
+    # Corners 0 to 3 are one end of the key.
+    out = points[0] - points[4]
+    p.view("Loose key", key, tuple(out / np.linalg.norm(out) + 0.5 * axis + 0.5 * top), (points[0] + points[2]) / 2,
+           Span("key_size[0]", points[0], points[1]), Span("key_size[1]", points[1], points[2]), width=0.16)
 
 
 def keyed_lap(p):
@@ -947,7 +1009,7 @@ CATALOG = [
         rice,
         4,
     ),
-    (basic.example_basic_miter_joint, "angled-miter", "Angled miter", partial(plain, miter=True), 1),
+    (basic.example_basic_miter_joint, "angled-miter", "Angled miter", partial(plain, miter=True, angle=True), 1),
     (
         basic.example_basic_miter_joint_face_aligned,
         "right-angle-miter",
@@ -967,7 +1029,7 @@ CATALOG = [
     (basic.example_basic_simple_cog_cross_lap_joint, "cog", "Cog", partial(mouthed_cross_lap, cog=True), 3),
     (basic.basic_corner_lap, "corner-lap", "Corner lap", cross_lap, 2),
     (basic.example_basic_mitered_and_keyed_lap_joint, "mitered-keyed-lap", "Mitered and keyed corner lap", keyed_lap, 3),
-    (diagonal_keyed_splice_example, "diagonal-keyed-splice", "Diagonal keyed splice", diagonal_keyed_splice, 3),
+    (diagonal_keyed_splice_example, "diagonal-keyed-splice", "Diagonal keyed splice", diagonal_keyed_splice, 6),
     (basic.example_basic_splice_lap_joint, "splice-lap", "Splice lap", splice_lap, 2),
     (
         basic.example_basic_splined_opposing_double_butt_joint,
@@ -995,7 +1057,7 @@ CATALOG = [
     (basic.example_basic_nuki_joint, "nuki", "Nuki joint", nuki, 4),
     (basic.example_basic_nuki_end_joint, "nuki-end", "Nuki end joint", nuki_end, 4),
     (basic.basic_tongue_and_fork_butt, "fork-butt", "Tongue-and-fork butt", fork_butt, 2),
-    (basic.example_basic_round_mortise_and_tenon_joint, "round-tenon", "Round tenon", partial(angled_tenon, round_profile=True), 2),
+    (round_tenon_example, "round-tenon", "Round tenon", partial(angled_tenon, round_profile=True), 2),
     (basic.corner_tenon, "corner-tenon", "Corner mortise and tenon", partial(angled_tenon, corner=True), 2),
     (basic.dovetail_corner, "through-dovetails", "Through dovetail corner", board_dovetails, 2),
     (

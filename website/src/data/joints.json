@@ -541,7 +541,7 @@
   },
   {
     "id": "free-sliding-dovetail",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_free_dovetail_joint",
     "signature": "cut_free_dovetail_joint(\n    dovetail_timber: Union[kumiki.timber.Timber, kumiki.timber.MeshTimber, kumiki.timber.RoundTimber, kumiki.timber.RegularPolygonTimber, kumiki.timber.Board],\n    receiving_timber: Union[kumiki.timber.Timber, kumiki.timber.MeshTimber, kumiki.timber.RoundTimber, kumiki.timber.RegularPolygonTimber, kumiki.timber.Board],\n    dovetail: kumiki.joints.workshop.free.free_dovetail_joint.FreeDovetailShape,\n) -> kumiki.timber.Joint",
     "basic": null,
@@ -553,7 +553,7 @@
   },
   {
     "id": "free-tapered-dovetail",
-    "exploded": false,
+    "exploded": true,
     "function": "cut_free_dovetail_joint",
     "signature": "cut_free_dovetail_joint(\n    dovetail_timber: Union[kumiki.timber.Timber, kumiki.timber.MeshTimber, kumiki.timber.RoundTimber, kumiki.timber.RegularPolygonTimber, kumiki.timber.Board],\n    receiving_timber: Union[kumiki.timber.Timber, kumiki.timber.MeshTimber, kumiki.timber.RoundTimber, kumiki.timber.RegularPolygonTimber, kumiki.timber.Board],\n    dovetail: kumiki.joints.workshop.free.free_dovetail_joint.FreeDovetailShape,\n) -> kumiki.timber.Joint",
     "basic": null,

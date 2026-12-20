@@ -9,7 +9,7 @@ Also called: dowel tenon, maru-hozo.
 
 ## Example
 
-Canonical 4"×5" timbers, meeting square. A square butt, not an angled one.
+Canonical 4"×5" timbers, meeting square: a square butt, not an angled one. The basic round tenon at one and a half times its diameter; at the basic diameter it looks too thin to read.
 
 ## View
 
@@ -21,4 +21,4 @@ The tenon slides into the bore along the butt timber's length.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

@@ -20,28 +20,28 @@
     </g>
     <g>
       <g data-member="Gooseneck · plan" opacity="1">
-        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 137.70588 L332.29412 163.85294 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 163.85294 L332.29412 216.14706 L175.41176 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 163.85294 L175.41176 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 242.29412 L175.41176 216.14706 L332.29412 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 163.85294 L2497.2706 163.85294 L2497.2706 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 216.14706 L332.29412 163.85294 L2497.2706 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 216.14706 L2497.2706 216.14706 L2497.2706 294.58824 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 251.0098 L384.58824 216.14706 L2497.2706 294.58824 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M646.05882 294.58824 L384.58824 251.0098 L2497.2706 294.58824 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 294.58824 L384.58824 251.0098 L646.05882 294.58824 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M2497.2706 85.411765 L2497.2706 163.85294 L384.58824 163.85294 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 85.411765 L2497.2706 85.411765 L384.58824 163.85294 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 137.70588 L332.29412 163.85294 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 163.85294 L332.29412 216.14706 L175.41176 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 163.85294 L175.41176 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 216.14706 L332.29412 216.14706 L332.29412 242.29412 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 163.85294 L384.58824 163.85294 L384.58824 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 216.14706 L332.29412 163.85294 L384.58824 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 163.85294 L384.58824 163.85294 L384.58824 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 216.14706 L332.29412 163.85294 L384.58824 216.14706 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 137.70588 L332.29412 242.29412 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 216.14706 L175.41176 163.85294 L332.29412 242.29412 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 137.70588 L332.29412 163.85294 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 163.85294 L332.29412 216.14706 L175.41176 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 163.85294 L175.41176 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 242.29412 L175.41176 216.14706 L332.29412 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 163.85294 L2497.2706 163.85294 L2497.2706 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 216.14706 L332.29412 163.85294 L2497.2706 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 216.14706 L2497.2706 216.14706 L2497.2706 294.58824 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 251.0098 L384.58824 216.14706 L2497.2706 294.58824 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M646.05882 294.58824 L384.58824 251.0098 L2497.2706 294.58824 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 294.58824 L384.58824 251.0098 L646.05882 294.58824 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M2497.2706 85.411765 L2497.2706 163.85294 L384.58824 163.85294 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 85.411765 L2497.2706 85.411765 L384.58824 163.85294 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 137.70588 L332.29412 163.85294 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 163.85294 L332.29412 216.14706 L175.41176 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 163.85294 L175.41176 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 216.14706 L332.29412 216.14706 L332.29412 242.29412 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 163.85294 L384.58824 163.85294 L384.58824 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 216.14706 L332.29412 163.85294 L384.58824 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 163.85294 L384.58824 163.85294 L384.58824 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 216.14706 L332.29412 163.85294 L384.58824 216.14706 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 163.85294 L332.29412 137.70588 L332.29412 242.29412 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 216.14706 L175.41176 163.85294 L332.29412 242.29412 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -234,7 +234,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(226.00 85.00) rotate(0.00)">gooseneck_small_width</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="233.78,428.04 233.78,291.41 85.87,206.01 85.87,342.65" />
       <line x1="159.82" y1="317.03" x2="121.72" y2="339.03" />
       <circle cx="159.82" cy="317.03" r="2.6" stroke="none" />
       <polygon stroke="none" points="119.98,340.03 131.21,337.47 127.81,331.58" />

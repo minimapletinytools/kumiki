@@ -20,14 +20,14 @@
     </g>
     <g>
       <g data-member="Dovetail · plan" opacity="1">
-        <path stroke-width="0.5" d="M-1884.9765 307.66176 L-1884.9765 98.485294 L227.70588 98.485294 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M227.70588 307.66176 L-1884.9765 307.66176 L227.70588 98.485294 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M227.70588 265.82647 L227.70588 140.32059 L332.29412 114.17353 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 291.97353 L227.70588 265.82647 L332.29412 114.17353 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M227.70588 265.82647 L227.70588 140.32059 L332.29412 114.17353 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M332.29412 291.97353 L227.70588 265.82647 L332.29412 114.17353 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M227.70588 140.32059 L332.29412 114.17353 L332.29412 291.97353 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M227.70588 265.82647 L227.70588 140.32059 L332.29412 291.97353 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M-1884.9765 307.66176 L-1884.9765 98.485294 L227.70588 98.485294 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M227.70588 307.66176 L-1884.9765 307.66176 L227.70588 98.485294 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M227.70588 265.82647 L227.70588 140.32059 L332.29412 114.17353 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 291.97353 L227.70588 265.82647 L332.29412 114.17353 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M227.70588 265.82647 L227.70588 140.32059 L332.29412 114.17353 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M332.29412 291.97353 L227.70588 265.82647 L332.29412 114.17353 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M227.70588 140.32059 L332.29412 114.17353 L332.29412 291.97353 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M227.70588 265.82647 L227.70588 140.32059 L332.29412 291.97353 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -76,7 +76,6 @@
       <text text-anchor="middle" font-size="15" x="420" y="48">dovetail_angle</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="123.12,98.49 123.12,98.49 123.12,307.66 123.12,307.66" />
       <line x1="332.30" y1="203.07" x2="376.30" y2="203.07" />
       <circle cx="332.30" cy="203.07" r="2.6" stroke="none" />
       <polygon stroke="none" points="378.30,203.07 367.30,199.67 367.30,206.47" />

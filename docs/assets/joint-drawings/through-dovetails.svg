@@ -20,12 +20,12 @@
     </g>
     <g>
       <g data-member="Tail layout" opacity="1">
-        <path stroke-width="0.5" d="M2288.0941 5.227451 L2288.0941 339.9098 L384.58824 339.9098 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 5.227451 L2288.0941 5.227451 L384.58824 339.9098 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 106.32941 L384.58824 238.80784 L175.41176 273.67059 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M175.41176 71.466667 L384.58824 106.32941 L175.41176 273.67059 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 238.80784 L175.41176 273.67059 L175.41176 71.466667 Z" fill="#ecebe6" stroke="#ecebe6" />
-        <path stroke-width="0.5" d="M384.58824 106.32941 L384.58824 238.80784 L175.41176 71.466667 Z" fill="#ecebe6" stroke="#ecebe6" />
+        <path stroke-width="0.5" d="M2288.0941 5.227451 L2288.0941 339.9098 L384.58824 339.9098 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 5.227451 L2288.0941 5.227451 L384.58824 339.9098 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 106.32941 L384.58824 238.80784 L175.41176 273.67059 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M175.41176 71.466667 L384.58824 106.32941 L175.41176 273.67059 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 238.80784 L175.41176 273.67059 L175.41176 71.466667 Z" fill="#d9d6cc" stroke="#d9d6cc" />
+        <path stroke-width="0.5" d="M384.58824 106.32941 L384.58824 238.80784 L175.41176 71.466667 Z" fill="#d9d6cc" stroke="#d9d6cc" />
       </g>
     </g>
     <g class="edges" fill="none" stroke-linejoin="round" filter="url(#ink-wobble)">
@@ -66,7 +66,6 @@
       <text text-anchor="middle" font-size="15" x="396" y="55">dovetails[0].angle</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="280.00,339.91 280.00,5.23 280.00,5.23 280.00,339.91" />
       <line x1="175.41" y1="239.51" x2="131.41" y2="239.51" />
       <circle cx="175.41" cy="239.51" r="2.6" stroke="none" />
       <polygon stroke="none" points="129.41,239.51 140.41,242.91 140.41,236.11" />
@@ -143,7 +142,6 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="206.04,269.70 206.04,-3.56 353.96,81.83 353.96,355.10" />
       <line x1="206.04" y1="327.77" x2="167.94" y2="349.77" />
       <circle cx="206.04" cy="327.77" r="2.6" stroke="none" />
       <polygon stroke="none" points="166.21,350.77 177.43,348.22 174.03,342.33" />

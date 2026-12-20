@@ -12,6 +12,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_free_dovetail_joint` says how it comes apart, so a frame's assembly can slide it: either way along a straight
+  dovetail, toward the wide end of a tapered one.
 - `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
   `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`.
 - `Frame.with_measurements([Measure(...), ...])`: measurements for the 3D view, written in the frame's code and held in

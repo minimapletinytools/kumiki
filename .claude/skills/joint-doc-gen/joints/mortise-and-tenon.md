@@ -21,4 +21,4 @@ The tenon slides into the mortise along the butt timber's length.
 
 ## Status
 
-Diagram reviewed 2026-11-22.
+Diagram reviewed 2026-12-20.

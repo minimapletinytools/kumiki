@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg font-family="system-ui, sans-serif" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 856">
+<svg font-family="system-ui, sans-serif" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 428">
   <title>Double-faced halved oblique scarf</title>
   <desc>Both cut ends: each half is cut on the opposite diagonal.</desc>
   <rect width="100%" height="100%" fill="#f3f1ea" />
@@ -80,7 +80,6 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(339.41 205.79) rotate(-30.00)">scarf_length</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="447.63,83.54 447.63,6.11 531.45,54.51 531.45,131.93" />
       <line stroke-dasharray="4 3" x1="347.05" y1="112.57" x2="385.16" y2="90.57" />
       <circle cx="347.05" cy="112.57" r="2.6" stroke="none" />
       <polygon stroke="none" points="386.89,89.57 375.66,92.13 379.06,98.02" />
@@ -154,7 +153,6 @@
     </g>
     <rect width="560" height="380" filter="url(#paper-grain)" opacity="0.05" style="pointer-events:none" />
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
-      <polygon stroke-dasharray="5 3" stroke-width="1" fill="none" points="447.63,83.54 447.63,6.11 531.45,54.51 531.45,131.93" />
       <line x1="145.89" y1="228.71" x2="107.79" y2="250.71" />
       <circle cx="145.89" cy="228.71" r="2.6" stroke="none" />
       <polygon stroke="none" points="106.06,251.71 117.28,249.16 113.88,243.27" />
@@ -162,5 +160,5 @@
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Timber 2</text>
-  <path d="M0 46H1120 M0 428H1120 M0 474H1120 M560 0v856" stroke="#d1c8b8" />
+  <path d="M0 46H1120 M560 0v428" stroke="#d1c8b8" />
 </svg>
