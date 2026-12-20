@@ -14,6 +14,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
   `cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers`.
+- `Frame.with_measurements([Measure(...), ...])`: measurements for the 3D view, written in the frame's code and held in
+  `Frame.measurements`. A measurement with no kind is a distance where its two features admit one, else an angle; one with no
+  plane takes the plane they leave least open.
+
+### kigumi
+
+#### Added
+- The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
 
 ## [kumiki 0.9.20 / kigumi 0.9.21] - 2026-12-19
 
