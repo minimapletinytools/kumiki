@@ -265,10 +265,18 @@ def build_double_sawhorse_workbench() -> Frame:
         jointAccessories={},
     )
 
-    return Frame.from_joints(
+    frame = Frame.from_joints(
         post_foot_joints + post_beam_joints + stretcher_joints + [tray_joint],
         name="Double Sawhorse Workbench",
     )
+    # Taken apart from the top: the beams lift, the posts and stretcher lift off the feet as one,
+    # then the post rows part and let the stretcher go.
+    posts = [west_south_post, west_north_post, east_south_post, east_north_post]
+    return frame.with_assembly_beta([
+        AssemblyStage("top beams", members=[south_top_beam, north_top_beam], min_travel=inches(24)),
+        AssemblyStage("legs", members=[AssemblyUnit(posts + [stretcher])], min_travel=inches(10)),
+        AssemblyStage("posts", members=posts, min_travel=inches(12)),
+    ])
 
 
 @frame

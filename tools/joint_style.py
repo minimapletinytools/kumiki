@@ -1,26 +1,45 @@
-"""The indigo drawing style shared by the joints page renders and the joint drawings.
+"""The drawing styles of the joints page renders, the joint drawings and the shorts.
 
-Hairline indigo edges on washi paper, stock faces in a soft grey tone, and the faces the joinery cut
-in pale indigo, so the cuts read at a glance.
+INDIGO, the default: hairline indigo edges on washi paper, stock faces in a soft grey tone, and the
+faces the joinery cut in pale indigo, so the cuts read at a glance.
 """
 
+from dataclasses import dataclass
 from xml.etree import ElementTree as ET
 
 import numpy as np
 
 from kumiki.drawings import svg as S
 
-PAPER = "#f3f1ea"
-INK = "#22385a"
-STOCK_SURFACE = "#f6f5f0"
-CUT_SURFACE = "#b9c8dc"
-# How far a face turned fully from the light darkens.
-SHADE = 0.12
-EDGE_WIDTH = 0.6
-OUTLINE_WIDTH = 0.9
-# Line displacement in pixels, so edges look drawn rather than plotted.
-WOBBLE = 0.25
-PAPER_GRAIN = 0.05
+
+@dataclass(frozen=True)
+class JointStyle:
+    """The colours and line weights of one drawing style. Widths and `wobble` are in pixels."""
+
+    paper: str = "#f3f1ea"
+    ink: str = "#22385a"
+    stock_surface: str = "#f6f5f0"
+    # The faces the joinery cut.
+    cut_surface: str = "#b9c8dc"
+    # How far a face turned fully from the light darkens.
+    shade: float = 0.12
+    edge_width: float = 0.6
+    outline_width: float = 0.9
+    # Line displacement, so edges look drawn rather than plotted.
+    wobble: float = 0.25
+    paper_grain: float = 0.05
+
+
+INDIGO = JointStyle()
+STYLES = {
+    "indigo": INDIGO,
+    "blueprint": JointStyle(paper="#1d3557", ink="#e6eef7", stock_surface="#27456e", cut_surface="#5b86b8",
+                            shade=0.2, paper_grain=0),
+    "sumi": JointStyle(paper="#1c1b19", ink="#ece6d8", stock_surface="#2d2b27", cut_surface="#a8643c",
+                       shade=0.25, paper_grain=0),
+    "kraft": JointStyle(paper="#d9c3a0", ink="#3a2a1c", stock_surface="#ecdcbd", cut_surface="#c98a5a", shade=0.15),
+}
+PAPER = INDIGO.paper
 _LIGHT = np.array([-0.45, -0.6, 0.65]) / np.linalg.norm([-0.45, -0.6, 0.65])
 
 
@@ -32,11 +51,11 @@ def _hex(rgb):
     return "#%02x%02x%02x" % tuple(int(round(v * 255)) for v in np.clip(rgb, 0, 1))
 
 
-def _filters(defs):
+def _filters(defs, style):
     wobble = ET.SubElement(defs, "filter", id="ink-wobble", x="-5%", y="-5%", width="110%", height="110%")
     ET.SubElement(wobble, "feTurbulence", type="fractalNoise", baseFrequency="0.025", numOctaves="2", seed="3",
                   result="noise")
-    ET.SubElement(wobble, "feDisplacementMap", {"in": "SourceGraphic", "in2": "noise", "scale": str(WOBBLE * 2),
+    ET.SubElement(wobble, "feDisplacementMap", {"in": "SourceGraphic", "in2": "noise", "scale": str(style.wobble * 2),
                                                 "xChannelSelector": "R", "yChannelSelector": "G"})
     paper = ET.SubElement(defs, "filter", id="paper-grain", x="0", y="0", width="100%", height="100%")
     ET.SubElement(paper, "feTurbulence", type="fractalNoise", baseFrequency="0.9", numOctaves="3", seed="5")
@@ -78,18 +97,21 @@ def _faces(members, view):
         yield key, faces
 
 
-def render_view(members, ghosts, camera, width, height, *args, appearances=None, shading=False, paper=True, **kwargs):
-    """Render like `render_svg_view`, in the indigo style. Members drawn see-through stay see-through."""
+def render_view(members, ghosts, camera, width, height, *args, appearances=None, shading=False, paper=True,
+                style=INDIGO, **kwargs):
+    """Render like `render_svg_view`, in `style`. Members drawn see-through stay see-through."""
     appearances = appearances or {}
     base = S.render_svg_view(members, ghosts, camera, width, height, *args, appearances=appearances, shading=False,
                              **kwargs)
     view = S._Viewport(camera, width, height)
     svg = ET.Element("svg", {"xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 {width} {height}"})
-    _filters(ET.SubElement(svg, "defs"))
+    _filters(ET.SubElement(svg, "defs"), style)
     if paper:
-        ET.SubElement(svg, "rect", width=str(width), height=str(height), fill=PAPER)
-    outline = ET.SubElement(svg, "g", {"fill": "none", "stroke": INK, "stroke-width": str(OUTLINE_WIDTH * 2),
-                                       "stroke-linejoin": "round", "filter": "url(#ink-wobble)"})
+        ET.SubElement(svg, "rect", width=str(width), height=str(height), fill=style.paper)
+    outline = ET.SubElement(svg, "g", {"fill": "none", "stroke": style.ink, "stroke-width": str(style.outline_width * 2),
+                                       "stroke-linejoin": "round"})
+    if style.wobble:
+        outline.set("filter", "url(#ink-wobble)")
     bodies = ET.SubElement(svg, "g")
     for key, faces in _faces({k: s for k, s in members.items() if k not in ghosts}, view):
         opacity = appearances.get(key, {}).get("opacity", 1)
@@ -100,23 +122,24 @@ def render_view(members, ghosts, camera, width, height, *args, appearances=None,
             ET.SubElement(outline, "path", d=silhouette)
         group = ET.SubElement(bodies, "g", {"data-member": key, "opacity": f"{opacity:.3g}"})
         for path, lit, cut in faces:
-            color = _hex(_rgb(CUT_SURFACE if cut else STOCK_SURFACE) * (1 - SHADE * (1 - lit)))
+            color = _hex(_rgb(style.cut_surface if cut else style.stock_surface) * (1 - style.shade * (1 - lit)))
             ET.SubElement(group, "path", d=path, fill=color, stroke=color, attrib={"stroke-width": "0.5"})
     edges = base.find("g[@class='edges']")
     if edges is None:
         raise ValueError("render_svg_view drew no edges group")
     for group in edges.iter("g"):
         if "stroke" in group.attrib:
-            group.set("stroke", INK)
-            group.set("stroke-width", str(EDGE_WIDTH))
+            group.set("stroke", style.ink)
+            group.set("stroke-width", str(style.edge_width))
             group.set("stroke-opacity", "1")
-    edges.set("filter", "url(#ink-wobble)")
+    if style.wobble:
+        edges.set("filter", "url(#ink-wobble)")
     svg.append(edges)
     for name in ("face-fills", "references"):
         layer = base.find(f"g[@class='{name}']")
         if layer is not None and len(layer):
             svg.append(layer)
-    if paper:
+    if paper and style.paper_grain:
         ET.SubElement(svg, "rect", width=str(width), height=str(height), filter="url(#paper-grain)",
-                      opacity=str(PAPER_GRAIN), style="pointer-events:none")
+                      opacity=str(style.paper_grain), style="pointer-events:none")
     return svg
