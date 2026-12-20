@@ -50,6 +50,51 @@ plesae document which side of teh X is kept on timber1 in the arrangement. you c
 
 -----
 
+stacked mortise and tenon joint
+watari ago niju hozo shiguchi
+
+-----
+
+profiled_corner_joints.py
+
+kiguchi ari
+half-blind hammerhead mortise and tenon joint
+sometimes used on the corner of mudsills
+hammer_large_width
+hammer_small_width
+hammer_head_length (includes the 45 degree taper down to small width)
+
+
+kama hozo kumi
+half-blind gooseneck mortise and tenon jointn
+
+
+dovetail corner joint can go into this file too
+
+-------
+
+sumi tome hozo sashi
+mitred and haunched mortise and tenon joint with tongue and groover shoulder
+
+outer_flap_width
+tenon_shoulder_width
+tenon_width
+tongue_and_groove_size  (based on the front face width of the tenon timber)
+
+
+--
+fan_shaped_mortise_and_tenon
+use same position parameters as nthe regular morties and tenon joint
+
+fan_large_width 
+fan_small_wdith
+fan_length (length is  in the front face normal axisl)
+tenon_depth
+mortise_extra_depth
+
+
+-----
+
 
 butt_splice_joint_with_insert.py
 
@@ -64,9 +109,9 @@ dovetail_lateral_offset = 0
 
 butt splice with hammerhead insert
 hammer_total_length
-hammer_head_length
+hammer_head_length (includes the 45 taper down to the smal width)
 hammer_large_width
-hammer_short_width
+hammer_small_width
 hammer_depth
 the hammer always tapers down to the short width at 45 degrees
 
@@ -371,13 +416,15 @@ DONE-shuffle options around a bit.
   -global options shouldf say "more options in the options tab in the viewer", if a.viewer is alerady open, it jumps you over to there if you click the link
 DONE/IGNORE-make new version youtube shortt
 
+DONE-add searching + tag searching functionality on top of the patternbook/frames/examples in the sidebar
+    - joint type tags should be prioritized, or instead sort by tags that show up most often
+    - prompt: lets update the kigumi sidebar so that it's possible to search for patterns. Is it possible ot add like a tag selector and search bar to it using the existing exlporer/list view? Or should we just build a custom web view.
+    Or is it possible to have the top hal bea custo webview with our buttons and search stuff and the bottom have just the reults. The only issue with that is there shouldn't be a divider between the 2 sections otherwise its unclear that the searching affects the bottom ahlf
+
+
+
 -do the sharing with owner plan
--do 4x different corner joints
 -consider making compound joints a class thats hierarchical
--maybe do some gable board demos or whatever (need gable board joints
--share japanese joints on reddit
--update instructions for which splice joint to use yee
--msg youjin and steven RE website, steven for screenshots, youjin to do designs
 -can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
   -do this after generating the next round of joint docs
 -would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
@@ -385,6 +432,18 @@ DONE/IGNORE-make new version youtube shortt
   -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
   -if per viewport, you would want a transform all option too, maybe transform all is just easier.
   -there's a "reset transforms" in each drawing
+-maybe change attach face aligned timber to have better orientation choices or document the created timber orientation better
+
+
+
+-maybe do some gable board demos or whatever (need gable board joints)
+  -do the other one
+-share japanese joints on reddit
+-update instructions for which splice joint to use yee
+-msg youjin and steven RE website, steven for screenshots, youjin to do designs
+
+
+
 -you want to add some structural patterns too (all the ones in your agent_usage_insturctions.md)
   -a singel pattern that shows the main members of a buliding (make an ultra simplified verison of learn ot timber frame shed to demonstrate this, no door, just mudsill, joist, girt, brace, rafter, tiebeam, top plate 
   -different truss style, these all 2 8x8 posts 10 feet apart. a tie beam sitting on top of that joint by mortise and tenon jonits, and then rafters on top of that at 45 degrees. the main members can be 8x8 as well and the barces should be 5x7s. use mortise and tenon joints in most places. use tongue and for kjoint where the arfters meet
@@ -435,13 +494,8 @@ DRAWING NEXT TODO
 
 
 
--add searching + tag searching functionality on top of the patternbook/frames/examples in the sidebar
-    - joint type tags should be prioritized, or instead sort by tags that show up most often
-    - prompt: lets update the kigumi sidebar so that it's possible to search for patterns. Is it possible ot add like a tag selector and search bar to it using the existing exlporer/list view? Or should we just build a custom web view.
-    Or is it possible to have the top hal bea custo webview with our buttons and search stuff and the bottom have just the reults. The only issue with that is there shouldn't be a divider between the 2 sections otherwise its unclear that the searching affects the bottom ahlf
 
 
--maybe change attach face aligned timber to have better orientation choices or document the created timber orientation better
 -add expand_butt_timber_shoulder_footprint_for_notching_by argument to ButtJointNotchReliefConfig, comment should say "notching cuts a relief between the butt and receiving timber by cutting along the bisecting plane between the butt timber faces and the shoulder plane. By default, these planes are drawn from the intersection of the perfect timber within of the butt timber and the shoulder plane. You can uniformly expand the position where the planes are drawn from using this parameter.
 -would be nice to have a slightly recessed relief cut on the tenon timber like they have in most of the timber frame CAD drawings I've seen.
 -enable potato (scribe) notching on the remaining joints?
