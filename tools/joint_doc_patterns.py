@@ -10,10 +10,11 @@ from dataclasses import replace
 
 from kumiki import CutTimber, Frame, TimberEnd, TimberFace, TimberLongFace
 import kumiki.example_shavings as canonical
-from kumiki.csg.cutcsg import csg_children
+from kumiki.csg.cutcsg import adopt_csg, csg_children
+from kumiki.csg.triangles import triangulate_cutcsg
 from kumiki.measuring import get_center_point_on_face_global
 from kumiki.geometry import Line, Plane, intersect_planes
-from kumiki.rule import as_ndarray, create_v2, create_v3
+from kumiki.rule import Transform, as_ndarray, create_v2, create_v3
 from kumiki.joints.workshop.splice import cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
 from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
@@ -171,7 +172,7 @@ class Plate:
             annotate(view, span.label, (span.start, span.end), project, offset, caption)
         return view, project
 
-    def assembly(self, center, preset=FRONT_LEFT, width=FIELD_WIDTH):
+    def assembly(self, center, preset=FRONT_LEFT, width=FIELD_WIDTH, spans=()):
         cut, *others = self.cuts.values()
         bodies = [
             (c.timber.ticket.path, c.render_timber_with_cuts_csg_local(), c.timber.transform) for c in others
@@ -179,7 +180,7 @@ class Plate:
         bodies.extend((k, a.get_csg_local(), a.transform, "accessory") for k, a in (self.accessories or {}).items())
         # A sheet of the assembly alone labels every timber on it.
         labels = self.labels(*self.cuts.values()) if self.panels == 1 else None
-        return self.view("Assembled joint", cut, preset, center, width=width, companions=bodies, labels=labels)
+        return self.view("Assembled joint", cut, preset, center, *spans, width=width, companions=bodies, labels=labels)
 
 
 def plain(plate, *, brace=False, miter=False):
@@ -901,7 +902,16 @@ def diagonal_keyed_splice(p):
 
 def keyed_lap(p):
     first, second = p.cuts.values()
-    p.assembly((0, 0, 0), BACK_RIGHT)
+    # The key's end shows inside the corner: its four corners there, around the end face.
+    (key,) = p.accessories.values()
+    mesh = triangulate_cutcsg(adopt_csg(key.transform, Transform.identity(), key.get_csg_local())).mesh
+    inward = sum(as_ndarray(c.timber.get_length_direction_global()) for c in (first, second))
+    end = sorted(np.asarray(mesh.vertices), key=lambda v: v @ inward)[-4:]
+    middle = sum(end) / 4
+    side = np.cross(inward, (0, 0, 1))
+    a, b, c, _ = sorted(end, key=lambda v: np.arctan2((v - middle)[2], (v - middle) @ side))
+    long_edge, short_edge = sorted(((a, b), (b, c)), key=lambda e: -np.linalg.norm(e[1] - e[0]))
+    p.assembly((0, 0, 0), BACK_RIGHT, spans=(Span("key_width", *long_edge), Span("key_thickness", *short_edge)))
     p.view("First timber", first, (-1, -2, 1), (0, 0, 0))
     p.view("Second timber", second, OFF_DIAGONAL, (0, 0, 0))
 
