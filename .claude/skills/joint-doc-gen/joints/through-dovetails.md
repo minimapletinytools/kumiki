@@ -1,0 +1,24 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Through dovetail corner
+
+## Use
+
+Box and carcase corners that must resist pulling apart one way: chests, drawer backs, cases.
+
+Also called: through dovetail, tōshi ari-gumi.
+
+## Example
+
+8"×5" stock at a right-angled corner, from the dovetail layout.
+
+## View
+
+End on for the tails, where their flare shows; front left for the sockets.
+
+## Assembly
+
+The tails slide into the sockets along the tail board's length.
+
+## Status
+
+Diagram reviewed 2026-11-22.

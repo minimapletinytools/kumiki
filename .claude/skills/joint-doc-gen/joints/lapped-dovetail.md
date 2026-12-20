@@ -1,0 +1,24 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Lapped dovetail splice
+
+## Use
+
+A shorter, simpler splice than the gooseneck for sills and small timbers. The stub tenon in the lap keeps the ends in line.
+
+Also called: koshikake ari tsugi, koshikake mechigai ari tsugi.
+
+## Example
+
+Canonical 4"×5" timbers.
+
+## View
+
+Plan for the dovetail, back right for the socket, like the lapped gooseneck.
+
+## Assembly
+
+The dovetail timber drops onto the lap from above.
+
+## Status
+
+Diagram not reviewed.

@@ -324,7 +324,7 @@ def save(root, name):
 
 
 def offset_tenon_example():
-    """Offset the basic pattern's tenon and leave clearance beyond its tip."""
+    """Offset the basic pattern's tenon and leave clearance beyond its tip, with no peg."""
     arrangement = create_canonical_example_butt_joint_timbers()
     size, length, entry_face = _basic_tenon_dimensions(arrangement)
     return cut_mortise_and_tenon_joint(
@@ -358,7 +358,7 @@ def guide(view, project, a, b, color):
 
 
 def mortise_and_tenon(joint, faces=()):
-    """Draw the offset tenon, its shoulder datums and the stopped mortise."""
+    """Draw the offset tenon, its position from the stock's center, and the stopped mortise with its depth and shoulder position."""
     frame = Frame.from_joints([joint])
     cuts = {ct.timber.ticket.path: ct for ct in frame.cut_timbers}
     tenon, socket = cuts['butt_timber'], cuts['receiving_timber']
@@ -423,6 +423,7 @@ def mortise_and_tenon(joint, faces=()):
 
 
 def tongue_and_fork(joint, faces=()):
+    """Draw the tongue with its thickness, and the fork with what is left of the stock either side of it."""
     frame = Frame.from_joints([joint])
     cuts = {ct.timber.ticket.path: ct for ct in frame.cut_timbers}
     tongue, fork = cuts['timber1'], cuts['timber2']
@@ -538,7 +539,7 @@ def offset_scarf_example():
 
 
 def scarf(joint, faces=()):
-    """Draw the full Kanawa-tsugi profile and the dado at its stub tenon."""
+    """Draw the full Kanawa-tsugi profile, the dado at its stub tenon, and timber 1 whole to reach its nominal end."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
     first, second = cuts['timber1'], cuts['timber2']
     stub = ('scarf_waste', 'stub_tenon')

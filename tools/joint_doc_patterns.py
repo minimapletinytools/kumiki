@@ -184,6 +184,7 @@ class Plate:
 
 
 def plain(plate, *, brace=False, miter=False):
+    """Draw the assembled joint alone, with no measurements; a miter in plan, with its corner angle and no end cut view."""
     cuts = list(plate.cuts.values())
     center = (0.055, 0.55, 0) if brace else (0, 0, 0)
     if miter:
@@ -197,6 +198,7 @@ def plain(plate, *, brace=False, miter=False):
 
 
 def cross_lap(plate, *, house=False):
+    """Draw each notch from the side that shows its floor, with its length along the timber and its share of the overlap."""
     first, second = plate.cuts.values()
     depth = node(first, "lap_depth_plane")
     plane = plane_of(primitive_features(first, depth)["lap_depth"])
@@ -245,6 +247,7 @@ def cross_lap(plate, *, house=False):
 
 
 def mouthed_cross_lap(plate, *, cog=False):
+    """Draw the assembly, then each mouth with its width on the cut face; the cog's second timber from below, across its neck."""
     first, second = plate.cuts.values()
 
     def walls(cut):
@@ -281,6 +284,7 @@ def mouthed_cross_lap(plate, *, cog=False):
 
 
 def splice_lap(p):
+    """Draw the first lap with lap_length, and the mating lap rolled 90° to fit it, with lap_depth at its shoulder."""
     a, b = p.cuts.values()
     v, w = corners(a, "lap_cut"), corners(b, "lap_cut")
     p.view("First lap", a, BACK_RIGHT, (v[0] + v[4]) / 2, Span("lap_length", v[0], v[4]))
@@ -302,6 +306,7 @@ def splice_lap(p):
 
 
 def housed(p):
+    """Draw the housed end with its width and length, and the socket with its depth and the shoulder inset measured from the bottom."""
     a, b = p.cuts.values()
     v = corners(a, "housing")
     w = corners(b, "shoulder_notch_relief")
@@ -324,6 +329,7 @@ def housed(p):
 
 
 def fingers(p, *, splice=False):
+    """Draw one finger labelled finger_width/finger_count on its center, and the splice's finger length and taper in plan."""
     a, b = p.cuts.values()
     v = corners(a, "slot_2")
     finger = corners(b, "slot_3")
@@ -369,6 +375,7 @@ def fingers(p, *, splice=False):
 
 
 def wedged(p):
+    """Draw the assembly, the flared tenon, the mortise's flare in X-ray and the loose wedge in plan."""
     a, b = p.cuts.values()
     v = corners(a, "tenon")
     p.assembly((0, 0, 0), width=OVERVIEW)
@@ -399,6 +406,7 @@ def wedged(p):
 
 
 def tusked(p):
+    """Draw the assembly, the tenon's section, how far it projects in plan, and the loose tusk from the side with tusk_small_width on the tusk itself."""
     a, b = p.cuts.values()
     v = corners(a, "tenon")
     p.assembly((0, 0.065, 0), width=OVERVIEW)
@@ -459,6 +467,7 @@ def _wedge_angle(view, project, points):
 
 
 def nuki(p):
+    """Draw the assembly, then the notched nuki, the mortise and the wedges in place, each from the side, the post in X-ray."""
     post, rail = p.cuts.values()
     p.assembly(_inches(0, 0, 15), width=OVERVIEW)
     p.view(
@@ -498,6 +507,7 @@ def nuki(p):
 
 
 def nuki_end(p):
+    """Draw the assembly, then the nuki's end, the mortise and the wedge in place, each from the side, the post in X-ray."""
     rail, post = p.cuts.values()
     tip = -5 / 6
     p.assembly(_inches(2, 0, 15.5), preset=FRONT_RIGHT, width=OVERVIEW)
@@ -527,6 +537,7 @@ def nuki_end(p):
 
 
 def rice(p):
+    """Draw the assembly, both post tenons labelled tenon_size, the rail tenon turned to show its distance from the outer face, and the post in plan."""
     post, rail, receiver = p.cuts.values()
     p.assembly((0.05, 0.05, -0.05))
     u = corners(post, "long_tenon")
@@ -573,6 +584,7 @@ def rice(p):
 
 
 def splined(p, *, stubs=False):
+    """Draw the assembly and the butt timber's slot with slot_depth on the cut surface; then the spline and receiver slot, or the stub tenon and its mortises."""
     r, a, b = p.cuts.values()
     p.assembly((0, 0, 0), width=OVERVIEW)
     v = corners(a, "spline_slot")
@@ -635,6 +647,7 @@ def splined(p, *, stubs=False):
 
 
 def fork_butt(p):
+    """Draw the tongue with its thickness, and the fork with what is left of the stock either side of it."""
     a, b = p.cuts.values()
     slot = node(b, "fork_slot")
     fs = primitive_features(b, slot)
@@ -660,6 +673,7 @@ def fork_butt(p):
 
 
 def angled_tenon(p, *, corner=False, round_profile=False):
+    """Draw the tenon with its section and length, and the mortise in X-ray along the insertion axis, both from the side the tenon enters."""
     a, b = p.cuts.values()
     axis = as_ndarray(a.timber.get_face_direction_global(TimberEnd.BOTTOM))
     shoulder = plane_of(primitive_features(a, node(a, "shoulder"))["shoulder"])
@@ -709,6 +723,7 @@ def angled_tenon(p, *, corner=False, round_profile=False):
 
 
 def board_dovetails(p, *, blind=False):
+    """Draw the tails end on with one tail's small width and angle, and the socket: bare when through, with its depth on the end surface when blind."""
     a, b = p.cuts.values()
     v = corners(a, "dovetails", only_child=True)
     w = corners(b, "dovetail_sockets", only_child=True)
@@ -726,6 +741,7 @@ def board_dovetails(p, *, blind=False):
 
 
 def board_edge(p):
+    """Draw the tongue and the groove at the boards' ends, each with its depth, the groove with the tongue's width."""
     a, b = p.cuts.values()
     v = corners(a, "tongue_top_remove")
     w = corners(b, "groove")
@@ -742,6 +758,7 @@ def board_edge(p):
 
 
 def sliding(p):
+    """Draw the tongue's end with its small width, depth and angle, and the housing with its width on the board's surface."""
     a, b = p.cuts.values()
     v = corners(a, "dovetail_tongue_profile")
     w = corners(b, "dovetail_housing")
@@ -777,6 +794,7 @@ def sliding(p):
 
 
 def decoration(p, kind):
+    """Draw the finished end, and its profile end on with the arc's measures."""
     (a,) = p.cuts.values()
     end = as_ndarray(
         a.timber.get_bottom_position_global() + a.timber.length * a.timber.get_length_direction_global()
@@ -818,6 +836,7 @@ def accessory_points(accessory):
 
 
 def free_dovetail(p, *, tapered=False):
+    """Draw the tongue's section with its depth, width and angle, and the socket turned so the dovetail shape shows, with the taper angle if tapered."""
     post, beam = p.cuts.values()
     v = corners(post, "dovetail")
     back, front = (v[0] + v[1]) / 2, (v[4] + v[5]) / 2
@@ -847,6 +866,7 @@ def free_dovetail(p, *, tapered=False):
 
 
 def grooved_frame(p):
+    """Draw the whole frame from the side, and the bottom rail's groove with its depth and the board's thickness on the surface."""
     rail = p.cuts["bottom_rail"]
     v = corners(rail, "board_groove")
     p.assembly((v[0] + v[6]) / 2, SIDE, width=1.8)
@@ -882,6 +902,7 @@ def diagonal_keyed_splice_example():
 
 
 def diagonal_keyed_splice(p):
+    """Draw the assembly and each half, the second with lap_length along the seam."""
     first, second = p.cuts.values()
     timber = first.timber
     axis = as_ndarray(timber.get_length_direction_global())
@@ -901,6 +922,7 @@ def diagonal_keyed_splice(p):
 
 
 def keyed_lap(p):
+    """Draw the assembly from the back right with the key's end sizes, then each timber alone."""
     first, second = p.cuts.values()
     # The key's end shows inside the corner: its four corners there, around the end face.
     (key,) = p.accessories.values()

@@ -16,13 +16,18 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/shorts"
 
 
-def _sharp_home():
-    """Return the folder whose node_modules has sharp: this checkout's website/, or the main checkout's."""
+def _checkout_with(path):
+    """Return the checkout that has `path`: this one, or the main checkout when this is a worktree of it."""
     shared = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     for checkout in (ROOT, (ROOT / shared).resolve().parent):
-        if (checkout / "website/node_modules/sharp").is_dir():
-            return checkout / "website"
-    raise SystemExit("sharp is not installed: run npm install in website/")
+        if (checkout / path).exists():
+            return checkout
+    raise SystemExit(f"{path} is missing: run npm install in {Path(path).parts[0]}/")
+
+
+def _sharp_home():
+    """Return the folder whose node_modules has sharp."""
+    return _checkout_with("website/node_modules/sharp") / "website"
 
 
 def rasterize(svgs):
@@ -82,12 +87,26 @@ def render_shot(shot: Shot, *, style=None, size=None):
             if done % 60 == 0:
                 print(f"  {shot.name}: drew {done} of {len(jobs)} frames", flush=True)
     rasterize(path for _, path in jobs)
-    listing = frames / "frames.txt"
+    return encode(shot, shown, OUT / f"{shot.name}.mp4")
+
+
+def encode(shot: Shot, shown, out, overlays=()):
+    """Write the MP4 `out` of the PNGs `shown`, one per frame in order, and the shot's description beside it.
+
+    `overlays` are (PNG, start, end) laid over the picture between those seconds.
+    """
+    listing = out.with_suffix(".frames.txt")
     listing.write_text("".join(f"file '{path}'\nduration {1 / shot.fps:.6f}\n" for path in shown) + f"file '{shown[-1]}'\n")
-    out = OUT / f"{shot.name}.mp4"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing),
-                    "-vf", f"fps={shot.fps},format=yuv420p", "-c:v", "libx264", "-crf", "18", "-movflags", "+faststart", str(out)],
-                   check=True)
+    inputs, chain, last = [], [f"[0:v]fps={shot.fps}[v0]"], "v0"
+    for index, (picture, start, end) in enumerate(overlays, 1):
+        inputs += ["-i", str(picture)]
+        chain.append(f"[{last}][{index}:v]overlay=enable='between(t,{start:.4f},{end:.4f})'[v{index}]")
+        last = f"v{index}"
+    chain.append(f"[{last}]format=yuv420p[out]")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), *inputs,
+                    "-filter_complex", ";".join(chain), "-map", "[out]", "-c:v", "libx264", "-crf", "18",
+                    "-movflags", "+faststart", str(out)], check=True)
+    listing.unlink()
     _describe(shot)
     return out
 

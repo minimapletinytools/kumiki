@@ -126,6 +126,7 @@ ENTRIES = [
     E("splined-stub-tenons", basic.example_basic_splined_opposing_double_butt_joint_with_stubby_tenons,
       "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "variant", "butt", accessories_stay=True),
     E("plain-butt", basic.example_basic_butt_joint, "cut_plain_butt_joint_on_face_aligned_timbers", "butt", "main", "butt", separate=True),
+    # From the back right, where the brace's cut end shows.
     E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "variant", "butt",
       toward=(1, 1, 1), separate=True),
     E("butt-splice", basic.example_basic_butt_splice_joint,

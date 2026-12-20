@@ -104,3 +104,11 @@ def test_each_step_eases_by_itself():
     assert 0 < travel(eased, step / 4) < travel(plain, step / 4)
     assert travel(eased, step / 2) == pytest.approx(travel(plain, step / 2))
     assert travel(eased, step) == pytest.approx(travel(plain, step))
+
+
+def test_the_frame_the_app_opens_is_valid_python():
+    from tools.shorts.app_backend import FRAME_FILE
+
+    source = FRAME_FILE.format(name="kanawa_tsugi", root="/a 'quoted' root", params="/tmp/params.json")
+    compile(source, "shot_frame.py", "exec")
+    assert "from tools.shorts.shots.kanawa_tsugi import SHOT" in source

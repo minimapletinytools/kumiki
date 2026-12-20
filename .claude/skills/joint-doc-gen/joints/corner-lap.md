@@ -1,0 +1,24 @@
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Corner lap
+
+## Use
+
+A simple corner where both timbers end: sill corners, light frames. Fastened or pegged through.
+
+Also called: end lap, half lap corner, sumi ai-gaki.
+
+## Example
+
+Canonical 4"×5" timbers meeting at a corner.
+
+## View
+
+Front left; plan suits it too, as the joint lies in one plane.
+
+## Assembly
+
+One timber drops onto the other.
+
+## Status
+
+Diagram reviewed 2026-11-22.
