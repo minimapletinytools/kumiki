@@ -68,7 +68,7 @@ def test_basic_tenon_peg_is_optional_and_scales_with_small_stock():
 @pytest.mark.parametrize("span", [mm(40), mm(200), mm(500)])
 def test_dovetail_tail_count_scales_and_tails_fit(span, half_blind):
     from unittest.mock import patch
-    from kumiki.joints.workshop.corner.dovetail_corner_joint import cut_dovetail_corner_joint
+    from kumiki.joints.workshop.corner.profiled_corner_joints import cut_dovetail_corner_joint
     arrangement = create_canonical_example_right_angle_corner_joint_timbers()
     face = arrangement.front_face_on_timber1
     assert face is not None
@@ -80,7 +80,7 @@ def test_dovetail_tail_count_scales_and_tails_fit(span, half_blind):
         sizes[own_index] = span
         timbers.append(replace(timber, size=create_v2(*sizes)))
     arrangement = replace(arrangement, timber1=timbers[0], timber2=timbers[1])
-    with patch('kumiki.joints.workshop.corner.dovetail_corner_joint.cut_dovetail_corner_joint', wraps=cut_dovetail_corner_joint) as cutter:
+    with patch('kumiki.joints.workshop.corner.profiled_corner_joints.cut_dovetail_corner_joint', wraps=cut_dovetail_corner_joint) as cutter:
         joint = cut_basic_dovetail_corner_joint(arrangement, half_blind=half_blind)
     tails = cutter.call_args.kwargs['dovetails']
     assert (len(tails) > 1) == (span == mm(500))

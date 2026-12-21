@@ -99,6 +99,15 @@ def corners(cut, name, *, only_child=False):
     }
 
 
+def corners_of(cut, primitive):
+    """Return a primitive's corners by index, in world space."""
+    return {
+        int(n.split(".")[1]): point_of(h)
+        for n, h in primitive_features(cut, primitive).items()
+        if n.startswith("corner.")
+    }
+
+
 def world_points(cut):
     """Return the vertices of a cut timber's finished surface, in world space."""
     solid = DrawingSolid(cut.render_timber_with_cuts_csg_local(), cut.timber.transform)
@@ -770,6 +779,28 @@ def board_dovetails(p, *, blind=False):
     p.view("Blind socket" if blind else "Through socket", b, FRONT_LEFT, (w[0] + w[6]) / 2, *spans)
 
 
+def necked_corner(p, *, name):
+    """Draw the hammerhead or gooseneck end on with its widths, head length and depth, and its bare socket."""
+    a, b = p.cuts.values()
+    neck, head = (corners_of(a, piece) for piece in csg_children(node(a, name + "s")))
+    w = corners_of(b, list(csg_children(node(b, name + "_sockets")))[1])
+    into = (neck[1] - neck[0]) / np.linalg.norm(neck[1] - neck[0])
+    hammer = name == "hammerhead"
+    size = "hammer" if hammer else "gooseneck"
+    left, right = (head[4], head[3]) if hammer else (head[0], head[1])
+    tip = head[3] if hammer else head[2]
+    head_length = (tip - head[0]) @ into
+    depth = (tip - neck[0]) @ into
+    left_tip = left + into * ((tip - left) @ into)
+    right_tip = right + into * ((tip - right) @ into)
+    p.view(name.capitalize() + " · end", a, END, (neck[0] + neck[3] + left_tip + right_tip) / 4,
+           Span(f"{name}.{size}_small_width", neck[3], neck[0]),
+           Span(f"{name}.{size}_large_width", left, right),
+           Span(f"{name}.{size}_head_length", left_tip - into * head_length, left_tip),
+           Span(f"{name}.{'hammer_total_length' if hammer else 'gooseneck_length'}", right_tip - into * depth, right_tip))
+    p.view("Socket", b, FRONT_LEFT, sum(w.values()) / len(w))
+
+
 def board_edge(p):
     """Draw the tongue and the groove at the boards' ends, each with its depth, the groove with the tongue's width."""
     a, b = p.cuts.values()
@@ -1067,6 +1098,8 @@ CATALOG = [
         partial(board_dovetails, blind=True),
         2,
     ),
+    (basic.hammerhead_corner, "kiguchi-ari", "Hammerhead corner", partial(necked_corner, name="hammerhead"), 2),
+    (basic.gooseneck_corner, "kama-hozo-kumi", "Gooseneck corner", partial(necked_corner, name="gooseneck"), 2),
     (basic.tongue_and_groove, "tongue-and-groove", "Tongue and groove", board_edge, 2),
     (basic.sliding_dovetail, "sliding-dovetail", "Sliding dovetail", sliding, 2),
     (basic.rounded_end, "rounded-end", "Rounded end", partial(decoration, kind="rounded-end"), 2),
@@ -1129,6 +1162,8 @@ FACES = {
     "corner-tenon": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
     "through-dovetails": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
     "half-blind-dovetails": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "kiguchi-ari": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
+    "kama-hozo-kumi": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
     "sliding-dovetail": lambda: given(canonical.create_canonical_example_board_butt_joint_boards_side_to_face(),
                                       "butt_timber_face", "front_face_on_butt_timber"),
     "rounded-end": lambda: (Face("timber", TimberFace.RIGHT, "rounded_face"), Face("timber", TimberFace.TOP, "rounded_end")),

@@ -19,6 +19,11 @@ DOVETAIL = kiwari(
     spacing=kiwari.length(inches(2)),
 )
 HALF_BLIND = kiwari(**dict(DOVETAIL.declarations), depth=kiwari.length(inches(5, 2)))
+SINGLE = kiwari(
+    small_width=kiwari.length(inches(1), minimum=inches(1, 8)),
+    angle=kiwari.angle(atan(scalar(1, 8))),
+    lateral_offset=kiwari.length(inches(0)),
+)
 ANGLED = kiwari(**dict(DOVETAIL.declarations),
                 corner_angle=kiwari.angle(degrees(120), minimum=degrees(45), maximum=degrees(150)))
 
@@ -41,6 +46,15 @@ def through(k: Optional[Kiwari] = None) -> Joint:
 def half_blind(k: Optional[Kiwari] = None) -> Joint:
     k = HALF_BLIND.resolve(k)
     return _dovetail(k, k.length("depth"))
+
+
+@pattern("corner/dovetail_corner_joint/single", name={"en": "Single dovetail", "ja": "一枚の蟻組み"}, kiwari=SINGLE)
+def single(k: Optional[Kiwari] = None) -> Joint:
+    k = SINGLE.resolve(k)
+    return cut_single_dovetail_corner_joint(
+        create_canonical_example_right_angle_corner_joint_timbers(),
+        SingleDovetailSizeParameter(angle=k.angle("angle"), small_width=k.length("small_width")),
+        lateral_offset=k.length("lateral_offset"))
 
 
 @pattern("corner/dovetail_corner_joint/angled", name={"en": "Angled dovetail", "ja": "角度付き蟻組み"}, kiwari=ANGLED)
