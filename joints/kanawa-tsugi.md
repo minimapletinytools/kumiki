@@ -5,11 +5,11 @@ names:
 tags: [japanese]
 common_usages: [general purpose splice, replacing the rotted foot of a post]
 resists:
-  tension: high
-  compression: high
-  twist: high
-  shear: {rating: high, axes: both}
-  bending: {rating: high, axes: both}
+  tension: strong
+  compression: strong
+  twist: strong
+  shear: both
+  bending: both
 visual_traits: []
 related: [okkake-daisen-tsugi, kakushi-kanawa-tsugi]
 ---
@@ -18,7 +18,7 @@ related: [okkake-daisen-tsugi, kakushi-kanawa-tsugi]
 
 ## Use
 
-A general purpose splice for beams and posts that resists all types of loads, also used for replacing the rotted foot of a post. The key drives the two halves together. On a horizontal timber, position it so the front face faces up or down.
+A general purpose splice for beams and posts, also used for replacing the rotted foot of a post. The key drives the two halves together.
 
 ## Example
 
@@ -35,3 +35,7 @@ The halves are set side by side and slid together along the scarf until the stub
 ## Status
 
 Diagram reviewed 2026-11-22.
+
+## Notes: structural characteristics
+
+It resists all types of loads. On a horizontal timber, position it so the front face faces up or down.

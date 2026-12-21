@@ -5,11 +5,11 @@ names:
 tags: [japanese]
 common_usages: [splicing horizontal timbers, mudsills, purlins]
 resists:
-  tension: high
+  tension: strong
   compression:
-  twist:
-  shear: {rating: , axes: }
-  bending: {rating: , axes: }
+  twist: strong
+  shear: one
+  bending:
 visual_traits: []
 related: [lapped-dovetail]
 ---
@@ -18,7 +18,7 @@ related: [lapped-dovetail]
 
 ## Use
 
-The standard splice for horizontal timbers, often mudsills and purlins, over a support. It can be assembled laterally. The hooked head resists axial tension, but the joint does not resist lateral shear. It resists twisting if a stub tenon is added.
+The standard splice for horizontal timbers, often mudsills and purlins, over a support. It can be assembled laterally.
 
 ## Example
 
@@ -36,3 +36,7 @@ The gooseneck timber drops onto the lap from above.
 
 Measurements: 🦇 since 2026-12-20.
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.
+
+## Notes: structural characteristics
+
+The hooked head resists axial tension, but the joint does not resist lateral shear. It resists twisting if a stub tenon is added.

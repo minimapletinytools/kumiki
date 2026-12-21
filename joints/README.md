@@ -37,11 +37,11 @@ names:                       # other names, by language code, most used first
 tags: [japanese]
 common_usages: [beam splice, post foot repair]
 resists:
-  tension: high              # none, low, mid or high; empty when not rated yet
-  compression: high
-  twist: mid
-  shear: {rating: high, axes: both}    # axes: one or both
-  bending: {rating: mid, axes: one}
+  tension: strong            # none, some or strong; empty when not rated yet
+  compression: strong
+  twist: strong
+  shear: both                # none, one or both: how many axes of the cross-section it holds on
+  bending: both
 visual_traits: [minimal exposed end grain]
 related: [kakushi-kanawa-tsugi]        # ids of variants and related joints
 ---
@@ -55,7 +55,8 @@ related: [kakushi-kanawa-tsugi]        # ids of variants and related joints
   it is in the joint's `Entry` and shown in the table.
 - **common_usages**: short phrases, free text.
 - **resists**: how well the joint itself, without fasteners, holds against each load. Shear and
-  bending also say whether that holds across one axis of the cross-section or both.
+  bending say only how many axes of the cross-section it holds on, not which. The detail, such as
+  which axis or what it depends on, goes under `Notes: structural characteristics`.
 - **visual_traits**: from `VISUAL_TRAITS` in `tools/joint_sheets.py`.
 - **related**: sheet ids. Joints of one family are already grouped in the table; list the ones
   worth pointing a reader to.
@@ -67,7 +68,7 @@ and a table that is out of date. It notes a sheet whose joint has no page.
 
 Each sheet has these headings, in this order.
 
-- **Use**: where the joint is used and what it resists, in prose.
+- **Use**: where the joint is used, in prose.
 - **Example**: the timbers and argument values to show it with, and why when they are not the
   canonical timbers with the basic pattern's values.
 - **View**: the angle the joint looks best from and what must be in sight.
@@ -83,6 +84,8 @@ Then any of these, when there is something to say:
   - `Story: how it works`: what each cut does and why it holds.
   - `Story: hook`: the one surprising thing, in a line or two.
 - **Notes: \<topic\>**: anything else worth keeping.
+  - `Notes: structural characteristics`: what it resists and how well, in more detail than
+    `resists`, and how it must be turned to do so.
   - `Notes: cutting`: how it is laid out and cut by hand.
   - `Notes: sources`: books, pages and people the sheet's facts come from.
   - `Notes: kumiki`: how the library models it and what it leaves out.

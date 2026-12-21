@@ -4,11 +4,11 @@ names:
 tags: [japanese]
 common_usages: [lengthening the frames of board and batten ceilings in temple construction]
 resists:
-  tension: high
-  compression: mid
-  twist: mid
-  shear: {rating: mid, axes: }
-  bending: {rating: , axes: }
+  tension: strong
+  compression: some
+  twist: some
+  shear:
+  bending:
 visual_traits: []
 related: [isuka-tsugi, shiho-isuka-tsugi, miyajima-tsugi]
 ---
@@ -17,8 +17,12 @@ related: [isuka-tsugi, shiho-isuka-tsugi, miyajima-tsugi]
 
 ## Use
 
-Used to lengthen the frames of board and batten ceilings in temple construction, where aesthetics were not critical. Stronger than the isuka tsugi, and it resists tension.
+Used to lengthen the frames of board and batten ceilings in temple construction, where aesthetics were not critical.
 
 ## Status
 
 Not in kumiki yet.
+
+## Notes: structural characteristics
+
+Stronger than the isuka tsugi, and it resists tension.

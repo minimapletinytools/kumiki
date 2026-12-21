@@ -5,11 +5,11 @@ names:
 tags: [japanese]
 common_usages: [lengthening the kioi and kayaoi]
 resists:
-  tension: mid
+  tension: some
   compression:
-  twist: mid
-  shear: {rating: mid, axes: }
-  bending: {rating: , axes: }
+  twist: some
+  shear:
+  bending:
 visual_traits: []
 related: [kanawa-tsugi, hako-kakushi-tsugi, hakosen-tsugi]
 ---
@@ -18,7 +18,7 @@ related: [kanawa-tsugi, hako-kakushi-tsugi, hakosen-tsugi]
 
 ## Use
 
-A kanawa-tsugi for exposed work: the scarf shows on two faces and the other two show one square line. Often used to lengthen the kioi and kayaoi. It resists twist, tension and shear, but is not as strong with only a single shachi sen.
+A kanawa-tsugi for exposed work: the scarf shows on two faces and the other two show one square line. Often used to lengthen the kioi and kayaoi.
 
 ## Example
 
@@ -35,3 +35,7 @@ One half drops onto the other, they slide together along the scarf, and the key 
 ## Status
 
 Diagram not reviewed.
+
+## Notes: structural characteristics
+
+It resists twist, tension and shear, but is not as strong with only a single shachi sen.

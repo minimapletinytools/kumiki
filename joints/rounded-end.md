@@ -6,8 +6,8 @@ resists:
   tension:
   compression:
   twist:
-  shear: {rating: , axes: }
-  bending: {rating: , axes: }
+  shear:
+  bending:
 visual_traits: []
 related: []
 ---

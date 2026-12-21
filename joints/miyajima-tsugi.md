@@ -4,11 +4,11 @@ names:
 tags: [japanese]
 common_usages: [lengthening the frames of board and batten ceilings]
 resists:
-  tension: high
+  tension: strong
   compression:
-  twist: high
-  shear: {rating: high, axes: }
-  bending: {rating: , axes: }
+  twist: strong
+  shear:
+  bending:
 visual_traits: []
 related: [isuka-tsugi, shiho-isuka-tsugi, sumikiri-isuka-tsugi]
 ---
@@ -17,8 +17,12 @@ related: [isuka-tsugi, shiho-isuka-tsugi, sumikiri-isuka-tsugi]
 
 ## Use
 
-Used to lengthen the frames of board and batten ceilings, primarily on Miyajima island. It resists tension, shear and twist.
+Used to lengthen the frames of board and batten ceilings, primarily on Miyajima island.
 
 ## Status
 
 Not in kumiki yet.
+
+## Notes: structural characteristics
+
+It resists tension, shear and twist.

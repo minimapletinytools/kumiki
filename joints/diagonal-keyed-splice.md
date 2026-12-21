@@ -4,11 +4,11 @@ names:
 tags: []
 common_usages: [splicing posts, ne tsugi (repairing the rotted bases of posts)]
 resists:
-  tension: high
-  compression: high
-  twist: high
-  shear: {rating: high, axes: }
-  bending: {rating: , axes: }
+  tension: strong
+  compression: strong
+  twist: strong
+  shear:
+  bending:
 visual_traits: []
 related: []
 ---
@@ -17,7 +17,7 @@ related: []
 
 ## Use
 
-A splice halved along the diagonal of the section, so the seam shows as a line along two long edges. Used for splicing posts, and in ne tsugi, a technique for repairing the rotted bases of posts. It resists axial, shear and twisting forces.
+A splice halved along the diagonal of the section, so the seam shows as a line along two long edges. Used for splicing posts, and in ne tsugi, a technique for repairing the rotted bases of posts.
 
 ## Example
 
@@ -34,3 +34,7 @@ The halves slide together along their length; the key goes across the middle.
 ## Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.
+
+## Notes: structural characteristics
+
+It resists axial, shear and twisting forces.

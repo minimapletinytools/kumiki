@@ -4,11 +4,11 @@ names:
 tags: [japanese]
 common_usages: [general purpose splice]
 resists:
-  tension: high
-  compression: high
-  twist: high
-  shear: {rating: high, axes: both}
-  bending: {rating: high, axes: both}
+  tension: strong
+  compression: strong
+  twist: strong
+  shear: both
+  bending: both
 visual_traits: []
 related: [kanawa-tsugi]
 ---
@@ -17,8 +17,12 @@ related: [kanawa-tsugi]
 
 ## Use
 
-A general purpose splice that resists all types of loads, the same as the kanawa tsugi. On a horizontal timber, position it so the front face faces up or down.
+A general purpose splice, used like the kanawa tsugi.
 
 ## Status
 
 Not in kumiki yet.
+
+## Notes: structural characteristics
+
+It resists all types of loads, the same as the kanawa tsugi. On a horizontal timber, position it so the front face faces up or down.

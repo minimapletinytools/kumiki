@@ -5,11 +5,11 @@ names:
 tags: [japanese]
 common_usages: [lengthening the kioi and kayaoi]
 resists:
-  tension: mid
+  tension: some
   compression:
-  twist: mid
-  shear: {rating: mid, axes: }
-  bending: {rating: , axes: }
+  twist: some
+  shear:
+  bending:
 visual_traits: []
 related: [kakushi-kanawa-tsugi, hakosen-tsugi]
 ---
@@ -23,3 +23,7 @@ The same as the kakushi kanawa tsugi, but it expects a square cross-section.
 ## Status
 
 In kumiki as `cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers`. No page on the website yet.
+
+## Notes: structural characteristics
+
+The same as the kakushi kanawa tsugi: it resists twist, tension and shear, but is not as strong with only a single shachi sen.

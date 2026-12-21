@@ -6,10 +6,10 @@ tags: [japanese]
 common_usages: [lengthening the frames of board and batten ceilings]
 resists:
   tension: none
-  compression: low
-  twist: low
-  shear: {rating: low, axes: }
-  bending: {rating: , axes: }
+  compression: some
+  twist: some
+  shear:
+  bending:
 visual_traits: []
 related: [isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 ---
@@ -18,7 +18,7 @@ related: [isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 
 ## Use
 
-An aesthetically pleasing splice that looks the same on all four faces, used to lengthen the frames of board and batten ceilings. It resists a little compression, shear and twist, and no tension.
+An aesthetically pleasing splice that looks the same on all four faces, used to lengthen the frames of board and batten ceilings.
 
 ## Example
 
@@ -35,6 +35,10 @@ The two ends slide together along their length.
 ## Status
 
 Diagram not reviewed.
+
+## Notes: structural characteristics
+
+It resists a little compression, shear and twist, and no tension.
 
 ## Notes: cutting
 

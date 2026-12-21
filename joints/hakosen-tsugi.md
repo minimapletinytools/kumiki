@@ -5,11 +5,11 @@ names:
 tags: [japanese]
 common_usages: [lengthening the kioi and kayaoi]
 resists:
-  tension: high
+  tension: strong
   compression:
-  twist: high
-  shear: {rating: high, axes: }
-  bending: {rating: , axes: }
+  twist: strong
+  shear:
+  bending:
 visual_traits: []
 related: [kakushi-kanawa-tsugi, hako-kakushi-tsugi]
 ---
@@ -18,7 +18,7 @@ related: [kakushi-kanawa-tsugi, hako-kakushi-tsugi]
 
 ## Use
 
-A blind scarf for square exposed timbers, with the stepped scarf and a key on two adjoining faces. Often used to lengthen the kioi and kayaoi. It expects a square cross-section, and resists twist, tension and shear.
+A blind scarf for square exposed timbers, with the stepped scarf and a key on two adjoining faces. Often used to lengthen the kioi and kayaoi. It expects a square cross-section.
 
 ## Example
 
@@ -35,3 +35,7 @@ One half drops onto the other, they slide together along the scarf, and the two 
 ## Status
 
 Diagram not reviewed.
+
+## Notes: structural characteristics
+
+It resists twist, tension and shear.

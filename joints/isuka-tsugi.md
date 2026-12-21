@@ -6,10 +6,10 @@ tags: [japanese]
 common_usages: [lengthening the frames of board and batten ceilings]
 resists:
   tension: none
-  compression: low
-  twist: low
-  shear: {rating: low, axes: }
-  bending: {rating: , axes: }
+  compression: some
+  twist: some
+  shear:
+  bending:
 visual_traits: []
 related: [shiho-isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 ---
@@ -18,7 +18,7 @@ related: [shiho-isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 
 ## Use
 
-A light splice used to lengthen the frames of board and batten ceilings: the crossed halves show a neat X on the face. It resists a little compression, shear and twist, and no tension. Simpler than the shiho isuka tsugi.
+A light splice used to lengthen the frames of board and batten ceilings: the crossed halves show a neat X on the face. Simpler than the shiho isuka tsugi.
 
 ## Example
 
@@ -35,3 +35,7 @@ The two ends slide together along their length.
 ## Status
 
 Diagram not reviewed.
+
+## Notes: structural characteristics
+
+It resists a little compression, shear and twist, and no tension.

@@ -5,11 +5,11 @@ names:
 tags: [japanese]
 common_usages: [joining horizontal members directly on top of a post or another beam, wall plates, tie beams]
 resists:
-  tension: mid
+  tension: some
   compression:
   twist:
-  shear: {rating: mid, axes: }
-  bending: {rating: , axes: }
+  shear:
+  bending:
 visual_traits: []
 related: [kanawa-tsugi]
 ---
@@ -18,7 +18,7 @@ related: [kanawa-tsugi]
 
 ## Use
 
-Horizontal members joined directly on top of a post or another beam that supports them, often wall plates and tie beams. It is dropped on from above. It resists shear and tension, but is not as strong as other joints like the kanawa tsugi. The front face of the joint must face horizontally.
+Horizontal members joined directly on top of a post or another beam that supports them, often wall plates and tie beams. It is dropped on from above.
 
 ## Example
 
@@ -35,3 +35,7 @@ The upper timber drops onto the lower; the two pins go down through the scarf.
 ## Status
 
 Diagram not reviewed.
+
+## Notes: structural characteristics
+
+It resists shear and tension, but is not as strong as other joints like the kanawa tsugi. The front face of the joint must face horizontally.

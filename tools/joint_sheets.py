@@ -20,9 +20,9 @@ VISUAL_TRAITS = {
     "minimal cuts on 2 adjacent faces",
     "minimal cuts on 1 face",
 }
-RATINGS = {"none", "low", "mid", "high"}
-AXES = {"one", "both"}
-# Loads rated with a rating alone, and loads rated with a rating and how many axes it holds on.
+RATINGS = {"none", "some", "strong"}
+AXES = {"none", "one", "both"}
+# Loads given a rating, and loads given the number of axes of the cross-section the joint holds on.
 RESISTS = ("tension", "compression", "twist")
 RESISTS_BY_AXIS = ("shear", "bending")
 FIELDS = {"names", "tags", "common_usages", "resists", "visual_traits", "related"}
@@ -87,11 +87,8 @@ def check():
             if resists.get(load) not in RATINGS | {None}:
                 problems.append(f"{joint_id}: resists.{load} is {resists[load]!r}, not one of {sorted(RATINGS)}")
         for load in RESISTS_BY_AXIS:
-            by_axis = resists.get(load) or {}
-            if by_axis.get("rating") not in RATINGS | {None}:
-                problems.append(f"{joint_id}: resists.{load}.rating is {by_axis['rating']!r}, not one of {sorted(RATINGS)}")
-            if by_axis.get("axes") not in AXES | {None}:
-                problems.append(f"{joint_id}: resists.{load}.axes is {by_axis['axes']!r}, not one of {sorted(AXES)}")
+            if resists.get(load) not in AXES | {None}:
+                problems.append(f"{joint_id}: resists.{load} is {resists[load]!r}, not one of {sorted(AXES)}")
         for other in fields.get("related") or []:
             if other not in ids:
                 problems.append(f"{joint_id}: related joint {other} has no sheet")
@@ -109,14 +106,9 @@ def _other_names(fields):
 
 
 def _resists(fields):
-    """Return the rated loads as one line, e.g. "tension high, shear mid (both)"."""
+    """Return the rated loads as one line, e.g. "tension strong, shear both"."""
     resists = fields.get("resists") or {}
-    parts = [f"{load} {resists[load]}" for load in RESISTS if resists.get(load)]
-    for load in RESISTS_BY_AXIS:
-        by_axis = resists.get(load) or {}
-        if by_axis.get("rating"):
-            parts.append(f"{load} {by_axis['rating']}" + (f" ({by_axis['axes']})" if by_axis.get("axes") else ""))
-    return ", ".join(parts)
+    return ", ".join(f"{load} {resists[load]}" for load in RESISTS + RESISTS_BY_AXIS if resists.get(load))
 
 
 def index():
