@@ -501,7 +501,7 @@
     "kind": "main",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_dovetail_corner_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L324"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L330"
   },
   {
     "id": "half-blind-dovetails",
@@ -513,7 +513,7 @@
     "kind": "variant",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_dovetail_corner_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L324"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L330"
   },
   {
     "id": "kiguchi-ari",
@@ -525,7 +525,7 @@
     "kind": "variant",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_hammerhead_corner_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L388"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L394"
   },
   {
     "id": "kama-hozo-kumi",
@@ -537,7 +537,7 @@
     "kind": "variant",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_gooseneck_corner_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L434"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L440"
   },
   {
     "id": "yose-ari",

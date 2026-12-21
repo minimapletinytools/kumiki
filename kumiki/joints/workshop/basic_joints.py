@@ -1586,7 +1586,7 @@ def cut_basic_practice_hammerhead_corner_joint(arrangement: CornerJointTimberArr
     span, depth = _profiled_corner_span_and_depth(arrangement)
     return cut_practice_single_hammerhead_corner_joint(arrangement, SingleHammerheadSizeParameter(
         hammer_large_width=span / 2, hammer_small_width=span / 4, hammer_head_length=depth * scalar(2, 3),
-        depth=depth))
+        hammer_total_length=depth))
 
 
 def cut_basic_practice_gooseneck_corner_joint(arrangement: CornerJointTimberArrangement) -> Joint:
@@ -1600,8 +1600,8 @@ def cut_basic_practice_gooseneck_corner_joint(arrangement: CornerJointTimberArra
         cut_practice_single_gooseneck_corner_joint, SingleGooseneckSizeParameter)
     span, depth = _profiled_corner_span_and_depth(arrangement)
     return cut_practice_single_gooseneck_corner_joint(arrangement, SingleGooseneckSizeParameter(
-        gooseneck_large_width=span / 2, gooseneck_small_width=span / 4, gooseneck_head_length=depth / 2,
-        depth=depth))
+        gooseneck_length=depth, gooseneck_small_width=span / 4, gooseneck_large_width=span / 2,
+        gooseneck_head_length=depth / 2))
 
 
 cut_basic_practice_木口蟻_joint = cut_basic_practice_hammerhead_corner_joint

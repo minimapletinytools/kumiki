@@ -118,50 +118,52 @@ _BEVELLED_DOVETAIL_FACE_OVERRIDES = _dovetail_face_overrides(FeatureProperties(g
 @dataclass(frozen=True)
 class SingleHammerheadSizeParameter:
     """
+             v hammer_large_width
           ________
          |        |
           \\      /     }hammer_head_length
-    ______|    |_______ }depth
+    ______|    |_______ }hammer_total_length
             ^ hammer_small_width
 
     hammer_large_width: width of the head
     hammer_small_width: width of the neck, from the shoulder to the head
     hammer_head_length: length of the head, including the 45 degree taper from the neck out to
         `hammer_large_width`
-    depth: how far the hammerhead reaches into timber2, neck and head together. None goes all
-        the way through; less than that makes it half blind.
-    length: how far the hammerhead runs along timber2 from timber2's end face. None runs the whole
-        way through timber1; less leaves it hidden from the inside of the corner.
+    hammer_total_length: how far the hammerhead reaches into timber2, neck and head together.
+        Less than timber2's thickness makes it half blind.
+    hammer_depth: how far the hammerhead is cut along timber2 from timber2's end face. None runs
+        the whole way through timber1; less leaves it hidden from the inside of the corner.
     """
     hammer_large_width: Numeric
     hammer_small_width: Numeric
     hammer_head_length: Numeric
-    depth: Optional[Numeric] = None
-    length: Optional[Numeric] = None
+    hammer_total_length: Numeric
+    hammer_depth: Optional[Numeric] = None
 
 
 @dataclass(frozen=True)
 class SingleGooseneckSizeParameter:
     """
-           ____
-          /    \\       }gooseneck_head_length
-    _____/_|  |_\\_____ }depth
-            ^ gooseneck_small_width
+             v gooseneck_large_width
+            ____
+           /    \\          }gooseneck_head_length
+          /_    _\\
+    ________|  |________   }gooseneck_length
+             ^ gooseneck_small_width
 
-    gooseneck_large_width: width of the head where it steps out from the neck
+    gooseneck_length: how far the gooseneck reaches into timber2, neck and head together. Less
+        than timber2's thickness makes it half blind.
     gooseneck_small_width: width of the neck, and of the head's tip
-    gooseneck_head_length: length of the head, which narrows from `gooseneck_large_width` to
-        `gooseneck_small_width` at its tip
-    depth: how far the gooseneck reaches into timber2, neck and head together. None goes all
-        the way through; less than that makes it half blind.
-    length: how far the gooseneck runs along timber2 from timber2's end face. None runs the whole
-        way through timber1; less leaves it hidden from the inside of the corner.
+    gooseneck_large_width: width of the head where it steps out from the neck
+    gooseneck_head_length: length of the head, back from the tip
+    gooseneck_depth: how far the gooseneck is cut along timber2 from timber2's end face. None runs
+        the whole way through timber1; less leaves it hidden from the inside of the corner.
     """
-    gooseneck_large_width: Numeric
+    gooseneck_length: Numeric
     gooseneck_small_width: Numeric
+    gooseneck_large_width: Numeric
     gooseneck_head_length: Numeric
-    depth: Optional[Numeric] = None
-    length: Optional[Numeric] = None
+    gooseneck_depth: Optional[Numeric] = None
 
 
 @dataclass(frozen=True)
@@ -178,16 +180,19 @@ class _Profile:
     half_width: Numeric
     depth: Numeric
     length: Optional[Numeric] = None
+    # What the size struct calls `length`, for errors.
+    length_name: str = "length"
 
 
-def _depth(name: str, index: int, depth: Optional[Numeric], socket_timber_thickness: Numeric) -> Numeric:
-    """Return `depth`, or timber2's thickness for None, asserting it fits timber2."""
+def _depth(name: str, index: int, depth: Optional[Numeric], socket_timber_thickness: Numeric,
+           field_name: str = "depth") -> Numeric:
+    """Return `depth`, or timber2's thickness for None, asserting it fits timber2. `field_name` names it in errors."""
     depth = socket_timber_thickness if depth is None else depth
     assert safe_compare(depth, 0, Comparison.GT), (
-        f"{name} {index} depth must be greater than 0, got {depth}"
+        f"{name} {index} {field_name} must be greater than 0, got {depth}"
     )
     assert safe_compare(socket_timber_thickness - depth, 0, Comparison.GE), (
-        f"{name} {index} depth ({depth}) must be <= the timber2 thickness it cuts into ({socket_timber_thickness})"
+        f"{name} {index} {field_name} ({depth}) must be <= the timber2 thickness it cuts into ({socket_timber_thickness})"
     )
     return depth
 
@@ -239,7 +244,8 @@ def _necked_overrides(name: str, pieces: List[List[V2]], head_sides: Sequence[Tu
 
 def _hammerhead_profile(index: int, hammerhead: SingleHammerheadSizeParameter, socket_timber_thickness: Numeric) -> _Profile:
     """Return hammerhead `index`'s profile: a neck, then a head that tapers out at 45 degrees."""
-    depth = _depth("hammerhead", index, hammerhead.depth, socket_timber_thickness)
+    depth = _depth("hammerhead", index, hammerhead.hammer_total_length, socket_timber_thickness,
+                   "hammer_total_length")
     half_small_width = hammerhead.hammer_small_width / scalar(2)
     half_large_width = hammerhead.hammer_large_width / scalar(2)
     taper_length = half_large_width - half_small_width
@@ -256,7 +262,7 @@ def _hammerhead_profile(index: int, hammerhead: SingleHammerheadSizeParameter, s
         f"45 degree taper, (hammer_large_width - hammer_small_width) / 2 = {taper_length}"
     )
     assert safe_compare(neck_length, 0, Comparison.GE), (
-        f"hammerhead {index} hammer_head_length ({hammerhead.hammer_head_length}) must be <= its depth ({depth})"
+        f"hammerhead {index} hammer_head_length ({hammerhead.hammer_head_length}) must be <= hammer_total_length ({depth})"
     )
     pieces = [[
         create_v2(-half_small_width, neck_length),
@@ -275,12 +281,12 @@ def _hammerhead_profile(index: int, hammerhead: SingleHammerheadSizeParameter, s
         ])
     head_sides = [(1, "right_taper"), (2, "right"), (3, "front"), (4, "left"), (5, "left_taper")]
     return _Profile(pieces=pieces, overrides=lambda square: _necked_overrides("hammerhead", pieces, head_sides, square),
-                    half_width=half_large_width, depth=depth, length=hammerhead.length)
+                    half_width=half_large_width, depth=depth, length=hammerhead.hammer_depth, length_name="hammer_depth")
 
 
 def _gooseneck_profile(index: int, gooseneck: SingleGooseneckSizeParameter, socket_timber_thickness: Numeric) -> _Profile:
     """Return gooseneck `index`'s profile: a neck, then a head that steps out and narrows to its tip."""
-    depth = _depth("gooseneck", index, gooseneck.depth, socket_timber_thickness)
+    depth = _depth("gooseneck", index, gooseneck.gooseneck_length, socket_timber_thickness, "gooseneck_length")
     assert safe_compare(gooseneck.gooseneck_small_width, 0, Comparison.GT), (
         f"gooseneck {index} gooseneck_small_width must be greater than 0, got {gooseneck.gooseneck_small_width}"
     )
@@ -292,7 +298,7 @@ def _gooseneck_profile(index: int, gooseneck: SingleGooseneckSizeParameter, sock
         f"gooseneck {index} gooseneck_head_length must be greater than 0, got {gooseneck.gooseneck_head_length}"
     )
     assert safe_compare(depth - gooseneck.gooseneck_head_length, 0, Comparison.GE), (
-        f"gooseneck {index} gooseneck_head_length ({gooseneck.gooseneck_head_length}) must be <= its depth ({depth})"
+        f"gooseneck {index} gooseneck_head_length ({gooseneck.gooseneck_head_length}) must be <= gooseneck_length ({depth})"
     )
     pieces = draw_gooseneck_polygon(depth, gooseneck.gooseneck_small_width, gooseneck.gooseneck_large_width,
                                     gooseneck.gooseneck_head_length)
@@ -300,7 +306,7 @@ def _gooseneck_profile(index: int, gooseneck: SingleGooseneckSizeParameter, sock
         pieces = pieces[1:]
     head_sides = [(1, "right"), (2, "front"), (3, "left")]
     return _Profile(pieces=pieces, overrides=lambda square: _necked_overrides("gooseneck", pieces, head_sides, square),
-                    half_width=gooseneck.gooseneck_large_width / scalar(2), depth=depth, length=gooseneck.length)
+                    half_width=gooseneck.gooseneck_large_width / scalar(2), depth=depth, length=gooseneck.gooseneck_depth, length_name="gooseneck_depth")
 
 
 def _with_front_face_on_timber1(arrangement: CornerJointTimberArrangement) -> CornerJointTimberArrangement:
@@ -612,7 +618,7 @@ def _cut_profiled_corner_joint(arrangement: CornerJointTimberArrangement, distan
         assert profile.length is None or (
             safe_compare(profile.length, 0, Comparison.GT)
             and safe_compare(through_length - profile.length, 0, Comparison.GE)
-        ), f"{name} {index} length ({profile.length}) must be greater than 0 and <= the way through timber1 ({through_length})"
+        ), f"{name} {index} {profile.length_name} ({profile.length}) must be greater than 0 and <= the way through timber1 ({through_length})"
 
     def extrusion(piece: List[V2], overrides: Sequence[FeatureOverride], length: Optional[Numeric]) -> CutCSG:
         """Return `piece` extruded along the slide, back `length` from timber2's end face."""

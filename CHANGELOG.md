@@ -17,8 +17,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `cut_practice_gooseneck_corner_joint` (鎌枘組み / kama hozo kumi) with `SingleGooseneckSizeParameter`. Each has a
   `cut_practice_single_*` variant taking one size and a `lateral_offset` from the center, a `cut_basic_practice_*`
   variant, and Japanese name aliases.
-- `length` on `SingleDovetailSizeParameter` and the two new size structs: how far that shape runs along timber2 from
-  timber2's end face. None, the default, runs the whole way through timber1.
+- `length` on `SingleDovetailSizeParameter`, and `hammer_depth` and `gooseneck_depth` on the new size structs: how far that
+  shape is cut along timber2 from timber2's end face. None, the default, runs the whole way through timber1.
 - `cut_single_dovetail_corner_joint`: one dovetail, placed by a `lateral_offset` from the center.
 - The dovetail corner joint's module is now `kumiki.joints.workshop.corner.profiled_corner_joints`; imports from
   `kumiki` and `kumiki.joints.workshop.corner` are unchanged.

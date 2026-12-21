@@ -67,9 +67,11 @@ def _gooseneck_half_width(gooseneck, depth):
 
 
 HAMMERHEAD = SingleHammerheadSizeParameter(
-    hammer_large_width=scalar(3), hammer_small_width=scalar(1), hammer_head_length=scalar(2), depth=scalar(4))
+    hammer_large_width=scalar(3), hammer_small_width=scalar(1), hammer_head_length=scalar(2),
+    hammer_total_length=scalar(4))
 GOOSENECK = SingleGooseneckSizeParameter(
-    gooseneck_large_width=scalar(3), gooseneck_small_width=scalar(1), gooseneck_head_length=scalar(2), depth=scalar(4))
+    gooseneck_length=scalar(4), gooseneck_small_width=scalar(1), gooseneck_large_width=scalar(3),
+    gooseneck_head_length=scalar(2))
 
 
 def test_hammerhead_tapers_out_at_45_degrees_from_its_neck():
@@ -89,7 +91,8 @@ def test_gooseneck_steps_out_and_narrows_to_its_tip():
 def test_lateral_offset_moves_a_single_profile_toward_the_front_face():
     arrangement = _arrangement()
     small = SingleHammerheadSizeParameter(
-        hammer_large_width=scalar(2), hammer_small_width=scalar(1), hammer_head_length=scalar(2), depth=scalar(4))
+        hammer_large_width=scalar(2), hammer_small_width=scalar(1), hammer_head_length=scalar(2),
+        hammer_total_length=scalar(4))
     joint = cut_practice_single_hammerhead_corner_joint(arrangement, small, lateral_offset=scalar(1))
     _assert_profile(_material(arrangement, joint, "hammerhead"), _hammerhead_half_width(small, 4.0), 4.0, center_w=1.0)
 
@@ -108,7 +111,8 @@ def test_single_dovetail_is_centered_and_through():
 def test_a_head_as_long_as_the_depth_has_no_neck():
     arrangement = _arrangement()
     gooseneck = SingleGooseneckSizeParameter(
-        gooseneck_large_width=scalar(3), gooseneck_small_width=scalar(1), gooseneck_head_length=scalar(4), depth=scalar(4))
+        gooseneck_length=scalar(4), gooseneck_small_width=scalar(1), gooseneck_large_width=scalar(3),
+        gooseneck_head_length=scalar(4))
     joint = cut_practice_single_gooseneck_corner_joint(arrangement, gooseneck)
     _assert_profile(_material(arrangement, joint, "gooseneck"), _gooseneck_half_width(gooseneck, 4.0), 4.0)
 
@@ -116,7 +120,8 @@ def test_a_head_as_long_as_the_depth_has_no_neck():
 def test_several_profiles_are_laid_out_from_the_front_face():
     arrangement = _arrangement()
     small = SingleGooseneckSizeParameter(
-        gooseneck_large_width=scalar(2), gooseneck_small_width=scalar(1), gooseneck_head_length=scalar(1), depth=scalar(3))
+        gooseneck_length=scalar(3), gooseneck_small_width=scalar(1), gooseneck_large_width=scalar(2),
+        gooseneck_head_length=scalar(1))
     joint = cut_practice_gooseneck_corner_joint(arrangement, [scalar(3, 2), scalar(3)], [small, small])
     at = _material(arrangement, joint, "gooseneck")
     for center_w in (1.5, -1.5):
@@ -144,7 +149,7 @@ def test_profiles_slide_apart_along_timber2():
 @pytest.mark.parametrize("hammerhead, message", [
     (SingleHammerheadSizeParameter(scalar(1), scalar(1), scalar(2), scalar(4)), "hammer_large_width"),
     (SingleHammerheadSizeParameter(scalar(3), scalar(1), scalar(1), scalar(4)), "45 degree taper"),
-    (SingleHammerheadSizeParameter(scalar(3), scalar(1), scalar(5), scalar(4)), "must be <= its depth"),
+    (SingleHammerheadSizeParameter(scalar(3), scalar(1), scalar(5), scalar(4)), "must be <= hammer_total_length"),
     (SingleHammerheadSizeParameter(scalar(3), scalar(1), scalar(2), scalar(7)), "timber2 thickness"),
     (SingleHammerheadSizeParameter(scalar(7), scalar(1), scalar(4), scalar(5)), "crosses front_face_on_timber1"),
 ])
@@ -154,8 +159,8 @@ def test_hammerhead_sizes_that_do_not_fit_are_refused(hammerhead, message):
 
 
 @pytest.mark.parametrize("gooseneck, message", [
-    (SingleGooseneckSizeParameter(scalar(1), scalar(1), scalar(2), scalar(4)), "gooseneck_large_width"),
-    (SingleGooseneckSizeParameter(scalar(3), scalar(1), scalar(5), scalar(4)), "must be <= its depth"),
+    (SingleGooseneckSizeParameter(scalar(4), scalar(1), scalar(1), scalar(2)), "gooseneck_large_width"),
+    (SingleGooseneckSizeParameter(scalar(4), scalar(1), scalar(3), scalar(5)), "must be <= gooseneck_length"),
 ])
 def test_gooseneck_sizes_that_do_not_fit_are_refused(gooseneck, message):
     with pytest.raises(AssertionError, match=message):
@@ -177,7 +182,8 @@ def test_japanese_names_are_aliases():
 def test_length_stops_the_profile_short_of_the_inside_of_the_corner(cut, size, name):
     import dataclasses
     arrangement = _arrangement()
-    at = _material(arrangement, cut(arrangement, dataclasses.replace(size, length=scalar(4))), name)
+    field = {"hammerhead": "hammer_depth", "gooseneck": "gooseneck_depth", "dovetail": "length"}[name]
+    at = _material(arrangement, cut(arrangement, dataclasses.replace(size, **{field: scalar(4)})), name)
     # timber2's end face is at v = -3, so the profile runs to v = 1.
     for v in (-HALF + MARGIN, 0, 1 - MARGIN):
         assert at(HALF - 1, v, 0) == (True, False)
@@ -191,7 +197,7 @@ def test_length_is_measured_along_timber2_at_an_angle():
     arrangement = create_canonical_example_corner_joint_timbers(corner_angle=degrees(120))
     size = SingleHammerheadSizeParameter(inches(2), inches(1), inches(3, 2), inches(5, 2))
     through = cut_practice_single_hammerhead_corner_joint(arrangement, size)
-    short = cut_practice_single_hammerhead_corner_joint(arrangement, dataclasses.replace(size, length=inches(2)))
+    short = cut_practice_single_hammerhead_corner_joint(arrangement, dataclasses.replace(size, hammer_depth=inches(2)))
     # A point on the profile's axis, `back` from timber2's end face along timber2.
     timber1, timber2 = arrangement.timber1, arrangement.timber2
     end_direction = timber2.get_face_direction_global(arrangement.timber2_end)
@@ -215,5 +221,5 @@ def test_length_is_measured_along_timber2_at_an_angle():
 
 def test_length_longer_than_timber1_is_refused():
     import dataclasses
-    with pytest.raises(AssertionError, match="length"):
-        cut_practice_single_hammerhead_corner_joint(_arrangement(), dataclasses.replace(HAMMERHEAD, length=scalar(7)))
+    with pytest.raises(AssertionError, match="hammer_depth"):
+        cut_practice_single_hammerhead_corner_joint(_arrangement(), dataclasses.replace(HAMMERHEAD, hammer_depth=scalar(7)))

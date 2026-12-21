@@ -110,7 +110,7 @@
       <line x1="346.73" y1="268.84" x2="352.73" y2="262.84" />
       <line x1="210.27" y1="265.84" x2="349.73" y2="265.84" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="280.00" y1="265.84" x2="350.00" y2="316.00" />
-      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(350.00 331.00) rotate(0.00)">hammerhead.depth</text>
+      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(350.00 331.00) rotate(0.00)">hammerhead.hammer_total_length</text>
     </g>
     <g class="dimension" stroke-width="1.3" fill="#b5452f" stroke="#b5452f">
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="353.73" y1="210.92" x2="387.73" y2="210.92" />

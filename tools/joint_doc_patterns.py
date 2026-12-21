@@ -797,7 +797,7 @@ def necked_corner(p, *, name):
            Span(f"{name}.{size}_small_width", neck[3], neck[0]),
            Span(f"{name}.{size}_large_width", left, right),
            Span(f"{name}.{size}_head_length", left_tip - into * head_length, left_tip),
-           Span(f"{name}.depth", right_tip - into * depth, right_tip))
+           Span(f"{name}.{'hammer_total_length' if hammer else 'gooseneck_length'}", right_tip - into * depth, right_tip))
     p.view("Socket", b, FRONT_LEFT, sum(w.values()) / len(w))
 
 
