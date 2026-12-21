@@ -16,7 +16,7 @@ TIMBER_HEIGHT = inches(11, 2)
 TIMBER_LENGTH = inches(48)
 
 SCARF = kiwari(
-    length=kiwari.length(inches(20), minimum=inches(4), about="Shoulder to shoulder"),
+    length=kiwari.length(inches(22), minimum=inches(4), about="Shoulder to shoulder"),
     shoulder_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
     dado_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
     middle_cut_offset=kiwari.length(inches(0), about="From the centerline, positive away from the front face"),

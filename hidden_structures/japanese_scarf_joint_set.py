@@ -76,7 +76,7 @@ def kanawa(arrangement: SpliceJointTimberArrangement) -> Joint:
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement=arrangement,
         rebated_shoulder_depth=mm(25),
-        scarf_length=SCARF_LENGTH - mm(50),
+        scarf_length=SCARF_LENGTH,
         dado_depth=mm(25),
         stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(mm(30)),
     )
@@ -87,7 +87,7 @@ def blind_kanawa(arrangement: SpliceJointTimberArrangement) -> Joint:
         arrangement=replace(arrangement, top_face_on_timber1=TOP_FACE),
         rebated_shoulder_depth=mm(22),
         rebated_shoulder_width=mm(25),
-        scarf_length=SCARF_LENGTH - mm(44),
+        scarf_length=SCARF_LENGTH,
         dado_depth=mm(22),
     )
 
