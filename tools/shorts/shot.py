@@ -89,7 +89,9 @@ class Shot:
     the direction from the subject to the camera at the start. `frame_on` is "joint", where the
     members meet, or "everything". `gap` is how far past free a leaving member goes, in timber
     depths. `title` and `description` are the text to add to the short and to post with it;
-    neither is drawn.
+    neither is drawn. `theme` is the Kigumi app's theme and `colors` each timber's colour there, as
+    "#rrggbb" in the frame's order of timbers, begun again when there are more timbers: the SVG
+    renderer uses neither.
     """
 
     name: str
@@ -107,6 +109,8 @@ class Shot:
     style: str = "indigo"
     title: str = ""
     description: str = ""
+    theme: str | None = None
+    colors: Sequence[str] = ()
 
     def _tracks(self):
         """Return each value's changes as (start, end, target, ease), in seconds, by (field, key)."""
