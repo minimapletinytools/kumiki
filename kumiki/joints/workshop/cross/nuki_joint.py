@@ -14,20 +14,24 @@ from kumiki.csg.print_clearance import with_print_clearance
 
 
 class NukiWedgeStyle(Enum):
-    """How the gap over the nuki is wedged.
+    """How the gap over the nuki is wedged. A wedge is a kusabi (楔).
 
-    DOUBLE: two opposing wedges, one driven from each side of the post.
+    DOUBLE_OVERLAP: two opposing wedges, one driven from each side of the post, each running the
+    whole way through it and lying on the other.
+    DOUBLE_NO_OVERLAP: two wedges, one driven a short way in from each side of the post, both
+    lying on the nuki.
     SINGLE_FROM_NUKI_BOTTOM_SIDE / SINGLE_FROM_NUKI_TOP_SIDE: one wedge, driven from the side of
     the post facing that end of the nuki. The mortise's far wall slopes to match it.
     """
-    DOUBLE = "double"
+    DOUBLE_OVERLAP = "double_overlap"
+    DOUBLE_NO_OVERLAP = "double_no_overlap"
     SINGLE_FROM_NUKI_BOTTOM_SIDE = "single_from_nuki_bottom_side"
     SINGLE_FROM_NUKI_TOP_SIDE = "single_from_nuki_top_side"
 
 
 @dataclass(frozen=True)
 class NukiWedgeParameters:
-    """Size the wedges of a nuki joint.
+    """Size the wedges (kusabi) of a nuki joint.
 
          back stickout                front stickout
               |<->|                       |<->|
@@ -35,15 +39,28 @@ class NukiWedgeParameters:
               |_______________________________|  <- wedge_small_width, measured where the
                   |          post         |         wedge leaves the post
 
+    DOUBLE_NO_OVERLAP reads the sizes differently. Each wedge stops inside the post:
+
+          back stickout   front stickout
+              |<--->|<--->|
+              |‾‾‾‾‾-----_____                     _____-----‾‾‾‾‾|
+              |_______________|                   |_______________|
+                    |^             post                 |
+                     wedge_small_width, measured where the wedge enters the post
+
     Attributes:
         wedge_small_width: Thickness of a wedge at the face of the post its thin end leaves from.
+            DOUBLE_NO_OVERLAP: its thickness where it enters the post, which is also the height of
+            the gap over the nuki.
         wedge_angle: Taper of a wedge, in radians.
         wedge_front_stickout: How far the thin end sticks out of the post.
+            DOUBLE_NO_OVERLAP: how far the thin end reaches into the post, past where it enters.
         wedge_back_stickout: How far the thick end sticks out of the post.
+            DOUBLE_NO_OVERLAP: the same, which is all of the wedge that shows.
     """
     wedge_small_width: Numeric
     wedge_angle: Numeric = degrees(10)
-    wedge_style: NukiWedgeStyle = NukiWedgeStyle.DOUBLE
+    wedge_style: NukiWedgeStyle = NukiWedgeStyle.DOUBLE_OVERLAP
     wedge_front_stickout: Numeric = scalar(0)
     wedge_back_stickout: Numeric = scalar(0)
 
@@ -55,7 +72,8 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
     notch_width: Optional[Numeric] = None,
 ) -> Joint:
     """
-    Cut a nuki joint: a rail (the nuki) through a mortise in a post, wedged down from above.
+    Cut a nuki joint: a rail (the nuki) through a mortise in a post, held down by wedges (kusabi)
+    driven in above it.
 
     timber1 is the post and timber2 is the nuki. The nuki's "bottom" here is its side facing the
     post's BOTTOM end, and the wedges go on the opposite side.
@@ -69,9 +87,10 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
 
     [![Nuki joint](../../../assets/joint-drawings/nuki.svg)](../../../assets/joint-drawings/nuki.svg)
 
-    The gap is wedge_small_width + L * tan(wedge_angle) for a single wedge and
-    2 * wedge_small_width + L * tan(wedge_angle) for a double wedge, where L is the length of the
-    mortise along the nuki. The mortise runs through the post's rough stock.
+    The gap is wedge_small_width + L * tan(wedge_angle) for a single wedge,
+    2 * wedge_small_width + L * tan(wedge_angle) for DOUBLE_OVERLAP and wedge_small_width for
+    DOUBLE_NO_OVERLAP, where L is the length of the mortise along the nuki. The mortise runs
+    through the post's rough stock.
 
     Args:
         arrangement: timber1 is the post, timber2 the nuki. Must be plane-aligned, with the nuki
@@ -83,14 +102,15 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
             so the whole floor of the mortise sits in the notch.
 
     Returns:
-        Joint with the post's mortise, the nuki's notch, and a "wedge" accessory, or
-        "wedge_on_nuki" and "wedge_on_post" for a double wedge.
+        Joint with the post's mortise, the nuki's notch, and a "wedge" accessory. DOUBLE_OVERLAP
+        has "wedge_on_nuki" and "wedge_on_post" instead, and DOUBLE_NO_OVERLAP
+        "wedge_from_nuki_bottom_side" and "wedge_from_nuki_top_side".
 
     Raises:
         KumikiArrangementError: If the arrangement does not meet the requirements above.
         AssertionError: If the notch or wedges do not fit, or the nuki cannot pass over the ridge:
-            notch_depth must be no more than wedge_small_width for a single wedge, or than the
-            whole gap for a double wedge.
+            notch_depth must be no more than the whole gap for DOUBLE_OVERLAP, or than
+            wedge_small_width for the other styles.
     """
     post = arrangement.timber1
     nuki = arrangement.timber2
@@ -145,7 +165,8 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
     small_width = wedge_parameters.wedge_small_width
     front_stickout = wedge_parameters.wedge_front_stickout
     back_stickout = wedge_parameters.wedge_back_stickout
-    is_double = wedge_parameters.wedge_style == NukiWedgeStyle.DOUBLE
+    is_double = wedge_parameters.wedge_style == NukiWedgeStyle.DOUBLE_OVERLAP
+    is_no_overlap = wedge_parameters.wedge_style == NukiWedgeStyle.DOUBLE_NO_OVERLAP
     assert small_width >= 0, f"wedge_small_width ({small_width}) must not be negative"
     assert 0 <= wedge_parameters.wedge_angle < pi / 2, "wedge_angle must be in [0, 90) degrees"
     taper = tan(wedge_parameters.wedge_angle)
@@ -153,15 +174,28 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
     # The mortise's length along the nuki, and where it is centered at the nuki's top face.
     mortise_length = post_width / sin_crossing
     mortise_center_x = nuki_half_height * cot_crossing
+    # How far a wedge runs inside the post, from where it enters to its tip.
+    wedge_reach = front_stickout if is_no_overlap else mortise_length + front_stickout
     wedge_tip_thickness = small_width - front_stickout * taper
-    wedge_back_thickness = small_width + (mortise_length + back_stickout) * taper
-    wedge_length = mortise_length + front_stickout + back_stickout
+    wedge_back_thickness = small_width + (wedge_reach - front_stickout + back_stickout) * taper
+    wedge_length = wedge_reach + back_stickout
     assert safe_compare(wedge_tip_thickness, 0, Comparison.GE), (
         "wedge_front_stickout is too long: the wedge tapers to nothing before its tip"
     )
     assert wedge_length > 0, "the wedge stickouts leave no wedge"
+    if is_no_overlap:
+        assert front_stickout >= 0 and back_stickout >= 0, (
+            "the wedge stickouts must not be negative for DOUBLE_NO_OVERLAP"
+        )
+        assert safe_compare(front_stickout * 2, mortise_length, Comparison.LE), (
+            f"wedge_front_stickout ({front_stickout}) must be no more than half the mortise's length "
+            f"({mortise_length}) for the wedges not to overlap"
+        )
 
-    widest_gap = (2 * small_width if is_double else small_width) + mortise_length * taper
+    if is_no_overlap:
+        widest_gap = small_width
+    else:
+        widest_gap = (2 * small_width if is_double else small_width) + mortise_length * taper
     narrowest_gap = widest_gap if is_double else small_width
     assert widest_gap > 0, "the wedges have no thickness: set wedge_small_width or wedge_angle"
     gap_rule = "2 * wedge_small_width + L * tan(wedge_angle)" if is_double else "wedge_small_width"
@@ -184,8 +218,14 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
         drive_sign: +1 if it is driven toward the nuki's top end, -1 toward its bottom end.
         flat_y: height of its untapered face. taper_sign: +1 if it thickens upward from there.
         """
-        tip_x = mortise_center_x + drive_sign * (mortise_length / 2 + front_stickout)
-        back_x = mortise_center_x - drive_sign * (mortise_length / 2 + back_stickout)
+        if is_no_overlap:
+            # It enters at the mortise's top edge, where it is as thick as the gap.
+            entry_x = (nuki_half_height + small_width) * cot_crossing - drive_sign * mortise_length / 2
+            tip_x = entry_x + drive_sign * front_stickout
+            back_x = entry_x - drive_sign * back_stickout
+        else:
+            tip_x = mortise_center_x + drive_sign * (mortise_length / 2 + front_stickout)
+            back_x = mortise_center_x - drive_sign * (mortise_length / 2 + back_stickout)
         points = [create_v2(back_x, flat_y), create_v2(tip_x, flat_y)]
         if safe_compare(wedge_tip_thickness, 0, Comparison.GT):
             points.append(create_v2(tip_x, flat_y + taper_sign * wedge_tip_thickness))
@@ -229,6 +269,10 @@ def cut_practice_nuki_joint_on_plane_aligned_timbers(
         mortise_global: CutCSG = through_prism(widest_gap, "through_mortise")
         accessories["wedge_on_nuki"] = wedge_accessory(1, nuki_top, 1)
         accessories["wedge_on_post"] = wedge_accessory(-1, nuki_top + widest_gap, -1)
+    elif is_no_overlap:
+        mortise_global = through_prism(small_width, "through_mortise")
+        accessories["wedge_from_nuki_bottom_side"] = wedge_accessory(1, nuki_top, 1)
+        accessories["wedge_from_nuki_top_side"] = wedge_accessory(-1, nuki_top, 1)
     else:
         drive_sign = 1 if wedge_parameters.wedge_style == NukiWedgeStyle.SINGLE_FROM_NUKI_BOTTOM_SIDE else -1
         far_x = mortise_center_x + drive_sign * mortise_length / 2
