@@ -12,6 +12,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `NukiWedgeStyle.DOUBLE_NO_OVERLAP` for the nuki joint: a short wedge (kusabi) driven in from each side of the post, both
+  lying on the nuki. The gap over the nuki is `wedge_small_width`, `wedge_front_stickout` is how far a wedge reaches into
+  the post and `wedge_back_stickout` how much of it shows.
 - Hammerhead and gooseneck corner joints, the dovetail corner joint with a different profile:
   `cut_practice_hammerhead_corner_joint` (木口蟻 / kiguchi ari) with `SingleHammerheadSizeParameter`, and
   `cut_practice_gooseneck_corner_joint` (鎌枘組み / kama hozo kumi) with `SingleGooseneckSizeParameter`. Each has a
@@ -36,6 +39,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Measurement`s.
 
 #### Changed
+- **Breaking:** `NukiWedgeStyle.DOUBLE` is now `NukiWedgeStyle.DOUBLE_OVERLAP`. It is still the default.
 - **Breaking:** `scarf_length` of the kanawa tsugi, kakushi kanawa tsugi and hakosen tsugi
   (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`,
   `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`,
