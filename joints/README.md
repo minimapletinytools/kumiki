@@ -2,7 +2,9 @@
 # Joint fact sheets
 
 The one place for what is known about each joint. One sheet per joint on the website's joints page,
-named by the joint's `id` in `tools/render_joint_catalog.py`: `<id>.md`. [INDEX.md](INDEX.md) is the
+named by the joint's `id` in `tools/render_joint_catalog.py`: `<id>.md`. A joint with no page yet, in
+kumiki or not, can have a sheet too: its Status says so, and it has only the headings there is
+something to say under. [INDEX.md](INDEX.md) is the
 table of every joint, written from the sheets by `python -m tools.joint_sheets`.
 
 Other places take what they share from here: the website's joints page, the per-joint guide pages,
@@ -58,8 +60,8 @@ related: [kakushi-kanawa-tsugi]        # ids of variants and related joints
 - **related**: sheet ids. Joints of one family are already grouped in the table; list the ones
   worth pointing a reader to.
 
-`python -m tools.check_joint_docs` lists a joint with no sheet, a sheet with no joint, a field or
-value that isn't allowed, and a table that is out of date.
+`python -m tools.check_joint_docs` lists a joint with no sheet, a field or value that isn't allowed,
+and a table that is out of date. It notes a sheet whose joint has no page.
 
 ## Headings
 

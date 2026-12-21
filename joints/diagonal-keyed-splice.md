@@ -1,12 +1,13 @@
 ---
-names: {}
+names:
+  ja: [{romanized: Hako tsugi}]
 tags: []
-common_usages: []
+common_usages: [splicing posts, ne tsugi (repairing the rotted bases of posts)]
 resists:
-  tension:
-  compression:
-  twist:
-  shear: {rating: , axes: }
+  tension: high
+  compression: high
+  twist: high
+  shear: {rating: high, axes: }
   bending: {rating: , axes: }
 visual_traits: []
 related: []
@@ -16,7 +17,7 @@ related: []
 
 ## Use
 
-A splice halved along the diagonal of the section, so the seam shows as a line along two long edges.
+A splice halved along the diagonal of the section, so the seam shows as a line along two long edges. Used for splicing posts, and in ne tsugi, a technique for repairing the rotted bases of posts. It resists axial, shear and twisting forces.
 
 ## Example
 

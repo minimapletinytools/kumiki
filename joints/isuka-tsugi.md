@@ -3,22 +3,22 @@ names:
   ja: [{romanized: Isuka tsugi, native: いすか継ぎ}]
   en: [Double-faced halved oblique scarf, crossbill splice]
 tags: [japanese]
-common_usages: []
+common_usages: [lengthening the frames of board and batten ceilings]
 resists:
-  tension:
-  compression:
-  twist:
-  shear: {rating: , axes: }
+  tension: none
+  compression: low
+  twist: low
+  shear: {rating: low, axes: }
   bending: {rating: , axes: }
 visual_traits: []
-related: []
+related: [shiho-isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Isuka tsugi
 
 ## Use
 
-A light splice for exposed members such as ceiling battens: the crossed halves show a neat X on the face.
+A light splice used to lengthen the frames of board and batten ceilings: the crossed halves show a neat X on the face. It resists a little compression, shear and twist, and no tension. Simpler than the shiho isuka tsugi.
 
 ## Example
 

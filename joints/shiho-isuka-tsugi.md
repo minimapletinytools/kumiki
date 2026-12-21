@@ -3,22 +3,22 @@ names:
   ja: [{romanized: Shiho isuka tsugi, native: 四方いすか継ぎ}]
   en: [Four-face oblique scarf]
 tags: [japanese]
-common_usages: []
+common_usages: [lengthening the frames of board and batten ceilings]
 resists:
-  tension:
-  compression:
-  twist:
-  shear: {rating: , axes: }
+  tension: none
+  compression: low
+  twist: low
+  shear: {rating: low, axes: }
   bending: {rating: , axes: }
 visual_traits: []
-related: []
+related: [isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Shiho isuka tsugi
 
 ## Use
 
-A decorative splice that looks the same on all four faces, for light exposed members.
+An aesthetically pleasing splice that looks the same on all four faces, used to lengthen the frames of board and batten ceilings. It resists a little compression, shear and twist, and no tension.
 
 ## Example
 
@@ -35,3 +35,7 @@ The two ends slide together along their length.
 ## Status
 
 Diagram not reviewed.
+
+## Notes: cutting
+
+It can be made with just a saw, and takes skill to make right.

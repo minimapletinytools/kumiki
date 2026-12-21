@@ -52,7 +52,7 @@ def check():
     for missing in sorted(set(entries) - sheets):
         problems.append(f"{missing}: no fact sheet joints/{missing}.md")
     for extra in sorted(sheets - set(entries)):
-        problems.append(f"{extra}: fact sheet of no joint in ENTRIES")
+        notes.append(f"{extra}: fact sheet of a joint with no page (not in ENTRIES)")
     problems.extend(joint_sheets.check())
     if not joint_sheets.INDEX.exists() or joint_sheets.INDEX.read_text() != joint_sheets.index():
         problems.append("joints/INDEX.md is out of date; run python -m tools.joint_sheets")

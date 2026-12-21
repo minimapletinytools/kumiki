@@ -3,22 +3,22 @@ names:
   ja: [{romanized: Kakushi kanawa tsugi, native: 隠し金輪継ぎ}]
   en: [Blind dadoed and rebated scarf]
 tags: [japanese]
-common_usages: []
+common_usages: [lengthening the kioi and kayaoi]
 resists:
-  tension:
+  tension: mid
   compression:
-  twist:
-  shear: {rating: , axes: }
+  twist: mid
+  shear: {rating: mid, axes: }
   bending: {rating: , axes: }
 visual_traits: []
-related: []
+related: [kanawa-tsugi, hako-kakushi-tsugi, hakosen-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Kakushi kanawa tsugi
 
 ## Use
 
-A kanawa-tsugi for exposed work: the scarf shows on two faces and the other two show one square line.
+A kanawa-tsugi for exposed work: the scarf shows on two faces and the other two show one square line. Often used to lengthen the kioi and kayaoi. It resists twist, tension and shear, but is not as strong with only a single shachi sen.
 
 ## Example
 

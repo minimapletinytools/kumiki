@@ -3,22 +3,22 @@ names:
   ja: [{romanized: Hakosen tsugi, native: 箱栓継ぎ}]
   en: [L-shaped dadoed and rebated scarf]
 tags: [japanese]
-common_usages: []
+common_usages: [lengthening the kioi and kayaoi]
 resists:
-  tension:
+  tension: high
   compression:
-  twist:
-  shear: {rating: , axes: }
+  twist: high
+  shear: {rating: high, axes: }
   bending: {rating: , axes: }
 visual_traits: []
-related: []
+related: [kakushi-kanawa-tsugi, hako-kakushi-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Hakosen tsugi
 
 ## Use
 
-A blind scarf for square exposed timbers, with the stepped scarf and a key on two adjoining faces.
+A blind scarf for square exposed timbers, with the stepped scarf and a key on two adjoining faces. Often used to lengthen the kioi and kayaoi. It expects a square cross-section, and resists twist, tension and shear.
 
 ## Example
 

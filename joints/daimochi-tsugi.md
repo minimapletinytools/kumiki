@@ -3,22 +3,22 @@ names:
   ja: [{romanized: Daimochi tsugi, native: 台持ち継ぎ}]
   en: [Stub tenoned scarf]
 tags: [japanese]
-common_usages: []
+common_usages: [joining horizontal members directly on top of a post or another beam, wall plates, tie beams]
 resists:
-  tension:
+  tension: mid
   compression:
   twist:
-  shear: {rating: , axes: }
+  shear: {rating: mid, axes: }
   bending: {rating: , axes: }
 visual_traits: []
-related: []
+related: [kanawa-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Daimochi tsugi
 
 ## Use
 
-Roof beams spliced over a post or beam that supports them. It is dropped on from above and resists little pulling.
+Horizontal members joined directly on top of a post or another beam that supports them, often wall plates and tie beams. It is dropped on from above. It resists shear and tension, but is not as strong as other joints like the kanawa tsugi. The front face of the joint must face horizontally.
 
 ## Example
 

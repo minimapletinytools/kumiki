@@ -1,24 +1,24 @@
 ---
 names:
-  ja: [{romanized: Koshikake kama tsugi, native: 腰掛鎌継ぎ}]
-  en: [Lapped gooseneck splice]
+  ja: [{romanized: Koshikake kama tsugi, native: 腰掛鎌継ぎ}, {romanized: Koshikake mechigai kama tsugi}]
+  en: [Lapped gooseneck splice, half-lap gooseneck splice]
 tags: [japanese]
-common_usages: []
+common_usages: [splicing horizontal timbers, mudsills, purlins]
 resists:
-  tension:
+  tension: high
   compression:
   twist:
   shear: {rating: , axes: }
   bending: {rating: , axes: }
 visual_traits: []
-related: []
+related: [lapped-dovetail]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Koshikake kama tsugi
 
 ## Use
 
-The standard splice for sills, ground beams and purlins over a support. The hooked head resists the ends pulling apart.
+The standard splice for horizontal timbers, often mudsills and purlins, over a support. It can be assembled laterally. The hooked head resists axial tension, but the joint does not resist lateral shear. It resists twisting if a stub tenon is added.
 
 ## Example
 

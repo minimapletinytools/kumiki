@@ -1,24 +1,24 @@
 ---
 names:
   ja: [{romanized: Kanawa tsugi, native: 金輪継ぎ}]
-  en: [Kanawa-tsugi scarf, mortised rabbeted oblique scarf]
+  en: [Kanawa-tsugi scarf, rebated oblique and dadoed scarf, mortised rabbeted oblique scarf]
 tags: [japanese]
-common_usages: []
+common_usages: [general purpose splice, replacing the rotted foot of a post]
 resists:
-  tension:
-  compression:
-  twist:
-  shear: {rating: , axes: }
-  bending: {rating: , axes: }
+  tension: high
+  compression: high
+  twist: high
+  shear: {rating: high, axes: both}
+  bending: {rating: high, axes: both}
 visual_traits: []
-related: []
+related: [okkake-daisen-tsugi, kakushi-kanawa-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Kanawa tsugi
 
 ## Use
 
-A strong splice for beams and posts, and for replacing the rotted foot of a post. The key drives the two halves together.
+A general purpose splice for beams and posts that resists all types of loads, also used for replacing the rotted foot of a post. The key drives the two halves together. On a horizontal timber, position it so the front face faces up or down.
 
 ## Example
 
