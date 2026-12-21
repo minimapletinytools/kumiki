@@ -9731,7 +9731,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 40,
+          "lineno": 71,
           "name": "torii"
         }
       ],
@@ -9740,7 +9740,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/torii.py",
-      "sha256": "130815e9b08338ba05a1a296bee6932d0536b3dd904232a49562b44a62afad6f",
+      "sha256": "86143746a3b4dafb12b3f15eaf259afb3ec0fa35533143ceab85a9896fdbc3c2",
       "title": {
         "en": "Torii gate",
         "ja": "\u9ce5\u5c45"
@@ -9770,7 +9770,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-21T03:43:04.504266+00:00",
+  "generated_at": "2026-12-21T03:45:06.437984+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
