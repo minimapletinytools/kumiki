@@ -37,8 +37,10 @@ segments=[
   `assembly_pause`, the part of a step's time spent waiting), so give an assembly segment
   `ease="linear"`. To time a stage by itself, give it its own segment ending `after` it, as
   `shots/double_sawhorse_workbench.py` does; going back together, the stage before.
-- The caption is at the top, and the subject sits a little above the middle (`Shot.lift`): what
-  shows a short covers the bottom of it.
+- The shots put no text on the picture: it is added afterwards. A shot's `title` and `description`
+  go in `<name>.txt` beside the video for that. A `caption` still draws text at the top if wanted.
+- The subject sits a little above the middle (`Shot.lift`): what shows a short covers the bottom
+  of it.
 - A frame with its own assembly plan (`with_assembly_beta`) is taken apart by it; any other by a
   proposed plan.
 - A whole-number param steps through whole numbers. Edges jump when a count changes: that is

@@ -88,7 +88,8 @@ class Shot:
     a part of the picture's height: what shows a short has things along the bottom. `toward` is
     the direction from the subject to the camera at the start. `frame_on` is "joint", where the
     members meet, or "everything". `gap` is how far past free a leaving member goes, in timber
-    depths. `description` is the text to post with the short.
+    depths. `title` and `description` are the text to add to the short and to post with it;
+    neither is drawn.
     """
 
     name: str
@@ -99,11 +100,12 @@ class Shot:
     frame_on: str = "joint"
     gap: float = 0.8
     assembly_ease: str = "snap"
-    assembly_pause: float = 0.35
+    assembly_pause: float = 0.25
     lift: float = 0.07
     size: tuple = (1080, 1920)
     fps: int = 60
     style: str = "indigo"
+    title: str = ""
     description: str = ""
 
     def _tracks(self):
