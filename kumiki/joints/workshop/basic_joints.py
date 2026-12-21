@@ -548,7 +548,7 @@ def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
 
     Timber width is timber1's dimension normal to front_face_on_timber1.rotate_right().
     Rebated shoulder depth, dado depth, and stub tenon width are 1/5 of that
-    width. Scarf length is 4 times that width. Dado height is left to its default. An unset front face defaults
+    width. The scarf is 4 times that width between its tips, 3.6 times shoulder to shoulder. Dado height is left to its default. An unset front face defaults
     to FRONT.
 
     [![Kanawa-tsugi scarf, dado and stub tenon with the joint center located on timber 1](../../../assets/joint-drawings/kanawa-tsugi.svg)](../../../assets/joint-drawings/kanawa-tsugi.svg)
@@ -572,8 +572,8 @@ def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
 
     timber_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.rotate_right())
     rebated_shoulder_depth = timber_width * scalar(1, 5)
-    scarf_length = timber_width * scalar(4)
     dado_depth = timber_width * scalar(1, 5)
+    scarf_length = timber_width * scalar(4) - scalar(2) * dado_depth
     stub_tenon_width = timber_width * scalar(1, 5)
 
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
@@ -1605,7 +1605,7 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     """
     Creates a blind dadoed and rebated scarf joint (隠し金輪継ぎ / Kakushi Kanawa Tsugi) with default proportions.
 
-    With WF the width of timber1's front face: the scarf is 2 WF long, centered on timber1's end;
+    With WF the width of timber1's front face: the scarf is 2 WF long between its tips, centered on timber1's end;
     the peg hole is WF/6 wide and WF/7 deep (the rebated shoulders' depth); the dadoes are WF/8 deep. The middle cut is on the centerline. An unset front face defaults to FRONT.
 
     [![Blind dadoed and rebated scarf](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)](../../../assets/joint-drawings/kakushi-kanawa-tsugi.svg)
@@ -1624,7 +1624,7 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
         rebated_shoulder_depth=front_width / scalar(7),
         rebated_shoulder_width=front_width / scalar(6),
-        scarf_length=front_width * scalar(2),
+        scarf_length=front_width * scalar(2) - front_width / scalar(4),
         dado_depth=front_width / scalar(8),
     )
 
@@ -1661,8 +1661,8 @@ def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matche
     """
     Creates an L-shaped dadoed and rebated scarf joint with default proportions.
 
-    With W the wider of timber1's two faces and N the narrower: the scarf is 2.5 W long, centered on
-    timber1's end; the dadoes are N/8 deep and N/6 wide, which sets the rebated shoulders' depth; the
+    With W the wider of timber1's two faces and N the narrower: the scarf is 2.5 W long between its tips,
+    centered on timber1's end; the dadoes are N/8 deep and N/6 wide, which sets the rebated shoulders' depth; the
     keys are square. On each face the dado nearer the middle ends on the face's centerline. An unset
     front face defaults to FRONT.
 
@@ -1679,17 +1679,18 @@ def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matche
     front_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
     top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
     wide, narrow = (front_width, top_width) if front_width > top_width else (top_width, front_width)
-    scarf_length = wide * scalar(5, 2)
+    tip_length = wide * scalar(5, 2)
     dado_width = narrow / scalar(6)
-    # dado_width is the shoulder depth over the cosine of the scarf angle, whose sine is depth / scarf_length.
-    rebated_shoulder_depth = dado_width * scarf_length / sqrt(scarf_length ** 2 + dado_width ** 2)
+    # dado_width is the shoulder depth over the cosine of the scarf angle, whose sine is depth / tip_length.
+    rebated_shoulder_depth = dado_width * tip_length / sqrt(tip_length ** 2 + dado_width ** 2)
+    dado_depth = narrow / scalar(8)
     return cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
-        scarf_length=scarf_length,
+        scarf_length=tip_length - scalar(2) * dado_depth,
         rebated_shoulder_depth=rebated_shoulder_depth,
         front_face_joint_centerline_lateral_distance_from_outer_face=front_width / scalar(2) - dado_width,
         top_face_joint_centerline_lateral_distance_from_outer_face=top_width / scalar(2) - dado_width,
-        dado_depth=narrow / scalar(8),
+        dado_depth=dado_depth,
     )
 
 
@@ -1700,7 +1701,7 @@ def cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matche
     Creates an L-shaped dadoed and rebated scarf joint (箱栓継ぎ / Hakosen Tsugi) with default
     proportions on square timbers.
 
-    With W the timbers' width: the scarf is 2.5 W long, centered on timber1's end; the L is W/3 thick
+    With W the timbers' width: the scarf is 2.5 W long between its tips, centered on timber1's end; the L is W/3 thick
     below and behind the tongue; the dadoes are W/8 deep and W/6 wide; the keys are square.
 
     [![L-shaped dadoed and rebated scarf](../../../assets/joint-drawings/hakosen-tsugi.svg)](../../../assets/joint-drawings/hakosen-tsugi.svg)

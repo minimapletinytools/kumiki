@@ -26,6 +26,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Measurement`s.
 
 #### Changed
+- **Breaking:** `scarf_length` of the kanawa tsugi, kakushi kanawa tsugi and hakosen tsugi
+  (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`,
+  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`,
+  `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers` and their aliases) is measured shoulder
+  to shoulder, like the other scarfs, not between the tips of the dadoes. To keep a joint as it was, pass
+  `scarf_length - 2 * dado_depth`. The basic versions cut the same shapes as before.
 - Every joint pattern is a frame with a proposed assembly (`with_assembly_beta()`), so Kigumi can take it apart. The plain
   butt, tongue and fork, plain miter, cross lap and butt splice patterns keep their joints for it.
 - Mitered and keyed lap: the two timbers part straight off the miter face, each moving the same.

@@ -55,7 +55,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         SL, DD, RSD, STW = inches(10), inches(1), inches(1), inches(1.5)
         joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
             arrangement=arrangement,
-            rebated_shoulder_depth=RSD, scarf_length=SL, dado_depth=DD,
+            rebated_shoulder_depth=RSD, scarf_length=SL - 2 * DD, dado_depth=DD,
             stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(STW), joint_center_relative_to_timber1_end=overlap,
         )
 
@@ -167,7 +167,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         with pytest.warns(FutureWarning, match="stub_tenon_width is deprecated"):
             joint_old = cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers(
                 arrangement=arrangement,
-                stepped_shoulder_depth=SSD, scarf_length=SL, dado_depth=DD,
+                stepped_shoulder_depth=SSD, scarf_length=SL - 2 * DD, dado_depth=DD,
                 stub_tenon_width=STW, joint_center_relative_to_timber1_end=overlap,
             )
         assert len(joint_old.cuttings) == 2
@@ -213,7 +213,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         )
         SL, DD, RSD = inches(10), inches(1), inches(1)
         joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-            arrangement=arrangement, rebated_shoulder_depth=RSD, scarf_length=SL, dado_depth=DD,
+            arrangement=arrangement, rebated_shoulder_depth=RSD, scarf_length=SL - 2 * DD, dado_depth=DD,
             joint_center_relative_to_timber1_end=overlap,
         )
 
@@ -241,6 +241,6 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
         with pytest.warns(FutureWarning, match="dado_height is deprecated"):
             cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-                arrangement, rebated_shoulder_depth=inches(1), scarf_length=inches(10),
+                arrangement, rebated_shoulder_depth=inches(1), scarf_length=inches(8),
                 dado_depth=inches(1), dado_height=inches(3, 2),
             )

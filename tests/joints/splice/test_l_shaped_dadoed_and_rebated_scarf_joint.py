@@ -17,6 +17,8 @@ FRONT_WALL, TOP_WALL = inches(2), inches(3, 2)
 # The tip tongues' thickness: the shoulder depth measured across the timber.
 DADO = float(SHOULDER) / float(np.sqrt(1 - (float(SHOULDER) / float(SCARF)) ** 2))
 DADO_DEPTH = float(DADO_DEPTH)
+# SCARF is between the tips; scarf_length is between the shoulders, a dado depth in from each.
+BETWEEN_SHOULDERS = SCARF - inches(3)
 ORIENTATIONS = [
     (TimberEnd.TOP, TimberLongFace.FRONT, None),
     (TimberEnd.TOP, TimberLongFace.FRONT, TimberLongFace.LEFT),
@@ -49,7 +51,7 @@ class Scarf:
         arrangement = splice(timber1_end, front, top)
         self.timber1, self.timber2 = arrangement.timber1, arrangement.timber2
         self.joint = CUT(arrangement, **{**dict(
-            scarf_length=SCARF, rebated_shoulder_depth=SHOULDER, dado_depth=DADO_DEPTH,
+            scarf_length=BETWEEN_SHOULDERS, rebated_shoulder_depth=SHOULDER, dado_depth=DADO_DEPTH,
             front_face_joint_centerline_lateral_distance_from_outer_face=FRONT_WALL,
             top_face_joint_centerline_lateral_distance_from_outer_face=TOP_WALL,
             joint_center_relative_to_timber1_end=CENTER), **kwargs})
@@ -203,7 +205,7 @@ def test_the_timbers_come_apart_along_both_scarfs():
 @pytest.mark.parametrize("kwargs, message", [
     (dict(rebated_shoulder_depth=inches(0)), "rebated_shoulder_depth must be positive"),
     (dict(dado_depth=inches(0)), "dado_depth must be positive"),
-    (dict(dado_depth=inches(8)), "dado_depth must be less than"),
+    (dict(scarf_length=inches(1, 2)), "rebated_shoulder_depth must be less than scarf_length"),
     (dict(rebated_shoulder_width=inches(0)), "rebated_shoulder_width must be positive"),
     (dict(rebated_shoulder_width=inches(14)), "dado_depth must end short of the rebated shoulders"),
     (dict(front_face_joint_centerline_lateral_distance_from_outer_face=inches(1, 2)),
@@ -231,7 +233,7 @@ def test_the_timbers_must_share_a_centerline():
 
 
 def test_hakosen_tsugi_wants_square_timbers():
-    kwargs = dict(scarf_length=SCARF, rebated_shoulder_depth=inches(1, 2), dado_depth=inches(1, 2),
+    kwargs = dict(scarf_length=BETWEEN_SHOULDERS, rebated_shoulder_depth=inches(1, 2), dado_depth=inches(1, 2),
                   front_face_joint_centerline_lateral_distance_from_outer_face=inches(4, 3),
                   top_face_joint_centerline_lateral_distance_from_outer_face=inches(4, 3))
     joint = cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers(splice(size=(W, W)), **kwargs)
@@ -254,12 +256,12 @@ def test_the_basic_hakosen_tsugi_follows_the_book(monkeypatch):
     width = float(W)
     seen = sizes_passed_by_the_basic_version(
         monkeypatch, basic.cut_basic_practice_hakosen_tsugi_on_coaxial_matched_square_timbers, splice(size=(W, W)))
-    assert seen["scarf_length"] == pytest.approx(2.5 * width)
+    assert seen["scarf_length"] == pytest.approx(2.5 * width - width / 4)
     assert seen["dado_depth"] == pytest.approx(width / 8)
     assert seen["front_face_joint_centerline_lateral_distance_from_outer_face"] == pytest.approx(width / 3)
     assert seen["top_face_joint_centerline_lateral_distance_from_outer_face"] == pytest.approx(width / 3)
     # The dado width, the shoulder depth measured across the timber, is a sixth of the face.
-    lean = seen["rebated_shoulder_depth"] / seen["scarf_length"]
+    lean = seen["rebated_shoulder_depth"] / (seen["scarf_length"] + 2 * seen["dado_depth"])
     assert seen["rebated_shoulder_depth"] / np.sqrt(1 - lean ** 2) == pytest.approx(width / 6)
 
 
@@ -268,10 +270,10 @@ def test_the_basic_version_sizes_oblong_timbers_from_both_faces(monkeypatch):
     narrow, wide = float(W), float(H)
     seen = sizes_passed_by_the_basic_version(
         monkeypatch, basic.cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers, splice())
-    assert seen["scarf_length"] == pytest.approx(2.5 * wide)
+    assert seen["scarf_length"] == pytest.approx(2.5 * wide - narrow / 4)
     # No deeper than the keys are wide, or the timbers could not close up to come apart.
     assert seen["dado_depth"] == pytest.approx(narrow / 8)
-    lean = seen["rebated_shoulder_depth"] / seen["scarf_length"]
+    lean = seen["rebated_shoulder_depth"] / (seen["scarf_length"] + 2 * seen["dado_depth"])
     dado = seen["rebated_shoulder_depth"] / np.sqrt(1 - lean ** 2)
     assert dado == pytest.approx(narrow / 6)
     assert seen["front_face_joint_centerline_lateral_distance_from_outer_face"] == pytest.approx(narrow / 2 - dado)

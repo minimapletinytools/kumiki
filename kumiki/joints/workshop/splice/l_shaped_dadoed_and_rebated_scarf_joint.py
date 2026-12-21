@@ -40,9 +40,10 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
     Args:
         arrangement: Splice arrangement with timber1, timber2, timber1_end, timber2_end and
             front_face_on_timber1. top_face_on_timber1, when set, must be adjacent to the front face.
-        scarf_length: Length of the scarf between its tips, as in the kanawa tsugi.
+        scarf_length: Length of the scarf along the timbers, shoulder to shoulder, as in the kanawa tsugi.
+            The tip tongues reach dado_depth past it at each end.
         rebated_shoulder_depth: Depth of the rebated shoulders; the two form a key hole. With
-            scarf_length it sets the scarf angle.
+            scarf_length and dado_depth it sets the scarf angle.
         front_face_joint_centerline_lateral_distance_from_outer_face: On the front face, the distance
             from the edge opposite the top face to the line both scarf tips lie on. It is the thickness
             of the L below the tongue.
@@ -81,8 +82,9 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
         arrangement,
     )
 
-    SL = scarf_length
     DD = dado_depth
+    # Tip to tip: the tip tongues reach past the shoulders.
+    SL = scarf_length + scalar(2) * DD
     SSD = rebated_shoulder_depth
     SSW = rebated_shoulder_width if rebated_shoulder_width is not None else SSD
     # Half the timber toward the top face and toward the front face.
@@ -94,9 +96,8 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timb
 
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
     arrangement_check(None if SSW > 0 else "rebated_shoulder_width must be positive")
-    arrangement_check(None if SL > SSD else "rebated_shoulder_depth must be less than scarf_length")
+    arrangement_check(None if scarf_length > SSD else "rebated_shoulder_depth must be less than scarf_length")
     arrangement_check(None if DD > 0 else "dado_depth must be positive")
-    arrangement_check(None if DD < (SL - SSD) / scalar(2) else "dado_depth must be less than (scarf_length - rebated_shoulder_depth) / 2")
 
     half_run = sqrt((SL / scalar(2)) ** 2 - (SSD / scalar(2)) ** 2)
     scarf_hypotenuse = half_run + SSW / scalar(2)
