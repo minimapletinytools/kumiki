@@ -13,7 +13,7 @@ Canonical 4"×5" timbers at a right-angled corner.
 
 ## View
 
-Off the 45° diagonal. The key's end shows inside the corner, where its sizes are measured.
+From inside the elbow, square on to it. The key's end shows inside the corner, where its sizes are measured.
 
 ## Assembly
 

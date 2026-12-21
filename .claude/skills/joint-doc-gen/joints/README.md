@@ -29,5 +29,4 @@ Each sheet has these headings, in this order. Add a heading when a new kind of o
 
 ## Not drawn
 
-Joints with patterns but no diagram or page yet: Multiple cross lap, Roundover, Free housing,
-Carved end profile, Straight angled end cut.
+Joints with patterns but no diagram or page yet: Multiple cross lap, Free housing.

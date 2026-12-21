@@ -13,7 +13,7 @@ Canonical 4"×5" timbers at a corner that is not square.
 
 ## View
 
-Plan, since the joint lies in one plane, with the corner angle between the two timbers' centerlines.
+The diagram is in plan, since the joint lies in one plane, with the corner angle between the two timbers' centerlines. The page renders are from outside the elbow, square on to it, like the other corners.
 
 ## Assembly
 

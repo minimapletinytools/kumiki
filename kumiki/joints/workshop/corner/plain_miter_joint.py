@@ -177,7 +177,7 @@ def cut_plain_miter_joint_on_face_aligned_timbers(arrangement: CornerJointTimber
     Like `cut_plain_miter_joint`, but requires the timbers to be orthogonal (perpendicular
     length axes). This is the common case for timber-frame corners.
 
-    [![Right-angle miter](../../../assets/joint-drawings/right-angle-miter.svg)](../../../assets/joint-drawings/right-angle-miter.svg)
+    [![Miter](../../../assets/joint-drawings/angled-miter.svg)](../../../assets/joint-drawings/angled-miter.svg)
 
     Args:
         arrangement: Corner joint arrangement with timber1, timber2, timber1_end, timber2_end.

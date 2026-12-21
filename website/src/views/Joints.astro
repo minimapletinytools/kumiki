@@ -211,7 +211,9 @@ const families = (Object.keys(c.families) as (keyof typeof c.families)[])
                 )}
               </span>
               <span class="catalog-name">{card.name}</span>
-              <span class="catalog-tags">{c.families[card.family]} · {c.arrangements[card.arrangement]}</span>
+              <span class="catalog-tags">{card.japanese
+                ? `${card.japanese.romaji} (${card.japanese.kanji})`
+                : `${c.families[card.family]} · ${c.arrangements[card.arrangement]}`}</span>
             </a>
           </li>
         ))}
