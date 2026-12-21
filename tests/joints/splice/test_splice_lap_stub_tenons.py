@@ -41,7 +41,7 @@ def _owners(joint, point):
 def _kanawa(stubs=None, **kwargs):
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-        arrangement, rebated_shoulder_depth=inches(1), scarf_length=SL, dado_depth=DD,
+        arrangement, rebated_shoulder_depth=inches(1), scarf_length=SL - 2 * DD, dado_depth=DD,
         stub_tenons=stubs, **kwargs)
     return arrangement, joint
 

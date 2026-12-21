@@ -18,7 +18,7 @@ TIMBER_SIZE_2D = create_v2(TIMBER_WIDTH, TIMBER_HEIGHT)
 
 
 SCARF = kiwari(
-    length=kiwari.length(inches(10), minimum=inches(4)),
+    length=kiwari.length(inches(10), minimum=inches(4), about="Shoulder to shoulder"),
     shoulder_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
     dado_depth=kiwari.length(inches(1), minimum=inches(1, 4)),
     tenon_width=kiwari.length(inches(3, 2), minimum=inches(1, 4)),

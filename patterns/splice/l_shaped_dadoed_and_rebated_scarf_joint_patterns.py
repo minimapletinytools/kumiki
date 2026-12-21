@@ -15,7 +15,7 @@ TIMBER_SIZE = inches(4)
 TIMBER_LENGTH = inches(48)
 
 SCARF = kiwari(
-    length=kiwari.length(inches(10), minimum=inches(4)),
+    length=kiwari.length(inches(10), minimum=inches(4), about="Shoulder to shoulder"),
     shoulder_depth=kiwari.length(inches(5, 8), minimum=inches(1, 4)),
     dado_depth=kiwari.length(inches(1, 2), minimum=inches(1, 4)),
     front_wall=kiwari.length(inches(4, 3), minimum=inches(3, 4), about="Thickness of the L below the tongue"),
@@ -33,7 +33,7 @@ def create_L_shaped_dadoed_and_rebated_scarf_example(k: Optional[Kiwari] = None,
     if position is None:
         position = create_v3(scalar(0), scalar(0), scalar(0))
 
-    overlap = k.length("length") / scalar(2)
+    overlap = k.length("length") / scalar(2) + k.length("dado_depth")
     timber1 = create_timber(
         length=TIMBER_LENGTH,
         size=create_v2(TIMBER_SIZE, TIMBER_SIZE),
