@@ -2,8 +2,9 @@
  * Plays a shot in the Kigumi app and saves each frame's picture. Run inside the app as its test
  * script (see app_backend.py), with the job's path in KIGUMI_SHOT_JOB.
  *
- * The job: { framePath, paramsPath, outDir, size: [w, h], theme, gap, ease, pause, lift, fill, center,
- * radius, frames: [{ file, assembly, theta, phi, up, zoom, params }] }. Lengths are metres, angles radians.
+ * The job: { framePath, paramsPath, outDir, size: [w, h], theme, colors, gap, ease, pause, lift, fill,
+ * center, radius, frames: [{ file, assembly, theta, phi, up, zoom, params }] }. Lengths are metres, angles
+ * radians. `colors` are "#rrggbb", one a timber in the frame's order, begun again when they run out.
  */
 
 const fs = require('fs');
@@ -78,6 +79,23 @@ function installInPage(job) {
         return placed;
     };
 
+    // An sRGB "#rrggbb" as the linear red, green and blue a material's colour holds.
+    const linear = (hex) => [1, 3, 5].map((at) => {
+        const value = parseInt(hex.slice(at, at + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    // Gives each timber its colour of the job's. The app sets a member's colour again when it rebuilds.
+    const paint = () => {
+        if (!job.colors || !job.colors.length) return;
+        ((app.layers && app.layers.timbers) || []).forEach(({ key }, index) => {
+            const bundle = app.sceneManager.get(key);
+            const [r, g, b] = linear(job.colors[index % job.colors.length]);
+            for (const part of [bundle && bundle.mesh, bundle && bundle.reflection]) {
+                if (part && part.material && part.material.color) part.material.color.setRGB(r, g, b);
+            }
+        });
+    };
+
     view.contentWindow.__shot = {
         ready() {
             const timbers = (app.layers && app.layers.timbers) || [];
@@ -129,9 +147,17 @@ function installInPage(job) {
                         object.quaternion.set(at.q[0], at.q[1], at.q[2], at.q[3]);
                     }
                 }
+                // The reflection is the member mirrored in the ground: it moves and turns the other way up.
+                if (bundle.reflection) {
+                    bundle.reflection.position.set(at.shift[0], at.shift[1], app.groundZ * 2 - 0.001 - at.shift[2]);
+                    bundle.reflection.quaternion.set(-at.q[0], -at.q[1], at.q[2], at.q[3]);
+                    bundle.reflection.scale.set(1, 1, -1);
+                }
             }
-            app.updateReflectionTransforms();
+            // A rebuilt frame comes back in the app's own theme.
+            if (job.theme && app.activeTheme !== job.theme) app.setTheme(job.theme);
             app.applyDerivedVisuals();
+            paint();
             app.renderViewports();
             return app.renderRoot.querySelector('#c').toDataURL('image/png');
         },
@@ -161,6 +187,8 @@ module.exports = async function playShot(app) {
             await waitFor(() => inShell(`!!(${VIEW} && ${VIEW}.contentDocument && ${VIEW}.contentDocument.querySelector('kigumi-app canvas, canvas'))`), 'the view');
             await waitFor(() => inShell(`(${installInPage.toString()})(${JSON.stringify({ ...job, frames: undefined })})`).catch(() => false), 'the viewer');
             await shot('setUp()');
+            // The canvas takes its new size a moment later: a frame drawn before then is the old size.
+            await waitFor(async () => (await shot('size()')).join() === job.size.join(), 'the view to take its size', 10000).catch(() => null);
         }
         await waitFor(() => shot('ready()'), 'the frame to be drawn', 600000);
         await waitFor(async () => (await shot('steps()')) > 0 || !job.frames.some((frame) => frame.assembly > 0), 'the assembly steps');
