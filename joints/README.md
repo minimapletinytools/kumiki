@@ -89,6 +89,9 @@ Then any of these, when there is something to say:
   - `Notes: cutting`: how it is laid out and cut by hand.
   - `Notes: sources`: books, pages and people the sheet's facts come from.
   - `Notes: kumiki`: how the library models it and what it leaves out.
+- **🤖🌐 From the web**: descriptions of the joint an agent wrote from searching the web, each with
+  the address it came from. Nothing here has been checked by a person: confirm it before moving it
+  to another heading or field, and don't publish from it.
 
 Add a heading here when a new kind of output needs one.
 
