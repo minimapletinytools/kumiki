@@ -174,7 +174,7 @@ def cut_plain_butt_joint_on_face_aligned_timbers(arrangement: ButtJointTimberArr
     Requires the timbers to be face-aligned. For an unrestricted version that works at any
     angle, use `cut_plain_butt_joint` directly.
 
-    [![Face-aligned butt joint](../../../assets/joint-drawings/plain-butt.svg)](../../../assets/joint-drawings/plain-butt.svg)
+    [![Butt joint](../../../assets/joint-drawings/angled-butt.svg)](../../../assets/joint-drawings/angled-butt.svg)
 
     Args:
         arrangement: Butt joint arrangement with butt_timber, receiving_timber, butt_timber_end.

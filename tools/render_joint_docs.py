@@ -237,6 +237,22 @@ def draw_labels(view, project, labels, toward, occluders, width=WIDTH, height=HE
         avoid.append((*np.minimum(start, head), *np.maximum(start, head)))
 
 
+def outline_from_mesh(solid, root, toward):
+    """Give `solid` the outline of its finished surface, seen from `toward`, in place of its cuts' own edges.
+
+    For where several intersecting roundovers share a corner.
+    """
+    from kumiki.csg.triangles import triangulate_cutcsg
+    mesh = triangulate_cutcsg(root).mesh
+    facing = mesh.face_normals @ solid.rotation.T @ toward > 1e-8
+    adjacent = mesh.face_adjacency
+    boundary = facing[adjacent[:, 0]] != facing[adjacent[:, 1]]
+    sharp = mesh.face_adjacency_angles > np.deg2rad(35)
+    solid.lines = [('profile', *mesh.vertices[edge]) for edge in mesh.face_adjacency_edges[boundary | sharp]]
+    solid.rims.clear()
+    solid.patches.clear()
+
+
 def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dimensions, *, xray=False, up_hint=(0, 0, 1), field_width=FIELD_WIDTH, companions=(), mesh_outline=False, pixel_width=WIDTH, labels=()):
     """Draw a cut member at a preset angle with optional X-ray edges."""
     transform = cut.timber.transform if isinstance(cut, CutTimber) else cut.transform
@@ -249,16 +265,7 @@ def panel(sheet, slot, title, cut: CutTimber | CSGAccessory, preset, center, dim
     camera = dict(center=center, right=right, up=up, width=field_width, height=field_width * HEIGHT / pixel_width)
     appearance = dict(opacity=XRAY_OPACITY if xray else 1, edgeOpacity=1, width=1.5, accessory=isinstance(cut, CSGAccessory))
     if mesh_outline:
-        # Use the finished surface silhouette where several intersecting roundovers share a corner.
-        from kumiki.csg.triangles import triangulate_cutcsg
-        mesh = triangulate_cutcsg(root).mesh
-        facing = mesh.face_normals @ solid.rotation.T @ toward > 1e-8
-        adjacent = mesh.face_adjacency
-        boundary = facing[adjacent[:, 0]] != facing[adjacent[:, 1]]
-        sharp = mesh.face_adjacency_angles > np.deg2rad(35)
-        solid.lines = [('profile', *mesh.vertices[edge]) for edge in mesh.face_adjacency_edges[boundary | sharp]]
-        solid.rims.clear()
-        solid.patches.clear()
+        outline_from_mesh(solid, root, toward)
     solids = {title: solid}
     appearances = {title: appearance}
     for name, body, pose, *accessory in companions:

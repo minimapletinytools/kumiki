@@ -13,7 +13,7 @@ Canonical 4"×5" timbers meeting at a corner.
 
 ## View
 
-Front left; plan suits it too, as the joint lies in one plane.
+From outside the elbow, square on to it, like the other corners; plan suits it too, as the joint lies in one plane.
 
 ## Assembly
 

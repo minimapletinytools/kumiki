@@ -169,7 +169,7 @@ def cut_basic_plain_miter_joint_on_face_aligned_timbers(arrangement: CornerJoint
     Timbers must be orthogonal. Convenience wrapper; see
     `cut_plain_miter_joint_on_face_aligned_timbers` for details.
 
-    [![Right-angle miter](../../../assets/joint-drawings/right-angle-miter.svg)](../../../assets/joint-drawings/right-angle-miter.svg)
+    [![Miter](../../../assets/joint-drawings/angled-miter.svg)](../../../assets/joint-drawings/angled-miter.svg)
 
     Args:
         arrangement: Corner joint arrangement. Timbers must be face-aligned and orthogonal.
@@ -293,7 +293,7 @@ def cut_basic_plain_butt_joint_on_face_aligned_timbers(arrangement: ButtJointTim
     The receiving timber is not cut. Convenience wrapper; see
     `cut_plain_butt_joint_on_face_aligned_timbers` for details.
 
-    [![Face-aligned butt joint](../../../assets/joint-drawings/plain-butt.svg)](../../../assets/joint-drawings/plain-butt.svg)
+    [![Butt joint](../../../assets/joint-drawings/angled-butt.svg)](../../../assets/joint-drawings/angled-butt.svg)
 
     Args:
         arrangement: Butt joint arrangement. Timbers must be face-aligned and orthogonal.
