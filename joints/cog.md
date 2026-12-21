@@ -20,18 +20,20 @@ related: []
 
 A beam crossing over another, such as a joist over a plate or a beam over a girder. It locates the upper timber both ways and cuts little out of either.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers.
 
-## View
+### View
 
 Front left; the second timber from below, where its cut-back neck shows.
 
-## Assembly
+### Assembly
 
 The upper timber drops onto the lower.
 
-## Status
+### Status
 
 Diagram not reviewed.

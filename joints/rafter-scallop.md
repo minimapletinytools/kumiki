@@ -18,19 +18,21 @@ related: []
 
 A decorative finish under the end of a rafter tail.
 
-## Example
+## Joint diagrams
+
+### Example
 
 A 4"×6" timber.
 
-## View
+### View
 
 Front right for the finished end; end on for the profile.
 
-## Assembly
+### Assembly
 
 One timber: nothing to assemble.
 
-## Status
+### Status
 
 Measurements: 🦇 since 2026-12-20.
 Diagram reviewed 2026-12-20.

@@ -20,18 +20,20 @@ related: []
 
 A post splice that shows a dovetail on all four faces. It looks impossible to assemble, which is the point.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers.
 
-## View
+### View
 
 Timber 1's front face square on: a dovetail shows at its true size there, so its small width, length and angle are measured on it. Front left for timber 2's cut end.
 
-## Assembly
+### Assembly
 
 The timbers slide together cornerwise, along the diagonal of the section.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

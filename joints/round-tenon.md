@@ -20,18 +20,20 @@ related: []
 
 Round stock and drilled work: chair rungs, ladder rungs, rustic furniture. The mortise is one bored hole, so it can meet at any angle.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers, meeting square: a square butt, not an angled one. The basic round tenon at one and a half times its diameter; at the basic diameter it looks too thin to read.
 
-## View
+### View
 
 From the tenon side, so the shoulder shows; the mortise from the same side so the tenon looks like it fits.
 
-## Assembly
+### Assembly
 
 The tenon slides into the bore along the butt timber's length.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

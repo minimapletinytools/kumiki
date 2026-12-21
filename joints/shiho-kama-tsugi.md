@@ -20,18 +20,20 @@ related: []
 
 A post splice that shows a gooseneck on all four faces. It looks impossible to assemble, which is the point.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers. Drawn with dadoes.
 
-## View
+### View
 
 Front left for both cut ends.
 
-## Assembly
+### Assembly
 
 The timbers slide together cornerwise, along the diagonal of the section.
 
-## Status
+### Status
 
 Diagram not reviewed.

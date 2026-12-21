@@ -19,18 +19,20 @@ related: []
 
 An arch cut into the underside of a beam, rail or foot, for looks or to lift it clear of the floor.
 
-## Example
+## Joint diagrams
+
+### Example
 
 A 4"×6" timber with an arch 24" long and 2" high in the middle of one face.
 
-## View
+### View
 
 From the side of the cut face, about the timber's middle. The arch is seen true from the side.
 
-## Assembly
+### Assembly
 
 Nothing to assemble: one timber.
 
-## Status
+### Status
 
 Diagram not reviewed.

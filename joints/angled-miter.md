@@ -20,18 +20,20 @@ related: []
 
 A corner at any angle that hides the end grain. It needs glue, a spline or fasteners.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers at a corner that is not square.
 
-## View
+### View
 
 The diagram is in plan, since the joint lies in one plane, with the corner angle between the two timbers' centerlines. The page renders are from outside the elbow, square on to it, like the other corners.
 
-## Assembly
+### Assembly
 
 The two cut ends are set together.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

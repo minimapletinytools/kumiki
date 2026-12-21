@@ -20,18 +20,20 @@ related: []
 
 One timber let whole into another that crosses it, to locate it without cutting it: a joist over a beam.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers.
 
-## View
+### View
 
 Front left.
 
-## Assembly
+### Assembly
 
 The whole timber drops into the housing.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

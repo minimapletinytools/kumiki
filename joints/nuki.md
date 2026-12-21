@@ -20,18 +20,20 @@ related: []
 
 The rail that ties a row of posts together in a Japanese frame, wall or fence. The ridge in the mortise floor and the wedges above lock it against sliding.
 
-## Example
+## Joint diagrams
+
+### Example
 
 A 1.5"×4" nuki through a 5"×5" post, not the canonical timbers: those are the same width and would leave the mortise no cheeks.
 
-## View
+### View
 
 Side on, since the profile is the point. The wedges are shown in place, in a side view of the post in X-ray.
 
-## Assembly
+### Assembly
 
 The nuki slides through the mortise, drops over the ridge, and a wedge is driven in above it from each side.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

@@ -19,19 +19,21 @@ related: []
 
 Two timbers end to end with no joinery, over a support or under a fastened plate.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers, in a line.
 
-## View
+### View
 
 Front left, the timbers pulled a little apart.
 
-## Assembly
+### Assembly
 
 The ends are set together.
 
-## Status
+### Status
 
 Measurements: 🦇 since 2026-12-20.
 Diagram reviewed 2026-12-20.

@@ -20,18 +20,20 @@ related: []
 
 An exposed corner: a miter outside, laps inside for strength, and a key driven through to lock them.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers at a right-angled corner.
 
-## View
+### View
 
 From inside the elbow, square on to it. The key's end shows inside the corner, where its sizes are measured.
 
-## Assembly
+### Assembly
 
 The two timbers slide together along the miter; the key is driven through the laps.
 
-## Status
+### Status
 
 Diagram not reviewed.

@@ -18,19 +18,21 @@ related: []
 
 A brace or strut trimmed to the face it meets, held by fasteners.
 
-## Example
+## Joint diagrams
+
+### Example
 
 The canonical brace arrangement.
 
-## View
+### View
 
 Back right, where the brace's cut end shows.
 
-## Assembly
+### Assembly
 
 The end is set against the face.
 
-## Status
+### Status
 
 Measurements: 🦇 since 2026-12-20.
 Diagram reviewed 2026-12-20.

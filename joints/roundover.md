@@ -19,18 +19,20 @@ related: []
 
 Softening a timber's edges, for looks and so they don't splinter or bruise.
 
-## Example
+## Joint diagrams
+
+### Example
 
 A 4"×6" timber with every edge rounded to a quarter of its smaller side.
 
-## View
+### View
 
 From the front right, down onto the end, where the long and the end edges' rounds meet.
 
-## Assembly
+### Assembly
 
 Nothing to assemble: one timber.
 
-## Status
+### Status
 
 Diagram not reviewed.

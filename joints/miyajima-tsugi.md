@@ -19,10 +19,10 @@ related: [isuka-tsugi, shiho-isuka-tsugi, sumikiri-isuka-tsugi]
 
 Used to lengthen the frames of board and batten ceilings, primarily on Miyajima island.
 
-## Status
-
-Not in kumiki yet.
-
 ## Notes: structural characteristics
 
 It resists tension, shear and twist.
+
+## Notes: kumiki
+
+Not in kumiki yet.

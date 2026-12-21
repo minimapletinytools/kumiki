@@ -20,18 +20,20 @@ related: []
 
 Keeps two ends in line and stops them twisting; nothing stops them pulling apart. For posts in compression, or with another fastening.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers.
 
-## View
+### View
 
 Timber 1 from the back right, so its plus-shaped end faces the reader; timber 2 from the front left, so its mortise does.
 
-## Assembly
+### Assembly
 
 The two ends push together along their length.
 
-## Status
+### Status
 
 Diagram not reviewed.

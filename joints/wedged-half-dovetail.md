@@ -20,19 +20,21 @@ related: []
 
 A beam that must not pull out of a post. The tenon goes in, drops onto its dovetailed side, and the wedge fills the gap above.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers. On the joints page the mortise timber is reversed so the wedge faces the camera.
 
-## View
+### View
 
 Front left, wedge toward the camera. Nothing may hide the wedge.
 
-## Assembly
+### Assembly
 
 The tenon enters the mortise at a slant and settles onto its dovetailed side; then the wedge is driven in along the tenon.
 
-## Status
+### Status
 
 Measurements: 🦇 since 2026-12-20.
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

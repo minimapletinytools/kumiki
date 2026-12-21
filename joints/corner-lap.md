@@ -20,18 +20,20 @@ related: []
 
 A simple corner where both timbers end: sill corners, light frames. Fastened or pegged through.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers meeting at a corner.
 
-## View
+### View
 
 From outside the elbow, square on to it, like the other corners; plan suits it too, as the joint lies in one plane.
 
-## Assembly
+### Assembly
 
 One timber drops onto the other.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

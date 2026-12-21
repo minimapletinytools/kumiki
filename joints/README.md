@@ -3,8 +3,8 @@
 
 The one place for what is known about each joint. One sheet per joint on the website's joints page,
 named by the joint's `id` in `tools/render_joint_catalog.py`: `<id>.md`. A joint with no page yet, in
-kumiki or not, can have a sheet too: its Status says so, and it has only the headings there is
-something to say under. [INDEX.md](INDEX.md) is the
+kumiki or not, can have a sheet too: its `Notes: kumiki` says so, and it has no
+`Joint diagrams` heading. [INDEX.md](INDEX.md) is the
 table of every joint, written from the sheets by `python -m tools.joint_sheets`.
 
 Other places take what they share from here: the website's joints page, the per-joint guide pages,
@@ -66,15 +66,12 @@ and a table that is out of date. It notes a sheet whose joint has no page.
 
 ## Headings
 
-Each sheet has these headings, in this order.
+A sheet is in two parts: what is true of the joint, then, at the bottom, what is only for drawing
+it on the website.
+
+### About the joint
 
 - **Use**: where the joint is used, in prose.
-- **Example**: the timbers and argument values to show it with, and why when they are not the
-  canonical timbers with the basic pattern's values.
-- **View**: the angle the joint looks best from and what must be in sight.
-- **Assembly**: how it goes together, in order, for a taken-apart view or an animation.
-- **Status**: what has been reviewed, and when. `Measurements: 🦇` means the diagram's measurements are
-  locked in: good enough to pass without more work. Leave them as they are unless asked to change them.
 
 Then any of these, when there is something to say:
 
@@ -88,10 +85,22 @@ Then any of these, when there is something to say:
     `resists`, and how it must be turned to do so.
   - `Notes: cutting`: how it is laid out and cut by hand.
   - `Notes: sources`: books, pages and people the sheet's facts come from.
-  - `Notes: kumiki`: how the library models it and what it leaves out.
+  - `Notes: kumiki`: how the library models it and what it leaves out, or that it isn't in kumiki yet.
 - **🤖🌐 From the web**: descriptions of the joint an agent wrote from searching the web, each with
   the address it came from. Nothing here has been checked by a person: confirm it before moving it
   to another heading or field, and don't publish from it.
+
+### Joint diagrams
+
+The last heading of a sheet, `## Joint diagrams`, holds what is only for the joint's diagram and
+renders on the website. A joint with no page has no such heading. Under it, in this order:
+
+- **Example**: the timbers and argument values to show it with, and why when they are not the
+  canonical timbers with the basic pattern's values.
+- **View**: the angle the joint looks best from and what must be in sight.
+- **Assembly**: how it goes together, in order, for a taken-apart view or an animation.
+- **Status**: what has been reviewed, and when. `Measurements: 🦇` means the diagram's measurements are
+  locked in: good enough to pass without more work. Leave them as they are unless asked to change them.
 
 Add a heading here when a new kind of output needs one.
 

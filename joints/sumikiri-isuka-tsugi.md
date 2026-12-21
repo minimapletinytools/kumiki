@@ -19,10 +19,10 @@ related: [isuka-tsugi, shiho-isuka-tsugi, miyajima-tsugi]
 
 Used to lengthen the frames of board and batten ceilings in temple construction, where aesthetics were not critical.
 
-## Status
-
-Not in kumiki yet.
-
 ## Notes: structural characteristics
 
 Stronger than the isuka tsugi, and it resists tension.
+
+## Notes: kumiki
+
+Not in kumiki yet.

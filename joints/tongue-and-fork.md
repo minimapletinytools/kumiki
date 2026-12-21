@@ -20,18 +20,20 @@ related: []
 
 Corners where both timbers end: rafters at the ridge, sill corners, frames. Usually pegged through.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers at a right-angled corner.
 
-## View
+### View
 
 Front left. On the joints page the corner stays in the middle and the two timbers move off evenly.
 
-## Assembly
+### Assembly
 
 The tongue slides into the fork along its timber's length.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

@@ -19,18 +19,20 @@ related: []
 
 A cross lap that also locates each timber along the other: the shoulders bear against the notch.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers.
 
-## View
+### View
 
 Off the 45° diagonal, front left: looking straight along the diagonal relief cuts lets an inner edge show through.
 
-## Assembly
+### Assembly
 
 One timber drops onto the other.
 
-## Status
+### Status
 
 Diagram not reviewed.

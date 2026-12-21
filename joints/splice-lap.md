@@ -20,18 +20,20 @@ related: []
 
 The simplest splice with any overlap, for timbers supported along their length. Fastened or pegged through.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers, in a line.
 
-## View
+### View
 
 Back right for the first lap; the mating lap rolled 90° so it looks like it fits the first.
 
-## Assembly
+### Assembly
 
 One lap is set onto the other from the side.
 
-## Status
+### Status
 
 Diagram reviewed 2026-11-22.

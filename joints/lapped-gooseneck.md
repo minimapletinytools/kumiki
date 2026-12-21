@@ -20,23 +20,25 @@ related: [lapped-dovetail]
 
 The standard splice for horizontal timbers, often mudsills and purlins, over a support. It can be assembled laterally.
 
-## Example
-
-Canonical 4"×5" timbers. The diagram draws the basic pattern; the joints page draws the pattern with a stub tenon.
-
-## View
-
-Plan for the gooseneck, where the head's shape shows; back right for the socket.
-
-## Assembly
-
-The gooseneck timber drops onto the lap from above.
-
-## Status
-
-Measurements: 🦇 since 2026-12-20.
-Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.
-
 ## Notes: structural characteristics
 
 The hooked head resists axial tension, but the joint does not resist lateral shear. It resists twisting if a stub tenon is added.
+
+## Joint diagrams
+
+### Example
+
+Canonical 4"×5" timbers. The diagram draws the basic pattern; the joints page draws the pattern with a stub tenon.
+
+### View
+
+Plan for the gooseneck, where the head's shape shows; back right for the socket.
+
+### Assembly
+
+The gooseneck timber drops onto the lap from above.
+
+### Status
+
+Measurements: 🦇 since 2026-12-20.
+Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

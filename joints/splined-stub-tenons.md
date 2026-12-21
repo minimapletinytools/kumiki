@@ -19,18 +19,20 @@ related: []
 
 The splined double butt for beams that carry load or want to twist: a stub tenon on each beam takes the shear.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers: a receiving timber and two butt timbers.
 
-## View
+### View
 
 Front left. The spline stays where it is assembled.
 
-## Assembly
+### Assembly
 
 The spline goes through the receiving timber; each butt timber slides onto it, its stub tenons entering the receiving timber; a peg drops through each.
 
-## Status
+### Status
 
 Diagram reviewed 2026-11-22.

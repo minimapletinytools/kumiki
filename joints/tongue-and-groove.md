@@ -20,18 +20,20 @@ related: []
 
 Boards joined edge to edge: flooring, panelling, sheathing.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Two 7"×3/4" boards.
 
-## View
+### View
 
 From above and close in on the boards' ends. Both boards are drawn from the same side, so the tongue and the groove sit as they meet. Taken apart, the boards move off evenly from the middle.
 
-## Assembly
+### Assembly
 
 The tongue pushes into the groove edge to edge.
 
-## Status
+### Status
 
 Diagram reviewed 2026-12-20; changed since, and the changes not yet seen.

@@ -19,10 +19,10 @@ related: [kanawa-tsugi]
 
 A general purpose splice, used like the kanawa tsugi.
 
-## Status
-
-Not in kumiki yet.
-
 ## Notes: structural characteristics
 
 It resists all types of loads, the same as the kanawa tsugi. On a horizontal timber, position it so the front face faces up or down.
+
+## Notes: kumiki
+
+Not in kumiki yet.

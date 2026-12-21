@@ -19,18 +19,20 @@ related: []
 
 Lengthening boards with glue, as in finger-jointed stock.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Boards sized from the fingers, about 3.3" wide and 0.7" thick.
 
-## View
+### View
 
 Plan, where the fingers' taper shows.
 
-## Assembly
+### Assembly
 
 The two ends push together along their length.
 
-## Status
+### Status
 
 Diagram reviewed 2026-11-22.

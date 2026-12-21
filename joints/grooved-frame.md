@@ -19,18 +19,20 @@ related: []
 
 A panel held loose in a frame so it can move with the seasons: doors, cabinet backs and sides.
 
-## Example
+## Joint diagrams
+
+### Example
 
 A 2"×2" frame around four 3/4" boards, from the board patterns.
 
-## View
+### View
 
 Side on for the whole frame; close in on the bottom rail for the groove.
 
-## Assembly
+### Assembly
 
 The boards go into the grooves as the frame is put together.
 
-## Status
+### Status
 
 Diagram reviewed 2026-11-22.

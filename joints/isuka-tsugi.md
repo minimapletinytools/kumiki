@@ -20,22 +20,24 @@ related: [shiho-isuka-tsugi, sumikiri-isuka-tsugi, miyajima-tsugi]
 
 A light splice used to lengthen the frames of board and batten ceilings: the crossed halves show a neat X on the face. Simpler than the shiho isuka tsugi.
 
-## Example
-
-Canonical 4"×5" timbers.
-
-## View
-
-Front left for both cut ends.
-
-## Assembly
-
-The two ends slide together along their length.
-
-## Status
-
-Diagram not reviewed.
-
 ## Notes: structural characteristics
 
 It resists a little compression, shear and twist, and no tension.
+
+## Joint diagrams
+
+### Example
+
+Canonical 4"×5" timbers.
+
+### View
+
+Front left for both cut ends.
+
+### Assembly
+
+The two ends slide together along their length.
+
+### Status
+
+Diagram not reviewed.

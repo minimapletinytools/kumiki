@@ -19,18 +19,20 @@ related: []
 
 A board end held in the face of another: shelves and dividers into case sides, battens across a panel.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Two 6"×1" boards, 12" long, one board's end against the other's face.
 
-## View
+### View
 
 Front left on the tongue's end, back right on the housing.
 
-## Assembly
+### Assembly
 
 The tongue slides along the housing from the board's edge.
 
-## Status
+### Status
 
 Diagram reviewed 2026-11-22.

@@ -20,18 +20,20 @@ related: []
 
 A corner that must not pull apart. The head's step catches in its socket.
 
-## Example
+## Joint diagrams
+
+### Example
 
 Canonical 4"×5" timbers at a right-angled corner, with the basic joint's one centered gooseneck: head half the timber wide, neck a quarter, two thirds of the way into timber 2.
 
-## View
+### View
 
 End on for the gooseneck, since its profile shows at true size there; front left for the socket.
 
-## Assembly
+### Assembly
 
 The gooseneck slides into its socket along timber 2's length.
 
-## Status
+### Status
 
 Diagram not reviewed.
