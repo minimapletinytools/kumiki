@@ -6682,7 +6682,7 @@
         ]
       },
       "relative_path": "splice/blind_dadoed_and_rebated_scarf_joint_patterns.py",
-      "sha256": "9f9a07bf3a089d50e0ef7387211b51b6f351a60a63761203f579e1c678397ca1",
+      "sha256": "e241b73c8a0ec15756fc4a1228004c2288f7e16697e593e23c452b8546b43523",
       "title": {
         "en": "Blind dadoed and rebated scarf",
         "ja": "\u96a0\u3057\u91d1\u8f2a\u7d99\u304e"
@@ -8150,7 +8150,7 @@
         ]
       },
       "relative_path": "splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns.py",
-      "sha256": "911205abf633554a7c5f076ff07d599cc21fa8ab21790e9805b22f8d3f333c94",
+      "sha256": "60ebd8e40e8ba49bd5f3e81e0047f5eb9d9d923d22a1ed5c975986bbecb4d7f6",
       "title": {
         "en": "Half-blind tenoned dadoed rabbeted scarf",
         "ja": "\u91d1\u8f2a\u7d99\u304e"
@@ -8331,7 +8331,7 @@
         ]
       },
       "relative_path": "splice/l_shaped_dadoed_and_rebated_scarf_joint_patterns.py",
-      "sha256": "bf0cb5c642028281186610c52f34f3d5fbcd99f63cd561f18dbdfa0846b7b357",
+      "sha256": "d4093889b79bebe9d01657db359f2a36c9827703a2ddaaf3bdc19ba66c58551a",
       "title": {
         "en": "L-shaped dadoed and rebated scarf",
         "ja": "\u7bb1\u6813\u7d99\u304e"
@@ -9725,6 +9725,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/torii.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "torii",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 40,
+          "name": "torii"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_torii",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/torii.py",
+      "sha256": "130815e9b08338ba05a1a296bee6932d0536b3dd904232a49562b44a62afad6f",
+      "title": {
+        "en": "Torii gate",
+        "ja": "\u9ce5\u5c45"
+      },
+      "warnings": []
+    },
     "patterns/structures/wedged_tenon_bench.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "bench",
@@ -9748,7 +9770,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-21T00:39:09.303821+00:00",
+  "generated_at": "2026-12-21T03:09:31.012016+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
