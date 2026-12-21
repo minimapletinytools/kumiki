@@ -22,6 +22,8 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_mortise_and_tenon_joint,
     cut_basic_round_mortise_and_tenon_joint,
     cut_basic_dovetail_corner_joint,
+    cut_basic_practice_hammerhead_corner_joint,
+    cut_basic_practice_gooseneck_corner_joint,
     cut_basic_finger_corner_joint,
     cut_basic_finger_splice_joint,
     cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers,
@@ -737,6 +739,16 @@ def example_basic_round_mortise_and_tenon_joint() -> Joint:
 @pattern("basic_joints/dovetail_corner_joint/through", name={"en": "Through dovetail", "ja": "通し蟻組み"}, kiwari=DOVETAIL_LAYOUT)
 def dovetail_corner(k: Optional[Kiwari] = None) -> Joint:
     return cut_basic_dovetail_corner_joint(_dovetail_arrangement(k))
+
+
+@pattern("basic_joints/hammerhead_corner_joint", name={"en": "Hammerhead corner", "ja": "木口蟻"})
+def hammerhead_corner() -> Joint:
+    return cut_basic_practice_hammerhead_corner_joint(create_canonical_example_right_angle_corner_joint_timbers())
+
+
+@pattern("basic_joints/gooseneck_corner_joint", name={"en": "Gooseneck corner", "ja": "鎌枘組み"})
+def gooseneck_corner() -> Joint:
+    return cut_basic_practice_gooseneck_corner_joint(create_canonical_example_right_angle_corner_joint_timbers())
 
 
 @pattern("basic_joints/mortise_and_tenon_corner_joint", name={"en": "Mortise and tenon corner joint", "ja": "隅の枘差し"})

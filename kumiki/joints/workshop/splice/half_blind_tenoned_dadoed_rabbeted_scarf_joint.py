@@ -43,7 +43,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         arrangement: Splice arrangement with timber1, timber2, timber1_end, timber2_end,
             and front_face_on_timber1.
         rebated_shoulder_depth: (Tsuki-tsuke (突付)) determines the depth of the rebated shoulder cut in the scarf joint, the 2 rebated shoulders form the pin hole for the square peg forming the Kusabi-ana (楔穴)
-        scarf_length: determines the length of the scarf cut on each timber, it is measured from the corner that lies on the midline of the scarf joint of the opposite dadoes of the joint when fully assembled
+        scarf_length: Length of the scarf along the timbers, shoulder to shoulder. The dadoes reach dado_depth past it at each end.
         dado_depth: the "depth" of both dadoes (measured in the length axis of the timbers)
         dado_height: Deprecated, leave unset. The "height" of both dadoes (measured in the long face axis of the long face adjacent front_face_on_timber1), the dado width is always the entire size of the timber in the front_face_on_timber1 axis. If None, rebated_shoulder_depth / cos(scarf angle), so each extended scarf line meets a dado corner at a timber end
         stub_tenon_width: Deprecated, use stub_tenons. One stub tenon of this width on the profile's centerline.
@@ -58,7 +58,7 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
         Joint object containing both cut timbers and the peg accessory.
 
     Notes:
-        the oblique scarf face angle (Sogi-michi (斜面)) is determined by the rebated_shoulder_depth and the scarf_half_length
+        the oblique scarf face angle (Sogi-michi (斜面)) is determined by the rebated_shoulder_depth and the scarf's length between its tips, scarf_length + 2 * dado_depth
         all measurements are done relative to timber1, timber2 is expected to share the same axis and be the same size as timber1.
     """
     arrangement_check(arrangement.check_face_aligned_and_parallel_axis(), arrangement)
@@ -76,8 +76,9 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     if rebated_shoulder_length is None:
         rebated_shoulder_length = rebated_shoulder_depth
 
-    SL = scarf_length
     DD = dado_depth
+    # Tip to tip: the dadoes reach past the shoulders.
+    SL = scarf_length + scalar(2) * DD
     SSD = rebated_shoulder_depth
     SSL = rebated_shoulder_length
     if stub_tenon_width is not None:
@@ -93,10 +94,10 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
              "(kumiki.timber.Peg) only supports a square or round cross-section, so a non-square "
              "peg hole can't yet be represented by an accessory"
     )
-    arrangement_check(None if SL >= SSD else "rebated_shoulder_depth must be less than scarf_length")
+    arrangement_check(None if scarf_length > SSD else "rebated_shoulder_depth must be less than scarf_length")
     arrangement_check(None if DD > 0 else "dado_depth must be positive")
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
-    arrangement_check(None if SL > 0 else "scarf_length must be positive")
+    arrangement_check(None if scarf_length > 0 else "scarf_length must be positive")
 
     some_var_x = sqrt((SL / scalar(2)) ** 2 - (SSD / scalar(2)) ** 2)
     scarf_hypotneuse = some_var_x + SSL / scalar(2)
@@ -117,7 +118,6 @@ def cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     if stub_tenons is not None:
         stub_tenons.check_fits(depth_size)
     arrangement_check(None if DH < H / scalar(2) else "dado_height must be less than half the timber's dimension in the front_face_on_timber1-adjacent axis")
-    arrangement_check(None if DD < (SL - SSD) / scalar(2) else "dado_depth must be less than (scarf_length - rebated_shoulder_depth) / 2")
     arrangement_check(None if DH >= SSD else "dado_height must be at least rebated_shoulder_depth")
 
     u_dir = -timber1.get_face_direction_global(timber1_end)

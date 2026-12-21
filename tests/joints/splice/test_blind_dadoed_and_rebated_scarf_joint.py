@@ -15,6 +15,8 @@ SCARF, SHOULDER, DADO_DEPTH, CENTER = inches(16), inches(1), inches(3, 2), inche
 # The tip tongues' thickness: the shoulder depth measured across the timber.
 DADO = float(SHOULDER) / float(np.sqrt(1 - (float(SHOULDER) / float(SCARF)) ** 2))
 DADO_DEPTH = float(DADO_DEPTH)
+# SCARF is between the tips; scarf_length is between the shoulders, a dado depth in from each.
+BETWEEN_SHOULDERS = SCARF - inches(3)
 ORIENTATIONS = [
     (TimberEnd.TOP, TimberLongFace.FRONT, None),
     (TimberEnd.TOP, TimberLongFace.FRONT, TimberLongFace.LEFT),
@@ -38,7 +40,7 @@ class Scarf:
         arrangement = SpliceJointTimberArrangement(
             timber1=self.timber1, timber2=self.timber2, timber1_end=timber1_end, timber2_end=TimberEnd.BOTTOM,
             front_face_on_timber1=front, top_face_on_timber1=top)
-        self.joint = CUT(arrangement, **{**dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH,
+        self.joint = CUT(arrangement, **{**dict(rebated_shoulder_depth=SHOULDER, scarf_length=BETWEEN_SHOULDERS, dado_depth=DADO_DEPTH,
                                                joint_center_relative_to_timber1_end=CENTER), **kwargs})
         top = top or front.rotate_right()
         self.half_height = float(self.timber1.get_size_in_face_normal_axis(top)) / 2
@@ -192,7 +194,7 @@ def test_the_timbers_slide_along_the_scarf_then_part_sideways():
 @pytest.mark.parametrize("kwargs, message", [
     (dict(rebated_shoulder_depth=inches(0)), "rebated_shoulder_depth must be positive"),
     (dict(dado_depth=inches(0)), "dado_depth must be positive"),
-    (dict(dado_depth=inches(8)), "dado_depth must be less than"),
+    (dict(scarf_length=inches(1, 2)), "rebated_shoulder_depth must be less than scarf_length"),
     (dict(rebated_shoulder_width=inches(0)), "rebated_shoulder_width must be positive"),
     (dict(top_dado_width=inches(0)), "top_dado_width must be positive"),
     (dict(rebated_shoulder_width=inches(14)), "dado_depth must end short of the rebated shoulders"),
@@ -226,7 +228,7 @@ def test_the_basic_version_is_sized_from_the_front_and_top_faces_widths(monkeypa
     basic.cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(SpliceJointTimberArrangement(
         timber1=timbers.timber1, timber2=timbers.timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM))
     # Front face FRONT, top face RIGHT: the front face is W wide and the top face H.
-    assert seen == dict(scarf_length=2 * W, rebated_shoulder_depth=W / 7, rebated_shoulder_width=W / 6, dado_depth=W / 8)
+    assert seen == dict(scarf_length=2 * W - W / 4, rebated_shoulder_depth=W / 7, rebated_shoulder_width=W / 6, dado_depth=W / 8)
 
 
 def _square_pair(size2=None, shift=0):
@@ -241,7 +243,7 @@ def _square_pair(size2=None, shift=0):
 
 def test_hako_kakushi_tsugi_is_the_same_cut_on_square_timbers():
     arrangement = _square_pair()
-    sizes = dict(rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH)
+    sizes = dict(rebated_shoulder_depth=SHOULDER, scarf_length=BETWEEN_SHOULDERS, dado_depth=DADO_DEPTH)
     hako = cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement, **sizes)
     assert hako == CUT(arrangement, **sizes)
     basic = cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement)
@@ -257,7 +259,7 @@ def test_hako_kakushi_tsugi_is_the_same_cut_on_square_timbers():
 ], ids=["not square", "not matched", "not coaxial"])
 def test_hako_kakushi_tsugi_wants_coaxial_matched_square_timbers(arrangement, message):
     for cut in (lambda a: cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(
-                    a, rebated_shoulder_depth=SHOULDER, scarf_length=SCARF, dado_depth=DADO_DEPTH),
+                    a, rebated_shoulder_depth=SHOULDER, scarf_length=BETWEEN_SHOULDERS, dado_depth=DADO_DEPTH),
                 cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers):
         with pytest.raises(KumikiArrangementError, match=message):
             cut(arrangement())

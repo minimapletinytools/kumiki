@@ -5,6 +5,8 @@ __all__ = ["KUMIKI_PATTERN_FOLDERS"]
 KUMIKI_PATTERN_FOLDERS = {
     "basic_joints": {"en": "Basic joints", "ja": "基本の継手・仕口"},
     "basic_joints/dovetail_corner_joint": {"en": "Dovetail corner joints", "ja": "隅の蟻組み"},
+    "basic_joints/gooseneck_corner_joint": {"en": "Gooseneck corner joints", "ja": "鎌枘組み"},
+    "basic_joints/hammerhead_corner_joint": {"en": "Hammerhead corner joints", "ja": "木口蟻"},
     "basic_joints/miter_joint": {"en": "Miter joints", "ja": "留め"},
     "basic_joints/mortise_and_tenon": {"en": "Mortise and tenon", "ja": "枘差し"},
     "basic_joints/plain_butt_joint": {"en": "Plain butt joints", "ja": "突き付け"},
@@ -22,6 +24,8 @@ KUMIKI_PATTERN_FOLDERS = {
     "construction/footprint": {"en": "Footprints", "ja": "平面の外形"},
     "corner": {"en": "Corner joints", "ja": "隅の仕口"},
     "corner/dovetail_corner_joint": {"en": "Dovetail corner joints", "ja": "隅の蟻組み"},
+    "corner/gooseneck_corner_joint": {"en": "Gooseneck corner joints", "ja": "鎌枘組み"},
+    "corner/hammerhead_corner_joint": {"en": "Hammerhead corner joints", "ja": "木口蟻"},
     "corner/mitered_and_keyed_lap_joint": {"en": "Mitered and keyed lap joints", "ja": "箱相欠き車知栓仕口"},
     "corner/plain_corner_lap_joint": {"en": "Corner lap joints", "ja": "隅の相欠き"},
     "corner/plain_miter_joint": {"en": "Miter joints", "ja": "留め"},

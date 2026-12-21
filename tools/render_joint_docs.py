@@ -532,7 +532,7 @@ def offset_scarf_example():
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     width = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right())
     return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
-        arrangement, scarf_length=4 * width, rebated_shoulder_depth=width / 5,
+        arrangement, scarf_length=18 * width / 5, rebated_shoulder_depth=width / 5,
         dado_depth=width / 5, stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width / 5), joint_center_relative_to_timber1_end=width,
     )
 
@@ -543,7 +543,7 @@ def scarf(joint, faces=()):
     first, second = cuts['timber1'], cuts['timber2']
     stub = ('scarf_waste', 'stub_tenon')
     ends = [feature(cut, stub, 'stub_tenon_back') for cut in (first, second)]
-    # Each stub ends at a dado corner on the scarf midline, half a scarf length from the key.
+    # Each stub ends at a dado corner on the scarf midline.
     front = plane_of(feature(first, STOCK, 'rptw.front'))
     profile_front = intersect_planes(front,
                                      plane_of(feature(first, STOCK, 'ptw.centerplane_left_right')))
@@ -552,7 +552,10 @@ def scarf(joint, faces=()):
     root = sheet('Kanawa-tsugi scarf', 'Scarf profile, stub tenon and full-length timber with the nominal end datum.', rows=2)
     view, project = panel(root, 0, 'Scarf profile', first, SIDE, center, [], field_width=SPLICE_OVERVIEW_WIDTH,
                           labels=feature_labels(first, faces))
-    annotate(view, Measure(*ends, label='scarf_length'), stations, project, -99)
+    # Each stub's other end is level with a shoulder.
+    shoulders = [feature(cut, stub, 'side.1') for cut in (first, second)]
+    annotate(view, Measure(*shoulders, label='scarf_length'),
+             [crossing(profile_front, plane_of(shoulder)) for shoulder in shoulders], project, -99)
     waste = first.cuts[0].negative_csg
     profile = find_csg_by_labels(waste, ('scarf_waste', 'scarf_profile')) if waste is not None else None
     if not isinstance(profile, SolidUnion):
@@ -988,7 +991,7 @@ def offset_kakushi_example():
     height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
     depth = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT)
     return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
-        arrangement, rebated_shoulder_depth=height / 5, scarf_length=4 * height, dado_depth=height / 5,
+        arrangement, rebated_shoulder_depth=height / 5, scarf_length=18 * height / 5, dado_depth=height / 5,
         joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=depth / 8,
     )
 
@@ -1018,7 +1021,7 @@ def kakushi(joint, faces=()):
     field = 6 * height
     view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=field,
                           labels=feature_labels(first, faces))
-    annotate(view, 'scarf_length', (at(-half, 0, face), at(half, 0, face)), project, 96)
+    annotate(view, 'scarf_length', (at(-half + dado, 0, face), at(half - dado, 0, face)), project, 96)
     annotate(view, 'dado_depth', (at(-half, height / 2, face), at(-half + dado, height / 2, face)), project, 24, (500, 160))
     # The rebated shoulder stands square to the scarf, across the peg hole.
     run = np.sqrt(1 - lean ** 2)
@@ -1057,7 +1060,7 @@ def offset_hakosen_example():
     width = float(arrangement.timber1.size[0])
     half, shoulder, _, dado, wall = hakosen_sizes(width)
     return cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
-        arrangement, scarf_length=2 * half, rebated_shoulder_depth=shoulder, dado_depth=dado,
+        arrangement, scarf_length=2 * (half - dado), rebated_shoulder_depth=shoulder, dado_depth=dado,
         front_face_joint_centerline_lateral_distance_from_outer_face=wall,
         top_face_joint_centerline_lateral_distance_from_outer_face=wall,
         joint_center_relative_to_timber1_end=1.5 * width,
@@ -1088,7 +1091,7 @@ def hakosen(joint, faces=()):
     field = 4.5 * width
     view, project = panel(root, 0, 'Scarf profile · front face', first, SIDE, center, [], field_width=field,
                           labels=feature_labels(first, faces))
-    annotate(view, 'scarf_length', (at(-half, face, face), at(half, face, face)), project, 40)
+    annotate(view, 'scarf_length', (at(-half + dado, face, face), at(half - dado, face, face)), project, 40)
     annotate(view, 'dado_depth', (at(-half, line, face), at(-half + dado, line, face)), project, -60, (470, 305))
     # The rebated shoulder stands square to the scarf, across the key hole.
     run = np.sqrt(1 - lean ** 2)

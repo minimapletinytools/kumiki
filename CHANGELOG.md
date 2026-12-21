@@ -12,6 +12,16 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- Hammerhead and gooseneck corner joints, the dovetail corner joint with a different profile:
+  `cut_practice_hammerhead_corner_joint` (木口蟻 / kiguchi ari) with `SingleHammerheadSizeParameter`, and
+  `cut_practice_gooseneck_corner_joint` (鎌枘組み / kama hozo kumi) with `SingleGooseneckSizeParameter`. Each has a
+  `cut_practice_single_*` variant taking one size and a `lateral_offset` from the center, a `cut_basic_practice_*`
+  variant, and Japanese name aliases.
+- `length` on `SingleDovetailSizeParameter`, and `hammer_depth` and `gooseneck_depth` on the new size structs: how far that
+  shape is cut along timber2 from timber2's end face. None, the default, runs the whole way through timber1.
+- `cut_single_dovetail_corner_joint`: one dovetail, placed by a `lateral_offset` from the center.
+- The dovetail corner joint's module is now `kumiki.joints.workshop.corner.profiled_corner_joints`; imports from
+  `kumiki` and `kumiki.joints.workshop.corner` are unchanged.
 - `cut_free_dovetail_joint` says how it comes apart, so a frame's assembly can slide it: either way along a straight
   dovetail, toward the wide end of a tapered one.
 - `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
@@ -26,6 +36,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Measurement`s.
 
 #### Changed
+- **Breaking:** `scarf_length` of the kanawa tsugi, kakushi kanawa tsugi and hakosen tsugi
+  (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`,
+  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`,
+  `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers` and their aliases) is measured shoulder
+  to shoulder, like the other scarfs, not between the tips of the dadoes. To keep a joint as it was, pass
+  `scarf_length - 2 * dado_depth`. The basic versions cut the same shapes as before.
 - Every joint pattern is a frame with a proposed assembly (`with_assembly_beta()`), so Kigumi can take it apart. The plain
   butt, tongue and fork, plain miter, cross lap and butt splice patterns keep their joints for it.
 - Mitered and keyed lap: the two timbers part straight off the miter face, each moving the same.
