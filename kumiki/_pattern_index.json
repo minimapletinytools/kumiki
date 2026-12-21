@@ -9725,6 +9725,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/torii.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "torii",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 71,
+          "name": "torii"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_torii",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/torii.py",
+      "sha256": "86143746a3b4dafb12b3f15eaf259afb3ec0fa35533143ceab85a9896fdbc3c2",
+      "title": {
+        "en": "Torii gate",
+        "ja": "\u9ce5\u5c45"
+      },
+      "warnings": []
+    },
     "patterns/structures/wedged_tenon_bench.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "bench",
@@ -9748,7 +9770,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-21T03:12:28.392366+00:00",
+  "generated_at": "2026-12-21T03:45:06.437984+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
