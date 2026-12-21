@@ -13,6 +13,7 @@ def build(size, laps):
 
 
 SHOT = Shot(
+    title="Mitered and keyed lap 箱相欠き車知栓仕口",
     name="keyed_miter_growing",
     build=build,
     # From the side the keys come out of.
@@ -20,10 +21,10 @@ SHOT = Shot(
     start=State(zoom=2.2, params={"size": 3.0, "laps": 2}),
     description="A mitered and keyed lap joint (箱相欠き車知栓仕口): bigger timbers, more fingers.",
     segments=[
-        Segment(1, caption="Mitered and keyed lap 箱相欠き車知栓仕口"),
-        Segment(2.5, assembly=1),
+        Segment(1),
+        Segment(2.88, assembly=1),
         Segment(6, zoom=1, azimuth=40, params={"size": 9.0, "laps": 6}),
-        Segment(2.5, assembly=0),
+        Segment(2.88, assembly=0),
         Segment(1),
     ],
 )

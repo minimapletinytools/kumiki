@@ -2,8 +2,8 @@
  * Plays a shot in the Kigumi app and saves each frame's picture. Run inside the app as its test
  * script (see app_backend.py), with the job's path in KIGUMI_SHOT_JOB.
  *
- * The job: { framePath, paramsPath, outDir, size: [w, h], theme, gap, ease, fill, center, radius,
- * frames: [{ file, assembly, theta, phi, zoom, params }] }. Lengths are metres, angles radians.
+ * The job: { framePath, paramsPath, outDir, size: [w, h], theme, gap, ease, pause, lift, fill, center,
+ * radius, frames: [{ file, assembly, theta, phi, up, zoom, params }] }. Lengths are metres, angles radians.
  */
 
 const fs = require('fs');
@@ -27,7 +27,11 @@ function installInPage(job) {
     const view = document.querySelector('#slot-center iframe:not([hidden])');
     const doc = view.contentDocument;
     const app = doc.querySelector('kigumi-app');
-    const eases = { linear: (t) => t, smooth: (t) => t * t * (3 - 2 * t) };
+    const eases = {
+        linear: (t) => t,
+        smooth: (t) => t * t * (3 - 2 * t),
+        snap: (t) => (t < 0.5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4),
+    };
     const ease = eases[job.ease];
 
     const turn = (axis, angle) => {
@@ -55,7 +59,7 @@ function installInPage(job) {
         const placed = new Map();
         const scrub = Math.min(Math.max(assembly, 0), 1) * steps.length;
         for (let index = 0; index < steps.length; index += 1) {
-            const fraction = ease(Math.min(Math.max(scrub - index, 0), 1));
+            const fraction = ease(Math.min(Math.max(scrub - index, 0) / (1 - job.pause), 1));
             if (fraction <= 0) break;
             for (const move of steps[index].movements) {
                 const at = placed.get(move.memberKey) || { q: [0, 0, 0, 1], shift: [0, 0, 0] };
@@ -106,10 +110,13 @@ function installInPage(job) {
             const camera = app.perspectiveCamera;
             const half = (camera.fov * Math.PI / 180) / 2;
             const narrow = Math.min(half, Math.atan(Math.tan(half) * (camera.aspect || 1)));
+            const distance = job.radius / job.fill / frame.zoom / Math.sin(narrow);
+            // Looking below the subject puts it above the picture's middle.
+            const drop = job.lift * 2 * distance * Math.tan(half);
             app.cameraController.applyStatePayload({
                 mode: 'standard',
-                orbitCenter: { x: job.center[0], y: job.center[1], z: job.center[2] },
-                orbit: { theta: frame.theta, phi: frame.phi, distance: job.radius / job.fill / frame.zoom / Math.sin(narrow) },
+                orbitCenter: { x: job.center[0] - frame.up[0] * drop, y: job.center[1] - frame.up[1] * drop, z: job.center[2] - frame.up[2] * drop },
+                orbit: { theta: frame.theta, phi: frame.phi, distance },
                 up: { x: 0, y: 0, z: 1 },
             });
             app.updateCamera();

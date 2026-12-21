@@ -46,7 +46,8 @@ def _write(svg, path):
 
 def _stage(shot: Shot, states, style, size):
     return Stage(shot.build, states, toward=shot.toward, frame_on=shot.frame_on, gap=shot.gap,
-                 size=size or shot.size, style=style or shot.style, assembly_ease=shot.assembly_ease)
+                 size=size or shot.size, style=style or shot.style, assembly_ease=shot.assembly_ease,
+                 assembly_pause=shot.assembly_pause, lift=shot.lift)
 
 
 def _staged(shot: Shot):
@@ -112,8 +113,10 @@ def encode(shot: Shot, shown, out, overlays=()):
 
 
 def _describe(piece):
-    if piece.description:
-        (OUT / f"{piece.name}.txt").write_text(piece.description + "\n")
+    """Write the piece's title and description beside it, for whoever adds the text."""
+    words = [text for text in (getattr(piece, "title", ""), piece.description) if text]
+    if words:
+        (OUT / f"{piece.name}.txt").write_text("\n\n".join(words) + "\n")
 
 
 def _sheet(name, pictures, columns, panel_size, style, title=""):

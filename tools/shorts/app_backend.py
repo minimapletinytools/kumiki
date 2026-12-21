@@ -13,7 +13,7 @@ from tools.joint_style import STYLES
 
 from .render import OUT, ROOT, _checkout_with, _stage, _staged, _write, encode, rasterize
 from .shot import Shot
-from .svg_backend import FILL, caption, view_axes
+from .svg_backend import CAPTION_TOP, FILL, caption, view_axes
 
 FRAME_FILE = '''"""The frame the Kigumi app shows for the shot {name}. Written by tools/shorts."""
 import json
@@ -49,7 +49,7 @@ def _captions(shot, states, size, work):
     for number, (text, first, after) in enumerate(run for run in runs if run[0]):
         svg = ET.Element("svg", {"xmlns": "http://www.w3.org/2000/svg", "viewBox": f"0 0 {width} {height}",
                                  "width": str(width), "height": str(height)})
-        caption(svg, text, width, height * 0.8, STYLES[shot.style])
+        caption(svg, text, width, height * CAPTION_TOP, STYLES[shot.style])
         shown.append((_write(svg, work / f"caption-{number}.svg"), first / shot.fps, after / shot.fps - 1e-4))
     pictures = rasterize(path for path, _, _ in shown)
     return [(picture, start, end) for picture, (_, start, end) in zip(pictures, shown)]
@@ -76,12 +76,14 @@ def render_shot_in_app(shot: Shot, *, theme=None, size=None):
     for index, state in enumerate(states):
         # A frame that repeats the one before is drawn once and held.
         if index == 0 or state != states[index - 1]:
-            toward, _, _ = view_axes(shot.toward, state.azimuth, state.elevation)
+            toward, _, up = view_axes(shot.toward, state.azimuth, state.elevation)
             jobs.append(dict(file=f"{index:05d}.png", assembly=state.assembly, zoom=state.zoom, params=dict(state.params),
+                             up=[float(value) for value in up],
                              theta=math.atan2(toward[1], toward[0]), phi=math.acos(toward[2])))
         shown.append(frames / jobs[-1]["file"])
     job = dict(framePath=str(frame_path), paramsPath=str(params_path), outDir=str(frames), size=list(size), theme=theme,
-               gap=stage.subject(shot.start.params).gap, ease=shot.assembly_ease, fill=FILL,
+               gap=stage.subject(shot.start.params).gap, ease=shot.assembly_ease, pause=shot.assembly_pause, lift=shot.lift,
+               fill=FILL,
                center=[float(value) for value in stage.center], radius=stage.radius, frames=jobs)
     (work / "job.json").write_text(json.dumps(job))
 
