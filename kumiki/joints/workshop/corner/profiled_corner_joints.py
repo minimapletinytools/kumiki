@@ -80,10 +80,13 @@ class SingleDovetailSizeParameter:
     depth: how far the dovetail reaches into timber2. None goes all the way
         through; less than that makes a half blind dovetail. Full blind
         dovetails are done with another joint.
+    length: how far the dovetail runs along timber2 from timber2's end face. None runs the whole
+        way through timber1; less leaves it hidden from the inside of the corner.
     """
     angle: Numeric
     small_width: Numeric
     depth: Optional[Numeric] = None
+    length: Optional[Numeric] = None
 
 
 #: A dovetail face is named and measurable, and meets the shoulder plane where
@@ -127,11 +130,14 @@ class SingleHammerheadSizeParameter:
         `hammer_large_width`
     depth: how far the hammerhead reaches into timber2, neck and head together. None goes all
         the way through; less than that makes it half blind.
+    length: how far the hammerhead runs along timber2 from timber2's end face. None runs the whole
+        way through timber1; less leaves it hidden from the inside of the corner.
     """
     hammer_large_width: Numeric
     hammer_small_width: Numeric
     hammer_head_length: Numeric
     depth: Optional[Numeric] = None
+    length: Optional[Numeric] = None
 
 
 @dataclass(frozen=True)
@@ -148,11 +154,14 @@ class SingleGooseneckSizeParameter:
         `gooseneck_small_width` at its tip
     depth: how far the gooseneck reaches into timber2, neck and head together. None goes all
         the way through; less than that makes it half blind.
+    length: how far the gooseneck runs along timber2 from timber2's end face. None runs the whole
+        way through timber1; less leaves it hidden from the inside of the corner.
     """
     gooseneck_large_width: Numeric
     gooseneck_small_width: Numeric
     gooseneck_head_length: Numeric
     depth: Optional[Numeric] = None
+    length: Optional[Numeric] = None
 
 
 @dataclass(frozen=True)
@@ -162,11 +171,13 @@ class _Profile:
     pieces: the convex polygons that make it up.
     overrides: each piece's face overrides, given whether the corner is square.
     half_width: half its greatest width.
+    length: how far it runs along timber2 from timber2's end face; None for all the way through timber1.
     """
     pieces: List[List[V2]]
     overrides: Callable[[bool], List[Sequence[FeatureOverride]]]
     half_width: Numeric
     depth: Numeric
+    length: Optional[Numeric] = None
 
 
 def _depth(name: str, index: int, depth: Optional[Numeric], socket_timber_thickness: Numeric) -> Numeric:
@@ -203,7 +214,7 @@ def _dovetail_profile(index: int, dovetail: SingleDovetailSizeParameter, socket_
             create_v2(-half_large_width, depth),
         ]],
         overrides=lambda square: [_DOVETAIL_FACE_OVERRIDES if square else _BEVELLED_DOVETAIL_FACE_OVERRIDES],
-        half_width=half_large_width, depth=depth)
+        half_width=half_large_width, depth=depth, length=dovetail.length)
 
 
 def _necked_overrides(name: str, pieces: List[List[V2]], head_sides: Sequence[Tuple[int, str]],
@@ -264,7 +275,7 @@ def _hammerhead_profile(index: int, hammerhead: SingleHammerheadSizeParameter, s
         ])
     head_sides = [(1, "right_taper"), (2, "right"), (3, "front"), (4, "left"), (5, "left_taper")]
     return _Profile(pieces=pieces, overrides=lambda square: _necked_overrides("hammerhead", pieces, head_sides, square),
-                    half_width=half_large_width, depth=depth)
+                    half_width=half_large_width, depth=depth, length=hammerhead.length)
 
 
 def _gooseneck_profile(index: int, gooseneck: SingleGooseneckSizeParameter, socket_timber_thickness: Numeric) -> _Profile:
@@ -289,7 +300,7 @@ def _gooseneck_profile(index: int, gooseneck: SingleGooseneckSizeParameter, sock
         pieces = pieces[1:]
     head_sides = [(1, "right"), (2, "front"), (3, "left")]
     return _Profile(pieces=pieces, overrides=lambda square: _necked_overrides("gooseneck", pieces, head_sides, square),
-                    half_width=gooseneck.gooseneck_large_width / scalar(2), depth=depth)
+                    half_width=gooseneck.gooseneck_large_width / scalar(2), depth=depth, length=gooseneck.length)
 
 
 def _with_front_face_on_timber1(arrangement: CornerJointTimberArrangement) -> CornerJointTimberArrangement:
@@ -595,22 +606,46 @@ def _cut_profiled_corner_joint(arrangement: CornerJointTimberArrangement, distan
         placed_pieces.append([[create_v2(center_x + point[0], point[1]) for point in piece]
                               for piece in profile.pieces])
 
-    def extrusion(piece: List[V2], overrides: Sequence[FeatureOverride]) -> CutCSG:
-        return ConvexPolygonExtrusion(points=piece, transform=marking_transform, start_distance=tail_ends[0],
-                                      end_distance=tail_ends[1], feature_overrides=overrides,
-                                      label=CutCSGLabel.NoLabel())
+    # How far timber1's faces are apart along the slide: the longest a profile can be.
+    through_length = dovetail_timber_thickness / Abs(safe_dot_product(outside_direction_global, slide_direction_global))
+    for index, profile in enumerate(profiles):
+        assert profile.length is None or (
+            safe_compare(profile.length, 0, Comparison.GT)
+            and safe_compare(through_length - profile.length, 0, Comparison.GE)
+        ), f"{name} {index} length ({profile.length}) must be greater than 0 and <= the way through timber1 ({through_length})"
+
+    def extrusion(piece: List[V2], overrides: Sequence[FeatureOverride], length: Optional[Numeric]) -> CutCSG:
+        """Return `piece` extruded along the slide, back `length` from timber2's end face."""
+        if length is None or safe_equality_test(length, through_length):
+            return ConvexPolygonExtrusion(points=piece, transform=marking_transform, start_distance=tail_ends[0],
+                                          end_distance=tail_ends[1], feature_overrides=overrides,
+                                          label=CutCSGLabel.NoLabel())
+        if square_corner:
+            return ConvexPolygonExtrusion(points=piece, transform=marking_transform,
+                                          start_distance=half_thickness - length, end_distance=half_thickness,
+                                          feature_overrides=overrides, label=CutCSGLabel.NoLabel())
+        # At an angle the profile stops at a plane parallel to timber2's bevelled end face.
+        back_plane_point_global = marking_origin_global + outside_direction_global * half_thickness \
+            - slide_direction_global * length
+        return Intersection(
+            ConvexPolygonExtrusion(points=piece, transform=marking_transform, feature_overrides=overrides,
+                                   label=CutCSGLabel.NoLabel()),
+            HalfSpace(normal=outside_direction_global,
+                      offset=safe_dot_product(outside_direction_global, back_plane_point_global),
+                      label=CutCSGLabel(f"{name}_length_plane")))
 
     # A profile's faces belong to the timber that keeps it, so they are named on the
     # dovetail timber's copies. The sockets are cut with plain ones: the walls they
     # leave are the receiving timber's own surfaces, not the profile's.
     dovetails_csg = adopt_csg(None, dovetail_timber.transform, between_timber1_faces(SolidUnion(
-        [extrusion(piece, overrides)
+        [extrusion(piece, overrides, profile.length)
          for profile, pieces in zip(profiles, placed_pieces)
          for piece, overrides in zip(pieces, profile.overrides(square_corner))],
         label=CutCSGLabel(f"{name}s"),
     ), CutCSGLabel(f"bevelled_{name}s")))
     sockets_csg = adopt_csg(None, socket_timber.transform, between_timber1_faces(SolidUnion(
-        [extrusion(piece, ()) for pieces in placed_pieces for piece in pieces],
+        [extrusion(piece, (), profile.length)
+         for profile, pieces in zip(profiles, placed_pieces) for piece in pieces],
         label=CutCSGLabel(f"{name}_sockets"),
     ), CutCSGLabel(f"bevelled_{name}_sockets")))
 
@@ -661,7 +696,9 @@ def _cut_profiled_corner_joint(arrangement: CornerJointTimberArrangement, distan
 
     # The dovetails only leave their sockets out through timber2's end face, sliding
     # along it for the length of timber1's faces there.
-    freed_after = dovetail_timber_thickness / Abs(safe_dot_product(outside_direction_global, slide_direction_global))
+    freed_after = scalar(0)
+    for profile in profiles:
+        freed_after = Max(freed_after, through_length if profile.length is None else profile.length)
 
     dovetail_timber_cutting = Cutting(
         timber=dovetail_timber,

@@ -4423,6 +4423,7 @@
         },
         "pattern_names": [
           "single",
+          "short",
           "pair",
           "single",
           "pair"
@@ -4434,6 +4435,15 @@
               "ja": "\u6728\u53e3\u87fb"
             },
             "path": "corner/hammerhead_corner_joint/single",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Short hammerhead",
+              "ja": "\u77ed\u3044\u6728\u53e3\u87fb"
+            },
+            "path": "corner/hammerhead_corner_joint/short",
             "pattern_type": "frame",
             "tags": []
           },
@@ -4467,7 +4477,7 @@
         ]
       },
       "relative_path": "corner/profiled_corner_joint_patterns.py",
-      "sha256": "cda603c53a6a2f5fff0c1ded5894f269857847ac5a0645f14b7205a4a83a0af0",
+      "sha256": "10b84be13b35cd17e30f72ef75e6aadd03b86fa5cc967063f6254e90aa026f07",
       "title": {
         "en": "Hammerhead and gooseneck corner joints",
         "ja": "\u6728\u53e3\u87fb\u3068\u938c\u6798\u7d44\u307f"
@@ -9738,7 +9748,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-21T00:15:28.768310+00:00",
+  "generated_at": "2026-12-21T00:29:28.220560+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

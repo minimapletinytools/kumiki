@@ -23,6 +23,7 @@ GOOSENECK = kiwari(
     depth=kiwari.length(inches(5, 2), minimum=inches(1, 2)),
     lateral_offset=kiwari.length(inches(0)),
 )
+SHORT = kiwari(length=kiwari.length(inches(3), minimum=inches(1, 2)))
 PAIR = kiwari(first_distance=kiwari.length(inches(1)), spacing=kiwari.length(inches(2)))
 
 
@@ -35,6 +36,17 @@ def hammerhead(k: Optional[Kiwari] = None) -> Joint:
             hammer_large_width=k.length("hammer_large_width"), hammer_small_width=k.length("hammer_small_width"),
             hammer_head_length=k.length("hammer_head_length"), depth=k.length("depth")),
         lateral_offset=k.length("lateral_offset"))
+
+
+@pattern("corner/hammerhead_corner_joint/short", name={"en": "Short hammerhead", "ja": "短い木口蟻"}, kiwari=SHORT)
+def hammerhead_short(k: Optional[Kiwari] = None) -> Joint:
+    """A hammerhead that stops short of the inside of the corner."""
+    k = SHORT.resolve(k)
+    return cut_practice_single_hammerhead_corner_joint(
+        create_canonical_example_right_angle_corner_joint_timbers(),
+        SingleHammerheadSizeParameter(
+            hammer_large_width=inches(2), hammer_small_width=inches(1), hammer_head_length=inches(3, 2),
+            depth=inches(5, 2), length=k.length("length")))
 
 
 @pattern("corner/hammerhead_corner_joint/pair", name={"en": "Two hammerheads", "ja": "二枚の木口蟻"}, kiwari=PAIR)

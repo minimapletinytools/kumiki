@@ -167,3 +167,53 @@ def test_japanese_names_are_aliases():
     assert cut_practice_single_kiguchi_ari_joint is cut_practice_single_hammerhead_corner_joint
     assert cut_practice_鎌枘組み_joint is cut_practice_gooseneck_corner_joint
     assert cut_practice_single_kama_hozo_kumi_joint is cut_practice_single_gooseneck_corner_joint
+
+
+@pytest.mark.parametrize("cut, size, name", [
+    (cut_practice_single_hammerhead_corner_joint, HAMMERHEAD, "hammerhead"),
+    (cut_practice_single_gooseneck_corner_joint, GOOSENECK, "gooseneck"),
+    (cut_single_dovetail_corner_joint, SingleDovetailSizeParameter(atan(scalar(1, 8)), scalar(1), scalar(4)), "dovetail"),
+])
+def test_length_stops_the_profile_short_of_the_inside_of_the_corner(cut, size, name):
+    import dataclasses
+    arrangement = _arrangement()
+    at = _material(arrangement, cut(arrangement, dataclasses.replace(size, length=scalar(4))), name)
+    # timber2's end face is at v = -3, so the profile runs to v = 1.
+    for v in (-HALF + MARGIN, 0, 1 - MARGIN):
+        assert at(HALF - 1, v, 0) == (True, False)
+    for v in (1 + MARGIN, HALF - MARGIN):
+        assert at(HALF - 1, v, 0) == (False, True)
+
+
+def test_length_is_measured_along_timber2_at_an_angle():
+    import dataclasses
+    from kumiki.example_shavings import create_canonical_example_corner_joint_timbers
+    arrangement = create_canonical_example_corner_joint_timbers(corner_angle=degrees(120))
+    size = SingleHammerheadSizeParameter(inches(2), inches(1), inches(3, 2), inches(5, 2))
+    through = cut_practice_single_hammerhead_corner_joint(arrangement, size)
+    short = cut_practice_single_hammerhead_corner_joint(arrangement, dataclasses.replace(size, length=inches(2)))
+    # A point on the profile's axis, `back` from timber2's end face along timber2.
+    timber1, timber2 = arrangement.timber1, arrangement.timber2
+    end_direction = timber2.get_face_direction_global(arrangement.timber2_end)
+    into = -timber1.get_face_direction_global(arrangement.timber1_end)
+
+    def in_socket_timber(joint, back):
+        cutting = joint.cuttings["socket_timber"]
+        end_distance = cutting.maybe_top_end_cut_distance_from_bottom \
+            if arrangement.timber2_end == TimberEnd.TOP else cutting.maybe_bottom_end_cut_distance_from_bottom
+        end_point = timber2.transform.local_to_global(create_v3(0, 0, end_distance))
+        # Just inside the face the profile enters through.
+        entry = timber2.get_closest_oriented_long_face_from_global_direction(into)
+        half = timber2.get_size_in_face_normal_axis(entry) / 2
+        point = end_point - end_direction * back + timber2.get_face_direction_global(entry) * (half - inches(1, 4))
+        return _render_cutting(cutting).contains_point(timber2.transform.global_to_local(point))
+
+    assert not in_socket_timber(through, inches(3))
+    assert not in_socket_timber(short, inches(1))
+    assert in_socket_timber(short, inches(3))
+
+
+def test_length_longer_than_timber1_is_refused():
+    import dataclasses
+    with pytest.raises(AssertionError, match="length"):
+        cut_practice_single_hammerhead_corner_joint(_arrangement(), dataclasses.replace(HAMMERHEAD, length=scalar(7)))
