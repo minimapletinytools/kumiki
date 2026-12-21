@@ -292,6 +292,7 @@ Joints parameters are almost always provided in local space of the timbers the j
 
 - Symmetric splices, where both timbers take the same cut turned end for end (lap, scarf, kanawa, isuka): locate the joint by its center with `joint_center_relative_to_timber1_end`, a signed distance from timber1's original end, + going into timber1, default 0. The center is the middle of the joint along the timbers, so neither timber is favored and the joint stays put when its length changes.
 - Asymmetric splices, where one timber carries the feature and the other the socket (gooseneck): locate the joint by timber1's shoulder with `timber1_shoulder_position_from_timber1_end`, same sign and datum.
+- A splice's length is measured along the timbers from shoulder to shoulder, or from shoulder to tip when one timber carries the feature. It never runs to the end of a dado or stub tenon.
 - Use front/top_face_on_timberX in the arrangement to determine which face parameters are relative to. Depths are taken along that face's normal axis, and widths across it. 
 - Lateral offsets are 0 at the centerline.
 - Prefer positioning and sizing relative to joint orientation, and even splitting up pairs of sizes to do this e.g. `tenon_width_relative_to_joint` and `tenon_height_relative_to_joint`
