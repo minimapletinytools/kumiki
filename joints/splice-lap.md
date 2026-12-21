@@ -1,0 +1,37 @@
+---
+names:
+  en: [half lap splice]
+  ja: [{romanized: ai-gaki tsugi}]
+tags: []
+common_usages: []
+resists:
+  tension:
+  compression:
+  twist:
+  shear: {rating: , axes: }
+  bending: {rating: , axes: }
+visual_traits: []
+related: []
+---
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Splice lap
+
+## Use
+
+The simplest splice with any overlap, for timbers supported along their length. Fastened or pegged through.
+
+## Example
+
+Canonical 4"×5" timbers, in a line.
+
+## View
+
+Back right for the first lap; the mating lap rolled 90° so it looks like it fits the first.
+
+## Assembly
+
+One lap is set onto the other from the side.
+
+## Status
+
+Diagram reviewed 2026-11-22.

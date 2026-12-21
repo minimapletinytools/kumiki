@@ -2,18 +2,18 @@
 
 Run with python -m tools.check_joint_docs. Each joint needs its entry in tools/render_joint_catalog.py, its record
 in website/src/data/joints.json, its renders and diagram under docs/assets/, its name and description in
-website/src/i18n/en.json and ja.json, and its fact sheet in .claude/skills/joint-doc-gen/joints/. Exits 1 on any problem; notes don't fail it.
+website/src/i18n/en.json and ja.json, and its fact sheet in joints/, with joints/INDEX.md written from the sheets. Exits 1 on any problem; notes don't fail it.
 """
 
 import json
 import subprocess
 import sys
 
+from tools import joint_sheets
 from tools.render_joint_catalog import ENTRIES, MANIFEST, RENDERS, ROOT, describe
 
 DRAWINGS = ROOT / "docs/assets/joint-drawings"
 I18N = ROOT / "website/src/i18n"
-SHEETS = ROOT / ".claude/skills/joint-doc-gen/joints"
 
 
 def published_ids():
@@ -48,11 +48,14 @@ def check():
     for extra in sorted({path.stem for path in DRAWINGS.glob("*.svg")} - set(records)):
         problems.append(f"{extra}: diagram of no joint in joints.json")
 
-    sheets = {path.stem for path in SHEETS.glob("*.md")} - {"README"}
+    sheets = set(joint_sheets.sheet_ids())
     for missing in sorted(set(entries) - sheets):
-        problems.append(f"{missing}: no fact sheet .claude/skills/joint-doc-gen/joints/{missing}.md")
+        problems.append(f"{missing}: no fact sheet joints/{missing}.md")
     for extra in sorted(sheets - set(entries)):
         problems.append(f"{extra}: fact sheet of no joint in ENTRIES")
+    problems.extend(joint_sheets.check())
+    if not joint_sheets.INDEX.exists() or joint_sheets.INDEX.read_text() != joint_sheets.index():
+        problems.append("joints/INDEX.md is out of date; run python -m tools.joint_sheets")
 
     for language in ("en", "ja"):
         joints = json.loads((I18N / f"{language}.json").read_text())["joints"]
