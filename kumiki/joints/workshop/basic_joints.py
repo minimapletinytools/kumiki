@@ -1541,11 +1541,9 @@ def cut_basic_dovetail_corner_joint(
     [![Through dovetail corner](../../../assets/joint-drawings/through-dovetails.svg)](../../../assets/joint-drawings/through-dovetails.svg)
     [![Half-blind dovetail corner](../../../assets/joint-drawings/half-blind-dovetails.svg)](../../../assets/joint-drawings/half-blind-dovetails.svg)
     """
-    from .corner.dovetail_corner_joint import cut_dovetail_corner_joint, SingleDovetailSizeParameter
-    if arrangement.front_face_on_timber1 is None:
-        face = arrangement.timber1.get_closest_oriented_long_face_from_global_direction(
-            arrangement.compute_normalized_timber_cross_product())
-        arrangement = replace(arrangement, front_face_on_timber1=face)
+    from .corner.profiled_corner_joints import (
+        cut_dovetail_corner_joint, SingleDovetailSizeParameter, _with_front_face_on_timber1)
+    arrangement = _with_front_face_on_timber1(arrangement)
     face = arrangement.front_face_on_timber1
     assert face is not None
     span = arrangement.timber1.get_size_in_face_normal_axis(face)
@@ -1562,6 +1560,54 @@ def cut_basic_dovetail_corner_joint(
         distances=[pitch / 2] + [pitch] * (count - 1),
         dovetails=[SingleDovetailSizeParameter(angle=atan(slope), small_width=small_width,
                                              depth=depth if half_blind else None)] * count)
+
+
+def _profiled_corner_span_and_depth(arrangement: CornerJointTimberArrangement) -> Tuple[Numeric, Numeric]:
+    """Return (timber1's size across the profile layout, two thirds of timber2's thickness where the profile enters)."""
+    from .corner.profiled_corner_joints import _with_front_face_on_timber1
+    arrangement = _with_front_face_on_timber1(arrangement)
+    face = arrangement.front_face_on_timber1
+    assert face is not None
+    entry = arrangement.timber2.get_closest_oriented_long_face_from_global_direction(
+        -arrangement.timber1.get_face_direction_global(arrangement.timber1_end))
+    return (arrangement.timber1.get_size_in_face_normal_axis(face),
+            arrangement.timber2.get_size_in_face_normal_axis(entry) * scalar(2, 3))
+
+
+def cut_basic_practice_hammerhead_corner_joint(arrangement: CornerJointTimberArrangement) -> Joint:
+    """Cut one centered half-blind hammerhead (木口蟻 / Kiguchi Ari), sized from the timbers.
+
+    The head is half of timber1 wide and the neck a quarter, reaching two thirds into timber2.
+
+    [![Hammerhead corner](../../../assets/joint-drawings/kiguchi-ari.svg)](../../../assets/joint-drawings/kiguchi-ari.svg)
+    """
+    from .corner.profiled_corner_joints import (
+        cut_practice_single_hammerhead_corner_joint, SingleHammerheadSizeParameter)
+    span, depth = _profiled_corner_span_and_depth(arrangement)
+    return cut_practice_single_hammerhead_corner_joint(arrangement, SingleHammerheadSizeParameter(
+        hammer_large_width=span / 2, hammer_small_width=span / 4, hammer_head_length=depth * scalar(2, 3),
+        depth=depth))
+
+
+def cut_basic_practice_gooseneck_corner_joint(arrangement: CornerJointTimberArrangement) -> Joint:
+    """Cut one centered half-blind gooseneck (鎌枘組み / Kama Hozo Kumi), sized from the timbers.
+
+    The head is half of timber1 wide and the neck a quarter, reaching two thirds into timber2.
+
+    [![Gooseneck corner](../../../assets/joint-drawings/kama-hozo-kumi.svg)](../../../assets/joint-drawings/kama-hozo-kumi.svg)
+    """
+    from .corner.profiled_corner_joints import (
+        cut_practice_single_gooseneck_corner_joint, SingleGooseneckSizeParameter)
+    span, depth = _profiled_corner_span_and_depth(arrangement)
+    return cut_practice_single_gooseneck_corner_joint(arrangement, SingleGooseneckSizeParameter(
+        gooseneck_large_width=span / 2, gooseneck_small_width=span / 4, gooseneck_head_length=depth / 2,
+        depth=depth))
+
+
+cut_basic_practice_木口蟻_joint = cut_basic_practice_hammerhead_corner_joint
+cut_basic_practice_kiguchi_ari_joint = cut_basic_practice_hammerhead_corner_joint
+cut_basic_practice_鎌枘組み_joint = cut_basic_practice_gooseneck_corner_joint
+cut_basic_practice_kama_hozo_kumi_joint = cut_basic_practice_gooseneck_corner_joint
 
 
 def cut_basic_practice_roundover_decoration(timber: BlockLike, edges: List[TimberEdge]) -> Joint:

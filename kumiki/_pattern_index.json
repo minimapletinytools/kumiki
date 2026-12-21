@@ -17,6 +17,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -84,6 +92,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -305,6 +321,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -372,6 +396,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -479,6 +511,8 @@
           "angled",
           "face_aligned",
           "through",
+          "hammerhead_corner_joint",
+          "gooseneck_corner_joint",
           "mortise_and_tenon_corner_joint",
           "decorative_roundover",
           "decorative_rounded_end",
@@ -928,6 +962,24 @@
           },
           {
             "names": {
+              "en": "Hammerhead corner",
+              "ja": "\u6728\u53e3\u87fb"
+            },
+            "path": "basic_joints/hammerhead_corner_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Gooseneck corner",
+              "ja": "\u938c\u6798\u7d44\u307f"
+            },
+            "path": "basic_joints/gooseneck_corner_joint",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Mortise and tenon corner joint",
               "ja": "\u9685\u306e\u6798\u5dee\u3057"
             },
@@ -992,7 +1044,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "d6a529b21f5404be21db612a942c27125a285a915b70f83452a49c4846aadd01",
+      "sha256": "569665bf302dd526e9bf574e5ca9d02f87f6ec13301c8447343ed6b44c0a6ac7",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -1015,6 +1067,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -1083,6 +1143,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -1247,6 +1315,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -1314,6 +1390,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -1412,6 +1496,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -1479,6 +1571,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -1577,6 +1677,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -1644,6 +1752,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -1742,6 +1858,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -1809,6 +1933,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -1907,6 +2039,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -1974,6 +2114,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -2058,7 +2206,7 @@
         ]
       },
       "relative_path": "butt/plain_butt_joint_patterns.py",
-      "sha256": "bf0292ed5b9c6c0a2cb8123c2ea853443aefa3983d7b5268018f1fa505c4a248",
+      "sha256": "8909528d45024ece4b6d50b9ff0f45bf17b5a4069803d4739948a3f5add623a5",
       "title": {
         "en": "Plain butt joints",
         "ja": "\u7a81\u304d\u4ed8\u3051"
@@ -2081,6 +2229,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -2149,6 +2305,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -2259,6 +2423,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -2326,6 +2498,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -2412,7 +2592,7 @@
         ]
       },
       "relative_path": "butt/tongue_and_fork_butt_joint_patterns.py",
-      "sha256": "67958530ec2a726c11846ec9473d18eac63886e3d95d211ad6eb6f918c60e0fb",
+      "sha256": "2a6ac1fe3c7d87a9bca926083738e4d1fdd9cf0ca87598a0575be3940bc90230",
       "title": {
         "en": "Tongue and fork butt joints",
         "ja": "T\u5b57\u306e\u7d44\u624b"
@@ -2435,6 +2615,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -2503,6 +2691,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -2601,6 +2797,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -2668,6 +2872,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -2900,6 +3112,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -2967,6 +3187,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -3028,6 +3256,7 @@
         "pattern_names": [
           "through",
           "half_blind",
+          "single",
           "angled"
         ],
         "patterns": [
@@ -3051,6 +3280,15 @@
           },
           {
             "names": {
+              "en": "Single dovetail",
+              "ja": "\u4e00\u679a\u306e\u87fb\u7d44\u307f"
+            },
+            "path": "corner/dovetail_corner_joint/single",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Angled dovetail",
               "ja": "\u89d2\u5ea6\u4ed8\u304d\u87fb\u7d44\u307f"
             },
@@ -3061,7 +3299,7 @@
         ]
       },
       "relative_path": "corner/dovetail_corner_joint_patterns.py",
-      "sha256": "2db5eef89a90ad76c4f3aefcde11c9fa04d3fba04324aeca7ffad91573d39cb9",
+      "sha256": "948aca077237001f41c0978858e83d155b0b6c4e5539a4a552a2f9f44f041bcf",
       "title": {
         "en": "Dovetail corner joints",
         "ja": "\u9685\u306e\u87fb\u7d44\u307f"
@@ -3084,6 +3322,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -3152,6 +3398,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -3250,6 +3504,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -3317,6 +3579,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -3435,6 +3705,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -3502,6 +3780,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -3610,6 +3896,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -3677,6 +3971,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -3773,7 +4075,7 @@
         ]
       },
       "relative_path": "corner/plain_miter_joint_patterns.py",
-      "sha256": "3e7965a02b9ab5762daaee066fdf3e7c6c8b747427c60fa28ee0c0d43c60dbc4",
+      "sha256": "92210e71a5a69d378261e0f95e118280adba0baaa3975b82bb615a4a86bc14f9",
       "title": {
         "en": "Miter joints",
         "ja": "\u7559\u3081"
@@ -3796,6 +4098,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -3864,6 +4174,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -3945,12 +4263,12 @@
       },
       "warnings": []
     },
-    "patterns/corner/tongue_and_fork_corner_joint_patterns.py": {
+    "patterns/corner/profiled_corner_joint_patterns.py": {
       "chosen_frame_kind": null,
       "chosen_frame_name": null,
       "frames": [],
       "load_error": null,
-      "module_name": "giraffe_librarian_dynamic_corner_tongue_and_fork_corner_joint_patterns",
+      "module_name": "giraffe_librarian_dynamic_corner_profiled_corner_joint_patterns",
       "multiple_frames": false,
       "patternbook": {
         "folder_names": {
@@ -3961,6 +4279,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -4029,6 +4355,225 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
+          "corner/mitered_and_keyed_lap_joint": {
+            "en": "Mitered and keyed lap joints",
+            "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
+          },
+          "corner/plain_corner_lap_joint": {
+            "en": "Corner lap joints",
+            "ja": "\u9685\u306e\u76f8\u6b20\u304d"
+          },
+          "corner/plain_miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "corner/tongue_and_fork_corner_joint": {
+            "en": "Tongue and fork corner joints",
+            "ja": "\u9685\u306e\u7d44\u624b"
+          },
+          "cross": {
+            "en": "Cross joints",
+            "ja": "\u4ea4\u5dee\u3059\u308b\u4ed5\u53e3"
+          },
+          "csg_debug": {
+            "en": "CSG debugging",
+            "ja": "CSG \u306e\u30c7\u30d0\u30c3\u30b0"
+          },
+          "decorative": {
+            "en": "Decorative cuts",
+            "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
+          },
+          "free": {
+            "en": "Free joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u4ed5\u53e3"
+          },
+          "free/free_dovetail_joint": {
+            "en": "Free dovetail joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u87fb"
+          },
+          "mixed": {
+            "en": "Mixed joints",
+            "ja": "\u3044\u308d\u3044\u308d\u306a\u4ed5\u53e3"
+          },
+          "mixed/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "mixed/tusked_mortise_and_tenon": {
+            "en": "Tusked mortise and tenon",
+            "ja": "\u5272\u308a\u6954\u306e\u901a\u3057\u6798"
+          },
+          "patternbook_examples": {
+            "en": "Pattern book examples",
+            "ja": "\u30d1\u30bf\u30fc\u30f3\u30d6\u30c3\u30af\u306e\u4f8b"
+          },
+          "splice": {
+            "en": "Splice joints",
+            "ja": "\u7d99\u624b"
+          }
+        },
+        "pattern_names": [
+          "single",
+          "pair",
+          "single",
+          "pair"
+        ],
+        "patterns": [
+          {
+            "names": {
+              "en": "Hammerhead corner",
+              "ja": "\u6728\u53e3\u87fb"
+            },
+            "path": "corner/hammerhead_corner_joint/single",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Two hammerheads",
+              "ja": "\u4e8c\u679a\u306e\u6728\u53e3\u87fb"
+            },
+            "path": "corner/hammerhead_corner_joint/pair",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Gooseneck corner",
+              "ja": "\u938c\u6798\u7d44\u307f"
+            },
+            "path": "corner/gooseneck_corner_joint/single",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
+              "en": "Two goosenecks",
+              "ja": "\u4e8c\u679a\u306e\u938c\u6798\u7d44\u307f"
+            },
+            "path": "corner/gooseneck_corner_joint/pair",
+            "pattern_type": "frame",
+            "tags": []
+          }
+        ]
+      },
+      "relative_path": "corner/profiled_corner_joint_patterns.py",
+      "sha256": "cda603c53a6a2f5fff0c1ded5894f269857847ac5a0645f14b7205a4a83a0af0",
+      "title": {
+        "en": "Hammerhead and gooseneck corner joints",
+        "ja": "\u6728\u53e3\u87fb\u3068\u938c\u6798\u7d44\u307f"
+      },
+      "warnings": []
+    },
+    "patterns/corner/tongue_and_fork_corner_joint_patterns.py": {
+      "chosen_frame_kind": null,
+      "chosen_frame_name": null,
+      "frames": [],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_corner_tongue_and_fork_corner_joint_patterns",
+      "multiple_frames": false,
+      "patternbook": {
+        "folder_names": {
+          "basic_joints": {
+            "en": "Basic joints",
+            "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
+          },
+          "basic_joints/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
+          "basic_joints/miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "basic_joints/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "basic_joints/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "basic_joints/round_mortise_and_tenon": {
+            "en": "Round mortise and tenon",
+            "ja": "\u4e38\u6798\u5dee\u3057"
+          },
+          "basic_joints/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "basic_joints/splined_opposing_double_butt_joint": {
+            "en": "Splined opposing double butt joints",
+            "ja": "\u96c7\u3044\u6798\u3067\u5411\u304b\u3044\u5408\u3046\u4ed5\u53e3"
+          },
+          "board": {
+            "en": "Board joints",
+            "ja": "\u677f\u306e\u4ed5\u53e3"
+          },
+          "board/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "butt": {
+            "en": "Butt joints",
+            "ja": "T\u5b57\u306e\u4ed5\u53e3"
+          },
+          "butt/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "butt/tongue_and_fork": {
+            "en": "Tongue and fork butt joints",
+            "ja": "T\u5b57\u306e\u7d44\u624b"
+          },
+          "construction": {
+            "en": "Placing timbers",
+            "ja": "\u6750\u306e\u914d\u7f6e"
+          },
+          "construction/attach_face_aligned_timber": {
+            "en": "Attach a face-aligned timber",
+            "ja": "\u9762\u3092\u63c3\u3048\u3066\u6750\u3092\u53d6\u308a\u4ed8\u3051\u308b"
+          },
+          "construction/attach_face_aligned_timber/stickout": {
+            "en": "Stickout",
+            "ja": "\u7a81\u304d\u51fa\u3057"
+          },
+          "construction/footprint": {
+            "en": "Footprints",
+            "ja": "\u5e73\u9762\u306e\u5916\u5f62"
+          },
+          "corner": {
+            "en": "Corner joints",
+            "ja": "\u9685\u306e\u4ed5\u53e3"
+          },
+          "corner/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -4113,7 +4658,7 @@
         ]
       },
       "relative_path": "corner/tongue_and_fork_corner_joint_patterns.py",
-      "sha256": "e0b6c656d1ebe9b5e56ada5ead3d68a731d90c245327809947ab5f2bd1691e0b",
+      "sha256": "3af9cdbb2feea020170500b5a3443f04c9d52d00a5c10c56b0635d6fb12cb2bd",
       "title": {
         "en": "Tongue and fork corner joints",
         "ja": "\u9685\u306e\u7d44\u624b"
@@ -4136,6 +4681,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -4204,6 +4757,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -4302,6 +4863,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -4369,6 +4938,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -4467,6 +5044,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -4534,6 +5119,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -4650,7 +5243,7 @@
         ]
       },
       "relative_path": "cross/plain_cross_lap_joint_patterns.py",
-      "sha256": "689c21460f45d954d6f601528f9132ff49fcc1f7f2f8a6c36fe4b3d4b37738d5",
+      "sha256": "657c61fa21f0f5d419352b51887ac2884b07b1d27d74ed1d4e99c555ac4627e9",
       "title": {
         "en": "Cross lap joints",
         "ja": "\u76f8\u6b20\u304d\uff08\u5341\u5b57\uff09"
@@ -4673,6 +5266,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -4741,6 +5342,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -4911,6 +5520,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -4978,6 +5595,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -5088,6 +5713,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -5155,6 +5788,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -5253,6 +5894,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -5320,6 +5969,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -5578,6 +6235,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -5645,6 +6310,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -5842,6 +6515,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -5909,6 +6590,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -6007,6 +6696,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -6074,6 +6771,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -6182,6 +6887,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -6249,6 +6962,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -6347,6 +7068,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -6414,6 +7143,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -6512,6 +7249,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -6579,6 +7324,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -6677,6 +7430,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -6744,6 +7505,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -6842,6 +7611,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -6909,6 +7686,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -7007,6 +7792,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -7074,6 +7867,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -7182,6 +7983,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -7249,6 +8058,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -7347,6 +8164,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -7414,6 +8239,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -7512,6 +8345,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -7579,6 +8420,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -7687,6 +8536,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -7754,6 +8611,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -7862,6 +8727,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -7929,6 +8802,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -8005,7 +8886,7 @@
         ]
       },
       "relative_path": "splice/plain_butt_splice_joint_patterns.py",
-      "sha256": "037e073fe78c838531562013318556e21187c74bbe4824138874c5c53e97cc0c",
+      "sha256": "e7995c04c34b1969f14ddec6f94fbf2d81fdeb6754a764ed8304970f0172b6e8",
       "title": {
         "en": "Butt splice",
         "ja": "\u7a81\u304d\u4ed8\u3051\u7d99\u304e"
@@ -8028,6 +8909,14 @@
           "basic_joints/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
@@ -8096,6 +8985,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -8194,6 +9091,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -8261,6 +9166,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -8359,6 +9272,14 @@
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
           },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
           "basic_joints/miter_joint": {
             "en": "Miter joints",
             "ja": "\u7559\u3081"
@@ -8426,6 +9347,14 @@
           "corner/dovetail_corner_joint": {
             "en": "Dovetail corner joints",
             "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
           },
           "corner/mitered_and_keyed_lap_joint": {
             "en": "Mitered and keyed lap joints",
@@ -8557,7 +9486,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 275,
+          "lineno": 283,
           "name": "example"
         }
       ],
@@ -8566,7 +9495,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/doublesawhorseworkbench.py",
-      "sha256": "bf085b14a76d99354c96179fc6c9e115b949f6e25c8a801500488ed11d3a7dfd",
+      "sha256": "79a0e2407c683b053f1208eb2ba202208b7f00847832970578f399eca0438dcb",
       "title": {
         "en": "Double sawhorse workbench",
         "ja": "\u4e8c\u9023\u306e\u99ac\uff08\u4f5c\u696d\u53f0\uff09"
@@ -8809,7 +9738,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-19T23:07:25.178890+00:00",
+  "generated_at": "2026-12-21T00:15:28.768310+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

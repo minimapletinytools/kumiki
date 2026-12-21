@@ -501,7 +501,7 @@
     "kind": "main",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_dovetail_corner_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/dovetail_corner_joint.py#L115"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L313"
   },
   {
     "id": "half-blind-dovetails",
@@ -513,7 +513,31 @@
     "kind": "variant",
     "arrangement": "corner",
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_dovetail_corner_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/dovetail_corner_joint.py#L115"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L313"
+  },
+  {
+    "id": "kiguchi-ari",
+    "exploded": true,
+    "function": "cut_practice_hammerhead_corner_joint",
+    "signature": "cut_practice_hammerhead_corner_joint(\n    arrangement: CornerJointTimberArrangement,\n    distances: List[Numeric],\n    hammerheads: List[SingleHammerheadSizeParameter],\n) -> Joint",
+    "basic": "cut_basic_practice_hammerhead_corner_joint",
+    "family": "dovetail",
+    "kind": "variant",
+    "arrangement": "corner",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_hammerhead_corner_joint",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L377"
+  },
+  {
+    "id": "kama-hozo-kumi",
+    "exploded": true,
+    "function": "cut_practice_gooseneck_corner_joint",
+    "signature": "cut_practice_gooseneck_corner_joint(\n    arrangement: CornerJointTimberArrangement,\n    distances: List[Numeric],\n    goosenecks: List[SingleGooseneckSizeParameter],\n) -> Joint",
+    "basic": "cut_basic_practice_gooseneck_corner_joint",
+    "family": "dovetail",
+    "kind": "variant",
+    "arrangement": "corner",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_gooseneck_corner_joint",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L423"
   },
   {
     "id": "yose-ari",
