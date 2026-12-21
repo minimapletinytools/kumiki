@@ -36,6 +36,8 @@ In a later pass, we will also generate individual guide pages highlighting each 
 
 Not every single joint function and variant needs to be documented. Better a few quality ones than many bad ones.
 
+Under each joint's name the grid shows the Japanese name of a Japanese joint, as "romaji (kanji)" (`JAPANESE` in `tools/render_joint_catalog.py`), and the joint's tags otherwise.
+
 Joints on this page are loosely tagged by the following so that they can be easily filtered by the user.
 
 1. arrangement type (butt, cross, etc)
@@ -85,6 +87,17 @@ The joint diagrams are a key resource to help the user understand how to author 
 
 For the assembled and taken-apart views, `tools/render_joint_catalog.py`:
 
+- **Corners are seen square on to the elbow.** A corner of two timbers is looked at along the line that halves the angle between them, from the same height as every other joint, so both timbers run off the picture evenly. It is seen from outside the elbow by default (`corner="outside"`), and from inside it (`corner="inside"`) when the joinery shows there, as the key of the mitered and keyed lap does. The script works the direction out from the timbers; don't give a corner its own `toward`.
+- **Which piece stays in the taken-apart view.** One piece stays where it is in both views and the others come off it:
+  - corner: the piece on the left stays; the piece on the right pulls back or lifts off.
+  - splice: the piece on the left stays; the piece on the right pulls back or lifts off.
+  - butt: the receiving timber stays; the timber that ends at the joint pulls back or lifts off.
+  - cross: the lower timber stays; the one across it lifts off.
+  - board joints: the board that holds the groove, socket or frame stays; the other comes out of it.
+  - a joint with a spline: the spline stays, and the timbers and pegs come off it.
+  - wedges, keys and pegs come out the way they are driven in, clear of both timbers.
+
+  The script does this for corners, splices and butts (`staying`); for the rest, check the picture.
 - Every joint gets a taken-apart view. When disassembly moves nothing (butts, miters), pull the timber that ends at the joint a little way off along its length (`separate=True`), so it's clear there's no joinery inside.
 - Nothing a joint adds (a wedge, a peg) may be hidden behind a timber. Turn the camera or flip a timber until it shows.
 - In a taken-apart view, no two members that moved apart may cover each other's joinery on screen. The script checks this and widens the gap until they're clear; it prints any joint it can't clear. Check the taken-apart contact sheet after regenerating anyway.

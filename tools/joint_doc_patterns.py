@@ -21,6 +21,11 @@ from kumiki.joints.workshop.mixed import cut_round_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
 from patterns import basic_joints_patterns as basic
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
+from patterns.decorative.decorative_joints_patterns import (
+    example_circular_arc_cutout_decoration,
+    example_path_extrusion_corner_end_decoration,
+    example_straight_angled_end_cut_decoration,
+)
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
 from tools.render_joint_docs import (
     INK,
@@ -30,6 +35,7 @@ from tools.render_joint_docs import (
     PLAN,
     SIDE,
     STOCK,
+    TENON_END,
     FIELD_WIDTH,
     Face,
     HEIGHT,
@@ -885,6 +891,62 @@ def decoration(p, kind):
     p.view("Profile", a, END, focus, *dims, mesh_outline=True)
 
 
+def roundover(p):
+    """Draw the finished end, and its profile end on with the radius on one rounded edge."""
+    (a,) = p.cuts.values()
+    half_width, half_height = (float(size) / 2 for size in a.timber.size)
+    end = np.array([0, 0, float(a.timber.length)])
+    radius = min(half_width, half_height) / 2
+    corner = end + [half_width, half_height, 0]
+    p.view("Finished end", a, FRONT_RIGHT, end - [0, 0, 0.05], width=FIELD_WIDTH, mesh_outline=True)
+    p.view("Profile", a, END, end + [half_width, 0, -0.03], Span("radius", corner - [0, radius, 0], corner), mesh_outline=True)
+
+
+def profiled_end(p):
+    """Draw the carved end, and its profile square on to the path. The path takes no single measure."""
+    (a,) = p.cuts.values()
+    corner = np.array([float(a.timber.size[0]) / 2, 0, 0])
+    p.view("Finished end", a, (1, -1, -1), corner + [0, 0, 0.05], width=FIELD_WIDTH, mesh_outline=True)
+    p.view("Profile of cut_path", a, SIDE, corner + [-0.04, 0, 0.05], mesh_outline=True)
+
+
+def angled_end(p):
+    """Draw the finished end, and front_face square on with the cut's place on the centerline and its angle."""
+    (a,) = p.cuts.values()
+    half_width, half_height = (float(size) / 2 for size in a.timber.size)
+    end = np.array([0, half_height, float(a.timber.length)])
+    # The cut's line on the front face, from the finished surface.
+    front = [point for point in world_points(a) if np.isclose(point[1], half_height) and point[2] > end[2] - 0.3]
+    low, high = min(front, key=lambda point: point[2]), max(front, key=lambda point: point[2])
+    on_centerline = (low + high) / 2
+    p.view("Finished end", a, BACK_RIGHT, end - [0, half_height, 0.05], width=FIELD_WIDTH, mesh_outline=True)
+    view, project = p.view("front_face", a, TENON_END, on_centerline, Span("position_from_end", end, on_centerline, dot=True),
+                           mesh_outline=True)
+    square = on_centerline + np.sign(high[0] - low[0]) * np.array([0.09, 0, 0])
+    annotate_plan_angle(view, "angle", project(on_centerline), project(square), project(high),
+                        project(on_centerline) + (np.sign(project(square)[0] - project(on_centerline)[0]) * 150, -60))
+
+
+def arc_cutout(p):
+    """Draw the arch in the timber, and its profile square on with its length, height and place along the timber."""
+    (a,) = p.cuts.values()
+    half_width, half_height = (float(size) / 2 for size in a.timber.size)
+    points = world_points(a)
+    # The arch is the only cut: its crown is the finished surface's point furthest in from the cut face.
+    inside = [point for point in points if 0.01 < point[2] < float(a.timber.length) - 0.01 and abs(point[1]) < half_height - 1e-6]
+    crown = min(inside, key=lambda point: abs(point[1]))
+    face = -half_height if crown[1] < 0 else half_height
+    ends = sorted(point[2] for point in points if np.isclose(point[1], face) and 0.01 < point[2] < float(a.timber.length) - 0.01)
+    side = np.array([half_width, face, 0])
+    middle = side + [0, 0, (ends[0] + ends[-1]) / 2]
+    p.view("Finished arch", a, (1, -1, -1), middle, width=1.0, mesh_outline=True)
+    p.view("Profile", a, END, middle + [0, half_height * np.sign(-face), -0.15],
+           Span("arc_length", side + [0, 0, ends[0]], side + [0, 0, ends[-1]]),
+           Span("arc_height", middle, middle + [0, crown[1] - face, 0], dot=True),
+           Span("position_from_bottom", side, middle, offset=60),
+           width=1.45, mesh_outline=True)
+
+
 def accessory_points(accessory):
     body = accessory.get_csg_local()
     if hasattr(body, "base"):
@@ -1041,14 +1103,6 @@ CATALOG = [
         4,
     ),
     (basic.example_basic_miter_joint, "angled-miter", "Angled miter", partial(plain, miter=True, angle=True), 1),
-    (
-        basic.example_basic_miter_joint_face_aligned,
-        "right-angle-miter",
-        "Right-angle miter",
-        partial(plain, miter=True),
-        1,
-    ),
-    (basic.example_basic_butt_joint, "plain-butt", "Face-aligned butt joint", plain, 1),
     (basic.basic_plain_butt_angled, "angled-butt", "Angled butt joint", partial(plain, brace=True), 1),
     (basic.example_basic_butt_splice_joint, "butt-splice", "Butt splice", plain, 1),
     (basic.basic_finger_corner, "finger-corner", "Box corner", fingers, 2),
@@ -1113,6 +1167,10 @@ CATALOG = [
     ),
     (example_board_in_grooved_frame, "grooved-frame", "Board in a grooved frame", grooved_frame, 2),
     (basic.rafter_tail, "rafter-scallop", "Rafter tail scallop", partial(decoration, kind="scallop"), 2),
+    (basic.roundover, "roundover", "Roundover", roundover, 2),
+    (example_path_extrusion_corner_end_decoration, "profiled-end", "Profiled corner end", profiled_end, 2),
+    (example_straight_angled_end_cut_decoration, "angled-end-cut", "Angled end cut", angled_end, 2),
+    (example_circular_arc_cutout_decoration, "arc-cutout", "Arched cutout", arc_cutout, 2),
 ]
 
 
@@ -1136,8 +1194,6 @@ FACES = {
     "rice-dumpling": lambda: given(canonical.create_canonical_example_tri_corner_timbers(),
                                    "timber1_end", "timber2_end"),
     "angled-miter": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
-    "right-angle-miter": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
-    "plain-butt": _butt,
     "angled-butt": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
     "butt-splice": _splice,
     "finger-corner": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),

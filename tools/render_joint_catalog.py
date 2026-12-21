@@ -71,7 +71,7 @@ class Entry:
     kind: str
     arrangement: str
     toward: tuple = FRONT_LEFT
-    # "top" frames the first timber's TOP end instead of where the members meet.
+    # "top", "bottom" or "middle" frames that part of the first timber instead of where the members meet.
     focus: str = "joint"
     # Put where the members meet in the middle of both views, rather than everything shown.
     centered: bool = False
@@ -83,6 +83,10 @@ class Entry:
     lift: float = 0
     # The basic function to list when the pattern doesn't call one.
     basic: str | None = None
+    # Outline the finished surface, not each cut: for roundovers that run into each other.
+    mesh_outline: bool = False
+    # A corner of two timbers is looked at square on to its elbow, from "outside" it or "inside" it.
+    corner: str = "outside"
 
 
 def facing_wedge_example():
@@ -100,6 +104,30 @@ def facing_wedge_example():
     )
 
 
+# Japanese joints' names, as (romaji, kanji): the joints page shows them under the joint's name.
+JAPANESE = {
+    "lapped-gooseneck": ("Koshikake kama tsugi", "腰掛鎌継ぎ"),
+    "lapped-dovetail": ("Koshikake ari tsugi", "腰掛蟻継ぎ"),
+    "drop-in-dovetail": ("Ari otoshi", "蟻落し"),
+    "kanawa-tsugi": ("Kanawa tsugi", "金輪継ぎ"),
+    "kakushi-kanawa-tsugi": ("Kakushi kanawa tsugi", "隠し金輪継ぎ"),
+    "hakosen-tsugi": ("Hakosen tsugi", "箱栓継ぎ"),
+    "daimochi-tsugi": ("Daimochi tsugi", "台持ち継ぎ"),
+    "shiho-isuka-tsugi": ("Shiho isuka tsugi", "四方いすか継ぎ"),
+    "isuka-tsugi": ("Isuka tsugi", "いすか継ぎ"),
+    "shiho-kama-tsugi": ("Shiho kama tsugi", "四方鎌継ぎ"),
+    "shiho-ari-tsugi": ("Shiho ari tsugi", "四方蟻継ぎ"),
+    "mechigai-tsugi": ("Mechigai tsugi", "目違い継ぎ"),
+    "yose-ari": ("Yose ari", "寄せ蟻"),
+    "sumi-niho-kama-tsugi": ("Sumi niho kama tsugi", "隅二方鎌継ぎ"),
+    "mitered-keyed-lap": ("Hako aikaki shachi-sen", "箱相欠き車知栓仕口"),
+    "nuki": ("Nuki", "貫"),
+    "nuki-end": ("Sage kama", "下げ鎌"),
+    "kiguchi-ari": ("Kiguchi ari", "木口蟻"),
+    "kama-hozo-kumi": ("Kama hozo kumi", "鎌枘組み"),
+    "cog": ("Watari ago", "渡り腮"),
+}
+
 CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
 E = Entry
 ENTRIES = [
@@ -115,7 +143,7 @@ ENTRIES = [
     E("rice-dumpling", basic.example_basic_practice_simplified_rice_dumping_joint,
       "cut_practice_simplified_rice_dumping_joint", "mortise-and-tenon", "variant", "corner"),
     E("tongue-and-fork", basic.example_basic_tongue_and_fork_joint,
-      "cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers", "tongue-and-fork", "main", "corner", centered=True),
+      "cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers", "tongue-and-fork", "main", "corner"),
     E("fork-butt", CATALOG["fork-butt"],
       "cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers", "tongue-and-fork", "variant", "butt"),
     E("drop-in-dovetail", basic.example_basic_dropin_dovetail_butt_joint,
@@ -126,9 +154,8 @@ ENTRIES = [
       "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "main", "butt", accessories_stay=True),
     E("splined-stub-tenons", basic.example_basic_splined_opposing_double_butt_joint_with_stubby_tenons,
       "cut_splined_opposing_double_butt_joint_on_face_aligned_timbers", "splined", "variant", "butt", accessories_stay=True),
-    E("plain-butt", basic.example_basic_butt_joint, "cut_plain_butt_joint_on_face_aligned_timbers", "butt", "main", "butt", separate=True),
     # From the back right, where the brace's cut end shows.
-    E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "variant", "butt",
+    E("angled-butt", CATALOG["angled-butt"], "cut_plain_butt_joint", "butt", "main", "butt",
       toward=(1, 1, 1), separate=True),
     E("butt-splice", basic.example_basic_butt_splice_joint,
       "cut_plain_butt_splice_joint_on_aligned_timbers", "butt", "variant", "splice", separate=True),
@@ -173,12 +200,10 @@ ENTRIES = [
     E("splice-lap", basic.example_basic_splice_lap_joint,
       "cut_plain_splice_lap_joint_on_aligned_timbers", "lap", "variant", "splice"),
     E("mitered-keyed-lap", basic.example_basic_mitered_and_keyed_lap_joint,
-      "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers", "miter", "variant", "corner", toward=catalog.OFF_DIAGONAL),
+      "cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers", "miter", "variant", "corner", corner="inside"),
     E("diagonal-keyed-splice", CATALOG["diagonal-keyed-splice"],
       "cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers", "scarf", "variant", "splice"),
-    E("right-angle-miter", basic.example_basic_miter_joint_face_aligned,
-      "cut_plain_miter_joint_on_face_aligned_timbers", "miter", "main", "corner", separate=True),
-    E("angled-miter", basic.example_basic_miter_joint, "cut_plain_miter_joint", "miter", "variant", "corner", separate=True),
+    E("angled-miter", basic.example_basic_miter_joint, "cut_plain_miter_joint", "miter", "main", "corner", separate=True),
     E("finger-corner", CATALOG["finger-corner"], "cut_uniform_finger_corner_joint", "finger", "main", "corner"),
     E("finger-splice", CATALOG["finger-splice"], "cut_uniform_finger_splice_joint_on_coaxial_matched_timbers", "finger", "variant", "splice"),
     E("through-dovetails", CATALOG["through-dovetails"], "cut_dovetail_corner_joint", "dovetail", "main", "corner"),
@@ -201,6 +226,14 @@ ENTRIES = [
     E("rafter-scallop", CATALOG["rafter-scallop"],
       "cut_practice_rafter_tail_scallop_corner_end_decoration", "decoration", "variant", "decorative",
       focus="top"),
+    E("roundover", CATALOG["roundover"], "cut_practice_roundover_decoration", "decoration", "variant", "decorative",
+      focus="top", toward=(1, -1, 1), mesh_outline=True),
+    E("profiled-end", CATALOG["profiled-end"], "cut_practice_path_extrusion_corner_end_decoration", "decoration", "variant",
+      "decorative", focus="bottom", toward=(1, -1, -1)),
+    E("angled-end-cut", CATALOG["angled-end-cut"], "cut_practice_straight_angled_end_cut_decoration", "decoration", "variant",
+      "decorative", focus="top", toward=(1, 1, 1)),
+    E("arc-cutout", CATALOG["arc-cutout"], "cut_practice_circular_arc_cutout_decoration", "decoration", "variant",
+      "decorative", focus="middle", toward=(1, -1, -1)),
 ]
 
 
@@ -245,16 +278,69 @@ def separation(frame, solids):
     return {cut.timber.ticket.kumiki_id: np.sign(low + high) * along * BUTT_GAP * depth(frame)}
 
 
-def end_box(frame, every=False):
-    """Return the corners of a cube one timber depth wide, just under the first timber's TOP end.
+def timber_solids(frame, parts):
+    """Return (cut timber, its assembled solid) for each timber in the frame."""
+    solids = {key: DrawingSolid(root, placement) for key, kind, root, placement in parts if kind == "timber"}
+    return [(cut, solids[cut.timber.ticket.kumiki_id]) for cut in frame.cut_timbers]
+
+
+def corner_toward(frame, parts, side):
+    """Return the direction to the camera that looks square at a two-timber corner's elbow.
+
+    `side` is "outside", with the elbow nearest the camera, or "inside". None when the frame is not
+    two timbers meeting in a level plane.
+    """
+    timbers = timber_solids(frame, parts)
+    if len(timbers) != 2:
+        return None
+    meet = joint_box([solid for _, solid in timbers]).mean(axis=0)
+    away = []
+    for cut, solid in timbers:
+        along = as_ndarray(cut.timber.get_length_direction_global())
+        low, high = box_of(solid)
+        away.append(along * np.sign(((low + high) / 2 - meet) @ along))
+    between = away[0] + away[1]
+    if abs(np.cross(away[0], away[1])[2]) < 0.99 * np.linalg.norm(np.cross(away[0], away[1])) or np.linalg.norm(between) < 1e-6:
+        return None
+    between /= np.linalg.norm(between)
+    return between * np.sqrt(2) * (1 if side == "inside" else -1) + np.array([0, 0, 1])
+
+
+def staying(entry, frame, parts, right):
+    """Return the key of the timber that stays put in the taken-apart view, or None to leave the moves as solved.
+
+    A butt joint's receiving timber stays. At a corner or a splice the timber on the left stays.
+    Where the accessories stay, the moves are left as solved.
+    """
+    timbers = timber_solids(frame, parts)
+    if len(timbers) < 2:
+        return None
+    meet = joint_box([solid for _, solid in timbers]).mean(axis=0)
+    if entry.arrangement == "butt":
+        def nearest_end(pair):
+            cut, solid = pair
+            spans = (solid.triangles.reshape(-1, 3) @ solid.rotation.T + solid.origin - meet) @ as_ndarray(
+                cut.timber.get_length_direction_global())
+            return min(abs(spans.min()), abs(spans.max()))
+        return max(timbers, key=nearest_end)[0].timber.ticket.kumiki_id
+    if entry.arrangement in ("corner", "splice") and len(timbers) == 2:
+        return min(timbers, key=lambda pair: sum(box_of(pair[1])) @ right)[0].timber.ticket.kumiki_id
+    return None
+
+
+def end_box(frame, every=False, part="top"):
+    """Return the corners of a cube one timber depth wide, at the first timber's `part`: just under its
+    TOP end, just over its BOTTOM end, or four depths long about its middle.
 
     With `every`, the cube sits between all the timbers' TOP ends.
     """
-    ends = [as_ndarray(timber.get_bottom_position_global()) + as_ndarray(timber.get_length_direction_global()) * float(timber.length)
+    along = {"top": 1, "middle": 0.5, "bottom": 0}[part]
+    ends = [as_ndarray(timber.get_bottom_position_global()) + as_ndarray(timber.get_length_direction_global()) * float(timber.length) * along
             for timber in (cut.timber for cut in frame.cut_timbers[:None if every else 1])]
     end = np.mean(ends, axis=0)
     reach = depth(frame) / 2
-    return np.array([end + np.array([x, y, z]) for x in (-reach, reach) for y in (-reach, reach) for z in (-reach, 0)])
+    low, high = {"top": (-reach, 0), "middle": (-4 * reach, 4 * reach), "bottom": (0, reach)}[part]
+    return np.array([end + np.array([x, y, z]) for x in (-reach, reach) for y in (-reach, reach) for z in (low, high)])
 
 
 def joint_box(solids):
@@ -322,6 +408,12 @@ def taken_apart(entry, frame, parts, right, up):
         offsets = exploded_offsets(frame, solution, spread)
         if not offsets and entry.separate:
             offsets = separation(frame, [DrawingSolid(root, placement) for _, _, root, placement in parts])
+        stay = staying(entry, frame, parts, right)
+        if stay in offsets and not entry.accessories_stay:
+            # Only the moves between members matter: take the staying timber's move off every member.
+            shift = offsets[stay]
+            offsets = {key: offsets.get(key, 0) - shift for key, *_ in parts}
+            offsets = {key: offset for key, offset in offsets.items() if np.abs(offset).max() > 1e-9}
         if entry.accessories_stay:
             offsets = {key: offset for key, offset in offsets.items()
                        if not any(k == key and kind == "accessory" for k, kind, *_ in parts)}
@@ -361,18 +453,20 @@ def render(entry, frame):
     Return whether there is an exploded view: there is none when no member can move.
     """
     parts = list(members(frame))
-    toward = np.array(entry.toward, float) / np.linalg.norm(entry.toward)
+    toward = corner_toward(frame, parts, entry.corner) if entry.arrangement == "corner" else None
+    toward = np.array(entry.toward if toward is None else toward, float)
+    toward /= np.linalg.norm(toward)
     right = np.cross((0, 0, 1), toward)
     right /= np.linalg.norm(right)
     up = np.cross(toward, right)
     offsets = taken_apart(entry, frame, parts, right, up)
-    if entry.focus == "top":
-        corners = end_box(frame, every=entry.centered)
+    if entry.focus != "joint":
+        corners = end_box(frame, every=entry.centered, part=entry.focus)
     else:
         corners = joint_box([DrawingSolid(root, placement) for _, _, root, placement in parts])
     spots = np.concatenate([corners] + [corners + offset for offset in offsets.values()])
     across, high = spots @ right, spots @ up
-    least = depth(frame) * (1.6 if entry.focus == "top" else MIN_VIEW)
+    least = depth(frame) * (MIN_VIEW if entry.focus == "joint" else 1.6)
     width = max(np.ptp(across) * 1.3, np.ptp(high) * 1.3 * WIDTH / HEIGHT, least)
     center = right * (across.max() + across.min()) / 2 + up * (high.max() + high.min()) / 2 + toward * (spots @ toward).mean()
     camera = dict(center=center, right=right, up=up, width=width, height=width * HEIGHT / WIDTH)
@@ -380,8 +474,11 @@ def render(entry, frame):
         solids = {}
         for key, _, root, placement in parts:
             offset = moved.get(key, np.zeros(3))
-            solids[f"member-{key}"] = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
-                                                       orientation=placement.orientation))
+            solid = DrawingSolid(root, Transform(position=placement.position + create_v3(*offset),
+                                                 orientation=placement.orientation))
+            if entry.mesh_outline:
+                docs.outline_from_mesh(solid, root, toward)
+            solids[f"member-{key}"] = solid
         accessories = {f"member-{key}": {"accessory": True} for key, kind, *_ in parts if kind != "timber"}
         svg = render_view(solids, set(), camera, WIDTH, HEIGHT, appearances=accessories)
         if state == "assembled":
@@ -433,6 +530,7 @@ def describe(entry, exploded):
         "family": entry.family,
         "kind": entry.kind,
         "arrangement": entry.arrangement,
+        "japanese": dict(zip(("romaji", "kanji"), JAPANESE[entry.id])) if entry.id in JAPANESE else None,
         "api": f"{API_URL}{package}/#kumiki.joints.workshop.{package}.{entry.function}",
         "source": f"{SOURCE_URL}{source}#L{line}",
     }

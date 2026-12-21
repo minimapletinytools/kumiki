@@ -359,8 +359,6 @@
       "sumi-niho-kama-tsugi": "Diagonal gooseneck splice (Sumi Niho Kama Tsugi)",
       "rice-dumpling": "Rice dumpling joint",
       "angled-miter": "Angled miter",
-      "right-angle-miter": "Right-angle miter",
-      "plain-butt": "Face-aligned butt joint",
       "angled-butt": "Angled butt joint",
       "butt-splice": "Butt splice",
       "finger-corner": "Box corner",
@@ -393,7 +391,11 @@
       "free-sliding-dovetail": "Free sliding dovetail",
       "free-tapered-dovetail": "Free tapered dovetail",
       "grooved-frame": "Board in a grooved frame",
-      "rafter-scallop": "Rafter tail scallop"
+      "rafter-scallop": "Rafter tail scallop",
+      "roundover": "Roundover",
+      "profiled-end": "Profiled corner end",
+      "angled-end-cut": "Angled end cut",
+      "arc-cutout": "Arched cutout"
     },
     "mortiseDrawing": "An offset tenon on 4 × 5 in stock, with end and X-ray plan views showing tenon position, mortise depth, and shoulder position",
     "bridleDrawing": "Centered tongue thickness and the formula for one fork cheek",
@@ -531,7 +533,6 @@
         "drop-in-housing": "One timber's end drops into a square housing cut in the other.",
         "splined-double-butt": "Two timbers butt into opposite sides of a third, joined through it by one spline.",
         "splined-stub-tenons": "The splined double butt with short tenons on each butting timber.",
-        "plain-butt": "One timber's end cut flush against the face of the other, at right angles.",
         "angled-butt": "One timber's end cut flush against the face of the other, at any angle.",
         "butt-splice": "Two timbers in a line, their ends cut square and butted together.",
         "lapped-gooseneck": "A splice whose hooked tongue sits on a lap and drops into a matching socket, so the ends pull together.",
@@ -557,7 +558,6 @@
         "mitered-keyed-lap": "A corner that shows a miter outside, with interlocking laps inside it, locked by a key driven through them.",
         "diagonal-keyed-splice": "A splice whose timbers are halved along the diagonal of the section and lapped, each half ending in a blind stub tenon, with a key across the middle.",
         "splice-lap": "Two timbers in a line, each end cut to half its depth and lapped.",
-        "right-angle-miter": "Two timbers at a right-angled corner, each end cut at 45°.",
         "angled-miter": "Two timbers at any corner, each end cut at half the angle between them.",
         "finger-corner": "Square fingers cut across both ends of a corner, alternating so they interlock.",
         "finger-splice": "Tapered fingers on two ends in a line, glued together lengthwise.",
@@ -571,7 +571,11 @@
         "tongue-and-groove": "Boards edge to edge, a tongue on one edge fitting the groove in the next.",
         "grooved-frame": "Boards set into grooves around the inside of a rectangular frame.",
         "rounded-end": "A timber's end rounded off in one large arc.",
-        "rafter-scallop": "A curved cut under the end of a rafter tail."
+        "rafter-scallop": "A curved cut under the end of a rafter tail.",
+        "roundover": "A timber's edges rounded over to one radius.",
+        "profiled-end": "A corner of a timber's end carved to a profile drawn from arcs and straight lines.",
+        "angled-end-cut": "A timber's end cut off at an angle.",
+        "arc-cutout": "An arch cut into one face of a timber, along its length."
       }
     },
     "detail": {

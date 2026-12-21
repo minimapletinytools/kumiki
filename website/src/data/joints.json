@@ -8,6 +8,7 @@
     "family": "mortise-and-tenon",
     "kind": "main",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_mortise_and_tenon_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L375"
   },
@@ -20,6 +21,7 @@
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_round_mortise_and_tenon_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1231"
   },
@@ -32,6 +34,7 @@
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1429"
   },
@@ -44,6 +47,7 @@
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L66"
   },
@@ -56,6 +60,7 @@
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/mixed/#kumiki.joints.workshop.mixed.cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/mixed/mortise_and_tenon_joints.py#L1288"
   },
@@ -68,6 +73,7 @@
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_simplified_rice_dumping_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/practice_simplified_rice_dumping_joint.py#L19"
   },
@@ -80,6 +86,7 @@
     "family": "tongue-and-fork",
     "kind": "main",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/tongue_and_fork_corner_joint.py#L29"
   },
@@ -92,6 +99,7 @@
     "family": "tongue-and-fork",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/tongue_and_fork_butt_joint.py#L74"
   },
@@ -104,6 +112,10 @@
     "family": "drop-in",
     "kind": "main",
     "arrangement": "butt",
+    "japanese": {
+      "romaji": "Ari otoshi",
+      "kanji": "蟻落し"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_dropin_dovetail_butt_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/dropin_dovetail_butt_joint.py#L65"
   },
@@ -116,6 +128,7 @@
     "family": "drop-in",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_dropin_housed_butt_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/dropin_housed_butt_joint.py#L47"
   },
@@ -128,6 +141,7 @@
     "family": "splined",
     "kind": "main",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_splined_opposing_double_butt_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/splined_opposing_double_butt_joint.py#L62"
   },
@@ -140,20 +154,9 @@
     "family": "splined",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_splined_opposing_double_butt_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/splined_opposing_double_butt_joint.py#L62"
-  },
-  {
-    "id": "plain-butt",
-    "exploded": true,
-    "function": "cut_plain_butt_joint_on_face_aligned_timbers",
-    "signature": "cut_plain_butt_joint_on_face_aligned_timbers(\n    arrangement: ButtJointTimberArrangement,\n) -> Joint",
-    "basic": "cut_basic_plain_butt_joint_on_face_aligned_timbers",
-    "family": "butt",
-    "kind": "main",
-    "arrangement": "butt",
-    "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_plain_butt_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/plain_butt_joint.py#L170"
   },
   {
     "id": "angled-butt",
@@ -162,8 +165,9 @@
     "signature": "cut_plain_butt_joint(\n    arrangement: ButtJointTimberArrangement,\n    relief: Union[None, ButtJointScribeReliefConfig] = ...,\n) -> Joint",
     "basic": "cut_basic_plain_butt_joint",
     "family": "butt",
-    "kind": "variant",
+    "kind": "main",
     "arrangement": "butt",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_plain_butt_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/plain_butt_joint.py#L50"
   },
@@ -176,6 +180,7 @@
     "family": "butt",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plain_butt_splice_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_butt_splice_joint.py#L16"
   },
@@ -188,6 +193,10 @@
     "family": "scarf",
     "kind": "main",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Koshikake kama tsugi",
+      "kanji": "腰掛鎌継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_lapped_gooseneck_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_stub_tenoned_extruded_profile_joints.py#L261"
   },
@@ -200,6 +209,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Koshikake ari tsugi",
+      "kanji": "腰掛蟻継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/lapped_stub_tenoned_extruded_profile_joints.py#L328"
   },
@@ -212,6 +225,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Kanawa tsugi",
+      "kanji": "金輪継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint.py#L23"
   },
@@ -224,6 +241,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Kakushi kanawa tsugi",
+      "kanji": "隠し金輪継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/blind_dadoed_and_rebated_scarf_joint.py#L18"
   },
@@ -236,8 +257,12 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Hakosen tsugi",
+      "kanji": "箱栓継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/l_shaped_dadoed_and_rebated_scarf_joint.py#L272"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/l_shaped_dadoed_and_rebated_scarf_joint.py#L273"
   },
   {
     "id": "daimochi-tsugi",
@@ -248,6 +273,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Daimochi tsugi",
+      "kanji": "台持ち継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/stub_tenoned_scarf_joint.py#L18"
   },
@@ -260,6 +289,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Shiho isuka tsugi",
+      "kanji": "四方いすか継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_face_oblique_scarf_joint.py#L24"
   },
@@ -272,6 +305,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Isuka tsugi",
+      "kanji": "いすか継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/double_faced_halved_oblique_scarf_joint.py#L20"
   },
@@ -284,6 +321,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Shiho kama tsugi",
+      "kanji": "四方鎌継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_sided_gooseneck_splice_joint.py#L23"
   },
@@ -296,6 +337,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Shiho ari tsugi",
+      "kanji": "四方蟻継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/four_sided_dovetail_splice_joint.py#L11"
   },
@@ -308,6 +353,10 @@
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Mechigai tsugi",
+      "kanji": "目違い継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plus_shaped_stub_mortise_and_tenon_splice_joint.py#L15"
   },
@@ -320,6 +369,10 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": {
+      "romaji": "Sumi niho kama tsugi",
+      "kanji": "隅二方鎌継ぎ"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/diagonal_gooseneck_splice_joint.py#L16"
   },
@@ -332,6 +385,7 @@
     "family": "lap",
     "kind": "main",
     "arrangement": "cross",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_plain_cross_lap_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L584"
   },
@@ -344,6 +398,7 @@
     "family": "lap",
     "kind": "variant",
     "arrangement": "cross",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_plain_cross_lap_house_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L644"
   },
@@ -356,6 +411,10 @@
     "family": "nuki",
     "kind": "main",
     "arrangement": "cross",
+    "japanese": {
+      "romaji": "Nuki",
+      "kanji": "貫"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_practice_nuki_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/nuki_joint.py#L68"
   },
@@ -368,6 +427,10 @@
     "family": "nuki",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": {
+      "romaji": "Sage kama",
+      "kanji": "下げ鎌"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_nuki_end_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/wedged_half_dovetail_joint.py#L230"
   },
@@ -380,6 +443,7 @@
     "family": "lap",
     "kind": "variant",
     "arrangement": "cross",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_cross_lap_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L534"
   },
@@ -392,6 +456,10 @@
     "family": "lap",
     "kind": "variant",
     "arrangement": "cross",
+    "japanese": {
+      "romaji": "Watari ago",
+      "kanji": "渡り腮"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/cross/#kumiki.joints.workshop.cross.cut_simple_cog_cross_lap_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/cross/cross_lap_joint.py#L617"
   },
@@ -404,6 +472,7 @@
     "family": "lap",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_plain_corner_lap_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/plain_corner_lap_joint.py#L18"
   },
@@ -416,6 +485,7 @@
     "family": "lap",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_plain_splice_lap_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_splice_lap_joint.py#L15"
   },
@@ -428,6 +498,10 @@
     "family": "miter",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": {
+      "romaji": "Hako aikaki shachi-sen",
+      "kanji": "箱相欠き車知栓仕口"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/mitered_and_keyed_lap_joint.py#L22"
   },
@@ -440,20 +514,9 @@
     "family": "scarf",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/diagonal_keyed_splice_joint.py#L23"
-  },
-  {
-    "id": "right-angle-miter",
-    "exploded": true,
-    "function": "cut_plain_miter_joint_on_face_aligned_timbers",
-    "signature": "cut_plain_miter_joint_on_face_aligned_timbers(\n    arrangement: kumiki.construction.CornerJointTimberArrangement,\n) -> kumiki.timber.Joint",
-    "basic": "cut_basic_plain_miter_joint_on_face_aligned_timbers",
-    "family": "miter",
-    "kind": "main",
-    "arrangement": "corner",
-    "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_plain_miter_joint_on_face_aligned_timbers",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/plain_miter_joint.py#L173"
   },
   {
     "id": "angled-miter",
@@ -462,8 +525,9 @@
     "signature": "cut_plain_miter_joint(\n    arrangement: kumiki.construction.CornerJointTimberArrangement,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_plain_miter_joint",
     "family": "miter",
-    "kind": "variant",
+    "kind": "main",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_plain_miter_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/plain_miter_joint.py#L14"
   },
@@ -476,6 +540,7 @@
     "family": "finger",
     "kind": "main",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_uniform_finger_corner_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/finger_corner_joint.py#L11"
   },
@@ -488,6 +553,7 @@
     "family": "finger",
     "kind": "variant",
     "arrangement": "splice",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_uniform_finger_splice_joint_on_coaxial_matched_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/finger_splice_joint.py#L15"
   },
@@ -500,6 +566,7 @@
     "family": "dovetail",
     "kind": "main",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_dovetail_corner_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L330"
   },
@@ -512,6 +579,7 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_dovetail_corner_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L330"
   },
@@ -524,6 +592,10 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": {
+      "romaji": "Kiguchi ari",
+      "kanji": "木口蟻"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_hammerhead_corner_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L394"
   },
@@ -536,6 +608,10 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "corner",
+    "japanese": {
+      "romaji": "Kama hozo kumi",
+      "kanji": "鎌枘組み"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_gooseneck_corner_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/profiled_corner_joints.py#L440"
   },
@@ -548,6 +624,10 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "butt",
+    "japanese": {
+      "romaji": "Yose ari",
+      "kanji": "寄せ蟻"
+    },
     "api": "https://kumiki.build/docs/reference/joints/workshop/butt/#kumiki.joints.workshop.butt.cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/butt/blind_housed_dovetail_joint.py#L191"
   },
@@ -560,6 +640,7 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "board",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/board/#kumiki.joints.workshop.board.cut_practice_sliding_dovetail_joint_on_orthogonal_boards",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/board/sliding_dovetail_joint.py#L94"
   },
@@ -572,6 +653,7 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "free",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/free/#kumiki.joints.workshop.free.cut_free_dovetail_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/free/free_dovetail_joint.py#L201"
   },
@@ -584,6 +666,7 @@
     "family": "dovetail",
     "kind": "variant",
     "arrangement": "free",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/free/#kumiki.joints.workshop.free.cut_free_dovetail_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/free/free_dovetail_joint.py#L201"
   },
@@ -596,6 +679,7 @@
     "family": "groove",
     "kind": "main",
     "arrangement": "board",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/board/#kumiki.joints.workshop.board.cut_tongue_and_groove_joint",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/board/board_joints.py#L51"
   },
@@ -608,6 +692,7 @@
     "family": "groove",
     "kind": "variant",
     "arrangement": "board",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/board/#kumiki.joints.workshop.board.cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/board/board_joints.py#L289"
   },
@@ -620,6 +705,7 @@
     "family": "decoration",
     "kind": "main",
     "arrangement": "decorative",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_rounded_end_decoration",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L149"
   },
@@ -632,7 +718,60 @@
     "family": "decoration",
     "kind": "variant",
     "arrangement": "decorative",
+    "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_rafter_tail_scallop_corner_end_decoration",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L233"
+  },
+  {
+    "id": "roundover",
+    "exploded": false,
+    "function": "cut_practice_roundover_decoration",
+    "signature": "cut_practice_roundover_decoration(\n    timber: Union[kumiki.timber.Timber, kumiki.timber.Board],\n    edges: List[kumiki.timber_features.TimberEdge],\n    radius: Union[float, int],\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_roundover_decoration",
+    "family": "decoration",
+    "kind": "variant",
+    "arrangement": "decorative",
+    "japanese": null,
+    "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_roundover_decoration",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L122"
+  },
+  {
+    "id": "profiled-end",
+    "exploded": false,
+    "function": "cut_practice_path_extrusion_corner_end_decoration",
+    "signature": "cut_practice_path_extrusion_corner_end_decoration(\n    timber: Union[kumiki.timber.Timber, kumiki.timber.Board],\n    cut_corner: kumiki.timber_features.TimberShortEdge,\n    cut_path: List[kumiki.csg.pathcsg.PathSegment],\n) -> kumiki.timber.Joint",
+    "basic": null,
+    "family": "decoration",
+    "kind": "variant",
+    "arrangement": "decorative",
+    "japanese": null,
+    "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_path_extrusion_corner_end_decoration",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L296"
+  },
+  {
+    "id": "angled-end-cut",
+    "exploded": false,
+    "function": "cut_practice_straight_angled_end_cut_decoration",
+    "signature": "cut_practice_straight_angled_end_cut_decoration(\n    timber: Union[kumiki.timber.Timber, kumiki.timber.Board],\n    front_face: kumiki.timber_features.TimberFace,\n    position_from_end: Union[float, int],\n    angle: Union[float, int] = 0.0,\n    angle_towards_face: Optional[kumiki.timber_features.TimberFace] = None,\n    timber_end: Union[kumiki.timber_features.TimberEnd, kumiki.timber_features.TimberFace] = ...,\n) -> kumiki.timber.Joint",
+    "basic": null,
+    "family": "decoration",
+    "kind": "variant",
+    "arrangement": "decorative",
+    "japanese": null,
+    "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_straight_angled_end_cut_decoration",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L383"
+  },
+  {
+    "id": "arc-cutout",
+    "exploded": false,
+    "function": "cut_practice_circular_arc_cutout_decoration",
+    "signature": "cut_practice_circular_arc_cutout_decoration(\n    timber: Union[kumiki.timber.Timber, kumiki.timber.Board],\n    cut_face: kumiki.timber_features.TimberLongFace,\n    position_from_bottom: Union[float, int],\n    arc_length: Union[float, int],\n    arc_height: Union[float, int],\n) -> kumiki.timber.Joint",
+    "basic": null,
+    "family": "decoration",
+    "kind": "variant",
+    "arrangement": "decorative",
+    "japanese": null,
+    "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_circular_arc_cutout_decoration",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L458"
   }
 ]
