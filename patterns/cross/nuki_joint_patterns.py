@@ -9,10 +9,10 @@ from kumiki import *
 pattern_folders(KUMIKI_PATTERN_FOLDERS)
 
 NUKI = kiwari(
-    wedge_style=kiwari.choice(NukiWedgeStyle, NukiWedgeStyle.DOUBLE),
+    wedge_style=kiwari.choice(NukiWedgeStyle, NukiWedgeStyle.DOUBLE_OVERLAP),
     wedge_small_width=kiwari.length(inches(3, 8), minimum=inches(1, 8), maximum=inches(1)),
     wedge_angle=kiwari.angle(degrees(5), minimum=degrees(1), maximum=degrees(15)),
-    wedge_front_stickout=kiwari.length(inches(1, 2), minimum=0, maximum=inches(1)),
+    wedge_front_stickout=kiwari.length(inches(1, 2), minimum=0, maximum=inches(2)),
     wedge_back_stickout=kiwari.length(inches(1), minimum=0, maximum=inches(3)),
     notch_depth=kiwari.length(inches(3, 8), minimum=0, maximum=inches(3, 8)),
     notch_width=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)),

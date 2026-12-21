@@ -5030,7 +5030,7 @@
         ]
       },
       "relative_path": "cross/nuki_joint_patterns.py",
-      "sha256": "24281c498ac965cd76860aa1e14338faf2a478478c4c9f34236d9c49cb5d6abd",
+      "sha256": "bcc522837a798c42ae7629977be58eb1f980218a310aab8118951cfd186cd395",
       "title": {
         "en": "Nuki joint",
         "ja": "\u8cab"
@@ -9770,7 +9770,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-21T03:09:31.012016+00:00",
+  "generated_at": "2026-12-21T03:43:04.504266+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

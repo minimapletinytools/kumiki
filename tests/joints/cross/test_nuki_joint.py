@@ -29,7 +29,7 @@ def _nuki(direction=None, center=None, size=None):
                          length_direction=direction, width_direction=create_v3(0, 1, 0), ticket="nuki")
 
 
-def _cut(post=None, nuki=None, style=NukiWedgeStyle.DOUBLE, small=1, front=0, back=0, **kwargs):
+def _cut(post=None, nuki=None, style=NukiWedgeStyle.DOUBLE_OVERLAP, small=1, front=0, back=0, **kwargs):
     return cut_practice_nuki_joint_on_plane_aligned_timbers(
         CrossJointTimberArrangement(timber1=post or _post(), timber2=nuki or _nuki()),
         NukiWedgeParameters(wedge_small_width=small, wedge_angle=TAPER, wedge_style=style,
@@ -100,6 +100,40 @@ def test_double_wedge_nuki_joint():
     wedge_escape = joint.jointAccessories["wedge_on_nuki"].assembly_freedom.translations[0]
     assert float(wedge_escape.direction[0]) == pytest.approx(-1)
     assert float(wedge_escape.freed_after) == pytest.approx(7.5)
+
+
+def test_double_no_overlap_wedges_stop_inside_the_post():
+    joint = _cut(style=NukiWedgeStyle.DOUBLE_NO_OVERLAP, notch_depth=1, front=2, back=scalar(3, 2))
+    assert set(joint.jointAccessories) == {"wedge_from_nuki_bottom_side", "wedge_from_nuki_top_side"}
+
+    # The gap is wedge_small_width: the mortise runs from z=18 to z=23. Each wedge is 1 thick at
+    # the post's face, 2/3 at its tip 2 inside, and 5/4 at its back 3/2 outside.
+    for side, name in [(1, "wedge_from_nuki_bottom_side"), (-1, "wedge_from_nuki_top_side")]:
+        for (x, z), expected in [
+            ((-2.9, 22.9), [name]),
+            ((-1.1, 22.6), [name]),
+            ((-1.1, 22.8), []),      # over the wedge's slope
+            ((-0.9, 22.1), []),      # past its tip
+            ((-4.4, 23.2), [name]),  # thicker than the gap outside the post
+            ((-4.6, 22.5), []),
+            ((0, 23.1), ["post"]),
+        ]:
+            assert _occupants(joint, create_v3(side * x, 0, z)) == expected, (side, x, z)
+
+    for x, y, z in _grid():
+        assert len(_occupants(joint, create_v3(x, y, z))) <= 1, (x, y, z)
+
+    escape = joint.jointAccessories["wedge_from_nuki_bottom_side"].assembly_freedom.translations[0]
+    assert float(escape.direction[0]) == pytest.approx(-1)
+    assert float(escape.freed_after) == pytest.approx(3.5)
+
+
+def test_double_no_overlap_wedges_must_not_meet():
+    _cut(style=NukiWedgeStyle.DOUBLE_NO_OVERLAP, front=3)
+    with pytest.raises(AssertionError, match="not to overlap"):
+        _cut(style=NukiWedgeStyle.DOUBLE_NO_OVERLAP, front=scalar(7, 2))
+    with pytest.raises(AssertionError, match="wedge gap, wedge_small_width"):
+        _cut(style=NukiWedgeStyle.DOUBLE_NO_OVERLAP, small=scalar(1, 2), front=1, notch_depth=scalar(3, 4))
 
 
 @pytest.mark.parametrize("style,side", [
