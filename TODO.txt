@@ -1,46 +1,21 @@
 
-::12/20/2026 promo tools
-
-we want a set of internal content creatino tools that amke it easy to do the following:
-
-- draw measurements and labels showing how the joint is parameterized 
-- generate descriptions explaining how the joint works and where it's used (descriptions should be generated from notes that will be added to the joint doc strings)
-- show exploded and assembled views and scrub the timeline between them (as an animation)
-- render with multiple different parameters (as an animation)
-- render for many different camera angles (as an animation)
-
-A few simple user stories
-
-- create a short of the kanawa tsugi joint, starting with the joint assembled, and then animating it to dissamble, following by a 360 rotate, followed by the joint reassembling. The description says "the kanawa tsugi joint is a super stronng general purpose splice joint often found on longer horizontal members in japanese carpentry, it resists loads in all directions but is strongest when placed so that the scarf cut is horizontal"
-
-- create a still showing several different varations of the mortise and tenon joint
-
-- create a short of the keyed miter joint as the size of the timbers grow and the numbers of fingers increase
-
-- create a short of a parametric structure where the number of supporting members increase as the size of thes tructure increases.
-
-A few more complex user stories that will require human guidance but the tooling should support it
-- create a short for the kanawa tsugi joint, starting like above, but then continues with the joint being used in a horozontal beam, and then the beam assembles onto 2 vertical posts, then the rest of the structure fades in coming together around that.
 
 
 ::12/20/2026 kumiki reddit japanesewoodworking post
 
-We're finally ready share what we've been working on for the last 2 years--kumiki is a programmatic CAD tool tailor made for woodworking and timber framing.
+After 2 fun years of development, I'm finally ready to share--kumiki is a programmatic CAD tool tailor made for woodworking and timber framing.
 
-*How does it work?* The easiest way to get started is to give it a try. The app can run in the browser and there is a built-in code editor and agent you can use. For example, you could ask it to "build me sturdy chair using the fanciest joints you got!" (of course, you can and should give much more precise prompts than this). I've made several tutorial videos as well if you prefer step by step guidance. The app ships with 100+ patterns and examples to help you show you what's possible and spark your imagination. 
+*How does it work?* The easiest way to get started is to give it a try. kumiki can run in the browser and there is a built-in agent you can use. For example, you could ask it to "build me sturdy chair using the fanciest joints you got!" Of course, you can and should give much more precise prompts than this. I've made several tutorial videos as well if you prefer step by step guidance. https://www.youtube.com/playlist?list=PLWKU1B561fyM 
 
 You can even share your designs as browser viewable links. For example here is the all joinery coffee table example in the image. 
 
-You can play around with these designs too. For eaxmple ask the agent to "change all the splice joints on the legs to taikaku no kagitsuki tsugi" or you might ask the agent to "replace the frame below to the table top to join with the legs with a 3-way rice dumpling joint"
+You can play around with these designs too. For eaxmple ask the agent to "change all the splice joints on the legs to taikaku no kagitsuki tsugi" or you might ask the agent to "replace the frame below to the table top to join with the legs with a 3-way rice dumpling joint". Other patterns and examples are in "Patterns" and "Example Frames" section in the left. But you should really just make your own designs and share them here :). You can also find drawings of every joint kumiki supports here https://kumiki.build/joints/
 
-Other patterns and examples are in "Patterns" and "Example Frames" section in the left.
-But you should really just make your own designs and share them here :).
+BTW the built-in code editor and agent are really there to bring the barrier of entry down as low as possible. It uses a fast and cheap AI model that does... pretty OK! But you'll get much much better results if you bring your own agent like claude or codex. The new models are painfully good and can even do things like create plans and make you entirely custom joints. You currently get $1 in tokens if you sign in. It's plenty enough to make a project or two!
 
-BTW the built-in code editor and agent are really there to bring the barrier of entry down as low as possible. It uses a fast and cheap model that does... pretty well! But you'll get much much better results if you bring your own agent like claude or chatgpt. The new models are painfull good and can do things like make you entirely custom joints. You currently get $1 in tokens if you sign in. It's plenty enough to make a project or 2. You can not buy more tokens from me at this moment.
+*What is programmatic CAD?* Traditional computer aided design (CAD) let designers build precise 3d models of their ideas using a series of clicks and key presses. While visual and intuitive, its severely limited in repeated operations and parameteric designs. Instead, programmatic CAD treats designs as outputs of *programs* and written as code. Coding is not just accessible with AI, but also the most efficient and original "agent native" tool. Of course, "trad coding" your designs will always be supported and celebrated in kumiki--while slower, it's fun and will inform the way you think about your work--like choosing hand tools over power tools. 
 
-*What is programmatic CAD?* Traditional computer aided design (CAD) let designers build precise 3d models of their ideas using a series of clicks and key presses. While visual and intuitive, its severely limited in repeated operations and parameteric designs. Instead, programmatic CAD treats designs as outputs of *programs* and written as code. Coding is not just accessible with AI, but also the most efficient and original "agent native" tool. Of course, "trad coding" your designs will always be supported and celebrated in kumiki--while slower, it's fun and will inform the way you think about your work--perhaps not so different than choosing hand tools over power tools. 
-
-*How is it tailor made for woodworking and timber framing?* In a general purpose CAD program, a primitive common primitive might be a cube, and a tool might be an extrusion. In kumiki, the primitives are boards and timbers, and the tools are joints. Built directly into this are all the familiar practices in carpentry--such as marking to the perfect timber within, center scribe lines, or offsetting draw bores. 
+*How is it tailor made for woodworking and timber framing?* In a general purpose CAD program, a common shape primitive might be a cube, and a tool might be an extrusion. In kumiki, the primitives are boards and timbers, and the tools are joints. Built directly into this are all the familiar practices in carpentry--such as marking to the perfect timber within, center scribe lines, or offsetting draw bores. You could certainly do it all in apps like sketchup and blender, but it'll be easier and better with kumiki!
 
 Like many others, I went headfirst into Japanese carpentry during the pandemic. I've also been designing games and software with some intensity for decades. kumiki is the combined inspiration of these interests. I hope you enjoy using it as much as I enjoy making it. Kumiki is free and open source! 
 
@@ -87,6 +62,7 @@ same as above but uses board joint configuration (cut_pracitce_blind_housed_dove
 
 -----
 
+DONE 
 tasuki gake watari ago
 cross-lap joint with mitered notch (alternative name on the pattern but not an alias, do we support multiple names on patterns?)
 cut_practice_cross_lap_joint_with_X_shaped_notch_on_face_aligned_timbers
@@ -111,12 +87,13 @@ hammer_large_width
 hammer_small_width
 hammer_head_length (includes the 45 degree taper down to small width)
 
-
 kama hozo kumi
 half-blind gooseneck mortise and tenon jointn
 
 
 dovetail corner joint can go into this file too
+
+add cut_single_* variations of each of these joints which take just the sizing struct and a lateral_offset (from center) argument. the basic variant should acutaly just call the single variant, but the basic variant does not say singel in it.
 
 -------
 
@@ -129,7 +106,8 @@ tenon_width
 tongue_and_groove_size  (based on the front face width of the tenon timber)
 
 
---
++
+
 fan_shaped_mortise_and_tenon
 use same position parameters as nthe regular morties and tenon joint
 
@@ -161,6 +139,8 @@ hammer_large_width
 hammer_small_width
 hammer_depth
 the hammer always tapers down to the short width at 45 degrees
+
+insert can be a CSG extrusion accesory
 
 ------
 
@@ -440,15 +420,12 @@ In part 2 of this video, I'll make this same pair of sawhorses using design I ma
 
 :: TODO
 
--video generation and erndering researech
-
--agent fixes
+DONE-video generation and erndering researech
+DONE/IGNORE-agent fixes
   -multi chat is broken, clikcing histroy shows history but clicking on them does'nt allowy o uto switch to that agent
   -add an icon to archive old chats and a green dot icon to indicate a chat session is active in the history panel
   -can agents know what frames other agents are working on so they can collaborate properly? how do other agenta pps do this?
-
-
--can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
+DONE-can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
   -do this after generating the next round of joint docs
 
 
@@ -2671,6 +2648,28 @@ IGNORE- you need a better system for determining timber orientation after each t
 
 :: ARCHIVE
 
+::12/20/2026 promo tools
+
+we want a set of internal content creatino tools that amke it easy to do the following:
+
+- draw measurements and labels showing how the joint is parameterized 
+- generate descriptions explaining how the joint works and where it's used (descriptions should be generated from notes that will be added to the joint doc strings)
+- show exploded and assembled views and scrub the timeline between them (as an animation)
+- render with multiple different parameters (as an animation)
+- render for many different camera angles (as an animation)
+
+A few simple user stories
+
+- create a short of the kanawa tsugi joint, starting with the joint assembled, and then animating it to dissamble, following by a 360 rotate, followed by the joint reassembling. The description says "the kanawa tsugi joint is a super stronng general purpose splice joint often found on longer horizontal members in japanese carpentry, it resists loads in all directions but is strongest when placed so that the scarf cut is horizontal"
+
+- create a still showing several different varations of the mortise and tenon joint
+
+- create a short of the keyed miter joint as the size of the timbers grow and the numbers of fingers increase
+
+- create a short of a parametric structure where the number of supporting members increase as the size of thes tructure increases.
+
+A few more complex user stories that will require human guidance but the tooling should support it
+- create a short for the kanawa tsugi joint, starting like above, but then continues with the joint being used in a horozontal beam, and then the beam assembles onto 2 vertical posts, then the rest of the structure fades in coming together around that.
 
 
 :: 12/17/2026 keyed sliding dovetail joint

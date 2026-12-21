@@ -627,7 +627,7 @@ def round_plane_aligned(k: Optional[Kiwari] = None) -> Joint:
 
 
 TUSKED = kiwari(
-    width=kiwari.length(inches(2), minimum=inches(1, 4)),
+    width=kiwari.length(inches(3), minimum=inches(1, 4)),
     height=kiwari.length(inches(2), minimum=inches(1, 4)),
     stickout=kiwari.length(inches(3), minimum=inches(2)),
     opposite_inset=kiwari.length(scalar(0), minimum=scalar(0)),
