@@ -33,9 +33,14 @@ segments=[
 | `opacity` | by glob of a timber's ticket path, 0 hidden to 1 |
 | `caption` | text on the picture from this segment on; `""` removes it |
 
-- Each assembly step starts and stops smoothly by itself (`Shot.assembly_ease`), so give an
-  assembly segment `ease="linear"`. To time a stage by itself, give it its own segment ending
-  `after` it, as `shots/double_sawhorse_workbench.py` does; going back together, the stage before.
+- Each assembly step snaps to its place and then waits (`Shot.assembly_ease`, "snap", and
+  `assembly_pause`, the part of a step's time spent waiting), so give an assembly segment
+  `ease="linear"`. To time a stage by itself, give it its own segment ending `after` it, as
+  `shots/double_sawhorse_workbench.py` does; going back together, the stage before.
+- The shots put no text on the picture: it is added afterwards. A shot's `title` and `description`
+  go in `<name>.txt` beside the video for that. A `caption` still draws text at the top if wanted.
+- The subject sits a little above the middle (`Shot.lift`): what shows a short covers the bottom
+  of it.
 - A frame with its own assembly plan (`with_assembly_beta`) is taken apart by it; any other by a
   proposed plan.
 - A whole-number param steps through whole numbers. Edges jump when a count changes: that is
