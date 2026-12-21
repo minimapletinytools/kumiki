@@ -6,6 +6,8 @@ from typing import Callable, Mapping, Sequence
 EASES = {
     "linear": lambda t: t,
     "smooth": lambda t: t * t * (3 - 2 * t),
+    # Off quickly and stopped quickly.
+    "snap": lambda t: 8 * t ** 4 if t < 0.5 else 1 - 8 * (1 - t) ** 4,
 }
 
 
@@ -81,7 +83,9 @@ class Shot:
     """A short: what to build and what happens to it.
 
     `build` is called with `params` as keyword arguments and returns a Frame or a Joint. Each step
-    of the assembly starts and stops by `assembly_ease`, whatever the segments' own. `toward` is
+    of the assembly moves by `assembly_ease`, whatever the segments' own, then waits for
+    `assembly_pause` of its time. `lift` is how far above the picture's middle the subject sits, as
+    a part of the picture's height: what shows a short has things along the bottom. `toward` is
     the direction from the subject to the camera at the start. `frame_on` is "joint", where the
     members meet, or "everything". `gap` is how far past free a leaving member goes, in timber
     depths. `description` is the text to post with the short.
@@ -94,7 +98,9 @@ class Shot:
     toward: tuple = (-1, -1, 1)
     frame_on: str = "joint"
     gap: float = 0.8
-    assembly_ease: str = "smooth"
+    assembly_ease: str = "snap"
+    assembly_pause: float = 0.35
+    lift: float = 0.07
     size: tuple = (1080, 1920)
     fps: int = 60
     style: str = "indigo"

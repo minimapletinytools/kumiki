@@ -46,7 +46,8 @@ def _write(svg, path):
 
 def _stage(shot: Shot, states, style, size):
     return Stage(shot.build, states, toward=shot.toward, frame_on=shot.frame_on, gap=shot.gap,
-                 size=size or shot.size, style=style or shot.style, assembly_ease=shot.assembly_ease)
+                 size=size or shot.size, style=style or shot.style, assembly_ease=shot.assembly_ease,
+                 assembly_pause=shot.assembly_pause, lift=shot.lift)
 
 
 def _staged(shot: Shot):

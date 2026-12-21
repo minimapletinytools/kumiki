@@ -112,3 +112,13 @@ def test_the_frame_the_app_opens_is_valid_python():
     source = FRAME_FILE.format(name="kanawa_tsugi", root="/a 'quoted' root", params="/tmp/params.json")
     compile(source, "shot_frame.py", "exec")
     assert "from tools.shorts.shots.kanawa_tsugi import SHOT" in source
+
+
+def test_a_step_waits_at_its_end():
+    joint = basic.example_basic_mortise_and_tenon_joint()
+    plain, paused = Subject(joint, gap=0.8), Subject(joint, gap=0.8, pause=0.5)
+    key = plain.steps[0].movements[0].member_key
+    step = 1 / len(plain.steps)
+    assert np.allclose(paused.placements(step / 2)[key][1], plain.placements(step)[key][1])
+    assert np.allclose(paused.placements(step * 0.9)[key][1], plain.placements(step)[key][1])
+    assert np.allclose(paused.placements(step / 4)[key][1], plain.placements(step / 2)[key][1])

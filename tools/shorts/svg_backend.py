@@ -19,6 +19,9 @@ from tools.render_joint_catalog import box_of, corners_of, depth, joint_box, mem
 from .shot import EASES, State
 
 FONT = "Helvetica Neue, Helvetica, Arial, sans-serif"
+# A shot's caption: its first line's baseline, as a part of the picture's height, and its size, of the width.
+CAPTION_TOP = 0.13
+CAPTION_SIZE = 1 / 15
 # The subject's bounding sphere fills this much of the picture's shorter side.
 FILL = 0.9
 
@@ -26,14 +29,14 @@ FILL = 0.9
 class Subject:
     """A built frame: its members and the steps that take it apart."""
 
-    def __init__(self, built, gap, ease="linear"):
+    def __init__(self, built, gap, ease="linear", pause=0.0):
         frame = built if isinstance(built, Frame) else Frame.from_joints([built])
         self.frame = frame if frame.assembly is not None else frame.with_assembly_beta()
         self.parts = list(members(self.frame))
         solution = solve_frame_assembly(self.frame)
         self.steps = solution.steps if solution else ()
         self.gap = gap * depth(self.frame)
-        self.ease = EASES[ease]
+        self.ease, self.pause = EASES[ease], pause
         self._solids = {key: DrawingSolid(root, placement) for key, _, root, placement in self.parts}
 
     def placements(self, assembly):
@@ -42,7 +45,7 @@ class Subject:
                   for key, _, _, placement in self.parts}
         scrub = min(max(assembly, 0), 1) * len(self.steps)
         for index, step in enumerate(self.steps):
-            fraction = self.ease(min(max(scrub - index, 0), 1))
+            fraction = self.ease(min(max(scrub - index, 0) / (1 - self.pause), 1))
             if fraction <= 0:
                 break
             for move in step.movements:
@@ -109,9 +112,10 @@ def view_axes(toward, azimuth=0.0, elevation=0.0):
 class Stage:
     """Draws the states of one subject from one fixed framing."""
 
-    def __init__(self, build, states, *, toward, frame_on, gap, size, style, assembly_ease="linear"):
+    def __init__(self, build, states, *, toward, frame_on, gap, size, style, assembly_ease="linear", assembly_pause=0.0,
+                 lift=0.0):
         self.build, self.toward, self.frame_on, self.gap = build, toward, frame_on, gap
-        self.assembly_ease = assembly_ease
+        self.assembly_ease, self.assembly_pause, self.lift = assembly_ease, assembly_pause, lift
         # Wobbled lines take ten times as long to rasterize, and shimmer when they move.
         self.size, self.style = size, replace(STYLES[style], wobble=0)
         self._subjects = {}
@@ -122,7 +126,7 @@ class Stage:
     def subject(self, params):
         key = tuple(sorted(params.items()))
         if key not in self._subjects:
-            self._subjects = {key: Subject(self.build(**params), self.gap, self.assembly_ease)}
+            self._subjects = {key: Subject(self.build(**params), self.gap, self.assembly_ease, self.assembly_pause)}
         return self._subjects[key]
 
     def draw(self, state: State):
@@ -130,18 +134,19 @@ class Stage:
         width, height = self.size
         _, right, up = view_axes(self.toward, state.azimuth, state.elevation)
         across = 2 * self.radius / FILL / state.zoom * max(1, width / height)
-        camera = dict(center=self.center, right=right, up=up, width=across, height=across * height / width)
+        tall = across * height / width
+        camera = dict(center=self.center - up * self.lift * tall, right=right, up=up, width=across, height=tall)
         subject = self.subject(state.params)
         svg = render_view(subject.solids(state.assembly), set(), camera, width, height,
                           appearances=subject.appearances(state.opacity), style=self.style)
         if state.caption:
-            caption(svg, state.caption, width, height * 0.8, self.style)
+            caption(svg, state.caption, width, height * CAPTION_TOP, self.style)
         return svg
 
 
 def caption(svg, text, width, top, style, size=None):
     """Write `text` centred across the picture, wrapped, its first line's baseline at `top`."""
-    size = size or width / 22
+    size = size or width * CAPTION_SIZE
     lines = textwrap.wrap(text, int(width * 0.86 / (size * 0.5)))
     element = ET.SubElement(svg, "text", {
         "font-family": FONT, "font-size": f"{size:.1f}", "fill": style.ink, "text-anchor": "middle",
