@@ -129,7 +129,7 @@ class SingleHammerheadSizeParameter:
     hammer_small_width: width of the neck, from the shoulder to the head
     hammer_head_length: length of the head, including the 45 degree taper from the neck out to
         `hammer_large_width`
-    hammer_total_length: how far the hammerhead reaches into timber2, neck and head together.
+    hammer_total_length: total length of the hammer head, neck and head together.
         Less than timber2's thickness makes it half blind.
     hammer_depth: how far the hammerhead is cut along timber2 from timber2's end face. None runs
         the whole way through timber1; less leaves it hidden from the inside of the corner.
@@ -151,8 +151,8 @@ class SingleGooseneckSizeParameter:
     ________|  |________   }gooseneck_length
              ^ gooseneck_small_width
 
-    gooseneck_length: how far the gooseneck reaches into timber2, neck and head together. Less
-        than timber2's thickness makes it half blind.
+    gooseneck_length: total length of the gooseneck, neck and head together.
+        Less than timber2's thickness makes it half blind.
     gooseneck_small_width: width of the neck, and of the head's tip
     gooseneck_large_width: width of the head where it steps out from the neck
     gooseneck_head_length: length of the head, back from the tip
