@@ -455,6 +455,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         // (either from a completed refresh, or immediately from cache on a
         // panel reopen) -- no need to request it here.
 
+        // The host holds what it posts until this arrives (viewer.js holdMessagesUntilListening).
         this.emitViewerLog('viewer-ready', {});
     }
 

@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Fixed
+- A frame built before its view had started listening could leave the view empty: what Kigumi sends a view is now held
+  until the view says it is ready.
+
 ## [kigumi 0.9.23] - 2026-12-22
 
 ### kigumi
