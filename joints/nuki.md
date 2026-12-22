@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_practice_nuki_joint_on_plane_aligned_timbers
+  - cut_basic_practice_nuki_joint_on_plane_aligned_timbers
 names:
   ja: [{romanized: Nuki, native: 貫}]
   en: [Nuki joint, through rail]

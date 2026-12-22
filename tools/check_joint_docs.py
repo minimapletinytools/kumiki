@@ -53,6 +53,9 @@ def check():
         problems.append(f"{missing}: no fact sheet joints/{missing}.md")
     for extra in sorted(sheets - set(entries)):
         notes.append(f"{extra}: fact sheet of a joint with no page (not in ENTRIES)")
+    for joint_id in sorted(set(entries) & sheets):
+        if entries[joint_id].function not in (joint_sheets.read_sheet(joint_id)[0].get("methods") or []):
+            problems.append(f"{joint_id}: its sheet's methods don't list {entries[joint_id].function}, the function on its page")
     problems.extend(joint_sheets.check())
     if not joint_sheets.INDEX.exists() or joint_sheets.INDEX.read_text() != joint_sheets.index():
         problems.append("joints/INDEX.md is out of date; run python -m tools.joint_sheets")

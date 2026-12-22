@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers
+  - cut_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers
+  - cut_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers
+  - cut_basic_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers
+  - cut_basic_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers
+  - cut_basic_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers
 names:
   ja: [{romanized: Yose ari, native: 寄せ蟻}, {romanized: yose-ari hozo}]
   en: [Blind housed dovetail]

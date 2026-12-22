@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_lapped_gooseneck_joint_on_aligned_timbers
+  - cut_腰掛鎌継ぎ_on_aligned_timbers
+  - cut_koshikake_kama_tsugi_on_aligned_timbers
+  - cut_basic_lapped_gooseneck_joint_on_aligned_timbers
+  - cut_basic_腰掛鎌継ぎ_on_aligned_timbers
+  - cut_basic_koshikake_kama_tsugi_on_aligned_timbers
 names:
   ja: [{romanized: Koshikake kama tsugi, native: 腰掛鎌継ぎ}, {romanized: Koshikake mechigai kama tsugi}]
   en: [Lapped gooseneck splice, half-lap gooseneck splice]

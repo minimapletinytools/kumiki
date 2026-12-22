@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_cross_lap_house_joint
+  - cut_basic_plain_cross_lap_house_joint
 names:
   en: [housed crossing]
   ja: [{romanized: ōire}]

@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+  - cut_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers
+  - cut_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers
+  - cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+  - cut_basic_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers
+  - cut_basic_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers
 names:
   ja: [{romanized: Sumi niho kama tsugi, native: 隅二方鎌継ぎ}]
   en: [Diagonal gooseneck splice]

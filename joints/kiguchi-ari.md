@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_hammerhead_corner_joint
+  - cut_practice_木口蟻_joint
+  - cut_practice_kiguchi_ari_joint
+  - cut_basic_practice_hammerhead_corner_joint
+  - cut_basic_practice_木口蟻_joint
+  - cut_basic_practice_kiguchi_ari_joint
 names:
   ja: [{romanized: Kiguchi ari, native: 木口蟻}]
   en: [Hammerhead corner, half-blind hammerhead mortise and tenon]

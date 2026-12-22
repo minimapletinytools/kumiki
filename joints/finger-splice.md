@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_uniform_finger_splice_joint_on_coaxial_matched_timbers
+  - cut_basic_finger_splice_joint
 names:
   en: [finger joint]
 tags: []

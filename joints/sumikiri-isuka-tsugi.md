@@ -1,4 +1,5 @@
 ---
+methods: []
 names:
   ja: [{romanized: Sumikiri isuka tsugi, native: 隅切りいすか継ぎ}]
 tags: [japanese]

@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_corner_lap_joint_on_plane_aligned_timbers
+  - cut_basic_plain_corner_lap_joint_on_plane_aligned_timbers
 names:
   en: [end lap, half lap corner]
   ja: [{romanized: sumi ai-gaki}]

@@ -1,4 +1,6 @@
 ---
+methods:
+  - cut_mortise_and_tenon_joint
 names:
   en: [blind tenon, stub tenon]
   ja: [{romanized: hozo-sashi}]

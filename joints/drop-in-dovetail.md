@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_dropin_dovetail_butt_joint_on_face_aligned_timbers
+  - cut_蟻落し_joint_on_face_aligned_timbers
+  - cut_ari_otoshi_joint_on_face_aligned_timbers
+  - cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers
+  - cut_basic_蟻落し_joint_on_face_aligned_timbers
+  - cut_basic_ari_otoshi_joint_on_face_aligned_timbers
 names:
   ja: [{romanized: Ari otoshi, native: 蟻落し}]
   en: [Drop-in dovetail, dovetail housing]

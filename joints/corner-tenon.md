@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers
+  - cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers
 names:
   ja: [{romanized: sumi hozo-sashi}]
 tags: []

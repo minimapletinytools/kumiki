@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers
+  - cut_basic_tongue_and_fork_corner_joint_on_plane_aligned_timbers
 names:
   en: [bridle joint, open mortise and tenon]
   ja: [{romanized: sanmai-hozo}]

@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_splice_lap_joint_on_aligned_timbers
+  - cut_basic_plain_splice_lap_joint_on_aligned_timbers
 names:
   en: [half lap splice]
   ja: [{romanized: ai-gaki tsugi}]

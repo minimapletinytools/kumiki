@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers
+  - cut_practice_四方蟻継ぎ_on_coaxial_matched_timbers
+  - cut_practice_shiho_ari_tsugi_on_coaxial_matched_timbers
+  - cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers
+  - cut_basic_practice_四方蟻継ぎ_on_coaxial_matched_timbers
+  - cut_basic_practice_shiho_ari_tsugi_on_coaxial_matched_timbers
 names:
   ja: [{romanized: Shiho ari tsugi, native: 四方蟻継ぎ}]
   en: [Four-sided dovetail splice]

@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_dovetail_corner_joint
+  - cut_basic_dovetail_corner_joint
 names:
   en: [through dovetail]
   ja: [{romanized: tōshi ari-gumi}]

@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_gooseneck_corner_joint
+  - cut_practice_鎌枘組み_joint
+  - cut_practice_kama_hozo_kumi_joint
+  - cut_basic_practice_gooseneck_corner_joint
+  - cut_basic_practice_鎌枘組み_joint
+  - cut_basic_practice_kama_hozo_kumi_joint
 names:
   ja: [{romanized: Kama hozo kumi, native: 鎌枘組み}]
   en: [Gooseneck corner, half-blind gooseneck mortise and tenon]

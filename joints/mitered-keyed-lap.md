@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+  - cut_箱相欠き車知栓仕口_joint_on_plane_aligned_timbers
+  - cut_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers
+  - cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers
+  - cut_basic_箱相欠き車知栓仕口_joint_on_plane_aligned_timbers
+  - cut_basic_hako_aikaki_shachi_sen_shiguchi_joint_on_plane_aligned_timbers
 names:
   ja: [{romanized: Hako aikaki shachi-sen, native: 箱相欠き車知栓仕口}]
   en: [Mitered and keyed corner lap]

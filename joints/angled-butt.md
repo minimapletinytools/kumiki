@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_butt_joint
+  - cut_basic_plain_butt_joint
 names: {}
 tags: []
 common_usages: []

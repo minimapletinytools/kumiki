@@ -1,4 +1,8 @@
 ---
+methods:
+  - cut_practice_simplified_rice_dumping_joint
+  - cut_简化粽角榫
+  - cut_basic_practice_simplified_rice_dumping_joint
 names:
   zh: [{romanized: Zongjiao sun, native: 粽角榫}]
   en: [Rice dumpling joint, three-way miter]

@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers
+  - cut_practice_台持ち継ぎ_on_aligned_timbers
+  - cut_practice_daimochi_tsugi_on_aligned_timbers
+  - cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers
+  - cut_basic_practice_台持ち継ぎ_on_aligned_timbers
+  - cut_basic_practice_daimochi_tsugi_on_aligned_timbers
 names:
   ja: [{romanized: Daimochi tsugi, native: 台持ち継ぎ}]
   en: [Stub tenoned scarf]

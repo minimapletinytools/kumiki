@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_practice_sliding_dovetail_joint_on_orthogonal_boards
+  - cut_basic_practice_sliding_dovetail_joint_on_orthogonal_boards
 names:
   ja: [{romanized: okuri-ari}]
 tags: []

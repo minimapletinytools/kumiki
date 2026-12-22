@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_cross_lap_joint
+  - cut_basic_plain_cross_lap_joint
 names:
   en: [halved joint, halving]
   ja: [{romanized: ai-gaki}]

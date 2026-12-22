@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_dovetail_corner_joint
+  - cut_basic_dovetail_corner_joint
 names:
   en: [half-blind dovetail, lapped dovetail]
   ja: [{romanized: tsutsumi ari-gumi}]

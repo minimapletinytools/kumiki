@@ -1,4 +1,5 @@
 ---
+methods: []
 names:
   ja: [{romanized: Okkake daisen tsugi, native: 追掛け大栓継ぎ}]
 tags: [japanese]

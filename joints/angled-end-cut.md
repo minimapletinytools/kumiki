@@ -1,4 +1,6 @@
 ---
+methods:
+  - cut_practice_straight_angled_end_cut_decoration
 names:
   en: [bevelled end, raked end, plumb cut]
 tags: []

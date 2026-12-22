@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+  - cut_practice_いすか継ぎ_on_coaxial_matched_timbers
+  - cut_practice_isuka_tsugi_on_coaxial_matched_timbers
+  - cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers
+  - cut_basic_practice_いすか継ぎ_on_coaxial_matched_timbers
+  - cut_basic_practice_isuka_tsugi_on_coaxial_matched_timbers
 names:
   ja: [{romanized: Isuka tsugi, native: いすか継ぎ}]
   en: [Double-faced halved oblique scarf, crossbill splice]

@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_butt_splice_joint_on_aligned_timbers
+  - cut_basic_plain_butt_splice_joint_on_aligned_timbers
 names:
   ja: [{romanized: tsukitsuke-tsugi}]
 tags: []

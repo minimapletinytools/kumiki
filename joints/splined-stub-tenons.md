@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_splined_opposing_double_butt_joint_on_face_aligned_timbers
+  - cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers_with_stubby_tenons
 names:
   en: [yatoi-hozo with stub tenons]
 tags: []

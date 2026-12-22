@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers
+  - cut_basic_tongue_and_fork_butt_joint_on_plane_aligned_timbers
 names:
   en: [T-bridle joint]
 tags: []

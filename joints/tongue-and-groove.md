@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_tongue_and_groove_joint
+  - cut_basic_tongue_and_groove_joint
 names:
   en: [T&G]
   ja: [{romanized: hon-zane}]

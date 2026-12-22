@@ -1,4 +1,8 @@
 ---
+methods:
+  - cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbers
+  - cut_practice_対角の鍵付き継ぎ_on_aligned_timbers
+  - cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers
 names:
   ja: [{romanized: Hako tsugi}]
 tags: []

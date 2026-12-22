@@ -1,4 +1,8 @@
 ---
+methods:
+  - cut_uniform_finger_corner_joint
+  - cut_box_corner_joint
+  - cut_basic_finger_corner_joint
 names:
   en: [box joint, finger joint]
   ja: [{romanized: arare-gumi}]

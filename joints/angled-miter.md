@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_plain_miter_joint
+  - cut_basic_plain_miter_joint
 names:
   en: [miter joint]
   ja: [{romanized: tome}]

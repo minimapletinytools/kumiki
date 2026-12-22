@@ -11,7 +11,7 @@ Other places take what they share from here: the website's joints page, the per-
 social media posts, and a docstring's line on where a joint is used. A place may say something of
 its own instead. Not kept here, each having its own home:
 
-- a function's signature and arguments: its docstring;
+- a function's signature and arguments: its docstring (`methods` says which functions);
 - a joint's display name and one-line description on the website: `website/src/i18n/`;
 - its arrangement, family and kind: its `Entry` in `tools/render_joint_catalog.py`;
 - how a picture is drawn: the drawing functions' docstrings in `tools/render_joint_docs.py` and
@@ -31,6 +31,9 @@ romanized (`Kanawa tsugi`, not `Mortised rabbeted oblique scarf`). Every other n
 
 ```yaml
 ---
+methods:                     # the kumiki functions that cut this joint
+  - cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+  - cut_kanawa_tsugi_on_aligned_timbers
 names:                       # other names, by language code, most used first
   ja: [{romanized: Kanawa tsugi, native: 金輪継ぎ}]
   en: [Kanawa-tsugi scarf, mortised rabbeted oblique scarf]
@@ -47,6 +50,9 @@ related: [kakushi-kanawa-tsugi]        # ids of variants and related joints
 ---
 ```
 
+- **methods**: the joint's functions in `kumiki/joints`, by name: the main one first, then its
+  aliases, then its `basic` function and that one's aliases. Empty when the joint isn't in kumiki.
+  What a function takes is in its docstring, not here.
 - **names**: any language, any number of names. A name in Latin script is plain text; a name in
   another script is `{romanized, native}`, `native` left out when it isn't known. The joints page
   shows the first `ja` name of a joint tagged `japanese`.

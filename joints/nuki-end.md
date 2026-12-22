@@ -1,4 +1,17 @@
 ---
+methods:
+  - cut_nuki_end_joint_on_face_aligned_timbers
+  - cut_下げ鎌_joint_on_face_aligned_timbers
+  - cut_sage_kama_joint_on_face_aligned_timbers
+  - cut_落とし鎌_joint_on_face_aligned_timbers
+  - cut_otoshi_kama_joint_on_face_aligned_timbers
+  - cut_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers
+  - cut_basic_nuki_end_joint_on_face_aligned_timbers
+  - cut_basic_下げ鎌_joint_on_face_aligned_timbers
+  - cut_basic_sage_kama_joint_on_face_aligned_timbers
+  - cut_basic_落とし鎌_joint_on_face_aligned_timbers
+  - cut_basic_otoshi_kama_joint_on_face_aligned_timbers
+  - cut_basic_half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers
 names:
   ja: [{romanized: Sage kama, native: 下げ鎌}]
   en: [Nuki end joint]

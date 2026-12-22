@@ -1,4 +1,13 @@
 ---
+methods:
+  - cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers
+  - cut_腰掛目違い蟻継ぎ_on_face_aligned_timbers
+  - cut_こしかけめちがいありつぎ_on_face_aligned_timbers
+  - cut_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers
+  - cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers
+  - cut_basic_腰掛目違い蟻継ぎ_on_face_aligned_timbers
+  - cut_basic_こしかけめちがいありつぎ_on_face_aligned_timbers
+  - cut_basic_koshikake_mechigai_ari_tsugi_on_face_aligned_timbers
 names:
   ja: [{romanized: Koshikake ari tsugi, native: 腰掛蟻継ぎ}, {romanized: koshikake mechigai ari tsugi}]
   en: [Lapped dovetail splice]

@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_cross_lap_joint
+  - cut_basic_cross_lap_joint
 names:
   en: [shouldered cross lap]
 tags: []

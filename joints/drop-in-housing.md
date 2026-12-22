@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_dropin_housed_butt_joint_on_face_aligned_timbers
+  - cut_大入れ仕口_joint_on_face_aligned_timbers
+  - cut_oire_shiguchi_joint_on_face_aligned_timbers
+  - cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers
+  - cut_basic_大入れ仕口_joint_on_face_aligned_timbers
+  - cut_basic_oire_shiguchi_joint_on_face_aligned_timbers
 names:
   en: [housed joint]
   ja: [{romanized: ōire}]

@@ -1,4 +1,5 @@
 ---
+methods: []
 names:
   ja: [{romanized: Miyajima tsugi, native: 宮島継ぎ}]
 tags: [japanese]

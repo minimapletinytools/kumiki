@@ -1,4 +1,6 @@
 ---
+methods:
+  - cut_practice_circular_arc_cutout_decoration
 names:
   en: [arched rail, relieved foot]
 tags: []

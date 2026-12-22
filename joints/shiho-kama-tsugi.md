@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+  - cut_practice_四方鎌継ぎ_on_coaxial_matched_timbers
+  - cut_practice_shiho_kama_tsugi_on_coaxial_matched_timbers
+  - cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
+  - cut_basic_practice_四方鎌継ぎ_on_coaxial_matched_timbers
+  - cut_basic_practice_shiho_kama_tsugi_on_coaxial_matched_timbers
 names:
   ja: [{romanized: Shiho kama tsugi, native: 四方鎌継ぎ}]
   en: [Four-sided gooseneck splice]

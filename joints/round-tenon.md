@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_round_mortise_and_tenon_joint
+  - cut_basic_round_mortise_and_tenon_joint
 names:
   en: [dowel tenon]
   ja: [{romanized: maru-hozo}]

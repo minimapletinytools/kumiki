@@ -25,7 +25,7 @@ AXES = {"none", "one", "both"}
 # Loads given a rating, and loads given the number of axes of the cross-section the joint holds on.
 RESISTS = ("tension", "compression", "twist")
 RESISTS_BY_AXIS = ("shear", "bending")
-FIELDS = {"names", "tags", "common_usages", "resists", "visual_traits", "related"}
+FIELDS = {"methods", "names", "tags", "common_usages", "resists", "visual_traits", "related"}
 
 
 def sheet_ids():
@@ -40,6 +40,12 @@ def read_sheet(joint_id):
     if not match:
         return {}, text
     return yaml.safe_load(match.group(1)) or {}, match.group(2)
+
+
+def api_methods():
+    """Return the name of every joint function in kumiki/joints, aliases included."""
+    source = "\n".join(path.read_text() for path in (ROOT / "kumiki/joints").rglob("*.py"))
+    return set(re.findall(r"^def ((?:cut|make)_\w+)\(", source, re.M)) | set(re.findall(r"^((?:cut|make)_\w+) = ", source, re.M))
 
 
 def title(joint_id):
@@ -61,6 +67,7 @@ def check():
     """Return a line for each thing wrong in a sheet's front matter."""
     problems = []
     ids = set(sheet_ids())
+    known_methods = api_methods()
     for joint_id in sorted(ids):
         try:
             fields, _body = read_sheet(joint_id)
@@ -71,6 +78,9 @@ def check():
             problems.append(f"{joint_id}: no {missing} in the front matter")
         for extra in sorted(set(fields) - FIELDS):
             problems.append(f"{joint_id}: unknown field {extra}")
+        for method in fields.get("methods") or []:
+            if method not in known_methods:
+                problems.append(f"{joint_id}: method {method} is not a joint function in kumiki/joints")
         for language, names in (fields.get("names") or {}).items():
             for name in names or []:
                 # A name not in Latin script is written as its romanization and its native spelling.
@@ -122,14 +132,15 @@ def index():
         "",
         "Written by `python -m tools.joint_sheets` from the sheets in this folder; edit a sheet, not this table.",
         "",
-        "| Joint | Other names | Arrangement | Family | Tags | Common usages | Resists | Visual traits | Related | Stories |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Joint | Methods | Other names | Arrangement | Family | Tags | Common usages | Resists | Visual traits | Related | Stories |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for joint_id in sheet_ids():
         fields, body = read_sheet(joint_id)
         entry = entries.get(joint_id)
         cells = [
             f"[{title(joint_id)}]({joint_id}.md)",
+            "<br>".join(f"`{method}`" for method in fields.get("methods") or []),
             _other_names(fields),
             entry.arrangement if entry else "",
             f"{entry.family} ({entry.kind})" if entry else "",

@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_practice_roundover_decoration
+  - cut_basic_practice_roundover_decoration
 names:
   en: [round over, eased edge, radiused edge]
 tags: []

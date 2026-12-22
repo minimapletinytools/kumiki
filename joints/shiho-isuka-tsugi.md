@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+  - cut_practice_四方いすか継ぎ_on_coaxial_matched_timbers
+  - cut_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers
+  - cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers
+  - cut_basic_practice_四方いすか継ぎ_on_coaxial_matched_timbers
+  - cut_basic_practice_shiho_isuka_tsugi_on_coaxial_matched_timbers
 names:
   ja: [{romanized: Shiho isuka tsugi, native: 四方いすか継ぎ}]
   en: [Four-face oblique scarf]

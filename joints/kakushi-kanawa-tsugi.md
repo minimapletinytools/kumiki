@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+  - cut_practice_隠し金輪継ぎ_on_aligned_timbers
+  - cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers
+  - cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+  - cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers
+  - cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers
 names:
   ja: [{romanized: Kakushi kanawa tsugi, native: 隠し金輪継ぎ}]
   en: [Blind dadoed and rebated scarf]

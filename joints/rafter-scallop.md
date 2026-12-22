@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_practice_rafter_tail_scallop_corner_end_decoration
+  - cut_basic_practice_rafter_tail_scallop_corner_end_decoration
 names: {}
 tags: []
 common_usages: []

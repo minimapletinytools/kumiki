@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
+  - cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers
 names:
   en: [half-dovetail through tenon]
   ja: [{romanized: sage-kama}]

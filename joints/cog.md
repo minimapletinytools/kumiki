@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_simple_cog_cross_lap_joint
+  - cut_basic_simple_cog_cross_lap_joint
 names:
   ja: [{romanized: Watari ago, native: 渡り腮}]
   en: [Cog, cogged joint]

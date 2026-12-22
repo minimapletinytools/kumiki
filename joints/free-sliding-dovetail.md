@@ -1,4 +1,6 @@
 ---
+methods:
+  - cut_free_dovetail_joint
 names: {}
 tags: []
 common_usages: []

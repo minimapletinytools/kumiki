@@ -1,4 +1,7 @@
 ---
+methods:
+  - cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers
+  - cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers
 names:
   en: [keyed through tenon, wedged through tenon]
   ja: [{romanized: hana-sen}]

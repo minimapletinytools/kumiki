@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
+  - cut_practice_箱栓継ぎ_on_coaxial_matched_square_timbers
+  - cut_practice_hakosen_tsugi_on_coaxial_matched_square_timbers
+  - cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
+  - cut_basic_practice_箱栓継ぎ_on_coaxial_matched_square_timbers
+  - cut_basic_practice_hakosen_tsugi_on_coaxial_matched_square_timbers
 names:
   ja: [{romanized: Hakosen tsugi, native: 箱栓継ぎ}]
   en: [L-shaped dadoed and rebated scarf]

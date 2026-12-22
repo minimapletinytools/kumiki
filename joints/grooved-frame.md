@@ -1,4 +1,6 @@
 ---
+methods:
+  - cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers
 names:
   en: [frame and panel]
 tags: []

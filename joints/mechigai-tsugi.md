@@ -1,4 +1,11 @@
 ---
+methods:
+  - cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
+  - cut_目違い継ぎ_on_coaxial_matched_timbers
+  - cut_mechigai_tsugi_on_coaxial_matched_timbers
+  - cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
+  - cut_basic_目違い継ぎ_on_coaxial_matched_timbers
+  - cut_basic_mechigai_tsugi_on_coaxial_matched_timbers
 names:
   ja: [{romanized: Mechigai tsugi, native: 目違い継ぎ}, {romanized: jūji mechigai tsugi}]
   en: [Plus-shaped stub tenon splice]

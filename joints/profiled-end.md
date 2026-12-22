@@ -1,4 +1,6 @@
 ---
+methods:
+  - cut_practice_path_extrusion_corner_end_decoration
 names:
   en: [carved end, molded end]
   ja: [{romanized: kurigata}]
