@@ -18,6 +18,7 @@ _PATTERNS = Path(__file__).resolve().parents[1] / "patterns"
 
 def _pattern(file, name):
     spec = importlib.util.spec_from_file_location(f"wedged_picking_{Path(file).stem}", _PATTERNS / file)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return getattr(module, name)
