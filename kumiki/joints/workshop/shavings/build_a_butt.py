@@ -17,7 +17,7 @@ outside of the purview of build-a-butt-joint, finish the joint:
 
 from __future__ import annotations
 from kumiki.construction import arrangement_error
-from typing import NamedTuple, Union
+from typing import List, NamedTuple, Optional, Union
 
 from kumiki.timber import *
 from kumiki.joints.workshop.feature_names import MortiseAndTenonFeatures as MT
@@ -39,6 +39,7 @@ from kumiki.csg.cutcsg import (
     CutCSGLabel,
     END_CAP,
     FeatureGroup,
+    FeatureKey,
     FeatureOverride,
     FeatureProperties,
     HALF_SPACE_PLANE,
@@ -53,6 +54,9 @@ from kumiki.csg.cutcsg import (
 #: nowhere else, so it has to be derived from that pair -- the same group, and the same
 #: reason, as the mortise and tenon joint's own tenon faces.
 _TENON_FACE = FeatureProperties(group=FeatureGroup.TENON)
+#: A mortise wall meets the timber's own faces where the hole runs past them, and its edge
+#: there is nowhere else.
+_MORTISE_WALL = FeatureProperties(group=FeatureGroup.CROSSING)
 
 #: The name a tenon face takes from the long face of its own timber that it turns to, so
 #: a dovetail tenon is named the way the mortise and tenon joint names its cheeks:
@@ -75,6 +79,11 @@ def _tenon_face_name(timber: TimberLike, direction: Direction3D) -> str:
     """
     long_face = timber.get_closest_oriented_long_face_from_global_direction(direction)
     return _TENON_FACE_NAME_BY_TIMBER_FACE[long_face.to.face()]
+
+
+def _mortise_wall_name(timber: TimberLike, direction: Direction3D) -> str:
+    """Return the name of the mortise wall that meets the tenon face of `timber` looking along `direction`."""
+    return _tenon_face_name(timber, direction).replace("tenon", "mortise", 1)
 
 
 def _compute_plane_parallel_to_receiving_length_axis_partially_perpendicular_to_butt(
@@ -656,7 +665,6 @@ def dovetail_tenon_geometry(
     from kumiki.rule import tan as _sym_tan
 
     wedge_accessory_csg = None
-    wedge_slot_in_mortise_csg = None
 
 
     wedge_extra_height = getattr(wedge_accessory_parameters, "wedge_extra_height", 0)
@@ -703,18 +711,6 @@ def dovetail_tenon_geometry(
         create_v2(x_tip, scalar(0)),
     ]
 
-    # Hold flat at h_base from x_base_slot to x_base (clearance room the wedge itself never
-    # occupies), then taper from (x_base, h_base) to (x_tip, h_tip) -- the same two points
-    # that define the wedge accessory's own edge, so the slot's taper angle matches the
-    # wedge's taper angle exactly instead of being averaged over the longer x_base_slot..x_tip run.
-    wedge_slot_profile_points = [
-        create_v2(x_base_slot, scalar(0)),
-        create_v2(x_base_slot, h_base),
-        create_v2(x_base, h_base),
-        create_v2(x_tip, h_tip),
-        create_v2(x_tip, scalar(0)),
-    ]
-
     # Accessory geometry is rendered in its own local frame; the CSGAccessory.transform
     # places it globally. We keep the wedge polygon in the extrusion frame's coordinates,
     # so the accessory transform IS the extrusion transform.
@@ -739,52 +735,106 @@ def dovetail_tenon_geometry(
         assembly_ordering=Ordering(0, -1),
     )
 
-    # The mortise cavity must also include the wedge's slot (above Y=0), so the wedge can
-    # actually sit in the receiving timber. Use the same profile in the extrusion frame.
-    wedge_slot_in_mortise_csg = ConvexPolygonExtrusion(
-        points=wedge_slot_profile_points,
-        transform=extrusion_transform,
-        start_distance=-half_lateral,
-        end_distance=half_lateral,
-        label=CutCSGLabel("wedge_slot"),
-    )
-
-    # ---- Mortise negative prism ----
-    # Same dovetail plane (same bottom slope), but the prism is longer so the mortise cavity
-    # extends past the tenon tip by receiving_timber_mortise_extra_depth.
+    # ---- Mortise negative: the dovetail cavity (Y < 0) and the wedge's slot (Y > 0) ----
+    # The cavity shares the tenon's bottom slope and runs receiving_timber_mortise_extra_depth
+    # past its tip. The slot holds flat at h_base from x_base_slot to x_base (room the wedge
+    # never occupies), then follows the wedge's own taper to x_tip.
     #
-    # Wound the other way round from the tenon profile above, and left that way here: the
-    # primitive reads counter-clockwise, so this prism reports its own cavity as outside
-    # itself, and the receiving timber reports its own mortise as material. Those walls
-    # are the receiving timber's surfaces and nothing here names them, so this change
-    # stays with the tenon; TODO unwind the mortise and the wedge slot the same way.
+    # Where both run, they are cut as one convex extrusion, so a wall or edge through both is
+    # one feature. Together they are not convex where one runs on without the other (the slot
+    # behind a recessed shoulder, either past the other's far end), so the hole is split
+    # across X at those ledges.
     mortise_total_depth = tenon_depth + receiving_timber_mortise_extra_depth
-    # Extend the bottom-edge slope to the deeper tip (slope = -dovetail_depth / tenon_depth).
-    mortise_bottom_at_tip = -tenon_top_to_bottom_dim - (
-        dovetail_depth * mortise_total_depth / tenon_depth
-    )
-    mortise_profile_points = [
-        create_v2(scalar(0), tenon_bottom_at_shoulder),
-        create_v2(scalar(0), scalar(0)),
-        create_v2(mortise_total_depth, scalar(0)),
-        create_v2(mortise_total_depth, mortise_bottom_at_tip),
-    ]
+    # A through mortise's far end is past the timber, so it has no bottom to name.
+    receiving_far_face = safe_dot_product(
+        arrangement.receiving_timber.get_bottom_position_global() - shoulder_origin, into_mortise_dir,
+    ) + arrangement.receiving_timber.get_size_in_direction_3d(into_mortise_dir) / scalar(2)
+    is_blind = safe_compare(mortise_total_depth, receiving_far_face, Comparison.LT)
+    roof = sorted([(x_base_slot, h_base), (x_base, h_base), (x_tip, h_tip)], key=lambda point: point[0])
+    slot_low, slot_high = roof[0][0], roof[-1][0]
 
-    mortise_dovetail_prism = ConvexPolygonExtrusion(
-        points=mortise_profile_points,
-        transform=extrusion_transform,
-        start_distance=-half_lateral,
-        end_distance=half_lateral,
-        label=CutCSGLabel("mortise_hole"),
-    )
+    def same(a: Numeric, b: Numeric) -> bool:
+        return safe_compare(a, b, Comparison.EQ)
 
-    if wedge_slot_in_mortise_csg is not None:
-        mortise_negative_csg = SolidUnion(
-            children=[mortise_dovetail_prism, wedge_slot_in_mortise_csg],
-            label=mortise_label,
-        )
-    else:
-        mortise_negative_csg = mortise_dovetail_prism
+    def floor_at(x: Numeric) -> Numeric:
+        return -tenon_top_to_bottom_dim - dovetail_depth * x / tenon_depth
+
+    def roof_at(x: Numeric) -> Numeric:
+        for (x0, y0), (x1, y1) in zip(roof, roof[1:]):
+            if x <= x1 and not same(x0, x1):
+                return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+        return roof[-1][1]
+
+    top_wall = _mortise_wall_name(tenon_timber, top_face_dir)
+    bottom_wall = _mortise_wall_name(tenon_timber, -top_face_dir)
+    cap_walls = (_mortise_wall_name(tenon_timber, -lateral_dir), _mortise_wall_name(tenon_timber, lateral_dir))
+    unused_names = {MT.MORTISE_BOTTOM, MT.WEDGE_SLOT_TIP, MT.WEDGE_SLOT_SLOPE, MT.WEDGE_SLOT_START, MT.WEDGE_SLOT_END,
+                    top_wall, bottom_wall, *cap_walls}
+
+    def wall(key: FeatureKey, name: Optional[str]) -> FeatureOverride:
+        """Return a wall at `key`, named `name` the first time that name is asked for."""
+        if name not in unused_names:
+            name = None
+        unused_names.discard(name)
+        return FeatureOverride(key, name, _MORTISE_WALL)
+
+    cuts: List[Numeric] = []
+    for x in sorted([slot_low, slot_high, scalar(0), mortise_total_depth]):
+        if not cuts or not same(cuts[-1], x):
+            cuts.append(x)
+    spans = [(low, high, low >= scalar(0) and high <= mortise_total_depth, low >= slot_low and high <= slot_high)
+             for low, high in zip(cuts, cuts[1:])]
+    # The span with both goes first, so the walls they share take the mortise's names.
+    spans.sort(key=lambda span: not (span[2] and span[3]))
+
+    mortise_pieces: List[CutCSG] = []
+    for low, high, has_cavity, has_slot in spans:
+        if not has_cavity and not has_slot:
+            continue
+        # Counter-clockwise, as ConvexPolygonExtrusion's boundary tests read it: up the high end,
+        # back along the roof, down the low end, and out along the floor. Each side is named at
+        # the point it starts from.
+        if has_slot:
+            roof_points = [(high, roof_at(high)), *((x, y) for x, y in reversed(roof) if low < x < high),
+                           (low, roof_at(low))]
+            sides = [(start, None if same(start[1], end[1]) else MT.WEDGE_SLOT_SLOPE)
+                     for start, end in zip(roof_points, roof_points[1:])]
+            sides.append((roof_points[-1], MT.WEDGE_SLOT_TIP if same(low, x_tip) and not has_cavity else None))
+        else:
+            sides = [((high, scalar(0)), top_wall), ((low, scalar(0)), None)]
+        if has_cavity:
+            high_end_name = MT.MORTISE_BOTTOM if is_blind and same(high, mortise_total_depth) else None
+            sides = [((high, floor_at(high)), high_end_name), *sides, ((low, floor_at(low)), bottom_wall)]
+        else:
+            high_end_name = MT.WEDGE_SLOT_TIP if same(high, x_tip) else None
+            sides = [((high, scalar(0)), high_end_name), *sides, ((low, scalar(0)), None)]
+        # A roof that comes down to the floor leaves no end wall there.
+        sides = [side for index, side in enumerate(sides)
+                 if not (same(side[0][0], sides[(index + 1) % len(sides)][0][0])
+                         and same(side[0][1], sides[(index + 1) % len(sides)][0][1]))]
+
+        if has_cavity and has_slot:
+            piece_label = "mortise_hole"
+        elif has_cavity:
+            piece_label = "mortise_hole_end" if low > scalar(0) else "mortise_hole_mouth"
+        else:
+            middle = (low + high) / scalar(2)
+            piece_label = "wedge_slot_tip" if abs(middle - x_tip) < abs(middle - x_base_slot) else "wedge_slot"
+        cap_names = cap_walls if has_cavity else (MT.WEDGE_SLOT_START, MT.WEDGE_SLOT_END)
+        mortise_pieces.append(ConvexPolygonExtrusion(
+            points=[create_v2(x, y) for (x, y), _ in sides],
+            transform=extrusion_transform,
+            start_distance=-half_lateral,
+            end_distance=half_lateral,
+            feature_overrides=[
+                *(wall(side_key(index), name) for index, (_, name) in enumerate(sides)),
+                wall(START_CAP, cap_names[0]),
+                wall(END_CAP, cap_names[1]),
+            ],
+            label=CutCSGLabel(piece_label),
+        ))
+
+    mortise_negative_csg = SolidUnion(children=mortise_pieces, label=mortise_label)
 
     return DovetailTenonGeometeryResult(
         tenon_negative_csg=tenon_negative_csg,

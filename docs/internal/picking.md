@@ -64,6 +64,8 @@ Click and hover both come here, so a hover always shows what a click would take.
     extent (`non_real_features_along_ray`).
   - Drop an edge whose line is not really an edge of the surface there: a flush copy of another
     timber's arris (`_only_creases`).
+  - Drop an edge or corner that is off the surface where it comes nearest the ray: a line runs on
+    past its edge, and a cut's own edges run through the air it removed (`_on_surface_at`).
 - **Choose** one (`choose`, below).
 - **Highlight** it (`_pick_highlights`, below) and build the reply: the feature, its path, its
   geometry and anchor, the candidate list, and a measurement verdict if a measurement is in hand.
