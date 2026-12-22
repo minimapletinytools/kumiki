@@ -72,7 +72,7 @@ def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, 
         front_face_on_timber1=TimberLongFace.RIGHT,
     )
 
-    joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+    joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement=arrangement,
         rebated_shoulder_depth=k.length("shoulder_depth"),
         scarf_length=k.length("length"),

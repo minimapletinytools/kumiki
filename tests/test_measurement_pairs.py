@@ -65,7 +65,7 @@ def _scarf():
                              length_direction=create_v3(scalar(1), scalar(0), scalar(0)),
                              width_direction=create_v3(scalar(0), scalar(0), scalar(1)), ticket=name)
                for name, start in (("timber1", -length + overlap), ("timber2", -overlap))]
-    return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+    return cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement=SpliceJointTimberArrangement(timber1=timbers[0], timber2=timbers[1], timber1_end=TimberEnd.TOP,
                                                  timber2_end=TimberEnd.BOTTOM, front_face_on_timber1=TimberLongFace.RIGHT),
         rebated_shoulder_depth=inches(1), scarf_length=inches(8), dado_depth=inches(1),
