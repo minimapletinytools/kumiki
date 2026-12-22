@@ -1467,20 +1467,25 @@ def _cut_timber_to_bbox_mesh_payload(
 
 def _add_material_color(payload: MemberMeshWire, frame: 'Frame', member: Any) -> None:
     """Set the payload's materialColor when the timber or accessory is made of something with a color."""
-    # Absent from kumiki 0.9.20 and before.
-    get_material_info_for = getattr(frame, "get_material_info_for", None)
-    info = get_material_info_for(member) if get_material_info_for is not None else None
+    # kumiki 0.9.20 and before has no materials. Remove this guard, and the one below, once
+    # kumikiMinimum in package.json is 0.9.21 or newer (written 2026-12; fine to drop after a few months).
+    try:
+        from kumiki.materials import MaterialType
+
+        info = frame.get_material_info_for(member)
+    except (ImportError, AttributeError):
+        return
     if info is None or info.color is None:
         return
-    from kumiki.materials import MaterialType
-
     payload["materialColor"] = {"color": f"#{info.color.rrggbb}", "wood": info.type is MaterialType.WOOD}
 
 
 def _warn_of_unknown_materials(frame: 'Frame') -> None:
     """Log one warning naming the materials the frame's members are made of that its material database doesn't know."""
-    unknown_materials = getattr(frame, "unknown_materials", None)
-    names = [material.name for material in unknown_materials()] if unknown_materials is not None else []
+    try:
+        names = [material.name for material in frame.unknown_materials()]
+    except AttributeError:  # kumiki 0.9.20 and before; see _add_material_color
+        return
     if names:
         log_warning(f"no material named {', '.join(names)} in the frame's material database; what is made of it is shown in the theme's color")
 
@@ -5974,7 +5979,10 @@ def agent_measure(ss: SlotState, payload: Mapping[str, Any]) -> Dict[str, Any]:
         raise ValueError(f"A measurement's kind is 'distance' or 'angle', got {asked!r}")
     operation = {None: None, "distance": MeasurementOperation.DISTANCE, "angle": MeasurementOperation.ANGLE}[asked]
     if in_three_d:
-        from kumiki.drawings.kigumi_measuring_helpers import settled_in_three_d
+        try:
+            from kumiki.drawings.kigumi_measuring_helpers import settled_in_three_d
+        except ImportError:
+            raise ValueError("Measuring in the 3D view needs kumiki 0.9.21 or newer") from None
 
         ends = [resolve_feature_path(cast(Any, deserialize_feature_path(end)), frame, **_an(ss.analysis)) for end in (a, b)]
         if any(end is None for end in ends):

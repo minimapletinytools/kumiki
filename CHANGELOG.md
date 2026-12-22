@@ -9,6 +9,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kigumi 0.9.23] - 2026-12-22
+
+### kigumi
+
+#### Changed
+- Runs with kumiki 0.9.15 and newer again, so opening a project no longer upgrades its kumiki to 0.9.21. On an older
+  kumiki, materials are not colored and the agent's `measure` tool does not measure in the 3D view.
+
 ## [kumiki 0.9.21 / kigumi 0.9.22] - 2026-12-22
 
 ### kumiki
