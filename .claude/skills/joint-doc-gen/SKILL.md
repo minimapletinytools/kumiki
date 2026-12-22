@@ -36,7 +36,7 @@ In a later pass, we will also generate individual guide pages highlighting each 
 
 Not every single joint function and variant needs to be documented. Better a few quality ones than many bad ones.
 
-Under each joint's name the grid shows the Japanese name of a Japanese joint, as "romaji (kanji)" (`JAPANESE` in `tools/render_joint_catalog.py`), and the joint's tags otherwise.
+Under each joint's name the grid shows the Japanese name of a Japanese joint, as "romaji (kanji)" (the first `ja` name in its fact sheet), and the joint's tags otherwise.
 
 Joints on this page are loosely tagged by the following so that they can be easily filtered by the user.
 
@@ -49,7 +49,7 @@ Joints on this page are loosely tagged by the following so that they can be easi
 The joint diagrams are a key resource to help the user understand how to author each joint to their needs. The process for making one is as follows:
 
 - make a list of joints and pick one to work on
-- read the joint's fact sheet, `joints/<id>.md` ([what a sheet holds](joints/README.md)), and the docstring of the function that draws it
+- read the joint's fact sheet, the file in `joints/` at the top of the repository that lists the joint's id under `pages` ([what a sheet holds](../../../joints/README.md)), and the docstring of the function that draws it
 - review the joint API, its patterns, and how it's actually used in a frame.
 - take a screenshot of the joint patterns and analyze it
 - using the standard pattern constructors, render the joint and add measurements to it: take argument values from the joint's basic pattern (`patterns/basic_joints_patterns.py`) and timbers from `create_canonical_example_*_timbers` (`kumiki/example_shavings.py`), so every joint uses the same timber sizes
@@ -117,7 +117,7 @@ After adding or changing a joint, run `python -m tools.check_joint_docs`, then `
 
 ## gathering feedback
 
-after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements and write each where you will find it when regenerating joint pages in the future: what is true of the joint in its fact sheet (`joints/<id>.md`), a rule for every joint in this file, and how a picture is drawn in the drawing script, in the docstring of the function that draws it.
+after generating a round of joints, create a local html page preview that allows ME to leave comments on each joint so we can make updates to it. Each joint shows its diagram, its function signature beside it, a keep / modify / delete choice and a notes box. Links on the page open in the browser. The comment blob can get copied to clipboard, and can also be exported as a JSON file you read back. The comments should get saved to cache in case I can't do it all at once. When reviewing comments, try your best to extract the general requirements and write each where you will find it when regenerating joint pages in the future: what is true of the joint in its fact sheet, a rule for every joint in this file, and how a picture is drawn in the drawing script, in the docstring of the function that draws it.
 
 When I say to lock a joint's measurements in, put 🦇 on the `Measurements:` line of its sheet's Status. 🦇 means the measurements are good enough: they don't need more work to be passable. Leave a 🦇 joint's measurements as they are unless I ask for a change.
 
