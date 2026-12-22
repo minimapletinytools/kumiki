@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 from kumiki.kigumi_at_home import RenderMode, _accessory_to_trimesh, _cut_timber_to_trimesh  # noqa: E402
 from patterns.structures import dovetailed_sawhorse, japanese_coffee_table  # noqa: E402
 from patterns.mixed import mortise_and_tenon_joints_patterns  # noqa: E402
-from patterns.splice import half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns as kanawa  # noqa: E402
+from patterns.splice import rebated_oblique_and_dadoed_scarf_joint_patterns as kanawa  # noqa: E402
 from kumiki import (Frame, SingleDovetailSizeParameter, TimberFace, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
                     cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers, inches, scalar)
 from kumiki.example_shavings import create_canonical_example_right_angle_corner_joint_timbers  # noqa: E402
