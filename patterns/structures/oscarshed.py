@@ -12,7 +12,7 @@ Concepts demonstrated — details
 An 8-by-4-foot footprint supports mudsills, posts, beams, and infill members. Five parallel
 rafters span unequal-height top plates to form a single-pitch roof; housing cuts seat them in
 the plates. The two sides and three back bays are filled with 1x6 boards set into grooves
-in the frame. Dimensions and counts are source constants. Drawings: the whole frame, each wall,
+in the frame, and each floor bay between the joists is 2x6 boards dropped into a rebate in the frame. Dimensions and counts are source constants. Drawings: the whole frame, each wall,
 the floor, the roof and each distinct piece, every view fitted to its timbers.
 Recipe notes
 ------------
@@ -60,6 +60,11 @@ wall_board_width = inches(scalar(11, 2))
 wall_board_thickness = inches(scalar(3, 4))
 wall_board_groove_depth = inches(scalar(1, 2))
 
+# Floor boards: nominal 2x6 (actual 1-1/2" x 5-1/2"), each end resting on a ledge this wide.
+floor_board_width = inches(scalar(11, 2))
+floor_board_thickness = inches(scalar(3, 2))
+floor_board_ledge_width = inches(scalar(1, 2))
+
 
 def _boards_in_grooved_frame(
     frame_timbers: list,
@@ -68,21 +73,23 @@ def _boards_in_grooved_frame(
     width: Numeric,
     height: Numeric,
     name: str,
+    bottom_groove_depth: Numeric = wall_board_groove_depth,
 ) -> Joint:
     """Return a joint filling an opening with horizontal 1x6 boards set into a groove in `frame_timbers`.
 
     `start` is the opening's bottom corner where the boards begin, on the boards' centre plane;
     the boards run along `width_direction` (unit, horizontal) for `width` and stack up for `height`.
     Full boards stack from the bottom and the top one is ripped to what is left.
+    `bottom_groove_depth` is how far the bottom board reaches below the opening: 0 when it rests on the floor.
     """
     up = create_v3(scalar(0), scalar(0), scalar(1))
-    stack = height + 2 * wall_board_groove_depth
+    stack = height + wall_board_groove_depth + bottom_groove_depth
     full_boards = int(stack // wall_board_width)
     widths = [wall_board_width] * full_boards
     if stack - full_boards * wall_board_width > 0:
         widths.append(stack - full_boards * wall_board_width)
     boards = []
-    offset = -wall_board_groove_depth
+    offset = -bottom_groove_depth
     for i, board_width in enumerate(widths, start=1):
         boards.append(Board(
             length=width + 2 * wall_board_groove_depth,
@@ -96,6 +103,37 @@ def _boards_in_grooved_frame(
         offset += board_width
     return cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers(
         boards=PanelBoardArrangement(boards=boards),
+        frame_timbers=ExtendedTimberArrangement(timbers=frame_timbers),
+    )
+
+
+def _floor_boards_in_rebate(frame_timbers: list, corner: V3, width: Numeric, depth: Numeric, name: str) -> Joint:
+    """Return a joint flooring an opening with 2x6 boards dropped into a rebate in `frame_timbers`.
+
+    `corner` is the opening's front-left corner at the height of the floor's top; the opening runs `width`
+    along X and `depth` along Y. The boards run along X, each end on a ledge, and fill `depth` without
+    reaching past it. They are ripped to one width, the fewest boards no wider than a 2x6.
+    """
+    along_x = create_v3(scalar(1), scalar(0), scalar(0))
+    along_y = create_v3(scalar(0), scalar(1), scalar(0))
+    up = create_v3(scalar(0), scalar(0), scalar(1))
+    board_count = -int(-depth // floor_board_width)
+    board_width = depth / board_count
+    start = corner - along_x * floor_board_ledge_width - up * (floor_board_thickness / scalar(2))
+    boards = [
+        Board(
+            length=width + 2 * floor_board_ledge_width,
+            size=create_v2(board_width, floor_board_thickness),
+            transform=Transform(
+                position=start + along_y * (board_width * i + board_width / scalar(2)),
+                orientation=Orientation.from_z_and_x(along_x, along_y),
+            ),
+            ticket=BoardTicket(path=f"{name} {i + 1}", tags=("board", "2x6")),
+        )
+        for i in range(board_count)
+    ]
+    return cut_practice_board_in_rebate_joint_on_face_aligned_timbers(
+        boards=PanelBoardArrangement(boards=boards, top_face_on_first_board=TimberLongFace.FRONT),
         frame_timbers=ExtendedTimberArrangement(timbers=frame_timbers),
     )
 
@@ -1108,6 +1146,7 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
         width=side_opening_y[1] - side_opening_y[0],
         height=side_opening_top - mudsill_top,
         name="Left Side Board",
+        bottom_groove_depth=scalar(0),
     )
     right_side_boards = _boards_in_grooved_frame(
         frame_timbers=[side_girt_right, mudsill_right, post_front_right, post_back_right],
@@ -1116,6 +1155,7 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
         width=side_opening_y[1] - side_opening_y[0],
         height=side_opening_top - mudsill_top,
         name="Right Side Board",
+        bottom_groove_depth=scalar(0),
     )
 
     # Back bays, left to right along X: between each pair of neighbouring back posts.
@@ -1132,6 +1172,31 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
             width=bay_end_x - bay_start_x,
             height=back_opening_top - mudsill_top,
             name=f"Back Bay {bay + 1} Board",
+        ))
+
+    # ============================================================================
+    # Floor each bay between the joists with 2x6 boards dropped into a rebate
+    # ============================================================================
+    # The boards span from one joist (or side mudsill) to the next, held by a rebate in each, their
+    # tops flush with the mudsills' tops. They run up to the front and back mudsills without entering
+    # them. The side wall boards stand on them.
+    mudsill_depth = mudsill_size[1]
+    floor_supports = [mudsill_left, *joists, mudsill_right]
+    floor_support_edges_x = [
+        (scalar(0), mudsill_depth),
+        *((x - joist_width / scalar(2), x + joist_width / scalar(2)) for x in joist_positions_along_mudsill),
+        (base_width - mudsill_depth, base_width),
+    ]
+    floor_bay_boards = []
+    for bay, (left_support, right_support) in enumerate(zip(floor_supports, floor_supports[1:])):
+        bay_start_x = floor_support_edges_x[bay][1]
+        bay_end_x = floor_support_edges_x[bay + 1][0]
+        floor_bay_boards.append(_floor_boards_in_rebate(
+            frame_timbers=[left_support, right_support],
+            corner=create_v3(center[0] + bay_start_x, center[1] + mudsill_depth, center[2] + mudsill_top),
+            width=bay_end_x - bay_start_x,
+            depth=base_length - 2 * mudsill_depth,
+            name=f"Floor Bay {bay + 1} Board",
         ))
 
     # ============================================================================
@@ -1188,7 +1253,7 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
         all_joints.append(joint_front)
         all_joints.append(joint_back)
     
-    all_joints.extend([left_side_boards, right_side_boards, *back_bay_boards])
+    all_joints.extend([left_side_boards, right_side_boards, *back_bay_boards, *floor_bay_boards])
 
     # Joists now have dovetail joints, so no unjointed timbers
     unjointed_timbers = []

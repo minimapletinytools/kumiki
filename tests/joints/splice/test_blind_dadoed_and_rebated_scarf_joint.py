@@ -1,5 +1,5 @@
 """
-Tests for cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+Tests for cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers
 """
 
 import numpy as np
@@ -9,7 +9,7 @@ from tests.joints.assembly_steps import slides_of
 from kumiki.construction import KumikiArrangementError
 from kumiki.rule import as_ndarray
 
-CUT = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+CUT = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers
 W, H = inches(4), inches(6)
 SCARF, SHOULDER, DADO_DEPTH, CENTER = inches(16), inches(1), inches(3, 2), inches(10)
 # The tip tongues' thickness: the shoulder depth measured across the timber.
@@ -66,7 +66,7 @@ class Scarf:
 
 @pytest.mark.parametrize("timber1_end, front, top", ORIENTATIONS)
 def test_every_point_is_in_one_timber_or_the_peg(timber1_end, front, top):
-    scarf = Scarf(timber1_end, front, top, middle_cut_lateral_offset=inches(1, 4))
+    scarf = Scarf(timber1_end, front, top, top_side_middle_cut_lateral_offset=inches(1, 4))
     rng = np.random.default_rng(0)
     for _ in range(600):
         u = rng.uniform(-0.7, 0.7) * float(SCARF)
@@ -155,7 +155,7 @@ def test_the_peg_hole_stops_at_the_middle_cut():
 
 def test_the_middle_cut_moves_away_from_the_front_face():
     offset = inches(1, 2)
-    scarf = Scarf(middle_cut_lateral_offset=offset)
+    scarf = Scarf(top_side_middle_cut_lateral_offset=offset)
     h = scarf.half_height
     assert scarf.owners(0, 0.8 * h, -float(offset) + 1e-3) == ["timber1"]
     assert scarf.owners(0, 0.8 * h, -float(offset) - 1e-3) == ["timber2"]
@@ -198,7 +198,7 @@ def test_the_timbers_slide_along_the_scarf_then_part_sideways():
     (dict(rebated_shoulder_width=inches(0)), "rebated_shoulder_width must be positive"),
     (dict(top_dado_width=inches(0)), "top_dado_width must be positive"),
     (dict(rebated_shoulder_width=inches(14)), "dado_depth must end short of the rebated shoulders"),
-    (dict(middle_cut_lateral_offset=inches(5, 2)), "middle_cut_lateral_offset must leave"),
+    (dict(top_side_middle_cut_lateral_offset=inches(5, 2)), "top_side_middle_cut_lateral_offset must leave"),
     (dict(rebated_shoulder_depth=inches(2), scarf_length=inches(40)), "too large for the timber"),
 ])
 def test_bad_sizes_are_refused(kwargs, message):
@@ -213,7 +213,7 @@ def test_the_top_face_must_be_next_to_the_front_face():
 
 def test_the_basic_version_cuts_a_scarf_with_a_peg():
     timbers = Scarf()
-    joint = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(SpliceJointTimberArrangement(
+    joint = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(SpliceJointTimberArrangement(
         timber1=timbers.timber1, timber2=timbers.timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM))
     assert set(joint.cuttings) == {"timber1", "timber2"}
     assert "peg" in joint.jointAccessories
@@ -222,10 +222,10 @@ def test_the_basic_version_cuts_a_scarf_with_a_peg():
 def test_the_basic_version_is_sized_from_the_front_and_top_faces_widths(monkeypatch):
     import kumiki.joints.workshop.basic_joints as basic
     seen = {}
-    monkeypatch.setattr(basic, "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers",
+    monkeypatch.setattr(basic, "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers",
                         lambda arrangement, **kwargs: seen.update(kwargs))
     timbers = Scarf()
-    basic.cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(SpliceJointTimberArrangement(
+    basic.cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(SpliceJointTimberArrangement(
         timber1=timbers.timber1, timber2=timbers.timber2, timber1_end=TimberEnd.TOP, timber2_end=TimberEnd.BOTTOM))
     # Front face FRONT, top face RIGHT: the front face is W wide and the top face H.
     assert seen == dict(scarf_length=2 * W - W / 4, rebated_shoulder_depth=W / 7, rebated_shoulder_width=W / 6, dado_depth=W / 8)
@@ -247,7 +247,7 @@ def test_hako_kakushi_tsugi_is_the_same_cut_on_square_timbers():
     hako = cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement, **sizes)
     assert hako == CUT(arrangement, **sizes)
     basic = cut_basic_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers(arrangement)
-    assert basic == cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement)
+    assert basic == cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(arrangement)
 
 
 @pytest.mark.parametrize("arrangement, message", [

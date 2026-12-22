@@ -54,6 +54,7 @@ create_timber(length: Numeric, size: V2, bottom_position: V3,
 - `size` is `(width, height)`: the width runs along `width_direction`, the height along the third axis.
 - `length_direction` and `width_direction` are `TimberFace`s naming world directions: `TOP` is +Z, `RIGHT` +X, `FRONT` +Y.
 - `ticket` is the timber's name (a string), or a `TimberTicket(path, material=None, reference_features=(), tags=())`.
+  `material="white_oak"` says what it is made of; an `AccessoryTicket` takes one too. `frame.with_material_database(MaterialDatabase().with_material("my_wood", WoodInfo(color=MaterialColor("8a6a48"))))` adds or changes a material.
 
 For imported stock, use `create_stl_timber(reference, stl_path, *, units='mm', placement=None)`.
 Omit placement for an editable placeholder; see [STL timbers](stl_timbers.md).
@@ -122,13 +123,13 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 | `cut_basic_plain_butt_splice_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_splined_opposing_double_butt_joint_on_face_aligned_timbers(arrangement: DoubleButtJointTimberArrangement, slot_facing_end_on_receiving_timber: TimberEnd) -> Joint` | |
 | `cut_basic_plain_splice_lap_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` |Lengthening a timber. |
-| `cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
-| `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_stub_tenoned_scarf_joint_on_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
@@ -169,7 +170,7 @@ This is not the complete list of joints. Search patterns to find joints not list
 
 For the explicitly sized cutters, pass either `finger_count` or `finger_width`. Omitting both gives five equal fingers across the two members. Fixed widths start at the arrangement’s front face, where timber 1 keeps the first finger. Any remainder forms the last finger at the opposite face. For a tapered splice, the specified width is measured halfway along the overlap.
 
-Kanawa-tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`) and the lapped gooseneck take `stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width)` or `.multi_stub_tenon(width, count, spacing)`. The stubs stand in the lap, which fixes their length and depth; positions are measured from timber 1's centerline. None means no stubs. Kanawa-tsugi's `stub_tenon_width` is deprecated.
+Kanawa-tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`) and the lapped gooseneck take `stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width)` or `.multi_stub_tenon(width, count, spacing)`. The stubs stand in the lap, which fixes their length and depth; positions are measured from timber 1's centerline. None means no stubs. Kanawa-tsugi's `stub_tenon_width` is deprecated.
 
 ## Creating the frame
 
@@ -261,7 +262,7 @@ purpose, a short concept list, and implementation details. Public examples live 
 | [Wedged twin-tenon bench](../patterns/structures/wedged_tenon_bench.py) | Arched slab feet with two through-tenons per foot and two flush wedges per tenon | None |
 | [Double-sawhorse workbench](../patterns/structures/doublesawhorseworkbench.py) | Furniture; through/stopped tenons; cross-lapped stretcher and tool tray | None; source dimensions |
 | [Coffee table](../patterns/structures/coffee_table.py) | Furniture; several joints meeting shared legs; tusked stretchers and decorative cuts | None; source dimensions |
-| [Japanese joinery coffee table](../patterns/structures/japanese_coffee_table.py) | Furniture; nine kinds of Japanese joint on shared timbers: spliced legs and plates, keyed miters, nuki ends, cross laps, keyed sliding dovetails, tongue and groove; [the prompts it was written from](../patterns/structures/japanese_coffee_table.md) | None; source dimensions |
+| [Japanese joinery coffee table](../patterns/structures/japanese_coffee_table.py) | Furniture; ten kinds of Japanese joint on shared timbers: spliced legs and plates, keyed miters, nuki ends, cross laps, keyed sliding dovetails, tongue and groove; [the prompts it was written from](../patterns/structures/japanese_coffee_table.md) | None; source dimensions |
 | [Dovetailed sawhorse](../patterns/structures/dovetailed_sawhorse.py) | Non-square construction; splayed legs; tapered dovetails; router templates | Sizing and angles: height, timber dimensions, leg spacing and splay; separate template-tool controls |
 | [Wood character](../patterns/structures/ki_kanji.py) | Small sculpture; diagonal members; splined and pegged joints; curved profiles | None; source dimensions |
 | [Cross-lapped post](../patterns/structures/multi_cross_lap_post.py) | Three boards at 60-degree plan intervals; round stock; multi-member joinery | None; source dimensions and count |

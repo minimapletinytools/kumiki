@@ -14,15 +14,13 @@ from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 from kumiki.csg.print_clearance import with_print_clearance, with_print_clearance_on_contacts
 
 
-# TODO rename to _parallel_and_face_aligned_timbers, here on all aliases and on all basic variations
-def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     rebated_shoulder_depth: Numeric,
     scarf_length: Numeric,
     dado_depth: Numeric,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
-    # TODO rename to top_side_middle_cut_lateral_offsest
-    middle_cut_lateral_offset: Numeric = scalar(0),
+    top_side_middle_cut_lateral_offset: Numeric = scalar(0),
     rebated_shoulder_width: Optional[Numeric] = None,
     top_dado_width: Optional[Numeric] = None,
 ) -> Joint:
@@ -49,7 +47,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         dado_depth: Length of the tip tongues and their dadoes, along the timbers.
         joint_center_relative_to_timber1_end: Distance from timber1's end inward to the middle of the
             peg hole.
-        middle_cut_lateral_offset: Distance of the middle cut from timber1's centerline, positive away
+        top_side_middle_cut_lateral_offset: Distance of the middle cut from timber1's centerline, positive away
             from front_face_on_timber1.
         rebated_shoulder_width: Width of the peg hole along the scarf. None means rebated_shoulder_depth,
             a square hole.
@@ -92,7 +90,7 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     SSW = rebated_shoulder_width if rebated_shoulder_width is not None else SSD
     H = timber1.get_size_in_face_normal_axis(v_face)
     depth_size = timber1.get_size_in_face_normal_axis(front_face)
-    middle_cut = -middle_cut_lateral_offset
+    middle_cut = -top_side_middle_cut_lateral_offset
 
     arrangement_check(None if SSD > 0 else "rebated_shoulder_depth must be positive")
     arrangement_check(None if SSW > 0 else "rebated_shoulder_width must be positive")
@@ -111,8 +109,8 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     DW = top_dado_width if top_dado_width is not None else DH
     arrangement_check(None if DW > 0 else "top_dado_width must be positive")
     arrangement_check(
-        None if abs(middle_cut_lateral_offset) + DW < depth_size / scalar(2)
-        else "middle_cut_lateral_offset must leave the tip tongues' thickness on both sides of the middle cut"
+        None if abs(top_side_middle_cut_lateral_offset) + DW < depth_size / scalar(2)
+        else "top_side_middle_cut_lateral_offset must leave the tip tongues' thickness on both sides of the middle cut"
     )
     # Each tip tongue ends before the peg hole's near and far sides.
     arrangement_check(
@@ -237,35 +235,32 @@ def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
         ], {"peg": peg}),
     ))
 
-#TODO add _on_coaxial_matched_square_timbers variant that asserts the timber is square
-#TODO add _hako_kakushi_tsugi_on_coaxial_matched_square_timbers alias for the above
-
 def cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
     arrangement: SpliceJointTimberArrangement,
     rebated_shoulder_depth: Numeric,
     scarf_length: Numeric,
     dado_depth: Numeric,
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
-    middle_cut_lateral_offset: Numeric = scalar(0),
+    top_side_middle_cut_lateral_offset: Numeric = scalar(0),
     rebated_shoulder_width: Optional[Numeric] = None,
     top_dado_width: Optional[Numeric] = None,
 ) -> Joint:
     """
     Creates a blind dadoed and rebated scarf joint (箱隠し継ぎ / Hako Kakushi Tsugi) on square timbers.
 
-    The same cut and arguments as `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`;
+    The same cut and arguments as `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers`;
     the timbers must also share a centerline and a square cross-section.
     """
     arrangement_check(arrangement.check_coaxial_and_matched(), arrangement)
     arrangement_check(arrangement.check_square(), arrangement)
-    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement, rebated_shoulder_depth, scarf_length, dado_depth, joint_center_relative_to_timber1_end,
-        middle_cut_lateral_offset, rebated_shoulder_width, top_dado_width,
+        top_side_middle_cut_lateral_offset, rebated_shoulder_width, top_dado_width,
     )
 
 
 # Aliases for Japanese joint functions
 cut_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
 cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers
-cut_practice_隠し金輪継ぎ_on_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
-cut_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+cut_practice_隠し金輪継ぎ_on_parallel_and_face_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers
+cut_practice_kakushi_kanawa_tsugi_on_parallel_and_face_aligned_timbers = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers

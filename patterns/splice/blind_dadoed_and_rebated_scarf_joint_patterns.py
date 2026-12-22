@@ -51,7 +51,7 @@ def create_blind_dadoed_and_rebated_scarf_example(k: Optional[Kiwari] = None, *,
         ticket="scarf_timber2",
     )
 
-    joint = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+    joint = cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement=SpliceJointTimberArrangement(
             timber1=timber1,
             timber2=timber2,
@@ -64,7 +64,7 @@ def create_blind_dadoed_and_rebated_scarf_example(k: Optional[Kiwari] = None, *,
         scarf_length=k.length("length"),
         dado_depth=k.length("dado_depth"),
         joint_center_relative_to_timber1_end=overlap,
-        middle_cut_lateral_offset=k.length("middle_cut_offset"),
+        top_side_middle_cut_lateral_offset=k.length("middle_cut_offset"),
     )
 
     return Frame.from_joints([joint], name="Blind Dadoed and Rebated Scarf Joint")

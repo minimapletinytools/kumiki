@@ -5,6 +5,10 @@ describe('tag coercion', () => {
         expect(coerceTag({ kind: 'slice', name: 'bent1' })).toEqual({ kind: 'slice', name: 'bent1' });
     });
 
+    test('a material keeps its kind', () => {
+        expect(coerceTag({ kind: 'material', name: 'white_oak' })).toEqual({ kind: 'material', name: 'white_oak' });
+    });
+
     test('a bare string reads as a generic tag', () => {
         // Kumiki coerces strings the same way, so a payload built by hand in a
         // test or an older runner still renders instead of vanishing.

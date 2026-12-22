@@ -24,6 +24,7 @@ from .ticket import (
     as_timber_tag,
     normalize_timber_tags,
 )
+from .materials import MaterialColor, MaterialDatabase, MaterialInfo, MaterialName, MaterialType, WoodInfo, built_in_material_names
 from .identity import (
     DerivedFeaturePath,
     DrawingId,

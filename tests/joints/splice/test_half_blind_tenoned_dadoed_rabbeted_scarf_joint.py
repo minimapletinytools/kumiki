@@ -15,7 +15,7 @@ def _render_cutting(cutting: Cutting):
     return CutTimber(cutting.timber, cuts=[cutting]).render_timber_with_cuts_csg_local()
 
 class TestRebatedObliqueAndDadoedScarfJoint:
-    """Test cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers."""
+    """Test cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers."""
 
     def test_basic_construction_and_stub_tenon_interlock(self):
         """The joint builds two end-cut cuttings with an interlocking stub
@@ -53,7 +53,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         assert front_face_on_timber1 is not None
 
         SL, DD, RSD, STW = inches(10), inches(1), inches(1), inches(1.5)
-        joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+        joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
             arrangement=arrangement,
             rebated_shoulder_depth=RSD, scarf_length=SL - 2 * DD, dado_depth=DD,
             stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(STW), joint_center_relative_to_timber1_end=overlap,
@@ -172,19 +172,19 @@ class TestRebatedObliqueAndDadoedScarfJoint:
             )
         assert len(joint_old.cuttings) == 2
         assert (getattr(cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers, "__deprecated__")
-                == "use cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers instead")
+                == "use cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers instead")
 
         # 2. Japanese aliases
-        assert cut_kanawa_tsugi_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_金輪継ぎ_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_かなわつぎ_on_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_kanawa_tsugi_on_parallel_and_face_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+        assert cut_金輪継ぎ_on_parallel_and_face_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+        assert cut_かなわつぎ_on_parallel_and_face_aligned_timbers is cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
 
         # 3. Basic joint wrapper and aliases
-        joint_basic = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(arrangement)
+        joint_basic = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(arrangement)
         assert len(joint_basic.cuttings) == 2
-        assert cut_basic_kanawa_tsugi_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_basic_金輪継ぎ_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-        assert cut_basic_かなわつぎ_on_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
+        assert cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+        assert cut_basic_金輪継ぎ_on_parallel_and_face_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+        assert cut_basic_かなわつぎ_on_parallel_and_face_aligned_timbers is cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
 
 
 
@@ -212,7 +212,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
             front_face_on_timber1=TimberLongFace.RIGHT,
         )
         SL, DD, RSD = inches(10), inches(1), inches(1)
-        joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+        joint = cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
             arrangement=arrangement, rebated_shoulder_depth=RSD, scarf_length=SL - 2 * DD, dado_depth=DD,
             joint_center_relative_to_timber1_end=overlap,
         )
@@ -240,7 +240,7 @@ class TestRebatedObliqueAndDadoedScarfJoint:
         from kumiki.example_shavings import create_canonical_example_splice_joint_timbers
         arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
         with pytest.warns(FutureWarning, match="dado_height is deprecated"):
-            cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+            cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
                 arrangement, rebated_shoulder_depth=inches(1), scarf_length=inches(8),
                 dado_depth=inches(1), dado_height=inches(3, 2),
             )

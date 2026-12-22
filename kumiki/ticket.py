@@ -19,6 +19,7 @@ from typing_extensions import Self, deprecated
 from .timber_features import (LONG_TIMBER_FEATURES, LongEdgeOrCenterline,
                               SomeTimberFeature, TimberFeature, TimberLongEdge,
                               TimberLongFaceCenterline)
+from kumiki.materials import MaterialName, as_material_name
 from kumiki.user_warnings import warn_user
 
 # The path a Ticket has when nobody gave it one. Code that displays a name
@@ -288,7 +289,8 @@ class Ticket(ABC):
 class TimberTicket(Ticket):
     """Ticket metadata for physical timber members."""
 
-    material: Optional[str] = None
+    #: What it is made of: a name in the frame's MaterialDatabase. Text is made a MaterialName.
+    material: Union[MaterialName, str, None] = None
 
     #: Where this timber is measured from, most important first. The first is
     #: the primary reference -- the one a drawing marks in red -- and the rest
@@ -309,6 +311,8 @@ class TimberTicket(Ticket):
     tags: tuple[TimberTag, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.material is not None:
+            object.__setattr__(self, "material", as_material_name(self.material))
         object.__setattr__(self, "tags", normalize_timber_tags(self.tags))
         object.__setattr__(
             self, "reference_features",
@@ -358,6 +362,13 @@ class TimberTicket(Ticket):
 @dataclass(frozen=True)
 class AccessoryTicket(Ticket):
     """Ticket metadata for accessories (pegs, wedges, hardware, etc.)."""
+
+    #: What it is made of: a name in the frame's MaterialDatabase. Text is made a MaterialName.
+    material: Union[MaterialName, str, None] = None
+
+    def __post_init__(self) -> None:
+        if self.material is not None:
+            object.__setattr__(self, "material", as_material_name(self.material))
 
 
 @dataclass(frozen=True)

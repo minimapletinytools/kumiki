@@ -50,6 +50,7 @@
     --hv-chip-bg: rgba(255, 255, 255, 0.8);
     --hv-tag-member: #5f78b4;
     --hv-tag-slice: #8a6aa8;
+    --hv-tag-material: #8a6420;
     --hv-tag-generic: #6e7691;
     display: block;
     height: 100vh;

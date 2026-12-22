@@ -12,6 +12,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- Materials: `material="white_oak"` on a timber's or accessory's ticket is looked up in the frame's `MaterialDatabase`
+  (`frame.with_material_database`, `frame.get_material_info_for`, `frame.get_timbers_of_material`). A database holds
+  `MaterialInfo` by `MaterialName`, `WoodInfo` for woods, and falls back to built-in materials: common woods, steel and
+  brass.
+- `cut_practice_board_in_rebate_joint_on_face_aligned_timbers`: a panel of boards dropped into a rebate, an L-shaped
+  cut open above, in the timbers around and under it. `PanelBoardArrangement.top_face_on_first_board` says which broad
+  face of the boards is the top. Pattern `board/board_in_rebate`. Oscar's shed has a floor of 2x6 boards set this way, one set in each bay between its joists.
 - `NukiWedgeStyle.DOUBLE_NO_OVERLAP` for the nuki joint: a short wedge (kusabi) driven in from each side of the post, both
   lying on the nuki. The gap over the nuki is `wedge_small_width`, `wedge_front_stickout` is how far a wedge reaches into
   the post and `wedge_back_stickout` how much of it shows.
@@ -39,10 +46,21 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Measurement`s.
 
 #### Changed
+- The Japanese joinery coffee table is made of three woods, so the two timbers at every joint but the one between its
+  top boards differ in color, and its middle rafter is lapped onto the plates with X-shaped notches (tasuki gake watari ago).
+- `TimberTicket.material`, which nothing read, is a `MaterialName`; text given for it is made one.
 - **Breaking:** `NukiWedgeStyle.DOUBLE` is now `NukiWedgeStyle.DOUBLE_OVERLAP`. It is still the default.
+- The kanawa tsugi is now `cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`, and its
+  aliases and basic version end the same way (`cut_kanawa_tsugi_on_parallel_and_face_aligned_timbers`,
+  `cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers`). The `_on_aligned_timbers` names still work and are
+  deprecated. Its module is `rebated_oblique_and_dadoed_scarf_joint`.
+- **Breaking:** the kakushi kanawa tsugi is now
+  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers`, with its aliases and basic
+  version renamed the same way, and its `middle_cut_lateral_offset` argument (also on the square-timber version) is
+  `top_side_middle_cut_lateral_offset`.
 - **Breaking:** `scarf_length` of the kanawa tsugi, kakushi kanawa tsugi and hakosen tsugi
-  (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`,
-  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`,
+  (`cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`,
+  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers`,
   `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers` and their aliases) is measured shoulder
   to shoulder, like the other scarfs, not between the tips of the dadoes. To keep a joint as it was, pass
   `scarf_length - 2 * dado_depth`. The basic versions cut the same shapes as before.
@@ -53,7 +71,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   alone: timbers that share no joint no longer set each other's travel, nor take a share of each other's motion.
 
 #### Fixed
-- Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`) slides along the scarf until it has gone
+- Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`) slides along the scarf until it has gone
   `dado_depth` along the timbers, then leaves sideways, either way, or off the scarf.
 - A slide that must go an exact distance stays exact for both timbers when a lone joint's two timbers share it. One of the
   two was stretched by the viewer's spacing before.
@@ -61,6 +79,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Added
+- Timbers and accessories are shown in the color of their material: a wood tints the theme's timber color, any other
+  material shows its own. Themes that give each timber its own color ignore it.
 - The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
 - Agent tool `measure`: measures between two features (a timber's face, a feature `describe` lists, or a selected feature)
   and draws the dimension in the 3D view or a drawing's view, returning the value. It is not saved. Measuring a pair again

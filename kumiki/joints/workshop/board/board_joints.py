@@ -7,7 +7,7 @@ from kumiki.construction import arrangement_check, arrangement_error
 from dataclasses import replace
 from typing import Dict, List, Tuple, Union, Optional
 
-from kumiki.timber import AssemblyFreedom, Board, FrameWarning, TimberFace, Cutting, Joint, JointTicket
+from kumiki.timber import AssemblyFreedom, Board, FrameWarning, TimberFace, TimberLongFace, Cutting, Joint, JointTicket
 from kumiki.rule import (
     Numeric,
     V3,
@@ -286,6 +286,34 @@ def cut_tongue_and_groove_joint(
     )
 
 
+def _panel_bounds_in_first_board_local(board_list: List[Board]) -> Tuple[Tuple[Numeric, Numeric], Tuple[Numeric, Numeric], Tuple[Numeric, Numeric]]:
+    """Return the (min, max) of a coplanar panel of boards along the first board's local x (width), y (thickness) and z (length)."""
+    ref = board_list[0]
+    min_x, max_x = -ref.size[0] / scalar(2), ref.size[0] / scalar(2)
+    min_z, max_z = scalar(0), ref.length
+    for b in board_list[1:]:
+        pos_in_ref_local = ref.transform.global_to_local(b.transform.position)
+        min_x = min(min_x, pos_in_ref_local[0] - b.size[0] / scalar(2))
+        max_x = max(max_x, pos_in_ref_local[0] + b.size[0] / scalar(2))
+        min_z = min(min_z, pos_in_ref_local[2])
+        max_z = max(max_z, pos_in_ref_local[2] + b.length)
+    return (min_x, max_x), (-ref.size[1] / scalar(2), ref.size[1] / scalar(2)), (min_z, max_z)
+
+
+def _box_in_first_board_local(min_x: Numeric, max_x: Numeric, min_y: Numeric, max_y: Numeric, min_z: Numeric, max_z: Numeric, label: str) -> RectangularPrism:
+    """Return the box between the given bounds, in the first board's local space."""
+    return RectangularPrism(
+        size=Matrix([max_x - min_x, max_y - min_y]),
+        transform=Transform(
+            position=Matrix([(min_x + max_x) / scalar(2), (min_y + max_y) / scalar(2), min_z]),
+            orientation=Orientation.identity(),
+        ),
+        start_distance=scalar(0),
+        end_distance=max_z - min_z,
+        label=CutCSGLabel(label),
+    )
+
+
 def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers(
     boards: PanelBoardArrangement,
     frame_timbers: ExtendedTimberArrangement,
@@ -309,46 +337,13 @@ def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timber
 
     board_list = boards.boards
     ref = board_list[0]
-    board_thickness = ref.size[1]
 
     arrangement_check(
         ExtendedTimberArrangement(timbers=[ref, *frame_timbers.timbers]).check_face_aligned()
     )
 
-    min_x = -ref.size[0] / scalar(2)
-    max_x = ref.size[0] / scalar(2)
-    min_y = -board_thickness / scalar(2)
-    max_y = board_thickness / scalar(2)
-    min_z = scalar(0)
-    max_z = ref.length
-
-    for i, b in enumerate(board_list[1:], start=1):
-        pos_in_ref_local = ref.transform.global_to_local(b.transform.position)
-        x_lo = pos_in_ref_local[0] - b.size[0] / scalar(2)
-        x_hi = pos_in_ref_local[0] + b.size[0] / scalar(2)
-        z_lo = pos_in_ref_local[2]
-        z_hi = pos_in_ref_local[2] + b.length
-        min_x = min(min_x, x_lo)
-        max_x = max(max_x, x_hi)
-        min_z = min(min_z, z_lo)
-        max_z = max(max_z, z_hi)
-
-    x_center = (min_x + max_x) / scalar(2)
-    y_center = (min_y + max_y) / scalar(2)
-    x_size = max_x - min_x
-    y_size = max_y - min_y
-    z_span = max_z - min_z
-
-    groove_prism_ref_local = RectangularPrism(
-        size=Matrix([x_size, y_size]),
-        transform=Transform(
-            position=Matrix([x_center, y_center, min_z]),
-            orientation=Orientation.identity(),
-        ),
-        start_distance=scalar(0),
-        end_distance=z_span,
-        label=CutCSGLabel("board_groove"),
-    )
+    (min_x, max_x), (min_y, max_y), (min_z, max_z) = _panel_bounds_in_first_board_local(board_list)
+    groove_prism_ref_local = _box_in_first_board_local(min_x, max_x, min_y, max_y, min_z, max_z, "board_groove")
 
     cuttings: Dict[str, Cutting] = {}
     for timber in frame_timbers.timbers:
@@ -371,6 +366,77 @@ def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timber
     return Joint(
         cuttings=cuttings,
         ticket=JointTicket(joint_type="board_in_grooved_frame"),
+    )
+
+
+def cut_practice_board_in_rebate_joint_on_face_aligned_timbers(
+    boards: PanelBoardArrangement,
+    frame_timbers: ExtendedTimberArrangement,
+) -> Joint:
+    """
+    Seat a panel of boards in a rebate cut into the timbers around and under it.
+
+    A rebate is an L-shaped cut: a ledge the boards rest on and a wall at their edge, open above, so the boards
+    drop in from the top. Each timber loses whatever of it lies in the panel's outline, from the boards' bottom
+    face upward: a timber under the panel is lowered by the boards' thickness. The boards are not cut; place and
+    size them where they sit, reaching into the timbers by the width of the ledge.
+
+    Args:
+        boards: Parallel, coplanar boards of one thickness forming a rectangle. `top_face_on_first_board` is the
+            broad face of the first board that faces up, where the boards drop in from.
+        frame_timbers: The timbers to rebate, face-aligned with the boards.
+    """
+    arrangement_check(boards.check_parallal_coplanar_and_same_thickness(), boards)
+    arrangement_check(boards.check_top_face_is_a_broad_face(), boards)
+    top_face = boards.top_face_on_first_board
+    assert top_face is not None
+
+    board_list = boards.boards
+    ref = board_list[0]
+
+    arrangement_check(
+        ExtendedTimberArrangement(timbers=[ref, *frame_timbers.timbers]).check_face_aligned()
+    )
+
+    (min_x, max_x), (min_y, max_y), (min_z, max_z) = _panel_bounds_in_first_board_local(board_list)
+
+    # Open the cut on the top side, past the far corner of every timber.
+    top_sign = 1 if top_face is TimberLongFace.FRONT else -1
+    for timber in frame_timbers.timbers:
+        for x in (-timber.size[0] / scalar(2), timber.size[0] / scalar(2)):
+            for y in (-timber.size[1] / scalar(2), timber.size[1] / scalar(2)):
+                for z in (scalar(0), timber.length):
+                    corner_y = ref.transform.global_to_local(timber.transform.local_to_global(Matrix([x, y, z])))[1]
+                    if top_sign > 0:
+                        max_y = max(max_y, corner_y)
+                    else:
+                        min_y = min(min_y, corner_y)
+
+    rebate_prism_ref_local = _box_in_first_board_local(min_x, max_x, min_y, max_y, min_z, max_z, "board_rebate")
+
+    top_direction_global = ref.get_face_direction_global(top_face)
+    board_thickness = ref.size[1]
+
+    cuttings: Dict[str, Cutting] = {}
+    for timber in frame_timbers.timbers:
+        cuttings[timber.ticket.path] = with_print_clearance(Cutting(
+            timber=timber,
+            negative_csg=adopt_csg(ref.transform, timber.transform, rebate_prism_ref_local),
+            label=CutCSGLabel("board_in_rebate"),
+            assembly_freedom=AssemblyFreedom.translation(-top_direction_global, freed_after=board_thickness),
+        ))
+
+    for board in board_list:
+        cuttings[board.ticket.path] = Cutting(
+            timber=board,
+            negative_csg=None,
+            label=CutCSGLabel("board_in_rebate"),
+            assembly_freedom=AssemblyFreedom.translation(top_direction_global, freed_after=board_thickness),
+        )
+
+    return Joint(
+        cuttings=cuttings,
+        ticket=JointTicket(joint_type="board_in_rebate"),
     )
 
 

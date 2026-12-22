@@ -55,7 +55,7 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import List, Optional, Sequence, Union
+from typing import Callable, List, Optional, Sequence, Union
 
 import numpy as np
 import trimesh
@@ -311,7 +311,9 @@ class _RenderItem:
 
 def _build_render_items(
     focus_meshes: Sequence["trimesh.Trimesh"],
+    focus_colors: Sequence[tuple[int, int, int, int]],
     non_focus_set: Sequence[CutTimber],
+    color_of: Callable[[Union[CutTimber, Accessory]], tuple[int, int, int, int]],
     render_mode: RenderMode,
     geometry_style: GeometryStyle,
     unfocused_style: UnfocusedStyle,
@@ -337,10 +339,10 @@ def _build_render_items(
             )
         # else UnfocusedStyle.HIDDEN: nothing added.
 
-    for mesh in focus_meshes:
-        _add(mesh, _TIMBER_COLOR, in_focus=True)
+    for mesh, color in zip(focus_meshes, focus_colors):
+        _add(mesh, color, in_focus=True)
     for ct in non_focus_set:
-        _add(_cut_timber_to_trimesh(ct, render_mode), _TIMBER_COLOR, in_focus=False)
+        _add(_cut_timber_to_trimesh(ct, render_mode), color_of(ct), in_focus=False)
 
     if include_accessories:
         for accessory in accessories:
@@ -351,7 +353,7 @@ def _build_render_items(
             )
             if not accessory_in_focus and unfocused_style is UnfocusedStyle.HIDDEN:
                 continue
-            _add(_accessory_to_trimesh(accessory), _ACCESSORY_COLOR, in_focus=accessory_in_focus)
+            _add(_accessory_to_trimesh(accessory), color_of(accessory), in_focus=accessory_in_focus)
 
     return items
 
@@ -666,9 +668,19 @@ def render_frame_to_png(
     focus_meshes = [_cut_timber_to_trimesh(ct, render_mode) for ct in focus_set]
     focus_bbox = _combined_bounds(focus_meshes)
 
+    def color_of(member: Union[CutTimber, Accessory]) -> tuple[int, int, int, int]:
+        """Return the color its material is shown in, else the color of any timber or accessory."""
+        info = frame.get_material_info_for(member.timber if isinstance(member, CutTimber) else member)
+        rgb = None if info is None else info.shown_rgb(_TIMBER_COLOR[:3])
+        if rgb is None:
+            return _TIMBER_COLOR if isinstance(member, CutTimber) else _ACCESSORY_COLOR
+        return (*rgb, 255)
+
     items = _build_render_items(
         focus_meshes=focus_meshes,
+        focus_colors=[color_of(ct) for ct in focus_set],
         non_focus_set=non_focus_set,
+        color_of=color_of,
         render_mode=render_mode,
         geometry_style=geometry_style,
         unfocused_style=unfocused_style,

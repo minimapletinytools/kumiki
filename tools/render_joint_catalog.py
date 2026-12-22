@@ -29,6 +29,7 @@ from patterns.splice import lapped_gooseneck_joint_patterns as gooseneck
 from patterns.free.free_dovetail_joint_patterns import example_free_sliding_dovetail, example_free_tapered_dovetail
 from tools import joint_doc_patterns as catalog
 from tools import render_joint_docs as docs
+from tools.joint_sheets import japanese_name
 from tools.joint_style import render_view
 from tools.render_joint_docs import offset_scarf_example, offset_tenon_example
 
@@ -104,30 +105,6 @@ def facing_wedge_example():
     )
 
 
-# Japanese joints' names, as (romaji, kanji): the joints page shows them under the joint's name.
-JAPANESE = {
-    "lapped-gooseneck": ("Koshikake kama tsugi", "腰掛鎌継ぎ"),
-    "lapped-dovetail": ("Koshikake ari tsugi", "腰掛蟻継ぎ"),
-    "drop-in-dovetail": ("Ari otoshi", "蟻落し"),
-    "kanawa-tsugi": ("Kanawa tsugi", "金輪継ぎ"),
-    "kakushi-kanawa-tsugi": ("Kakushi kanawa tsugi", "隠し金輪継ぎ"),
-    "hakosen-tsugi": ("Hakosen tsugi", "箱栓継ぎ"),
-    "daimochi-tsugi": ("Daimochi tsugi", "台持ち継ぎ"),
-    "shiho-isuka-tsugi": ("Shiho isuka tsugi", "四方いすか継ぎ"),
-    "isuka-tsugi": ("Isuka tsugi", "いすか継ぎ"),
-    "shiho-kama-tsugi": ("Shiho kama tsugi", "四方鎌継ぎ"),
-    "shiho-ari-tsugi": ("Shiho ari tsugi", "四方蟻継ぎ"),
-    "mechigai-tsugi": ("Mechigai tsugi", "目違い継ぎ"),
-    "yose-ari": ("Yose ari", "寄せ蟻"),
-    "sumi-niho-kama-tsugi": ("Sumi niho kama tsugi", "隅二方鎌継ぎ"),
-    "mitered-keyed-lap": ("Hako aikaki shachi-sen", "箱相欠き車知栓仕口"),
-    "nuki": ("Nuki", "貫"),
-    "nuki-end": ("Sage kama", "下げ鎌"),
-    "kiguchi-ari": ("Kiguchi ari", "木口蟻"),
-    "kama-hozo-kumi": ("Kama hozo kumi", "鎌枘組み"),
-    "cog": ("Watari ago", "渡り腮"),
-}
-
 CATALOG = {pattern_id: pattern for pattern, pattern_id, *_ in catalog.CATALOG}
 E = Entry
 ENTRIES = [
@@ -166,9 +143,9 @@ ENTRIES = [
       "cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers", "scarf", "variant", "splice",
       basic="cut_basic_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers"),
     E("kanawa-tsugi", offset_scarf_example,
-      "cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
+      "cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("kakushi-kanawa-tsugi", basic.example_basic_blind_dadoed_and_rebated_scarf_joint,
-      "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers", "scarf", "variant", "splice", lift=1),
+      "cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers", "scarf", "variant", "splice", lift=1),
     E("hakosen-tsugi", basic.example_basic_L_shaped_dadoed_and_rebated_scarf_joint,
       "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers", "scarf", "variant", "splice", lift=1,
       # The capital L hides the call from the search for the pattern's basic function.
@@ -530,7 +507,7 @@ def describe(entry, exploded):
         "family": entry.family,
         "kind": entry.kind,
         "arrangement": entry.arrangement,
-        "japanese": dict(zip(("romaji", "kanji"), JAPANESE[entry.id])) if entry.id in JAPANESE else None,
+        "japanese": japanese_name(entry.id),
         "api": f"{API_URL}{package}/#kumiki.joints.workshop.{package}.{entry.function}",
         "source": f"{SOURCE_URL}{source}#L{line}",
     }

@@ -70,8 +70,8 @@ python -m tools.shorts <name> --fps 30      # a draft in half the time (shots ar
 `--app` draws the shot with the Kigumi app in place of the SVG renderer, to `<name>-app.mp4`:
 shaded, in perspective, in one of the app's themes (`--theme workshop`, `forest`, `dusk`, `slate`),
 and fast enough for whole structures. The app opens on screen while it renders: leave its window
-alone. It needs `npm install` in `kigumi/`. The same shot scripts work in both; `opacity` and the
-`--style` are the SVG renderer's only.
+alone. It needs `npm install` in `kigumi/`. The same shot scripts work in both; `--style` is
+the SVG renderer's only. In the app `opacity` also takes `"accessories"`, for every peg and wedge.
 
 Look at the preview before rendering, and at a few frames of the MP4 after
 (`ffmpeg -i x.mp4 -vf "select='not(mod(n,60))',scale=360:-1,tile=8x1" -frames:v 1 tile.png`).

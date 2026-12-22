@@ -20,7 +20,7 @@ from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
 from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
-    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
     SpliceLapStubTenonParameters,
@@ -29,7 +29,7 @@ from kumiki.joints.workshop.splice import (
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
-    cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
+    cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers,
 )
 from kumiki.timber import CSGAccessory
 from kumiki.rule import as_ndarray, format_angle, format_length
@@ -538,7 +538,7 @@ def offset_scarf_example():
     """Cut the basic scarf proportions with the joint center inset from timber 1’s nominal end."""
     arrangement = replace(create_canonical_example_splice_joint_timbers(), front_face_on_timber1=TimberLongFace.FRONT)
     width = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT.rotate_right())
-    return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+    return cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement, scarf_length=18 * width / 5, rebated_shoulder_depth=width / 5,
         dado_depth=width / 5, stub_tenons=SpliceLapStubTenonParameters.single_stub_tenon(width / 5), joint_center_relative_to_timber1_end=width,
     )
@@ -997,9 +997,9 @@ def offset_kakushi_example():
     arrangement = kakushi_arrangement()
     height = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
     depth = arrangement.timber1.get_size_in_face_normal_axis(TimberLongFace.FRONT)
-    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement, rebated_shoulder_depth=height / 5, scarf_length=18 * height / 5, dado_depth=height / 5,
-        joint_center_relative_to_timber1_end=height, middle_cut_lateral_offset=depth / 8,
+        joint_center_relative_to_timber1_end=height, top_side_middle_cut_lateral_offset=depth / 8,
     )
 
 
@@ -1039,7 +1039,7 @@ def kakushi(joint, faces=()):
              project, -40, (330, 350))
     view, project = panel(root, 1, 'Middle cut · top face', first, PLAN, center, [], field_width=field,
                           up_hint=(0, 1, 0), labels=feature_labels(first, faces))
-    annotate(view, 'middle_cut_lateral_offset', (at(half / 2, height / 2, 0), at(half / 2, height / 2, -offset)), project, 30,
+    annotate(view, 'top_side_middle_cut_lateral_offset', (at(half / 2, height / 2, 0), at(half / 2, height / 2, -offset)), project, 30,
              (150, 110))
     panel(root, 2, 'Timber 1 · from behind and below', first, BELOW, center, [], field_width=field,
           labels=feature_labels(first, faces))

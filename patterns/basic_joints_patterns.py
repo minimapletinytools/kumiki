@@ -55,14 +55,14 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_dropin_housed_butt_joint_on_face_aligned_timbers,
     cut_basic_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
     cut_basic_wedged_half_dovetail_mortise_and_tenon_joint_on_face_aligned_timbers,
-    cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
+    cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_basic_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
-    cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
     cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
@@ -464,7 +464,7 @@ def example_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint(position=None) 
 
     from kumiki.construction import SpliceJointTimberArrangement
     arrangement = create_canonical_example_splice_joint_timbers(position)
-    joint = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+    joint = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
         SpliceJointTimberArrangement(
             timber1=arrangement.timber1,
             timber2=arrangement.timber2,
@@ -548,7 +548,7 @@ def example_basic_blind_dadoed_and_rebated_scarf_joint(position=None) -> Joint:
     Create a basic blind dadoed and rebated scarf (隠し金輪継ぎ / Kakushi Kanawa Tsugi) on 3.5"x5.5"
     splice timbers, its scarf showing on the 5.5" front face and the 3.5" upward face.
     """
-    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(replace(
+    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(replace(
         create_canonical_example_splice_joint_timbers(position, timber_size=create_v2(inches(11, 2), inches(7, 2))),
         front_face_on_timber1=TimberLongFace.FRONT,
         top_face_on_timber1=TimberLongFace.RIGHT,
