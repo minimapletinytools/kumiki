@@ -398,6 +398,12 @@ class ReferenceFacePlane(TypedDict):
     color: str
 
 
+class MaterialColorWire(TypedDict):
+    """The color of what a member is made of."""
+    color: str  # "#rrggbb"
+    wood: bool  # tints the theme's timber color, rather than being shown as it is
+
+
 class MemberMeshWire(TypedDict, total=False):
     """One member's mesh and what the viewer shows about it. See _base_member_payload."""
     name: str
@@ -437,6 +443,7 @@ class MemberMeshWire(TypedDict, total=False):
     roughBoxNoJointsVertices: List[float]
     roughBoxNoJointsIndices: List[int]
     cylinderAxis: CylinderAxisWire
+    materialColor: MaterialColorWire
 
 
 class TriangulatedMesh(TypedDict):
@@ -1375,8 +1382,8 @@ def _accessory_to_triangle_mesh_payload(
         member_type="accessory",
         member_key=accessory_key,
         kumiki_id=accessory_kumiki_id,
-        # Only timbers carry tags; an accessory has no ticket field for them.
-        tags=[],
+        # Only timbers carry tags; an accessory has just its material.
+        tags=_serialize_timber_tags(getattr(accessory, "ticket", None)),
         vertices=vertices,
         indices=indices,
         prism_length=dims[2],
@@ -1458,6 +1465,26 @@ def _cut_timber_to_bbox_mesh_payload(
     return payload
 
 
+def _add_material_color(payload: MemberMeshWire, frame: 'Frame', member: Any) -> None:
+    """Set the payload's materialColor when the timber or accessory is made of something with a color."""
+    # Absent from kumiki 0.9.20 and before.
+    get_material_info_for = getattr(frame, "get_material_info_for", None)
+    info = get_material_info_for(member) if get_material_info_for is not None else None
+    if info is None or info.color is None:
+        return
+    from kumiki.materials import MaterialType
+
+    payload["materialColor"] = {"color": f"#{info.color.rrggbb}", "wood": info.type is MaterialType.WOOD}
+
+
+def _warn_of_unknown_materials(frame: 'Frame') -> None:
+    """Log one warning naming the materials the frame's members are made of that its material database doesn't know."""
+    unknown_materials = getattr(frame, "unknown_materials", None)
+    names = [material.name for material in unknown_materials()] if unknown_materials is not None else []
+    if names:
+        log_warning(f"no material named {', '.join(names)} in the frame's material database; what is made of it is shown in the theme's color")
+
+
 def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = None) -> FrameGeometryWire:
     """Return triangle mesh payloads for every cut timber and accessory."""
     ss = slot_state if slot_state is not None else state._active
@@ -1489,6 +1516,7 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
                 timber_key,
                 ss.analysis,
             )
+            _add_material_color(mesh_payload, frame, timber)
             remesh_s = time.monotonic() - remesh_t0
             triangle_count = len(mesh_payload.get("indices", [])) // 3
             ss.mesh_cache[timber_key] = {
@@ -1516,6 +1544,7 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
             if triangulation_empty_or_invalid:
                 try:
                     mesh_payload = _cut_timber_to_bbox_mesh_payload(cut_timber, timber_key)
+                    _add_material_color(mesh_payload, frame, cut_timber.timber)
                     triangle_count = len(mesh_payload.get("indices", [])) // 3
                     ss.mesh_cache[timber_key] = {
                         "mesh": mesh_payload,
@@ -1544,6 +1573,8 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
 
             skipped.setdefault(str(exc), []).append(get_timber_display_name(cut_timber.timber))
 
+    _warn_of_unknown_materials(frame)
+
     for why, names in skipped.items():
         shown = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
         log_error(f"skipping geometry for {shown}: {why}" if len(names) == 1
@@ -1570,6 +1601,7 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
                 accessory_key,
                 accessory_name,
             )
+            _add_material_color(mesh_payload, frame, accessory)
             remesh_s = time.monotonic() - remesh_t0
             triangle_count = len(mesh_payload.get("indices", [])) // 3
             ss.mesh_cache[accessory_key] = {
@@ -1727,13 +1759,20 @@ def _timber_tag_kinds() -> List[Tuple[type, str]]:
 
 
 def _serialize_timber_tags(ticket: Optional['Ticket']) -> List[TagWire]:
-    """Return a ticket's tags as {"kind", "name"}, sorted. Unknown tag classes are skipped with a warning."""
+    """Return a ticket's tags as {"kind", "name"}, sorted, its material among them as kind "material".
+
+    Unknown tag classes are skipped with a warning.
+    """
     raw_tags = getattr(ticket, "tags", ())
     if not isinstance(raw_tags, (list, tuple)):
         return []
 
     kinds = _timber_tag_kinds()
     tags: List[TagWire] = []
+    # A string or None in kumiki 0.9.20 and before, where nothing read it.
+    material = getattr(getattr(ticket, "material", None), "name", None)
+    if material is not None:
+        tags.append({"kind": "material", "name": material})
     seen: set[Tuple[str, str]] = set()
     for tag in raw_tags:
         if isinstance(tag, str):
