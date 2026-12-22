@@ -9,6 +9,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.21 / kigumi 0.9.22] - 2026-12-22
+
 ### kumiki
 
 #### Added
@@ -32,6 +34,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_single_dovetail_corner_joint`: one dovetail, placed by a `lateral_offset` from the center.
 - The dovetail corner joint's module is now `kumiki.joints.workshop.corner.profiled_corner_joints`; imports from
   `kumiki` and `kumiki.joints.workshop.corner` are unchanged.
+- Pattern `structures/torii`: a torii gate.
 - `cut_free_dovetail_joint` says how it comes apart, so a frame's assembly can slide it: either way along a straight
   dovetail, toward the wide end of a tapered one.
 - `cut_practice_対角の鍵付き継ぎ_on_aligned_timbers` and `cut_practice_taikaku_no_kagitsuki_tsugi_on_aligned_timbers`: Japanese name aliases of
@@ -92,9 +95,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Notes (`Note`) are drawn in a drawing's views and, lying in their planes, in the 3D view. They are drawn over the frame, not
   hidden behind it, and cannot be made or moved by hand.
 
-### kigumi
-
 #### Changed
+- Needs kumiki 0.9.21 or newer, and upgrades an older one when a project is opened.
 - Agent panel: one session per project. The new conversation button and the list of past conversations are gone. A reset button
   in the header deletes the session, after a warning that this permanently destroys the agent's context.
 
