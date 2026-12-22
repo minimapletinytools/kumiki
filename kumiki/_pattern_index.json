@@ -9699,7 +9699,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 1357,
+          "lineno": 1369,
           "name": "example"
         }
       ],
@@ -9708,7 +9708,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/oscarshed.py",
-      "sha256": "8732eae325fe9a41d2c86cf14ea949c3a3ec92f18cbfe91f7c5a904d8b75b2c5",
+      "sha256": "ae1b73e360ee1b224a51c7a92a26c5f230d43f6112b886d6679db5cf6d945351",
       "title": {
         "en": "Oscar's shed",
         "ja": "\u30aa\u30b9\u30ab\u30fc\u306e\u5c0f\u5c4b"
@@ -9782,7 +9782,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-22T03:04:40.126959+00:00",
+  "generated_at": "2026-12-22T03:10:22.876962+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

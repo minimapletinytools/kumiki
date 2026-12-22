@@ -12,7 +12,7 @@ Concepts demonstrated — details
 An 8-by-4-foot footprint supports mudsills, posts, beams, and infill members. Five parallel
 rafters span unequal-height top plates to form a single-pitch roof; housing cuts seat them in
 the plates. The two sides and three back bays are filled with 1x6 boards set into grooves
-in the frame, and the floor is boards dropped into a rebate in the mudsills and joists. Dimensions and counts are source constants. Drawings: the whole frame, each wall,
+in the frame, and each floor bay between the joists is 2x6 boards dropped into a rebate in the frame. Dimensions and counts are source constants. Drawings: the whole frame, each wall,
 the floor, the roof and each distinct piece, every view fitted to its timbers.
 Recipe notes
 ------------
@@ -60,9 +60,9 @@ wall_board_width = inches(scalar(11, 2))
 wall_board_thickness = inches(scalar(3, 4))
 wall_board_groove_depth = inches(scalar(1, 2))
 
-# Floor boards: 3/4" thick and about this wide, resting on a ledge this wide in the mudsills.
-floor_board_nominal_width = inches(6)
-floor_board_thickness = inches(scalar(3, 4))
+# Floor boards: nominal 2x6 (actual 1-1/2" x 5-1/2"), each end resting on a ledge this wide.
+floor_board_width = inches(scalar(11, 2))
+floor_board_thickness = inches(scalar(3, 2))
 floor_board_ledge_width = inches(scalar(1, 2))
 
 
@@ -107,19 +107,19 @@ def _boards_in_grooved_frame(
     )
 
 
-def _floor_boards_in_rebate(frame_timbers: list, corner: V3, width: Numeric, depth: Numeric) -> Joint:
-    """Return a joint flooring an opening with boards dropped into a rebate in `frame_timbers`.
+def _floor_boards_in_rebate(frame_timbers: list, corner: V3, width: Numeric, depth: Numeric, name: str) -> Joint:
+    """Return a joint flooring an opening with 2x6 boards dropped into a rebate in `frame_timbers`.
 
     `corner` is the opening's front-left corner at the height of the floor's top; the opening runs `width`
-    along X and `depth` along Y. The boards run along X and reach onto a ledge all round.
+    along X and `depth` along Y. The boards run along X, each end on a ledge, and fill `depth` without
+    reaching past it. They are ripped to one width, the fewest boards no wider than a 2x6.
     """
     along_x = create_v3(scalar(1), scalar(0), scalar(0))
     along_y = create_v3(scalar(0), scalar(1), scalar(0))
     up = create_v3(scalar(0), scalar(0), scalar(1))
-    panel_depth = depth + 2 * floor_board_ledge_width
-    board_count = max(1, round(float(panel_depth / floor_board_nominal_width)))
-    board_width = panel_depth / board_count
-    start = corner - (along_x + along_y) * floor_board_ledge_width - up * (floor_board_thickness / scalar(2))
+    board_count = -int(-depth // floor_board_width)
+    board_width = depth / board_count
+    start = corner - along_x * floor_board_ledge_width - up * (floor_board_thickness / scalar(2))
     boards = [
         Board(
             length=width + 2 * floor_board_ledge_width,
@@ -128,7 +128,7 @@ def _floor_boards_in_rebate(frame_timbers: list, corner: V3, width: Numeric, dep
                 position=start + along_y * (board_width * i + board_width / scalar(2)),
                 orientation=Orientation.from_z_and_x(along_x, along_y),
             ),
-            ticket=BoardTicket(path=f"Floor Board {i + 1}", tags=("board", "floor")),
+            ticket=BoardTicket(path=f"{name} {i + 1}", tags=("board", "2x6")),
         )
         for i in range(board_count)
     ]
@@ -1175,17 +1175,29 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
         ))
 
     # ============================================================================
-    # Floor the shed with boards dropped into a rebate in the mudsills and joists
+    # Floor each bay between the joists with 2x6 boards dropped into a rebate
     # ============================================================================
-    # The boards run across the joists, their tops flush with the mudsills' tops. The side
-    # wall boards stand on them.
+    # The boards span from one joist (or side mudsill) to the next, held by a rebate in each, their
+    # tops flush with the mudsills' tops. They run up to the front and back mudsills without entering
+    # them. The side wall boards stand on them.
     mudsill_depth = mudsill_size[1]
-    floor_boards = _floor_boards_in_rebate(
-        frame_timbers=[mudsill_front, mudsill_right, mudsill_back, mudsill_left, *joists],
-        corner=create_v3(center[0] + mudsill_depth, center[1] + mudsill_depth, center[2] + mudsill_top),
-        width=base_width - 2 * mudsill_depth,
-        depth=base_length - 2 * mudsill_depth,
-    )
+    floor_supports = [mudsill_left, *joists, mudsill_right]
+    floor_support_edges_x = [
+        (scalar(0), mudsill_depth),
+        *((x - joist_width / scalar(2), x + joist_width / scalar(2)) for x in joist_positions_along_mudsill),
+        (base_width - mudsill_depth, base_width),
+    ]
+    floor_bay_boards = []
+    for bay, (left_support, right_support) in enumerate(zip(floor_supports, floor_supports[1:])):
+        bay_start_x = floor_support_edges_x[bay][1]
+        bay_end_x = floor_support_edges_x[bay + 1][0]
+        floor_bay_boards.append(_floor_boards_in_rebate(
+            frame_timbers=[left_support, right_support],
+            corner=create_v3(center[0] + bay_start_x, center[1] + mudsill_depth, center[2] + mudsill_top),
+            width=bay_end_x - bay_start_x,
+            depth=base_length - 2 * mudsill_depth,
+            name=f"Floor Bay {bay + 1} Board",
+        ))
 
     # ============================================================================
     # Create Frame from joints using the new from_joints constructor
@@ -1241,7 +1253,7 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
         all_joints.append(joint_front)
         all_joints.append(joint_back)
     
-    all_joints.extend([left_side_boards, right_side_boards, *back_bay_boards, floor_boards])
+    all_joints.extend([left_side_boards, right_side_boards, *back_bay_boards, *floor_bay_boards])
 
     # Joists now have dovetail joints, so no unjointed timbers
     unjointed_timbers = []
