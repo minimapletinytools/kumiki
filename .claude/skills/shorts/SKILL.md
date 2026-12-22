@@ -41,6 +41,8 @@ segments=[
   go in `<name>.txt` beside the video for that. A `caption` still draws text at the top if wanted.
 - The subject sits a little above the middle (`Shot.lift`): what shows a short covers the bottom
   of it.
+- `Shot.theme` is the app's theme for the shot (`--theme` overrides it) and `Shot.colors` gives each
+  timber its own colour there, `"#rrggbb"` in the frame's order of timbers. The SVG renderer uses neither.
 - A frame with its own assembly plan (`with_assembly_beta`) is taken apart by it; any other by a
   proposed plan.
 - A whole-number param steps through whole numbers. Edges jump when a count changes: that is
