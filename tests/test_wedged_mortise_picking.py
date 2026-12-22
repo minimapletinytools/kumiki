@@ -101,3 +101,20 @@ def test_a_blind_flared_mortise_is_one_shape_with_every_corner(solids, request):
     for corner in corners:
         hits = picking.features_at_point(tree, Float3(*corner), 1e-4, tolerances)
         assert any(hit.feature.real and hit.feature.feature_type() is CSGFeatureType.POINT for hit in hits), corner
+
+
+def test_a_half_dovetail_mortise_and_its_wedge_slot_are_one_shape_where_both_run(solids, request):
+    if request.node.callspec.id != "half_dovetail":
+        pytest.skip("only the half dovetail has a wedge slot beside its mortise")
+    tree, _mesh = solids["receiving_timber"]
+    nodes, pieces = [tree], {}
+    while nodes:
+        node = nodes.pop()
+        nodes.extend([*getattr(node, "subtract", ()), *getattr(node, "children", ())])
+        if isinstance(node, ConvexPolygonExtrusion):
+            pieces[node.label.name] = node
+    heights = [float(point[1]) for point in pieces["mortise_hole"].points]
+    assert min(heights) < 0 < max(heights)
+    # The slot alone, behind the shoulder, stops where the mortise starts.
+    assert max(float(point[0]) for point in pieces["wedge_slot"].points) == pytest.approx(
+        min(float(point[0]) for point in pieces["mortise_hole"].points))

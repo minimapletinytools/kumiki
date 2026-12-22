@@ -106,7 +106,7 @@ marked as a shoulder retains `SHOULDER_PLANE`.
 
 `MORTISE` marks the walls and floor of a hole whose own edges are not all on the wood: one that runs
 past the timber's face (a through or angled flared mortise), or is cut as several shapes (a half
-dovetail mortise and its wedge slot). It pairs with itself and with the timber's own faces, so the
+dovetail mortise and its wedge slot, behind a recessed shoulder). It pairs with itself and with the timber's own faces, so the
 edges at the hole's mouth and exit can be picked.
 
 Note that the feature derivation system currently does NOT support the following:
@@ -129,7 +129,7 @@ The CSG system has the following limitations
 
 - boundary point comuptations may break in certain cases, in particular if we have `Difference` B C being removed from A, and B and C share a point on faces with opposite normals, and that point is contained in A, that point will be reported as on the boundary of the final difference when it should not be. (this should be fixable)
 - an edge cut in half by a another CSG is still reported as a single edge feature spanning the gap. e.g. ---☐--- It is still able to compute its segments for rendering the edge though.
-- an edge that runs straight through two shapes is reported as two edges, one from each, which stop where the shapes meet, with a corner from each there. Nothing joins edges on one line or drops a corner where the wood has none. Until something does, cut a hole whose walls run through as one shape (the flared mortise of a wedged tenon is one `ConvexPolygonExtrusion`).
+- an edge that runs straight through two shapes is reported as two edges, one from each, which stop where the shapes meet, with a corner from each there. Nothing joins edges on one line or drops a corner where the wood has none. Until something does, cut a hole whose walls run through as one shape (the flared mortise of a wedged tenon is one `ConvexPolygonExtrusion`; a half dovetail mortise and its wedge slot are one where both run, split only at the ledges where one runs on alone).
 - curved surfaces do not form derived features
 - edge edge intersections to not form derived features
 
