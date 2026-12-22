@@ -26,8 +26,8 @@ two boards together where they meet in a tongue and groove.
 
 Legs are 4 mm narrower than the plates, which leaves a step where they meet.
 
-Three woods, light, medium and dark, are laid out so that the two timbers at every joint differ. Each peg,
-wedge and key is of the wood its joint's timbers are not.
+Three woods, light, medium and dark, are laid out so that the two timbers at every joint differ, except the
+two top boards, which are both light. Each peg, wedge and key is of the wood its joint's timbers are not.
 
 Several joints are the basic variants, sized from their timbers. Sizes and offsets are source
 constants; it does not expose Kiwari controls.
@@ -180,7 +180,7 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
     # The front board carries the tongue, so it is wider by the tongue's depth.
     front_top = top_board(half_top_width + tongue_depth,
                           base_width / 2 - half_top_width / 2 + tongue_depth / 2, "Front Top", LIGHT_WOOD)
-    back_top = top_board(half_top_width, base_width / 2 + half_top_width / 2, "Back Top", DARK_WOOD)
+    back_top = top_board(half_top_width, base_width / 2 + half_top_width / 2, "Back Top", LIGHT_WOOD)
 
     joints: List[Joint] = []
     up = create_v3(0, 0, 1)
