@@ -92,6 +92,16 @@ def test_members_start_in_place_and_end_apart():
     assert any(not np.allclose(half[key][1], end[key][1]) for key in moved)
 
 
+def test_a_member_that_has_left_stays_where_it_went():
+    subject = Subject(basic.example_basic_tusked_mortise_and_tenon_joint(), gap=0.8)
+    first = {move.member_key for move in subject.steps[0].movements}
+    assert len(subject.steps) > 1 and first
+    one_step = subject.placements(1 / len(subject.steps))
+    end = subject.placements(1)
+    for key in first:
+        assert np.allclose(one_step[key][1], end[key][1])
+
+
 def test_each_step_eases_by_itself():
     joint = basic.example_basic_mortise_and_tenon_joint()
     plain, eased = Subject(joint, gap=0.8), Subject(joint, gap=0.8, ease="smooth")
