@@ -16,6 +16,7 @@ PATHS = [
     "basic_joints/blind_housed_dovetail_joint",
     "basic_joints/half_blind_tenoned_dadoed_rabbeted_scarf_joint",
     "basic_joints/blind_dadoed_and_rebated_scarf_joint",
+    "basic_joints/hako_kakushi_tsugi",
     "basic_joints/L_shaped_dadoed_and_rebated_scarf_joint/square_timbers",
     "basic_joints/L_shaped_dadoed_and_rebated_scarf_joint/oblong_timbers",
     "basic_joints/nuki_joint",
@@ -83,6 +84,37 @@ def test_kanawa_slides_dado_depth_along_the_scarf_then_leaves_any_of_three_ways(
     assert len(ways) == 3 and all(step.leaves for step in ways)
     for step in ways:
         way = to_global @ np.array(step.motion.axis_direction, dtype=float).ravel() * float(step.motion.slide)
+        for beat in range(BEATS + 1):
+            assert abs((still ^ slid.translate(list(way * beat / BEATS))).volume()) < SLIVER
+
+
+@pytest.mark.parametrize("path", [
+    "basic_joints/blind_dadoed_and_rebated_scarf_joint",
+    "basic_joints/hako_kakushi_tsugi",
+    "basic_joints/L_shaped_dadoed_and_rebated_scarf_joint/square_timbers",
+    "basic_joints/L_shaped_dadoed_and_rebated_scarf_joint/oblong_timbers",
+])
+def test_blind_kanawa_slides_along_the_scarf_then_leaves_either_of_two_ways(path):
+    frame = PATTERNS[path].raise_at().with_assembly_beta()
+    joint = frame.source_joints[0]
+    stays, goes = [cut for cut in frame.cut_timbers]
+    to_global = np.array(stays.timber.transform.orientation.matrix, dtype=float).reshape(3, 3)
+    length = np.array(stays.timber.get_length_direction_global(), dtype=float).ravel()
+    states = joint.assembly.states
+    (slide,) = [step for steps in states.values() for step in steps if not step.leaves]
+    scarf = to_global @ np.array(slide.motion.axis_direction, dtype=float).ravel() * float(slide.motion.slide)
+    ways = [to_global @ np.array(step.motion.axis_direction, dtype=float).ravel() * float(step.motion.slide)
+            for step in states[slide.to]]
+    assert len(ways) == 2 and all(step.leaves for step in states[slide.to])
+    # The two ways out are across the timbers and square to each other.
+    assert ways[0] @ length == pytest.approx(0) and ways[1] @ length == pytest.approx(0)
+    assert ways[0] @ ways[1] == pytest.approx(0)
+    still, apart = _solid(stays), _solid(goes)
+    for way in ways:
+        # Short of the full slide the tongues are still in their dadoes.
+        short = apart.translate(list(scarf * 0.9))
+        assert max(abs((still ^ short.translate(list(way * beat / BEATS))).volume()) for beat in range(BEATS + 1)) > SLIVER
+        slid = apart.translate(list(scarf))
         for beat in range(BEATS + 1):
             assert abs((still ^ slid.translate(list(way * beat / BEATS))).volume()) < SLIVER
 
