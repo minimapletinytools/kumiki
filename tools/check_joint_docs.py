@@ -48,14 +48,18 @@ def check():
     for extra in sorted({path.stem for path in DRAWINGS.glob("*.svg")} - set(records)):
         problems.append(f"{extra}: diagram of no joint in joints.json")
 
-    sheets = set(joint_sheets.sheet_ids())
-    for missing in sorted(set(entries) - sheets):
-        problems.append(f"{missing}: no fact sheet joints/{missing}.md")
-    for extra in sorted(sheets - set(entries)):
-        notes.append(f"{extra}: fact sheet of a joint with no page (not in ENTRIES)")
-    for joint_id in sorted(set(entries) & sheets):
-        if entries[joint_id].function not in (joint_sheets.read_sheet(joint_id)[0].get("methods") or []):
-            problems.append(f"{joint_id}: its sheet's methods don't list {entries[joint_id].function}, the function on its page")
+    for joint_id in sorted(entries):
+        sheet = joint_sheets.sheet_for_page(joint_id)
+        if sheet is None:
+            problems.append(f"{joint_id}: no fact sheet in joints/ lists it under pages")
+        elif entries[joint_id].function not in (joint_sheets.read_sheet(sheet)[0].get("methods") or []):
+            problems.append(f"{joint_id}: joints/{sheet}.md doesn't list {entries[joint_id].function}, the function on its page, under methods")
+    for sheet in joint_sheets.sheet_ids():
+        pages = joint_sheets.read_sheet(sheet)[0].get("pages") or []
+        for extra in sorted(set(pages) - set(entries)):
+            problems.append(f"{sheet}: page {extra} is not in ENTRIES")
+        if not pages:
+            notes.append(f"{sheet}: fact sheet of a joint with no page")
     problems.extend(joint_sheets.check())
     if not joint_sheets.INDEX.exists() or joint_sheets.INDEX.read_text() != joint_sheets.index():
         problems.append("joints/INDEX.md is out of date; run python -m tools.joint_sheets")

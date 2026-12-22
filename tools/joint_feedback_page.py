@@ -15,11 +15,12 @@ import sys
 import webbrowser
 from pathlib import Path
 
+from tools.joint_sheets import diagram_notes
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "website/src/data/joints.json"
 STRINGS = ROOT / "website/src/i18n/en.json"
 ASSETS = ROOT / "docs/assets"
-SHEETS = ROOT / "joints"
 OUT = ROOT / "build/joint-feedback/index.html"
 SITE = "https://kumiki.build/joints/"
 DECISIONS = ("keep", "modify", "delete")
@@ -186,10 +187,6 @@ def joints_for_page(out, only=()):
         raise SystemExit(f"no joint {sorted(unknown)} in {MANIFEST.relative_to(ROOT)}")
     names = json.loads(STRINGS.read_text())["joints"]["drawingTitles"]
 
-    def sheet(joint_id):
-        path = SHEETS / f"{joint_id}.md"
-        return path.read_text() if path.exists() else ""
-
     def picture(relative):
         path = ASSETS / relative
         return Path(os.path.relpath(path, out.parent)).as_posix() if path.exists() else None
@@ -201,7 +198,7 @@ def joints_for_page(out, only=()):
         "assembled": picture(f"joint-renders/{record['id']}-assembled.svg"),
         "exploded": picture(f"joint-renders/{record['id']}-exploded.svg") if record["exploded"] else None,
         "diagram": picture(f"joint-drawings/{record['id']}.svg"),
-        "locked": "🦇" in sheet(record["id"]),
+        "locked": "🦇" in diagram_notes(record["id"]),
     } for record in records if not only or record["id"] in only]
 
 

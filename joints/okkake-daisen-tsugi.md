@@ -1,5 +1,6 @@
 ---
 methods: []
+pages: []
 names:
   ja: [{romanized: Okkake daisen tsugi, native: 追掛け大栓継ぎ}]
 tags: [japanese]
@@ -11,7 +12,7 @@ resists:
   shear: both
   bending: both
 visual_traits: []
-related: [kanawa-tsugi]
+related: [rebated-oblique-and-dadoed-scarf-joint]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Okkake daisen tsugi

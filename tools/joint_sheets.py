@@ -25,7 +25,7 @@ AXES = {"none", "one", "both"}
 # Loads given a rating, and loads given the number of axes of the cross-section the joint holds on.
 RESISTS = ("tension", "compression", "twist")
 RESISTS_BY_AXIS = ("shear", "bending")
-FIELDS = {"methods", "names", "tags", "common_usages", "resists", "visual_traits", "related"}
+FIELDS = {"methods", "pages", "names", "tags", "common_usages", "resists", "visual_traits", "related"}
 
 
 def sheet_ids():
@@ -48,14 +48,40 @@ def api_methods():
     return set(re.findall(r"^def ((?:cut|make)_\w+)\(", source, re.M)) | set(re.findall(r"^((?:cut|make)_\w+) = ", source, re.M))
 
 
+def file_name(method):
+    """Return the sheet name for a joint function: its name without cut_, basic_, practice_ and its _on_ ending."""
+    name = re.sub(r"^(cut|make)_(basic_)?(practice_)?", "", method)
+    return re.sub(r"_on_.*$", "", name).replace("_", "-").lower()
+
+
+def sheet_for_page(page_id):
+    """Return the id of the sheet that lists a joints-page id under pages, or None."""
+    for joint_id in sheet_ids():
+        if page_id in (read_sheet(joint_id)[0].get("pages") or []):
+            return joint_id
+    return None
+
+
+def diagram_notes(page_id):
+    """Return the text under a sheet's "Joint diagrams: <page id>" heading, or "" when there is none."""
+    joint_id = sheet_for_page(page_id)
+    if joint_id is None:
+        return ""
+    found = re.search(rf"^## Joint diagrams: {re.escape(page_id)}\n(.*?)(?=^## |\Z)", read_sheet(joint_id)[1], re.M | re.S)
+    return found.group(1) if found else ""
+
+
 def title(joint_id):
     """Return the sheet's heading: the joint's name in the language it comes from."""
     found = re.search(r"^# (.+)$", read_sheet(joint_id)[1], re.M)
     return found.group(1) if found else joint_id
 
 
-def japanese_name(joint_id):
-    """Return {"romaji", "kanji"} for the first Japanese name of a joint tagged japanese, else None."""
+def japanese_name(page_id):
+    """Return {"romaji", "kanji"} for the first Japanese name of a page's joint when it is tagged japanese, else None."""
+    joint_id = sheet_for_page(page_id)
+    if joint_id is None:
+        return None
     fields, _body = read_sheet(joint_id)
     names = (fields.get("names") or {}).get("ja") or []
     if "japanese" not in (fields.get("tags") or []) or not names:
@@ -68,6 +94,7 @@ def check():
     problems = []
     ids = set(sheet_ids())
     known_methods = api_methods()
+    seen_pages = {}
     for joint_id in sorted(ids):
         try:
             fields, _body = read_sheet(joint_id)
@@ -78,7 +105,16 @@ def check():
             problems.append(f"{joint_id}: no {missing} in the front matter")
         for extra in sorted(set(fields) - FIELDS):
             problems.append(f"{joint_id}: unknown field {extra}")
-        for method in fields.get("methods") or []:
+        methods = fields.get("methods") or []
+        if methods and file_name(methods[0]) != joint_id:
+            problems.append(f"{joint_id}: named for its first method, the file would be {file_name(methods[0])}.md")
+        for page in fields.get("pages") or []:
+            if page in seen_pages:
+                problems.append(f"{joint_id}: page {page} is also in {seen_pages[page]}")
+            seen_pages[page] = joint_id
+            if f"## Joint diagrams: {page}\n" not in _body:
+                problems.append(f"{joint_id}: no \"Joint diagrams: {page}\" heading")
+        for method in methods:
             if method not in known_methods:
                 problems.append(f"{joint_id}: method {method} is not a joint function in kumiki/joints")
         for language, names in (fields.get("names") or {}).items():
@@ -126,24 +162,30 @@ def index():
     from tools.render_joint_catalog import ENTRIES
 
     entries = {entry.id: entry for entry in ENTRIES}
+
+    def of_pages(fields, describe):
+        """Return describe(entry) for each of the sheet's pages, without repeats, as one cell."""
+        found = [describe(entries[page]) for page in fields.get("pages") or [] if page in entries]
+        return ", ".join(dict.fromkeys(found))
+
     rows = [
         "<!-- 🤖🤖🤖🤖🤖🤖 -->",
         "# Joints",
         "",
         "Written by `python -m tools.joint_sheets` from the sheets in this folder; edit a sheet, not this table.",
         "",
-        "| Joint | Methods | Other names | Arrangement | Family | Tags | Common usages | Resists | Visual traits | Related | Stories |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Joint | Methods | Other names | Pages | Arrangement | Family | Tags | Common usages | Resists | Visual traits | Related | Stories |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for joint_id in sheet_ids():
         fields, body = read_sheet(joint_id)
-        entry = entries.get(joint_id)
         cells = [
             f"[{title(joint_id)}]({joint_id}.md)",
             "<br>".join(f"`{method}`" for method in fields.get("methods") or []),
             _other_names(fields),
-            entry.arrangement if entry else "",
-            f"{entry.family} ({entry.kind})" if entry else "",
+            ", ".join(fields.get("pages") or []),
+            of_pages(fields, lambda entry: entry.arrangement),
+            of_pages(fields, lambda entry: entry.family),
             ", ".join(fields.get("tags") or []),
             ", ".join(fields.get("common_usages") or []),
             _resists(fields),

@@ -1,10 +1,11 @@
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Joint fact sheets
 
-The one place for what is known about each joint. One sheet per joint on the website's joints page,
-named by the joint's `id` in `tools/render_joint_catalog.py`: `<id>.md`. A joint with no page yet, in
-kumiki or not, can have a sheet too: its `Notes: kumiki` says so, and it has no
-`Joint diagrams` heading. [INDEX.md](INDEX.md) is the
+The one place for what is known about each joint. One sheet per joint, named for its function
+without `cut_`, `basic_`, `practice_` and the `_on_...` ending: `cut_plain_butt_joint` has
+`plain-butt-joint.md`. Variants cut by one function, or by functions that differ only in those
+parts, share a sheet. A joint that isn't in kumiki yet is named for its original name, and its
+`Notes: kumiki` says so. [INDEX.md](INDEX.md) is the
 table of every joint, written from the sheets by `python -m tools.joint_sheets`.
 
 Other places take what they share from here: the website's joints page, the per-joint guide pages,
@@ -34,6 +35,7 @@ romanized (`Kanawa tsugi`, not `Mortised rabbeted oblique scarf`). Every other n
 methods:                     # the kumiki functions that cut this joint
   - cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
   - cut_kanawa_tsugi_on_aligned_timbers
+pages: [kanawa-tsugi]        # its pages on the website's joints page
 names:                       # other names, by language code, most used first
   ja: [{romanized: Kanawa tsugi, native: 金輪継ぎ}]
   en: [Kanawa-tsugi scarf, mortised rabbeted oblique scarf]
@@ -46,13 +48,16 @@ resists:
   shear: both                # none, one or both: how many axes of the cross-section it holds on
   bending: both
 visual_traits: [minimal exposed end grain]
-related: [kakushi-kanawa-tsugi]        # ids of variants and related joints
+related: [blind-dadoed-and-rebated-scarf-joint]   # sheets of variants and related joints
 ---
 ```
 
-- **methods**: the joint's functions in `kumiki/joints`, by name: the main one first, then its
+- **methods**: the joint's functions in `kumiki/joints`, by name: the main one, which names the
+  sheet, first, then its
   aliases, then its `basic` function and that one's aliases. Empty when the joint isn't in kumiki.
   What a function takes is in its docstring, not here.
+- **pages**: the ids of the joint's pages on the website (`id` in `tools/render_joint_catalog.py`),
+  one for each variant shown there. Empty when it has no page.
 - **names**: any language, any number of names. A name in Latin script is plain text; a name in
   another script is `{romanized, native}`, `native` left out when it isn't known. The joints page
   shows the first `ja` name of a joint tagged `japanese`.
@@ -64,11 +69,12 @@ related: [kakushi-kanawa-tsugi]        # ids of variants and related joints
   bending say only how many axes of the cross-section it holds on, not which. The detail, such as
   which axis or what it depends on, goes under `Notes: structural characteristics`.
 - **visual_traits**: from `VISUAL_TRAITS` in `tools/joint_sheets.py`.
-- **related**: sheet ids. Joints of one family are already grouped in the table; list the ones
+- **related**: sheet names, without `.md`. Joints of one family are already grouped in the table; list the ones
   worth pointing a reader to.
 
-`python -m tools.check_joint_docs` lists a joint with no sheet, a field or value that isn't allowed,
-and a table that is out of date. It notes a sheet whose joint has no page.
+`python -m tools.check_joint_docs` lists a page no sheet covers, a sheet not named for its first
+method, a field or value that isn't allowed, and a table that is out of date. It notes a sheet
+whose joint has no page.
 
 ## Headings
 
@@ -98,8 +104,8 @@ Then any of these, when there is something to say:
 
 ### Joint diagrams
 
-The last heading of a sheet, `## Joint diagrams`, holds what is only for the joint's diagram and
-renders on the website. A joint with no page has no such heading. Under it, in this order:
+The last headings of a sheet, one `## Joint diagrams: <page id>` for each of its `pages`, hold what
+is only for that page's diagram and renders on the website. Under each, in this order:
 
 - **Example**: the timbers and argument values to show it with, and why when they are not the
   canonical timbers with the basic pattern's values.

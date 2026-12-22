@@ -1,0 +1,44 @@
+---
+methods:
+  - cut_practice_simplified_rice_dumping_joint
+  - cut_简化粽角榫
+  - cut_basic_practice_simplified_rice_dumping_joint
+pages: [rice-dumpling]
+names:
+  zh: [{romanized: Zongjiao sun, native: 粽角榫}]
+  en: [Rice dumpling joint, three-way miter]
+tags: [chinese]
+common_usages: []
+resists:
+  tension:
+  compression:
+  twist:
+  shear:
+  bending:
+visual_traits: []
+related: []
+---
+<!-- 🤖🤖🤖🤖🤖🤖 -->
+# Zongjiao sun
+
+## Use
+
+The three-way mitered corner of Chinese furniture: the top corner of a table or cabinet, showing a miter on all three faces. This is a simplified version for practice.
+
+## Joint diagrams: rice-dumpling
+
+### Example
+
+4"×4" timbers, 12" long, from the tri-corner arrangement.
+
+### View
+
+Front left for the corner; the rail tenon turned 90° about its length so its distance from the outer face shows.
+
+### Assembly
+
+One rail tenons into the other; then the pair drops onto the post's two tenons.
+
+### Status
+
+Diagram reviewed 2026-12-20.

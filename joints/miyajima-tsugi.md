@@ -1,5 +1,6 @@
 ---
 methods: []
+pages: []
 names:
   ja: [{romanized: Miyajima tsugi, native: 宮島継ぎ}]
 tags: [japanese]
@@ -11,7 +12,7 @@ resists:
   shear:
   bending:
 visual_traits: []
-related: [isuka-tsugi, shiho-isuka-tsugi, sumikiri-isuka-tsugi]
+related: [double-faced-halved-rebated-and-oblique-scarf-joint, four-face-oblique-scarf-joint, sumikiri-isuka-tsugi]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Miyajima tsugi
