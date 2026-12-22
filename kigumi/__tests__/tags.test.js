@@ -5,8 +5,8 @@ describe('tag coercion', () => {
         expect(coerceTag({ kind: 'slice', name: 'bent1' })).toEqual({ kind: 'slice', name: 'bent1' });
     });
 
-    test('a wood tag keeps its kind', () => {
-        expect(coerceTag({ kind: 'wood', name: 'white_oak' })).toEqual({ kind: 'wood', name: 'white_oak' });
+    test('a material keeps its kind', () => {
+        expect(coerceTag({ kind: 'material', name: 'white_oak' })).toEqual({ kind: 'material', name: 'white_oak' });
     });
 
     test('a bare string reads as a generic tag', () => {

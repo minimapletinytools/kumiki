@@ -53,8 +53,8 @@ create_timber(length: Numeric, size: V2, bottom_position: V3,
 - `bottom_position` is the center of the timber's bottom end, not a corner: a timber lying flat at Z = 0 is half below the ground.
 - `size` is `(width, height)`: the width runs along `width_direction`, the height along the third axis.
 - `length_direction` and `width_direction` are `TimberFace`s naming world directions: `TOP` is +Z, `RIGHT` +X, `FRONT` +Y.
-- `ticket` is the timber's name (a string), or a `TimberTicket(path, reference_features=(), tags=())`.
-  Tag a timber's wood with `WoodTag("white_oak")`; `frame.with_wood_database(WoodDatabase().with_wood("my_wood", WoodInfo(color=WoodColor("8a6a48"))))` adds or changes a wood.
+- `ticket` is the timber's name (a string), or a `TimberTicket(path, material=None, reference_features=(), tags=())`.
+  `material="white_oak"` says what it is made of; an `AccessoryTicket` takes one too. `frame.with_material_database(MaterialDatabase().with_material("my_wood", WoodInfo(color=MaterialColor("8a6a48"))))` adds or changes a material.
 
 For imported stock, use `create_stl_timber(reference, stl_path, *, units='mm', placement=None)`.
 Omit placement for an editable placeholder; see [STL timbers](stl_timbers.md).

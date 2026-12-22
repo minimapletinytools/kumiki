@@ -8,16 +8,16 @@ import { EXTRA_ACCESSORY_COLOR, STL_PLACEMENT_STYLE } from './viewer-shared.js';
  */
 
 import { rulerLength } from './scale-ruler.js';
-import { tintByWood } from './wood-tint.js';
+import { materialColor } from './material-color.js';
 import { FaceColors } from './face-colors.js';
 import * as KigumiMemberStates from './member-states.js';
 import { CameraCubeGizmo, DEFAULT_FOOTPRINT_COLOR, DEFAULT_THEME_UI, FOOTPRINT_COLOR_SWATCHES, GeometryMode, OrbitCenterGizmo, THEMES, radialFadeColor, t, vscode } from './viewer-shared.js';
 import * as KigumiPickTolerances from './pick-tolerances.js';
 
-/** Return a member's colour: the profile's one tinted by the member's wood, or whichever of its palette the key picks. */
-function memberColor(profile, memberKey, woodColor) {
+/** Return a member's colour: the profile's one, or whichever of its palette the key picks. */
+function memberColor(profile, memberKey) {
     if (!profile.palette) {
-        return tintByWood(profile.solidColor, woodColor);
+        return profile.solidColor;
     }
     let seed = 7;
     for (const char of memberKey) seed = (Math.imul(seed, 31) + char.charCodeAt(0)) >>> 0;
@@ -206,7 +206,7 @@ export const RenderingMixin = (Base) => class extends Base {
             '--hv-chip-bg': ui.chipBg,
             '--hv-tag-member': ui.tagMember,
             '--hv-tag-slice': ui.tagSlice,
-            '--hv-tag-wood': ui.tagWood,
+            '--hv-tag-material': ui.tagMaterial,
             '--hv-tag-generic': ui.tagGeneric,
         };
         for (const [cssVar, value] of Object.entries(tokenMap)) {
@@ -682,10 +682,14 @@ export const RenderingMixin = (Base) => class extends Base {
     // derived from a render profile. Used both to construct new materials
     // (createMaterialSetForMemberType) and to mutate existing ones
     // (applyRenderProfileToBundle), so the two paths never drift.
-    renderProfileMaterialSpecs(profile, memberKey = '', woodColor = this.memberMetadataByKey.get(memberKey)?.mesh?.woodColor) {
+    // A profile with a palette gives each member its own colour, whatever the member is made of.
+    renderProfileMaterialSpecs(profile, memberKey = '', material = this.memberMetadataByKey.get(memberKey)?.mesh?.materialColor) {
+        const timberProfile = this.resolveRenderProfile(this.resolveRenderProfileIdForMemberType('timber'));
+        const shown = (field) => (profile.palette ? memberColor(profile, memberKey)
+            : materialColor(profile[field], timberProfile[field], material));
         return {
             solid: {
-                color: memberColor(profile, memberKey, woodColor),
+                color: shown('solidColor'),
                 envMapIntensity: profile.envMapIntensity ?? 1,
                 metalness: profile.metalness,
                 roughness: profile.roughness,
@@ -720,7 +724,7 @@ export const RenderingMixin = (Base) => class extends Base {
                 resolution: this._getRendererResolution(),
             },
             reflection: {
-                color: profile.palette ? memberColor(profile, memberKey) : tintByWood(profile.reflectionColor, woodColor),
+                color: shown('reflectionColor'),
                 metalness: profile.reflectionMetalness,
                 roughness: profile.reflectionRoughness,
                 transparent: true,
@@ -768,11 +772,11 @@ export const RenderingMixin = (Base) => class extends Base {
         return this.renderer ? this.renderer.getSize(new THREE.Vector2()) : new THREE.Vector2(1, 1);
     }
 
-    createMaterialSetForMemberType(memberType, memberKey, stlPlaceholder = false, extraAccessory = false, woodColor = undefined) {
+    createMaterialSetForMemberType(memberType, memberKey, stlPlaceholder = false, extraAccessory = false, material = undefined) {
         const profileId = this.resolveRenderProfileIdForMemberType(memberType);
         const profile = this.resolveRenderProfile(profileId);
-        // The member's metadata isn't recorded yet, so its wood is passed in.
-        const specs = this.renderProfileMaterialSpecs(profile, memberKey, woodColor);
+        // The member's metadata isn't recorded yet, so what it is made of is passed in.
+        const specs = this.renderProfileMaterialSpecs(profile, memberKey, material);
         if (stlPlaceholder) specs.solid.color = STL_PLACEMENT_STYLE.placeholder;
         if (extraAccessory) specs.solid.color = EXTRA_ACCESSORY_COLOR;
         const solid = new THREE.MeshStandardMaterial(specs.solid);

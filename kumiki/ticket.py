@@ -19,8 +19,8 @@ from typing_extensions import Self, deprecated
 from .timber_features import (LONG_TIMBER_FEATURES, LongEdgeOrCenterline,
                               SomeTimberFeature, TimberFeature, TimberLongEdge,
                               TimberLongFaceCenterline)
+from kumiki.materials import MaterialName, as_material_name
 from kumiki.user_warnings import warn_user
-from kumiki.wooddatabase import WoodName
 
 # The path a Ticket has when nobody gave it one. Code that displays a name
 # needs to recognise it, since it is a placeholder rather than a name; it was
@@ -189,19 +189,6 @@ class MemberTag(TimberTag):
         return self.member.is_a(other)
 
 
-@dataclass(frozen=True)
-class WoodTag(TimberTag):
-    """Names the wood this timber is made of: an entry in the frame's WoodDatabase. Takes a WoodName or its text."""
-
-    def __post_init__(self) -> None:
-        name = self.name
-        object.__setattr__(self, "name", name.name if isinstance(name, WoodName) else name)
-
-    @property
-    def wood_name(self) -> WoodName:
-        return WoodName(self.name)
-
-
 def as_timber_tag(value: Union[TimberTag, str]) -> TimberTag:
     """Convert a tag parameter to a TimberTag, a bare string becoming a GenericTag."""
     if isinstance(value, TimberTag):
@@ -235,10 +222,6 @@ def normalize_timber_tags(tags: Iterable[Union[TimberTag, str]]) -> tuple[Timber
     members = [tag.name for tag in normalized if isinstance(tag, MemberTag)]
     if len(members) > 1:
         raise ValueError(f"A timber has one member role, got {members}")
-
-    woods = [tag.name for tag in normalized if isinstance(tag, WoodTag)]
-    if len(woods) > 1:
-        raise ValueError(f"A timber is one wood, got {woods}")
 
     return tuple(normalized)
 
@@ -306,6 +289,9 @@ class Ticket(ABC):
 class TimberTicket(Ticket):
     """Ticket metadata for physical timber members."""
 
+    #: What it is made of: a name in the frame's MaterialDatabase. Text is made a MaterialName.
+    material: Union[MaterialName, str, None] = None
+
     #: Where this timber is measured from, most important first. The first is
     #: the primary reference -- the one a drawing marks in red -- and the rest
     #: are fallbacks for when it cannot answer.
@@ -325,6 +311,8 @@ class TimberTicket(Ticket):
     tags: tuple[TimberTag, ...] = ()
 
     def __post_init__(self) -> None:
+        if self.material is not None:
+            object.__setattr__(self, "material", as_material_name(self.material))
         object.__setattr__(self, "tags", normalize_timber_tags(self.tags))
         object.__setattr__(
             self, "reference_features",
@@ -374,6 +362,13 @@ class TimberTicket(Ticket):
 @dataclass(frozen=True)
 class AccessoryTicket(Ticket):
     """Ticket metadata for accessories (pegs, wedges, hardware, etc.)."""
+
+    #: What it is made of: a name in the frame's MaterialDatabase. Text is made a MaterialName.
+    material: Union[MaterialName, str, None] = None
+
+    def __post_init__(self) -> None:
+        if self.material is not None:
+            object.__setattr__(self, "material", as_material_name(self.material))
 
 
 @dataclass(frozen=True)

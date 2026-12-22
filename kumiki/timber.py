@@ -12,8 +12,8 @@ from .rule import *
 from .footprint import *
 from .csg.cutcsg import *
 from .csg.analysis import Analysis
-from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket, WoodTag
-from .wooddatabase import WoodDatabase, WoodInfo, WoodName
+from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket
+from .materials import MaterialDatabase, MaterialInfo, MaterialName, as_material_name
 from .drawings.drawing import Drawing
 from .drawings.measure import Measure, Measurement
 from .drawings.note import Note
@@ -2917,8 +2917,8 @@ class Frame:
     tools: Sequence[Tool] = field(default=(), compare=False, repr=False)
     # The stages the frame is taken apart by, in disassembly order. None: a plan is proposed.
     assembly: Optional[Sequence[AssemblyStage]] = field(default=None, compare=False, repr=False)
-    # Where a timber's WoodTag is looked up. None: the default woods.
-    wood_database: Optional[WoodDatabase] = field(default=None, compare=False, repr=False)
+    # Where the material on a timber's or accessory's ticket is looked up. None: the built-in materials.
+    material_database: Optional[MaterialDatabase] = field(default=None, compare=False, repr=False)
 
     def __post_init__(self):
         # Whatever sequences it was given, it holds tuples: nothing in a frame can be changed.
@@ -3074,24 +3074,29 @@ class Frame:
                     "Use the timber from this frame's cut_timbers.")
         return f"timber {name!r} is not in this frame."
 
-    def with_wood_database(self, wood_database: WoodDatabase) -> 'Frame':
-        """Return this frame with its timbers' WoodTags looked up in `wood_database`."""
-        return replace(self, wood_database=wood_database)
+    def with_material_database(self, material_database: MaterialDatabase) -> 'Frame':
+        """Return this frame with its materials looked up in `material_database`."""
+        return replace(self, material_database=material_database)
 
-    def wood_info_of(self, timber: PerfectTimberWithin) -> WoodInfo:
-        """Return what the frame's wood database knows about the timber's wood; an empty WoodInfo when it has no WoodTag or the database has no such wood."""
-        database = self.wood_database if self.wood_database is not None else WoodDatabase()
-        for tag in timber.ticket.tags:
-            if isinstance(tag, WoodTag):
-                return database.get(tag.wood_name) or WoodInfo()
-        return WoodInfo()
+    def material_info_of(self, member: Union[PerfectTimberWithin, Accessory]) -> Optional[MaterialInfo]:
+        """Return what the frame's material database knows about what a timber or accessory is made of.
 
-    def unknown_wood_names(self) -> Tuple[WoodName, ...]:
-        """Return the woods the frame's timbers are tagged with that its wood database doesn't know, sorted."""
-        database = self.wood_database if self.wood_database is not None else WoodDatabase()
-        names = {tag.wood_name for cut_timber in self.cut_timbers for tag in cut_timber.timber.ticket.tags
-                 if isinstance(tag, WoodTag) and database.get(tag.wood_name) is None}
-        return tuple(sorted(names, key=lambda wood_name: wood_name.name))
+        None when its ticket names no material, or one the database doesn't know.
+        """
+        material = member.ticket.material
+        return None if material is None else (self.material_database or MaterialDatabase()).get(material)
+
+    def unknown_materials(self) -> Tuple[MaterialName, ...]:
+        """Return the materials the frame's timbers and accessories name that its material database doesn't know, sorted."""
+        database = self.material_database or MaterialDatabase()
+        members = [*(cut_timber.timber for cut_timber in self.cut_timbers), *self.accessories]
+        names = {as_material_name(member.ticket.material) for member in members if member.ticket.material is not None}
+        return tuple(sorted((name for name in names if database.get(name) is None), key=lambda name: name.name))
+
+    def timbers_of_material(self, *materials: Union[MaterialName, str]) -> List[PerfectTimberWithin]:
+        """Return the timbers made of one of `materials`."""
+        wanted = {as_material_name(material) for material in materials}
+        return [cut_timber.timber for cut_timber in self.cut_timbers if cut_timber.timber.ticket.material in wanted]
 
     def with_finishing(self, routine: Callable[[Finishing], None]) -> 'Frame':
         """Return this frame with `routine` to run after it is shown, adding drawings through its Finishing."""

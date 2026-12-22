@@ -313,7 +313,7 @@ def _build_render_items(
     focus_meshes: Sequence["trimesh.Trimesh"],
     focus_colors: Sequence[tuple[int, int, int, int]],
     non_focus_set: Sequence[CutTimber],
-    color_of: Callable[[CutTimber], tuple[int, int, int, int]],
+    color_of: Callable[[Union[CutTimber, Accessory]], tuple[int, int, int, int]],
     render_mode: RenderMode,
     geometry_style: GeometryStyle,
     unfocused_style: UnfocusedStyle,
@@ -353,7 +353,7 @@ def _build_render_items(
             )
             if not accessory_in_focus and unfocused_style is UnfocusedStyle.HIDDEN:
                 continue
-            _add(_accessory_to_trimesh(accessory), _ACCESSORY_COLOR, in_focus=accessory_in_focus)
+            _add(_accessory_to_trimesh(accessory), color_of(accessory), in_focus=accessory_in_focus)
 
     return items
 
@@ -668,10 +668,13 @@ def render_frame_to_png(
     focus_meshes = [_cut_timber_to_trimesh(ct, render_mode) for ct in focus_set]
     focus_bbox = _combined_bounds(focus_meshes)
 
-    def color_of(cut_timber: CutTimber) -> tuple[int, int, int, int]:
-        """Return the timber color tinted by the timber's wood, if it has one."""
-        wood_color = frame.wood_info_of(cut_timber.timber).color
-        return _TIMBER_COLOR if wood_color is None else (*wood_color.tint(_TIMBER_COLOR[:3]), _TIMBER_COLOR[3])
+    def color_of(member: Union[CutTimber, Accessory]) -> tuple[int, int, int, int]:
+        """Return the color its material is shown in, else the color of any timber or accessory."""
+        info = frame.material_info_of(member.timber if isinstance(member, CutTimber) else member)
+        rgb = None if info is None else info.shown_rgb(_TIMBER_COLOR[:3])
+        if rgb is None:
+            return _TIMBER_COLOR if isinstance(member, CutTimber) else _ACCESSORY_COLOR
+        return (*rgb, 255)
 
     items = _build_render_items(
         focus_meshes=focus_meshes,

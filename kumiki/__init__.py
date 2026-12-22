@@ -21,11 +21,10 @@ from .ticket import (
     Ticket,
     TimberTag,
     TimberTicket,
-    WoodTag,
     as_timber_tag,
     normalize_timber_tags,
 )
-from .wooddatabase import WoodColor, WoodDatabase, WoodInfo, WoodName, default_wood_names
+from .materials import MaterialColor, MaterialDatabase, MaterialInfo, MaterialName, WoodInfo, built_in_material_names
 from .identity import (
     DerivedFeaturePath,
     DrawingId,

@@ -500,7 +500,7 @@ export const DEFAULT_THEME_UI = Object.freeze({
     chipBg: 'rgba(255, 255, 255, 0.8)',
     tagMember: '#5f78b4',
     tagSlice: '#8a6aa8',
-    tagWood: '#8a6420',
+    tagMaterial: '#8a6420',
     tagGeneric: '#6e7691',
 });
 
@@ -647,7 +647,7 @@ export const THEMES = Object.freeze({
             chipBg: 'rgba(76, 46, 74, 0.92)',
             tagMember: '#ffbf90',
             tagSlice: '#e0b0ff',
-            tagWood: '#e2c07c',
+            tagMaterial: '#e2c07c',
             tagGeneric: '#c9a9a6',
             ...accentTokens('240, 160, 112'),
         },
@@ -706,7 +706,7 @@ export const THEMES = Object.freeze({
             chipBg: 'rgba(40, 50, 75, 0.9)',
             tagMember: '#93aee6',
             tagSlice: '#bb9fdc',
-            tagWood: '#d8b878',
+            tagMaterial: '#d8b878',
             tagGeneric: '#9aa8c4',
         },
     }),

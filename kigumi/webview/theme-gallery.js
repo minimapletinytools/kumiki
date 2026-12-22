@@ -82,7 +82,7 @@ function rgba(rgb, alpha) {
 function uiTokens({ mode = 'light', surface, control, border, text, title, dim, accent, accentRgb, top, bottom, alpha = 0.86 }) {
     const dark = mode === 'dark';
     const errors = dark
-        ? { overlayErrorBg: 'rgba(80, 26, 34, 0.78)', broken: '#ff8a80', error: '#ff9a9a', errorHover: '#ffb0b0', errorActive: '#f07a7a', errorFg: '#1c0f10', tagSlice: '#d0a8f0', tagWood: '#e2c07c' }
+        ? { overlayErrorBg: 'rgba(80, 26, 34, 0.78)', broken: '#ff8a80', error: '#ff9a9a', errorHover: '#ffb0b0', errorActive: '#f07a7a', errorFg: '#1c0f10', tagSlice: '#d0a8f0', tagMaterial: '#e2c07c' }
         : {};
     return {
         mode, bgTop: top, bgBottom: bottom,

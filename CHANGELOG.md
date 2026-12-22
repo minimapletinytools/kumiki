@@ -12,9 +12,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- Woods: `WoodTag("white_oak")` on a timber's ticket names its wood, looked up in the frame's `WoodDatabase`
-  (`frame.with_wood_database`, `frame.wood_info_of`). A database holds `WoodInfo` by `WoodName` and falls back to a
-  built-in set of common woods. `WoodInfo.color` is a `WoodColor`, which tints the view's timber color.
+- Materials: `material="white_oak"` on a timber's or accessory's ticket is looked up in the frame's `MaterialDatabase`
+  (`frame.with_material_database`, `frame.material_info_of`, `frame.timbers_of_material`). A database holds
+  `MaterialInfo` by `MaterialName`, `WoodInfo` for woods, and falls back to built-in materials: common woods, steel and
+  brass.
 - `cut_practice_board_in_rebate_joint_on_face_aligned_timbers`: a panel of boards dropped into a rebate, an L-shaped
   cut open above, in the timbers around and under it. `PanelBoardArrangement.top_face_on_first_board` says which broad
   face of the boards is the top. Pattern `board/board_in_rebate`. Oscar's shed has a floor of 2x6 boards set this way, one set in each bay between its joists.
@@ -45,7 +46,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Measurement`s.
 
 #### Changed
-- **Breaking:** `TimberTicket.material` is gone; nothing read it. Tag the timber with a `WoodTag` instead.
+- `TimberTicket.material`, which nothing read, is a `MaterialName`; text given for it is made one.
 - **Breaking:** `NukiWedgeStyle.DOUBLE` is now `NukiWedgeStyle.DOUBLE_OVERLAP`. It is still the default.
 - The kanawa tsugi is now `cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`, and its
   aliases and basic version end the same way (`cut_kanawa_tsugi_on_parallel_and_face_aligned_timbers`,
@@ -76,8 +77,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Added
-- A timber tagged with a wood is shown in the theme's timber color tinted by that wood, except in themes that give each
-  timber its own color.
+- Timbers and accessories are shown in the color of their material: a wood tints the theme's timber color, any other
+  material shows its own. Themes that give each timber its own color ignore it.
 - The 3D view shows a frame's own measurements (`Frame.with_measurements`) beside those made by hand, marked as the code's.
 - Agent tool `measure`: measures between two features (a timber's face, a feature `describe` lists, or a selected feature)
   and draws the dimension in the 3D view or a drawing's view, returning the value. It is not saved. Measuring a pair again

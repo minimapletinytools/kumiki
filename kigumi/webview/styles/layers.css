@@ -342,9 +342,9 @@ kigumi-layers-view:has(.lp-collapsed) {
     color: var(--hv-tag-slice);
 }
 
-.tag-chip[data-tag-kind="wood"] {
-    border-color: var(--hv-tag-wood);
-    color: var(--hv-tag-wood);
+.tag-chip[data-tag-kind="material"] {
+    border-color: var(--hv-tag-material);
+    color: var(--hv-tag-material);
 }
 
 .tag-chip[data-tag-kind="generic"] {

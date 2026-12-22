@@ -428,6 +428,9 @@ def _differences(a: 'CutTimber', b: 'CutTimber') -> Tuple[str, ...]:
     tags = lambda cut: sorted(tag.name for tag in cut.timber.ticket.tags)
     if tags(a) != tags(b):
         differences.append(f"tags: {tags(a)} vs {tags(b)}")
+    material = lambda cut: getattr(cut.timber.ticket.material, "name", None)
+    if material(a) != material(b):
+        differences.append(f"material: {material(a)} vs {material(b)}")
     return tuple(differences)
 
 
