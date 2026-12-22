@@ -231,7 +231,7 @@
       <line x1="159.67" y1="181.33" x2="153.67" y2="175.33" />
       <line x1="156.67" y1="190.00" x2="156.67" y2="178.33" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="156.67" y1="184.17" x2="150.00" y2="115.00" />
-      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(150.00 110.00) rotate(0.00)">middle_cut_lateral_offset</text>
+      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(150.00 110.00) rotate(0.00)">top_side_middle_cut_lateral_offset</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28">
       <line x1="466.67" y1="190.00" x2="510.67" y2="190.00" />

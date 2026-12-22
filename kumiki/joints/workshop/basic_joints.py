@@ -46,7 +46,7 @@ from .splice import (
     cut_plain_splice_lap_joint_on_aligned_timbers,
     cut_lapped_gooseneck_joint_on_aligned_timbers,
     cut_half_lapped_stub_tenoned_dovetail_joint_on_face_aligned_timbers,
-    cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers,
+    cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers,
     cut_practice_four_face_oblique_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_double_faced_halved_rebated_and_oblique_scarf_joint_on_coaxial_matched_timbers,
@@ -54,7 +54,7 @@ from .splice import (
     cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
-    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers,
+    cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers,
 )
@@ -539,7 +539,7 @@ def cut_basic_plain_splice_lap_joint_on_aligned_timbers(
     )
 
 
-def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
 ) -> Joint:
     """
@@ -576,7 +576,7 @@ def cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
     scarf_length = timber_width * scalar(4) - scalar(2) * dado_depth
     stub_tenon_width = timber_width * scalar(1, 5)
 
-    return cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers(
+    return cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers(
         arrangement=arrangement,
         rebated_shoulder_depth=rebated_shoulder_depth,
         scarf_length=scarf_length,
@@ -777,16 +777,20 @@ cut_basic_practice_隅二方鎌継ぎ_on_coaxial_matched_timbers = cut_basic_pra
 cut_basic_practice_sumi_niho_kama_tsugi_on_coaxial_matched_timbers = cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers
 
 
-cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers = deprecated("use cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
-cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
-cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-cut_basic_kanawa_tsugi_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
-cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ_on_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
-cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers)
+cut_basic_half_blind_tenoned_dadoed_rabbeted_scarf_joint_on_aligned_timbers = deprecated("use cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_kanawa_tsugi_joint_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_kanawa_tsugi = deprecated("use cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_金輪継ぎ_on_parallel_and_face_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+cut_basic_金輪継ぎ_joint_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_金輪継ぎ = deprecated("use cut_basic_金輪継ぎ_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_かなわつぎ_on_parallel_and_face_aligned_timbers = cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+cut_basic_かなわつぎ_joint_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_かなわつぎ = deprecated("use cut_basic_かなわつぎ_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers = deprecated("use cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_kanawa_tsugi_on_aligned_timbers = deprecated("use cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_金輪継ぎ_on_aligned_timbers = deprecated("use cut_basic_金輪継ぎ_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
+cut_basic_かなわつぎ_on_aligned_timbers = deprecated("use cut_basic_かなわつぎ_on_parallel_and_face_aligned_timbers instead")(cut_basic_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers)
 
 
 # ============================================================================
@@ -1645,7 +1649,7 @@ def cut_basic_practice_rafter_tail_scallop_corner_end_decoration(
         timber, short_edge, scallop_height=depth / 4, scallop_length=min(depth, timber.length))
 
 
-def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
 ) -> Joint:
     """
@@ -1666,7 +1670,7 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     top_face = arrangement.top_face_on_timber1 or front_face.rotate_right()
     front_width = arrangement.timber1.get_size_in_face_normal_axis(top_face.to.face())
     #top_width = arrangement.timber1.get_size_in_face_normal_axis(front_face.to.face())
-    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
+    return cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(
         replace(arrangement, front_face_on_timber1=front_face),
         rebated_shoulder_depth=front_width / scalar(7),
         rebated_shoulder_width=front_width / scalar(6),
@@ -1675,8 +1679,8 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(
     )
 
 
-cut_basic_practice_隠し金輪継ぎ_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
-cut_basic_practice_kakushi_kanawa_tsugi_on_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers
+cut_basic_practice_隠し金輪継ぎ_on_parallel_and_face_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers
+cut_basic_practice_kakushi_kanawa_tsugi_on_parallel_and_face_aligned_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers
 
 
 def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(
@@ -1694,7 +1698,7 @@ def cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_s
     """
     arrangement_check(arrangement.check_coaxial_and_matched(), arrangement)
     arrangement_check(arrangement.check_square(), arrangement)
-    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers(arrangement)
+    return cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(arrangement)
 
 
 cut_basic_practice_箱隠し継ぎ_on_coaxial_matched_square_timbers = cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers

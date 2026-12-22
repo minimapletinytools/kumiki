@@ -40,9 +40,17 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Changed
 - **Breaking:** `NukiWedgeStyle.DOUBLE` is now `NukiWedgeStyle.DOUBLE_OVERLAP`. It is still the default.
+- The kanawa tsugi is now `cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`, and its
+  aliases and basic version end the same way (`cut_kanawa_tsugi_on_parallel_and_face_aligned_timbers`,
+  `cut_basic_kanawa_tsugi_on_parallel_and_face_aligned_timbers`). The `_on_aligned_timbers` names still work and are
+  deprecated. Its module is `rebated_oblique_and_dadoed_scarf_joint`.
+- **Breaking:** the kakushi kanawa tsugi is now
+  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers`, with its aliases and basic
+  version renamed the same way, and its `middle_cut_lateral_offset` argument (also on the square-timber version) is
+  `top_side_middle_cut_lateral_offset`.
 - **Breaking:** `scarf_length` of the kanawa tsugi, kakushi kanawa tsugi and hakosen tsugi
-  (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`,
-  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_aligned_timbers`,
+  (`cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`,
+  `cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers`,
   `cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers` and their aliases) is measured shoulder
   to shoulder, like the other scarfs, not between the tips of the dadoes. To keep a joint as it was, pass
   `scarf_length - 2 * dado_depth`. The basic versions cut the same shapes as before.
@@ -53,7 +61,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   alone: timbers that share no joint no longer set each other's travel, nor take a share of each other's motion.
 
 #### Fixed
-- Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers`) slides along the scarf until it has gone
+- Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`) slides along the scarf until it has gone
   `dado_depth` along the timbers, then leaves sideways, either way, or off the scarf.
 - A slide that must go an exact distance stays exact for both timbers when a lone joint's two timbers share it. One of the
   two was stretched by the viewer's spacing before.

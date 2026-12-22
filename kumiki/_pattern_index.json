@@ -1044,7 +1044,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "569665bf302dd526e9bf574e5ca9d02f87f6ec13301c8447343ed6b44c0a6ac7",
+      "sha256": "4150887250c1112eb3190092a99faa49ff03af6e4e21cca821237e7eafceb31e",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -6221,7 +6221,7 @@
         ]
       },
       "relative_path": "mixed/mortise_and_tenon_joints_patterns.py",
-      "sha256": "0281d304fe6649ac8e91684638b9e5b51375914fcc34a305e3ab534b16c94d45",
+      "sha256": "2235219bbff64c17507fd91b3ec2eb2eb4f0997c38d5cfa1102724fb1fe35f4f",
       "title": {
         "en": "Mortise and tenon joints",
         "ja": "\u6798\u5dee\u3057"
@@ -6682,7 +6682,7 @@
         ]
       },
       "relative_path": "splice/blind_dadoed_and_rebated_scarf_joint_patterns.py",
-      "sha256": "e241b73c8a0ec15756fc4a1228004c2288f7e16697e593e23c452b8546b43523",
+      "sha256": "ae4a9ef2259867065158a04ced0768b19b05b1114b6717d2b5f64ac33ff81783",
       "title": {
         "en": "Blind dadoed and rebated scarf",
         "ja": "\u96a0\u3057\u91d1\u8f2a\u7d99\u304e"
@@ -8150,7 +8150,7 @@
         ]
       },
       "relative_path": "splice/half_blind_tenoned_dadoed_rabbeted_scarf_joint_patterns.py",
-      "sha256": "60ebd8e40e8ba49bd5f3e81e0047f5eb9d9d923d22a1ed5c975986bbecb4d7f6",
+      "sha256": "b8ed8bbc947372c961d36bb80726c3cc6594e2ef6b996333a17f2b52489b9018",
       "title": {
         "en": "Half-blind tenoned dadoed rabbeted scarf",
         "ja": "\u91d1\u8f2a\u7d99\u304e"
@@ -9770,7 +9770,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-21T03:45:06.437984+00:00",
+  "generated_at": "2026-12-22T01:48:07.659610+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
