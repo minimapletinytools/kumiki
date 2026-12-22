@@ -17,7 +17,7 @@ class State:
 
     `assembly` runs from 0, assembled, to 1, taken apart. `azimuth` and `elevation` are degrees the
     camera has turned about the vertical and risen from the shot's `toward`. `opacity` is by glob of
-    a timber's ticket path.
+    a timber's ticket path; in the app renderer "accessories" is every peg, wedge and the like.
     """
 
     assembly: float = 0.0

@@ -60,8 +60,6 @@ def render_shot_in_app(shot: Shot, *, theme=None, size=None):
     shot = _staged(shot)
     size = size or shot.size
     states = shot.states()
-    if any(state.opacity for state in states):
-        print(f"  {shot.name}: the app backend does not fade members yet; opacity is left out")
     stage = _stage(shot, shot.keys(), None, size)
     work = OUT / shot.name / "app"
     frames = work / "frames"
@@ -78,6 +76,7 @@ def render_shot_in_app(shot: Shot, *, theme=None, size=None):
         if index == 0 or state != states[index - 1]:
             toward, _, up = view_axes(shot.toward, state.azimuth, state.elevation)
             jobs.append(dict(file=f"{index:05d}.png", assembly=state.assembly, zoom=state.zoom, params=dict(state.params),
+                             opacity=dict(state.opacity),
                              up=[float(value) for value in up],
                              theta=math.atan2(toward[1], toward[0]), phi=math.acos(toward[2])))
         shown.append(frames / jobs[-1]["file"])
