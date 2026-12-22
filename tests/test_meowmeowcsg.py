@@ -2991,13 +2991,8 @@ class TestFeatureGroups:
             OwnedFeatureHit(cut.get_declared_features()[0], cut),
             OwnedFeatureHit(other.get_declared_features()[0], other))
 
-        meets = {FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.CROSSING, FeatureGroup.MORTISE}
+        meets = {FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.CROSSING}
         assert (edge is not None) == (other_group in meets)
-
-    def test_a_mortise_wall_pairs_with_the_bodies_end_cuts_and_other_walls(self):
-        meets = {FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.END_CUT, FeatureGroup.MORTISE}
-        for other in FeatureGroup:
-            assert feature_groups_intersect(FeatureGroup.MORTISE, other) == (other in meets), other
 
     def test_a_tenon_pairs_only_with_the_shoulder_plane(self):
         """That pair is the tenon's base arris, which is nowhere else.

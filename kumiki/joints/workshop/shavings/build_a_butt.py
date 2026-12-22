@@ -54,8 +54,9 @@ from kumiki.csg.cutcsg import (
 #: nowhere else, so it has to be derived from that pair -- the same group, and the same
 #: reason, as the mortise and tenon joint's own tenon faces.
 _TENON_FACE = FeatureProperties(group=FeatureGroup.TENON)
-#: See FeatureGroup.MORTISE.
-_MORTISE_WALL = FeatureProperties(group=FeatureGroup.MORTISE)
+#: A mortise wall meets the timber's own faces where the hole runs past them, and its edge
+#: there is nowhere else.
+_MORTISE_WALL = FeatureProperties(group=FeatureGroup.CROSSING)
 
 #: The name a tenon face takes from the long face of its own timber that it turns to, so
 #: a dovetail tenon is named the way the mortise and tenon joint names its cheeks:

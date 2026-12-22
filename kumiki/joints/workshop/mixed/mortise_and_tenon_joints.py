@@ -204,7 +204,9 @@ def _flared_mortise(side_angle: Numeric, spread: int, size: V2, shoulder_global:
     Intersect half spaces instead where the shoulder plane tilts the flared walls out of the extrusion.
     """
     inward = shoulder_global.global_to_local_direction(inward_global)
-    wall = replace(hole, group=FeatureGroup.MORTISE)
+    # Where the hole runs past the timber's face its own edges are in the air, so the walls
+    # form the edges there with the timber's faces.
+    wall = replace(hole, group=FeatureGroup.CROSSING)
     names = ((MT.MORTISE_RIGHT, MT.MORTISE_LEFT), (MT.MORTISE_FRONT, MT.MORTISE_BACK))
     positive, negative = names[spread]
     # The extrusion runs along x cross z: -y for a spread in x, +x for one in y.
