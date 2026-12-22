@@ -1,9 +1,9 @@
 ---
 methods:
-  - cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-  - cut_金輪継ぎ_on_aligned_timbers
-  - cut_kanawa_tsugi_on_aligned_timbers
-  - cut_かなわつぎ_on_aligned_timbers
+  - cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+  - cut_金輪継ぎ_on_parallel_and_face_aligned_timbers
+  - cut_kanawa_tsugi_on_parallel_and_face_aligned_timbers
+  - cut_かなわつぎ_on_parallel_and_face_aligned_timbers
 pages: [kanawa-tsugi]
 names:
   ja: [{romanized: Kanawa tsugi, native: 金輪継ぎ}]

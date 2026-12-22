@@ -33,8 +33,8 @@ romanized (`Kanawa tsugi`, not `Mortised rabbeted oblique scarf`). Every other n
 ```yaml
 ---
 methods:                     # the kumiki functions that cut this joint
-  - cut_rebated_oblique_and_dadoed_scarf_joint_on_aligned_timbers
-  - cut_kanawa_tsugi_on_aligned_timbers
+  - cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers
+  - cut_kanawa_tsugi_on_parallel_and_face_aligned_timbers
 pages: [kanawa-tsugi]        # its pages on the website's joints page
 names:                       # other names, by language code, most used first
   ja: [{romanized: Kanawa tsugi, native: 金輪継ぎ}]
