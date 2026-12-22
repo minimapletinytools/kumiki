@@ -10,6 +10,7 @@ from kumiki.materials import (
     MaterialDatabase,
     MaterialInfo,
     MaterialName,
+    MaterialType,
     WoodInfo,
     built_in_material_names,
 )
@@ -91,14 +92,14 @@ class TestMaterialDatabase:
     def test_every_wood_in_the_wood_database_is_a_wood_info(self):
         for name, wood in WOOD_DATABASE.items():
             info = MaterialDatabase().get(name)
-            assert isinstance(info, WoodInfo)
+            assert isinstance(info, WoodInfo) and info.type is MaterialType.WOOD
             assert info.color == MaterialColor(wood.rrggbb)
             for field in wood._fields[1:]:
                 assert getattr(info, field) == getattr(wood, field)
 
     def test_steel_is_not_a_wood(self):
         steel = MaterialDatabase().get("steel")
-        assert steel.density == 7850 and not isinstance(steel, WoodInfo)
+        assert steel.density == 7850 and steel.type is None
 
     def test_an_unknown_material_is_none(self):
         assert MaterialDatabase().get("unobtainium") is None
@@ -115,20 +116,20 @@ class TestFrameMaterials:
     def test_looks_up_timbers_and_accessories(self):
         oak, plain, peg = _timber("oak", "white_oak"), _timber("plain"), _peg("steel")
         frame = _frame(oak, plain, accessories=[peg])
-        assert frame.material_info_of(oak) == MaterialDatabase().get("white_oak")
-        assert frame.material_info_of(peg) == MaterialDatabase().get("steel")
-        assert frame.material_info_of(plain) is None
-        assert frame.timbers_of_material("white_oak") == [oak]
+        assert frame.get_material_info_for(oak) == MaterialDatabase().get("white_oak")
+        assert frame.get_material_info_for(peg) == MaterialDatabase().get("steel")
+        assert frame.get_material_info_for(plain) is None
+        assert frame.get_timbers_of_material("white_oak") == [oak]
 
     def test_uses_the_frames_own_database(self):
         red = _timber("red", "barn_red")
         info = WoodInfo(color=MaterialColor("aa3333"))
-        assert _frame(red).with_material_database(MaterialDatabase().with_material("barn_red", info)).material_info_of(red) == info
+        assert _frame(red).with_material_database(MaterialDatabase().with_material("barn_red", info)).get_material_info_for(red) == info
 
     def test_unknown_materials_are_listed_once_and_have_no_info(self):
         odd, peg = _timber("odd", "unobtainium"), _peg("unobtainium")
         frame = _frame(odd, _timber("oak", "white_oak"), accessories=[peg])
-        assert frame.material_info_of(odd) is None
+        assert frame.get_material_info_for(odd) is None
         assert frame.unknown_materials() == (MaterialName("unobtainium"),)
         known = frame.with_material_database(MaterialDatabase().with_material("unobtainium", MaterialInfo()))
         assert known.unknown_materials() == ()

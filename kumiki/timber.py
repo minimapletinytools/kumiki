@@ -3078,7 +3078,7 @@ class Frame:
         """Return this frame with its materials looked up in `material_database`."""
         return replace(self, material_database=material_database)
 
-    def material_info_of(self, member: Union[PerfectTimberWithin, Accessory]) -> Optional[MaterialInfo]:
+    def get_material_info_for(self, member: Union[PerfectTimberWithin, Accessory]) -> Optional[MaterialInfo]:
         """Return what the frame's material database knows about what a timber or accessory is made of.
 
         None when its ticket names no material, or one the database doesn't know.
@@ -3093,7 +3093,7 @@ class Frame:
         names = {as_material_name(member.ticket.material) for member in members if member.ticket.material is not None}
         return tuple(sorted((name for name in names if database.get(name) is None), key=lambda name: name.name))
 
-    def timbers_of_material(self, *materials: Union[MaterialName, str]) -> List[PerfectTimberWithin]:
+    def get_timbers_of_material(self, *materials: Union[MaterialName, str]) -> List[PerfectTimberWithin]:
         """Return the timbers made of one of `materials`."""
         wanted = {as_material_name(material) for material in materials}
         return [cut_timber.timber for cut_timber in self.cut_timbers if cut_timber.timber.ticket.material in wanted]

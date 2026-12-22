@@ -670,7 +670,7 @@ def render_frame_to_png(
 
     def color_of(member: Union[CutTimber, Accessory]) -> tuple[int, int, int, int]:
         """Return the color its material is shown in, else the color of any timber or accessory."""
-        info = frame.material_info_of(member.timber if isinstance(member, CutTimber) else member)
+        info = frame.get_material_info_for(member.timber if isinstance(member, CutTimber) else member)
         rgb = None if info is None else info.shown_rgb(_TIMBER_COLOR[:3])
         if rgb is None:
             return _TIMBER_COLOR if isinstance(member, CutTimber) else _ACCESSORY_COLOR

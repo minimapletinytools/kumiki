@@ -1468,13 +1468,13 @@ def _cut_timber_to_bbox_mesh_payload(
 def _add_material_color(payload: MemberMeshWire, frame: 'Frame', member: Any) -> None:
     """Set the payload's materialColor when the timber or accessory is made of something with a color."""
     # Absent from kumiki 0.9.20 and before.
-    material_info_of = getattr(frame, "material_info_of", None)
-    info = material_info_of(member) if material_info_of is not None else None
+    get_material_info_for = getattr(frame, "get_material_info_for", None)
+    info = get_material_info_for(member) if get_material_info_for is not None else None
     if info is None or info.color is None:
         return
-    from kumiki.materials import WoodInfo
+    from kumiki.materials import MaterialType
 
-    payload["materialColor"] = {"color": f"#{info.color.rrggbb}", "wood": isinstance(info, WoodInfo)}
+    payload["materialColor"] = {"color": f"#{info.color.rrggbb}", "wood": info.type is MaterialType.WOOD}
 
 
 def _warn_of_unknown_materials(frame: 'Frame') -> None:

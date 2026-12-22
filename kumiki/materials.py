@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass, field
+from enum import Enum
 from types import MappingProxyType
 from typing import Mapping, Optional, Tuple, Union
 
@@ -50,6 +51,12 @@ class MaterialColor:
 REFERENCE_WOOD_COLOR = MaterialColor("deb887")
 
 
+class MaterialType(Enum):
+    """The kinds of material that have an info class of their own."""
+
+    WOOD = "wood"
+
+
 @dataclass(frozen=True)
 class MaterialInfo:
     """What is known about a material. A field left None is not known."""
@@ -57,6 +64,8 @@ class MaterialInfo:
     color: Optional[MaterialColor] = None
     # kg/m3.
     density: Optional[float] = None
+    # Set by the class. None: no kind of its own.
+    type: Optional[MaterialType] = field(default=None, init=False)
 
     def shown_rgb(self, timber_rgb: RGB) -> Optional[RGB]:
         """Return the color a view shows the material in, or None when it has no color. `timber_rgb` is the view's own timber color."""
@@ -67,6 +76,7 @@ class MaterialInfo:
 class WoodInfo(MaterialInfo):
     """What is known about a wood. Its color tints a view's timber color instead of replacing it."""
 
+    type: Optional[MaterialType] = field(default=MaterialType.WOOD, init=False)
     # Janka hardness, N.
     janka_hardness: Optional[float] = None
     # MPa.

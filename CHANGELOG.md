@@ -13,7 +13,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Added
 - Materials: `material="white_oak"` on a timber's or accessory's ticket is looked up in the frame's `MaterialDatabase`
-  (`frame.with_material_database`, `frame.material_info_of`, `frame.timbers_of_material`). A database holds
+  (`frame.with_material_database`, `frame.get_material_info_for`, `frame.get_timbers_of_material`). A database holds
   `MaterialInfo` by `MaterialName`, `WoodInfo` for woods, and falls back to built-in materials: common woods, steel and
   brass.
 - `cut_practice_board_in_rebate_joint_on_face_aligned_timbers`: a panel of boards dropped into a rebate, an L-shaped
