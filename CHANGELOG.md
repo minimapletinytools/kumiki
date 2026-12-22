@@ -46,6 +46,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `Measurement`s.
 
 #### Changed
+- The Japanese joinery coffee table is made of three woods, so the two timbers at every joint differ in color, and its
+  middle rafter is lapped onto the plates with X-shaped notches (tasuki gake watari ago).
 - `TimberTicket.material`, which nothing read, is a `MaterialName`; text given for it is made one.
 - **Breaking:** `NukiWedgeStyle.DOUBLE` is now `NukiWedgeStyle.DOUBLE_OVERLAP`. It is still the default.
 - The kanawa tsugi is now `cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`, and its
