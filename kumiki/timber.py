@@ -12,7 +12,8 @@ from .rule import *
 from .footprint import *
 from .csg.cutcsg import *
 from .csg.analysis import Analysis
-from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket
+from .ticket import Ticket, TimberTicket, AccessoryTicket, JointTicket, WoodTag
+from .wooddatabase import WoodDatabase, WoodInfo, WoodName
 from .drawings.drawing import Drawing
 from .drawings.measure import Measure, Measurement
 from .drawings.note import Note
@@ -2916,6 +2917,8 @@ class Frame:
     tools: Sequence[Tool] = field(default=(), compare=False, repr=False)
     # The stages the frame is taken apart by, in disassembly order. None: a plan is proposed.
     assembly: Optional[Sequence[AssemblyStage]] = field(default=None, compare=False, repr=False)
+    # Where a timber's WoodTag is looked up. None: the default woods.
+    wood_database: Optional[WoodDatabase] = field(default=None, compare=False, repr=False)
 
     def __post_init__(self):
         # Whatever sequences it was given, it holds tuples: nothing in a frame can be changed.
@@ -3070,6 +3073,25 @@ class Frame:
             return (f"timber {name!r} is an equal copy of one in this frame, not the frame's own object. "
                     "Use the timber from this frame's cut_timbers.")
         return f"timber {name!r} is not in this frame."
+
+    def with_wood_database(self, wood_database: WoodDatabase) -> 'Frame':
+        """Return this frame with its timbers' WoodTags looked up in `wood_database`."""
+        return replace(self, wood_database=wood_database)
+
+    def wood_info_of(self, timber: PerfectTimberWithin) -> WoodInfo:
+        """Return what the frame's wood database knows about the timber's wood; an empty WoodInfo when it has no WoodTag or the database has no such wood."""
+        database = self.wood_database if self.wood_database is not None else WoodDatabase()
+        for tag in timber.ticket.tags:
+            if isinstance(tag, WoodTag):
+                return database.get(tag.wood_name) or WoodInfo()
+        return WoodInfo()
+
+    def unknown_wood_names(self) -> Tuple[WoodName, ...]:
+        """Return the woods the frame's timbers are tagged with that its wood database doesn't know, sorted."""
+        database = self.wood_database if self.wood_database is not None else WoodDatabase()
+        names = {tag.wood_name for cut_timber in self.cut_timbers for tag in cut_timber.timber.ticket.tags
+                 if isinstance(tag, WoodTag) and database.get(tag.wood_name) is None}
+        return tuple(sorted(names, key=lambda wood_name: wood_name.name))
 
     def with_finishing(self, routine: Callable[[Finishing], None]) -> 'Frame':
         """Return this frame with `routine` to run after it is shown, adding drawings through its Finishing."""

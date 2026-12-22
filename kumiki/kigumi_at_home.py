@@ -55,7 +55,7 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import List, Optional, Sequence, Union
+from typing import Callable, List, Optional, Sequence, Union
 
 import numpy as np
 import trimesh
@@ -311,7 +311,9 @@ class _RenderItem:
 
 def _build_render_items(
     focus_meshes: Sequence["trimesh.Trimesh"],
+    focus_colors: Sequence[tuple[int, int, int, int]],
     non_focus_set: Sequence[CutTimber],
+    color_of: Callable[[CutTimber], tuple[int, int, int, int]],
     render_mode: RenderMode,
     geometry_style: GeometryStyle,
     unfocused_style: UnfocusedStyle,
@@ -337,10 +339,10 @@ def _build_render_items(
             )
         # else UnfocusedStyle.HIDDEN: nothing added.
 
-    for mesh in focus_meshes:
-        _add(mesh, _TIMBER_COLOR, in_focus=True)
+    for mesh, color in zip(focus_meshes, focus_colors):
+        _add(mesh, color, in_focus=True)
     for ct in non_focus_set:
-        _add(_cut_timber_to_trimesh(ct, render_mode), _TIMBER_COLOR, in_focus=False)
+        _add(_cut_timber_to_trimesh(ct, render_mode), color_of(ct), in_focus=False)
 
     if include_accessories:
         for accessory in accessories:
@@ -666,9 +668,16 @@ def render_frame_to_png(
     focus_meshes = [_cut_timber_to_trimesh(ct, render_mode) for ct in focus_set]
     focus_bbox = _combined_bounds(focus_meshes)
 
+    def color_of(cut_timber: CutTimber) -> tuple[int, int, int, int]:
+        """Return the timber color tinted by the timber's wood, if it has one."""
+        wood_color = frame.wood_info_of(cut_timber.timber).color
+        return _TIMBER_COLOR if wood_color is None else (*wood_color.tint(_TIMBER_COLOR[:3]), _TIMBER_COLOR[3])
+
     items = _build_render_items(
         focus_meshes=focus_meshes,
+        focus_colors=[color_of(ct) for ct in focus_set],
         non_focus_set=non_focus_set,
+        color_of=color_of,
         render_mode=render_mode,
         geometry_style=geometry_style,
         unfocused_style=unfocused_style,

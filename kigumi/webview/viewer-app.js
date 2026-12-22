@@ -2957,7 +2957,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         geometry.computeBoundingSphere();
         indexedGeometry.dispose();
 
-        const materialSet = this.createMaterialSetForMemberType(memberType, key, mesh.stlPlacement?.needed, Boolean(mesh.extraAccessory));
+        const materialSet = this.createMaterialSetForMemberType(memberType, key, mesh.stlPlacement?.needed, Boolean(mesh.extraAccessory), mesh.woodColor);
 
         if (memberType === 'timber' && mesh.timberToWorld && !mesh.stlPlacement?.needed) {
             for (const material of [materialSet.solid, materialSet.reflection]) {

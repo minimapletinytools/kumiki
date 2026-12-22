@@ -1,7 +1,7 @@
 // Timber tags as the runner ships them: {kind, name}. The kind is one of
-// these three; anything else is read as generic rather than dropped, so an
+// these four; anything else is read as generic rather than dropped, so an
 // unknown kind still shows up as a label the user can see.
-const TAG_KINDS = ['generic', 'slice', 'member'];
+const TAG_KINDS = ['generic', 'slice', 'member', 'wood'];
 
 /** One tag from the payload, or null if there is no usable name in it. */
 function coerceTag(tag) {

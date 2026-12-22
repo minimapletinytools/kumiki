@@ -3,9 +3,9 @@
 // happen to share a name stay two separate rows.
 //
 // Kinds are listed structure-first rather than alphabetically: which member
-// something is, then which slice it falls in, then whatever the user called
-// it. An unknown kind sorts last.
-const KIND_ORDER = ['member', 'slice', 'generic'];
+// something is, then which slice it falls in, then its wood, then whatever
+// the user called it. An unknown kind sorts last.
+const KIND_ORDER = ['member', 'slice', 'wood', 'generic'];
 
 function kindRank(kind) {
     const rank = KIND_ORDER.indexOf(kind);

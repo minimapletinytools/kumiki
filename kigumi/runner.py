@@ -437,6 +437,7 @@ class MemberMeshWire(TypedDict, total=False):
     roughBoxNoJointsVertices: List[float]
     roughBoxNoJointsIndices: List[int]
     cylinderAxis: CylinderAxisWire
+    woodColor: str  # "#rrggbb" of the timber's wood: the view tints its theme's timber color with it
 
 
 class TriangulatedMesh(TypedDict):
@@ -1458,6 +1459,21 @@ def _cut_timber_to_bbox_mesh_payload(
     return payload
 
 
+def _wood_color(frame: 'Frame', timber: Any) -> Optional[str]:
+    """Return the "#rrggbb" of the timber's wood, or None when it has none or kumiki is too old to say."""
+    wood_info_of = getattr(frame, "wood_info_of", None)
+    color = wood_info_of(timber).color if wood_info_of is not None else None
+    return None if color is None else f"#{color.rrggbb}"
+
+
+def _warn_of_unknown_woods(frame: 'Frame') -> None:
+    """Log one warning naming the woods the frame's timbers are tagged with that its wood database doesn't know."""
+    unknown_wood_names = getattr(frame, "unknown_wood_names", None)
+    names = [wood_name.name for wood_name in unknown_wood_names()] if unknown_wood_names is not None else []
+    if names:
+        log_warning(f"no wood named {', '.join(names)} in the frame's wood database; timbers tagged with it are shown untinted")
+
+
 def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = None) -> FrameGeometryWire:
     """Return triangle mesh payloads for every cut timber and accessory."""
     ss = slot_state if slot_state is not None else state._active
@@ -1489,6 +1505,9 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
                 timber_key,
                 ss.analysis,
             )
+            wood_color = _wood_color(frame, timber)
+            if wood_color is not None:
+                mesh_payload["woodColor"] = wood_color
             remesh_s = time.monotonic() - remesh_t0
             triangle_count = len(mesh_payload.get("indices", [])) // 3
             ss.mesh_cache[timber_key] = {
@@ -1516,6 +1535,9 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
             if triangulation_empty_or_invalid:
                 try:
                     mesh_payload = _cut_timber_to_bbox_mesh_payload(cut_timber, timber_key)
+                    wood_color = _wood_color(frame, cut_timber.timber)
+                    if wood_color is not None:
+                        mesh_payload["woodColor"] = wood_color
                     triangle_count = len(mesh_payload.get("indices", [])) // 3
                     ss.mesh_cache[timber_key] = {
                         "mesh": mesh_payload,
@@ -1543,6 +1565,8 @@ def build_real_geometry(state: RunnerState, slot_state: Optional['SlotState'] = 
                     )
 
             skipped.setdefault(str(exc), []).append(get_timber_display_name(cut_timber.timber))
+
+    _warn_of_unknown_woods(frame)
 
     for why, names in skipped.items():
         shown = ", ".join(names[:5]) + (f" and {len(names) - 5} more" if len(names) > 5 else "")
@@ -1721,9 +1745,12 @@ def _serialize_cutting_summary(cut_timber: 'CutTimber') -> List[CuttingSummaryWi
 
 def _timber_tag_kinds() -> List[Tuple[type, str]]:
     """Return the tag classes with their wire names, most specific first. Imported per call so reloads match."""
-    from kumiki.ticket import GenericTag, MemberTag, SliceTag
+    import kumiki.ticket as ticket
 
-    return [(SliceTag, "slice"), (MemberTag, "member"), (GenericTag, "generic")]
+    kinds = [(ticket.SliceTag, "slice"), (ticket.MemberTag, "member"), (ticket.GenericTag, "generic")]
+    # Absent from kumiki before 0.9.21.
+    wood_tag = getattr(ticket, "WoodTag", None)
+    return kinds if wood_tag is None else [(wood_tag, "wood"), *kinds]
 
 
 def _serialize_timber_tags(ticket: Optional['Ticket']) -> List[TagWire]:
