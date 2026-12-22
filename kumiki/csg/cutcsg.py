@@ -275,7 +275,7 @@ class FeatureGroup(Enum):
     - ROUGH: the rough body's faces.
     - SHOULDER_PLANE: a joint's shoulder plane. TENON: a joint's tenon faces.
     - CROSSING: the faces a cross lap removes.
-    - MORTISE: the walls and floor of a hole built from shapes that don't declare all its edges.
+    - MORTISE: the walls and floor of a hole whose own edges are not all on the wood.
     - END_CUT: a timber's trimmed end face.
 
     PERFECT and ROUGH don't pair with themselves: a timber's own arrises and corners are declared.

@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from kumiki.csg.analysis import Analysis
-from kumiki.csg.cutcsg import CSGFeatureType, FeatureTestTolerances
+from kumiki.csg.cutcsg import ConvexPolygonExtrusion, CSGFeatureType, FeatureTestTolerances
 from kumiki.csg.triangles import triangulate_cutcsg
 from kumiki.timber import Frame
 from kumiki.viewer import picking
@@ -81,3 +81,23 @@ def test_a_click_on_a_cut_face_names_a_face_there(solids):
             faces = [hit.feature.name for hit in picking.features_at_point(tree, at, 1e-4)
                      if hit.feature.feature_type() is CSGFeatureType.FACE]
             assert label in faces
+
+
+def test_a_blind_flared_mortise_is_one_shape_with_every_corner(solids, request):
+    if request.node.callspec.id != "blind":
+        pytest.skip("only the blind mortise ends on the timber's face at both ends")
+    tree, mesh = solids["receiving_timber"]
+    nodes, holes = [tree], []
+    while nodes:
+        node = nodes.pop()
+        nodes.extend([*getattr(node, "subtract", ()), *getattr(node, "children", ())])
+        holes += [node] if node.label.name == "mortise_hole" else []
+    assert len(holes) == 1 and isinstance(holes[0], ConvexPolygonExtrusion)
+    sharp = mesh.face_adjacency_edges[mesh.face_adjacency_angles > 1e-3]
+    corners = [mesh.vertices[vertex] for vertex, count in zip(*np.unique(sharp, return_counts=True))
+               if count >= 3 and _on_sides(mesh.vertices[vertex], mesh) < 3]
+    assert len(corners) == 8
+    tolerances = FeatureTestTolerances(face=1e-4, edge=1e-4, point=1e-4)
+    for corner in corners:
+        hits = picking.features_at_point(tree, Float3(*corner), 1e-4, tolerances)
+        assert any(hit.feature.real and hit.feature.feature_type() is CSGFeatureType.POINT for hit in hits), corner
