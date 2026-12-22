@@ -3,7 +3,7 @@
  * script (see app_backend.py), with the job's path in KIGUMI_SHOT_JOB.
  *
  * The job: { framePath, paramsPath, outDir, size: [w, h], theme, colors, gap, ease, pause, lift, fill,
- * center, radius, frames: [{ file, assembly, theta, phi, up, zoom, params }] }. Lengths are metres, angles
+ * center, radius, frames: [{ file, assembly, theta, phi, up, zoom, params, opacity }] }. Lengths are metres, angles
  * radians. `colors` are "#rrggbb", one a timber in the frame's order, begun again when they run out.
  */
 
@@ -96,6 +96,46 @@ function installInPage(job) {
         });
     };
 
+    const globs = new Map();
+    const matches = (glob, name) => {
+        if (!globs.has(glob)) {
+            globs.set(glob, new RegExp(`^${glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`));
+        }
+        return globs.get(glob).test(name);
+    };
+    // Shows each member as opaque as `opacity` says: 1 where it says nothing, gone at 0. It is by glob of
+    // a member's name, the last that matches; "accessories" is every peg, wedge and the like.
+    const fade = (opacity) => {
+        const wanted = Object.entries(opacity || {});
+        for (const [key, bundle] of app.sceneManager.entries()) {
+            const about = app.memberMetadataByKey.get(key) || {};
+            let value = 1;
+            for (const [glob, given] of wanted) {
+                if ((glob === 'accessories' && about.type === 'accessory') || matches(glob, about.name || '')) value = given;
+            }
+            for (const part of [bundle.mesh, bundle.edges, bundle.reflection]) {
+                if (!part) continue;
+                // Hidden here, so shown again here: whether it shows otherwise is the app's to say.
+                if (value <= 0 && part.visible) {
+                    part.visible = false;
+                    part.userData.shotHid = true;
+                } else if (value > 0 && part.userData.shotHid) {
+                    part.visible = true;
+                    part.userData.shotHid = false;
+                }
+                const material = part.material;
+                if (!material || material.opacity === undefined) continue;
+                // The app sets a material's opacity again when it rebuilds or restyles: that is the one to fade from.
+                if (material.opacity !== material.userData.shotOpacity) {
+                    material.userData.wasOpacity = material.opacity;
+                    material.userData.wasTransparent = material.transparent;
+                }
+                material.opacity = material.userData.shotOpacity = material.userData.wasOpacity * value;
+                material.transparent = value < 1 || material.userData.wasTransparent;
+            }
+        }
+    };
+
     view.contentWindow.__shot = {
         ready() {
             const timbers = (app.layers && app.layers.timbers) || [];
@@ -158,6 +198,7 @@ function installInPage(job) {
             if (job.theme && app.activeTheme !== job.theme) app.setTheme(job.theme);
             app.applyDerivedVisuals();
             paint();
+            fade(frame.opacity);
             app.renderViewports();
             return app.renderRoot.querySelector('#c').toDataURL('image/png');
         },
