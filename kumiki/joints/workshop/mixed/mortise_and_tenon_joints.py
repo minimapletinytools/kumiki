@@ -204,7 +204,7 @@ def _flared_mortise(side_angle: Numeric, spread: int, size: V2, shoulder_global:
 
     def plane(normal: V3, point: V3, name: str, opposite: str | None = None) -> HalfSpace:
         normal_global = shoulder_global.local_to_global_direction(normal)
-        props = FeatureProperties() if name == MT.MORTISE_ENTRY else hole
+        props = FeatureProperties() if name == MT.MORTISE_ENTRY else replace(hole, group=FeatureGroup.MORTISE)
         if opposite:
             props = measured_against(props, opposite)
         return HalfSpace(normal=normal_global, offset=safe_dot_product(normal_global, shoulder_global.local_to_global(point)),

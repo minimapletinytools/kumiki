@@ -266,6 +266,7 @@ class FeatureGroup(Enum):
         ROUGH          with SHOULDER_PLANE, CROSSING and END_CUT
         TENON          with SHOULDER_PLANE
         CROSSING       with PERFECT, ROUGH and END_CUT
+        MORTISE        with PERFECT, ROUGH, END_CUT and itself
         NONE           with nothing
         END_CUT        with PERFECT, ROUGH and CROSSING
 
@@ -274,6 +275,7 @@ class FeatureGroup(Enum):
     - ROUGH: the rough body's faces.
     - SHOULDER_PLANE: a joint's shoulder plane. TENON: a joint's tenon faces.
     - CROSSING: the faces a cross lap removes.
+    - MORTISE: the walls and floor of a hole built from shapes that don't declare all its edges.
     - END_CUT: a timber's trimmed end face.
 
     PERFECT and ROUGH don't pair with themselves: a timber's own arrises and corners are declared.
@@ -287,6 +289,7 @@ class FeatureGroup(Enum):
     #: Forms no edges with anything, including itself.
     NONE = 6
     END_CUT = 7
+    MORTISE = 8
 
 
 # Which groups each group forms edges with. Symmetric by construction; see
@@ -294,12 +297,17 @@ class FeatureGroup(Enum):
 FEATURE_GROUP_PAIRS: dict = {
     FeatureGroup.SHOULDER_PLANE: frozenset({FeatureGroup.PERFECT, FeatureGroup.ROUGH,
                                             FeatureGroup.TENON}),
-    FeatureGroup.PERFECT: frozenset({FeatureGroup.SHOULDER_PLANE, FeatureGroup.CROSSING, FeatureGroup.END_CUT}),
-    FeatureGroup.ROUGH: frozenset({FeatureGroup.SHOULDER_PLANE, FeatureGroup.CROSSING, FeatureGroup.END_CUT}),
+    FeatureGroup.PERFECT: frozenset({FeatureGroup.SHOULDER_PLANE, FeatureGroup.CROSSING, FeatureGroup.END_CUT,
+                                     FeatureGroup.MORTISE}),
+    FeatureGroup.ROUGH: frozenset({FeatureGroup.SHOULDER_PLANE, FeatureGroup.CROSSING, FeatureGroup.END_CUT,
+                                   FeatureGroup.MORTISE}),
     FeatureGroup.TENON: frozenset({FeatureGroup.SHOULDER_PLANE}),
     FeatureGroup.CROSSING: frozenset({FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.END_CUT}),
     FeatureGroup.NONE: frozenset(),
-    FeatureGroup.END_CUT: frozenset({FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.CROSSING}),
+    FeatureGroup.END_CUT: frozenset({FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.CROSSING,
+                                     FeatureGroup.MORTISE}),
+    FeatureGroup.MORTISE: frozenset({FeatureGroup.PERFECT, FeatureGroup.ROUGH, FeatureGroup.END_CUT,
+                                     FeatureGroup.MORTISE}),
 }
 
 

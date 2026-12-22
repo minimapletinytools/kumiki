@@ -104,6 +104,10 @@ arrises where an end is trimmed are edges, and with `CROSSING`, so cuts crossing
 derived edges there, but not with joint shoulder planes. An end chop explicitly
 marked as a shoulder retains `SHOULDER_PLANE`.
 
+`MORTISE` marks the walls and floor of a hole built from shapes that don't declare all its edges:
+half spaces (a flared mortise), or several prisms (a half dovetail mortise and its wedge slot). It
+pairs with itself and with the timber's own faces, so the hole's edges and mouth can be picked.
+
 Note that the feature derivation system currently does NOT support the following:
 
 - derived point features produced from 2 edges
