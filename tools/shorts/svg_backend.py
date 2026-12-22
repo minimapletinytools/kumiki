@@ -44,11 +44,16 @@ class Subject:
         placed = {key: (np.asarray(placement.orientation.matrix.tolist(), float), as_ndarray(placement.position).astype(float))
                   for key, _, _, placement in self.parts}
         scrub = min(max(assembly, 0), 1) * len(self.steps)
+        # A member that left in an earlier step stays where it went: a later step may carry it along with
+        # the members it lay against, which reads as a wedge or tusk following its tenon out.
+        gone = set()
         for index, step in enumerate(self.steps):
             fraction = self.ease(min(max(scrub - index, 0) / (1 - self.pause), 1))
             if fraction <= 0:
                 break
             for move in step.movements:
+                if move.member_key in gone:
+                    continue
                 rotation, position = placed[move.member_key]
                 if move.rotation is not None:
                     turn = _turn(as_ndarray(move.rotation.axis_direction).astype(float), float(move.rotation.angle) * fraction)
@@ -57,6 +62,7 @@ class Subject:
                 else:
                     reach = float(move.distance) + (0 if move.exact else self.gap)
                     placed[move.member_key] = (rotation, position + as_ndarray(move.direction).astype(float) * reach * fraction)
+            gone.update(move.member_key for move in step.movements)
         return placed
 
     def solids(self, assembly):
