@@ -71,6 +71,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   alone: timbers that share no joint no longer set each other's travel, nor take a share of each other's motion.
 
 #### Fixed
+- The edges of a wedged mortise can be picked: a flared mortise's, and those where a half dovetail mortise and its wedge
+  slot meet each other and the timber's faces. A flared mortise is cut as one `ConvexPolygonExtrusion`, so a blind one's
+  corners can be picked too. A half dovetail mortise and its wedge slot are one shape where both run.
+- A pick no longer takes an edge or corner off the wood: past the end of an edge, or in the air a cut removed.
 - Kanawa tsugi (`cut_rebated_oblique_and_dadoed_scarf_joint_on_parallel_and_face_aligned_timbers`) slides along the scarf until it has gone
   `dado_depth` along the timbers, then leaves sideways, either way, or off the scarf.
 - A slide that must go an exact distance stays exact for both timbers when a lone joint's two timbers share it. One of the

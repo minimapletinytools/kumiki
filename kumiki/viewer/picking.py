@@ -77,13 +77,14 @@ def nearest_timber_local_face_name(normal: Any) -> str:
 
 
 def feature_at(csg: 'CutCSG', point: Any, eps: float) -> Optional['CSGFeature']:
-    """Return the best real feature at a point, preferring an authored one over a default.
+    """Return the best real feature at a point: a face over an edge or corner, an authored one over a default.
 
     Non-real features (e.g. a centerplane) are skipped: this names the surface.
     """
-    from kumiki.csg.cutcsg import FeatureSource, FeatureTestTolerances
+    from kumiki.csg.cutcsg import CSGFeatureType, FeatureSource, FeatureTestTolerances
 
     hits = [hit for hit in csg.find_all_features(point, FeatureTestTolerances(face=eps)) if hit.feature.real]
+    hits = [hit for hit in hits if hit.feature.feature_type() is CSGFeatureType.FACE] or hits
     if not hits:
         return None
     # By name: authored features are rebuilt on each call, and names are unique
@@ -224,7 +225,8 @@ def features_near_ray(
     was found along the ray. Shared by the 3D and drawing picks; slack is in screen pixels.
 
     - Features at the surface point `local_pt` (None if the ray misses), gathered SLANT_REACH wider
-      and kept within their slack of the ray; edges and corners are placed nearest the ray.
+      and kept within their slack of the ray; edges and corners are placed nearest the ray, and
+      dropped if that place is not on the surface.
     - Non-real planes whose line across the face there passes near the ray, placed at the surface.
     - Non-real lines (a bore's axis) the ray passes near.
     - With `timber` (a drawing), non-real planes seen edge-on along the ray.
@@ -254,6 +256,8 @@ def features_near_ray(
     candidates = []
     for hit in _sort_feature_hits(hits):
         place = _nearest_on(hit, origin, direction)
+        if place is not None and not _on_surface_at(hit, root, place, float(tolerances.face), analysis):
+            continue
         if place is None:
             place = (local_pt if _hit_key(hit) in at_surface
                      else _place_off_surface(hit, root, timber, origin, direction, analysis=analysis))
@@ -261,6 +265,22 @@ def features_near_ray(
         candidates.append(PointerCandidate(hit, place, depth, 0.0,
                                            pointer_score(hit, place, origin, direction, tolerances)))
     return sorted(candidates, key=pick_order)
+
+
+def _on_surface_at(hit: 'OwnedFeatureHit', root: 'CutCSG', place: Float3, eps: float, analysis: Analysis) -> bool:
+    """Return whether a real edge or corner is on the surface of `root` at `place`; True for a non-real one.
+
+    An edge is located as an endless line, and a cut's own edges run on through the air it removed.
+    """
+    from kumiki.csg.cutcsg import CSGFeatureType
+    from kumiki.csg.edges_on_csg import is_crease_at
+
+    if not hit.feature.real:
+        return True
+    if not csg_point_on_boundary(root, place, eps):
+        return False
+    return (hit.feature.feature_type() is not CSGFeatureType.EDGE
+            or is_crease_at(hit.feature.locate_simple_unbounded(hit.owner), root, place.v3(), analysis=analysis))
 
 
 def _place_off_surface(hit: 'OwnedFeatureHit', root: 'CutCSG', timber: Optional['PerfectTimberWithin'],

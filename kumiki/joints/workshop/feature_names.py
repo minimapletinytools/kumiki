@@ -25,6 +25,11 @@ class MortiseAndTenonFeatures:
     MORTISE_BOTTOM = "mortise_bottom"
     #: Where a flared (wedged) mortise starts, on the shoulder side.
     MORTISE_ENTRY = "mortise_entry"
+    #: The slot a wedge is driven into beside a half dovetail tenon: its narrow end, its sloped wall, and its two sides.
+    WEDGE_SLOT_TIP = "wedge_slot_tip"
+    WEDGE_SLOT_SLOPE = "wedge_slot_slope"
+    WEDGE_SLOT_START = "wedge_slot_start"
+    WEDGE_SLOT_END = "wedge_slot_end"
     #: Each peg hole's axis; one per peg, so `Joint.feature` takes an index. Round pegs only.
     PEG_HOLE_AXIS = "peg_hole_axis"
     #: A square peg hole's two centre planes, which cross on its axis; one of each per peg.

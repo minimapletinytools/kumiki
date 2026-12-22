@@ -18,6 +18,7 @@ from kumiki.rule import *
 from kumiki.csg.cutcsg import (
     CutCSG,
     CutCSGLabel,
+    ConvexPolygonExtrusion,
     RectangularPrism,
     HalfSpace,
     Difference,
@@ -38,7 +39,9 @@ from kumiki.csg.cutcsg import (
     CYLINDER_BARREL,
     END_CAP,
     HALF_SPACE_PLANE,
+    START_CAP,
     shoulder_override,
+    side_key,
 )
 from kumiki.joints.workshop.feature_names import MortiseAndTenonFeatures as MT
 from kumiki.measuring import (
@@ -193,18 +196,60 @@ def _lay_out_tenon_wedge(params: WedgeParameters, shoulder_global: Transform, si
 
 
 def _flared_mortise(side_angle: Numeric, spread: int, size: V2, shoulder_global: Transform, inward_global: V3,
-                   start: Numeric, depth: Numeric | None, hole: FeatureProperties) -> CutCSG:
-    """Intersect the four mortise walls with the entry and optional blind bottom.
+                   start: Numeric, depth: Numeric | None, hole: FeatureProperties, through_depth: Numeric) -> CutCSG:
+    """Return the mortise hole with its two spread walls flared, as one extrusion across the spread.
 
     Rotate each spread wall about its intersection with the shoulder plane.
-    An open-ended cut continues through the receiving timber.
+    A hole with no `depth` runs to `through_depth`, which must be past the receiving timber.
+    Intersect half spaces instead where the shoulder plane tilts the flared walls out of the extrusion.
     """
     inward = shoulder_global.global_to_local_direction(inward_global)
+    # Where the hole runs past the timber's face its own edges are in the air, so the walls
+    # form the edges there with the timber's faces.
+    wall = replace(hole, group=FeatureGroup.CROSSING)
+    names = ((MT.MORTISE_RIGHT, MT.MORTISE_LEFT), (MT.MORTISE_FRONT, MT.MORTISE_BACK))
+    positive, negative = names[spread]
+    # The extrusion runs along x cross z: -y for a spread in x, +x for one in y.
+    end_cap, start_cap = (names[1][1], names[1][0]) if spread == 0 else names[0]
+
+    half = size[spread] / 2
+    slope = tan(side_angle)
+    end = through_depth if depth is None else depth
+    # Where each spread wall meets the shoulder plane, along the hole.
+    hinge = inward[spread] * half / inward[2]
+    profile = [create_v2(sign * (half + slope * (along + sign * hinge)), along)
+               for along, sign in ((start, -1), (start, 1), (end, 1), (end, -1))]
+    if not safe_zero_test(inward[1 - spread]) or not safe_compare(profile[1][0], profile[0][0], Comparison.GT):
+        return _flared_mortise_from_half_spaces(side_angle, spread, size, shoulder_global, inward, start, depth, wall)
+
+    axes = (create_v3(1, 0, 0), create_v3(0, 1, 0))
+    overrides = [
+        FeatureOverride(side_key(0), MT.MORTISE_ENTRY, FeatureProperties()),
+        FeatureOverride(side_key(1), positive, measured_against(wall, negative)),
+        FeatureOverride(side_key(3), negative, measured_against(wall, positive)),
+        FeatureOverride(START_CAP, start_cap, measured_against(wall, end_cap)),
+        FeatureOverride(END_CAP, end_cap, measured_against(wall, start_cap)),
+    ]
+    if depth is not None:
+        overrides.append(FeatureOverride(side_key(2), MT.MORTISE_BOTTOM, wall))
+    return ConvexPolygonExtrusion(
+        points=profile,
+        transform=Transform(shoulder_global.position, Orientation.from_x_and_y(
+            x_direction=shoulder_global.local_to_global_direction(axes[spread]),
+            y_direction=shoulder_global.local_to_global_direction(create_v3(0, 0, 1)))),
+        start_distance=-size[1 - spread] / 2, end_distance=size[1 - spread] / 2,
+        feature_overrides=overrides, label=CutCSGLabel("mortise_hole"),
+    )
+
+
+def _flared_mortise_from_half_spaces(side_angle: Numeric, spread: int, size: V2, shoulder_global: Transform, inward: V3,
+                                    start: Numeric, depth: Numeric | None, wall: FeatureProperties) -> CutCSG:
+    """Intersect the four mortise walls with the entry and optional blind bottom."""
     along = create_v3(0, 0, 1)
 
     def plane(normal: V3, point: V3, name: str, opposite: str | None = None) -> HalfSpace:
         normal_global = shoulder_global.local_to_global_direction(normal)
-        props = FeatureProperties() if name == MT.MORTISE_ENTRY else hole
+        props = FeatureProperties() if name == MT.MORTISE_ENTRY else wall
         if opposite:
             props = measured_against(props, opposite)
         return HalfSpace(normal=normal_global, offset=safe_dot_product(normal_global, shoulder_global.local_to_global(point)),
@@ -652,7 +697,8 @@ def cut_mortise_and_tenon_joint(
     elif wedge_parameters is not None and wedge_parameters.mortise_side_angle > 0:
         mortise_hole_prism_global = _flared_mortise(
             wedge_parameters.mortise_side_angle, spread_index, mortise_size, mortise_transform,
-            -shoulder_plane.normal, -back_extension, mortise_depth, hole)
+            -shoulder_plane.normal, -back_extension, mortise_depth, hole,
+            through_depth=2 * (mortise_timber.size[0] + mortise_timber.size[1]))
     else:
         mortise_hole_prism_global = RectangularPrism(
             size=mortise_size, transform=mortise_transform, start_distance=-back_extension, end_distance=mortise_depth,
