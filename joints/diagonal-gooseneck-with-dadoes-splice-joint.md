@@ -28,6 +28,8 @@ related: []
 
 A post splice with one gooseneck through the section from long edge to long edge, showing on the slant on every face.
 
+---
+
 ## Joint diagrams: sumi-niho-kama-tsugi
 
 ### Example

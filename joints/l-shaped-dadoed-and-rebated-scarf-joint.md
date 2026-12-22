@@ -32,6 +32,8 @@ A blind scarf for square exposed timbers, with the stepped scarf and a key on tw
 
 It resists twist, tension and shear.
 
+---
+
 ## Joint diagrams: hakosen-tsugi
 
 ### Example

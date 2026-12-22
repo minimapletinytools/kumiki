@@ -24,6 +24,8 @@ related: []
 
 The rail that ties a row of posts together in a Japanese frame, wall or fence. The ridge in the mortise floor and the wedges above lock it against sliding.
 
+---
+
 ## Joint diagrams: nuki
 
 ### Example

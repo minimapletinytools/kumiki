@@ -24,6 +24,8 @@ related: []
 
 A beam that must not pull out of a post. The tenon goes in, drops onto its dovetailed side, and the wedge fills the gap above.
 
+---
+
 ## Joint diagrams: wedged-half-dovetail
 
 ### Example

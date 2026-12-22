@@ -30,6 +30,8 @@ related: []
 
 A shorter, simpler splice than the gooseneck for sills and small timbers. The stub tenon in the lap keeps the ends in line.
 
+---
+
 ## Joint diagrams: lapped-dovetail
 
 ### Example

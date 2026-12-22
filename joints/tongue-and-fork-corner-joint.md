@@ -24,6 +24,8 @@ related: []
 
 Corners where both timbers end: rafters at the ridge, sill corners, frames. Usually pegged through.
 
+---
+
 ## Joint diagrams: tongue-and-fork
 
 ### Example

@@ -28,6 +28,8 @@ related: []
 
 A corner that must not pull apart, sometimes at the corners of mudsills. The head locks in its socket where a plain tenon would slide out.
 
+---
+
 ## Joint diagrams: kiguchi-ari
 
 ### Example

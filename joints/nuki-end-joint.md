@@ -34,6 +34,8 @@ related: []
 
 A nuki that ends inside a post, at a corner or the end of a row. The undercut end hooks behind the mortise and the wedge holds it down.
 
+---
+
 ## Joint diagrams: nuki-end
 
 ### Example

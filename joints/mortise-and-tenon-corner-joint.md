@@ -23,6 +23,8 @@ related: []
 
 Frame corners where both timbers end: sill corners, door and sash frames.
 
+---
+
 ## Joint diagrams: corner-tenon
 
 ### Example

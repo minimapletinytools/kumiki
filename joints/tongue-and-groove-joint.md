@@ -24,6 +24,8 @@ related: []
 
 Boards joined edge to edge: flooring, panelling, sheathing.
 
+---
+
 ## Joint diagrams: tongue-and-groove
 
 ### Example

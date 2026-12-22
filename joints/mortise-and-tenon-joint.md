@@ -23,6 +23,8 @@ related: []
 
 The general-purpose frame joint: a post into a sill or beam, a rail into a post. Pegs or wedges stop it pulling out.
 
+---
+
 ## Joint diagrams: mortise-and-tenon
 
 ### Example

@@ -30,6 +30,8 @@ A general purpose splice for beams and posts, also used for replacing the rotted
 
 It resists all types of loads. On a horizontal timber, position it so the front face faces up or down.
 
+---
+
 ## Joint diagrams: kanawa-tsugi
 
 ### Example

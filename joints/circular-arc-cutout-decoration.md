@@ -22,6 +22,8 @@ related: []
 
 An arch cut into the underside of a beam, rail or foot, for looks or to lift it clear of the floor.
 
+---
+
 ## Joint diagrams: arc-cutout
 
 ### Example

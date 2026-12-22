@@ -23,6 +23,8 @@ related: []
 
 A carved end on an exposed beam, rafter tail or bracket: any profile of arcs and straight lines.
 
+---
+
 ## Joint diagrams: profiled-end
 
 ### Example

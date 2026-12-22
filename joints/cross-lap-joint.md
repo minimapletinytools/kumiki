@@ -23,6 +23,8 @@ related: []
 
 A cross lap that also locates each timber along the other: the shoulders bear against the notch.
 
+---
+
 ## Joint diagrams: cross-lap-mouths
 
 ### Example

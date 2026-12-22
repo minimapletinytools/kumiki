@@ -28,6 +28,8 @@ related: []
 
 Joists and purlins dropped into a beam for bearing. Nothing stops it pulling out, so it is fastened or held by the frame.
 
+---
+
 ## Joint diagrams: drop-in-housing
 
 ### Example

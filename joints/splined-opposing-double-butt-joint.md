@@ -27,6 +27,8 @@ Beams meeting a post from opposite sides. One loose spline runs through the post
 
 With stub tenons: for beams that carry load or want to twist, a stub tenon on each beam takes the shear.
 
+---
+
 ## Joint diagrams: splined-double-butt
 
 ### Example

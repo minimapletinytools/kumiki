@@ -17,7 +17,7 @@ names:
   ja: [{romanized: Kakushi kanawa tsugi, native: 隠し金輪継ぎ}, {romanized: Hako kakushi tsugi, native: 箱隠し継ぎ}]
   en: [Blind dadoed and rebated scarf, Blind dadoed and rebated scarf on square timbers]
 tags: [japanese]
-common_usages: [lengthening the kioi and kayaoi]
+common_usages: [lengthening kayaoi]
 resists:
   tension: some
   compression:
@@ -32,7 +32,7 @@ related: [rebated-oblique-and-dadoed-scarf-joint, l-shaped-dadoed-and-rebated-sc
 
 ## Use
 
-A kanawa-tsugi for exposed work: the scarf shows on two faces and the other two show one square line. Often used to lengthen the kioi and kayaoi.
+A kanawa-tsugi for exposed work: the scarf shows on two faces and the other two show one square line. Often used to lengthen kayaoi (茅負, the outer eave purlin/fascia rail).
 
 The hako kakushi tsugi is the same joint for timbers of square cross-section.
 
@@ -43,6 +43,8 @@ It resists twist, tension and shear, but is not as strong with only a single sha
 ## Notes: kumiki
 
 The hako kakushi tsugi is `cut_practice_hako_kakushi_tsugi_on_coaxial_matched_square_timbers`. It has no page on the website yet.
+
+---
 
 ## Joint diagrams: kakushi-kanawa-tsugi
 

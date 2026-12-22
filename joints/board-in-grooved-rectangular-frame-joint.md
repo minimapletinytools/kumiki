@@ -22,6 +22,8 @@ related: []
 
 A panel held loose in a frame so it can move with the seasons: doors, cabinet backs and sides.
 
+---
+
 ## Joint diagrams: grooved-frame
 
 ### Example

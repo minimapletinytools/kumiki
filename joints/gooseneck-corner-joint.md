@@ -28,6 +28,8 @@ related: []
 
 A corner that must not pull apart. The head's step catches in its socket.
 
+---
+
 ## Joint diagrams: kama-hozo-kumi
 
 ### Example

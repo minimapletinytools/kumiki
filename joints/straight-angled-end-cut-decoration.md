@@ -22,6 +22,8 @@ related: []
 
 A timber's end cut off at an angle: a plumb or level cut on a rafter, a raked end.
 
+---
+
 ## Joint diagrams: angled-end-cut
 
 ### Example

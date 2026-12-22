@@ -22,6 +22,8 @@ related: []
 
 A brace or strut trimmed to the face it meets, held by fasteners.
 
+---
+
 ## Joint diagrams: angled-butt
 
 ### Example

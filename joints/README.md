@@ -105,7 +105,8 @@ Then any of these, when there is something to say:
 ### Joint diagrams
 
 The last headings of a sheet, one `## Joint diagrams: <page id>` for each of its `pages`, hold what
-is only for that page's diagram and renders on the website. Under each, in this order:
+is only for that page's diagram and renders on the website. A `---` line above the first of them
+marks where they start. Under each, in this order:
 
 - **Example**: the timbers and argument values to show it with, and why when they are not the
   canonical timbers with the basic pattern's values.

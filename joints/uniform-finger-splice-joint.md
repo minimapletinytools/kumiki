@@ -23,6 +23,8 @@ related: []
 
 Lengthening boards with glue, as in finger-jointed stock.
 
+---
+
 ## Joint diagrams: finger-splice
 
 ### Example

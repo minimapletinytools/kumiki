@@ -36,6 +36,8 @@ It resists a little compression, shear and twist, and no tension.
 
 It can be made with just a saw, and takes skill to make right.
 
+---
+
 ## Joint diagrams: shiho-isuka-tsugi
 
 ### Example

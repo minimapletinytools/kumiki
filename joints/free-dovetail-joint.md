@@ -24,6 +24,8 @@ A dovetail between timbers that are not square to each other or not aligned, pla
 
 Tapered: a free dovetail that narrows along its length, so it tightens as it slides home.
 
+---
+
 ## Joint diagrams: free-sliding-dovetail
 
 ### Example

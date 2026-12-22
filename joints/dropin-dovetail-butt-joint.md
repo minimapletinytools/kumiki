@@ -28,6 +28,8 @@ related: []
 
 Joists and beams dropped onto a sill or plate from above. The flare stops the end pulling out.
 
+---
+
 ## Joint diagrams: drop-in-dovetail
 
 ### Example

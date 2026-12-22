@@ -23,6 +23,8 @@ related: []
 
 A board end held in the face of another: shelves and dividers into case sides, battens across a panel.
 
+---
+
 ## Joint diagrams: sliding-dovetail
 
 ### Example

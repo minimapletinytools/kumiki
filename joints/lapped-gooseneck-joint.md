@@ -32,6 +32,8 @@ The standard splice for horizontal timbers, often mudsills and purlins, over a s
 
 The hooked head resists axial tension, but the joint does not resist lateral shear. It resists twisting if a stub tenon is added.
 
+---
+
 ## Joint diagrams: lapped-gooseneck
 
 ### Example

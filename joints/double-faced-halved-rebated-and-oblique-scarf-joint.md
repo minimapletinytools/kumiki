@@ -32,6 +32,8 @@ A light splice used to lengthen the frames of board and batten ceilings: the cro
 
 It resists a little compression, shear and twist, and no tension.
 
+---
+
 ## Joint diagrams: isuka-tsugi
 
 ### Example

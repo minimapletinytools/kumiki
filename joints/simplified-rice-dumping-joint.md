@@ -25,6 +25,8 @@ related: []
 
 The three-way mitered corner of Chinese furniture: the top corner of a table or cabinet, showing a miter on all three faces. This is a simplified version for practice.
 
+---
+
 ## Joint diagrams: rice-dumpling
 
 ### Example

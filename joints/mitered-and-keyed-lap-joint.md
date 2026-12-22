@@ -28,6 +28,8 @@ related: []
 
 An exposed corner: a miter outside, laps inside for strength, and a key driven through to lock them.
 
+---
+
 ## Joint diagrams: mitered-keyed-lap
 
 ### Example

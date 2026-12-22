@@ -23,6 +23,8 @@ related: []
 
 Two timbers end to end with no joinery, over a support or under a fastened plate.
 
+---
+
 ## Joint diagrams: butt-splice
 
 ### Example

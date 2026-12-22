@@ -28,6 +28,8 @@ related: []
 
 Hanging a member from the one above with nothing showing: a hanging post under a beam, a batten on a panel.
 
+---
+
 ## Joint diagrams: yose-ari
 
 ### Example

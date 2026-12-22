@@ -24,6 +24,8 @@ related: []
 
 Knock-down work and tie beams: trestle tables, beds, a beam tied through a post. Driving the tusk pulls the shoulder tight; knocking it out frees the joint.
 
+---
+
 ## Joint diagrams: tusked-tenon
 
 ### Example

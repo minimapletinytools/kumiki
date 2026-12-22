@@ -22,6 +22,8 @@ related: []
 
 A decorative finish under the end of a rafter tail.
 
+---
+
 ## Joint diagrams: rafter-scallop
 
 ### Example

@@ -24,6 +24,8 @@ related: []
 
 A beam crossing over another, such as a joist over a plate or a beam over a girder. It locates the upper timber both ways and cuts little out of either.
 
+---
+
 ## Joint diagrams: cog
 
 ### Example

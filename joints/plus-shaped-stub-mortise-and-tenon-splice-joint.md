@@ -28,6 +28,8 @@ related: []
 
 Keeps two ends in line and stops them twisting; nothing stops them pulling apart. For posts in compression, or with another fastening.
 
+---
+
 ## Joint diagrams: mechigai-tsugi
 
 ### Example

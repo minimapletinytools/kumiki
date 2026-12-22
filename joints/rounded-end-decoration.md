@@ -22,6 +22,8 @@ related: []
 
 A decorative finish for an exposed beam or rafter end.
 
+---
+
 ## Joint diagrams: rounded-end
 
 ### Example

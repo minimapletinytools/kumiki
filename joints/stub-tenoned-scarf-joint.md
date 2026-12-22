@@ -32,6 +32,8 @@ Horizontal members joined directly on top of a post or another beam that support
 
 It resists shear and tension, but is not as strong as other joints like the kanawa tsugi. The front face of the joint must face horizontally.
 
+---
+
 ## Joint diagrams: daimochi-tsugi
 
 ### Example

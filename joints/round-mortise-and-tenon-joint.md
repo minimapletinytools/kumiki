@@ -24,6 +24,8 @@ related: []
 
 Round stock and drilled work: chair rungs, ladder rungs, rustic furniture. The mortise is one bored hole, so it can meet at any angle.
 
+---
+
 ## Joint diagrams: round-tenon
 
 ### Example

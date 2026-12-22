@@ -24,6 +24,8 @@ related: []
 
 Two timbers crossing in the same plane with their faces flush: grids, lattices, crossing rails.
 
+---
+
 ## Joint diagrams: cross-lap
 
 ### Example

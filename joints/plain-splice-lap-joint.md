@@ -24,6 +24,8 @@ related: []
 
 The simplest splice with any overlap, for timbers supported along their length. Fastened or pegged through.
 
+---
+
 ## Joint diagrams: splice-lap
 
 ### Example

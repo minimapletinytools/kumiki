@@ -23,6 +23,8 @@ related: []
 
 A timber ending against the side of another without cutting a mortise: a rail into a post, a post under a beam.
 
+---
+
 ## Joint diagrams: fork-butt
 
 ### Example

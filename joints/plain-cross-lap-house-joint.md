@@ -24,6 +24,8 @@ related: []
 
 One timber let whole into another that crosses it, to locate it without cutting it: a joist over a beam.
 
+---
+
 ## Joint diagrams: cross-lap-house
 
 ### Example

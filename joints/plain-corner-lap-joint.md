@@ -24,6 +24,8 @@ related: []
 
 A simple corner where both timbers end: sill corners, light frames. Fastened or pegged through.
 
+---
+
 ## Joint diagrams: corner-lap
 
 ### Example

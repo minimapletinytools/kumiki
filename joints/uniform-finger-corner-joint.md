@@ -25,6 +25,8 @@ related: []
 
 Box and drawer corners: many small glue faces, quick to cut by machine.
 
+---
+
 ## Joint diagrams: finger-corner
 
 ### Example

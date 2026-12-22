@@ -28,6 +28,8 @@ related: []
 
 A post splice that shows a dovetail on all four faces. It looks impossible to assemble, which is the point.
 
+---
+
 ## Joint diagrams: shiho-ari-tsugi
 
 ### Example

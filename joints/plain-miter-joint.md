@@ -24,6 +24,8 @@ related: []
 
 A corner at any angle that hides the end grain. It needs glue, a spline or fasteners.
 
+---
+
 ## Joint diagrams: angled-miter
 
 ### Example

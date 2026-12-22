@@ -28,6 +28,8 @@ A splice halved along the diagonal of the section, so the seam shows as a line a
 
 It resists axial, shear and twisting forces.
 
+---
+
 ## Joint diagrams: diagonal-keyed-splice
 
 ### Example

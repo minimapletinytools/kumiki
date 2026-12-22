@@ -26,6 +26,8 @@ Through dovetails: box and carcase corners that must resist pulling apart one wa
 
 Half-blind dovetails: dovetails hidden from one face, as on drawer fronts.
 
+---
+
 ## Joint diagrams: half-blind-dovetails
 
 ### Example

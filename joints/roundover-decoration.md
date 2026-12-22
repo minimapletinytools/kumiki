@@ -23,6 +23,8 @@ related: []
 
 Softening a timber's edges, for looks and so they don't splinter or bruise.
 
+---
+
 ## Joint diagrams: roundover
 
 ### Example
