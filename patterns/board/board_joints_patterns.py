@@ -212,6 +212,80 @@ def example_board_in_grooved_frame(k: Optional[Kiwari]=None) -> Frame:
     )
 
 
+REBATED_FRAME = kiwari(
+    frame_width=kiwari.length(inches(24), minimum=inches(6), about="Outside width of the frame"),
+    frame_length=kiwari.length(inches(40), minimum=inches(6), about="Outside length of the frame"),
+    n_boards=kiwari.count(4, minimum=1, maximum=20, about="How many boards fill the opening"),
+)
+
+
+@pattern('board/board_in_rebate', name={"en": "Board in a rebate", "ja": "決りに落とし込んだ板"}, tags=["main"], kiwari=REBATED_FRAME)
+def example_board_in_rebate(k: Optional[Kiwari]=None) -> Frame:
+    """Boards dropped into a rebate around a frame lying flat."""
+    k = REBATED_FRAME.resolve(k)
+    frame_width = k.length("frame_width")
+    frame_length = k.length("frame_length")
+    n_boards = k.count("n_boards")
+    member_size = inches(2)
+    board_thickness = inches(3, 4)
+    ledge_width = inches(3, 8)
+
+    along_x = create_v3(1, 0, 0)
+    along_y = create_v3(0, 1, 0)
+
+    def member(path: str, start: V3, direction: V3, across: V3, length: Numeric) -> Timber:
+        return Timber(
+            length=length,
+            size=Matrix([member_size, member_size]),
+            transform=Transform(position=start, orientation=Orientation.from_z_and_x(direction, across)),
+            ticket=TimberTicket(path=path),
+        )
+
+    mid_height = member_size / 2
+    left_stile = member("left_stile", create_v3(member_size / 2, inches(0), mid_height), along_y, along_x, frame_length)
+    right_stile = member("right_stile", create_v3(frame_width - member_size / 2, inches(0), mid_height), along_y, along_x, frame_length)
+    bot_rail = member("bottom_rail", create_v3(inches(0), member_size / 2, mid_height), along_x, along_y, frame_width)
+    top_rail = member("top_rail", create_v3(inches(0), frame_length - member_size / 2, mid_height), along_x, along_y, frame_width)
+
+    # The boards run the frame's length, their tops flush with the frame's top, and reach onto the ledge all round.
+    board_length = frame_length - 2 * member_size + 2 * ledge_width
+    board_width = (frame_width - 2 * member_size + 2 * ledge_width) / n_boards
+    boards = [
+        Board(
+            length=board_length,
+            size=Matrix([board_width, board_thickness]),
+            transform=Transform(
+                position=create_v3(
+                    member_size - ledge_width + board_width / 2 + board_width * i,
+                    member_size - ledge_width,
+                    member_size - board_thickness / 2,
+                ),
+                orientation=Orientation.from_z_and_x(along_y, -along_x),
+            ),
+            ticket=BoardTicket(path=f"board_{i + 1}"),
+        )
+        for i in range(n_boards)
+    ]
+    board_joint = cut_practice_board_in_rebate_joint_on_face_aligned_timbers(
+        boards=PanelBoardArrangement(boards=boards, top_face_on_first_board=TimberLongFace.FRONT),
+        frame_timbers=ExtendedTimberArrangement(timbers=[left_stile, right_stile, bot_rail, top_rail]),
+    )
+
+    miters = [
+        cut_plain_miter_joint_on_face_aligned_timbers(CornerJointTimberArrangement(
+            timber1=rail, timber2=stile, timber1_end=rail_end, timber2_end=stile_end,
+        ))
+        for rail, stile, rail_end, stile_end in (
+            (bot_rail, left_stile, TimberEnd.BOTTOM, TimberEnd.BOTTOM),
+            (bot_rail, right_stile, TimberEnd.TOP, TimberEnd.BOTTOM),
+            (top_rail, left_stile, TimberEnd.BOTTOM, TimberEnd.TOP),
+            (top_rail, right_stile, TimberEnd.TOP, TimberEnd.TOP),
+        )
+    ]
+
+    return Frame.from_joints([board_joint, *miters], name="Board in Rebate")
+
+
 def _joint_with_ticket_prefix(joint, prefix: str):
     new_cuttings = {}
     for name, cutting in joint.cuttings.items():

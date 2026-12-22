@@ -2290,6 +2290,17 @@ class ButtJointBoardArrangement:
 @dataclass(frozen=True)
 class PanelBoardArrangement:
     boards: List[Board]
+    # The broad face of boards[0] that faces up out of the panel: the side the boards drop in from.
+    top_face_on_first_board: Optional[TimberLongFace] = None
+
+    def check_top_face_is_a_broad_face(self) -> Optional[str]:
+        """Return None if top_face_on_first_board is one of the first board's two broad faces (FRONT or BACK), else an error message."""
+        if self.top_face_on_first_board not in (TimberLongFace.FRONT, TimberLongFace.BACK):
+            return (
+                f"top_face_on_first_board must be a broad face of the first board, "
+                f"TimberLongFace.FRONT or TimberLongFace.BACK (got {self.top_face_on_first_board})"
+            )
+        return None
 
     def check_parallal_coplanar_and_same_thickness(self) -> Optional[str]:
         """Return None if all boards are parallel (same orientation), share the

@@ -1212,6 +1212,7 @@
         "pattern_names": [
           "tongue_and_groove",
           "board_in_grooved_frame",
+          "board_in_rebate",
           "side_to_face",
           "end_to_face",
           "end_to_face_with_locking_keys",
@@ -1236,6 +1237,17 @@
               "ja": "\u6e9d\u4ed8\u304d\u306e\u67a0\u306b\u306f\u3081\u305f\u677f"
             },
             "path": "board/board_in_grooved_frame",
+            "pattern_type": "frame",
+            "tags": [
+              "main"
+            ]
+          },
+          {
+            "names": {
+              "en": "Board in a rebate",
+              "ja": "\u6c7a\u308a\u306b\u843d\u3068\u3057\u8fbc\u3093\u3060\u677f"
+            },
+            "path": "board/board_in_rebate",
             "pattern_type": "frame",
             "tags": [
               "main"
@@ -1291,7 +1303,7 @@
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "e7ae71c75bb789b399452898ccd6d42551d75ad33fc486ef29ffec59860cd7d6",
+      "sha256": "1a7c5665f1a57ad5ee572df999d7262919294392019c71dae483b21be09d1e56",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -9687,7 +9699,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 1304,
+          "lineno": 1369,
           "name": "example"
         }
       ],
@@ -9696,7 +9708,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/oscarshed.py",
-      "sha256": "a248e798fe59fd24dd415db48b3cf21d3f5036a89892ec7df0a13d69426d14a2",
+      "sha256": "ae1b73e360ee1b224a51c7a92a26c5f230d43f6112b886d6679db5cf6d945351",
       "title": {
         "en": "Oscar's shed",
         "ja": "\u30aa\u30b9\u30ab\u30fc\u306e\u5c0f\u5c4b"
@@ -9770,7 +9782,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-22T02:25:08.664939+00:00",
+  "generated_at": "2026-12-22T03:10:22.876962+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

@@ -4,11 +4,12 @@ import pytest
 
 from kumiki.joints.workshop.board import (
     cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers,
+    cut_practice_board_in_rebate_joint_on_face_aligned_timbers,
     cut_tongue_and_groove_joint,
 )
 from kumiki.ticket import BoardTicket, TimberTicket
 from kumiki.rule import safe_equality_test, scalar, Matrix
-from kumiki.timber import Board, FrameWarning, Orientation, Timber, Transform, create_v3
+from kumiki.timber import Board, FrameWarning, Orientation, Timber, TimberLongFace, Transform, create_v3
 from kumiki.csg.cutcsg import RectangularPrism, SolidUnion
 from kumiki.construction import ExtendedTimberArrangement, PanelBoardArrangement
 
@@ -318,3 +319,61 @@ class TestBoardInGroovedRectangularFrameJoint:
         left_prism = joint.cuttings["left"].negative_csg
         assert isinstance(left_prism, RectangularPrism)
         assert safe_equality_test(left_prism.size[0], bw * scalar(n))
+
+
+class TestBoardInRebateJoint:
+    """Tests for cut_practice_board_in_rebate_joint_on_face_aligned_timbers."""
+
+    def _make(self, top_face=TimberLongFace.FRONT):
+        """Return (joint, board, side, under): a 10 x 2 x 20 board, a 3 x 3 timber at its edge and one under it."""
+        board = Board(
+            length=scalar(20),
+            size=Matrix([scalar(10), scalar(2)]),
+            transform=Transform.identity(),
+            ticket=BoardTicket(path="board"),
+        )
+        # Local y is the board's thickness: the side timber spans y -2..1, the board y -1..1.
+        side = Timber(
+            length=scalar(20),
+            size=Matrix([scalar(3), scalar(3)]),
+            transform=Transform(position=create_v3(scalar(-5), scalar(-1, 2), scalar(0)), orientation=Orientation.identity()),
+            ticket=TimberTicket(path="side"),
+        )
+        under = Timber(
+            length=scalar(20),
+            size=Matrix([scalar(3), scalar(3)]),
+            transform=Transform(position=create_v3(scalar(0), scalar(-1, 2), scalar(0)), orientation=Orientation.identity()),
+            ticket=TimberTicket(path="under"),
+        )
+        joint = cut_practice_board_in_rebate_joint_on_face_aligned_timbers(
+            boards=PanelBoardArrangement(boards=[board], top_face_on_first_board=top_face),
+            frame_timbers=ExtendedTimberArrangement(timbers=[side, under]),
+        )
+        return joint, board, side, under
+
+    def test_joint_structure(self):
+        joint, _board, _side, _under = self._make()
+        assert joint.ticket.joint_type == "board_in_rebate"
+        assert set(joint.cuttings) == {"board", "side", "under"}
+        assert joint.cuttings["board"].negative_csg is None
+        assert isinstance(joint.cuttings["side"].negative_csg, RectangularPrism)
+
+    def test_rebate_is_open_on_the_top_side_only(self):
+        """The cut starts at the board's bottom face and reaches the timbers' top."""
+        joint, _board, side, _under = self._make()
+        rebate = joint.cuttings["side"].negative_csg
+        # In the side timber's local space the board's bottom face is at y = -1/2 and the timber's top at y = 3/2.
+        assert safe_equality_test(rebate.size[1], scalar(2))
+        assert safe_equality_test(rebate.transform.position[1], scalar(1, 2))
+
+    def test_top_face_back_opens_the_other_way(self):
+        joint, _board, _side, _under = self._make(top_face=TimberLongFace.BACK)
+        rebate = joint.cuttings["side"].negative_csg
+        # From the timber's bottom at y = -3/2 to the board's far face at y = 3/2.
+        assert safe_equality_test(rebate.size[1], scalar(3))
+        assert safe_equality_test(rebate.transform.position[1], scalar(0))
+
+    @pytest.mark.parametrize("top_face", [None, TimberLongFace.RIGHT, TimberLongFace.LEFT])
+    def test_top_face_must_be_a_broad_face(self, top_face):
+        with pytest.raises(Exception, match="top_face_on_first_board"):
+            self._make(top_face=top_face)

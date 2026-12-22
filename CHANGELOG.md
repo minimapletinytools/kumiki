@@ -12,6 +12,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_board_in_rebate_joint_on_face_aligned_timbers`: a panel of boards dropped into a rebate, an L-shaped
+  cut open above, in the timbers around and under it. `PanelBoardArrangement.top_face_on_first_board` says which broad
+  face of the boards is the top. Pattern `board/board_in_rebate`. Oscar's shed has a floor of 2x6 boards set this way, one set in each bay between its joists.
 - `NukiWedgeStyle.DOUBLE_NO_OVERLAP` for the nuki joint: a short wedge (kusabi) driven in from each side of the post, both
   lying on the nuki. The gap over the nuki is `wedge_small_width`, `wedge_front_stickout` is how far a wedge reaches into
   the post and `wedge_back_stickout` how much of it shows.
