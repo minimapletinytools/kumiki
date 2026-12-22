@@ -44,15 +44,17 @@ class Subject:
         placed = {key: (np.asarray(placement.orientation.matrix.tolist(), float), as_ndarray(placement.position).astype(float))
                   for key, _, _, placement in self.parts}
         scrub = min(max(assembly, 0), 1) * len(self.steps)
-        # A member that left in an earlier step stays where it went: a later step may carry it along with
-        # the members it lay against, which reads as a wedge or tusk following its tenon out.
+        # A peg, wedge or tusk that left in an earlier step stays where it went: a later step may carry it
+        # along with the timbers it lay against, which reads as a tusk following its tenon out. A timber may
+        # move in several steps (first in a unit, then by itself), so it is not held back.
+        loose = {key for key, kind, _, _ in self.parts if kind != "timber"}
         gone = set()
         for index, step in enumerate(self.steps):
             fraction = self.ease(min(max(scrub - index, 0) / (1 - self.pause), 1))
             if fraction <= 0:
                 break
             for move in step.movements:
-                if move.member_key in gone:
+                if move.member_key in gone and move.member_key in loose:
                     continue
                 rotation, position = placed[move.member_key]
                 if move.rotation is not None:

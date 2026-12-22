@@ -92,7 +92,24 @@ def test_members_start_in_place_and_end_apart():
     assert any(not np.allclose(half[key][1], end[key][1]) for key in moved)
 
 
-def test_a_member_that_has_left_stays_where_it_went():
+def test_a_timber_moves_in_every_step_it_is_in():
+    from patterns.structures.doublesawhorseworkbench import build_double_sawhorse_workbench
+    subject = Subject(build_double_sawhorse_workbench(), gap=0.3)
+    timbers = {key for key, kind, _, _ in subject.parts if kind == "timber"}
+    seen, again = set(), set()
+    for step in subject.steps:
+        keys = {move.member_key for move in step.movements} & timbers
+        again |= keys & seen
+        seen |= keys
+    assert again
+    last = 1 - 1 / len(subject.steps)
+    before, end = subject.placements(last), subject.placements(1)
+    moves_last = {move.member_key for move in subject.steps[-1].movements}
+    for key in again & moves_last:
+        assert not np.allclose(before[key][1], end[key][1])
+
+
+def test_a_peg_that_has_left_stays_where_it_went():
     subject = Subject(basic.example_basic_tusked_mortise_and_tenon_joint(), gap=0.8)
     first = {move.member_key for move in subject.steps[0].movements}
     assert len(subject.steps) > 1 and first
