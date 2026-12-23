@@ -14,7 +14,7 @@ const ABOUT_LINKS = Object.freeze([
     { label: 'GitHub Discussions', url: 'https://github.com/minimapletinytools/kumiki/discussions' },
 ]);
 
-const ABOUT_COPYRIGHT = '© 2026 minimaple. Kumiki is under the MPL-2.0 and Kigumi is under the Elastic License 2.0.';
+const ABOUT_COPYRIGHT = '© 2026 minimaple. Kumiki and Kigumi are under the GPL-3.0.';
 
 /**
  * The About window's contents, for the shell's state.

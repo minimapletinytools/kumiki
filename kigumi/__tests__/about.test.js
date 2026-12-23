@@ -14,8 +14,8 @@ test('it links to GitHub, Discord and GitHub Discussions, and ends with the vers
     expect(ABOUT_LINKS.map((link) => link.label)).toEqual(['GitHub', 'Discord', 'GitHub Discussions']);
     expect(ABOUT_LINKS.every((link) => link.url.startsWith('https://'))).toBe(true);
     expect(about).toMatchObject({ version: '1.2.3', details: ['On a test'] });
-    expect(about.copyright).toMatch(/MPL-2\.0.*Elastic License 2\.0/);
-    expect(fs.readFileSync(path.join(KIGUMI, 'LICENSE'), 'utf8')).toMatch(/Elastic License 2\.0/);
+    expect(about.copyright).toMatch(/GPL-3\.0/);
+    expect(fs.readFileSync(path.join(KIGUMI, 'LICENSE'), 'utf8')).toMatch(/GNU GENERAL PUBLIC LICENSE\s+Version 3/);
 });
 
 test('the shell page has the About window, and its button before the update and layout buttons', () => {

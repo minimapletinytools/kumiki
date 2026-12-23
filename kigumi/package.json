@@ -4,7 +4,7 @@
   "description": "Interactive 3D viewer and CAD environment for Kumiki timber framing and woodworking joinery in Python",
   "version": "0.9.23",
   "publisher": "minimaple",
-  "license": "Elastic-2.0",
+  "license": "GPL-3.0-only",
   "homepage": "https://kumiki.build",
   "bugs": {
     "url": "https://github.com/minimapletinytools/kumiki/issues"
