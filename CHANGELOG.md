@@ -12,6 +12,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kigumi
 
 #### Fixed
+- Browser version: an agent's MCP setup keeps working after the page reloads, until the session's 24 hours are up
+  or the page has been closed for an hour.
+  Connecting is also retried when the network or the relay is briefly unavailable.
+
+### kigumi
+
+#### Fixed
 - A frame built before its view had started listening could leave the view empty: what Kigumi sends a view is now held
   until the view says it is ready.
 

@@ -390,6 +390,26 @@ async function start() {
         setItem: (key, value) => { stored[key] = String(value); post({ type: 'web:store', values: { ...stored } }); },
         removeItem: (key) => { delete stored[key]; post({ type: 'web:store', values: { ...stored } }); },
     };
+    // What the page keeps for this tab alone (sessionStorage), as web:tabStore.
+    const tabStored = {};
+    const tabStore = {
+        getItem: (key) => (key in tabStored ? tabStored[key] : null),
+        setItem: (key, value) => { tabStored[key] = String(value); post({ type: 'web:tabStore', values: { ...tabStored } }); },
+        removeItem: (key) => { delete tabStored[key]; post({ type: 'web:tabStore', values: { ...tabStored } }); },
+    };
+    const heldMcpSessions = new Set();
+    /**
+     * Hold an MCP session until this worker ends. Resolves to false when another tab holds it, as a
+     * duplicated tab's original does; waits first for a reloaded page's old worker to let go.
+     */
+    const claimMcpSession = (id) => new Promise((resolve) => {
+        if (!self.navigator.locks || heldMcpSessions.has(id)) return resolve(true);
+        self.navigator.locks.request(`kigumi-mcp-${id}`, { signal: AbortSignal.timeout(3000) }, () => {
+            heldMcpSessions.add(id);
+            resolve(true);
+            return new Promise(() => {});
+        }).catch(() => resolve(false));
+    });
     let account = null;
     let modelList = null;
     let agentPanel = null;
@@ -545,6 +565,8 @@ async function start() {
             settings.replace((args[0] || {}).values);
         } else if (id === 'web:store') {
             Object.assign(stored, (args[0] || {}).values);
+        } else if (id === 'web:tabStore') {
+            Object.assign(tabStored, (args[0] || {}).values);
         } else if (id === 'web:conversations') {
             restoreConversations((args[0] || {}).files);
         } else if (id === 'showUpdate') {
@@ -584,7 +606,8 @@ async function start() {
     }
 
     const mcp = createMcpRelay({
-        settings, storage: store, account: () => prepareAgent().account, backendUrl: browserBackend.backendUrl,
+        settings, storage: store, tabStorage: tabStore, claimSession: claimMcpSession,
+        account: () => prepareAgent().account, backendUrl: browserBackend.backendUrl,
         tools: () => mcpTools(agentHost(), { fileAccess: true }), setStatus,
         copyText: (text) => post({ type: 'browser:clipboard', text }),
     });

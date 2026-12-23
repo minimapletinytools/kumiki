@@ -98,6 +98,21 @@ app.whenReady().then(async () => {
         })()`);
         assert.ok(!(await tool('delete_file', { file_path: 'notes/b.txt' })).isError);
         assert.ok((await tool('delete_file', { file_path: 'notes/b.txt' })).isError);
+        // The same URL and token work again after a reload.
+        await window.webContents.reload();
+        await sleep(1000);
+        await wait("document.body.classList.contains('kigumi-ready')");
+        let reconnected = 0;
+        for (let i = 0; i < 100 && reconnected !== 200; i++) {
+            reconnected = (await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+                body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }) })).status;
+            if (reconnected !== 200) await sleep(200);
+        }
+        assert.equal(reconnected, 200);
+        assert.ok(Array.isArray(JSON.parse((await tool('describe_panel', {})).content[0].text).panels));
+        if (!await js(`Boolean(${agent})`)) await js(`document.querySelector('#toggle-right').click()`);
+        await wait(`${agent} && !${agent}.getElementById('mcp-settings').hidden`);
         await js(`${agent}.getElementById('setting-mcp').click()`);
         let status;
         for (let i = 0; i < 50; i++) {
@@ -106,7 +121,7 @@ app.whenReady().then(async () => {
             await sleep(100);
         }
         assert.equal(status, 410);
-        console.log('PASS: signed-in browser, agent panel enable/copy, public MCP initialize/list/call, project/file management, collision/path checks, disable/revoke');
+        console.log('PASS: signed-in browser, agent panel enable/copy, public MCP initialize/list/call, project/file management, collision/path checks, reload, disable/revoke');
     } catch (error) {
         console.error(error);
         process.exitCode = 1;
