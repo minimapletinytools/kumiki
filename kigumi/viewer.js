@@ -48,13 +48,55 @@ function normalizeViewerOptions(viewerOptions) {
     return (viewerOptions && typeof viewerOptions === 'object') ? viewerOptions : {};
 }
 
+// How long a view may take to say it is listening before what was held for it is sent anyway.
+const VIEWER_LISTENING_FALLBACK_MS = 15000;
+
+/**
+ * Hold what is posted to a view until it says it is listening (viewer-app.js's 'viewer-ready'), then
+ * send it in order. A host may deliver a message as soon as the page has loaded, before the view
+ * has started to listen, and such a message is lost.
+ */
+function holdMessagesUntilListening(surface, fallbackMs = VIEWER_LISTENING_FALLBACK_MS) {
+    const post = surface.postMessage.bind(surface);
+    let held = [];
+    const release = () => {
+        if (!held) {
+            return;
+        }
+        const waiting = held;
+        held = null;
+        clearTimeout(fallback);
+        listening.dispose();
+        for (const { message, resolve, reject } of waiting) {
+            Promise.resolve().then(() => post(message)).then(resolve, reject);
+        }
+    };
+    const listening = surface.onMessage((message) => {
+        if (message && message.type === 'viewerLog' && message.event === 'viewer-ready') {
+            release();
+        }
+    });
+    const fallback = setTimeout(release, fallbackMs);
+    if (typeof fallback.unref === 'function') {
+        fallback.unref();
+    }
+    surface.onDispose(() => {
+        held = null;
+        clearTimeout(fallback);
+    });
+    surface.postMessage = (message) => (held
+        ? new Promise((resolve, reject) => held.push({ message, resolve, reject }))
+        : Promise.resolve(post(message)));
+    return surface;
+}
+
 function createFrameViewer(filePath, frameName = null, isLocalDev = false, openInSplitView = true) {
-    return getHost().createViewerSurface({
+    return holdMessagesUntilListening(getHost().createViewerSurface({
         title: getViewerTitle(filePath, frameName, isLocalDev),
         beside: openInSplitView,
         resourceRoot: webviewDir,
         filePath,
-    });
+    }));
 }
 
 function initializeFrameViewer(panel, filePath, options = {}, isLocalDev = false) {
@@ -209,4 +251,4 @@ function forgetViewerPage(panel) {
     initializedPanels.delete(panel);
 }
 
-module.exports = { createFrameViewer, initializeFrameViewer, renderFrameViewer, forgetViewerPage, requestViewerScreenshot };
+module.exports = { createFrameViewer, holdMessagesUntilListening, initializeFrameViewer, renderFrameViewer, forgetViewerPage, requestViewerScreenshot };

@@ -143,18 +143,18 @@ Kigumi is written almost entirely with AI coding agents, under close direction. 
 architecture guide yet, and its design is opinionated, so a bug report or feature request is often
 better than a pull request.
 
-Pull requests that change anything under `kigumi/` need a signed
-[Contributor License Agreement](CLA.md). The CLA bot asks on your first such PR and tells you what
-to comment; you only sign once. Contributions to kumiki need no CLA.
+
+### Contributor License Agreement
+
+Every pull request needs a signed [Contributor License Agreement](CLA.md). The CLA bot asks on your
+first PR and tells you what to comment; you only sign once.
 
 ## License
 
-- **kumiki** (the Python library, its patterns and docs) is under the
-  [Mozilla Public License 2.0](LICENSE).
-- **kigumi** (the viewer: the VS Code extension and desktop app, in `kigumi/`) is under the
-  [Elastic License 2.0](kigumi/LICENSE). You may use, modify and redistribute it freely, including
-  commercially. You may not offer it to others as a hosted or managed service: the hosted web
-  version of kigumi is published only by the project owner.
+Everything in this repository, kumiki (the Python library, its patterns and docs) and kigumi (the
+viewer, in `kigumi/`), is under the [GNU General Public License, version 3](LICENSE).
 
-Releases of kigumi up to and including 0.7.2 were under MPL-2.0 and remain so. Third-party files
-bundled with kigumi, such as those in `kigumi/webview/vendor/`, keep their own licenses.
+Earlier releases keep the license they were published under: kumiki up to and including 0.9.21 is
+under MPL-2.0; kigumi up to 0.7.2 is under MPL-2.0, and from there up to and including 0.9.23 under
+the Elastic License 2.0. Third-party files bundled with kigumi, such as those in
+`kigumi/webview/vendor/`, keep their own licenses.

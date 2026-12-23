@@ -2,9 +2,10 @@
  * Plays a shot in the Kigumi app and saves each frame's picture. Run inside the app as its test
  * script (see app_backend.py), with the job's path in KIGUMI_SHOT_JOB.
  *
- * The job: { framePath, paramsPath, outDir, size: [w, h], theme, colors, gap, ease, pause, lift, fill,
+ * The job: { framePath, paramsPath, outDir, size: [w, h], theme, colors, jointFaces, gap, ease, pause, lift, fill,
  * center, radius, frames: [{ file, assembly, theta, phi, up, zoom, params, opacity }] }. Lengths are metres, angles
  * radians. `colors` are "#rrggbb", one a timber in the frame's order, begun again when they run out.
+ * `jointFaces` turns on the app's "shade joint faces" display option, which tints what the joints cut.
  */
 
 const fs = require('fs');
@@ -153,6 +154,7 @@ function installInPage(job) {
         rebuilt: () => !!app.assemblyData && !app.assemblyData.stale,
         setUp() {
             if (job.theme) app.setTheme(job.theme);
+            if (job.jointFaces) app.setJointRenderMode('shadeJointFaces');
             app.setShowNavigationHint(false);
             app.setCenterGizmoEnabled(false);
             app.setScaleRulerEnabled(false);

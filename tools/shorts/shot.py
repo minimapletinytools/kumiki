@@ -91,7 +91,8 @@ class Shot:
     depths. `title` and `description` are the text to add to the short and to post with it;
     neither is drawn. `theme` is the Kigumi app's theme and `colors` each timber's colour there, as
     "#rrggbb" in the frame's order of timbers, begun again when there are more timbers: the SVG
-    renderer uses neither.
+    renderer uses neither. `joint_faces` tints the faces the joints cut, as the app's "shade joint
+    faces" display option does, so the joinery stands out from the plain stock (the app renderer only).
     """
 
     name: str
@@ -111,6 +112,7 @@ class Shot:
     description: str = ""
     theme: str | None = None
     colors: Sequence[str] = ()
+    joint_faces: bool = False
 
     def _tracks(self):
         """Return each value's changes as (start, end, target, ease), in seconds, by (field, key)."""
