@@ -60,13 +60,13 @@ function installInPage(job) {
         const steps = (app.assemblyData && app.assemblyData.steps) || [];
         const placed = new Map();
         const scrub = Math.min(Math.max(assembly, 0), 1) * steps.length;
-        // A member that left in an earlier step stays where it went, as in svg_backend.py.
+        // A peg, wedge or tusk that left in an earlier step stays where it went, as in svg_backend.py.
         const gone = new Set();
         for (let index = 0; index < steps.length; index += 1) {
             const fraction = ease(Math.min(Math.max(scrub - index, 0) / (1 - job.pause), 1));
             if (fraction <= 0) break;
             for (const move of steps[index].movements) {
-                if (gone.has(move.memberKey)) continue;
+                if (gone.has(move.memberKey) && (app.memberMetadataByKey.get(move.memberKey) || {}).type === 'accessory') continue;
                 const at = placed.get(move.memberKey) || { q: [0, 0, 0, 1], shift: [0, 0, 0] };
                 if (move.rotation) {
                     const q = turn(move.rotation.axisDirection, move.rotation.angle * fraction);

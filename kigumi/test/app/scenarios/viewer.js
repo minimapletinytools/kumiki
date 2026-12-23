@@ -86,8 +86,10 @@ module.exports = {
         })()`);
         const themed = await edges(0);
         const black = await edges(100);
-        await sleep(300);
-        const blackOpacity = await inShell(`[...${viewDoc}.querySelector('kigumi-app').sceneManager.bundles()].find(b => b.edges && b.edges.visible).edges.material.opacity`);
+        // The opacity follows on the viewer's next render.
+        const opacity = () => inShell(`[...${viewDoc}.querySelector('kigumi-app').sceneManager.bundles()].find(b => b.edges && b.edges.visible).edges.material.opacity`);
+        await waitFor(async () => (await opacity()) === 1, { timeoutMs: 5000 }).catch(() => null);
+        const blackOpacity = await opacity();
         await capture('03c-dark-edges');
         const edgesRestored = await edges(0);
         check('edge darkness takes the edge lines to opaque black, is saved with the options, and turns off again',
