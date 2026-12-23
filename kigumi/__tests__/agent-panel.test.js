@@ -61,6 +61,17 @@ const canRun = typeof electron === 'string' && fs.existsSync(electron) && (proce
         expect(result.off).toEqual({ settings: true, chat: false, note: true });
     });
 
+    test('with the built-in agent off, the account can still be signed into and out of', () => {
+        expect(result.accountUnconfigured.shown).toBe(false);
+        expect(result.accountSignedOut).toEqual({ shown: true, status: 'agent.account.signedOut',
+            signIn: true, signOut: false, error: false, key: false });
+        expect(result.signIn).toEqual({ type: 'agent:signIn', provider: 'google' });
+        expect(result.accountFailed.error).toBe(true);
+        expect(result.accountSignedIn).toEqual({ shown: true, status: 'a@example.com',
+            signIn: false, signOut: true, error: false, key: false });
+        expect(result.signOut).toEqual({ type: 'agent:signOut' });
+    });
+
     test('resetting the session warns first and asks only when confirmed; stop while busy asks the session', () => {
         expect(result.oldButtons).toBe(false);
         expect(result.resetRefused).toBe(0);

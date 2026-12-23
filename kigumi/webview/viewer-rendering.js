@@ -632,6 +632,11 @@ export const RenderingMixin = (Base) => class extends Base {
         this.requestUpdate();
     }
 
+    setInvertVerticalOrbit(enabled) {
+        this.invertVerticalOrbit = Boolean(enabled);
+        this.requestUpdate();
+    }
+
     /**
      * Colour `mesh`'s faces as the display options ask. `mesh.userData.faceColorSource` is its
      * world-space { vertices, indices, jointFaces, referenceFacePlanes }.

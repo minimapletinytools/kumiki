@@ -107,6 +107,10 @@ export class ViewerSettingsPanel {
                     ${t('viewer.options.trackpadScrollOrbits')}
                 </label>
                 <label>
+                    <input id="invert-vertical-orbit-toggle" type="checkbox" .checked=${this.app.invertVerticalOrbit}>
+                    ${t('viewer.options.invertVerticalOrbit')}
+                </label>
+                <label>
                     <input id="navigation-hint-toggle" type="checkbox" .checked=${this.app.showNavigationHint}>
                     ${t('viewer.options.navigationHint')}
                 </label>
@@ -444,6 +448,11 @@ export class ViewerSettingsPanel {
                 id: 'trackpad-scroll-orbits-toggle', on: 'change',
                 apply: (el) => app.setTrackpadScrollOrbits(el.checked),
                 sync: (el) => { el.checked = app.trackpadScrollOrbits; },
+            },
+            {
+                id: 'invert-vertical-orbit-toggle', on: 'change',
+                apply: (el) => app.setInvertVerticalOrbit(el.checked),
+                sync: (el) => { el.checked = app.invertVerticalOrbit; },
             },
             {
                 id: 'export-combined-toggle', on: 'change',

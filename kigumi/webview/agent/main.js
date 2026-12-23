@@ -36,6 +36,8 @@ const menus = new Menus({
     settingsToggle: $('settings-toggle'), settingsCollapse: $('settings-collapse'), settingsMenu: $('settings-menu'),
     alwaysAllowed: $('always-allowed'), startupToggle: $('setting-startup'), outputLimit: $('setting-output-limit'),
     retention: $('setting-retention'), usage: $('conversation-usage'), clearButton: $('clear-conversations'),
+    accountSettings: $('account-settings'), accountStatus: $('account-status'), accountSignIn: $('account-sign-in'),
+    accountSignOut: $('account-sign-out'), accountError: $('account-error'),
     mcpSettings: $('mcp-settings'), mcpToggle: $('setting-mcp'), mcpDetails: $('mcp-details'),
     mcpPrompts: $('mcp-prompts'), mcpPromptsToggle: $('setting-mcp-prompts'), mcpPromptsNote: $('mcp-prompts-note'),
     agentToggle: $('setting-agent-enabled'), agentSettings: $('agent-settings'),
@@ -89,6 +91,7 @@ const HANDLERS = {
         composer.setPlanMode((message.settings || {})['agent.planMode'] === true);
         status.showModels(message.models || [], message.model);
         status.showRoute(message.via, message.account || { configured: false });
+        menus.showAccount(message.account || { configured: false });
         if (!document.body.classList.contains('needs-sign-in')) $('prompt-sign-in').hidden = true;
         signedIn = Boolean(message.account && message.account.signedIn);
         via = message.via;
@@ -117,7 +120,11 @@ const HANDLERS = {
     'agent:permission': (message) => conversation.askPermission(message.requestId, message.toolName || 'tool', message.input || {}),
     'agent:done': (message) => conversation.done({ ...message, error: textOf(message.errorKey, null, message.error),
         outOfTokens: message.errorKey === 'agent.error.noCredit' && via === 'backend' && document.body.classList.contains('host-web') }),
-    'agent:error': (message) => conversation.error(textOf(message.key, message.params, message.message || t('agent.failed'))),
+    'agent:error': (message) => {
+        const text = textOf(message.key, message.params, message.message || t('agent.failed'));
+        if (message.key === 'agent.error.signIn') menus.showAccountError(text);
+        conversation.error(text);
+    },
     'agent:userMessage': (message) => {
         status.hideFinishedTodos();
         conversation.userBubble(message.text || '', {

@@ -3,13 +3,24 @@ const { z } = require('zod');
 const { MCP_INSTRUCTIONS } = require('./mcp-instructions');
 const { MCP_CLIENTS, mcpSetupText } = require('./mcp-setup');
 
-function createMcpRelay({ settings, account, backendUrl, tools, copyText, setStatus, WebSocketClass = WebSocket, fetch: fetcher = (...args) => fetch(...args), storage = null }) {
+const SESSION_KEY = 'kigumi.mcp.session';
+const FIRST_RETRY_MS = 3000;
+const LAST_RETRY_MS = 60000;
+
+/**
+ * Connect the shared tools to the relay while `mcp.enabled` is on.
+ * `tabStorage` keeps the relay session across reloads of one tab. `claimSession(id)` resolves to
+ * whether this tab may use that session, false when another tab holds it.
+ */
+function createMcpRelay({ settings, account, backendUrl, tools, copyText, setStatus, WebSocketClass = WebSocket, fetch: fetcher = (...args) => fetch(...args), storage = null,
+    tabStorage = null, claimSession = async () => true }) {
     let session = null;
     let owner = null;
     let socket = null;
     let error = null;
     let generation = 0;
     let reconnect = null;
+    let retryMs = FIRST_RETRY_MS;
     let connecting = null;
     let controller = null;
     let cleanup = null;
@@ -26,8 +37,40 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
             method: 'POST', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
             signal: AbortSignal.any([AbortSignal.timeout(10000), ...(signal ? [signal] : [])]),
         });
-        if (!response.ok) throw new Error(`MCP relay: HTTP ${response.status}. Sign in to Kigumi to connect.`);
+        if (!response.ok) {
+            throw Object.assign(new Error(`MCP relay: HTTP ${response.status}. Sign in to Kigumi to connect.`), { status: response.status });
+        }
         return response.json();
+    }
+    /** Return the session kept from before a reload, with its owner, or null. */
+    function savedSession() {
+        try { return JSON.parse(tabStorage?.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+    }
+    function forgetSession() {
+        session = null;
+        tabStorage?.removeItem(SESSION_KEY);
+    }
+    /** Take up the session kept from before a reload, unless another tab holds it. */
+    async function restoreSession(epoch) {
+        const saved = savedSession();
+        const claimed = await claimSession(saved.id);
+        if (epoch !== generation) return;
+        if (claimed) session = saved;
+        else forgetSession();
+    }
+    /** Return a ticket to connect to the session, or null when the relay no longer has it. */
+    async function requestTicket(signal) {
+        try {
+            return (await request(`/mcp-sessions/${session.id}/ticket`, signal, { instructions: MCP_INSTRUCTIONS })).ticket;
+        } catch (failure) {
+            if ([403, 404, 410].includes(failure.status)) return null;
+            throw failure;
+        }
+    }
+    function retryLater() {
+        clearTimeout(reconnect);
+        reconnect = setTimeout(() => sync(), retryMs);
+        retryMs = Math.min(retryMs * 2, LAST_RETRY_MS);
     }
     function rememberRevocation(old) {
         pendingRevocations.set(old.id, old.revokeToken);
@@ -63,8 +106,16 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         controller = null;
         connecting = null;
         clearTimeout(reconnect);
-        if (session) rememberRevocation(session);
-        session = null;
+        retryMs = FIRST_RETRY_MS;
+        // While MCP is on, a kept session waits for its account to finish signing in.
+        const user = account().userId();
+        const saved = savedSession();
+        const unwanted = saved && (!state().enabled || (user && saved.owner !== user));
+        const old = session || (unwanted ? saved : null);
+        if (old) {
+            rememberRevocation(old);
+            forgetSession();
+        }
         const oldSocket = socket;
         socket = null;
         oldSocket?.close();
@@ -73,22 +124,31 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         return revokePending();
     }
     async function connect(epoch, signal) {
-        if (!session) {
+        if (!session && savedSession()) await restoreSession(epoch);
+        if (epoch !== generation) return;
+        let ticket = session && await requestTicket(signal);
+        if (epoch !== generation) return;
+        if (!ticket) {
+            if (session) setStatus('warning', 'The MCP session expired. Copy the MCP setup again for your agent.');
+            forgetSession();
             const created = await request('/mcp-sessions', signal);
             if (epoch !== generation) {
                 rememberRevocation(created);
                 void revokePending();
                 return;
             }
-            session = created;
+            session = { ...created, owner };
+            tabStorage?.setItem(SESSION_KEY, JSON.stringify(session));
+            void claimSession(session.id);
+            ticket = await requestTicket(signal);
+            if (epoch !== generation) return;
+            if (!ticket) throw new Error('MCP relay: the new session was refused');
         }
-        const { ticket } = await request(`/mcp-sessions/${session.id}/ticket`, signal, { instructions: MCP_INSTRUCTIONS });
-        if (epoch !== generation) return;
         const url = new URL(`${session.url}/connect`);
         url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
         url.searchParams.set('ticket', ticket);
         const ws = socket = new WebSocketClass(url.href);
-        ws.onopen = () => { error = null; notify(); };
+        ws.onopen = () => { error = null; retryMs = FIRST_RETRY_MS; notify(); };
         ws.onmessage = ({ data }) => {
             calls = calls.then(async () => {
                 const message = JSON.parse(data);
@@ -120,7 +180,7 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
             socket = null;
             error = 'MCP disconnected; reconnecting';
             notify();
-            reconnect = setTimeout(() => sync(), 3000);
+            retryLater();
         };
     }
     function sync() {
@@ -132,10 +192,13 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         if (!currentOwner || !state().enabled) return stop();
         void revokePending();
         if (socket || connecting) return connecting || Promise.resolve();
+        clearTimeout(reconnect);
         const epoch = generation;
         controller = new AbortController();
         const work = connect(epoch, controller.signal).catch(failure => {
-            if (epoch === generation) error = failure.message;
+            if (epoch !== generation) return;
+            error = failure.message;
+            retryLater();
         }).finally(() => {
             if (connecting === work) connecting = null;
             notify();
