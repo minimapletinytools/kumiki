@@ -23,7 +23,7 @@ module.exports = {
         check('? opens About: the About page\'s text, links to GitHub, Discord and GitHub Discussions, then the version and licences',
             about && /^Kigumi \d+\.\d+\.\d+$/.test(about.title) && /Japanese carpentry/.test(about.text) && /free and open source/.test(about.text)
                 && about.links.join(',') === 'GitHub,Discord,GitHub Discussions'
-                && /Electron \d+/.test(about.details) && /MPL-2\.0.*Elastic License 2\.0/.test(about.details), JSON.stringify(about));
+                && /Electron \d+/.test(about.details) && /GPL-3\.0/.test(about.details), JSON.stringify(about));
         await capture('about');
         await inShell(`document.getElementById('about-close').click()`);
         check('Close closes it', (await shown()) === null);

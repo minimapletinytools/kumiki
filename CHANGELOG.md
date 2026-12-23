@@ -9,7 +9,18 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Changed
+- **License:** kumiki is now under the GNU General Public License, version 3, rather than MPL-2.0. Releases up to and
+  including 0.9.21 stay under MPL-2.0.
+- Every pull request now needs a signed [Contributor License Agreement](CLA.md), not only those that change kigumi.
+
 ### kigumi
+
+#### Changed
+- **License:** kigumi is now under the GNU General Public License, version 3, rather than the Elastic License 2.0.
+  Releases up to and including 0.9.23 stay under the license they were published with.
 
 #### Fixed
 - A frame built before its view had started listening could leave the view empty: what Kigumi sends a view is now held
