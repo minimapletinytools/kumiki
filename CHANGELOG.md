@@ -11,6 +11,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kigumi
 
+#### Added
+- A viewer option to invert up/down when rotating the camera.
+
 #### Changed
 - Signing in and out is in **Agent Settings and MCP**, and works with the built-in agent off. Turning the agent off
   hides only its chat and its settings, the OpenRouter key among them.

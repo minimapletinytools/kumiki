@@ -61,6 +61,7 @@
   "viewer.options.leftClickRotate": "左クリックドラッグでカメラを回転",
   "viewer.options.navigationHint": "マウス操作の説明を表示",
   "viewer.options.trackpadScrollOrbits": "トラックパッド：2本指スクロールで回転",
+  "viewer.options.invertVerticalOrbit": "カメラ回転の上下を反転",
   "viewer.options.joints.label": "仕口",
   "viewer.options.joints.plain": "標準",
   "viewer.options.joints.shadeJointFaces": "仕口の面を色分け",
