@@ -1,4 +1,4 @@
-// The panel's settings row (Agent Settings and MCP: the MCP server, the built-in agent on or off,
+// The panel's settings row (Agent Settings and MCP: the Kigumi account, the MCP server, the built-in agent on or off,
 // how freely it changes things, tools always allowed, the longest step, opening at startup, the key,
 // how long the saved session is kept), the banner saying plan mode is on, and
 // the permission menu under the box.
@@ -42,6 +42,7 @@ export class Menus {
         this.mcpPromptsToggle.addEventListener('change', () => setSetting('mcp.prompts', this.mcpPromptsToggle.checked));
         mcpToggle.addEventListener('change', () => setSetting('mcp.enabled', mcpToggle.checked));
         agentToggle.addEventListener('change', () => setSetting('agent.enabled', agentToggle.checked));
+        this.accountSignOut.addEventListener('click', () => post({ type: 'agent:signOut' }));
         clearButton.addEventListener('click', () => {
             if (window.confirm(t('agent.settings.clearConfirm'))) post({ type: 'agent:clearConversations' });
         });
@@ -111,6 +112,20 @@ export class Menus {
             chip.appendChild(remove);
             return chip;
         }));
+    }
+
+    /** The Kigumi account, where the app has one: who is signed in, or the ways to sign in. */
+    showAccount(account) {
+        this.accountSettings.hidden = !account.configured;
+        this.accountStatus.textContent = account.signedIn ? account.email || t('agent.route.signedIn') : t('agent.account.signedOut');
+        this.accountSignOut.hidden = !account.signedIn;
+        this.accountSignIn.hidden = Boolean(account.signedIn);
+        this.showAccountError('');
+    }
+
+    showAccountError(text) {
+        this.accountError.textContent = text;
+        this.accountError.hidden = !text;
     }
 
     /** Whether prompts made in the views go to the agent over MCP, and whether it is listening. */

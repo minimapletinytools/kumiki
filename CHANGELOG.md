@@ -11,6 +11,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kigumi
 
+#### Changed
+- Signing in and out is in **Agent Settings and MCP**, and works with the built-in agent off. Turning the agent off
+  hides only its chat and its settings, the OpenRouter key among them.
+
 #### Fixed
 - Browser version: an agent's MCP setup keeps working after the page reloads, until the session's 24 hours are up
   or the page has been closed for an hour.
