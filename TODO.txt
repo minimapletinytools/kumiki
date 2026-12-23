@@ -3,21 +3,21 @@
 
 ::12/20/2026 kumiki reddit japanesewoodworking post
 
-After 2 fun years of development, I'm finally ready to share--kumiki is a programmatic CAD tool tailor made for woodworking and timber framing.
+I'm finally ready to share--kumiki is a free, open source programmatic CAD tool made for woodworking and timber framing.
 
-*How does it work?* The easiest way to get started is to give it a try. kumiki can run in the browser and there is a built-in agent you can use. For example, you could ask it to "build me sturdy chair using the fanciest joints you got!" Of course, you can and should give much more precise prompts than this. I've made several tutorial videos as well if you prefer step by step guidance. https://www.youtube.com/playlist?list=PLWKU1B561fyM 
+try it out here: [https://kumiki.build](https://kumiki.build)
 
-You can even share your designs as browser viewable links. For example here is the all joinery coffee table example in the image. 
+**What makes it different?** In a general-purpose CAD program, a common shape primitive might be a cube, and a tool might be an extrusion. In kumiki, the primitives are boards and timbers, and the tools are joints. Built into this are familiar practices in carpentry--such as marking to the perfect timber within, center scribe lines, or offsetting draw bores. You can do it all in apps like SketchUp and Blender, but it'll be faster and better with kumiki!
 
-You can play around with these designs too. For eaxmple ask the agent to "change all the splice joints on the legs to taikaku no kagitsuki tsugi" or you might ask the agent to "replace the frame below to the table top to join with the legs with a 3-way rice dumpling joint". Other patterns and examples are in "Patterns" and "Example Frames" section in the left. But you should really just make your own designs and share them here :). You can also find drawings of every joint kumiki supports here https://kumiki.build/joints/
+**How do I start?** The easiest way to get started is to give it a try. kumiki can run in the browser, and there is a built-in agent you can use. For example, you could ask it to *"build me a sturdy chair using the fanciest joints you got!"* Of course, you can and should give much more precise prompts than this. If you prefer, you can also code your designs yourself with the built-in or an external code editor. I've made several [tutorial videos](https://www.youtube.com/playlist?list=PLWKU1B561fyM) as well if you prefer step-by-step guidance.
 
-BTW the built-in code editor and agent are really there to bring the barrier of entry down as low as possible. It uses a fast and cheap AI model that does... pretty OK! But you'll get much much better results if you bring your own agent like claude or codex. The new models are painfully good and can even do things like create plans and make you entirely custom joints. You currently get $1 in tokens if you sign in. It's plenty enough to make a project or two!
+You can also share your designs as browser-viewable links. For example, you can play around with the joinery coffee table in the first image [here](https://kumiki.build/p/#HsnQdimXhVwNNcTkf2VxHP). Ask the agent to *"change all the splice joints on the legs to taikaku no kagitsuki tsugi"*. Or *"replace the frame below the table top to join with the legs with a 3-way rice dumpling joint"*. Other patterns and examples are in the "Patterns" and "Example Frames" sections on the left. But you should really just make your own designs and share them here :). You can also find drawings of every joint kumiki supports [here](https://kumiki.build/joints/).
 
-*What is programmatic CAD?* Traditional computer aided design (CAD) let designers build precise 3d models of their ideas using a series of clicks and key presses. While visual and intuitive, its severely limited in repeated operations and parameteric designs. Instead, programmatic CAD treats designs as outputs of *programs* and written as code. Coding is not just accessible with AI, but also the most efficient and original "agent native" tool. Of course, "trad coding" your designs will always be supported and celebrated in kumiki--while slower, it's fun and will inform the way you think about your work--like choosing hand tools over power tools. 
+**What is programmatic CAD?** Traditional computer-aided design (CAD) lets designers build precise 3D models of their ideas using a series of clicks and key presses. While visual and intuitive, it's severely limited in repeated operations and parametric designs. Instead, programmatic CAD treats designs as outputs of *programs*, written as code. Coding is not just accessible with AI, but also the most efficient and original "agent native" tool. Of course, "trad coding" your designs will always be supported and celebrated in kumiki--while slower, it's fun and will inform the way you think about your work--like choosing hand tools over power tools.
 
-*How is it tailor made for woodworking and timber framing?* In a general purpose CAD program, a common shape primitive might be a cube, and a tool might be an extrusion. In kumiki, the primitives are boards and timbers, and the tools are joints. Built directly into this are all the familiar practices in carpentry--such as marking to the perfect timber within, center scribe lines, or offsetting draw bores. You could certainly do it all in apps like sketchup and blender, but it'll be easier and better with kumiki!
+*A note on the agent* The built-in code editor and agent are really there only to bring the barrier to entry down. It uses a fast and cheap AI model that does... pretty OK! You'll get much, much better results if you bring your own agent like Claude or ChatGPT. The new models are painfully good and can even do things like create plans and make you entirely custom joints. To be fair, the older models are a little bit more fun to use simply because they demand more from you to get decent results. You currently get $1 in tokens if you sign in. It's plenty to make a project or two! You can not get more tokens right now, just use your own agent instead.
 
-Like many others, I went headfirst into Japanese carpentry during the pandemic. I've also been designing games and software with some intensity for decades. kumiki is the combined inspiration of these interests. I hope you enjoy using it as much as I enjoy making it. Kumiki is free and open source! 
+**About me** Like many others, I went headfirst into Japanese carpentry during the pandemic. I've also been designing games and software with some intensity for decades. kumiki is the culmination of these interests. I hope you enjoy using it as much as I enjoy making it. Kumiki is free and open source!
 
 ::12/17/2026 more joints
 
@@ -427,8 +427,9 @@ DONE/IGNORE-agent fixes
   -can agents know what frames other agents are working on so they can collaborate properly? how do other agenta pps do this?
 DONE-can we add the labeled mesaurements to the patternbooks as 3d measurements? (will be weird cuz not exploded, can at least createa drawing for them)
   -do this after generating the next round of joint docs
+DONE-remove blidn from blind dadoed nad rebated ...
 
-
+-finish 3 way joints https://thecarpentryway.blog/2010/11/ming-inspiration-3/
 -would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
   -if per drawing, then drag gizmo pops up in 3d view and you can position it there which is nice
   -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
@@ -438,9 +439,6 @@ DONE-can we add the labeled mesaurements to the patternbooks as 3d measurements?
 
 -do the sharing with owner plan
 -consider making compound joints a class thats hierarchical
-
-  
-
 -maybe change attach face aligned timber to have better orientation choices or document the created timber orientation better
 
 

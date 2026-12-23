@@ -44,9 +44,9 @@ from kumiki import *
 from kumiki.timber import compute_timber_orientation
 
 
-LIGHT_WOOD = "hinoki"
+LIGHT_WOOD = "alder"
 MEDIUM_WOOD = "white_oak"
-DARK_WOOD = "black_cherry"
+DARK_WOOD = "red_oak"
 
 
 @frame
@@ -360,7 +360,7 @@ def with_disassembly(frame: Frame) -> Frame:
     top = [*tagged("top"), *tagged("rafter")]
     return frame.with_assembly_beta([
         # High enough that its rafters, dropped out later, stay clear of the plates.
-        AssemblyStage("top and rafters", members=AssemblyUnit(top), min_travel=inches(16)),
+        AssemblyStage("top and rafters", members=AssemblyUnit(top), min_travel=inches(4)),
         # The end plates slide out of the corner laps; each spliced plate then lifts off its leg tenons.
         AssemblyStage("stretchers", min_travel=inches(6), members=[
             *named("Left Plate", "Right Plate"), AssemblyUnit(named("Front Plate*")), AssemblyUnit(named("Back Plate*"))]),
