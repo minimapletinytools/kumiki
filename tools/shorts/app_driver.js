@@ -2,9 +2,10 @@
  * Plays a shot in the Kigumi app and saves each frame's picture. Run inside the app as its test
  * script (see app_backend.py), with the job's path in KIGUMI_SHOT_JOB.
  *
- * The job: { framePath, paramsPath, outDir, size: [w, h], theme, colors, gap, ease, pause, lift, fill,
+ * The job: { framePath, paramsPath, outDir, size: [w, h], theme, colors, jointFaces, gap, ease, pause, lift, fill,
  * center, radius, frames: [{ file, assembly, theta, phi, up, zoom, params, opacity }] }. Lengths are metres, angles
  * radians. `colors` are "#rrggbb", one a timber in the frame's order, begun again when they run out.
+ * `jointFaces` turns on the app's "shade joint faces" display option, which tints what the joints cut.
  */
 
 const fs = require('fs');
@@ -59,13 +60,13 @@ function installInPage(job) {
         const steps = (app.assemblyData && app.assemblyData.steps) || [];
         const placed = new Map();
         const scrub = Math.min(Math.max(assembly, 0), 1) * steps.length;
-        // A member that left in an earlier step stays where it went, as in svg_backend.py.
+        // A peg, wedge or tusk that left in an earlier step stays where it went, as in svg_backend.py.
         const gone = new Set();
         for (let index = 0; index < steps.length; index += 1) {
             const fraction = ease(Math.min(Math.max(scrub - index, 0) / (1 - job.pause), 1));
             if (fraction <= 0) break;
             for (const move of steps[index].movements) {
-                if (gone.has(move.memberKey)) continue;
+                if (gone.has(move.memberKey) && (app.memberMetadataByKey.get(move.memberKey) || {}).type === 'accessory') continue;
                 const at = placed.get(move.memberKey) || { q: [0, 0, 0, 1], shift: [0, 0, 0] };
                 if (move.rotation) {
                     const q = turn(move.rotation.axisDirection, move.rotation.angle * fraction);
@@ -153,6 +154,7 @@ function installInPage(job) {
         rebuilt: () => !!app.assemblyData && !app.assemblyData.stale,
         setUp() {
             if (job.theme) app.setTheme(job.theme);
+            if (job.jointFaces) app.setJointRenderMode('shadeJointFaces');
             app.setShowNavigationHint(false);
             app.setCenterGizmoEnabled(false);
             app.setScaleRulerEnabled(false);

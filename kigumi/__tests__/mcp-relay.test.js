@@ -105,3 +105,96 @@ test('switching accounts revokes the old relay without an intermediate sign-out'
     expect(revocations).toContainEqual(['https://relay.test/mcp/alice/revoke', 'Bearer delete-alice']);
     expect(relay.controls.state().url).toBe('https://relay.test/mcp/bob');
 });
+
+
+describe('keeping the session across reloads', () => {
+    const settle = () => new Promise(resolve => setImmediate(resolve));
+    /** One browser tab and its relay backend; `load()` starts the page's relay again, as a reload does. */
+    function tab({ kept = {}, claimSession } = {}) {
+        const page = { user: 'alice', enabled: true, kept, created: 0, revoked: [], sockets: [], gone: new Set(), setStatus: jest.fn(), ticketStatus: null };
+        class Socket {
+            constructor(url) { this.url = url; this.readyState = 1; page.sockets.push(this); }
+            close() { this.readyState = 3; }
+        }
+        const respond = (status, value) => ({ ok: status === 200, status, json: async () => value });
+        page.load = () => createMcpRelay({
+            settings: { get: () => page.enabled },
+            account: () => ({ userId: () => page.user, fetchWithToken: async url => {
+                if (url.endsWith('/mcp-sessions')) {
+                    const id = `s${++page.created}`;
+                    return respond(200, { id, token: `t-${id}`, revokeToken: `r-${id}`, url: `https://relay.test/mcp/${id}` });
+                }
+                if (page.ticketStatus) return respond(page.ticketStatus);
+                return page.gone.has(url.split('/').at(-2)) ? respond(410) : respond(200, { ticket: 'ticket' });
+            } }),
+            fetch: async url => { page.revoked.push(url.split('/').at(-2)); return { ok: true }; },
+            tabStorage: { getItem: key => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: key => { delete kept[key]; } },
+            backendUrl: 'https://relay.test', tools: () => [], copyText() {}, setStatus: page.setStatus, WebSocketClass: Socket,
+            ...(claimSession ? { claimSession } : {}),
+        });
+        return page;
+    }
+
+    test('a reload reconnects to the same session once the account has signed in', async () => {
+        const page = tab();
+        await page.load().sync();
+        page.user = null;
+        const reloaded = page.load();
+        await reloaded.sync();
+        page.user = 'alice';
+        await reloaded.sync();
+        expect(reloaded.controls.state().url).toBe('https://relay.test/mcp/s1');
+        expect(page.sockets).toHaveLength(2);
+        expect(page.created).toBe(1);
+        expect(page.revoked).toEqual([]);
+    });
+
+    test('an expired session is replaced, with a warning', async () => {
+        const page = tab();
+        await page.load().sync();
+        page.gone.add('s1');
+        const reloaded = page.load();
+        await reloaded.sync();
+        expect(reloaded.controls.state().url).toBe('https://relay.test/mcp/s2');
+        expect(page.setStatus).toHaveBeenCalledWith('warning', expect.stringContaining('expired'));
+    });
+
+    test('a duplicated tab gets its own session and leaves the original alone', async () => {
+        const page = tab();
+        await page.load().sync();
+        const copy = tab({ kept: { ...page.kept }, claimSession: async () => false });
+        copy.created = 1;
+        const relay = copy.load();
+        await relay.sync();
+        expect(relay.controls.state().url).toBe('https://relay.test/mcp/s2');
+        expect(copy.revoked).toEqual([]);
+    });
+
+    test.each([['another account', { user: 'bob' }], ['MCP off', { enabled: false }]])('a reload with %s revokes the kept session', async (_name, change) => {
+        const page = tab();
+        await page.load().sync();
+        Object.assign(page, change);
+        await page.load().sync();
+        await settle();
+        expect(page.revoked).toEqual(['s1']);
+        expect(JSON.stringify(page.kept)).not.toContain('t-s1');
+    });
+
+    test('a failed reconnect is retried on the same session, waiting longer each time', async () => {
+        const page = tab();
+        await page.load().sync();
+        jest.useFakeTimers();
+        try {
+            page.ticketStatus = 503;
+            const reloaded = page.load();
+            await reloaded.sync();
+            await jest.advanceTimersByTimeAsync(3000);
+            page.ticketStatus = null;
+            await jest.advanceTimersByTimeAsync(5000);
+            expect(page.sockets).toHaveLength(1);
+            await jest.advanceTimersByTimeAsync(1000);
+            expect(page.sockets).toHaveLength(2);
+            expect(reloaded.controls.state().url).toBe('https://relay.test/mcp/s1');
+        } finally { jest.useRealTimers(); }
+    });
+});

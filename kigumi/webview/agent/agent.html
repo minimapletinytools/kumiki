@@ -23,13 +23,26 @@
             </div>
         </header>
 
-        <!-- MCP first, then the built-in agent's settings (menus.js). Always open while the agent is off. -->
+        <!-- The Kigumi account, MCP, then the built-in agent's settings (menus.js). Always open while the agent is off. -->
         <section id="settings-row" class="settings-row">
             <button id="settings-toggle" class="settings-toggle" aria-expanded="false" aria-controls="settings-menu">
                 <span class="codicon codicon-chevron-right"></span>
                 <span data-i18n="agent.settings.row">Agent Settings and MCP</span>
             </button>
             <div id="settings-menu" class="settings-menu" hidden>
+                <div id="account-settings" class="settings-group" hidden>
+                    <div class="settings-heading" data-i18n="agent.account.heading">Kigumi account</div>
+                    <div class="account-row">
+                        <span id="account-status"></span>
+                        <button id="account-sign-out" class="link-btn" type="button" data-i18n="agent.route.signOut">Sign out</button>
+                    </div>
+                    <div id="account-sign-in">
+                        <button class="suggestion-chip sign-in-chip" type="button" data-provider="github">GitHub</button>
+                        <button class="suggestion-chip sign-in-chip" type="button" data-provider="google">Google</button>
+                        <p class="welcome-legal" data-i18n="agent.signIn.agree" data-i18n-link="agent.signIn.terms" data-href="https://kumiki.build/terms/" data-i18n-link2="agent.signIn.privacy" data-href2="https://kumiki.build/privacy/">By signing in, you agree to the Terms of Service and the Privacy Policy.</p>
+                    </div>
+                    <div id="account-error" class="account-error" role="alert" hidden></div>
+                </div>
                 <div id="mcp-settings" class="settings-group" hidden>
                     <div class="settings-heading" data-i18n="agent.mcp.heading">MCP server for your own agent</div>
                     <div class="settings-hint-block" data-i18n="agent.mcp.intro">Let your own agent (Claude Code, Codex, Cursor…) see your frames, rebuild them and read their errors.</div>

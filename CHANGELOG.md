@@ -9,6 +9,31 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Changed
+- **License:** kumiki is now under the GNU General Public License, version 3, rather than MPL-2.0. Releases up to and
+  including 0.9.21 stay under MPL-2.0.
+- Every pull request now needs a signed [Contributor License Agreement](CLA.md), not only those that change kigumi.
+
+### kigumi
+
+#### Added
+- A viewer option to invert up/down when rotating the camera.
+
+#### Changed
+- **License:** kigumi is now under the GNU General Public License, version 3, rather than the Elastic License 2.0.
+  Releases up to and including 0.9.23 stay under the license they were published with.
+- Signing in and out is in **Agent Settings and MCP**, and works with the built-in agent off. Turning the agent off
+  hides only its chat and its settings, the OpenRouter key among them.
+
+#### Fixed
+- Browser version: an agent's MCP setup keeps working after the page reloads, until the session's 24 hours are up
+  or the page has been closed for an hour.
+  Connecting is also retried when the network or the relay is briefly unavailable.
+- A frame built before its view had started listening could leave the view empty: what Kigumi sends a view is now held
+  until the view says it is ready.
+
 ## [kigumi 0.9.23] - 2026-12-22
 
 ### kigumi

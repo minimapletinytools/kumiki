@@ -245,6 +245,28 @@ app.whenReady().then(async () => {
             chat: document.getElementById('messages').offsetParent !== null,
             note: document.querySelector('.agent-off-note').offsetParent !== null,
         })`);
+
+        // Still off: the account can be signed into and out of.
+        const off = { ...STATE, via: null, settings: { ...STATE.settings, 'agent.enabled': false } };
+        const account = () => run(`(() => {
+            const shown = (id) => document.getElementById(id).offsetParent !== null;
+            return { shown: shown('account-settings'), status: document.getElementById('account-status').textContent,
+                signIn: shown('account-sign-in'), signOut: shown('account-sign-out'), error: shown('account-error'),
+                key: shown('setting-openrouter-key') };
+        })()`);
+        result.accountUnconfigured = await account();
+        await send({ ...off, account: { configured: true, signedIn: false } });
+        result.accountSignedOut = await account();
+        from = await count();
+        await run(`document.querySelector('#account-sign-in [data-provider="google"]').click()`);
+        result.signIn = await posted('agent:signIn', from);
+        await send({ type: 'agent:error', key: 'agent.error.signIn', params: { error: 'no' } });
+        result.accountFailed = await account();
+        await send({ ...off, account: { configured: true, signedIn: true, email: 'a@example.com' } });
+        result.accountSignedIn = await account();
+        from = await count();
+        await run(`document.getElementById('account-sign-out').click()`);
+        result.signOut = await posted('agent:signOut', from);
     } catch (error) {
         result.failure = String((error && error.stack) || error);
     }

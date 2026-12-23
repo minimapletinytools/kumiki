@@ -94,7 +94,7 @@ app.whenReady().then(async () => {
         check('? opens About: the About page\'s text, links to GitHub, Discord and GitHub Discussions, then the version and licences',
             about && /^Kigumi \d+\.\d+\.\d+$/.test(about.title) && about.text.includes('Japanese carpentry')
                 && about.links.join(',') === 'GitHub,Discord,GitHub Discussions' && about.details.includes('kept in this browser')
-                && about.details.includes('Elastic License 2.0') && await js(`document.getElementById('about').hidden`) === true, JSON.stringify(about));
+                && about.details.includes('GPL-3.0') && await js(`document.getElementById('about').hidden`) === true, JSON.stringify(about));
 
         // A share link (#publish=<id>) opens the frame read-only, with no project open. Needs a real
         // publish on the backend: KIGUMI_TEST_PUBLISH_ID.

@@ -554,6 +554,15 @@ textarea::placeholder {
     color: var(--ka-muted);
     font-size: 11px;
 }
+.account-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+.account-error {
+    color: var(--ka-error);
+    font-size: 11px;
+}
 .mcp-details {
     display: flex;
     flex-direction: column;
@@ -1336,7 +1345,8 @@ body.is-phone:not(.is-sheet-open) #prompt-input {
     margin: 0 0 6px;
 }
 
-#prompt-sign-in .sign-in-chip {
+#prompt-sign-in .sign-in-chip,
+#account-sign-in .sign-in-chip {
     display: inline-block;
     width: auto;
     margin: 0 6px 6px 0;

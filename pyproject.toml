@@ -3,7 +3,7 @@ name = "kumiki"
 version = "0.9.21"
 description = "Programmatic CAD library for timber framing, woodworking joinery, and architectural framing in Python"
 requires-python = ">=3.10"
-license = "MPL-2.0"
+license = "GPL-3.0-only"
 authors = [{ name = "minimaple" }]
 readme = "README.md"
 keywords = [
@@ -28,7 +28,7 @@ classifiers = [
     "Intended Audience :: Developers",
     "Intended Audience :: Manufacturing",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",

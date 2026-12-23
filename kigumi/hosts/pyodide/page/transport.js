@@ -72,6 +72,8 @@
             window.kigumiWeb.reloadInto(message.projectId);
         } else if (message.type === 'web:store') {
             window.kigumiWeb.storeValues(message.values);
+        } else if (message.type === 'web:tabStore') {
+            window.kigumiWeb.storeTabValues(message.values);
         } else if (message.type === 'browser:signIn') {
             signIn(message.url);
         } else if (message.type === 'web:requestOpen') {

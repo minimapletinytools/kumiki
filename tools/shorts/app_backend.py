@@ -81,7 +81,7 @@ def render_shot_in_app(shot: Shot, *, theme=None, size=None):
                              theta=math.atan2(toward[1], toward[0]), phi=math.acos(toward[2])))
         shown.append(frames / jobs[-1]["file"])
     job = dict(framePath=str(frame_path), paramsPath=str(params_path), outDir=str(frames), size=list(size),
-               theme=theme or shot.theme, colors=list(shot.colors),
+               theme=theme or shot.theme, colors=list(shot.colors), jointFaces=shot.joint_faces,
                gap=stage.subject(shot.start.params).gap, ease=shot.assembly_ease, pause=shot.assembly_pause, lift=shot.lift,
                fill=FILL,
                center=[float(value) for value in stage.center], radius=stage.radius, frames=jobs)

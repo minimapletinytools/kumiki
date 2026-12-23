@@ -16,6 +16,8 @@
     const SETTINGS_KEY = 'kigumi.web.settings';
     // The agent's account session and model list (the worker's web:store).
     const STORE_KEY = 'kigumi.web.store';
+    // This tab's MCP session (the worker's web:tabStore), in sessionStorage.
+    const TAB_STORE_KEY = 'kigumi.web.tabStore';
     const DB_NAME = 'kigumi-web';
     const STORE = 'projects';
     const CONVERSATIONS = 'conversations';
@@ -350,9 +352,9 @@
         }
     }
 
-    function readJson(key) {
+    function readJson(key, storageName = 'localStorage') {
         try {
-            const values = JSON.parse(localStorage.getItem(key) || '{}');
+            const values = JSON.parse(window[storageName].getItem(key) || '{}');
             return values && typeof values === 'object' && !Array.isArray(values) ? values : {};
         } catch (_error) {
             return {};
@@ -367,12 +369,21 @@
         }
     }
 
+    function storeTabValues(values) {
+        try {
+            sessionStorage.setItem(TAB_STORE_KEY, JSON.stringify(values || {}));
+        } catch (error) {
+            warn(error);
+        }
+    }
+
     window.kigumiWeb = Object.freeze({
         /** Called once by transport.js with how to send to the server. */
         connect(sendMessage) {
             send = sendMessage;
             // First, before the shell asks for anything: this browser's settings are the ones in force.
             command('web:settings', { values: storedSettings() });
+            command('web:tabStore', { values: readJson(TAB_STORE_KEY, 'sessionStorage') });
             command('web:store', { values: readJson(STORE_KEY) });
             storedConversations().catch((error) => {
                 warn(error);
@@ -386,6 +397,7 @@
         receiveConversationFiles: (message) => receiveConversationFiles(message).catch(warn),
         storeSettings,
         storeValues,
+        storeTabValues,
         storedSettings,
         reloadInto,
         downloadBase64,

@@ -114,6 +114,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         this.showNavigationHint = true;
         // A trackpad's two-finger scroll orbits (shift pans) instead of zooming; a pinch always zooms.
         this.trackpadScrollOrbits = false;
+        this.invertVerticalOrbit = false;
         this.touchGestures = new TouchGestures();
         // 'phone' once the shell says so (shell-ui.js): no sidebar, and viewer-compact.js's menu instead.
         this.formFactor = 'desktop';
@@ -455,6 +456,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         // (either from a completed refresh, or immediately from cache on a
         // panel reopen) -- no need to request it here.
 
+        // The host holds what it posts until this arrives (viewer.js holdMessagesUntilListening).
         this.emitViewerLog('viewer-ready', {});
     }
 
@@ -843,6 +845,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
             return;
         }
         const controller = viewport.cameraController;
+        const vertical = this.invertVerticalOrbit ? -dy : dy;
         if (!viewport.spec.locked) {
             const orbit = viewport.spec.orbit;
             if (orbit && orbit.mode === 'axis') {
@@ -854,11 +857,11 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 });
                 return;
             }
-            controller.applyOrbitDelta(dx, dy);
+            controller.applyOrbitDelta(dx, vertical);
             return;
         }
         controller.nudgeWithinCone(
-            dx, dy, TILT_ORBIT_SPEED, viewport.declaredOffsetDir, MAX_TILT_RADIANS,
+            dx, vertical, TILT_ORBIT_SPEED, viewport.declaredOffsetDir, MAX_TILT_RADIANS,
         );
     }
 
@@ -1320,6 +1323,7 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
                 leftClickDragRotatesCamera: Boolean(this.leftClickDragRotatesCamera),
                 showNavigationHint: Boolean(this.showNavigationHint),
                 trackpadScrollOrbits: Boolean(this.trackpadScrollOrbits),
+                invertVerticalOrbit: Boolean(this.invertVerticalOrbit),
                 exportFormatStlEnabled: Boolean(this.exportFormatStlEnabled),
                 exportFormat3mfEnabled: Boolean(this.exportFormat3mfEnabled),
                 exportFormatObjEnabled: Boolean(this.exportFormatObjEnabled),
@@ -1433,6 +1437,9 @@ class KigumiViewerApp extends PromptHereMixin(LayoutEditingMixin(DrawingsMixin(A
         }
         if (typeof ui.trackpadScrollOrbits === 'boolean') {
             this.setTrackpadScrollOrbits(ui.trackpadScrollOrbits);
+        }
+        if (typeof ui.invertVerticalOrbit === 'boolean') {
+            this.setInvertVerticalOrbit(ui.invertVerticalOrbit);
         }
         if (Number.isFinite(ui.unselectedTransparencyPercent)) {
             this.setUnselectedTransparencyPercent(Number(ui.unselectedTransparencyPercent));
