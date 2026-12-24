@@ -478,7 +478,7 @@
   "message.openWorkspaceOrPythonFileFirst": "先にワークスペースフォルダーまたはPythonファイルを開いてください。",
   "message.initializationAlreadyInProgress": "Kigumiの初期化は既に進行中です。",
   "message.localDevModeInitDisabled": "ローカル開発モード: ワークスペースのkumikiソースを使用するため、初期化は無効です。",
-  "message.projectAlreadyInitialized": "プロジェクトは初期化済みです: .kigumi/kumiki.yaml、.kigumi/kigumi.yaml、.venv、my_cute_frame.pyが存在します。",
+  "message.projectAlreadyInitialized": "プロジェクトは初期化済みです: .kigumi/kumiki.yaml、.kigumi/kigumi.yaml、.venvが存在します。",
   "message.initializingProjectProgress": "Kigumiプロジェクトを初期化中",
   "message.workspaceInitialized": "Kigumiワークスペースを初期化しました{kumikiVer}。",
   "message.initializeProjectFailed": "プロジェクトの初期化に失敗しました: {error}",
