@@ -64,15 +64,16 @@ def test_basic_tenon_peg_is_optional_and_scales_with_small_stock():
     assert pegged.jointAccessories
 
 
-def _peg_size(joint):
+def _peg(joint):
     (peg,) = joint.jointAccessories.values()
-    return peg.size
+    assert isinstance(peg, Peg)
+    return peg
 
 
 def test_basic_peg_is_a_third_of_the_tenon_face_it_enters():
     # The tenon is 3/4 of the 160 mm timber on the face that the peg enters.
     joint = cut_basic_mortise_and_tenon_joint(_butt(), use_peg=True)
-    assert _peg_size(joint) == pytest.approx(mm(160) * 3 / 4 / 3)
+    assert _peg(joint).size == pytest.approx(mm(160) * 3 / 4 / 3)
 
 
 def test_basic_peg_leaves_wood_around_it_in_a_short_tenon():
@@ -80,14 +81,13 @@ def test_basic_peg_leaves_wood_around_it_in_a_short_tenon():
     tall = replace(arrangement.butt_timber, size=create_v2(mm(120), mm(400)))
     joint = cut_basic_mortise_and_tenon_joint(replace(arrangement, butt_timber=tall), use_peg=True)
     # The tenon is 150 mm long, 3/4 of the receiving timber's 200 mm.
-    assert _peg_size(joint) == pytest.approx(mm(150) / 3.5)
+    assert _peg(joint).size == pytest.approx(mm(150) / 3.5)
 
 
 @pytest.mark.parametrize("angle", [30, 45, 60, 90])
 def test_basic_peg_stands_a_peg_width_behind_the_receiving_face(angle):
     into, along = float(sin(degrees(angle))), float(cos(degrees(angle)))
-    joint = cut_basic_mortise_and_tenon_joint(_butt(create_v3(into, 0, along)), use_peg=True)
-    (peg,) = joint.jointAccessories.values()
+    peg = _peg(cut_basic_mortise_and_tenon_joint(_butt(create_v3(into, 0, along)), use_peg=True))
     center_depth = float(peg.transform.position[0]) + mm(100)
     assert center_depth - peg.size * (into + along) / 2 >= peg.size * 0.999
 
