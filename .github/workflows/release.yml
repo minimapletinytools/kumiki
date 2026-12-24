@@ -328,7 +328,7 @@ jobs:
           generate_release_notes: true
           files: release-assets/*
 
-      # The website's download links point at the newest kigumi release, now that its installers are attached.
+      # The website's download links point at the newest kigumi release with every installer attached.
       - name: Redeploy the website
         if: ${{ needs.resolve_tag.outputs.prefix == 'kigumi' }}
         env:
