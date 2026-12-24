@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Changed
+- `use_peg=True` on the basic mortise and tenon joints makes a peg a third as wide as the tenon face it enters, or less in
+  a short tenon. A 4x4's peg goes from 0.22" to 0.86". For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
+
 ### kigumi
 
 #### Fixed
