@@ -57,6 +57,7 @@
     "github": "View on GitHub",
     "community": "Join the community",
     "also": "Kigumi {version} for <a href=\"{macArm}\">Mac (Apple silicon)</a>, <a href=\"{macIntel}\">Mac (Intel)</a> and <a href=\"{windows}\">Windows</a>, or as a <a href=\"{marketplace}\">VS Code extension</a>. Free and open source.",
+    "library": "Or use the Python library on its own, with no app: <code>pip install kumiki</code>",
     "slideshow": {
       "label": "Inside Kigumi",
       "previous": "Previous slide",
@@ -252,6 +253,10 @@
         "answer": "Kigumi is Kumiki’s viewer and editor. It runs your frame script and renders it in 3D. Get it as a desktop app for Mac and Windows, as an extension for VS Code and Cursor, or use it in your browser at kumiki.build/try. The app and the browser version also have a built-in agent."
       },
       {
+        "question": "Can I use Kumiki without Kigumi?",
+        "answer": "Yes. Kumiki is a normal Python library: run pip install kumiki, write a design, and export it to STL, OBJ, 3MF or STEP. Any AI agent that can run Python can use it to make a 3D model. Kigumi is there to look at and work on the design."
+      },
+      {
         "question": "How does Kumiki compare to OpenSCAD, CadQuery or FreeCAD for woodworking?",
         "answer": "General-purpose CAD is just that—general purpose. Joints are difficult to draw and aren’t easily reused. Kumiki is a domain-specific CAD application. Joinery (mortise and tenon, dovetails, scarfs, half-laps, gooseneck splices, housings, pegs) is created from purpose-built functions that fit the shape of the joint to whatever member it joins. And unlike FreeCAD, all designs are written with code, which is best suited for agentic authoring."
       },
@@ -290,7 +295,7 @@
       },
       {
         "question": "Can I install Kumiki directly with pip or uv?",
-        "answer": "Yes. Run pip install kumiki or uv add kumiki in any Python >=3.10 environment to build frames, export STEP/STL/3MF meshes, or render headless PNG views with kumiki.kigumi_at_home."
+        "answer": "Yes. Run pip install kumiki or uv add kumiki in any Python >=3.10 environment to build frames and export STL, OBJ and 3MF, with no app. STEP export also needs cadquery-ocp, and rendering PNG views needs kumiki[render-matplotlib]."
       }
     ],
     "heading": "Get started",
@@ -472,7 +477,7 @@
         ["Resizing a timber", "Shoulders, tenons, pockets and pegs recut automatically", "Requires rewriting coordinate math", "Often breaks adjacent faces"],
         ["Wood grain &amp; local faces", "First-class grain axis (<code>BOTTOM</code> to <code>TOP</code>) and reference edges", "None (isotropic meshes/BREPs)", "None"],
         ["Assembly order verification", "Computed from joint insertion directions with timeline playback", "None", "None"],
-        ["AI agent authoring", "Built-in agent, MCP server, exact symbolic rules, headless PNG render", "Prone to floating-point CSG misalignment", "GUI-bound, not text/git native"]
+        ["AI agent authoring", "Plain Python library (<code>pip install kumiki</code>), MCP server, built-in agent, headless PNG render", "Code, but every joint is worked out by hand", "GUI-bound, not text/git native"]
       ]
     },
     "faqTitle": "Questions",
@@ -487,7 +492,7 @@
       },
       {
         "question": "How do I choose between basic_joints and full joint functions?",
-        "answer": "Start with cut_basic_* functions (such as cut_basic_mortise_and_tenon_joint_on_face_aligned_timbers). They derive standard carpentry proportions—like a 1/3-width tenon—from the timbers automatically. When you need exact control over shoulder insets, tenon offsets or peg placement, switch to the underlying cut_* function."
+        "answer": "Start with cut_basic_* functions (such as cut_basic_mortise_and_tenon_joint). They derive standard carpentry proportions—like a 1/3-width tenon—from the timbers automatically. When you need exact control over shoulder insets, tenon offsets or peg placement, switch to the underlying cut_* function."
       }
     ],
     "getKigumi": "Get Kigumi",
@@ -652,7 +657,7 @@
             "points": [
               "Span beams, tie beams, girts, and joists between existing timbers with join_timbers so members stay connected when dimensions change",
               "Keep structural dimensions in kiwari parameters (length, width, post size, roof pitch) so you can resize the shed in Kigumi and watch bays, joists, and rafter pairs update",
-              "Work in metric (mm, cm, m) or imperial (inches, feet) using exact rational arithmetic with zero floating-point drift"
+              "Work in metric (mm, cm, m) or imperial (inches, feet), mixed freely in one design"
             ]
           },
           {
@@ -680,7 +685,7 @@
           },
           {
             "question": "Does Kumiki support both imperial (inches/feet) and metric (mm/m) shed plans?",
-            "answer": "Yes. Kumiki represents all dimensions with exact rational values, so fractional inches like 3-1/2\" or metric millimetre dimensions stay exact throughout joinery cuts and shop drawings."
+            "answer": "Yes. Write dimensions in inches, feet, millimetres, centimetres or metres, fractional inches like 3-1/2\" included, and mix them in one design."
           },
           {
             "question": "Can I export my shed model to other CAD software or CNC?",
@@ -794,7 +799,7 @@
         "sections": [
           {
             "heading": "Exact STEP solids for CAM and downstream CAD",
-            "body": "Because Kumiki builds joinery from exact symbolic half-spaces, extrusions, and cylinders—not triangulated approximations—exported STEP files preserve crisp planar faces, exact angles, and true cylindrical bores.",
+            "body": "Because Kumiki builds joinery from half-spaces, extrusions, and cylinders—not triangulated approximations—exported STEP files preserve crisp planar faces, exact angles, and true cylindrical bores.",
             "points": [
               "Export the whole frame or individual cut timbers to STEP for Fusion, FreeCAD, Rhino, or CNC CAM toolpathing",
               "Export watertight STL, OBJ, and 3MF files for scale test-prints, rendering, or custom jigs",
@@ -821,7 +826,7 @@
           },
           {
             "question": "Are the exported meshes watertight for 3D printing and CNC?",
-            "answer": "Yes. Kumiki's exact CSG pipeline produces clean, watertight solids without the coplanar face tearing common in floating-point mesh booleans."
+            "answer": "Yes. Each timber and accessory is exported as a closed, watertight solid."
           }
         ]
       }
