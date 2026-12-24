@@ -30,7 +30,8 @@ def _maybe_round_timber_config(use_round_timbers: bool):
 OPTIONS = kiwari(
     round_timbers=kiwari.flag(False),
     receiving_timber_shoulder_inset=kiwari.length(inches(scalar(1, 2))),
-    dovetail_length=kiwari.length(inches(4)),
+    # 3/4 of the way across the receiving timber, so the socket stops short of its far face.
+    dovetail_length=kiwari.length(_CANONICAL_EXAMPLE_TIMBER_SIZE[1] * scalar(3, 4)),
     dovetail_small_width=kiwari.length(inches(scalar(3, 2))),
     dovetail_angle=kiwari.angle(atan(scalar(3, 16))),
     dovetail_lateral_offset=kiwari.length(scalar(0)),
@@ -41,7 +42,7 @@ OPTIONS = kiwari(
 @pattern('butt/cut_dropin_dovetail_butt_joint_on_face_aligned_timbers', name={"en": "Drop-in dovetail butt joint", "ja": "蟻落し"}, kiwari=OPTIONS)
 def create_dovetail_butt_joint_example(k: Optional[Kiwari]=None, *, position: Optional[V3]=None) -> Frame:
     """
-    Create a dovetail butt joint (蟻落し / Ari Otoshi) using canonical 4"x5"x4' timbers.
+    Create a dovetail butt joint (蟻落し / Ari Otoshi) using canonical 4"x4"x16" timbers.
     """
     k = OPTIONS.resolve(k)
     use_round_timbers = k.flag("round_timbers")

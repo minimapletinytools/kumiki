@@ -345,22 +345,28 @@ class TestCrossLapJointMouths:
             assert general.cuttings[key].negative_csg == plain.cuttings[key].negative_csg
 
     def test_basic_mouths_are_four_fifths_of_the_other_timber(self):
-        # canonical timbers are 5" across, so the mouths are 4": timber1 spans z in [-2", 2"], timber2 [0, 4"]
+        # timber1 spans z in [-2", 2"], timber2 [0, 4"]; both are `across` wide in the plane of the crossing
         arrangement = _canonical_cross()
+        across = arrangement.timber1.size[1]
+        assert arrangement.timber2.size[1] == across
+        half_mouth = across * scalar(4, 5) / scalar(2)
+        inside_mouth = half_mouth - inches(scalar(1, 10))
+        outside_mouth = half_mouth + inches(scalar(1, 10))
+        between_mouth_and_edge = (half_mouth + across / scalar(2)) / scalar(2)
 
         def kept(joint, key, x, y, z) -> bool:
-            return _contains(joint.cuttings[key], create_v3(inches(x), inches(y), inches(z)))
+            return _contains(joint.cuttings[key], create_v3(x, y, inches(z)))
 
         lap = cut_basic_cross_lap_joint(arrangement)
-        assert not kept(lap, "timberA", scalar(19, 10), 0, scalar(3, 2))
-        assert kept(lap, "timberA", scalar(21, 10), 0, scalar(3, 2))
-        assert not kept(lap, "timberB", 0, scalar(19, 10), scalar(1, 2))
-        assert kept(lap, "timberB", 0, scalar(21, 10), scalar(1, 2))
+        assert not kept(lap, "timberA", inside_mouth, 0, scalar(3, 2))
+        assert kept(lap, "timberA", outside_mouth, 0, scalar(3, 2))
+        assert not kept(lap, "timberB", 0, inside_mouth, scalar(1, 2))
+        assert kept(lap, "timberB", 0, outside_mouth, scalar(1, 2))
 
         cog = cut_basic_simple_cog_cross_lap_joint(arrangement)
-        assert not kept(cog, "timberA", scalar(19, 10), 0, scalar(1, 2))
-        assert kept(cog, "timberA", scalar(21, 10), 0, scalar(1, 2))
-        assert kept(cog, "timberB", 0, scalar(9, 4), scalar(1, 2))
+        assert not kept(cog, "timberA", inside_mouth, 0, scalar(1, 2))
+        assert kept(cog, "timberA", outside_mouth, 0, scalar(1, 2))
+        assert kept(cog, "timberB", 0, between_mouth_and_edge, scalar(1, 2))
 
     def test_invalid_mouths_raise(self):
         arrangement = _canonical_cross()

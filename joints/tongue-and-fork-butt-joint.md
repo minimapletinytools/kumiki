@@ -29,7 +29,7 @@ A timber ending against the side of another without cutting a mortise: a rail in
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

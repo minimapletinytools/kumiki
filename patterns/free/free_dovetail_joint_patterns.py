@@ -17,10 +17,10 @@ def _post_on_beam_with_dovetail(position, taper_angle):
     if position is None:
         position = create_v3(0, 0, 0)
     # The beam runs along x with its top face at z=50mm; the post stands on it from z=0.
-    beam = create_timber(bottom_position=position + create_v3(mm(-500), 0, 0), length=mm(1000),
+    beam = create_timber(bottom_position=position + create_v3(mm(-200), 0, 0), length=mm(400),
                          size=create_v2(mm(100), mm(100)), length_direction=create_v3(1, 0, 0),
                          width_direction=create_v3(0, 1, 0), ticket="beam")
-    post = create_timber(bottom_position=position, length=mm(600), size=create_v2(mm(100), mm(100)),
+    post = create_timber(bottom_position=position, length=mm(400), size=create_v2(mm(100), mm(100)),
                          length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket="post")
     # Slides along x, across the post's width. The neck is 40mm wide at the beam's top face and the
     # tongue flares at 15 degrees down into the beam for 30mm, so the post cannot lift out.

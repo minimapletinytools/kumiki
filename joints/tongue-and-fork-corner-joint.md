@@ -30,7 +30,7 @@ Corners where both timbers end: rafters at the ridge, sill corners, frames. Usua
 
 ### Example
 
-Canonical 4"×5" timbers at a right-angled corner.
+Canonical 4"×4" timbers at a right-angled corner.
 
 ### View
 

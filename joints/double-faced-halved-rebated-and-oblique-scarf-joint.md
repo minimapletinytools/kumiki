@@ -38,7 +38,7 @@ It resists a little compression, shear and twist, and no tension.
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

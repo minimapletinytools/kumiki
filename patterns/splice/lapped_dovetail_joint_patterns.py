@@ -24,7 +24,7 @@ OPTIONS = kiwari(
 
 
 def _lapped_dovetail_splice(k: Kiwari, position: Optional[V3], with_stub_tenon: bool) -> Frame:
-    """Build the splice on canonical 4"x5"x4' timbers; the stub tenon is as wide as the dovetail's narrow end."""
+    """Build the splice on canonical 4"x4"x16" timbers; the stub tenon is as wide as the dovetail's narrow end."""
     arrangement = create_canonical_example_splice_joint_timbers(position=position)
     arrangement = replace(
         arrangement,

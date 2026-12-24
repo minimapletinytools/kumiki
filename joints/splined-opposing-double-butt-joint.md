@@ -33,7 +33,7 @@ With stub tenons: for beams that carry load or want to twist, a stub tenon on ea
 
 ### Example
 
-Canonical 4"×5" timbers: a receiving timber and two butt timbers.
+Canonical 4"×4" timbers: a receiving timber and two butt timbers.
 
 ### View
 
@@ -51,7 +51,7 @@ Diagram reviewed 2026-11-22.
 
 ### Example
 
-Canonical 4"×5" timbers: a receiving timber and two butt timbers.
+Canonical 4"×4" timbers: a receiving timber and two butt timbers.
 
 ### View
 

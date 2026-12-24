@@ -30,7 +30,7 @@ A beam crossing over another, such as a joist over a plate or a beam over a gird
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

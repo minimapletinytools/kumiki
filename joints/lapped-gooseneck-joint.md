@@ -38,7 +38,7 @@ The hooked head resists axial tension, but the joint does not resist lateral she
 
 ### Example
 
-Canonical 4"×5" timbers. The diagram draws the basic pattern; the joints page draws the pattern with a stub tenon.
+Canonical 4"×4" timbers. The diagram draws the basic pattern; the joints page draws the pattern with a stub tenon.
 
 ### View
 

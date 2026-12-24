@@ -77,9 +77,11 @@ class TestSplinedOpposingDoubleButtJoint:
                 f"Slot sample point should be cut out of {key}"
             )
 
+        # Three quarters of the way from the centre to an end: well clear of the slot, still inside the timber.
         far_point_on_receiving_global = (
             receiving_center_global
-            + arrangement.receiving_timber.get_length_direction_global() * inches(12)
+            + arrangement.receiving_timber.get_length_direction_global()
+            * (arrangement.receiving_timber.length * scalar(3) / scalar(8))
         )
         receiving_csg = _render_cutting(joint.cuttings["receiving_timber"])
         far_point_on_receiving_local = arrangement.receiving_timber.transform.global_to_local(far_point_on_receiving_global)

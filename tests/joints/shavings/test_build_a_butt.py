@@ -28,7 +28,7 @@ class TestMeasureMortiseShoulderPlane:
         """90-degree butt joint where centerlines intersect at origin.
 
         Receiving (mortise) timber along +X, butt (tenon) timber along +Y.
-        Both timbers are 4"x5"x48" centered at origin.
+        Both timbers are 4"x4"x16" centered at origin.
         Direction from mortise centerline toward tenon = +Y.
 
         With distance_from_centerline = 0, the plane passes through the

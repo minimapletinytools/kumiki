@@ -29,7 +29,7 @@ The general-purpose frame joint: a post into a sill or beam, a rail into a post.
 
 ### Example
 
-Canonical 4"×5" timbers. The basic pattern's tenon, moved off center and with the mortise deeper than the tenon is long, so `tenon_position` and `mortise_depth` have something to show. No peg.
+Canonical 4"×4" timbers. The basic pattern's tenon, moved off center and with the mortise deeper than the tenon is long, so `tenon_position` and `mortise_depth` have something to show. No peg.
 
 ### View
 

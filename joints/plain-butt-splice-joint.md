@@ -29,7 +29,7 @@ Two timbers end to end with no joinery, over a support or under a fastened plate
 
 ### Example
 
-Canonical 4"×5" timbers, in a line.
+Canonical 4"×4" timbers, in a line.
 
 ### View
 

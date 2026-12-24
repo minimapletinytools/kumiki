@@ -34,7 +34,7 @@ Joists and purlins dropped into a beam for bearing. Nothing stops it pulling out
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

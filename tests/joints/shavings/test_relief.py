@@ -604,8 +604,8 @@ class TestChopButtJointShoulderNotchReliefOnPlaneAlignedTimbers2Sided:
 class TestChopShoulderNotchAlignedWithTimber:
     """
     Geometry tests for chop_shoulder_notch_aligned_with_timber on the
-    canonical butt arrangement (4"x5" timbers crossing at the origin,
-    receiving along +X, butt along +Y, widths along +Z), with the butt
+    canonical butt arrangement built from 4"x5"x4' timbers (crossing at the
+    origin, receiving along +X, butt along +Y, widths along +Z), with the butt
     timber optionally raked 45 degrees about its own local axes. The
     shoulder sits 2" from the receiving centerline (a 1/2" inset on the
     entry face).
@@ -616,6 +616,10 @@ class TestChopShoulderNotchAlignedWithTimber:
     """
 
     DISTANCE_FROM_CENTERLINE = inches(2)
+    # A non-square section, so a rake about the width axis and one about the
+    # height axis give different notches; the expected values below are for it.
+    TIMBER_SIZE = create_v2(inches(4), inches(5))
+    TIMBER_LENGTH = inches(48)
 
     @staticmethod
     def _rotate_about_midpoint(timber, angle, local_axis):
@@ -627,7 +631,9 @@ class TestChopShoulderNotchAlignedWithTimber:
 
     def _make_notch(self, rotate_width_axis: bool, rotate_height_axis: bool):
         arrangement = create_canonical_example_butt_joint_timbers(
-            create_v3(scalar(0), scalar(0), scalar(0))
+            create_v3(scalar(0), scalar(0), scalar(0)),
+            timber_size=self.TIMBER_SIZE,
+            timber_length=self.TIMBER_LENGTH,
         )
         butt_timber = arrangement.butt_timber
         if rotate_width_axis:

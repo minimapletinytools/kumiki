@@ -83,7 +83,7 @@ runner = _load_runner()
 
 @pytest.fixture(scope="module")
 def mortise_and_tenon_frame():
-    """A basic blind mortise and tenon on canonical 4x5x4' butt joint timbers."""
+    """A basic blind mortise and tenon on canonical 4"x4"x16" butt joint timbers."""
     arrangement = create_canonical_example_butt_joint_timbers(create_v3(0, 0, 0))
     joint = cut_mortise_and_tenon_joint_on_face_aligned_timbers(
         arrangement=arrangement,
@@ -1292,7 +1292,8 @@ class TestEdgeHighlightSpan:
         # them apart. contains_point can, and does.
         assert self._span_mm(segment) == pytest.approx(float(timber.size[0]) * 1000, abs=0.5)
         # And nowhere near the timber's own length, which is what it used to say.
-        assert self._span_mm(segment) < float(timber.length) * 1000 / 10
+        # (Half the length, not a tenth: the example timber is only 4 widths long.)
+        assert self._span_mm(segment) < float(timber.length) * 1000 / 2
 
     def test_an_edge_that_is_not_there_says_so(self):
         """Two planes crossing is not two faces meeting.

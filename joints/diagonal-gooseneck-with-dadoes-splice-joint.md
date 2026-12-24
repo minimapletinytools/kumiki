@@ -34,7 +34,7 @@ A post splice with one gooseneck through the section from long edge to long edge
 
 ### Example
 
-Canonical 4"×5" timbers. Drawn with dadoes.
+Canonical 4"×4" timbers. Drawn with dadoes.
 
 ### View
 

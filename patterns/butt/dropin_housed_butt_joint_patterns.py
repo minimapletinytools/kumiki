@@ -26,7 +26,7 @@ OPTIONS = kiwari(
 @pattern('butt/cut_dropin_housed_butt_joint_on_face_aligned_timbers', name={"en": "Drop-in housed butt joint", "ja": "大入れ仕口"}, kiwari=OPTIONS)
 def create_dropin_housed_butt_joint_example(k: Optional[Kiwari] = None, *, position: Optional[V3]=None) -> Frame:
     """
-    Create a drop-in housed butt joint using canonical 4"x5"x4' timbers.
+    Create a drop-in housed butt joint using canonical 4"x4"x16" timbers.
     """
     k = OPTIONS.resolve(k)
     arrangement = create_canonical_example_butt_joint_timbers(position=position)

@@ -36,7 +36,7 @@ It resists all types of loads. On a horizontal timber, position it so the front 
 
 ### Example
 
-Canonical 4"×5" timbers. The basic proportions with the joint center set in from timber 1's end, so `joint_center_relative_to_timber1_end` has something to show.
+Canonical 4"×4" timbers. The basic proportions with the joint center set in from timber 1's end, so `joint_center_relative_to_timber1_end` has something to show.
 
 ### View
 

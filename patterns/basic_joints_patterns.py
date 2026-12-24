@@ -626,7 +626,7 @@ def example_basic_tusked_mortise_and_tenon_joint(position=None) -> Joint:
 
 
 def _nuki_post() -> Timber:
-    return create_timber(length=inches(30), size=create_v2(inches(5), inches(5)),
+    return create_timber(length=inches(16), size=create_v2(inches(5), inches(5)),
         bottom_position=create_v3(0, 0, 0),
         length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket="post")
 
@@ -634,8 +634,8 @@ def _nuki_post() -> Timber:
 @pattern("basic_joints/nuki_joint", name={"en": "Nuki joint", "ja": "貫"})
 def example_basic_nuki_joint() -> Joint:
     """A 1.5"x4" nuki through a 5"x5" post, with every size derived from the two timbers."""
-    nuki = create_timber(length=inches(24), size=create_v2(inches(3, 2), inches(4)),
-        bottom_position=create_v3(-inches(6), 0, inches(15)),
+    nuki = create_timber(length=inches(16), size=create_v2(inches(3, 2), inches(4)),
+        bottom_position=create_v3(-inches(8), 0, inches(8)),
         length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="nuki")
     return cut_basic_practice_nuki_joint_on_plane_aligned_timbers(
         CrossJointTimberArrangement(timber1=_nuki_post(), timber2=nuki))
@@ -644,8 +644,8 @@ def example_basic_nuki_joint() -> Joint:
 @pattern("basic_joints/nuki_end_joint", name={"en": "Nuki end joint", "ja": "下げ鎌"})
 def example_basic_nuki_end_joint() -> Joint:
     """A 1.5"x4" nuki ending in a 5"x5" post, with every size derived from the two timbers."""
-    nuki = create_timber(length=inches(20), size=create_v2(inches(3, 2), inches(4)),
-        bottom_position=create_v3(inches(5, 2), 0, inches(15)),
+    nuki = create_timber(length=inches(14), size=create_v2(inches(3, 2), inches(4)),
+        bottom_position=create_v3(inches(5, 2), 0, inches(8)),
         length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="nuki")
     return cut_basic_nuki_end_joint_on_face_aligned_timbers(
         ButtJointTimberArrangement(butt_timber=nuki, receiving_timber=_nuki_post(), butt_timber_end=TimberEnd.BOTTOM))
@@ -758,7 +758,7 @@ def corner_tenon() -> Joint:
 
 
 def _decorative_timber() -> Timber:
-    return Timber(length=feet(4), size=create_v2(inches(4), inches(6)),
+    return Timber(length=inches(16), size=create_v2(inches(4), inches(6)),
                   transform=Transform.identity(), ticket=TimberTicket(path="timber"))
 
 
@@ -783,9 +783,9 @@ def rafter_tail() -> Joint:
 @pattern("basic_joints/tongue_and_groove", name={"en": "Tongue and groove", "ja": "本実"})
 def tongue_and_groove() -> Joint:
     board_size = create_v2(inches(7), inches(3, 4))
-    tongue = Board(length=feet(4), size=board_size, transform=Transform.identity(),
+    tongue = Board(length=inches(16), size=board_size, transform=Transform.identity(),
                    ticket=BoardTicket(path="tongue"))
-    groove = Board(length=feet(4), size=board_size,
+    groove = Board(length=inches(16), size=board_size,
                    transform=Transform(position=create_v3(inches(6), 0, 0),
                                        orientation=Orientation.identity()),
                    ticket=BoardTicket(path="groove"))

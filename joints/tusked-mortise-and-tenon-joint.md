@@ -30,7 +30,7 @@ Knock-down work and tie beams: trestle tables, beds, a beam tied through a post.
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

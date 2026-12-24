@@ -39,7 +39,7 @@ def stub_tenons(k: Kiwari) -> Optional[SpliceLapStubTenonParameters]:
 def create_rebated_oblique_and_dadoed_scarf_example(k: Optional[Kiwari] = None, *, position: Optional[V3] = None) -> Frame:
     """
     Create a rebated oblique and dadoed scarf joint (Kanawa Tsugi
-    style) example using two 4"x5"x4' timbers.
+    style) example using two 4"x4"x16" timbers.
     """
     k = SCARF.resolve(k)
     if position is None:

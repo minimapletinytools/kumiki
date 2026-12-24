@@ -1,7 +1,7 @@
 """
 Canonical example timber arrangements for joint demonstrations.
 
-Contains factory functions that create standard 4"x5"x4' timber arrangements
+Contains factory functions that create standard 4"x4"x16" timber arrangements
 used by the example scripts. The joint arrangement dataclasses themselves
 live in construction.py.
 """
@@ -32,10 +32,10 @@ from kumiki.construction import (
 )
 
 
-# Standard dimensions for canonical example joints: 4" x 5" x 4'
+# Standard dimensions for canonical example joints: 4" x 4" x 16"
 _CANONICAL_EXAMPLE_TIMBER_WIDTH = inches(4)    # X dimension (inches)
-_CANONICAL_EXAMPLE_TIMBER_HEIGHT = inches(5)   # Y dimension (inches)
-_CANONICAL_EXAMPLE_TIMBER_LENGTH = inches(48)  # 4 feet = 48 inches
+_CANONICAL_EXAMPLE_TIMBER_HEIGHT = inches(4)   # Y dimension (inches)
+_CANONICAL_EXAMPLE_TIMBER_LENGTH = inches(16)
 _CANONICAL_EXAMPLE_TIMBER_SIZE = create_v2(_CANONICAL_EXAMPLE_TIMBER_WIDTH, _CANONICAL_EXAMPLE_TIMBER_HEIGHT)
 
 
@@ -128,7 +128,7 @@ def create_canonical_example_butt_joint_timbers(
 ) -> ButtJointTimberArrangement:
     """
     Create a canonical butt joint timber arrangement. 
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     The receiving timber is in the X axis direction with its center point at the position.
     The butt timber is in the Y axis direction with its center point at the position.
     Both timbers have their RIGHT face pointing in the +Z direction.
@@ -183,7 +183,7 @@ def create_canonical_example_splice_joint_timbers(
 ) -> SpliceJointTimberArrangement:
     """
     Create a canonical splice joint timber arrangement. 
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     timber1 is to the left of the position and timber2 is to the right of the position.
     both timbers have their centerlines intersecting the position.
     both timbers have their RIGHT face pointing in the +Z direction.
@@ -257,7 +257,7 @@ def create_canonical_example_corner_joint_timbers(
 ) -> CornerJointTimberArrangement:
     """
     Create a canonical corner joint timber arrangement at an angle.
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     timber1 points in the +Y direction and has its bottom point at the position.
     timber2 has its bottom point at the position and is rotated CLOCKWISE around the +Z axis by the given angle (that is to say +90deg would be pointing in the +X direction)
     both timbers have their RIGHT face pointing in the +Z direction.
@@ -319,7 +319,7 @@ def create_canonical_example_right_angle_corner_joint_timbers(
 ) -> CornerJointTimberArrangement:
     """
     Create a canonical corner joint timber arrangement at a right angle (90 degrees).
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     timber1 points in the +Y direction and has its bottom point at the position.
     timber2 points in the +X direction and has its bottom point at the position.
     both timbers have their RIGHT face pointing in the +Z direction.
@@ -346,7 +346,7 @@ def create_canonical_example_cross_joint_timbers(
 ) -> CrossJointTimberArrangement:
     """
     Create a canonical cross joint timber arrangement.
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     timber1 points in the +X direction and has its centerpoint at the position.
     timber2 points in the +Y direction and has its centerpoint at the position + lateral_offset in the +Z direction.
     both timbers have their RIGHT face pointing in the +Z direction.
@@ -400,7 +400,7 @@ def create_canonical_example_brace_joint_timbers(
 ) -> BraceJointTimberArrangement:
     """
     Create a canonical brace joint timber arrangement.
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     
     Creates a corner joint (two 90-degree timbers) plus a third brace timber
     that connects the midpoints of the two corner timbers.
@@ -490,7 +490,7 @@ def create_canonical_example_opposing_double_butt_joint_timbers(
 ) -> DoubleButtJointTimberArrangement:
     """
     Create a canonical opposing double butt joint timber arrangement.
-    All canonical example joints are 4"x5"x4' timbers.
+    All canonical example joints are 4"x4"x16" timbers.
     The receiving timber (post) runs along the X axis with its center at the position.
     butt_timber_1 runs along +Y with its TOP end meeting the post center.
     butt_timber_2 runs along -Y with its TOP end meeting the post center (antiparallel).

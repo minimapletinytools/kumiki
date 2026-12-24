@@ -34,7 +34,7 @@ Joists and beams dropped onto a sill or plate from above. The flare stops the en
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

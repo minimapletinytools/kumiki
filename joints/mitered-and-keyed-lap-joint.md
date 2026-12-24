@@ -34,7 +34,7 @@ An exposed corner: a miter outside, laps inside for strength, and a key driven t
 
 ### Example
 
-Canonical 4"×5" timbers at a right-angled corner.
+Canonical 4"×4" timbers at a right-angled corner.
 
 ### View
 

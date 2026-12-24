@@ -30,7 +30,7 @@ Two timbers crossing in the same plane with their faces flush: grids, lattices, 
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

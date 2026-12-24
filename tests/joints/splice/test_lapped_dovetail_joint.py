@@ -92,6 +92,11 @@ def test_basic_versions_size_the_joint_from_the_timbers():
     for first, second in (stubbed, plain):
         assert abs((first ^ second).volume()) < 1e-12
     # The stub tenon is the only difference: wood the dovetail timber keeps and the receiving timber gives up.
-    stub = float(inches(5, 4) * inches(5, 2) * inches(2))
+    # The basic sizes default the front face to RIGHT: the stub is 1/4 the width across it wide, as long
+    # as the lap (1/2 that width), and half the timber's thickness through the front face deep.
+    timber = arrangement.timber1
+    width = timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT.rotate_right())
+    thickness = timber.get_size_in_face_normal_axis(TimberLongFace.RIGHT)
+    stub = float(giraffe_evalf(width * scalar(1, 4) * width * scalar(1, 2) * thickness * scalar(1, 2)))
     for with_stub, without in zip(stubbed, plain):
         assert abs(with_stub.volume() - without.volume()) == pytest.approx(stub, rel=1e-9)

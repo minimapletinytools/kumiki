@@ -30,7 +30,7 @@ The simplest splice with any overlap, for timbers supported along their length. 
 
 ### Example
 
-Canonical 4"×5" timbers, in a line.
+Canonical 4"×4" timbers, in a line.
 
 ### View
 

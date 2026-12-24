@@ -30,7 +30,7 @@ One timber let whole into another that crosses it, to locate it without cutting 
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

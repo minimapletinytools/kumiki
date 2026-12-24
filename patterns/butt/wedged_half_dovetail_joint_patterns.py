@@ -43,7 +43,7 @@ OPTIONS = kiwari(
 @pattern('butt/wedged_half_dovetail_mortise_and_tenon', name={"en": "Wedged half-dovetail mortise and tenon", "ja": "楔付き片蟻の枘差し"}, kiwari=OPTIONS)
 def example_wedged_half_dovetail_mortise_and_tenon(k: Optional[Kiwari]=None, *, position=None) -> Joint:
     """
-    Wedged half-dovetail mortise and tenon joint on the canonical 4"x5"x4'
+    Wedged half-dovetail mortise and tenon joint on the canonical 4"x4"x16"
     butt joint timbers. The dovetail's flat (top) side sits on the FRONT face
     of the butt timber, which aligns with the receiving timber's length axis.
     A wedge accessory is included to lock the tenon.

@@ -29,7 +29,7 @@ Frame corners where both timbers end: sill corners, door and sash frames.
 
 ### Example
 
-Canonical 4"×5" timbers meeting at 120°, so it reads as a corner at any angle.
+Canonical 4"×4" timbers meeting at 120°, so it reads as a corner at any angle.
 
 ### View
 

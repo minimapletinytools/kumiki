@@ -34,7 +34,7 @@ Hanging a member from the one above with nothing showing: a hanging post under a
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

@@ -34,7 +34,7 @@ It resists axial, shear and twisting forces.
 
 ### Example
 
-Canonical 4"×5" timbers, sized in proportion to them rather than from a basic pattern.
+Canonical 4"×4" timbers, sized in proportion to them rather than from a basic pattern.
 
 ### View
 

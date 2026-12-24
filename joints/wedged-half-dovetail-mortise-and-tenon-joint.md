@@ -30,7 +30,7 @@ A beam that must not pull out of a post. The tenon goes in, drops onto its dovet
 
 ### Example
 
-Canonical 4"×5" timbers. On the joints page the mortise timber is reversed so the wedge faces the camera.
+Canonical 4"×4" timbers. On the joints page the mortise timber is reversed so the wedge faces the camera.
 
 ### View
 

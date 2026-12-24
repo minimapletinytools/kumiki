@@ -34,10 +34,10 @@ def create_blind_housed_dovetail_joint_example(k: Optional[Kiwari] = None, *, po
     position = create_v3(0, 0, 0) if position is None else position
     size = create_v2(TIMBER_SIZE, TIMBER_SIZE)
     beam = create_timber(
-        length=inches(30), size=size, bottom_position=position + create_v3(-inches(15), 0, TIMBER_SIZE / 2),
+        length=inches(16), size=size, bottom_position=position + create_v3(-inches(8), 0, TIMBER_SIZE / 2),
         length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="beam")
     post = create_timber(
-        length=inches(24), size=size, bottom_position=position + create_v3(0, 0, TIMBER_SIZE),
+        length=inches(16), size=size, bottom_position=position + create_v3(0, 0, TIMBER_SIZE),
         length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket="post")
     joint = cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(
         ButtJointTimberArrangement(

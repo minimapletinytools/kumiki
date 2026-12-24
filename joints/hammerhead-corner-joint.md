@@ -34,7 +34,7 @@ A corner that must not pull apart, sometimes at the corners of mudsills. The hea
 
 ### Example
 
-Canonical 4"×5" timbers at a right-angled corner, with the basic joint's one centered hammerhead: head half the timber wide, neck a quarter, two thirds of the way into timber 2.
+Canonical 4"×4" timbers at a right-angled corner, with the basic joint's one centered hammerhead: head half the timber wide, neck a quarter, two thirds of the way into timber 2.
 
 ### View
 

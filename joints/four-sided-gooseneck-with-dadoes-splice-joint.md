@@ -34,7 +34,7 @@ A post splice that shows a gooseneck on all four faces. It looks impossible to a
 
 ### Example
 
-Canonical 4"×5" timbers. Drawn with dadoes.
+Canonical 4"×4" timbers. Drawn with dadoes.
 
 ### View
 

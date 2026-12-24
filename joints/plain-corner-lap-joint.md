@@ -30,7 +30,7 @@ A simple corner where both timbers end: sill corners, light frames. Fastened or 
 
 ### Example
 
-Canonical 4"×5" timbers meeting at a corner.
+Canonical 4"×4" timbers meeting at a corner.
 
 ### View
 

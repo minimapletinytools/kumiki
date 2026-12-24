@@ -42,7 +42,7 @@ It can be made with just a saw, and takes skill to make right.
 
 ### Example
 
-Canonical 4"×5" timbers. The valleys are set a timber depth past the scarf in the diagram, so the two lengths differ.
+Canonical 4"×4" timbers. The valleys are set a timber depth past the scarf in the diagram, so the two lengths differ.
 
 ### View
 

@@ -30,7 +30,7 @@ Round stock and drilled work: chair rungs, ladder rungs, rustic furniture. The m
 
 ### Example
 
-Canonical 4"×5" timbers, meeting square: a square butt, not an angled one. The basic round tenon at one and a half times its diameter; at the basic diameter it looks too thin to read.
+Canonical 4"×4" timbers, meeting square: a square butt, not an angled one. The basic round tenon at one and a half times its diameter; at the basic diameter it looks too thin to read.
 
 ### View
 

@@ -8,13 +8,18 @@ __title__ = {"en": "Cross lap joints", "ja": "相欠き（十字）"}
 from typing import Optional
 
 from kumiki import *
-from kumiki.example_shavings import create_canonical_example_cross_joint_timbers
+from kumiki.example_shavings import (
+    _CANONICAL_EXAMPLE_TIMBER_HEIGHT,
+    _CANONICAL_EXAMPLE_TIMBER_LENGTH,
+    _CANONICAL_EXAMPLE_TIMBER_WIDTH,
+    create_canonical_example_cross_joint_timbers,
+)
 
 pattern_folders(KUMIKI_PATTERN_FOLDERS)
 
-TIMBER_WIDTH = inches(4)
-TIMBER_HEIGHT = inches(5)
-TIMBER_LENGTH = inches(48)
+TIMBER_WIDTH = _CANONICAL_EXAMPLE_TIMBER_WIDTH
+TIMBER_HEIGHT = _CANONICAL_EXAMPLE_TIMBER_HEIGHT
+TIMBER_LENGTH = _CANONICAL_EXAMPLE_TIMBER_LENGTH
 TIMBER_SIZE_2D = create_v2(TIMBER_WIDTH, TIMBER_HEIGHT)
 
 

@@ -58,7 +58,7 @@ EXAMPLE_ROUND_MORTISE_AND_TENON_ON_FACE_ALIGNED_TIMBERS_OPTIONS = kiwari(
 def example_round_mortise_and_tenon_on_face_aligned_timbers(k: Optional[Kiwari] = None, *, position=None, use_round_timbers=False) -> Joint:
     """
     Round (cylindrical) mortise and tenon using cut_round_mortise_and_tenon_joint.
-    Canonical 4"x5"x4' butt joint timbers, 1.5" diameter round tenon, 3" long, 3.5" deep mortise.
+    Canonical 4"x4"x16" butt joint timbers, 1.5" diameter round tenon, 3" long, 3.5" deep mortise.
     Shoulder is flush with the mortise entry face (0 inset).
     """
     k = EXAMPLE_ROUND_MORTISE_AND_TENON_ON_FACE_ALIGNED_TIMBERS_OPTIONS.resolve(k)
@@ -92,11 +92,14 @@ def example_round_mortise_and_tenon_on_face_aligned_timbers(k: Optional[Kiwari] 
 
 
 
+_THROUGH_TENON_WIDTH = inches(3)
 EXAMPLE_BASIC_MORTISE_AND_TENON_ON_FACE_ALIGNED_TIMBERS_WITH_THROUGH_TENON_OPTIONS = kiwari(
-    width=kiwari.length(inches(3)),
+    width=kiwari.length(_THROUGH_TENON_WIDTH),
     height=kiwari.length(inches(1)),
-    length=kiwari.length(inches(11, 2)),
-    offset=kiwari.point2(create_v2(0, inches(1))),
+    # Half the receiving timber's entry dimension, plus 3" of stickout.
+    length=kiwari.length(_CANONICAL_EXAMPLE_TIMBER_SIZE[1] / 2 + inches(3)),
+    # Far enough off centre that one side of the tenon is flush with the butt timber's edge.
+    offset=kiwari.point2(create_v2(0, (_CANONICAL_EXAMPLE_TIMBER_SIZE[1] - _THROUGH_TENON_WIDTH) / 2)),
 )
 
 
@@ -106,15 +109,14 @@ def example_basic_mortise_and_tenon_on_face_aligned_timbers_with_through_tenon(k
     Through tenon with 3" stickout past the mortise timber, and the tenon offset
     so that one side of the tenon sits near the edge of the butt timber.
 
-    Canonical timbers: butt is 4"x5" along +Y, receiving is 4"x5" along +X.
+    Canonical timbers: butt is 4"x4" along +Y, receiving is 4"x4" along +X.
     The butt timber TOP end faces the receiving timber. The tenon enters the
-    receiving timber's height face (5" dimension). Through mortise means
-    mortise_depth=None.
+    receiving timber's height face. Through mortise means mortise_depth=None.
 
     tenon_length = half the receiving timber entry dimension + 3" stickout
-                 = 5/2 + 3 = 5.5"
-    Tenon is 3" wide (relative to the joint plane) x 1" tall, offset 1" from
-    centerline along the width axis.
+                 = 4/2 + 3 = 5"
+    Tenon is 3" wide (relative to the joint plane) x 1" tall, offset 1/2" from
+    centerline along the width axis, so one side is flush with the timber's edge.
     """
     k = EXAMPLE_BASIC_MORTISE_AND_TENON_ON_FACE_ALIGNED_TIMBERS_WITH_THROUGH_TENON_OPTIONS.resolve(k)
     if position is None:
@@ -463,7 +465,7 @@ def example_mortise_and_tenon_corner_joint(position=None, use_round_timbers=Fals
     Corner mortise and tenon joint via cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers.
 
     Canonical right-angle corner arrangement: timber1 (tenon) points +Y, timber2
-    (mortise) points +X, meeting at their BOTTOM ends, both 4"x5"x4'.
+    (mortise) points +X, meeting at their BOTTOM ends, both 4"x4"x16".
 
     Tenon is 3" wide (parallel to the joint plane) x 1" tall (perpendicular to the
     joint plane). tenon_distance_from_end defaults to 0, so the tenon sits flush

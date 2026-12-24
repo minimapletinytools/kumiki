@@ -35,10 +35,11 @@ def values(monkeypatch):
 def test_tenon_dimensions_measure_their_own_arguments(values):
     arrangement = create_canonical_example_butt_joint_timbers()
     face = TimberLongFace.FRONT
+    shoulder = arrangement.receiving_timber.get_size_in_face_normal_axis(face) / 2
     joint = cut_mortise_and_tenon_joint(
         arrangement,
         set_mortise_shoulder_parallel_to_face=face,
-        mortise_shoulder_distance_from_centerline_or_centerplane=arrangement.receiving_timber.get_size_in_face_normal_axis(face) / 2,
+        mortise_shoulder_distance_from_centerline_or_centerplane=shoulder,
         tenon_size=create_v2(mm(24), mm(73)),
         tenon_length=mm(49),
         mortise_depth=mm(61),
@@ -48,7 +49,7 @@ def test_tenon_dimensions_measure_their_own_arguments(values):
     assert values == {'tenon_size[0]': '24mm', 'tenon_size[1]': '73mm',
                       'tenon_length': '49mm', 'mortise_depth': '61mm',
                       'tenon_position[0]': '17mm', 'tenon_position[1]': '11mm',
-                      'mortise_shoulder_distance_from_centerline_or_centerplane': '63.5mm'}
+                      'mortise_shoulder_distance_from_centerline_or_centerplane': f'{float(shoulder) * 1000:g}mm'}
     assert {node.text for view in (tenon, mortise, end, plan)
             for node in view.findall('g/text')} == set(values)
     assert end.find(".//g[@class='xray-edges']") is None

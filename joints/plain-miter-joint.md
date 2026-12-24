@@ -30,7 +30,7 @@ A corner at any angle that hides the end grain. It needs glue, a spline or faste
 
 ### Example
 
-Canonical 4"×5" timbers at a corner that is not square.
+Canonical 4"×4" timbers at a corner that is not square.
 
 ### View
 

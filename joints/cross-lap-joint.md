@@ -29,7 +29,7 @@ A cross lap that also locates each timber along the other: the shoulders bear ag
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

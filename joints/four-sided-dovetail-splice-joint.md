@@ -34,7 +34,7 @@ A post splice that shows a dovetail on all four faces. It looks impossible to as
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 

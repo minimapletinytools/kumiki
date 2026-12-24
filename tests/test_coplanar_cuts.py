@@ -7,14 +7,26 @@ import numpy as np
 import pytest
 
 import kumiki.csg.triangles as triangles
+import kumiki.example_shavings as example_shavings
+from kumiki import create_v2, inches
 from kumiki.frame_decorators import module_patterns
 
 PATTERNS = Path(__file__).resolve().parents[1] / "patterns"
+# (pattern file, pattern path, canonical stock to build it from, or None for the default).
+# The angled dovetail corner is built from 4"x5" stock: on square 4"x4" stock the plain mesher
+# happens to leave it no slivers, so there would be nothing for the detached meshing to fix.
 ANGLED = [
-    ("corner/dovetail_corner_joint_patterns.py", "corner/dovetail_corner_joint/angled"),
-    ("corner/plain_corner_lap_joint_patterns.py", "corner/plain_corner_lap_joint/angled"),
-    ("mixed/mortise_and_tenon_joints_patterns.py", "mixed/mortise_and_tenon/joint_plane_aligned_notched_2sided"),
+    ("corner/dovetail_corner_joint_patterns.py", "corner/dovetail_corner_joint/angled", (4, 5)),
+    ("corner/plain_corner_lap_joint_patterns.py", "corner/plain_corner_lap_joint/angled", None),
+    ("mixed/mortise_and_tenon_joints_patterns.py", "mixed/mortise_and_tenon/joint_plane_aligned_notched_2sided", None),
 ]
+
+
+def _use_stock(monkeypatch, stock):
+    """Make the canonical example helpers build `stock` (width, height in inches) timbers."""
+    if stock is not None:
+        monkeypatch.setattr(example_shavings, "_CANONICAL_EXAMPLE_TIMBER_SIZE",
+                            create_v2(inches(stock[0]), inches(stock[1])))
 
 
 def _sliver_count(mesh, least: float = 1e-12) -> int:
@@ -55,8 +67,9 @@ def _meshes(source: str, path: str):
             for cut in pattern.raise_at().cut_timbers]
 
 
-@pytest.mark.parametrize("source,path", ANGLED, ids=[path for _, path in ANGLED])
-def test_angled_cuts_leave_no_slivers(source, path, monkeypatch):
+@pytest.mark.parametrize("source,path,stock", ANGLED, ids=[path for _, path, _ in ANGLED])
+def test_angled_cuts_leave_no_slivers(source, path, stock, monkeypatch):
+    _use_stock(monkeypatch, stock)
     detached = _meshes(source, path)
     assert all(mesh.is_watertight for mesh in detached)
     assert sum(_sliver_count(mesh) for mesh in detached) == 0
@@ -69,7 +82,8 @@ def test_angled_cuts_leave_no_slivers(source, path, monkeypatch):
 
 
 def test_a_timber_open_past_its_end_cut_meshes_only_that_far(monkeypatch):
-    source, path = ANGLED[0]
+    source, path, stock = ANGLED[0]
+    _use_stock(monkeypatch, stock)
     spec = importlib.util.spec_from_file_location("coplanar_ends", PATTERNS / source)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

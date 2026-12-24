@@ -36,7 +36,7 @@ A shorter, simpler splice than the gooseneck for sills and small timbers. The st
 
 ### Example
 
-Canonical 4"×5" timbers.
+Canonical 4"×4" timbers.
 
 ### View
 
