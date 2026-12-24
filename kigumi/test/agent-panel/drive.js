@@ -175,9 +175,9 @@ app.whenReady().then(async () => {
             messages.dispatchEvent(new Event('scroll'));
             const shown = !button.hidden;
             button.click();
-            // The scroll is smooth: give it up to 2 s to arrive.
+            // The scroll is smooth, and slow in a hidden window: give it up to 10 s to arrive.
             let atEnd = false;
-            for (let waited = 0; !atEnd && waited < 2000; waited += 50) {
+            for (let waited = 0; !atEnd && waited < 10000; waited += 50) {
                 await new Promise((resolve) => setTimeout(resolve, 50));
                 atEnd = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2;
             }

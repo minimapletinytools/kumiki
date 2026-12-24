@@ -107,17 +107,27 @@
           "alt": "Interactive 3D model of a tusked mortise and tenon with its tusk, pulled apart"
         }
       },
-      "workspace": {
-        "caption": "Tiny house in Kigumi",
-        "alt": "A tiny-house frame in the 3D viewport, with the timber tree on the left and the agent panel on the right"
-      },
-      "joint": {
-        "caption": "Inside a wedged tenon",
-        "alt": "A transparent mortised timber reveals the tenon and its two wedges"
-      },
-      "drawing": {
-        "caption": "Crosspiece shop drawing",
-        "alt": "Kigumi shows dimensioned faces of a crosspiece alongside a 3D view of its tenon and peg hole"
+      "screenshots": {
+        "torii": {
+          "caption": "Torii gate, partly taken apart",
+          "alt": "A torii gate with its curved top beams lifted off the posts, beside the timber tree in Kigumi"
+        },
+        "sawhorse": {
+          "caption": "Dovetailed sawhorse, one leg selected",
+          "alt": "A sawhorse in Kigumi with one splayed leg solid and the other timbers see-through"
+        },
+        "shed": {
+          "caption": "12x16 shed, lengthened to 8 m",
+          "alt": "A timber frame shed in Kigumi, with its width and length parameters on the left"
+        },
+        "coffeetable": {
+          "caption": "Joinery coffee table, partly taken apart",
+          "alt": "A coffee table in Kigumi with its top, stretchers, keys and wedges pulled apart, beside the viewer options"
+        },
+        "drawings": {
+          "caption": "Dimensioned shed drawings",
+          "alt": "Dimensioned front, top and side drawings of a small shed, with a perspective view"
+        }
       }
     },
     "featuresTitle": "How it works",
