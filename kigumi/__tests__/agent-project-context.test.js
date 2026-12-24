@@ -19,7 +19,9 @@ test('an existing agent context follows project panels and ignores an old source
   root = '/second';
   panels = { value: 'second', list() { return this.value; } };
   makeHost();
-  await Promise.resolve();
+  // The open project's lookup, not the old one's, which is still running.
+  await host.kumikiLooked();
+  expect(host.kumikiSource()).toBe('/second/library');
   firstResult('/first/library');
   await Promise.resolve();
   expect(host.kumikiSource()).toBe('/second/library');

@@ -63,10 +63,22 @@ describe('kumiki_source', () => {
         expect(await run({ search: 'line_3\\b', path: 'kumiki.rule' })).toBe('kumiki/rule.py:3: line_3 = 3');
     });
 
+    test('waits for kumiki to be looked for', async () => {
+        let source = null;
+        const looked = async () => { await new Promise(setImmediate); source = folders.source; };
+        const waiting = kumikiSourceTool({ docs: () => folders.docs, source: () => source, looked, examples: () => null });
+        expect((await waiting.run({ path: 'kumiki/rule.py', search: 'line_3\\b' }))[0].text).toBe('kumiki/rule.py:3: line_3 = 3');
+    });
+
     test('reads nothing outside kumiki, and says when kumiki is not found', async () => {
         await expect(run({ path: 'kumiki/../secret.txt' })).rejects.toThrow("outside kumiki's docs, source and examples");
         await expect(run({ search: 'kumiki', path: '../' })).rejects.toThrow("outside kumiki's docs, source and examples");
         await expect(run({ path: 'kumiki/nope.py' })).rejects.toThrow("isn't in kumiki's docs, source or examples");
+        await expect(run({ search: 'x', path: 'kumiki/nope.py' })).rejects.toThrow("isn't in kumiki's docs, source or examples");
+        const docsOnly = kumikiSourceTool({ docs: () => folders.docs, source: () => null, examples: () => null });
+        for (const wanted of ['kumiki/rule.py', 'kumiki.rule', 'kumiki']) {
+            await expect(docsOnly.run({ path: wanted, search: 'line' })).rejects.toThrow("kumiki isn't found yet");
+        }
         const none = kumikiSourceTool({ source: () => null, examples: () => null });
         await expect(none.run({})).rejects.toThrow("kumiki isn't found yet");
     });
