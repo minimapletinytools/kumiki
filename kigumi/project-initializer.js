@@ -535,7 +535,8 @@ function getInitializationStatus(workspaceRoot, filePath) {
         hasProjectYaml,
         hasVenvPython,
         hasExampleFile,
-        isInitialized: projectStatus === 'existing-project' && hasKigumiYaml && (managedEnvironment || hasProjectYaml) && hasVenvPython && hasExampleFile,
+        // Not the example file: it is the user's to delete.
+        isInitialized: projectStatus === 'existing-project' && hasKigumiYaml && (managedEnvironment || hasProjectYaml) && hasVenvPython,
     };
 }
 

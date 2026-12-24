@@ -477,6 +477,29 @@ app.whenReady().then(async () => {
                 && await nameShown() === 'Default Project' && await js('window.kigumiWeb.listProjects().length') === 1,
             JSON.stringify({ madeDefault, defaultOpened, listedOnce, whileOpen, openedAgain, named: await nameShown() }));
 
+        // The starter frame deleted, then a new frame made: the explorer lists the new one.
+        const frameRowOf = (name) => `[...(${explorer}?.querySelectorAll('.ks-row[data-key^="frame-file:workspace:"]') || [])].find((row) => row.dataset.key.endsWith('${name}'))`;
+        await wait(`!!${frameRowOf('my_cute_frame.py')} || null`, 60000);
+        await js(`(() => {
+            const row = ${frameRowOf('my_cute_frame.py')};
+            const box = row.getBoundingClientRect();
+            row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: box.left + 20, clientY: box.top + 5 }));
+            return true;
+        })()`);
+        const deleteRow = `[...(${explorer}?.querySelectorAll('.ks-menu-item') || [])].find((item) => item.textContent.includes('Delete File'))`;
+        await wait(`!!${deleteRow} || null`, 10000);
+        await js(`${deleteRow}.click(); true`);
+        await wait(`!document.getElementById('confirm').hidden || null`, 10000);
+        await js(`document.getElementById('confirm-ok').click(); true`);
+        const starterGone = await wait(`!${frameRowOf('my_cute_frame.py')} || null`, 30000);
+        await js(`${explorer}.querySelector('.ks-row[data-key="frames-new"]').click(); true`);
+        await wait(`!document.querySelector('#quickpick').hidden || null`, 15000);
+        await answer('Second Shed');
+        const secondListed = await wait(`!!${frameRowOf('second_shed.py')} || null`, 60000);
+        await shot('starter-deleted');
+        check('with the starter frame deleted, a new frame is still listed', starterGone === true && secondListed === true,
+            `starter gone ${starterGone}, new one listed ${secondListed}`);
+
         check('no content security policy violations', violations.length === 0, violations.slice(0, 2).join(' | '));
         check('no errors in the page', errors.length === 0, errors.slice(0, 3).join(' | '));
     } catch (error) {
