@@ -32,7 +32,8 @@ app.whenReady().then(async () => {
     // On Linux a menu bar comes late and makes the page shorter in the middle of a check.
     Menu.setApplicationMenu(null);
     const errors = [];
-    const window = new BrowserWindow({ show: false, webPreferences: { contextIsolation: false, preload: path.join(__dirname, 'preload.js') } });
+    // Offscreen, it keeps drawing though hidden: size changes and scrolls are only told to a page being drawn.
+    const window = new BrowserWindow({ show: false, webPreferences: { offscreen: true, contextIsolation: false, preload: path.join(__dirname, 'preload.js') } });
     window.webContents.on('console-message', (event, level, message) => {
         const severity = event.level !== undefined ? event.level : level;
         if (severity === 'error' || severity === 3) errors.push(event.message !== undefined ? event.message : message);
