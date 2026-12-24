@@ -7,7 +7,7 @@ from kumiki.construction import arrangement_check, arrangement_error
 from dataclasses import replace
 from typing import Dict, List, Tuple, Union, Optional
 
-from kumiki.timber import AssemblyFreedom, Board, FrameWarning, TimberFace, TimberLongFace, Cutting, Joint, JointTicket
+from kumiki.timber import AssemblyFreedom, Board, FrameWarning, TimberFace, TimberLongFace, Cutting, Joint, JointTicket, Ordering, PerfectTimberWithin
 from kumiki.rule import (
     Numeric,
     V3,
@@ -16,6 +16,7 @@ from kumiki.rule import (
     tan,
     scalar,
     create_v2,
+    create_v3,
     Comparison,
     safe_compare,
     safe_dot_product,
@@ -314,6 +315,26 @@ def _box_in_first_board_local(min_x: Numeric, max_x: Numeric, min_y: Numeric, ma
     )
 
 
+def _off_the_panel_edge(ref: Board, timber: PerfectTimberWithin, x_bounds: Tuple[Numeric, Numeric], z_bounds: Tuple[Numeric, Numeric]) -> AssemblyFreedom:
+    """Return the freedom of `timber` to pull straight off the panel edge it holds, out of its groove.
+
+    The bounds are the panel's along `ref`'s local x (width) and z (length).
+    """
+    corners = [
+        ref.transform.global_to_local(timber.transform.local_to_global(create_v3(x, y, z)))
+        for x in (-timber.size[0] / scalar(2), timber.size[0] / scalar(2))
+        for y in (-timber.size[1] / scalar(2), timber.size[1] / scalar(2))
+        for z in (scalar(0), timber.length)
+    ]
+    # Per edge of the panel, how far the timber reaches in past it. The edge it holds is the shallowest.
+    reaches = []
+    for axis, (low, high), direction in ((0, x_bounds, create_v3(1, 0, 0)), (2, z_bounds, create_v3(0, 0, 1))):
+        reaches.append((max(corner[axis] for corner in corners) - low, -direction))
+        reaches.append((high - min(corner[axis] for corner in corners), direction))
+    depth, outward = min(reaches, key=lambda reach: float(reach[0]))
+    return AssemblyFreedom.translation(ref.transform.orientation.matrix * outward, freed_after=max(depth, scalar(0)))
+
+
 def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timbers(
     boards: PanelBoardArrangement,
     frame_timbers: ExtendedTimberArrangement,
@@ -354,6 +375,7 @@ def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timber
             timber=timber,
             negative_csg=groove_in_timber_local,
             label=CutCSGLabel("board_in_grooved_frame"),
+            assembly_freedom=_off_the_panel_edge(ref, timber, (min_x, max_x), (min_z, max_z)),
         ))
 
     for board in board_list:
@@ -361,6 +383,9 @@ def cut_practice_board_in_grooved_rectangular_frame_joint_on_face_aligned_timber
             timber=board,
             negative_csg=None,
             label=CutCSGLabel("board_in_grooved_frame"),
+            # With every frame timber off, the boards only touch.
+            assembly_freedom=AssemblyFreedom.bidirectional_translation(ref.get_face_direction_global(TimberLongFace.FRONT), freed_after=ref.size[1]),
+            assembly_ordering=Ordering(suborder=1),
         )
 
     return Joint(

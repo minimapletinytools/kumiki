@@ -478,7 +478,7 @@
   "message.openWorkspaceOrPythonFileFirst": "Open a workspace folder or open a Python file first.",
   "message.initializationAlreadyInProgress": "Kigumi initialization is already in progress.",
   "message.localDevModeInitDisabled": "Local development mode: using workspace kumiki source; initialization is disabled.",
-  "message.projectAlreadyInitialized": "Project initialized: .kigumi/kumiki.yaml, .kigumi/kigumi.yaml, .venv, and my_cute_frame.py are present.",
+  "message.projectAlreadyInitialized": "Project initialized: .kigumi/kumiki.yaml, .kigumi/kigumi.yaml, and .venv are present.",
   "message.initializingProjectProgress": "Initializing Kigumi project",
   "message.workspaceInitialized": "Kigumi workspace initialized{kumikiVer}.",
   "message.initializeProjectFailed": "Initialize project failed: {error}",

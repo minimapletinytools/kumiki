@@ -8,7 +8,8 @@ jest.mock('child_process', () => ({
 }));
 
 const { spawn } = require('child_process');
-const { initializeWorkspaceProject, getInlineExampleFrameContent } = require('../project-initializer');
+const { initializeWorkspaceProject, getInitializationStatus, getInlineExampleFrameContent } = require('../project-initializer');
+const { getVenvPython } = require('../python-env');
 
 // A stand-in for the docs inside the kumiki installed in a project's .venv.
 function makeInstalledKumikiDocs(root) {
@@ -75,6 +76,17 @@ describe('project-initializer', () => {
     if (tmpRoot && fs.existsSync(tmpRoot)) {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
+  });
+
+  test('a project stays initialized once its starter frame is deleted', async () => {
+    await initializeWorkspaceProject(tmpRoot, null);
+    const python = getVenvPython(tmpRoot);
+    fs.mkdirSync(path.dirname(python), { recursive: true });
+    fs.writeFileSync(python, '');
+    expect(getInitializationStatus(tmpRoot).isInitialized).toBe(true);
+
+    fs.rmSync(path.join(tmpRoot, 'my_cute_frame.py'));
+    expect(getInitializationStatus(tmpRoot).isInitialized).toBe(true);
   });
 
   test('initializeWorkspaceProject creates AGENTS and pointer instruction files', async () => {

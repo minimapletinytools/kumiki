@@ -1,16 +1,21 @@
 """
-Move cutter faces off the faces they coincide with, before a mesh difference.
+Ready meshes whose faces coincide for a boolean.
 
 The boolean engine cancels coincident faces only when they are exactly coplanar. Two faces that
 lie in the same plane in the exact model can come out a few nanometres apart once meshed, and the
-engine then leaves a sliver between them. Both steps here enlarge a cutter only by space that is
-removed anyway, so base - cutters is the same solid:
+engine then leaves a sliver between them.
+
+`snap_coordinates` makes nearly equal vertex coordinates equal, before every boolean. It lines up
+faces square to the mesh's axes. Turn it off with `triangles.TRIANGLES_SNAP_COORDINATES`.
+
+`detach_coplanar_cuts` handles faces at any angle, before a difference. Both its steps enlarge a cutter
+only by space that is removed anyway, so base - cutters is the same solid:
 
 - a cutter face lying in a face of the convex base is swept straight out past the base, when the
   whole cutter is behind that face;
 - a cutter face lying against a face of a convex cutter is swept partway into that cutter.
 
-A plane tolerance decides which faces coincide; it never moves geometry by that amount.
+Its plane tolerance decides which faces coincide; it never moves geometry by that amount.
 Turn it off with `triangles.TRIANGLES_DETACH_COPLANAR_CUTS`.
 """
 
@@ -37,6 +42,24 @@ class _Body:
     def __init__(self, mesh: trimesh.Trimesh) -> None:
         self.mesh = mesh
         self.normals, self.offsets = _planes(mesh)
+
+
+def snap_coordinates(meshes: Sequence[trimesh.Trimesh]) -> list[trimesh.Trimesh]:
+    """Return copies of `meshes` in which vertex coordinates within `_PLANE_GAP` of each other, along
+    x, y or z, are equal. Faces square to the axes that share a plane then share it exactly."""
+    snapped = [mesh.copy() for mesh in meshes]
+    if not snapped:
+        return snapped
+    vertices = np.vstack([mesh.vertices for mesh in snapped])
+    for axis in range(3):
+        order = np.argsort(vertices[:, axis], kind="stable")
+        values = vertices[order, axis]
+        starts = np.concatenate([[True], np.diff(values) > _PLANE_GAP])
+        vertices[order, axis] = values[starts][np.cumsum(starts) - 1]
+    ends = np.cumsum([len(mesh.vertices) for mesh in snapped])[:-1]
+    for mesh, moved in zip(snapped, np.split(vertices, ends)):
+        mesh.vertices = moved
+    return snapped
 
 
 def detach_coplanar_cuts(base: trimesh.Trimesh, cutters: Sequence[trimesh.Trimesh]) -> list[trimesh.Trimesh]:

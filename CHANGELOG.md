@@ -11,6 +11,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Added
+- Oscar's shed comes apart: roof, walls, floor, then mudsills. Boards in a grooved frame now say how they come apart.
+
 #### Changed
 - **License:** kumiki is now under the GNU General Public License, version 3, rather than MPL-2.0. Releases up to and
   including 0.9.21 stay under MPL-2.0.
@@ -19,6 +22,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Fixed
 - The diagonal keyed splice comes apart in the right order: the key leaves, the timbers slide by the stub tenon depth,
   then they part across their length, either of two ways.
+- Meshes no longer keep a paper-thin flap where two cuts meet, as on the kanawa scarf, the diagonal keyed splice and
+  the notched two-sided mortise and tenon.
 
 ### kigumi
 
@@ -35,6 +40,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Browser version: an agent's MCP setup keeps working after the page reloads, until the session's 24 hours are up
   or the page has been closed for an hour.
   Connecting is also retried when the network or the relay is briefly unavailable.
+- Deleting a project's starter `my_cute_frame.py` no longer empties the frame list for good.
 - An agent that asks for kumiki's source just after a project opens gets it, rather than an error about a missing file.
 - A frame built before its view had started listening could leave the view empty: what Kigumi sends a view is now held
   until the view says it is ready.
