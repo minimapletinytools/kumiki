@@ -7,9 +7,11 @@ import pytest
 from manifold3d import Manifold, Mesh64
 
 import patterns.basic_joints_patterns as basic_patterns
-from kumiki import solve_frame_assembly
+from kumiki import AssemblyStage, Board, solve_frame_assembly
 from kumiki.frame_decorators import module_patterns
 from kumiki.kigumi_at_home import RenderMode, _cut_timber_to_trimesh
+from patterns.board.board_joints_patterns import example_board_in_grooved_frame
+from patterns.structures.oscarshed import create_oscarshed
 
 # The joints that take two moves, and the wedged half dovetails, whose one move is sloped.
 PATHS = [
@@ -33,6 +35,11 @@ def _solid(cut_timber) -> Manifold:
     mesh = _cut_timber_to_trimesh(cut_timber, RenderMode.FULL_CUTS)
     return Manifold(Mesh64(vert_properties=np.array(mesh.vertices, dtype=np.float64, order="C"),
                            tri_verts=np.array(mesh.faces, dtype=np.uint64, order="C")))
+
+
+def _middle(timber) -> np.ndarray:
+    middle = timber.get_bottom_position_global() + timber.get_length_direction_global() * timber.length / 2
+    return np.array(middle, dtype=float).ravel()
 
 
 @pytest.mark.parametrize("path", PATHS)
@@ -126,3 +133,26 @@ def test_an_exact_slide_shared_between_two_timbers_is_exact_for_both():
     timbers = {cut.timber.ticket.kumiki_id for cut in frame.cut_timbers}
     scarf_slide = [move for move in solution.steps[1].movements if move.member_key in timbers]
     assert len(scarf_slide) == 2 and all(move.exact for move in scarf_slide)
+
+
+def test_grooved_frame_comes_off_its_boards():
+    frame = example_board_in_grooved_frame()
+    boards = [cut.timber for cut in frame.cut_timbers if isinstance(cut.timber, Board)]
+    rails = [cut.timber for cut in frame.cut_timbers if not isinstance(cut.timber, Board)]
+    frame = frame.with_assembly_beta([AssemblyStage("frame", members=rails), AssemblyStage("boards", members=boards)])
+    solution = solve_frame_assembly(frame)
+    assert solution is not None and not solution.problems and not solution.warnings
+    centre = sum((_middle(board) for board in boards), np.zeros(3)) / len(boards)
+    assert len(rails) == 4
+    moves = {move.member_key: move for step in solution.steps if step.name == "frame" for move in step.movements}
+    for rail in rails:
+        move = moves[rail.ticket.kumiki_id]
+        assert np.dot(np.array(move.direction, dtype=float).ravel(), _middle(rail) - centre) > 0
+
+
+def test_oscars_shed_comes_apart():
+    solution = solve_frame_assembly(create_oscarshed())
+    assert solution is not None and not solution.problems
+    names = [stage.name for stage in solution.stages]
+    assert names[:3] == ["rafters", "top plates", "posts and wall boards"]
+    assert names[-3:] == ["floor boards", "joists", "mudsills"]
