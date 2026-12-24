@@ -766,7 +766,7 @@
             "points": [
               "Identifies identical timbers, rotated/flipped equivalents, and handed mirror reflections automatically",
               "Lets you produce one clean shop drawing per distinct timber type with an exact piece count",
-              "create_cut_list lists the rough stock to buy or mill, grouped by size, with lengths that include every tenon"
+              "create_rough_cut_list lists the rough stock to buy or mill, grouped by size, with lengths that include every tenon"
             ]
           }
         ],
@@ -781,7 +781,7 @@
           },
           {
             "question": "Can Kumiki generate a cut list?",
-            "answer": "Yes. create_cut_list(frame) lists the rough stock a design needs: thickness, width, length, quantity and material, with pieces of the same size together. format_cut_list writes it as a table in inches or millimetres."
+            "answer": "Yes. create_rough_cut_list(frame) lists the rough stock a design needs: thickness, width, length, quantity and material, with pieces of the same size together. format_cut_list writes it as a table in inches or millimetres."
           },
           {
             "question": "How does Kumiki handle left-hand and right-hand mirrored timbers?",

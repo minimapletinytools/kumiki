@@ -1,4 +1,4 @@
-"""create_cut_list: the rough stock a frame needs."""
+"""create_rough_cut_list: the rough stock a frame needs."""
 
 import pytest
 
@@ -15,20 +15,20 @@ def _frame(*timbers):
 
 
 def test_same_size_pieces_are_listed_together_whichever_way_they_are_turned():
-    items = create_cut_list(_frame(
+    cut_list = create_rough_cut_list(_frame(
         _timber(feet(3), (inches(4), inches(6)), path="a"),
         _timber(feet(8), (inches(4), inches(6)), path="long", at=(1, 0, 0)),
         _timber(feet(3), (inches(6), inches(4)), TimberFace.RIGHT, path="b", at=(2, 0, 0)),
     ))
-    assert [(item.quantity, item.names) for item in items] == [(1, ("long",)), (2, ("a", "b"))]
-    assert (items[1].thickness, items[1].width, items[1].length) == pytest.approx((inches(4), inches(6), feet(3)))
+    assert [(item.quantity, item.names) for item in cut_list] == [(1, ("long",)), (2, ("a", "b"))]
+    assert (cut_list.items[1].thickness, cut_list.items[1].width, cut_list.items[1].length) == pytest.approx((inches(4), inches(6), feet(3)))
 
 
 def test_materials_are_listed_apart():
     size = (inches(4), inches(4))
-    items = create_cut_list(_frame(_timber(1, size, path="a", material="white_oak"),
+    cut_list = create_rough_cut_list(_frame(_timber(1, size, path="a", material="white_oak"),
                                    _timber(1, size, path="b", material="pine", at=(1, 0, 0))))
-    assert [item.material for item in items] == ["white_oak", "pine"]
+    assert [item.material for item in cut_list] == ["white_oak", "pine"]
 
 
 def test_length_includes_the_tenon():
@@ -39,7 +39,7 @@ def test_length_includes_the_tenon():
         ButtJointTimberArrangement(butt_timber=beam, receiving_timber=post, butt_timber_end=TimberEnd.BOTTOM,
                                    front_face_on_butt_timber=TimberLongFace.FRONT),
         tenon_size=create_v2(inches(2), inches(2)), tenon_length=inches(3), mortise_depth=inches(3))
-    lengths = {item.names: item.length for item in create_cut_list(Frame.from_joints([joint]))}
+    lengths = {item.names: item.length for item in create_rough_cut_list(Frame.from_joints([joint]))}
     assert lengths[("beam",)] == pytest.approx(feet(2) + inches(3))
     assert lengths[("post",)] == pytest.approx(feet(3))
 
@@ -50,14 +50,14 @@ def test_an_angled_end_is_measured_to_its_long_point():
     second = _timber(feet(2), size, TimberFace.BACK, path="second")
     joint = cut_basic_plain_miter_joint(CornerJointTimberArrangement(
         timber1=first, timber2=second, timber1_end=TimberEnd.BOTTOM, timber2_end=TimberEnd.BOTTOM))
-    for item in create_cut_list(Frame.from_joints([joint])):
+    for item in create_rough_cut_list(Frame.from_joints([joint])):
         assert item.length == pytest.approx(feet(2) + inches(2))
 
 
 def test_format_cut_list():
-    items = create_cut_list(_frame(_timber(feet(3), (inches(4), inches(6)), path="a"),
+    cut_list = create_rough_cut_list(_frame(_timber(feet(3), (inches(4), inches(6)), path="a"),
                                    _timber(feet(3), (inches(4), inches(6)), path="b", at=(1, 0, 0))))
-    assert format_cut_list(items, '"').splitlines() == [
+    assert format_cut_list(cut_list, '"').splitlines() == [
         "Qty  Thickness  Width  Length  Pieces",
         '2    4"         6"     36"     a, b',
     ]
