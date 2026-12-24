@@ -209,3 +209,63 @@ def test_joint_center_moves_the_joint_in():
     assert in1(-back - D / 2, *on_leg) and not in2(-back - D / 2, *on_leg)
     assert not in1(-back / 2, *on_leg)
     assert in2(-back / 2, *on_leg)
+
+
+@pytest.mark.parametrize("timber1_end", [TimberEnd.TOP, TimberEnd.BOTTOM])
+def test_key_leaves_then_timbers_slide_tenon_depth_then_part_either_of_two_ways(timber1_end):
+    """Each step clears, and the timbers cannot part across their length before the slide is done."""
+    import numpy as np
+    from manifold3d import Manifold, Mesh64
+    from kumiki.assembly import StatedAssembly
+    from kumiki.csg.triangles import triangulate_cutcsg
+    from kumiki.blueprint import _cut_timber_to_trimesh
+
+    def solid(mesh):
+        return Manifold(Mesh64(vert_properties=np.array(mesh.vertices, dtype=np.float64, order="C"),
+                               tri_verts=np.array(mesh.faces, dtype=np.uint64, order="C")))
+
+    def vector(v):
+        return np.array(v, dtype=float).ravel()
+
+    timber1, timber2, joint = _cut(timber1_end)
+    solution = solve_frame_assembly(Frame.from_joints([joint]).with_assembly_beta())
+    assert solution is not None and not solution.problems
+
+    assembly = joint.assembly
+    assert isinstance(assembly, StatedAssembly)
+    to_global = np.array(timber1.transform.orientation.matrix, dtype=float).reshape(3, 3)
+
+    def travel(step):
+        return to_global @ vector(step.motion.axis_direction) * float(step.motion.slide)
+
+    (key_out,) = assembly.states[assembly.start_state]
+    (slide,) = assembly.states[key_out.to]
+    ways = assembly.states[slide.to]
+    assert key_out.mover == "key" and key_out.leaves
+    assert slide.mover == timber2.ticket.path and not slide.leaves
+    assert travel(slide) == pytest.approx(vector(timber1.get_face_direction_global(timber1_end)) * float(D))
+    assert len(ways) == 2 and all(step.leaves for step in ways)
+    outward = [vector(timber1.get_face_direction_global(face)) for face in (TimberLongFace.FRONT, TimberLongFace.LEFT)]
+    for step, out in zip(ways, outward):
+        assert vector(to_global @ vector(step.motion.axis_direction)) == pytest.approx(-out)
+
+    still, goes = [solid(_cut_timber_to_trimesh(CutTimber.from_joints(t, [joint]))) for t in (timber1, timber2)]
+    key = joint.jointAccessories["key"]
+    assert isinstance(key, CSGAccessory)
+    key_mesh = triangulate_cutcsg(key.positive_csg).mesh.copy()
+    matrix = np.eye(4)
+    matrix[:3, :3] = np.array(key.transform.orientation.matrix, dtype=float).reshape(3, 3)
+    matrix[:3, 3] = vector(key.transform.position)
+    key_solid = solid(key_mesh.apply_transform(matrix))
+
+    def overlap(a, b, by):
+        return max(abs((a ^ b.translate(list(by * beat / 12))).volume()) for beat in range(13))
+
+    sliver = 100e-9
+    assert overlap(still + goes, key_solid, travel(key_out)) < sliver
+    assert overlap(still, goes, travel(slide)) < sliver
+    # The key locks the slide.
+    assert overlap(key_solid, goes, travel(slide)) > sliver
+    for step in ways:
+        assert overlap(still, goes.translate(list(travel(slide) * 0.9)), travel(step)) > sliver
+        assert overlap(still, goes.translate(list(travel(slide))), travel(step)) < sliver

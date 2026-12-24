@@ -16,6 +16,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   including 0.9.21 stay under MPL-2.0.
 - Every pull request now needs a signed [Contributor License Agreement](CLA.md), not only those that change kigumi.
 
+#### Fixed
+- The diagonal keyed splice comes apart in the right order: the key leaves, the timbers slide by the stub tenon depth,
+  then they part across their length, either of two ways.
+
 ### kigumi
 
 #### Added
