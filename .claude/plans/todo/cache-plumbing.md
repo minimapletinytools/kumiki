@@ -1,7 +1,8 @@
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Caches with owners: no more global memos
 
-Status (2026-10-21): only face carriers done (they are no longer cached; see "Left to do"). Steps 1-6
+Status (2026-12-24): the pick context (step 5) and declared features are done, both on `Analysis`: see
+"Done since". Before that, only face carriers were (they are no longer cached; see "Left to do"). Steps 1-6
 were implemented on branch `cache-plumbing` (closed PR #146) and set aside; step 1 as written was dropped.
 
 ## The problem
@@ -89,6 +90,15 @@ Each step on its own, checked the same way: the full tests, the drawings of
 - **Lifetime**: today a cached result outlives a solve; owned caches die with their owner. A
   generator that rebuilds its `DrawingSolve` per drawing loses cross-drawing reuse, so check the
   cat corner cot's per-member solves don't get slower.
+
+## Done since: declared features and the pick context
+
+- **Declared features** and where they lie are kept in the frame's `Analysis` and read through
+  `cutcsg.declared_features` and `locate_feature`. Only picking passes one. `get_declared_features()`
+  itself keeps nothing, so the objection below (every caller having to carry a cache) doesn't apply.
+- **The pick context** is `Analysis.for_one_pick()`: the same `Analysis`, plus the pick's point tests.
+  Only `Difference`, `SolidUnion` and `Intersection` take it; `cutcsg.holds_point`, `on_boundary` and
+  `outward_normal(s)` ask any node. `point_tests_memo` is left doing nothing, for Kigumi 0.9.23 and older.
 
 ## Left to do: convex hull and declared features
 

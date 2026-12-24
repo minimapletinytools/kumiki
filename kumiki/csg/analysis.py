@@ -13,11 +13,13 @@ A function given no Analysis works out what it needs each time it is asked.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Callable, Dict, Generic, Hashable, List, Sequence, Tuple, TypeVar
+import copy
+from typing import (TYPE_CHECKING, Any, Callable, Dict, Generic, Hashable, List, Optional, Sequence, Tuple,
+                    TypeVar)
 
 if TYPE_CHECKING:
     from ..timber import CutTimber, _TimberIndex
-    from .cutcsg import CutCSG, OwnedFeatureHit
+    from .cutcsg import CSGFeature, CutCSG, LocatedFeatureGeometry, OwnedFeatureHit
     from .edges_on_csg import ConvexHull
     from .feature_extent import FeatureExtents
 
@@ -59,6 +61,10 @@ class Analysis:
     def __init__(self) -> None:
         #: A CSG node's convex hull: `edges_on_csg.convex_hull`.
         self.convex_hulls: Kept[CutCSG, ConvexHull] = Kept()
+        #: The features a CSG node declares, also by FeatureSource: `cutcsg.declared_features`.
+        self.declared_features: Kept[CutCSG, List[CSGFeature]] = Kept()
+        #: Where each feature a node declares lies, by node, then feature: `cutcsg.locate_feature`.
+        self.located_features: Kept[CutCSG, Kept[CSGFeature, Optional[LocatedFeatureGeometry]]] = Kept()
         #: Every node under a CSG root: `feature_paths.node_positions`.
         self.node_positions: Kept[CutCSG, Dict[int, Tuple[int, int, List[str]]]] = Kept()
         #: The features declared under a CSG root: `feature_paths.features_by_name`.
@@ -71,3 +77,16 @@ class Analysis:
         self.timber_indexes: Kept[Sequence[CutTimber], _TimberIndex] = Kept()
         #: Where a cut timber's finished piece starts and ends, also by stock length: `cut_extent`.
         self.cut_extents: Kept[CutTimber, Tuple[float, float]] = Kept()
+        #: Point tests on CSG nodes, only in an Analysis from `for_one_pick`: `cutcsg.holds_point`, ...
+        self.point_tests: Optional[Dict[Tuple, Tuple[CutCSG, Any]]] = None
+        #: The Analysis a kept object may hold on to: this one, or the one `for_one_pick` was called on.
+        self.lasting: Analysis = self
+
+    def for_one_pick(self) -> Analysis:
+        """Return an Analysis sharing everything kept here that keeps point tests too.
+
+        Drop it once the pick is done: it grows with every point asked about.
+        """
+        one = copy.copy(self)
+        one.point_tests = {}
+        return one

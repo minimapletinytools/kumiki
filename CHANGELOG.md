@@ -18,6 +18,7 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - **License:** kumiki is now under the GNU General Public License, version 3, rather than MPL-2.0. Releases up to and
   including 0.9.21 stay under MPL-2.0.
 - Every pull request now needs a signed [Contributor License Agreement](CLA.md), not only those that change kigumi.
+- Picking a feature is faster: a drawing's click takes about a third less time.
 
 #### Fixed
 - The diagonal keyed splice comes apart in the right order: the key leaves, the timbers slide by the stub tenon depth,

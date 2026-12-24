@@ -757,6 +757,8 @@ def _closed_spans(
     readings and checks each disputed stretch with is_point_on_boundary, at the middle of each piece
     between where the line enters or leaves any solid of the tree.
     """
+    from .cutcsg import on_boundary
+
     direction = unit_vector(line.direction)
     origin = line.point
 
@@ -776,7 +778,7 @@ def _closed_spans(
         ends = [low, *sorted(station for station in stations if low < station < high), high]
         for start, stop in zip(ends, ends[1:]):
             middle = origin + direction * scalar((start + stop) / 2.0)
-            if not csg.is_point_on_boundary(middle, eps=scalar(_VERIFY_EPS)):
+            if not on_boundary(csg, middle, scalar(_VERIFY_EPS), analysis):
                 gone.append((start, stop))
     return _subtracted_spans(permissive, gone)
 
