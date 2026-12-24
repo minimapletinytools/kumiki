@@ -13,19 +13,21 @@ const { KIGUMI_SKILLS, listDocs, listSkills } = require('./kumiki-docs');
 
 const MAX_LISTED = 500;
 const MAX_MATCHES = 100;
+const NOT_FOUND = 'kumiki isn\'t found yet: open a project whose .venv has kumiki.';
 
 const text = (value) => [{ type: 'text', text: value }];
 
 /**
  * The tool over `docs()`, kumiki's docs folder, `source()`, its package folder, `examples()`, its
  * example frames' folder (each null until found), and `skills()`, Kigumi's own skills' folder.
+ * `looked()` resolves once kumiki has been looked for; the tool waits for it.
  * Paths are docs/..., kumiki/..., examples/... and kigumi-skills/...
  */
-function kumikiSourceTool({ docs = () => null, source, examples, skills = () => KIGUMI_SKILLS }) {
+function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, examples, skills = () => KIGUMI_SKILLS }) {
     function roots() {
         const real = (folder) => (folder && fs.existsSync(folder) ? fs.realpathSync(folder) : null);
         const [docsFolder, kumiki, frames, own] = [real(docs()), real(source()), real(examples()), real(skills())];
-        if (!docsFolder && !kumiki) throw new Error('kumiki isn\'t found yet: open a project whose .venv has kumiki.');
+        if (!docsFolder && !kumiki) throw new Error(NOT_FOUND);
         const root = (name, folder, kind) => ({ name, folder, kind, files: createProjectFiles({ root: () => folder }),
             // An installed kumiki keeps its docs and examples inside it: they're listed in their own sections only.
             skip: name === 'kumiki' ? [docsFolder, frames].filter((one) => one && one.startsWith(folder + path.sep))
@@ -50,6 +52,7 @@ function kumikiSourceTool({ docs = () => null, source, examples, skills = () => 
         }
         const [head, ...rest] = name.split('/');
         const root = named(head);
+        if (!root && (head === 'kumiki' || /^kumiki\./.test(head))) throw new Error(NOT_FOUND);
         // A doc by its name alone, with or without .md: api_cheat_sheet.
         if (root && root.name === 'docs' && rest.length === 1 && !rest[0].endsWith('.md')) return { root, inner: `${rest[0]}.md` };
         if (root) return { root, inner: rest.join('/') };
@@ -65,6 +68,13 @@ function kumikiSourceTool({ docs = () => null, source, examples, skills = () => 
         } catch (_error) {
             throw new Error(`${wanted} is outside kumiki's docs, source and examples.`);
         }
+    }
+
+    /** The absolute path of `inner` in `root`; throws if there is nothing there. */
+    function existing(root, inner, wanted) {
+        const target = inside(root, inner, wanted);
+        if (!fs.existsSync(target)) throw new Error(`${wanted} isn't in kumiki's docs, source or examples. List them with no path.`);
+        return target;
     }
 
     const shown = (root, relative) => `${root.name}/${relative.split(path.sep).join('/')}`;
@@ -113,9 +123,10 @@ function kumikiSourceTool({ docs = () => null, source, examples, skills = () => 
         },
         effect: 'read',
         run: async ({ path: wanted, offset, limit, search, ignore_case: ignoreCase }) => {
+            await looked();
             if (search) {
                 const targets = wanted ? [locate(wanted)] : roots().map((root) => ({ root, inner: '' }));
-                for (const { root, inner } of targets) inside(root, inner, wanted);
+                for (const { root, inner } of targets) existing(root, inner, wanted);
                 const matches = [];
                 for (const { root, inner } of targets) {
                     const found = await root.files.search(search, { folder: inner || undefined, nameGlob: root.kind,
@@ -132,8 +143,7 @@ function kumikiSourceTool({ docs = () => null, source, examples, skills = () => 
             }
             if (!wanted) return text(await listing(roots().map((root) => ({ root, inner: '' }))));
             const { root, inner } = locate(wanted);
-            const target = inside(root, inner, wanted);
-            if (!fs.existsSync(target)) throw new Error(`${wanted} isn't in kumiki's docs, source or examples. List them with no path.`);
+            const target = existing(root, inner, wanted);
             if (fs.statSync(target).isDirectory()) return text(await listing([{ root, inner }], wanted));
             const content = await root.files.read(target);
             return text(`${shown(root, path.relative(root.folder, target))}\n${numberedLines(content, offset, limit)}`);
