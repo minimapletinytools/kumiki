@@ -11,6 +11,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Added
+- Oscar's shed comes apart: roof, walls, floor, then mudsills. Boards in a grooved frame now say how they come apart.
+
 #### Changed
 - **License:** kumiki is now under the GNU General Public License, version 3, rather than MPL-2.0. Releases up to and
   including 0.9.21 stay under MPL-2.0.
