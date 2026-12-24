@@ -5,7 +5,8 @@ Run it in a clean environment holding one kumiki, e.g.
 It opens every pattern file that kumiki ships through kigumi/runner.py and fails on anything the runner
 reports as an error.
 
-`kumiki_compat.py versions` prints, as JSON, the published kumikis this kigumi accepts.
+`kumiki_compat.py versions` prints, as JSON, the published kumikis this kigumi accepts; with `--ends`,
+only the oldest and the newest.
 """
 
 import json
@@ -63,8 +64,9 @@ def check_pattern(path):
 
 
 def main():
-    if sys.argv[1:] == ["versions"]:
-        print(json.dumps(accepted_versions()))
+    if sys.argv[1:2] == ["versions"]:
+        found = accepted_versions()
+        print(json.dumps(sorted({found[0], found[-1]}, key=_parse) if found and "--ends" in sys.argv else found))
         return
     import kumiki
     patterns = Path(kumiki.__file__).parent / "patterns"

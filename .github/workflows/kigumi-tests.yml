@@ -1,9 +1,11 @@
 name: Kigumi Tests
 
-# The unit tests on every change, and the integration suites on each host (kigumi/test/integration.js):
-# on a pull request the core suites and those whose feature it changes (--changed), on a push to main
-# or a manual run every one.
+# On a pull request or a push to main: the unit tests, the integration suites (kigumi/test/integration.js)
+# that are core or whose feature changed (--changed), and the oldest and newest kumikis.
+# Every night, or run by hand: every suite and every kumiki.
 on:
+  schedule:
+    - cron: '23 9 * * *'
   push:
     branches:
       - main
@@ -65,7 +67,8 @@ jobs:
       - name: Run unit tests
         run: xvfb-run -a npm run test:unit
 
-  # The kumikis this kigumi accepts (kumikiMinimum up, from PyPI) and the checkout's own.
+  # The kumikis this kigumi accepts (kumikiMinimum up, from PyPI) and the checkout's own; on a change,
+  # only the oldest and newest of those from PyPI.
   kumiki-versions:
     runs-on: ubuntu-latest
     outputs:
@@ -73,7 +76,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: list
-        run: echo "kumikis=$(python3 kigumi/test/kumiki_compat.py versions | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin) + ["checkout"]))')" >> "$GITHUB_OUTPUT"
+        run: echo "kumikis=$(python3 kigumi/test/kumiki_compat.py versions ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && '--ends' || '' }} | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin) + ["checkout"]))')" >> "$GITHUB_OUTPUT"
 
   # Every bundled pattern through runner.py, with only kumiki's own dependencies, as a user has
   # (the dev environment's extras hid kumiki 0.9.10's need for scipy).
@@ -116,7 +119,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          # The base branch too, to see what a pull request changes.
+          # The history too, to see what a pull request or a push changes.
           fetch-depth: 0
 
       - name: Set up uv
@@ -170,8 +173,10 @@ jobs:
 
       # No GPU here: the views draw with SwiftShader.
       - name: Run the ${{ matrix.host }} integration suites
-        run: xvfb-run -a npm run test:int -- ${{ matrix.host }} ${{ github.event_name == 'pull_request' && format('--changed origin/{0}', github.base_ref) || '' }}
+        run: xvfb-run -a npm run test:int -- ${{ matrix.host }} ${SINCE:+--changed "$SINCE"}
         env:
+          # Empty at night or by hand: every suite.
+          SINCE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
           KIGUMI_SOFTWARE_GL: '1'
           KIGUMI_TEST_ARTIFACTS: ${{ github.workspace }}/kigumi/.artifacts/app
 
