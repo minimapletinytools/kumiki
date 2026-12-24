@@ -8,10 +8,11 @@
  *   npm run test:int -- app:drawings vscode:parameters
  *   npm run test:int -- app               every suite of one host
  *   npm run test:int -- all               all but those needing another checkout, which run only
- *                                         when named (web:mcp); CI runs this on pushes to main
+ *                                         when named (web:mcp); CI runs this every night
  *   npm run test:int -- app --changed origin/main
  *                                         of those, only the core suites and those whose `paths`
  *                                         changed since origin/main; CI runs this on pull requests
+ *                                         and pushes to main
  */
 const fs = require('fs');
 const os = require('os');
@@ -72,7 +73,7 @@ const SUITES = [
     { name: 'app:crash-recovery', seconds: 5, covers: 'crash recovery', paths: [...SHELL, 'kigumi/runner-session.js'] },
     { name: 'vscode:smoke', core: true, seconds: 2, covers: 'extension activates' },
     { name: 'vscode:initial-state', core: true, seconds: 10, covers: 'explorer, view a frame (VS Code)' },
-    { name: 'vscode:automation', seconds: 4, covers: 'automation commands', paths: ['kigumi/kigumi-app.js', 'kigumi/extension.js'] },
+    { name: 'vscode:automation', core: true, seconds: 4, covers: 'automation commands' },
     { name: 'vscode:assembly', seconds: 2, covers: 'assembly timeline', paths: [
         'kigumi/webview/assembly-timeline.js', 'kigumi/webview/viewer-assembly.js', 'kumiki/assembly.py'] },
     { name: 'vscode:fixture-switching', seconds: 7, covers: 'several views, explorer grouping, patterns', paths: [
