@@ -252,4 +252,4 @@ def extents_of(root: CutCSG, timber: 'PerfectTimberWithin', analysis: Optional[A
     """Return the FeatureExtents of a cut timber's tree: one for an analysis, a new one without."""
     if analysis is None:
         return FeatureExtents(root, timber, None)
-    return analysis.feature_extents.get(root, lambda: FeatureExtents(root, timber, analysis))
+    return analysis.feature_extents.get(root, lambda: FeatureExtents(root, timber, analysis.lasting))

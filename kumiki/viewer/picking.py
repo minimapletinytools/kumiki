@@ -46,14 +46,20 @@ def to_v3(pt) -> 'V3':
     return Float3.of(pt).v3()
 
 
-def csg_contains_point(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4) -> bool:
+def csg_contains_point(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4,
+                       analysis: Optional[Analysis] = None) -> bool:
     """Return whether timber-local `local_pt` is inside `csg`, within `eps`."""
-    return csg.contains_point(to_v3(local_pt), eps)
+    from kumiki.csg.cutcsg import holds_point
+
+    return holds_point(csg, to_v3(local_pt), eps, analysis)
 
 
-def csg_point_on_boundary(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4) -> bool:
+def csg_point_on_boundary(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4,
+                          analysis: Optional[Analysis] = None) -> bool:
     """Return whether timber-local `local_pt` is on the boundary of `csg`, within `eps`."""
-    return csg.is_point_on_boundary(to_v3(local_pt), eps)
+    from kumiki.csg.cutcsg import on_boundary
+
+    return on_boundary(csg, to_v3(local_pt), eps, analysis)
 
 
 # Timber-local outward directions, used to name an unnamed face by whichever of
@@ -76,22 +82,21 @@ def nearest_timber_local_face_name(normal: Any) -> str:
     return best_name
 
 
-def feature_at(csg: 'CutCSG', point: Any, eps: float) -> Optional['CSGFeature']:
+def feature_at(csg: 'CutCSG', point: Any, eps: float, analysis: Optional[Analysis] = None) -> Optional['CSGFeature']:
     """Return the best real feature at a point: a face over an edge or corner, an authored one over a default.
 
     Non-real features (e.g. a centerplane) are skipped: this names the surface.
     """
-    from kumiki.csg.cutcsg import CSGFeatureType, FeatureSource, FeatureTestTolerances
+    from kumiki.csg.cutcsg import CSGFeatureType, FeatureSource, FeatureTestTolerances, declared_features
 
-    hits = [hit for hit in csg.find_all_features(point, FeatureTestTolerances(face=eps)) if hit.feature.real]
+    hits = [hit for hit in csg.find_all_features(point, FeatureTestTolerances(face=eps), analysis) if hit.feature.real]
     hits = [hit for hit in hits if hit.feature.feature_type() is CSGFeatureType.FACE] or hits
     if not hits:
         return None
-    # By name: authored features are rebuilt on each call, and names are unique
-    # within a primitive.
+    # By name: names are unique within a primitive.
     authored = {
         feature.name
-        for feature in csg.get_declared_features(FeatureSource.OVERRIDES)
+        for feature in declared_features(csg, analysis, FeatureSource.OVERRIDES)
     }
     for hit in hits:
         if not hit.feature.is_derived() and hit.feature.name in authored:
@@ -99,7 +104,8 @@ def feature_at(csg: 'CutCSG', point: Any, eps: float) -> Optional['CSGFeature']:
     return hits[0].feature
 
 
-def describe_leaf_csg(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4) -> str:
+def describe_leaf_csg(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4,
+                      analysis: Optional[Analysis] = None) -> str:
     """Return a label for the part of primitive `csg` at `local_pt`.
 
     An authored feature's name, else the primitive's default name; failing those, a fallback (with a
@@ -111,7 +117,7 @@ def describe_leaf_csg(csg: 'CutCSG', local_pt: Float3, eps: float = 1e-4) -> str
     point = to_v3(local_pt)
 
     # `eps` is the face tolerance; edges and points keep their wider defaults.
-    feature = feature_at(csg, point, eps)
+    feature = feature_at(csg, point, eps, analysis)
     if feature is not None:
         return feature.name
 
@@ -212,7 +218,7 @@ def features_at_point(
 
     resolved = tolerances or FeatureTestTolerances(face=eps)
     if local_ray is None or Float3.of(local_ray[1]).unit() is None:
-        return _only_creases(root, root.find_all_features(to_v3(local_pt), resolved), local_pt, analysis=analysis)
+        return _only_creases(root, root.find_all_features(to_v3(local_pt), resolved, analysis), local_pt, analysis=analysis)
     return [candidate.hit for candidate in features_near_ray(root, Float3.of(local_pt), resolved, local_ray,
                                                              analysis=analysis)]
 
@@ -244,10 +250,10 @@ def features_near_ray(
                      point=float(tolerances.point or tolerances.edge) * SLANT_REACH)
     hits: List['OwnedFeatureHit'] = []
     if local_pt is not None:
-        gathered = _only_creases(root, root.find_all_features(local_pt.v3(), gather), local_pt, analysis=analysis)
-        hits = [hit for hit in gathered if _within_slack(hit, origin, direction, tolerances)]
+        gathered = _only_creases(root, root.find_all_features(local_pt.v3(), gather, analysis), local_pt, analysis=analysis)
+        hits = [hit for hit in gathered if _within_slack(hit, origin, direction, tolerances, analysis)]
         known = {_hit_key(hit) for hit in hits}
-        hits += [hit for hit in _reference_planes_near(root, local_pt, origin, direction, float(tolerances.edge))
+        hits += [hit for hit in _reference_planes_near(root, local_pt, origin, direction, float(tolerances.edge), analysis)
                  if _hit_key(hit) not in known]
     at_surface = {_hit_key(hit) for hit in hits}
     hits += [hit for hit in non_real_features_along_ray(root, local_ray, tolerances, timber, analysis=analysis)
@@ -255,7 +261,7 @@ def features_near_ray(
 
     candidates = []
     for hit in _sort_feature_hits(hits):
-        place = _nearest_on(hit, origin, direction)
+        place = _nearest_on(hit, origin, direction, analysis)
         if place is not None and not _on_surface_at(hit, root, place, float(tolerances.face), analysis):
             continue
         if place is None:
@@ -263,7 +269,7 @@ def features_near_ray(
                      else _place_off_surface(hit, root, timber, origin, direction, analysis=analysis))
         depth = _along_ray(origin, direction, place) if place is not None else math.inf
         candidates.append(PointerCandidate(hit, place, depth, 0.0,
-                                           pointer_score(hit, place, origin, direction, tolerances)))
+                                           pointer_score(hit, place, origin, direction, tolerances, analysis)))
     return sorted(candidates, key=pick_order)
 
 
@@ -272,15 +278,15 @@ def _on_surface_at(hit: 'OwnedFeatureHit', root: 'CutCSG', place: Float3, eps: f
 
     An edge is located as an endless line, and a cut's own edges run on through the air it removed.
     """
-    from kumiki.csg.cutcsg import CSGFeatureType
     from kumiki.csg.edges_on_csg import is_crease_at
+    from kumiki.geometry import Line
 
     if not hit.feature.real:
         return True
-    if not csg_point_on_boundary(root, place, eps):
+    if not csg_point_on_boundary(root, place, eps, analysis):
         return False
-    return (hit.feature.feature_type() is not CSGFeatureType.EDGE
-            or is_crease_at(hit.feature.locate_simple_unbounded(hit.owner), root, place.v3(), analysis=analysis))
+    line = hit.locate_simple_unbounded(analysis)
+    return not isinstance(line, Line) or is_crease_at(line, root, place.v3(), analysis=analysis)
 
 
 def _place_off_surface(hit: 'OwnedFeatureHit', root: 'CutCSG', timber: Optional['PerfectTimberWithin'],
@@ -300,11 +306,11 @@ SLANT_REACH = 3.0
 
 
 def _within_slack(hit: 'OwnedFeatureHit', origin: Float3, direction: Float3,
-                  tolerances: 'FeatureTestTolerances') -> bool:
+                  tolerances: 'FeatureTestTolerances', analysis: Optional[Analysis] = None) -> bool:
     """Return whether an edge or corner comes within its slack of the ray; other hits, and a line along the ray, pass."""
     from kumiki.csg.cutcsg import CSGFeatureType
 
-    exact = _nearest_on(hit, origin, direction)
+    exact = _nearest_on(hit, origin, direction, analysis)
     if exact is None:
         return True
     offset = exact - origin
@@ -314,12 +320,12 @@ def _within_slack(hit: 'OwnedFeatureHit', origin: Float3, direction: Float3,
 
 
 def _reference_planes_near(root: 'CutCSG', point: Float3, origin: Float3, direction: Float3,
-                           tolerance: float) -> List['OwnedFeatureHit']:
+                           tolerance: float, analysis: Optional[Analysis] = None) -> List['OwnedFeatureHit']:
     """Return the non-real planes in `root` whose line across the face at `point` comes within `tolerance` of the ray."""
-    from kumiki.csg.cutcsg import OwnedFeatureHit, csg_children
+    from kumiki.csg.cutcsg import OwnedFeatureHit, csg_children, declared_features, locate_feature, outward_normal
     from kumiki.geometry import Plane
 
-    facing = root.get_outward_normal(point.v3())
+    facing = outward_normal(root, point.v3(), analysis=analysis)
     surface = Float3.of(facing).unit() if facing is not None else None
     found: List['OwnedFeatureHit'] = []
 
@@ -348,10 +354,10 @@ def _reference_planes_near(root: 'CutCSG', point: Float3, origin: Float3, direct
         return math.sqrt(across.dot(across)) <= tolerance
 
     def walk(node: 'CutCSG') -> None:
-        for feature in node.get_declared_features():
+        for feature in declared_features(node, analysis):
             if feature.real:
                 continue
-            plane = feature.locate_simple_unbounded(node)
+            plane = locate_feature(feature, node, analysis)
             if isinstance(plane, Plane) and near(plane):
                 found.append(OwnedFeatureHit(feature=feature, owner=node))
         for child in csg_children(node):
@@ -373,7 +379,7 @@ def _only_creases(root: 'CutCSG', hits: List['OwnedFeatureHit'], point: Any,
     def keep(hit: 'OwnedFeatureHit') -> bool:
         if not hit.feature.real or hit.feature.feature_type() is not CSGFeatureType.EDGE:
             return True
-        line = hit.feature.locate_simple_unbounded(hit.owner)
+        line = hit.locate_simple_unbounded(analysis)
         if not isinstance(line, Line):
             return True
         run = Float3.of(unit_vector(line.direction))
@@ -395,7 +401,7 @@ class PointerCandidate(NamedTuple):
 
 
 def pointer_score(hit: 'OwnedFeatureHit', place: Optional[Float3], origin: Float3, direction: Float3,
-                  tolerances: 'FeatureTestTolerances') -> float:
+                  tolerances: 'FeatureTestTolerances', analysis: Optional[Analysis] = None) -> float:
     """Return how near the pointer a feature is, across the view: lower is nearer.
 
     A line or point by its distance from the ray, a corner (or a line seen end-on) given half the edge
@@ -408,7 +414,7 @@ def pointer_score(hit: 'OwnedFeatureHit', place: Optional[Float3], origin: Float
     from kumiki.geometry import Plane, Point
 
     slack = float(tolerances.edge)
-    located = hit.feature.locate_simple_unbounded(hit.owner)
+    located = hit.locate_simple_unbounded(analysis)
 
     def across(point: Float3) -> float:
         offset = point - origin
@@ -463,7 +469,7 @@ def candidates_under_pointer(
     local_pt = Float3.of(local_pt) if local_pt is not None else None
     direction = Float3.of(local_ray[1]).unit()
     if direction is None:
-        hits = _only_creases(root, root.find_all_features(local_pt.v3(), tolerances), local_pt,
+        hits = _only_creases(root, root.find_all_features(local_pt.v3(), tolerances, analysis), local_pt,
                              analysis=analysis) if local_pt else []
         return [PointerCandidate(hit, local_pt, 0.0, 0.0) for hit in hits]
     found = {_hit_key(candidate.hit): candidate
@@ -471,17 +477,19 @@ def candidates_under_pointer(
     separation = float(tolerances.edge)
     depths = {key: candidate.depth for key, candidate in found.items()}
     scores = {key: candidate.score for key, candidate in found.items()}
-    ordered = order_along_ray(measurable_in_view([candidate.hit for candidate in found.values()], direction, separation),
+    ordered = order_along_ray(measurable_in_view([candidate.hit for candidate in found.values()], direction, separation,
+                                                 analysis),
                               depths, separation, scores)
     groups = _depth_groups(ordered, depths, separation)
     return [found[_hit_key(hit)]._replace(group=groups[_hit_key(hit)]) for hit in ordered]
 
 
-def _nearest_on(hit: 'OwnedFeatureHit', origin: Float3, direction: Float3) -> Optional[Float3]:
+def _nearest_on(hit: 'OwnedFeatureHit', origin: Float3, direction: Float3,
+                analysis: Optional[Analysis] = None) -> Optional[Float3]:
     """Return the point of an edge's line or corner nearest the ray, or None for other hits."""
     from kumiki.geometry import Line, Point
 
-    located = hit.feature.locate_simple_unbounded(hit.owner)
+    located = hit.locate_simple_unbounded(analysis)
     if isinstance(located, Point):
         return Float3.of(located.position)
     if not isinstance(located, Line):
@@ -498,7 +506,7 @@ def _nearest_on(hit: 'OwnedFeatureHit', origin: Float3, direction: Float3) -> Op
 
 
 def measurable_in_view(
-    hits: List['OwnedFeatureHit'], direction: Float3, tolerance: float,
+    hits: List['OwnedFeatureHit'], direction: Float3, tolerance: float, analysis: Optional[Analysis] = None,
 ) -> List['OwnedFeatureHit']:
     """Return `hits` without the faces a drawing view can't use.
 
@@ -510,7 +518,7 @@ def measurable_in_view(
     from kumiki.geometry import Line, Plane
 
     look = direction.v3()
-    located = [(hit, hit.feature.locate_simple_unbounded(hit.owner)) for hit in hits]
+    located = [(hit, hit.locate_simple_unbounded(analysis)) for hit in hits]
     drawn_lines = [sheet_shape(line, look) for hit, line in located if isinstance(line, Line) and hit.feature.real]
     lines = [line for line in drawn_lines if isinstance(line, SheetLine)]
 
@@ -577,7 +585,7 @@ def non_real_features_along_ray(
 
     Bounded by each feature's own extent. With `timber` (a drawing view), planes seen edge-on too.
     """
-    from kumiki.csg.cutcsg import OwnedFeatureHit, csg_children
+    from kumiki.csg.cutcsg import OwnedFeatureHit, csg_children, declared_features, locate_feature
     from kumiki.geometry import Line, Plane
 
     origin, direction = Float3.of(local_ray[0]), Float3.of(local_ray[1]).unit()
@@ -589,7 +597,7 @@ def non_real_features_along_ray(
     def consider(feature: 'CSGFeature', owner: 'CutCSG') -> None:
         # A non-real POINT would want a point-to-ray distance; nothing declares
         # one yet, so there is nothing here to guess at.
-        located = feature.locate_simple_unbounded(owner)
+        located = locate_feature(feature, owner, analysis)
         if isinstance(located, Plane) and timber is not None:
             hit = OwnedFeatureHit(feature=feature, owner=owner)
             if _plane_on_ray(hit, root, timber, origin, direction, tolerance, analysis=analysis) is not None:
@@ -604,7 +612,7 @@ def non_real_features_along_ray(
             found.append(OwnedFeatureHit(feature=feature, owner=owner))
 
     def walk(node: 'CutCSG') -> None:
-        for feature in node.get_declared_features():
+        for feature in declared_features(node, analysis):
             if not feature.real:
                 consider(feature, node)
         for child in csg_children(node):
@@ -624,7 +632,7 @@ def _plane_on_ray(hit: 'OwnedFeatureHit', root: 'CutCSG', timber: 'PerfectTimber
     from kumiki.drawings.sheet_shape import SQUARE_TO_VIEW
     from kumiki.geometry import Plane
 
-    plane = hit.feature.locate_simple_unbounded(hit.owner)
+    plane = hit.locate_simple_unbounded(analysis)
     if not isinstance(plane, Plane):
         return None
     normal = Float3.of(plane.normal).unit()
@@ -698,15 +706,16 @@ def outward_normal_and_face(
     local_csg: 'CutCSG',
     local_pt: Float3,
     eps: float,
+    analysis: Optional[Analysis] = None,
 ) -> Tuple[Optional[Float3], Optional[str]]:
     """Return the outward normal at the pick and the nearest of the timber's six faces, in timber-local space.
 
     The normal is `target`'s, flipped if `target` is subtractive in `local_csg`. (None, None) if unknown.
     """
-    from kumiki.csg.cutcsg import CSGParity, walk_csg_with_parity
+    from kumiki.csg.cutcsg import CSGParity, outward_normal, walk_csg_with_parity
 
     point = to_v3(local_pt)
-    normal = target.get_outward_normal(point, eps)
+    normal = outward_normal(target, point, eps, analysis)
     if normal is None:
         return None, None
     # First occurrence: parity belongs to a position, and navigation hands back
@@ -732,6 +741,7 @@ def navigate_csg_one_level(
     current_path: List[str],
     eps: float = 1e-4,
     segments: Optional[Dict[int, str]] = None,
+    analysis: Optional[Analysis] = None,
 ) -> Tuple[List[str], Any, Optional[str]]:
     """Step one level into `node` toward the click.
 
@@ -749,38 +759,39 @@ def navigate_csg_one_level(
         if segment:
             return (current_path + [segment], child, None)
         if isinstance(child, (SolidUnion, Difference)):
-            return navigate_csg_one_level(child, local_pt, current_path, eps, segments)
-        return (current_path, child, describe_leaf_csg(child, local_pt, eps))
+            return navigate_csg_one_level(child, local_pt, current_path, eps, segments, analysis)
+        return (current_path, child, describe_leaf_csg(child, local_pt, eps, analysis))
 
     if isinstance(node, Difference):
         for sub in node.subtract:
-            if csg_point_on_boundary(sub, local_pt, eps):
+            if csg_point_on_boundary(sub, local_pt, eps, analysis):
                 return step(sub)
         # Point is on the base surface
         return step(node.base)
 
     if isinstance(node, SolidUnion):
         for ch in node.children:
-            if csg_point_on_boundary(ch, local_pt, eps):
+            if csg_point_on_boundary(ch, local_pt, eps, analysis):
                 return step(ch)
         # Couldn't match a specific child — report face of whole union
         return (current_path, node, "face")
 
     # Leaf primitive — report face
-    return (current_path, node, describe_leaf_csg(node, local_pt, eps))
+    return (current_path, node, describe_leaf_csg(node, local_pt, eps, analysis))
 
 
 def navigate_csg_to_leaf(
     csg: 'CutCSG',
     local_pt: Float3,
     eps: float = 1e-4,
+    analysis: Optional[Analysis] = None,
 ) -> Tuple[List[str], Any, Optional[str]]:
     """Walk from the root to the deepest labelled node at the click, and name the face there."""
 
     path: List[str] = []
     node = csg
     while True:
-        new_path, target, label = navigate_csg_one_level(node, local_pt, path, eps)
+        new_path, target, label = navigate_csg_one_level(node, local_pt, path, eps, analysis=analysis)
         if label is not None:
             # Reached a leaf
             return (new_path, target, label)
@@ -845,11 +856,14 @@ def extract_highlight_mesh(
     feature_label: Optional[str] = None,
     edge_feature: Optional['CSGFeature'] = None,
     feature_type: Optional[str] = None,
+    analysis: Optional[Analysis] = None,
 ) -> Tuple[List[float], List[int], int, int]:
     """Return the rendered triangles belonging to `target_csg`.
 
     Vertices and indices are flat global-space lists. Returns (vertices, indices, matched_tris, total_tris).
     """
+    from kumiki.csg.cutcsg import declared_features
+
     total_tris = len(mesh_indices) // 3
     out_verts: List[float] = []
     out_idx: List[int] = []
@@ -871,7 +885,7 @@ def extract_highlight_mesh(
     wanted_feature = None
     if feature_label is not None and edge_feature is None:
         wanted_feature = next(
-            (f for f in target_csg.get_declared_features() if f.name == feature_label), None)
+            (f for f in declared_features(target_csg, analysis) if f.name == feature_label), None)
     if wanted_feature is not None and not wanted_feature.real:
         # No surface to shade (a centerplane, a perfect face in rough stock): its outline is drawn
         # instead. Tested triangle by triangle, it lit whichever ones it happened to pass through.
@@ -892,7 +906,7 @@ def extract_highlight_mesh(
         # The feature's own plane first: far cheaper than the tree's boundary, and most triangles fail it.
         if wanted_feature is not None and not wanted_feature.test_point_unbounded(target_csg, to_v3(local_c), eps):
             continue
-        if csg_point_on_boundary(target_csg, local_c, eps):
+        if csg_point_on_boundary(target_csg, local_c, eps, analysis):
             if edge_feature is not None:
                 # Last fallback, when the edge couldn't be cropped: light triangles with two
                 # vertices on the edge's (unbounded) line.
@@ -912,7 +926,7 @@ def extract_highlight_mesh(
             elif feature_label is not None and wanted_feature is None:
                 # A generic name -- "left", "cylindrical_surface" -- which no
                 # declared feature answers to, so it has to be worked out.
-                tri_face_label = describe_leaf_csg(target_csg, local_c, eps)
+                tri_face_label = describe_leaf_csg(target_csg, local_c, eps, analysis)
                 if tri_face_label != feature_label:
                     continue
             base = len(out_verts) // 3
@@ -932,16 +946,17 @@ def extract_highlight_mesh(
 Navigated = Tuple[List[str], 'CutCSG', Optional[str]]
 
 
-def navigate(root: 'CutCSG', local_pt: Float3, eps: float, ctrl_click: bool, current_path: List[str]) -> Navigated:
+def navigate(root: 'CutCSG', local_pt: Float3, eps: float, ctrl_click: bool, current_path: List[str],
+             analysis: Optional[Analysis] = None) -> Navigated:
     """Return where a click lands in the tree: straight to the feature, or with Ctrl one level per click from `current_path`."""
     if not ctrl_click:
-        return navigate_csg_to_leaf(root, local_pt, eps)
+        return navigate_csg_to_leaf(root, local_pt, eps, analysis)
     node = root
     if current_path:
         node = resolve_csg_at_path(root, current_path)
-        if not csg_point_on_boundary(node, local_pt, eps):
+        if not csg_point_on_boundary(node, local_pt, eps, analysis):
             node, current_path = root, []
-    return navigate_csg_one_level(node, local_pt, current_path, eps)
+    return navigate_csg_one_level(node, local_pt, current_path, eps, analysis=analysis)
 
 
 class Candidates(NamedTuple):

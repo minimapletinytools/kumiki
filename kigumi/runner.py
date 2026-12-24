@@ -858,6 +858,16 @@ def _an(analysis: Any) -> Dict[str, Any]:
     return {} if analysis is None else {"analysis": analysis}
 
 
+def _pick_analysis(analysis: Any) -> Any:
+    """Return an Analysis for one pick: `analysis`, keeping point tests too where kumiki can (after 0.9.21)."""
+    return analysis.for_one_pick() if hasattr(analysis, "for_one_pick") else analysis
+
+
+def _an_pick(analysis: Any) -> Dict[str, Any]:
+    """Return the keyword that passes a pick's `analysis` to functions that take one only after kumiki 0.9.21."""
+    return _an(analysis) if hasattr(analysis, "for_one_pick") else {}
+
+
 @dataclass
 class SlotState:
     """State for a single named viewer slot (e.g. 'main' or a pattern)."""
@@ -4806,6 +4816,7 @@ def _describe_pick(
     eps: float,
     feature_label: Optional[str],
     feature_type: Optional[str] = None,
+    analysis: Any = None,
 ) -> NodeDescriptionWire:
     """Return what the selection panel shows for one click.
 
@@ -4842,11 +4853,11 @@ def _describe_pick(
         }
 
     point = to_v3(local_pt)
-    hit = target.find_first_feature(point, FeatureTestTolerances(face=eps))
+    hit = target.find_first_feature(point, FeatureTestTolerances(face=eps), **_an_pick(analysis))
     resolved_type = feature_type
     if resolved_type is None and hit is not None:
         resolved_type = hit.feature_type().name
-    normal, faces_toward = outward_normal_and_face(target, local_csg, local_pt, eps)
+    normal, faces_toward = outward_normal_and_face(target, local_csg, local_pt, eps, **_an_pick(analysis))
     return {
         **described,
         # featureLabel is only a name when the primitive declared one. Without
@@ -4928,7 +4939,7 @@ ACCESSORY_KEY_PREFIX = "accessory:"
 
 
 def _drawing_candidates(
-    ss: SlotState, payload: PickRequest, tolerances: 'FeatureTestTolerances',
+    ss: SlotState, payload: PickRequest, tolerances: 'FeatureTestTolerances', analysis: Any,
 ) -> Tuple[List['MemberCandidate'], int]:
     """Return what is under the pointer in a drawing, across every drawn member near the ray.
 
@@ -4984,7 +4995,7 @@ def _drawing_candidates(
         return _sight_blocker(ss, timber, cast('CutCSG', entry["local_csg"]), payload, local, through_own=True)
 
     return drawing_candidates(members, (origin, direction), tolerances, blocked_for, through_own if revealed else None,
-                              **_an(ss.analysis))
+                              **_an(analysis))
 
 
 def _member_world_box(entry: MeshCacheEntry) -> Tuple[List[float], List[float]]:
@@ -5162,10 +5173,13 @@ def _nothing_at_point(member_key: str) -> PickResultWire:
 
 def _handle_find_csg_at_point(state: RunnerState, payload: PickRequest, slot_state: Optional['SlotState'] = None) -> PickResultWire:
     """Handle a find_csg_at_point request."""
-    from kumiki.csg.cutcsg import point_tests_memo
+    from kumiki.csg import cutcsg
 
-    # One pick asks the same trees the same point questions many times over.
-    with point_tests_memo():
+    ss = slot_state if slot_state is not None else state._active
+    if hasattr(ss.analysis, "for_one_pick"):
+        return _find_csg_at_point(state, payload, slot_state)
+    # kumiki 0.9.21 and older: a pick's point tests are kept by a block instead.
+    with cutcsg.point_tests_memo():
         return _find_csg_at_point(state, payload, slot_state)
 
 
@@ -5179,6 +5193,8 @@ class _PickAsk(NamedTuple):
     ctrl_click: bool
     current_path: List[str]
     held_wire: Optional[GeometryWire]
+    #: What is worked out for this pick (_pick_analysis).
+    analysis: Any
 
     def held(self) -> Optional['Located']:
         """Return the held end of a measurement in progress, or None."""
@@ -5209,6 +5225,7 @@ def _find_csg_at_point(state: RunnerState, payload: PickRequest, slot_state: Opt
         ctrl_click=bool(payload.get("ctrlClick", False)) and space is not MeasurementSpace.PROJECTED,
         current_path=payload.get("currentPath") or [],
         held_wire=payload.get("heldGeometry"),
+        analysis=_pick_analysis(ss.analysis),
     )
     if ask.in_drawing and isinstance(payload.get("ray"), dict) and not ask.ctrl_click:
         return _pick_in_drawing(state, ss, payload, ask)
@@ -5221,7 +5238,7 @@ def _pick_in_drawing(state: RunnerState, ss: 'SlotState', payload: PickRequest, 
     from kumiki.viewer.picking import best_matching_handle
 
     member_key, point = payload.get("memberKey"), payload.get("point")
-    merged, merged_visible = _drawing_candidates(ss, payload, ask.tolerances)
+    merged, merged_visible = _drawing_candidates(ss, payload, ask.tolerances, ask.analysis)
     if not merged_visible:
         # Only hidden features here: nothing to take, but the menu still lists them, greyed.
         return {**_nothing_at_point(member_key if isinstance(member_key, str) else ""),
@@ -5288,7 +5305,7 @@ def _pick_on_member(
     # and which of it is wanted -- named by the caller (Tab, the menu), else the one that finishes the
     # measurement in hand, else the first in a drawing, else what navigation found.
     local_ray = _local_ray_from_payload(payload, local_frame)
-    navigated = navigate(local_csg, local_pt, ask.eps, ask.ctrl_click, ask.current_path)
+    navigated = navigate(local_csg, local_pt, ask.eps, ask.ctrl_click, ask.current_path, **_an_pick(ask.analysis))
     candidate_index = payload.get("candidateIndex")
     if across is not None:
         # This member's share of what is under the pointer, in the same order, and the chosen one.
@@ -5297,7 +5314,7 @@ def _pick_on_member(
         found = Candidates([hit for _index, hit in mine], sum(1 for index, _hit in mine if index < merged_visible))
         candidate_index = next(position for position, (index, _hit) in enumerate(mine) if index == chosen_index)
     else:
-        found = find_candidates(local_csg, local_pt, ask.eps, ask.tolerances, local_ray, **_an(ss.analysis))
+        found = find_candidates(local_csg, local_pt, ask.eps, ask.tolerances, local_ray, **_an(ask.analysis))
     if payload.get("facesOnly"):
         found = _faces_only(found)
         if not found.visible_count:
@@ -5308,11 +5325,11 @@ def _pick_on_member(
     look, space, eps = ask.look, ask.space, ask.eps
     pick = choose(local_csg, navigated, found, candidate_index,
                   lambda hits: best_matching_candidate(hits, timber, ask.held(), look, space), ask.in_drawing,
-                  ask.ctrl_click, **_an(ss.analysis))
+                  ask.ctrl_click, **_an(ask.analysis))
     new_path, target_csg, feature_label = pick.path, pick.node, pick.label
     feature_type, edge = pick.kind, pick.edge
     located_pick: Optional['LocatedPick'] = pick.located()
-    lit = _pick_highlights(mesh, local_csg, timber, local_frame, eps, pick, analysis=ss.analysis)
+    lit = _pick_highlights(mesh, local_csg, timber, local_frame, eps, pick, analysis=ask.analysis)
     mesh_walk_ms = (time.monotonic() - t0) * 1000.0
     hl_verts, hl_idx, matched, total = lit.mesh
 
@@ -5326,14 +5343,14 @@ def _pick_on_member(
         # -- an edge in particular is not a feature anyone declared, so it has
         # to name the two faces that form it.
         "reference": _pick_reference(
-            local_csg, member_key, new_path, feature_label, feature_type, edge, analysis=ss.analysis
+            local_csg, member_key, new_path, feature_label, feature_type, edge, analysis=ask.analysis
         ),
         # How many features are at this point, so the viewer knows how many
         # there are to step through, and what they are called, so it can offer
         # them by name rather than as "the next one".
         # Only those that can be taken: Tab steps through these.
         "candidateCount": visible_count,
-        "candidates": _candidates_wire(local_csg, feature_hits, visible_count, analysis=ss.analysis),
+        "candidates": _candidates_wire(local_csg, feature_hits, visible_count, analysis=ask.analysis),
         # Which candidate was chosen, matched by name, so the menu can mark it.
         "candidateIndex": next(
             (index for index, hit in enumerate(feature_hits) if hit is pick.hit), None),
@@ -5347,7 +5364,7 @@ def _pick_on_member(
         # left, which is the same anchor the saved measurement resolves to. An
         # edge in particular anchors at the middle of its longest surviving
         # piece, not at the extent it was declared with.
-        "at": (_anchor_floats(_handle_of(located_pick[0], located_pick[1], timber), local_csg, analysis=ss.analysis)
+        "at": (_anchor_floats(_handle_of(located_pick[0], located_pick[1], timber), local_csg, analysis=ask.analysis)
                if located_pick is not None else None),
         # What a measurement to this pick would BE: one answer, asked once, and
         # read by the hover colour, the preview and the click alike. See
@@ -5358,10 +5375,11 @@ def _pick_on_member(
         # one. feature_label is None while a click is still drilling down
         # through compounds, and the display has to say so rather than name a
         # face belonging to something further in.
-        **_describe_pick(target_csg, local_csg, cut_timber, local_pt, eps, feature_label, feature_type),
+        **_describe_pick(target_csg, local_csg, cut_timber, local_pt, eps, feature_label, feature_type,
+                         analysis=ask.analysis),
         "derivation": _derivation_wire(
             local_csg, feature_hits, edge if edge is not None and edge.name == feature_label else None,
-            analysis=ss.analysis),
+            analysis=ask.analysis),
         "highlightMesh": {
             "vertices": hl_verts,
             "indices": hl_idx,
@@ -5439,6 +5457,7 @@ def _pick_highlights(mesh: MemberMeshWire, local_csg: 'CutCSG', timber: 'Perfect
         feature_label=feature_label,
         edge_feature=pick.edge if (highlight_edge is None and not edge_absent) else None,
         feature_type=pick.kind,
+        **_an_pick(analysis),
     )
 
     # When a feature (face) is selected, also extract the parent labeled CSG mesh
@@ -5454,6 +5473,7 @@ def _pick_highlights(mesh: MemberMeshWire, local_csg: 'CutCSG', timber: 'Perfect
             root_csg=local_csg,
             selected_path=new_path,
             selected_ref=parent_csg,
+            **_an_pick(analysis),
         )
         if p_verts:
             parent_hl = MeshWire(vertices=p_verts, indices=p_idx)
