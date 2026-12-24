@@ -19,6 +19,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   including 0.9.21 stay under MPL-2.0.
 - Every pull request now needs a signed [Contributor License Agreement](CLA.md), not only those that change kigumi.
 
+#### Fixed
+- Meshes no longer keep a paper-thin flap where two cuts meet, as on the kanawa scarf, the diagonal keyed splice and
+  the notched two-sided mortise and tenon.
+
 ### kigumi
 
 #### Added
