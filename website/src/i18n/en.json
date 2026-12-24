@@ -766,7 +766,7 @@
             "points": [
               "Identifies identical timbers, rotated/flipped equivalents, and handed mirror reflections automatically",
               "Lets you produce one clean shop drawing per distinct timber type with an exact piece count",
-              "Rough cut lengths come straight from each timber's end cuts, so cut lists reflect final joinery"
+              "create_cut_list lists the rough stock to buy or mill, grouped by size, with lengths that include every tenon"
             ]
           }
         ],
@@ -778,6 +778,10 @@
           {
             "question": "Can I add or adjust dimensions manually?",
             "answer": "Yes. Inside Kigumi, you can open any drawing sheet, pick two features (edges, faces, centerlines, or peg holes), press M to add a dimension, and drag dimension lanes cleanly into place."
+          },
+          {
+            "question": "Can Kumiki generate a cut list?",
+            "answer": "Yes. create_cut_list(frame) lists the rough stock a design needs: thickness, width, length, quantity and material, with pieces of the same size together. format_cut_list writes it as a table in inches or millimetres."
           },
           {
             "question": "How does Kumiki handle left-hand and right-hand mirrored timbers?",

@@ -31,7 +31,7 @@ const mediaBySlug: Record<GuideSlug, { hero: string; second: string; code?: stri
   'woodworking-shop-drawings': {
     hero: 'kigumi-shed-shop-drawing.webp',
     second: 'kigumi-crosspiece-drawing.webp',
-    code: `# Group identical, rotated, and mirrored timbers before laying out sheets:\nfor group in match_timbers(frame.cut_timbers):\n    print(group.representative.timber.ticket.path, "x", 1 + len(group.matches))`,
+    code: `# Group identical, rotated, and mirrored timbers before laying out sheets:\nfor group in match_timbers(frame.cut_timbers):\n    print(group.representative.timber.ticket.path, "x", 1 + len(group.matches))\n\n# The rough stock to buy or mill, tenons included:\nprint(format_cut_list(create_cut_list(frame), "mm"))`,
   },
   'cnc-step-timber-framing': {
     hero: 'kigumi-dovetailed-sawhorse-parameters.webp',
