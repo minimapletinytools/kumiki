@@ -42,7 +42,7 @@ The two halves are the same part. Draw the assembly and both halves from one sid
 
 ### Assembly
 
-The halves slide together along their length; the key goes across the middle.
+The halves close face to face, then slide along their length by the depth of the stub tenons; the key then goes across the middle.
 
 ### Status
 

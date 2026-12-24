@@ -53,7 +53,7 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
 
     Each tenon is an L following the two outside faces of its half, set in from them, and
     runs to the split plane. It sits in a mortise in the other timber, past that timber's
-    shoulder. The timbers slide together along their length.
+    shoulder. The halves close face to face, then slide `stub_tenon_depth` along their length.
 
     A rectangular key crosses the split plane at the middle of the lap, running along the
     diagonal from edge to edge.
@@ -211,7 +211,6 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
         maybe_bottom_end_cut_distance_from_bottom=z_end if arrangement.timber1_end == TimberEnd.BOTTOM else None,
         negative_csg=timber1_negative_local,
         label=CutCSGLabel("diagonal_splice_cut"),
-        assembly_freedom=AssemblyFreedom.translation(-u_dir, freed_after=D),
     )
     timber2_cut = Cutting(
         timber=timber2,
@@ -219,15 +218,15 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
         maybe_bottom_end_cut_distance_from_bottom=timber2_end_distance_from_bottom if arrangement.timber2_end == TimberEnd.BOTTOM else None,
         negative_csg=timber2_negative_local,
         label=CutCSGLabel("diagonal_splice_cut"),
-        assembly_freedom=AssemblyFreedom.translation(u_dir, freed_after=D),
     )
 
     # Key: x along the timbers' length, y across the split plane, z along the diagonal.
     x_dir_global = timber1.get_width_direction_global()
     y_dir_global = timber1.get_height_direction_global()
     key_center_global = timber1_end_global + u_dir * u_center
+    key_dir_global = safe_normalize_vector(x_dir_global * dx + y_dir_global * dy)
     key_orientation = Orientation.from_z_and_y(
-        safe_normalize_vector(x_dir_global * dx + y_dir_global * dy),
+        key_dir_global,
         safe_normalize_vector(x_dir_global * nx + y_dir_global * ny),
     )
     key = CSGAccessory(
@@ -238,6 +237,7 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
             start_distance=-diag_length / scalar(2) - key_symmetric_stickout,
             end_distance=diag_length / scalar(2) + key_symmetric_stickout,
         ),
+        assembly_freedom=AssemblyFreedom.translation(key_dir_global, freed_after=diag_length + key_symmetric_stickout),
     )
 
     return with_print_clearance_on_contacts(Joint(
@@ -247,6 +247,13 @@ def cut_practice_blind_stub_tenoned_diagonal_keyed_splice_joint_on_aligned_timbe
         },
         ticket=JointTicket(joint_type="diagonal_keyed_splice"),
         jointAccessories={"key": key},
+        # With the key out, timber2 slides along the timbers until the tenons clear their mortises,
+        # then leaves away from the front face or the top face.
+        assembly=assembly_in_slides(timber1.ticket.path, timber1, timber2.ticket.path, [
+            (u_dir, D),
+            [(-timber1.get_face_direction_global(face), timber1.get_size_in_face_normal_axis(face))
+             for face in (front_face, top_face)],
+        ], {"key": key}),
     ))
 
 
