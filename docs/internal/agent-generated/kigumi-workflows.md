@@ -13,13 +13,14 @@
 | Core integration suites: the main workflow on the app and in VS Code | `npm run test:int -- core` | about 40 s |
 | One suite, or several | `npm run test:int -- app:drawings vscode:parameters` | |
 | Every suite on one host | `npm run test:int -- app` (or `vscode`, `web`) | app 45 s; web builds first |
-| Everything CI runs | `npm run test:int -- all` | |
+| Everything CI runs at night | `npm run test:int -- all` | |
 | The list, with what each covers | `npm run test:int -- --list` | |
 
 Unit tests come first: a workflow's logic is tested where it lives, as a function or a store, and
 the integration suites check that the pieces are wired together on each host. CI
-(`.github/workflows/kigumi-tests.yml`) runs the unit tests and every integration suite, one job
-per host. `web:mcp` needs a `kigumi-backend` checkout and runs only when named.
+(`.github/workflows/kigumi-tests.yml`) runs the unit tests, the core suites and those whose files
+changed on pull requests and pushes to `main`, and every suite each night, one job per host. To run
+every suite on a branch: `gh workflow run kigumi-tests.yml --ref <branch>`. `web:mcp` needs a `kigumi-backend` checkout and runs only when named.
 
 Integration suites by host: `app:*` are the standalone app's scenarios (`test/app/scenarios/`),
 `vscode:*` the extension in VS Code (`test/suite/`), `web:*` Kigumi in a browser
