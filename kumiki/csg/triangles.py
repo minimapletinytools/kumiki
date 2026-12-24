@@ -29,7 +29,7 @@ from .cutcsg import (
 )
 from .pathcsg import PathExtrusion, decompose_path_into_convex_pieces
 from .meshcsg import TriangleSolid
-from .coplanar_cuts import detach_coplanar_cuts
+from .coplanar_cuts import detach_coplanar_cuts, snap_coordinates
 from ..rule import Matrix, Numeric, Transform, V2, V3
 from ..user_warnings import warn_user
 
@@ -37,6 +37,8 @@ from ..user_warnings import warn_user
 TRIANGLES_FLOAT_DIGITS = 8
 # Before a difference, move cutter faces off the faces they coincide with (see coplanar_cuts).
 TRIANGLES_DETACH_COPLANAR_CUTS = True
+# Make nearly equal vertex coordinates equal before each boolean (coplanar_cuts.py).
+TRIANGLES_SNAP_COORDINATES = True
 # Mesh a timber left open at an end only as far as its end cut needs (see _end_at_end_cuts).
 TRIANGLES_END_OPEN_BASE_AT_END_CUTS = True
 # A half space or open-ended prism is meshed as a box sized to the solid it cuts (see _Reach):
@@ -379,6 +381,8 @@ def _run_boolean(operation: str, meshes: Sequence[trimesh.Trimesh]) -> trimesh.T
         return _finalize_mesh(non_empty_meshes[0].copy())
 
     copied_meshes = [_finalize_mesh(mesh.copy()) for mesh in non_empty_meshes]
+    if TRIANGLES_SNAP_COORDINATES:
+        copied_meshes = snap_coordinates(copied_meshes)
     try:
         result = _manifold_boolean(operation, copied_meshes)
     except BaseException as exc:
