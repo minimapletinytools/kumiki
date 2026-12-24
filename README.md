@@ -84,6 +84,9 @@ export_frame_stl(frame, "out", combined=True)
 - STEP: `pip install cadquery-ocp`, then `export_frame_step`.
 - PNG pictures, with no window: `pip install "kumiki[render-matplotlib]"`, then `from kumiki.kigumi_at_home import render_frame_to_png` and `render_frame_to_png(frame, "frame.png")`.
 
+To teach your agent to use kumiki, install its skill: `npx skills add minimapletinytools/kumiki`, or in Claude Code
+`/plugin install kumiki --marketplace minimapletinytools/kumiki`.
+
 ### Your first project
 
 In the app, click **New Project** and pick a folder. In VS Code, open a folder and click

@@ -1,0 +1,16 @@
+{
+  "name": "kumiki",
+  "owner": {
+    "name": "minimapletinytools"
+  },
+  "description": "Design timber frames, furniture and joinery with the kumiki Python library.",
+  "plugins": [
+    {
+      "name": "kumiki",
+      "source": "./skills/kumiki",
+      "description": "Design wooden structures and furniture as 3D models with real joints, in Python.",
+      "homepage": "https://kumiki.build",
+      "license": "GPL-3.0-only"
+    }
+  ]
+}

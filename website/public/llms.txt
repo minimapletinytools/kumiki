@@ -52,6 +52,8 @@ export_frame_stl(frame, "out", combined=True)
 - STEP: `pip install cadquery-ocp`, then `export_frame_step`.
 - PNG pictures, with no window: `pip install "kumiki[render-matplotlib]"`, then `from kumiki.kigumi_at_home import render_frame_to_png` and `render_frame_to_png(frame, "frame.png")`.
 
+**Agent skill**: `npx skills add minimapletinytools/kumiki` teaches a coding agent to design with kumiki. In Claude Code: `/plugin install kumiki --marketplace minimapletinytools/kumiki`.
+
 ## AI Agent Integration & Quickstart
 
 Kumiki is purpose-built for AI agent-assisted design workflows. The Kigumi desktop app and browser version include a built-in agent as well as an **MCP server** so external coding agents (Claude Code, Codex, Cursor, etc.) can build frames, inspect logs, and capture screenshots directly. Kumiki also provides headless PNG rendering via `kumiki.kigumi_at_home.render_frame_to_png`.
