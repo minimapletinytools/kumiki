@@ -56,6 +56,8 @@ export class Conversation {
             scrollDown.hidden = this.following;
         });
         scrollDown.addEventListener('click', () => this.scrollToEnd(true));
+        // Made shorter (the window, a taller composer), it keeps its top in place: go back to the end.
+        new ResizeObserver(() => { if (element.clientHeight) this.scrollToEnd(); }).observe(element);
         this.welcomeHtml = element.querySelector('#welcome').outerHTML;
         this.toolChips = new Map();
         this.queued = new Map();

@@ -102,6 +102,11 @@ const canRun = typeof electron === 'string' && fs.existsSync(electron) && (proce
         expect(result.scrolling).toEqual({ shown: true, atEnd: true, hiddenAfter: true });
     });
 
+    test('made shorter, it stays at the end if following, else where it was scrolled to', () => {
+        expect(result.shorter.following).toMatchObject({ shorter: true, atEnd: true });
+        expect(result.shorter.scrolledUp).toEqual({ shorter: true, atEnd: false, top: 500 });
+    });
+
     test('on a phone, the sheet opened again is where it was left, with the button to the end if scrolled away', () => {
         expect(result.phoneScrolling).toEqual({ atEnd: true, kept: { top: 500, button: true }, back: true });
     });

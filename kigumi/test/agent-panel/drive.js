@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, protocol } = require('electron');
+const { app, BrowserWindow, Menu, protocol } = require('electron');
 
 const WEBVIEW = path.join(__dirname, '..', '..', 'webview');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' };
@@ -29,6 +29,8 @@ app.whenReady().then(async () => {
         if (!file.startsWith(WEBVIEW) || !fs.existsSync(file)) return new Response('not found', { status: 404 });
         return new Response(fs.readFileSync(file), { headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
     });
+    // On Linux a menu bar comes late and makes the page shorter in the middle of a check.
+    Menu.setApplicationMenu(null);
     const errors = [];
     const window = new BrowserWindow({ show: false, webPreferences: { contextIsolation: false, preload: path.join(__dirname, 'preload.js') } });
     window.webContents.on('console-message', (event, level, message) => {
@@ -175,7 +177,7 @@ app.whenReady().then(async () => {
             messages.dispatchEvent(new Event('scroll'));
             const shown = !button.hidden;
             button.click();
-            // The scroll is smooth, and slow in a hidden window: give it up to 10 s to arrive.
+            // A hidden window may be slow to lay out: give it up to 10 s to arrive.
             let atEnd = false;
             for (let waited = 0; !atEnd && waited < 10000; waited += 50) {
                 await new Promise((resolve) => setTimeout(resolve, 50));
@@ -184,6 +186,33 @@ app.whenReady().then(async () => {
             tall.remove();
             return { shown, atEnd, hiddenAfter: button.hidden };
         })()`);
+
+        // Made shorter, it stays at the end if it was following it, else where it was.
+        const shorter = async (scrollTop) => {
+            const [width, height] = window.getContentSize();
+            await run(`(() => {
+                const messages = document.getElementById('messages');
+                const tall = Object.assign(document.createElement('div'), { id: 'tall', style: 'height: 3000px; flex: none' });
+                messages.appendChild(tall);
+                messages.scrollTop = ${scrollTop};
+                messages.dispatchEvent(new Event('scroll'));
+            })()`);
+            window.setContentSize(width, height - 50);
+            const seen = await run(`(async () => {
+                const messages = document.getElementById('messages');
+                const before = ${height};
+                const left = () => messages.scrollHeight - messages.scrollTop - messages.clientHeight;
+                for (let waited = 0; waited < 5000 && (innerHeight >= before || (${scrollTop} > 500 && left() >= 2)); waited += 50) {
+                    await new Promise((resolve) => setTimeout(resolve, 50));
+                }
+                const seen = { shorter: innerHeight < before, atEnd: left() < 2, top: messages.scrollTop };
+                document.getElementById('tall').remove();
+                return seen;
+            })()`);
+            window.setContentSize(width, height);
+            return seen;
+        };
+        result.shorter = { following: await shorter(1e6), scrolledUp: await shorter(500) };
 
         // On a phone the folded sheet hides the conversation; opened again it is where it was left:
         // at the end if it was following, else where it was scrolled to, with the button to the end.
@@ -210,7 +239,7 @@ app.whenReady().then(async () => {
             await sheet(true);
             const kept = { top: messages.scrollTop, button: !button.hidden };
             button.click();
-            // The scroll is smooth, and slow in a hidden window: give it up to 10 s to arrive.
+            // A hidden window may be slow to lay out: give it up to 10 s to arrive.
             let arrived = false;
             for (let waited = 0; !arrived && waited < 10000; waited += 50) {
                 await new Promise((resolve) => setTimeout(resolve, 50));
