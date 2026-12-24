@@ -57,4 +57,4 @@ jobs:
       run: uv run --group dev python tools/build_pattern_index.py
 
     - name: Run pytest
-      run: uv run --group dev python -m pytest tests/
+      run: uv run --group dev python -m pytest tests/ -n 4 --dist worksteal
