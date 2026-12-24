@@ -2,7 +2,7 @@ name: Kigumi Tests
 
 # On a pull request or a push to main: the unit tests, the integration suites (kigumi/test/integration.js)
 # that are core or whose feature changed (--changed), and the oldest and newest kumikis.
-# Every night, or run by hand: every suite and every kumiki.
+# Every night, or run by hand: every suite and every kumiki. A failed night opens an issue.
 on:
   schedule:
     - cron: '23 9 * * *'
@@ -189,3 +189,27 @@ jobs:
             kigumi/.artifacts
             kigumi/hosts/pyodide/test-artifacts
           if-no-files-found: ignore
+
+  # GitHub emails the owner about an issue assigned to them. Later failures comment on the open one.
+  report-nightly-failure:
+    needs: [test, kumiki-versions, kumiki-compat, integration]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: Nightly Kigumi tests failed
+    steps:
+      - name: Open an issue, or comment on the open one
+        run: |
+          body="@$OWNER the nightly tests failed at ${GITHUB_SHA:0:8}: $RUN_URL"
+          open=$(gh issue list --state open --limit 200 --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$TITLE" --assignee "$OWNER" --body "$body"
+          fi
