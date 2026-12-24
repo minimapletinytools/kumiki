@@ -67,6 +67,7 @@ from .frame_decorators import *
 from .names import *
 from .pattern_folder_names import *
 from .csg.analysis import Analysis
+from .cut_list import *
 from .finishing import *
 
 # Optional heavy mesh/export modules.

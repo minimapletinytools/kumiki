@@ -190,6 +190,16 @@ def my_frame(k: Optional[Kiwari] = None) -> Frame:
     return Frame.from_joints(joints, additional_unjointed_timbers=None, name="my frame", kiwari=k)
 ```
 
+## Cut list
+
+The rough stock to buy or mill, pieces of the same size together. Lengths include tenons, with nothing added for trimming.
+
+```python
+cut_list = create_rough_cut_list(frame)
+print(format_cut_list(cut_list, '"'))   # a text table; "mm" if no unit is given
+cut_list.items[0].quantity              # also thickness, width, length, material, names
+```
+
 ## Print clearance
 
 For a part to be 3D printed, mark the faces that need room to fit their mate; exports move them back.
