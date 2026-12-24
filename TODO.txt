@@ -429,7 +429,14 @@ DONE-can we add the labeled mesaurements to the patternbooks as 3d measurements?
   -do this after generating the next round of joint docs
 DONE-remove blidn from blind dadoed nad rebated ...
 
+-promo
+  -finish agent skill to publish
+  -make decisino about separate repo for designs
+  -do benchmarks 
+  -make a few more complete designs
+
 -finish 3 way joints https://thecarpentryway.blog/2010/11/ming-inspiration-3/
+-giant arm braces from this one is a cool idea https://thecarpentryway.blog/2010/11/ming-inspiration-6/ (it's just a hous ejoint and am ortise and tenon joint 
 -would be pretty cool for drawings to allow timbers to be transformed, a drawing only feature, per viewport or per drawing?
   -if per drawing, then drag gizmo pops up in 3d view and you can position it there which is nice
   -positioning in 2d viewport is doable to but the Z ordering will just be a little weird
