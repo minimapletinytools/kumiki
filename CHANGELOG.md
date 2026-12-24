@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Fixed
+- The agent panel keeps the newest lines in view when it gets shorter, as when the window shrinks or a phone's
+  keyboard opens.
+
 ## [kumiki 0.9.22 / kigumi 0.9.24] - 2026-12-24
 
 ### kumiki
