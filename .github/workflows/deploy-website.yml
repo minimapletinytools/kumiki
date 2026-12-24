@@ -49,6 +49,7 @@ jobs:
         # The repo variable KIGUMI_TRY (true/false) puts Kigumi in the browser at /try, and links to it.
         env:
           PUBLIC_KIGUMI_TRY: ${{ vars.KIGUMI_TRY == 'true' && 'true' || 'false' }}
+          GITHUB_TOKEN: ${{ github.token }}  # to look up which Kigumi release has every installer
         run: npm run build
 
       - name: Set up uv
