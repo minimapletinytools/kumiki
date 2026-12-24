@@ -40,7 +40,8 @@ On a click, and on a hover once the pointer has settled:
 
 Click and hover both come here, so a hover always shows what a click would take.
 
-- Turn on the point-test memo for this pick (`point_tests_memo`).
+- Make this pick's `Analysis` (`Analysis.for_one_pick`). It shares what the frame's keeps, such as the
+  features each node declares and where they lie, and adds this pick's point tests, dropped with it.
 - Read the request once (`_PickAsk`). A missing `space` means 3D.
 - In a drawing, with a ray: do a **drawing pick** (`_pick_in_drawing`).
 - Otherwise: do a **3D pick** (`_pick_on_member`) on the member that was hit.

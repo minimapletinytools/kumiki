@@ -26,7 +26,7 @@ setup:
 	uv run python tools/build_pattern_index.py
 
 test:
-	uv run --group dev python -m pytest tests/
+	uv run --group dev python -m pytest tests/ -n auto --dist worksteal
 
 test-verbose:
 	uv run --group dev python -m pytest tests/ -v

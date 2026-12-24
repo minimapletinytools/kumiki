@@ -9,13 +9,11 @@ Values are plain floats compared through the safe_* helpers (see rule.py).
 """
 
 from contextlib import contextmanager
-from contextvars import ContextVar
-import functools
 import itertools
 import math
 import re
-from typing import TYPE_CHECKING, Callable, ClassVar, Dict, Generic, Iterator, List, Optional, Sequence, Tuple, Type, TypeVar, Union, cast
-from .analysis import Analysis
+from typing import TYPE_CHECKING, Any, Callable, ClassVar, Dict, Generic, Iterator, List, Optional, Sequence, Tuple, Type, TypeVar, Union, cast
+from .analysis import Analysis, Kept
 from dataclasses import dataclass, field, replace
 from abc import ABC, abstractmethod
 from enum import Enum, Flag
@@ -413,11 +411,12 @@ def _within_tolerance(
     hits: List['OwnedFeatureHit'],
     point: V3,
     tolerances: 'FeatureTestTolerances',
+    analysis: Optional[Analysis] = None,
 ) -> List['OwnedFeatureHit']:
     """Return the hits `point` is on, each at its type's tolerance."""
     return [hit for hit in hits
-            if hit.feature.test_point_unbounded(
-                hit.owner, point, tolerances.for_type(hit.feature.feature_type()))]
+            if _point_is_on_feature(hit.feature, hit.owner, point,
+                                    tolerances.for_type(hit.feature.feature_type()), analysis)]
 
 
 def _sort_feature_hits(hits: List['OwnedFeatureHit']) -> List['OwnedFeatureHit']:
@@ -452,9 +451,10 @@ def feature_hit_sort_key(hit: 'OwnedFeatureHit') -> Tuple:
     )
 
 
-def _names_same_geometry(one: 'OwnedFeatureHit', other: 'OwnedFeatureHit') -> bool:
+def _names_same_geometry(one: 'OwnedFeatureHit', other: 'OwnedFeatureHit',
+                         analysis: Optional[Analysis] = None) -> bool:
     """Return whether two hits locate to the same point, line or plane. Unlocatable features match nothing."""
-    here, there = one.locate_simple_unbounded(), other.locate_simple_unbounded()
+    here, there = one.locate_simple_unbounded(analysis), other.locate_simple_unbounded(analysis)
     if isinstance(here, Point) and isinstance(there, Point):
         return points_are_coincident(here, there)
     if isinstance(here, Line) and isinstance(there, Line):
@@ -487,6 +487,7 @@ def owner_label_trails(root: 'CutCSG') -> Dict[int, Tuple[str, ...]]:
 def _drop_duplicate_derived(
     hits: List['OwnedFeatureHit'],
     root: Optional['CutCSG'] = None,
+    analysis: Optional[Analysis] = None,
 ) -> List['OwnedFeatureHit']:
     """Drop derived hits that locate to the same geometry as an earlier hit. Expects _sort_feature_hits order.
 
@@ -498,7 +499,7 @@ def _drop_duplicate_derived(
     # Duplicates are always the same kind, and within a kind declared sorts before derived.
     for hit in hits:
         twin_index = next((index for index, other in enumerate(kept)
-                           if _names_same_geometry(hit, other)), None)
+                           if _names_same_geometry(hit, other, analysis)), None)
         if twin_index is None or not hit.feature.is_derived():
             kept.append(hit)
             continue
@@ -557,6 +558,7 @@ def _trail_within(node: 'CutCSG', target: 'CutCSG') -> Optional[List['CutCSG']]:
 def derive_edge_hits(
     some_common_ancestor: 'CutCSG',
     face_hits: List['OwnedFeatureHit'],
+    analysis: Optional[Analysis] = None,
 ) -> List['OwnedFeatureHit']:
     """Return the edges formed by pairs of `face_hits`, each owned by the pair's shared ancestor.
 
@@ -565,7 +567,7 @@ def derive_edge_hits(
     hits: List['OwnedFeatureHit'] = []
     for i in range(len(face_hits)):
         for j in range(i + 1, len(face_hits)):
-            edge = DerivedEdgeFeature.derive(face_hits[i], face_hits[j])
+            edge = DerivedEdgeFeature.derive(face_hits[i], face_hits[j], analysis=analysis)
             if edge is None:
                 continue
             owner = shared_ancestor(some_common_ancestor, face_hits[i].owner, face_hits[j].owner)
@@ -584,6 +586,7 @@ def derive_point_hits(
     some_common_ancestor: 'CutCSG',
     edge_hits: List['OwnedFeatureHit'],
     face_hits: List['OwnedFeatureHit'],
+    analysis: Optional[Analysis] = None,
 ) -> List['OwnedFeatureHit']:
     """Return the points where an edge in `edge_hits` crosses a face in `face_hits`, each owned by the pair's shared ancestor.
 
@@ -592,7 +595,7 @@ def derive_point_hits(
     hits: List['OwnedFeatureHit'] = []
     for edge_hit in edge_hits:
         for face_hit in face_hits:
-            point = DerivedPointFeature.derive(edge_hit, face_hit)
+            point = DerivedPointFeature.derive(edge_hit, face_hit, analysis=analysis)
             if point is None:
                 continue
             owner = shared_ancestor(some_common_ancestor, edge_hit.owner, face_hit.owner)
@@ -611,6 +614,7 @@ def _drop_real_hits_if_not_on_boundary(
     hits: List['OwnedFeatureHit'],
     point: V3,
     tolerances: 'FeatureTestTolerances',
+    analysis: Optional[Analysis] = None,
 ) -> List['OwnedFeatureHit']:
     """Return `hits`, minus the real ones if `point` isn't on the boundary of `csg`."""
     if not hits:
@@ -621,19 +625,21 @@ def _drop_real_hits_if_not_on_boundary(
         return hits
 
     # if the tested point is on the boundary, then all feature hits are OK
-    if node.is_point_on_boundary(point, eps=tolerances.face):
+    if on_boundary(node, point, tolerances.face, analysis):
         return hits
 
     # Off the boundary, an edge or a corner can still be one within its own (wider) tolerance: it is
     # kept if its nearest point to `point` is on the boundary. Faces and other real hits are dropped.
-    return [hit for hit in hits if not hit.feature.real or _nearest_on_boundary(node, hit, point, tolerances.face)]
+    return [hit for hit in hits
+            if not hit.feature.real or _nearest_on_boundary(node, hit, point, tolerances.face, analysis)]
 
 
-def _nearest_on_boundary(node: 'CutCSG', hit: 'OwnedFeatureHit', point: V3, eps: Numeric) -> bool:
+def _nearest_on_boundary(node: 'CutCSG', hit: 'OwnedFeatureHit', point: V3, eps: Numeric,
+                         analysis: Optional[Analysis] = None) -> bool:
     """Return whether an edge or corner hit's point nearest `point` is on `node`'s boundary; False for other hits."""
     if hit.feature.feature_type() not in (CSGFeatureType.EDGE, CSGFeatureType.POINT):
         return False
-    located = hit.feature.locate_simple_unbounded(hit.owner)
+    located = hit.locate_simple_unbounded(analysis)
     if isinstance(located, Point):
         nearest = located.position
     elif isinstance(located, Line):
@@ -642,7 +648,7 @@ def _nearest_on_boundary(node: 'CutCSG', hit: 'OwnedFeatureHit', point: V3, eps:
     else:
         return False
     # The owner's space is the node's: a hit only ever rises through the nodes above its owner.
-    return node.is_point_on_boundary(nearest, eps=eps)
+    return on_boundary(node, nearest, eps, analysis)
 
 
 def _finite_midpoint(start: Optional[Numeric], end: Optional[Numeric]) -> Numeric:
@@ -807,10 +813,21 @@ def _as_plane(geometry: Optional['LocatedFeatureGeometry']) -> Optional[Plane]:
     return geometry if isinstance(geometry, Plane) else None
 
 
+def _as_line(geometry: Optional['LocatedFeatureGeometry']) -> Optional[Line]:
+    """Return `geometry` if it is a Line, else None."""
+    return geometry if isinstance(geometry, Line) else None
+
+
 def _point_is_near(point: V3, other: V3, tolerance: Optional[Numeric] = None) -> bool:
     """Return whether two points are within `tolerance`."""
     gap = point - other
     return safe_zero_test_sq(safe_dot_product(gap, gap), eps=tolerance)
+
+
+def _point_is_on_plane(point: V3, plane: Optional[Plane], tolerance: Optional[Numeric] = None) -> bool:
+    """Return whether `point` is within `tolerance` of `plane`; False without one."""
+    return plane is not None and safe_equality_test(
+        safe_dot_product(point - plane.point, plane.normal), 0, eps=tolerance)
 
 
 def _point_is_on_line(point: V3, line: Line, tolerance: Optional[Numeric] = None) -> bool:
@@ -885,7 +902,8 @@ class DerivedEdgeFeature(EdgeFeature):
         return _meet_of_parents(self.a, self.b)
 
     @staticmethod
-    def derive(a: 'OwnedFeatureHit', b: 'OwnedFeatureHit', any_groups: bool = False) -> Optional['DerivedEdgeFeature']:
+    def derive(a: 'OwnedFeatureHit', b: 'OwnedFeatureHit', any_groups: bool = False,
+               analysis: Optional[Analysis] = None) -> Optional['DerivedEdgeFeature']:
         """Return the edge where `a` and `b` meet, or None.
 
         None if either isn't a face, their groups can't meet (unless `any_groups`), either face isn't there
@@ -898,11 +916,11 @@ class DerivedEdgeFeature(EdgeFeature):
             return None
 
         # A face that isn't there (an infinite prism's cap) forms no edge.
-        if any(hit.feature.locate_simple_unbounded(hit.owner) is None for hit in (a, b)):
+        if any(hit.locate_simple_unbounded(analysis) is None for hit in (a, b)):
             return None
 
-        if planes_are_parallel(face_a.feature.locate_simple_unbounded(face_a.owner),
-                               face_b.feature.locate_simple_unbounded(face_b.owner)):
+        if planes_are_parallel(_as_plane(face_a.locate_simple_unbounded(analysis)),
+                               _as_plane(face_b.locate_simple_unbounded(analysis))):
             return None
 
         # Deterministic order, so the same edge gets the same identity however traversal reached it.
@@ -968,7 +986,8 @@ class DerivedPointFeature(PointFeature):
         return _meet_of_parents(self.edge, self.face)
 
     @staticmethod
-    def derive(a: 'OwnedFeatureHit', b: 'OwnedFeatureHit') -> Optional['DerivedPointFeature']:
+    def derive(a: 'OwnedFeatureHit', b: 'OwnedFeatureHit',
+               analysis: Optional[Analysis] = None) -> Optional['DerivedPointFeature']:
         """Return the point where `a` and `b` cross, or None.
 
         None unless they are one edge and one face whose groups can meet, both are there, and the line
@@ -981,11 +1000,11 @@ class DerivedPointFeature(PointFeature):
         if not feature_groups_intersect(a.feature.group, b.feature.group):
             return None
 
-        if any(hit.feature.locate_simple_unbounded(hit.owner) is None for hit in (a, b)):
+        if any(hit.locate_simple_unbounded(analysis) is None for hit in (a, b)):
             return None
 
-        if intersect_line_plane(edge.feature.locate_simple_unbounded(edge.owner),
-                                face.feature.locate_simple_unbounded(face.owner)) is None:
+        if intersect_line_plane(_as_line(edge.locate_simple_unbounded(analysis)),
+                                _as_plane(face.locate_simple_unbounded(analysis))) is None:
             return None
 
         # Deterministic order, so the same point gets the same identity however
@@ -1153,9 +1172,7 @@ class PlaneFeature(FaceFeature):
         return None if index is None else (CarrierRef(owner, (FeatureCategory.EXTRA, index)),)
 
     def test_point_unbounded(self, owner: 'CutCSG', point: V3, test_tolerance: Optional[Numeric] = None) -> bool:
-        plane = self.locate_simple_unbounded(owner)
-        return plane is not None and safe_equality_test(
-            safe_dot_product(point - plane.point, plane.normal), 0, eps=test_tolerance)
+        return _point_is_on_plane(point, self.locate_simple_unbounded(owner), test_tolerance)
 
 
 @dataclass(frozen=True)
@@ -1199,9 +1216,7 @@ class MidplaneFeature(FaceFeature):
         return (Midplane(front=front, back=back),)
 
     def test_point_unbounded(self, owner: 'CutCSG', point: V3, test_tolerance: Optional[Numeric] = None) -> bool:
-        plane = self.locate_simple_unbounded(owner)
-        return plane is not None and safe_equality_test(
-            safe_dot_product(point - plane.point, plane.normal), 0, eps=test_tolerance)
+        return _point_is_on_plane(point, self.locate_simple_unbounded(owner), test_tolerance)
 
 
 def _canonical_ordering_arris_faces(
@@ -1959,8 +1974,51 @@ class OwnedFeatureHit(Generic[F_co]):
     def properties(self) -> FeatureProperties:
         return self.feature.properties
 
-    def locate_simple_unbounded(self) -> Optional['LocatedFeatureGeometry']:
-        return self.feature.locate_simple_unbounded(self.owner)
+    def locate_simple_unbounded(self, analysis: Optional[Analysis] = None) -> Optional['LocatedFeatureGeometry']:
+        return locate_feature(self.feature, self.owner, analysis)
+
+
+def declared_features(node: 'CutCSG', analysis: Optional[Analysis] = None,
+                      source: FeatureSource = FeatureSource.BOTH) -> List[CSGFeature]:
+    """Return node.get_declared_features(source). With an `analysis`, one list kept for every call: do not change it."""
+    if analysis is None:
+        return node.get_declared_features(source)
+    return analysis.declared_features.get(node, lambda: node.get_declared_features(source), also=source)
+
+
+def locate_feature(feature: CSGFeature, owner: 'CutCSG',
+                   analysis: Optional[Analysis] = None) -> Optional[LocatedFeatureGeometry]:
+    """Return feature.locate_simple_unbounded(owner), with an `analysis` worked out once per declared feature.
+
+    `feature` must then be derived, or from declared_features with the same `analysis`.
+    """
+    if analysis is None:
+        return feature.locate_simple_unbounded(owner)
+    # Derived features are new on every pick, so only their parents' places are kept.
+    if isinstance(feature, DerivedEdgeFeature):
+        return intersect_planes(_as_plane(feature.a.locate_simple_unbounded(analysis)),
+                                _as_plane(feature.b.locate_simple_unbounded(analysis)))
+    if isinstance(feature, DerivedPointFeature):
+        return intersect_line_plane(_as_line(feature.edge.locate_simple_unbounded(analysis)),
+                                    _as_plane(feature.face.locate_simple_unbounded(analysis)))
+    return analysis.located_features.get(owner, Kept).get(feature, lambda: feature.locate_simple_unbounded(owner))
+
+
+def _point_is_on_feature(feature: CSGFeature, owner: 'CutCSG', point: V3, tolerance: Numeric,
+                         analysis: Optional[Analysis] = None) -> bool:
+    """Return feature.test_point_unbounded(owner, point, tolerance), using the place `analysis` keeps where that decides it."""
+    if analysis is not None:
+        if isinstance(feature, (PlaneFeature, MidplaneFeature)):
+            return _point_is_on_plane(point, _as_plane(locate_feature(feature, owner, analysis)), tolerance)
+        if isinstance(feature, DerivedEdgeFeature):
+            line = _as_line(locate_feature(feature, owner, analysis))
+            if line is not None:
+                return _point_is_on_line(point, line, tolerance)
+        if isinstance(feature, DerivedPointFeature):
+            vertex = locate_feature(feature, owner, analysis)
+            if isinstance(vertex, Point):
+                return _point_is_near(point, vertex.position, tolerance)
+    return feature.test_point_unbounded(owner, point, tolerance)
 
 
 def hit_of_kind(hit: OwnedFeatureHit[CSGFeature], kind: Type[K]) -> Optional[OwnedFeatureHit[K]]:
@@ -1990,66 +2048,55 @@ class CutCSGLabel:
         return f"CutCSGLabel({self.name!r})" if self.name is not None else "NoLabel"
 
 
-# =================================================================================================
-# TODO GLOBAL STATE -- REMOVE. A stopgap for pick speed, not a design.
-#
-# point_tests_memo hides a memo in a ContextVar, and every CutCSG subclass's contains_point,
-# is_point_on_boundary and get_outward_normal is wrapped (__init_subclass__) to read it. That is a
-# global in all but name: a point test answers differently depending on what block it runs inside,
-# and nothing in its signature says so.
-#
-# Why it exists: collect_feature_hits gates each level of a tree on is_point_on_boundary, and each
-# level's test asks every node below it again, so a walk asks each node once per ancestor. Inside
-# a pick, the memo makes that once per node (cute frame top-view picks 15 -> 5 ms).
-#
-# The refactor: pass a context object through the point tests and the feature walks
-# (find_all_features, collect_feature_hits, SolidsAtPoint, the Difference / SolidUnion tests),
-# owned by whoever asks -- a pick, a generator run -- and holding this memo. Then drop the
-# ContextVar, the wrapping in __init_subclass__ and point_tests_memo.
-# =================================================================================================
-_POINT_TESTS = ("contains_point", "is_point_on_boundary", "get_outward_normal")
-_point_tests_memo: ContextVar[Optional[Dict[Tuple, Tuple['CutCSG', object]]]] = ContextVar(
-    "_point_tests_memo", default=None)
-
 
 @contextmanager
 def point_tests_memo() -> Iterator[None]:
-    """Context manager caching point tests (_POINT_TESTS) until the block ends."""
-    if _point_tests_memo.get() is not None:
-        yield
-        return
-    token = _point_tests_memo.set({})
-    try:
-        yield
-    finally:
-        _point_tests_memo.reset(token)
+    """Do nothing. Kigumi 0.9.23 and older import it; an Analysis keeps point tests now (`for_one_pick`)."""
+    yield
 
 
-def _memoized_point_test(test: Callable) -> Callable:
-    @functools.wraps(test)
-    def memoized(self: 'CutCSG', point: V3, eps: Optional[Numeric] = None):
-        memo = _point_tests_memo.get()
-        if memo is None:
-            return test(self, point, eps)
-        key = (test, id(self), float(point[0]), float(point[1]), float(point[2]), eps)
-        kept = memo.get(key)
-        if kept is None or kept[0] is not self:
-            kept = (self, test(self, point, eps))
-            memo[key] = kept
-        return kept[1]
-    return memoized
+def _ask(node: 'CutCSG', test: str, point: V3, eps: Optional[Numeric], analysis: Optional[Analysis]) -> Any:
+    """Return node.<test>(point, eps), asked once per pick with an `analysis` from Analysis.for_one_pick."""
+    def ask() -> Any:
+        if isinstance(node, (Difference, SolidUnion, Intersection)):
+            return getattr(node, test)(point, eps, analysis)
+        return getattr(node, test)(point, eps)
+
+    if analysis is None or analysis.point_tests is None:
+        return ask()
+    key = (test, id(node), float(point[0]), float(point[1]), float(point[2]), eps)
+    kept = analysis.point_tests.get(key)
+    if kept is None:
+        kept = analysis.point_tests[key] = (node, ask())
+    return kept[1]
+
+
+def holds_point(node: 'CutCSG', point: V3, eps: Optional[Numeric] = None, analysis: Optional[Analysis] = None) -> bool:
+    """Return node.contains_point(point, eps), asked once per pick (see Analysis.for_one_pick)."""
+    return _ask(node, "contains_point", point, eps, analysis)
+
+
+def on_boundary(node: 'CutCSG', point: V3, eps: Optional[Numeric] = None, analysis: Optional[Analysis] = None) -> bool:
+    """Return node.is_point_on_boundary(point, eps), asked once per pick (see Analysis.for_one_pick)."""
+    return _ask(node, "is_point_on_boundary", point, eps, analysis)
+
+
+def outward_normal(node: 'CutCSG', point: V3, eps: Optional[Numeric] = None,
+                   analysis: Optional[Analysis] = None) -> Optional[Direction3D]:
+    """Return node.get_outward_normal(point, eps), asked once per pick (see Analysis.for_one_pick)."""
+    return _ask(node, "get_outward_normal", point, eps, analysis)
+
+
+def outward_normals(node: 'CutCSG', point: V3, eps: Optional[Numeric] = None,
+                    analysis: Optional[Analysis] = None) -> List[Direction3D]:
+    """Return node.get_outward_normals(point, eps), asked once per pick. Do not change the list."""
+    return _ask(node, "get_outward_normals", point, eps, analysis)
 
 
 @dataclass(frozen=True)
 class CutCSG(ABC):
     """Base class of CSG nodes."""
     label: CutCSGLabel = field(default_factory=CutCSGLabel.NoLabel, kw_only=True)
-
-    def __init_subclass__(cls, **kwargs) -> None:
-        super().__init_subclass__(**kwargs)
-        for name in _POINT_TESTS:
-            if name in cls.__dict__:
-                setattr(cls, name, _memoized_point_test(cls.__dict__[name]))
 
     @abstractmethod
     def __repr__(self) -> str:
@@ -2084,6 +2131,7 @@ class CutCSG(ABC):
         self,
         point: V3,
         tolerances: FeatureTestTolerances,
+        analysis: Optional[Analysis] = None,
     ) -> List['OwnedFeatureHit']:
         """Return every declared feature in this subtree that `point` is on, each at its type's tolerance.
 
@@ -2091,13 +2139,12 @@ class CutCSG(ABC):
         """
         hits: List['OwnedFeatureHit'] = [
             OwnedFeatureHit(feature=feature, owner=self)
-            for feature in self.get_declared_features()
-            if feature.test_point_unbounded(
-                self, point, tolerances.for_type(feature.feature_type()))
+            for feature in declared_features(self, analysis)
+            if _point_is_on_feature(feature, self, point, tolerances.for_type(feature.feature_type()), analysis)
         ]
         for child in csg_children(self):
-            hits.extend(child.collect_feature_hits(point, tolerances))
-        return _drop_real_hits_if_not_on_boundary(self, hits, point, tolerances)
+            hits.extend(child.collect_feature_hits(point, tolerances, analysis))
+        return _drop_real_hits_if_not_on_boundary(self, hits, point, tolerances, analysis)
 
     # so basically collect_feature_hits + derived features
     # TODO rename this to be more descriptive
@@ -2105,6 +2152,7 @@ class CutCSG(ABC):
         self,
         point: V3,
         test_tolerances: Optional[FeatureTestTolerances] = None,
+        analysis: Optional[Analysis] = None,
     ) -> List['OwnedFeatureHit']:
         """Return every feature at `point`, best first: declared ones in this subtree plus derived edges
         and points.
@@ -2112,15 +2160,14 @@ class CutCSG(ABC):
         Faces are paired into edges at the EDGE tolerance, and declared edges crossed with faces at the
         POINT tolerance, so edges and points can be picked from further away than their faces. Derived
         duplicates are dropped at the end.
-        """
-        with point_tests_memo():
-            return self._find_all_features(point, test_tolerances)
 
-    def _find_all_features(
-        self, point: V3, test_tolerances: Optional[FeatureTestTolerances],
-    ) -> List['OwnedFeatureHit']:
+        With an `analysis`, what each node declares, and where, is worked out once for every call.
+        """
+        analysis = analysis or Analysis()
+        if analysis.point_tests is None:
+            analysis = analysis.for_one_pick()
         tolerances = DEFAULT_FEATURE_TEST_TOLERANCES if test_tolerances is None else test_tolerances
-        hits = self.collect_feature_hits(point, tolerances)
+        hits = self.collect_feature_hits(point, tolerances, analysis)
 
         def of_type(gathered, feature_type):
             return [hit for hit in gathered if hit.feature.feature_type() == feature_type]
@@ -2130,30 +2177,32 @@ class CutCSG(ABC):
         # TODO two walks of the tree rather than one, because the gather above also applies the boundary
         # gate at `tolerances.face`. Separating "near the feature" from "on the boundary" would allow one walk.
         candidates = self.collect_feature_hits(
-            point, FeatureTestTolerances.uniform(tolerances.point))
+            point, FeatureTestTolerances.uniform(tolerances.point), analysis)
 
         # NOTE for now we don't allow derived features to produce more derived features
         derived_edges = _within_tolerance(
-            derive_edge_hits(self, of_type(candidates, CSGFeatureType.FACE)),
-            point, tolerances)
+            derive_edge_hits(self, of_type(candidates, CSGFeatureType.FACE), analysis),
+            point, tolerances, analysis)
         derived_points = _within_tolerance(
             derive_point_hits(
                 self,
                 of_type(candidates, CSGFeatureType.EDGE),
                 of_type(candidates, CSGFeatureType.FACE),
+                analysis,
             ),
-            point, tolerances)
+            point, tolerances, analysis)
 
         return _drop_duplicate_derived(
-            _sort_feature_hits(hits + derived_edges + derived_points), root=self)
+            _sort_feature_hits(hits + derived_edges + derived_points), root=self, analysis=analysis)
 
     def find_first_feature(
         self,
         point: V3,
         test_tolerances: Optional[FeatureTestTolerances] = None,
+        analysis: Optional[Analysis] = None,
     ) -> Optional['OwnedFeatureHit']:
         """Return the best feature at `point` (see _sort_feature_hits), or None."""
-        hits = self.find_all_features(point, test_tolerances=test_tolerances)
+        hits = self.find_all_features(point, test_tolerances=test_tolerances, analysis=analysis)
         if not hits:
             return None
         return _sort_feature_hits(hits)[0]
@@ -2179,8 +2228,7 @@ class CutCSG(ABC):
 
         Shapes that can't tell return get_outward_normal's one.
         """
-        normal = self.get_outward_normal(point, eps=eps)
-        return [] if normal is None else [normal]
+        return _as_list(self.get_outward_normal(point, eps=eps))
 
     @abstractmethod
     def get_aabb(self) -> 'AxisAlignedBoundingBox':
@@ -3067,15 +3115,17 @@ class SolidsAtPoint:
         solids: Sequence['CutCSG'],
         point: V3,
         eps: Optional[Numeric] = None,
+        analysis: Optional[Analysis] = None,
     ) -> None:
         self.point = point
         self.eps = eps
+        self.analysis = analysis
         self.on_surface: List['CutCSG'] = []
         self.enclosing: List['CutCSG'] = []
         for solid in solids:
-            if not solid.contains_point(point, eps=eps):
+            if not holds_point(solid, point, eps, analysis):
                 continue
-            if solid.is_point_on_boundary(point, eps=eps):
+            if on_boundary(solid, point, eps, analysis):
                 self.on_surface.append(solid)
             else:
                 self.enclosing.append(solid)
@@ -3094,14 +3144,14 @@ class SolidsAtPoint:
 
     def outward_normals(self) -> List[Optional[Direction3D]]:
         """Return each on-surface solid's outward normal at the point."""
-        return [solid.get_outward_normal(self.point, eps=self.eps)
+        return [outward_normal(solid, self.point, self.eps, self.analysis)
                 for solid in self.on_surface]
 
     def every_outward_normal(self) -> Optional[List[Direction3D]]:
         """Return each face normal of the single solid the point is on the surface of; None if several or none."""
         if len(self.on_surface) != 1:
             return None
-        return self.on_surface[0].get_outward_normals(self.point, eps=self.eps)
+        return outward_normals(self.on_surface[0], self.point, self.eps, self.analysis)
 
     def average_outward_normal(self, negated: bool = False) -> Optional[Direction3D]:
         """Return the mean outward normal (negated if `negated`), or None if they cancel or are unknown."""
@@ -3125,11 +3175,16 @@ class SolidsAtPoint:
         surface. At a solid's edge or corner any of its faces is a way out, so each pick of one
         normal per solid is tried. False if any normal is unknown.
         """
-        per_solid = [solid.get_outward_normals(self.point, eps=self.eps) for solid in self.on_surface]
+        per_solid = [outward_normals(solid, self.point, self.eps, self.analysis) for solid in self.on_surface]
         if len(per_solid) < 2 or any(not normals for normals in per_solid):
             return False
         return not any(_some_direction_leaves([safe_normalize_vector(normal) for normal in pick])
                        for pick in itertools.product(*per_solid))
+
+
+def _as_list(normal: Optional[Direction3D]) -> List[Direction3D]:
+    """Return `normal` alone in a list; an empty list for None."""
+    return [] if normal is None else [normal]
 
 
 def _some_direction_leaves(units: List[Direction3D]) -> bool:
@@ -3179,40 +3234,44 @@ class SolidUnion(CutCSG):
     def carriers(self) -> Dict[FeatureKey, Carrier]:
         return {}
 
-    def contains_point(self, point: V3, eps: Optional[Numeric] = None) -> bool:
+    def contains_point(self, point: V3, eps: Optional[Numeric] = None,
+                       analysis: Optional[Analysis] = None) -> bool:
         """Return whether any child contains `point`."""
-        return any(child.contains_point(point, eps=eps) for child in self.children)
+        return any(holds_point(child, point, eps, analysis) for child in self.children)
 
-    def is_point_on_boundary(self, point: V3, eps: Optional[Numeric] = None) -> bool:
+    def is_point_on_boundary(self, point: V3, eps: Optional[Numeric] = None,
+                             analysis: Optional[Analysis] = None) -> bool:
         """Return whether `point` is on some child's boundary and not enclosed by the union."""
-        at = SolidsAtPoint(self.children, point, eps=eps)
+        at = SolidsAtPoint(self.children, point, eps=eps, analysis=analysis)
         if not at.any_holds() or at.any_encloses():
             return False
         # Two children can share a face with neither holding the point inside,
         # and that face is the middle of the union rather than its surface.
         return at.any_on_surface() and not at.close_around_it()
     
-    def get_outward_normal(self, point: V3, eps: Optional[Numeric] = None) -> Optional[Direction3D]:
+    def get_outward_normal(self, point: V3, eps: Optional[Numeric] = None,
+                           analysis: Optional[Analysis] = None) -> Optional[Direction3D]:
         """Return the average outward normal of the children `point` is on the boundary of, or None.
 
         If those cancel (two children sharing a face), the average of get_outward_normals.
         """
-        average = SolidsAtPoint(self.children, point, eps=eps).average_outward_normal()
+        average = SolidsAtPoint(self.children, point, eps=eps, analysis=analysis).average_outward_normal()
         if average is not None:
             return average
-        normals = self._surface_normals(SolidsAtPoint(self.children, point, eps=eps))
+        normals = self._surface_normals(SolidsAtPoint(self.children, point, eps=eps, analysis=analysis))
         if not normals:
             return None
         total = sum(normals[1:], normals[0])
         size = safe_norm(total)
         return None if safe_zero_test(size, eps=eps) else total / size
 
-    def get_outward_normals(self, point: V3, eps: Optional[Numeric] = None) -> List[Direction3D]:
-        at = SolidsAtPoint(self.children, point, eps=eps)
+    def get_outward_normals(self, point: V3, eps: Optional[Numeric] = None,
+                            analysis: Optional[Analysis] = None) -> List[Direction3D]:
+        at = SolidsAtPoint(self.children, point, eps=eps, analysis=analysis)
         own = at.every_outward_normal()
         if own is None:
             own = self._surface_normals(at) or None
-        return own if own is not None else super().get_outward_normals(point, eps=eps)
+        return own if own is not None else _as_list(self.get_outward_normal(point, eps, analysis))
 
     @staticmethod
     def _surface_normals(at: 'SolidsAtPoint') -> List[Direction3D]:
@@ -3220,7 +3279,7 @@ class SolidUnion(CutCSG):
 
         E.g. a cut's waste and the clearance abutting it: their shared face is inside the union.
         """
-        per_solid = [[safe_normalize_vector(normal) for normal in solid.get_outward_normals(at.point, eps=at.eps)]
+        per_solid = [[safe_normalize_vector(normal) for normal in outward_normals(solid, at.point, at.eps, at.analysis)]
                      for solid in at.on_surface]
 
         def opposite(one: Direction3D, other: Direction3D) -> bool:
@@ -3281,18 +3340,21 @@ class Intersection(CutCSG):
     def carriers(self) -> Dict[FeatureKey, Carrier]:
         return {}
 
-    def contains_point(self, point: V3, eps: Optional[Numeric] = None) -> bool:
-        return self.left.contains_point(point, eps=eps) and self.right.contains_point(point, eps=eps)
+    def contains_point(self, point: V3, eps: Optional[Numeric] = None,
+                       analysis: Optional[Analysis] = None) -> bool:
+        return holds_point(self.left, point, eps, analysis) and holds_point(self.right, point, eps, analysis)
 
-    def is_point_on_boundary(self, point: V3, eps: Optional[Numeric] = None) -> bool:
+    def is_point_on_boundary(self, point: V3, eps: Optional[Numeric] = None,
+                             analysis: Optional[Analysis] = None) -> bool:
         # Boundary of intersection = points in both solids that are on either boundary.
-        if not self.contains_point(point, eps=eps):
+        if not holds_point(self, point, eps, analysis):
             return False
-        return self.left.is_point_on_boundary(point, eps=eps) or self.right.is_point_on_boundary(point, eps=eps)
+        return on_boundary(self.left, point, eps, analysis) or on_boundary(self.right, point, eps, analysis)
 
-    def get_outward_normal(self, point: V3, eps: Optional[Numeric] = None) -> Optional[Direction3D]:
+    def get_outward_normal(self, point: V3, eps: Optional[Numeric] = None,
+                           analysis: Optional[Analysis] = None) -> Optional[Direction3D]:
         """Return the outward normal at `point`, averaged where both sides' surfaces meet."""
-        at = SolidsAtPoint([self.left, self.right], point, eps=eps)
+        at = SolidsAtPoint([self.left, self.right], point, eps=eps, analysis=analysis)
         average = at.average_outward_normal()
         if average is not None:
             return average
@@ -3303,9 +3365,10 @@ class Intersection(CutCSG):
                 return normal
         return None
 
-    def get_outward_normals(self, point: V3, eps: Optional[Numeric] = None) -> List[Direction3D]:
-        own = SolidsAtPoint([self.left, self.right], point, eps=eps).every_outward_normal()
-        return own if own is not None else super().get_outward_normals(point, eps=eps)
+    def get_outward_normals(self, point: V3, eps: Optional[Numeric] = None,
+                            analysis: Optional[Analysis] = None) -> List[Direction3D]:
+        own = SolidsAtPoint([self.left, self.right], point, eps=eps, analysis=analysis).every_outward_normal()
+        return own if own is not None else _as_list(self.get_outward_normal(point, eps, analysis))
 
     def get_aabb(self) -> AxisAlignedBoundingBox:
         left_bbox = self.left.get_aabb()
@@ -3354,12 +3417,13 @@ class Difference(CutCSG):
     def carriers(self) -> Dict[FeatureKey, Carrier]:
         return {}
 
-    def contains_point(self, point: V3, eps: Optional[Numeric] = None) -> bool:
+    def contains_point(self, point: V3, eps: Optional[Numeric] = None,
+                       analysis: Optional[Analysis] = None) -> bool:
         """Return whether `point` is in `base` and not strictly inside any subtracted solid (nor on a flush cut)."""
-        if not self.base.contains_point(point, eps=eps):
+        if not holds_point(self.base, point, eps, analysis):
             return False
 
-        removed = SolidsAtPoint(self.subtract, point, eps=eps)
+        removed = SolidsAtPoint(self.subtract, point, eps=eps, analysis=analysis)
         if removed.any_encloses():
             return False
         # Several subtracts can close around a point none of them holds inside
@@ -3368,12 +3432,13 @@ class Difference(CutCSG):
             return False
         if not removed.any_on_surface():
             return True
-        if not self.base.is_point_on_boundary(point, eps=eps):
+        if not on_boundary(self.base, point, eps, analysis):
             return True
-        return not self._cut_is_flush_with_the_base(removed, point, eps=eps)
+        return not self._cut_is_flush_with_the_base(removed, point, eps, analysis)
 
     def _cut_is_flush_with_the_base(
         self, removed: 'SolidsAtPoint', point: V3, eps: Optional[Numeric] = None,
+        analysis: Optional[Analysis] = None,
     ) -> bool:
         """Return whether a subtracted solid's surface at `point` lies along the base's, facing the same way. True if a normal is unknown."""
         # Flush only where every face the cut has at the point lies along one
@@ -3381,11 +3446,11 @@ class Difference(CutCSG):
         # corner there.
         #
         # NOTE only exact for planar surfaces, not curved surfaces.
-        base_normals = self.base.get_outward_normals(point, eps=eps)
+        base_normals = outward_normals(self.base, point, eps, analysis)
         if not base_normals:
             return True
         for solid in removed.on_surface:
-            sub_normals = solid.get_outward_normals(point, eps=eps)
+            sub_normals = outward_normals(solid, point, eps, analysis)
             if not sub_normals:
                 return True
             if all(any(safe_equality_test(safe_dot_product(base_normal, sub_normal), 1, eps=eps)
@@ -3394,33 +3459,36 @@ class Difference(CutCSG):
                 return True
         return False
 
-    def is_point_on_boundary(self, point: V3, eps: Optional[Numeric] = None) -> bool:
+    def is_point_on_boundary(self, point: V3, eps: Optional[Numeric] = None,
+                             analysis: Optional[Analysis] = None) -> bool:
         """Return whether `point` is in the difference and on the base's surface or a cut's wall."""
-        if not self.contains_point(point, eps=eps):
+        if not holds_point(self, point, eps, analysis):
             return False
-        if self.base.is_point_on_boundary(point, eps=eps):
+        if on_boundary(self.base, point, eps, analysis):
             return True
-        return SolidsAtPoint(self.subtract, point, eps=eps).any_on_surface()
+        return SolidsAtPoint(self.subtract, point, eps=eps, analysis=analysis).any_on_surface()
 
-    def get_outward_normal(self, point: V3, eps: Optional[Numeric] = None) -> Optional[Direction3D]:
+    def get_outward_normal(self, point: V3, eps: Optional[Numeric] = None,
+                           analysis: Optional[Analysis] = None) -> Optional[Direction3D]:
         """Return the base's normal at `point`, else the average negated normal of the cuts there; None if unknown."""
         # If point is on base boundary, return base's normal
-        if self.base.is_point_on_boundary(point, eps=eps):
-            return self.base.get_outward_normal(point, eps=eps)
+        if on_boundary(self.base, point, eps, analysis):
+            return outward_normal(self.base, point, eps, analysis)
         
         # Otherwise, point must be on subtract boundary (creating a "hole")
         # The normal should point inward to the subtract (which is outward from the difference)
         # So we negate the subtract's outward normal
-        return SolidsAtPoint(self.subtract, point, eps=eps).average_outward_normal(negated=True)
+        return SolidsAtPoint(self.subtract, point, eps=eps, analysis=analysis).average_outward_normal(negated=True)
 
-    def get_outward_normals(self, point: V3, eps: Optional[Numeric] = None) -> List[Direction3D]:
+    def get_outward_normals(self, point: V3, eps: Optional[Numeric] = None,
+                            analysis: Optional[Analysis] = None) -> List[Direction3D]:
         """Return the base's normals at `point`, plus the negated normals of cuts through it not parallel to one."""
-        if not self.base.is_point_on_boundary(point, eps=eps):
-            return super().get_outward_normals(point, eps=eps)
-        base_normals = list(self.base.get_outward_normals(point, eps=eps))
+        if not on_boundary(self.base, point, eps, analysis):
+            return _as_list(self.get_outward_normal(point, eps, analysis))
+        base_normals = list(outward_normals(self.base, point, eps, analysis))
         normals = list(base_normals)
-        for solid in SolidsAtPoint(self.subtract, point, eps=eps).on_surface:
-            for normal in solid.get_outward_normals(point, eps=eps):
+        for solid in SolidsAtPoint(self.subtract, point, eps=eps, analysis=analysis).on_surface:
+            for normal in outward_normals(solid, point, eps, analysis):
                 along_base = any(
                     safe_equality_test(safe_dot_product(base_normal, normal), 1, eps=eps)
                     or safe_equality_test(safe_dot_product(base_normal, normal), -1, eps=eps)
