@@ -51,8 +51,10 @@ export class Conversation {
         element.addEventListener('scroll', () => {
             // Hidden, it has no size and is back at its top: that is not the user scrolling.
             if (!element.clientHeight) return;
+            const atEnd = element.scrollHeight - element.scrollTop - element.clientHeight < 40;
+            // Only scrolling up stops following: a jump to the end is also heard after the size has changed.
+            this.following = atEnd || (this.following && element.scrollTop >= this.scrolledTo);
             this.scrolledTo = element.scrollTop;
-            this.following = element.scrollHeight - element.scrollTop - element.clientHeight < 40;
             scrollDown.hidden = this.following;
         });
         scrollDown.addEventListener('click', () => this.scrollToEnd(true));
@@ -83,6 +85,7 @@ export class Conversation {
         if (force) this.following = true;
         if (!this.following) return;
         this.element.scrollTop = this.element.scrollHeight;
+        this.scrolledTo = this.element.scrollTop;
         this.scrollDown.hidden = true;
     }
 

@@ -174,6 +174,7 @@ app.whenReady().then(async () => {
             const button = document.getElementById('scroll-down');
             const tall = Object.assign(document.createElement('div'), { style: 'height: 3000px' });
             messages.appendChild(tall);
+            button.click();
             messages.scrollTop = 0;
             messages.dispatchEvent(new Event('scroll'));
             const shown = !button.hidden;
@@ -189,31 +190,24 @@ app.whenReady().then(async () => {
         })()`);
 
         // Made shorter, it stays at the end if it was following it, else where it was.
-        const shorter = async (scrollTop) => {
-            const [width, height] = window.getContentSize();
-            await run(`(() => {
-                const messages = document.getElementById('messages');
-                const tall = Object.assign(document.createElement('div'), { id: 'tall', style: 'height: 3000px; flex: none' });
-                messages.appendChild(tall);
+        const shorter = (scrollTop) => run(`(async () => {
+            const messages = document.getElementById('messages');
+            const tall = Object.assign(document.createElement('div'), { style: 'height: 3000px; flex: none' });
+            messages.appendChild(tall);
+            document.getElementById('scroll-down').click();
+            if (${scrollTop} !== null) {
                 messages.scrollTop = ${scrollTop};
                 messages.dispatchEvent(new Event('scroll'));
-            })()`);
-            window.setContentSize(width, height - 50);
-            const seen = await run(`(async () => {
-                const messages = document.getElementById('messages');
-                const before = ${height};
-                const left = () => messages.scrollHeight - messages.scrollTop - messages.clientHeight;
-                for (let waited = 0; waited < 5000 && (innerHeight >= before || (${scrollTop} > 500 && left() >= 2)); waited += 50) {
-                    await new Promise((resolve) => setTimeout(resolve, 50));
-                }
-                const seen = { shorter: innerHeight < before, atEnd: left() < 2, top: messages.scrollTop };
-                document.getElementById('tall').remove();
-                return seen;
-            })()`);
-            window.setContentSize(width, height);
+            }
+            // In the same step as the scroll, which the page hears of only later.
+            Object.assign(messages.style, { height: messages.offsetHeight - 50 + 'px', flex: 'none' });
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            const seen = { atEnd: messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2, top: messages.scrollTop };
+            messages.style.flex = messages.style.height = '';
+            tall.remove();
             return seen;
-        };
-        result.shorter = { following: await shorter(1e6), scrolledUp: await shorter(500) };
+        })()`);
+        result.shorter = { following: await shorter(null), scrolledUp: await shorter(500) };
 
         // On a phone the folded sheet hides the conversation; opened again it is where it was left:
         // at the end if it was following, else where it was scrolled to, with the button to the end.
