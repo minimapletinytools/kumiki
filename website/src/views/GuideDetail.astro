@@ -36,7 +36,7 @@ const mediaBySlug: Record<GuideSlug, { hero: string; second: string; code?: stri
   'cnc-step-timber-framing': {
     hero: 'kigumi-dovetailed-sawhorse-parameters.webp',
     second: 'tinyhouse120_angle.png',
-    code: `# Exact symbolic CSG exports cleanly to STEP for CNC or STL/3MF for templates:\n# Open in Kigumi -> Export -> STEP / STL / OBJ / 3MF`,
+    code: `# STEP for CNC, STL for templates. Or in Kigumi: Export -> STEP / STL / OBJ / 3MF\nexport_frame_step(frame, "out", combined=True)  # needs cadquery-ocp\nexport_frame_stl(frame, "out", combined=True)`,
   },
 };
 
