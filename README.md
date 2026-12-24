@@ -76,13 +76,17 @@ joint = cut_basic_mortise_and_tenon_joint(
     use_peg=True)
 frame = Frame.from_joints([joint], name="post_and_beam")
 
-# One file per part, and with combined=True the assembled model too.
-export_frame_stl(frame, "out", combined=True)
+# One file per part, and with combined=True the assembled model too. scale=1000 writes millimetres.
+export_frame_stl(frame, "out", combined=True, scale=1000)
 ```
 
 - Export with `export_frame_stl`, `export_frame_obj` or `export_frame_3mf`. Parts are written one per file, each lying at its own origin; pass `combined=True` to also get the assembled model in one file.
+- STL and OBJ files are in metres unless you pass `scale=1000`, which gives the millimetres slicers expect. 3MF and STEP are already in millimetres.
 - STEP: `pip install cadquery-ocp`, then `export_frame_step`.
 - PNG pictures, with no window: `pip install "kumiki[render-matplotlib]"`, then `from kumiki.kigumi_at_home import render_frame_to_png` and `render_frame_to_png(frame, "frame.png")`.
+
+To teach your agent to use kumiki, install its skill: `npx skills add minimapletinytools/kumiki`, or in Claude Code
+`/plugin install kumiki --marketplace minimapletinytools/kumiki`.
 
 ### Your first project
 

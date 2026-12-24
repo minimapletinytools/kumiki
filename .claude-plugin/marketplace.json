@@ -1,0 +1,16 @@
+{
+  "name": "kumiki",
+  "owner": {
+    "name": "minimapletinytools"
+  },
+  "description": "Woodworking, timber framing and Japanese woodworking design with the kumiki Python library.",
+  "plugins": [
+    {
+      "name": "kumiki",
+      "source": "./skills/kumiki",
+      "description": "Woodworking, timber framing and Japanese woodworking design: 3D models with real joints, in Python.",
+      "homepage": "https://kumiki.build",
+      "license": "GPL-3.0-only"
+    }
+  ]
+}
