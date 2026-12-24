@@ -1259,7 +1259,34 @@ def create_oscarshed(center: Optional[V3] = None) -> Frame:
     unjointed_timbers = []
     
     frame = Frame.from_joints(all_joints, additional_unjointed_timbers=unjointed_timbers, name="Oscar's Shed")
-    return replace(frame, drawings=shed_drawings(frame))
+    return with_disassembly(replace(frame, drawings=shed_drawings(frame)))
+
+
+def with_disassembly(frame: Frame) -> Frame:
+    """Return the shed taken apart: the roof, the walls lifted off whole, the posts off the wall
+    boards, then the floor and the mudsills."""
+    named = frame.timbers_matching
+    return frame.with_assembly_beta([
+        # The roof goes high enough to leave room for the walls and side girts under it.
+        AssemblyStage("rafters", members=named("Rafter *"), min_travel=feet(4)),
+        AssemblyStage("top plates", members=named("* Top Plate"), min_travel=feet(3)),
+        AssemblyStage("posts and wall boards", min_travel=feet(scalar(3, 2)),
+                      members=AssemblyUnit(named("* Post", "*Girt*", "* Side Board *", "Back Bay *"))),
+        # The front posts bring the front girt with them.
+        AssemblyStage("front posts off the side boards", min_travel=feet(1),
+                      members=AssemblyUnit(named("Front * Post", "Front Girt *"))),
+        AssemblyStage("side girts", members=named("* Side Girt"), min_travel=inches(8)),
+        AssemblyStage("side boards off the back posts", min_travel=inches(6),
+                      members=[AssemblyUnit(named(f"{side} Side Board *")) for side in ("Left", "Right")]),
+        # The outer bays go out whole, off the middle posts, so that every post then has room to pull off its boards.
+        AssemblyStage("back bays", min_travel=inches(12),
+                      members=[AssemblyUnit(named("Back Left Post", "Back Bay 1 Board *")),
+                               AssemblyUnit(named("Back Right Post", "Back Bay 3 Board *")), *named("Front Girt Middle")]),
+        AssemblyStage("posts off the boards", members=named("* Post"), min_travel=inches(6)),
+        AssemblyStage("floor boards", members=named("Floor Bay *"), min_travel=feet(1)),
+        AssemblyStage("joists", members=named("Joist *"), min_travel=inches(8)),
+        AssemblyStage("mudsills", members=named("* Mudsill"), min_travel=inches(8)),
+    ])
 
 
 # ============================================================================
