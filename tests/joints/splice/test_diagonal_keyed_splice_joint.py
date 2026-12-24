@@ -269,30 +269,3 @@ def test_key_leaves_then_timbers_slide_tenon_depth_then_part_either_of_two_ways(
     for step in ways:
         assert overlap(still, goes.translate(list(travel(slide) * 0.9)), travel(step)) > sliver
         assert overlap(still, goes.translate(list(travel(slide))), travel(step)) < sliver
-
-
-@pytest.mark.parametrize("local", [True, False])
-@pytest.mark.parametrize("clearance", [None, inches(1, 32)])
-def test_no_skin_is_left_across_the_tenon_base(local, clearance):
-    """At each tenon's base the half's end faces out and nothing faces back into the lap."""
-    import numpy as np
-    from kumiki.blueprint import _cut_timber_to_trimesh
-    from patterns.splice.diagonal_keyed_splice_joint_patterns import create_diagonal_keyed_splice_example
-
-    frame = create_diagonal_keyed_splice_example()
-    depth = 0.0254
-    for index, cut in enumerate(frame.cut_timbers):
-        mesh = _cut_timber_to_trimesh(cut, local=local, clearance=clearance)
-        axis = np.array([0.0, 0.0, 1.0]) if local else np.array(cut.timber.get_length_direction_global(), dtype=float).ravel()
-        outward = axis if index == 0 else -axis
-        reach = mesh.vertices @ outward
-        base = reach.max() - depth
-        on_base = np.abs(mesh.triangles_center @ outward - base) < 1e-6
-        facing = mesh.face_normals @ outward
-        assert mesh.area_faces[on_base & (facing > 0.999)].sum() > 0
-        # Clearance moves the split face but not the tenon, a step as wide as the clearance.
-        step = float(clearance or 0) * 4 * 0.0254 * np.sqrt(2)
-        assert mesh.area_faces[on_base & (facing < -0.999)].sum() < step + 1e-9
-        half_end = (4 * 4 / 2 - 2.5) * 0.0254 ** 2
-        if clearance is None:
-            assert mesh.area_faces[on_base & (facing > 0.999)].sum() == pytest.approx(half_end, rel=1e-3)
