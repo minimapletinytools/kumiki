@@ -9,12 +9,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.22 / kigumi 0.9.24] - 2026-12-24
+
 ### kumiki
 
 #### Added
 - Oscar's shed comes apart: roof, walls, floor, then mudsills. Boards in a grooved frame now say how they come apart.
-
 - Cut lists: `create_rough_cut_list(frame)` returns the rough stock a frame needs, and `format_cut_list` writes it as a table.
+- An agent skill for designing with kumiki: `npx skills add minimapletinytools/kumiki`.
 
 #### Changed
 - **License:** kumiki is now under the GNU General Public License, version 3, rather than MPL-2.0. Releases up to and
