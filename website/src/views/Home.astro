@@ -93,6 +93,7 @@ const gallery = galleryFiles.map(([key, file]) => ({
             <a class="btn quiet" href="https://github.com/minimapletinytools/kumiki" target="_blank" rel="noreferrer">{s.github}</a>
           </div>
           <p class="also" set:html={fill(s.also, { version: kigumiVersion, ...appDownloads, marketplace })} />
+          <p class="also" set:html={s.library} />
         </div>
       </div>
       <div class="hero-preview"><KigumiSlideshow lang={lang} /></div>
@@ -371,6 +372,7 @@ const gallery = galleryFiles.map(([key, file]) => ({
   .community span { margin-right: 0.5rem; }
   .community svg { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .also { margin-top: 0.7rem; font-size: 0.86rem; color: var(--ink-faint); max-width: 28rem; }
+  .also :global(code) { white-space: nowrap; }
 
   /* ── How it works (vertical scannable sections) ── */
   .features-head {

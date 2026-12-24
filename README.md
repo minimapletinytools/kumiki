@@ -48,13 +48,41 @@ kigumi is the standalone viewer app for viewing kumiki frames and plans and also
 
 ## Get started
 
-kumiki is used with the **kigumi** viewer:
+kumiki is best used with the **kigumi** viewer:
 
 | | |
 |---|---|
 | **Desktop app** (recommended) | Mac and Windows, from the [releases page](https://github.com/minimapletinytools/kumiki/releases) or [kumiki.build/install](https://kumiki.build/install). Use it with your own agent. |
 | **VS Code extension** | From the [Marketplace](https://marketplace.visualstudio.com/items?itemName=minimaple.kigumi), or [Open VSX](https://open-vsx.org/extension/minimaple/kigumi) for Cursor. |
 | **In your browser** (beta) | [kumiki.build/try](https://kumiki.build/try/). Nothing to install, with a limited agent: good for a first look. Token subscriptions coming soon. |
+
+### Just the library
+
+kumiki is a normal Python library, so you or your agent can also use it with no app: `pip install kumiki`.
+
+```python
+from kumiki import *
+
+post = create_axis_aligned_timber(
+    bottom_position=create_v3(0, 0, 0), length=feet(3), size=create_v2(inches(4), inches(4)),
+    length_direction=TimberFace.TOP, ticket="post")
+beam = create_axis_aligned_timber(
+    bottom_position=create_v3(0, 0, feet(2)), length=feet(4), size=create_v2(inches(4), inches(4)),
+    length_direction=TimberFace.RIGHT, ticket="beam")
+
+# The tenon, mortise, shoulder and peg are sized from the two timbers.
+joint = cut_basic_mortise_and_tenon_joint(
+    ButtJointTimberArrangement(butt_timber=beam, receiving_timber=post, butt_timber_end=TimberEnd.BOTTOM),
+    use_peg=True)
+frame = Frame.from_joints([joint], name="post_and_beam")
+
+# One file per part, and with combined=True the assembled model too.
+export_frame_stl(frame, "out", combined=True)
+```
+
+- Export with `export_frame_stl`, `export_frame_obj` or `export_frame_3mf`. Parts are written one per file, each lying at its own origin; pass `combined=True` to also get the assembled model in one file.
+- STEP: `pip install cadquery-ocp`, then `export_frame_step`.
+- PNG pictures, with no window: `pip install "kumiki[render-matplotlib]"`, then `from kumiki.kigumi_at_home import render_frame_to_png` and `render_frame_to_png(frame, "frame.png")`.
 
 ### Your first project
 
