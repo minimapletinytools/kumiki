@@ -9,16 +9,22 @@ const { viewHost } = require('./agent');
 function createProjectContext({ root, panels, run, projects }) {
     let source = null;
     let sourceFor;
+    let finding = Promise.resolve();
     function knownSource() {
         const asked = root();
         if (sourceFor !== asked) {
             sourceFor = asked;
             source = null;
-            void findKumikiSource(asked).then((folder) => {
+            finding = findKumikiSource(asked).then((folder) => {
                 if (sourceFor === asked) source = folder;
             });
         }
         return source;
+    }
+    /** Resolves once the open project's kumiki has been looked for. */
+    async function kumikiLooked() {
+        knownSource();
+        await finding;
     }
     const livePanels = new Proxy({}, {
         get(_target, key) {
@@ -38,6 +44,7 @@ function createProjectContext({ root, panels, run, projects }) {
             workspaceFolders: () => root() ? [root()] : [],
             kumikiApi: pythonKumikiApi({ python: () => projectPython(root()), cwd: root }),
             kumikiSource: knownSource,
+            kumikiLooked,
             kumikiExamples: () => kumikiExamples(knownSource()),
             kumikiDocs: () => kumikiDocsFolder(knownSource(), root()),
             systemPrompt: loadSystemPrompt(),
