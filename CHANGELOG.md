@@ -22,7 +22,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Fixed
 - The diagonal keyed splice comes apart in the right order: the key leaves, the timbers slide by the stub tenon depth,
   then they part across their length, either of two ways.
-- The diagonal keyed splice no longer leaves a paper-thin flap across the base of a stub tenon.
+- Meshes no longer keep a paper-thin flap where two cuts meet, as on the kanawa scarf, the diagonal keyed splice and
+  the notched two-sided mortise and tenon.
 
 ### kigumi
 

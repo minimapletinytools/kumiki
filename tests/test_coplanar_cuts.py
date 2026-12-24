@@ -62,6 +62,7 @@ def test_angled_cuts_leave_no_slivers(source, path, monkeypatch):
     assert sum(_sliver_count(mesh) for mesh in detached) == 0
 
     monkeypatch.setattr(triangles, "TRIANGLES_DETACH_COPLANAR_CUTS", False)
+    monkeypatch.setattr(triangles, "TRIANGLES_SNAP_COORDINATES", False)
     plain = _meshes(source, path)
     assert sum(_sliver_count(mesh) for mesh in plain) > 0
     for mesh, plain_mesh in zip(detached, plain):
