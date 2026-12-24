@@ -1,6 +1,8 @@
 ---
 name: joint-doc-gen
 description: generate joint docs for the website, update patterns, and update docstrings
+metadata:
+  internal: true
 ---
 <!-- 🧑🧑🧑🧑🤖🤖 -->
 

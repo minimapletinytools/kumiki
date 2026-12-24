@@ -1,4 +1,4 @@
-"""The code in the README and the website's llms.txt files runs, and names only current functions."""
+"""The code in the README, the website's llms.txt files and the kumiki skill runs, and names only current functions."""
 
 import os
 import re
@@ -13,7 +13,8 @@ import kumiki.kigumi_at_home
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "website" / "public"
-DOCS = [ROOT / "README.md", PUBLIC / "llms.txt", PUBLIC / "llms-full.txt"]
+DOCS = [ROOT / "README.md", PUBLIC / "llms.txt", PUBLIC / "llms-full.txt",
+        ROOT / "skills" / "kumiki" / "SKILL.md"]
 # A script is a block that imports kumiki and builds a Frame, with nothing left out.
 SCRIPTS = [
     pytest.param(block, id=f"{doc.name}-{index}")

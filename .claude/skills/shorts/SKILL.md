@@ -1,6 +1,8 @@
 ---
 name: shorts
 description: make promotional shorts and stills of joints and frames (tools/shorts)
+metadata:
+  internal: true
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 
