@@ -292,6 +292,7 @@ pattern catalog. They are useful for specific mechanisms rather than as starting
 | [Cat corner cot](../hidden_structures/cat_corner_cot.py) | Multiple frames; non-rectangular supporting context; stepped members and sloping roof |
 | [N-legged stool](../hidden_structures/development/n_legged_stool.py) | Radial furniture; splayed round legs; Kiwari leg count, dimensions and angles |
 | [Simultaneous assembly](../hidden_structures/development/simple_simultaneous_assembly.py) | Reciprocal polygon; Kiwari member count, cross-section and radius |
+| [Dou gong prototype](../hidden_structures/development/dougong_prototype.py) | Chinese bracket sets from cross laps and housings; several frames; source dimensions in fen |
 | [Six-piece Luban lock](../hidden_structures/actually_kumiki/luban_lock_1.py) | Diamond cross-sections and cyclic housings |
 | [Three-piece Luban lock](../hidden_structures/actually_kumiki/luban_lock_2.py) | Custom cuts; rotation followed by translation during disassembly |
 | [Gordian knot](../hidden_structures/actually_kumiki/gordian_knot.py) | Cell-based CSG cutouts and interlocking pieces |

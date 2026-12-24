@@ -9,6 +9,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- A proposal for dou gong (斗栱, Chinese bracket sets) and a development prototype of four sets.
+
 ## [kumiki 0.9.22 / kigumi 0.9.24] - 2026-12-24
 
 ### kumiki
