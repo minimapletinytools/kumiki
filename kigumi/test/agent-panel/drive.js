@@ -201,8 +201,12 @@ app.whenReady().then(async () => {
             }
             // In the same step as the scroll, which the page hears of only later.
             Object.assign(messages.style, { height: messages.offsetHeight - 50 + 'px', flex: 'none' });
-            await new Promise((resolve) => setTimeout(resolve, 300));
-            const seen = { atEnd: messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2, top: messages.scrollTop };
+            const atEnd = () => messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2;
+            // CI can take 6 s to draw the next frame.
+            for (let waited = 0; waited < (${scrollTop} === null && !atEnd() ? 20000 : 300); waited += 50) {
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
+            const seen = { atEnd: atEnd(), top: messages.scrollTop };
             messages.style.flex = messages.style.height = '';
             tall.remove();
             return seen;
