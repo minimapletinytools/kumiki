@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { app, BrowserWindow, protocol } = require('electron');
+const { app, BrowserWindow, Menu, protocol } = require('electron');
 
 const WEBVIEW = path.join(__dirname, '..', '..', 'webview');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ttf': 'font/ttf', '.svg': 'image/svg+xml' };
@@ -29,8 +29,11 @@ app.whenReady().then(async () => {
         if (!file.startsWith(WEBVIEW) || !fs.existsSync(file)) return new Response('not found', { status: 404 });
         return new Response(fs.readFileSync(file), { headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
     });
+    // On Linux a menu bar comes late and makes the page shorter in the middle of a check.
+    Menu.setApplicationMenu(null);
     const errors = [];
-    const window = new BrowserWindow({ show: false, webPreferences: { contextIsolation: false, preload: path.join(__dirname, 'preload.js') } });
+    // Offscreen, it keeps drawing though hidden: size changes and scrolls are only told to a page being drawn.
+    const window = new BrowserWindow({ show: false, webPreferences: { offscreen: true, contextIsolation: false, preload: path.join(__dirname, 'preload.js') } });
     window.webContents.on('console-message', (event, level, message) => {
         const severity = event.level !== undefined ? event.level : level;
         if (severity === 'error' || severity === 3) errors.push(event.message !== undefined ? event.message : message);
@@ -171,11 +174,12 @@ app.whenReady().then(async () => {
             const button = document.getElementById('scroll-down');
             const tall = Object.assign(document.createElement('div'), { style: 'height: 3000px' });
             messages.appendChild(tall);
+            button.click();
             messages.scrollTop = 0;
             messages.dispatchEvent(new Event('scroll'));
             const shown = !button.hidden;
             button.click();
-            // The scroll is smooth, and slow in a hidden window: give it up to 10 s to arrive.
+            // A hidden window may be slow to lay out: give it up to 10 s to arrive.
             let atEnd = false;
             for (let waited = 0; !atEnd && waited < 10000; waited += 50) {
                 await new Promise((resolve) => setTimeout(resolve, 50));
@@ -184,6 +188,30 @@ app.whenReady().then(async () => {
             tall.remove();
             return { shown, atEnd, hiddenAfter: button.hidden };
         })()`);
+
+        // Made shorter, it stays at the end if it was following it, else where it was.
+        const shorter = (scrollTop) => run(`(async () => {
+            const messages = document.getElementById('messages');
+            const tall = Object.assign(document.createElement('div'), { style: 'height: 3000px; flex: none' });
+            messages.appendChild(tall);
+            document.getElementById('scroll-down').click();
+            if (${scrollTop} !== null) {
+                messages.scrollTop = ${scrollTop};
+                messages.dispatchEvent(new Event('scroll'));
+            }
+            // In the same step as the scroll, which the page hears of only later.
+            Object.assign(messages.style, { height: messages.offsetHeight - 50 + 'px', flex: 'none' });
+            const atEnd = () => messages.scrollHeight - messages.scrollTop - messages.clientHeight < 2;
+            // CI can take 6 s to draw the next frame.
+            for (let waited = 0; waited < (${scrollTop} === null && !atEnd() ? 20000 : 300); waited += 50) {
+                await new Promise((resolve) => setTimeout(resolve, 50));
+            }
+            const seen = { atEnd: atEnd(), top: messages.scrollTop };
+            messages.style.flex = messages.style.height = '';
+            tall.remove();
+            return seen;
+        })()`);
+        result.shorter = { following: await shorter(null), scrolledUp: await shorter(500) };
 
         // On a phone the folded sheet hides the conversation; opened again it is where it was left:
         // at the end if it was following, else where it was scrolled to, with the button to the end.
@@ -210,7 +238,7 @@ app.whenReady().then(async () => {
             await sheet(true);
             const kept = { top: messages.scrollTop, button: !button.hidden };
             button.click();
-            // The scroll is smooth, and slow in a hidden window: give it up to 10 s to arrive.
+            // A hidden window may be slow to lay out: give it up to 10 s to arrive.
             let arrived = false;
             for (let waited = 0; !arrived && waited < 10000; waited += 50) {
                 await new Promise((resolve) => setTimeout(resolve, 50));
