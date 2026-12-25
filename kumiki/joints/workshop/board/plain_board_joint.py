@@ -1,5 +1,5 @@
 """
-Kumiki - Plain board joint: two timbers glued face to face, with no cuts.
+Kumiki - Plain board joint: two touching timbers glued face to face, with no cuts.
 """
 
 from typing import Optional, Tuple
@@ -54,13 +54,13 @@ def _find_contact_face(timber_a: TimberLike, timber_b: TimberLike) -> Optional[T
     return None
 
 
-def cut_practice_plain_board_joint(timber_a: TimberLike, timber_b: TimberLike) -> Joint:
-    """Glue two timbers together where a long face of one lies flat on a long face of the other.
+def cut_practice_plain_board_joint_on_touching_timbers(timber_a: TimberLike, timber_b: TimberLike) -> Joint:
+    """Glue two touching timbers together where a long face of one lies flat on a long face of the other.
 
-    Nothing is cut. The timbers must run parallel, and a long face of one must lie on the same plane
-    as a long face of the other, facing it, with some area in common: edge-joined boards in a panel,
-    or laminations face to face. Neither timber can leave the joint on its own, so the assembly plan
-    must take both out together, in one AssemblyUnit.
+    Nothing is cut. Timbers are touching when they share a surface but do not overlap. Here the timbers
+    must run parallel and the shared surface must be part of a long face of each: edge-joined boards in
+    a panel, or laminations face to face. Neither timber can leave the joint on its own, so the assembly
+    plan must take both out together, in one AssemblyUnit.
 
     Args:
         timber_a: One of the two timbers. A rectangular perfect timber or board.
@@ -71,7 +71,7 @@ def cut_practice_plain_board_joint(timber_a: TimberLike, timber_b: TimberLike) -
 
     Raises:
         KumikiArrangementError: if the timbers aren't rectangular and perfect, don't run parallel,
-            or don't touch face to face.
+            or aren't touching on a long face of each.
     """
     names = f"'{timber_a.ticket.path}' and '{timber_b.ticket.path}'"
     for timber in (timber_a, timber_b):
@@ -81,8 +81,8 @@ def cut_practice_plain_board_joint(timber_a: TimberLike, timber_b: TimberLike) -
         raise arrangement_error(f"plain board joint: {names} must run parallel")
     if _find_contact_face(timber_a, timber_b) is None:
         raise arrangement_error(
-            f"plain board joint: {names} must touch face to face, with a long face of one on the same plane "
-            "as a long face of the other and some area in common"
+            f"plain board joint: {names} must be touching face to face: a long face of one on the same plane "
+            "as a long face of the other, with some area in common and no overlap"
         )
 
     glued = AssemblyFreedom()

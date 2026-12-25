@@ -73,7 +73,10 @@ def example_plain_board_joint() -> Frame:
         )
         for i in range(4)
     ]
-    joints = [cut_practice_plain_board_joint(first, second) for first, second in zip(boards, boards[1:])]
+    joints = [
+        cut_practice_plain_board_joint_on_touching_timbers(first, second)
+        for first, second in zip(boards, boards[1:])
+    ]
     return Frame.from_joints(joints, name="Plain board joint")
 
 
