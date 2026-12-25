@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from tests.module_isolation import restore_modules
+from kumiki_designs import EXAMPLES as DESIGNS
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -29,7 +30,7 @@ def drawings():
     """The shed's drawings, serialized and resolved as the viewer gets them."""
     saved_modules = dict(sys.modules)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        slot = runner.load_slot_state(str(ROOT / "patterns" / "structures" / "12x16_shed.py"))
+        slot = runner.load_slot_state(str(DESIGNS / "shed" / "12x16_shed.py"))
         # The drawings come from a finishing routine, after the frame is shown.
         assert slot.frame.drawings == ()
         slot.frame = slot.frame.finish()

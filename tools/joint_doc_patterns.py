@@ -847,15 +847,14 @@ def sliding(p):
         Span("dovetail_depth", base, tip),
         width=BOARD_DETAIL / 2,
     )
-    # The flank flares out from the line of the small width.
-    outward = v[0] + (v[0] - v[3]) * 0.6
-    annotate_plan_angle(view, "dovetail_angle", project(v[0]), project(outward), project(v[1]), (420, 90))
+    square = v[0] + (tip - base)
+    annotate_plan_angle(view, "dovetail_angle", project(v[0]), project(square), project(v[1]), (420, 90))
     p.view(
         "Sliding housing",
         b,
         BACK_RIGHT,
         np.mean(lip, axis=0),
-        Span("dovetail_small_width + 2 × dovetail_depth × cos(dovetail_angle)", *lip, offset=0),
+        Span("dovetail_small_width + 2 × dovetail_depth × tan(dovetail_angle)", *lip, offset=0),
         width=BOARD_DETAIL,
     )
 
