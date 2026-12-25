@@ -9,6 +9,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- A bog chair pattern: two boards and one long through tenon.
+
 ### kigumi
 
 #### Fixed

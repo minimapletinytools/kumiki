@@ -26,6 +26,7 @@ def _frame(path: str, function: str):
 @pytest.mark.parametrize("path, function, stages", [
     ("patterns/structures/tinyhouse120.py", "example", 16),
     ("hidden_structures/assembly_preview_demo.py", "assembly_preview_demo", 4),
+    ("patterns/structures/bog_chair.py", "bog_chair", 1),
 ])
 def test_the_frames_plan_takes_it_apart(path, function, stages):
     frame = _frame(path, function)
@@ -93,3 +94,15 @@ def test_the_stool_comes_apart_in_one_step_at_three_speeds():
     # Its seat is cut round by a joint of one timber, which is nothing to warn about.
     assert any(len(joint.cuttings) == 1 for joint in _frame(
         "hidden_structures/development/n_legged_stool.py", "n_legged_stool").source_joints)
+
+
+def test_the_bog_chair_seat_slides_out_along_itself():
+    """The seat's tenon leaves the back's slot the way it went in, toward the seat's front."""
+    frame = _frame("patterns/structures/bog_chair.py", "bog_chair")
+    solution = solve_frame_assembly(frame)
+    assert solution is not None and not solution.problems
+    seat = next(cut.timber for cut in frame.cut_timbers if cut.timber.ticket.path == "Seat")
+    [step] = solution.steps
+    [movement] = step.movements
+    along = seat.get_length_direction_global()
+    assert sum(float(movement.direction[i]) * float(along[i]) for i in range(3)) == pytest.approx(1)
