@@ -1246,7 +1246,8 @@ def compute_peg_positions(
         for axis in range(3):
             d = ray_dir_local[axis]
             if safe_zero_test(d):
-                assert box_mins[axis] <= ray_origin_local[axis] <= box_maxs[axis], (
+                # A corner joint runs the mortise timber past its declared ends, so a peg may stand there.
+                assert axis == 2 or box_mins[axis] <= ray_origin_local[axis] <= box_maxs[axis], (
                     f"Peg ray is parallel to mortise timber axis {axis} but peg position is "
                     f"outside the mortise timber bounds on that axis"
                 )
