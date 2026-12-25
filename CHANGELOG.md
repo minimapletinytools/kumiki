@@ -18,6 +18,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
   to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
   shows it: `mixed/tusked_mortise_and_tenon/round`.
+- `cut_practice_plain_board_joint`: glues two timbers that lie face to face, such as boards edge-joined into a panel,
+  and cuts nothing. It raises an error unless the timbers run parallel and a long face of one lies on a long face of
+  the other. The glued timbers can't leave each other, so an assembly plan takes them out together in one
+  `AssemblyUnit`. A `Joint` may now cut nothing if its cuttings give an `assembly_freedom`. A pattern shows it:
+  `board/plain_board`.
 
 #### Changed
 - **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
