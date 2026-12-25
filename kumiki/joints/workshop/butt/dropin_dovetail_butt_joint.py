@@ -86,7 +86,7 @@ def cut_dropin_dovetail_butt_joint_on_face_aligned_timbers(
             and front_face_on_butt_timber is the face where the dovetail profile is visible.
         receiving_timber_shoulder_inset: Distance to inset the shoulder notch on the receiving timber
         dovetail_length: Length of the dovetail tenon
-        dovetail_small_width: Width of the narrow end of the dovetail (at the tip)
+        dovetail_small_width: Width of the narrow end of the dovetail (at the shoulder)
         dovetail_angle: Flare angle of the dovetail in radians (0 for straight dovetails)
         dovetail_lateral_offset: Lateral offset of the dovetail from center (default 0)
         dovetail_depth: Depth of the dovetail cut. If None, defaults to half the timber dimension

@@ -12,15 +12,34 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- `cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers` (格肩榫 / gejian sun): a tenon under
-  a mitered shoulder on the show face, pointed or cut short.
-- `cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers`: two such rails at right
-  angles into one leg, their tenons mitered against each other or long and short (`TenonMeeting`).
+- `cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers` (格肩榫 /
+  gejian sun): a tenon under a mitered shoulder on the show face, pointed or cut short.
+- `cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers`:
+  two such rails at right angles into one leg, their tenons mitered against each other or long and short
+  (`TenonMeeting`).
 - `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`: places a tenon by its distance from the
   arrangement's front and top faces.
 - The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
   for the table form with a hidden long tenon and the form with no tenon showing.
 - `create_canonical_example_orthogonal_double_butt_joint_timbers`.
+- `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
+  turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
+  to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
+  shows it: `mixed/tusked_mortise_and_tenon/round`.
+
+#### Changed
+- **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
+  either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
+- **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
+  perpendicular. For the same dovetail, pass 90 degrees minus the old angle, so `degrees(10)` for `degrees(80)`. Angles
+  over 45 degrees give a warning.
+- `use_peg=True` on the basic mortise and tenon joints makes a peg a third as wide as the tenon face it enters, up to
+  1.25", one peg width from the shoulder. A 4x4's peg goes from 0.22" to 1". It warns when the peg ends up too close to
+  the end of the tenon. For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
+
+#### Fixed
+- `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
+  the tenon timber. It picked a face beside it, so a tenon entering square raised an error.
 
 ### kigumi
 

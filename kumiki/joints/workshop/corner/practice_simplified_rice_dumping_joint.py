@@ -34,12 +34,27 @@ def cut_practice_simplified_rice_dumping_joint(
     is flush with the inside face toward timber 3. For all tenons, Y is the thickness
     normal to the face used for the offset and X is the width along that face.
 
-    `timber_1_tenon_length` is the post's long tenon, from the post's shoulder. `timber_2_tenon_length`
-    is the rail's tenon, from the inside corner of the rails' miter. None makes a through tenon (透榫),
-    as on a cabinet; a shorter one is hidden (闷榫), as on a table. The post's short tenon always stops
-    under the rail's.
+    A through tenon (透榫) is used on a cabinet, and a hidden one (闷榫) on a table. The post's short
+    tenon always stops under the rail's.
 
     [![Rice dumpling joint](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
+
+    Args:
+        arrangement: timber1 is the post, timber2 the rail with the tenon, and timber3 the rail that
+            receives it.
+        timber1_miter_thickness: The thickness of the post's mitered cheeks, in from its two outside faces.
+        timber_1_tenon_distance_from_outer_faces: The distance from each of the post's outside faces to the
+            near side of the post tenon closest to it.
+        timber_2_tenon_distance_from_outer_face: The distance from timber2's outside face, the one opposite
+            the post, to the near side of its tenon.
+        tenon_size: The (width, thickness) of all three tenons.
+        timber_1_tenon_length: The length of the post's long tenon, from the post's shoulder. If None, a
+            through tenon.
+        timber_2_tenon_length: The length of the rail's tenon, from the inside corner of the rails' miter. If
+            None, a through tenon.
+
+    Returns:
+        Joint with all three cut timbers.
     """
     corner_global = arrangement.locate_outside_corner_global()
     warn_if_arrangement_timbers_imperfect(arrangement)

@@ -132,6 +132,9 @@ def cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_
         tenon_position: Offset of the tenon's center from the rail's centerline, along the rail's local X
             and Y. If None, the tenon is centered. To measure from the faces instead, use
             `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`.
+
+    Returns:
+        Joint with both cut timbers.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
     assert arrangement.front_face_on_butt_timber is not None, "front_face_on_butt_timber names the mitered face"
@@ -175,6 +178,9 @@ def cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_o
         butt_timber_1_tenon_position: Offset of butt timber 1's tenon from its rail's centerline, along
             the rail's local X and Y. If None, the tenon is centered.
         butt_timber_2_tenon_position: The same for butt timber 2.
+
+    Returns:
+        Joint with all three cut timbers.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal_butts(), arrangement)
     leg = arrangement.receiving_timber
