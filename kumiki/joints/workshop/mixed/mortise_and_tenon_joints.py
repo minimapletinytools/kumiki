@@ -1782,9 +1782,13 @@ def cut_practice_tusked_mortise_and_tenon_joint(
 
     `tenon_size` is in the tenon timber's local X and Y, as in cut_mortise_and_tenon_joint. The tusk
     is driven in through the tenon timber's face named by arrangement.front_face_on_butt_timber or
-    arrangement.top_face_on_butt_timber, as tusk_parameters.entry_face says. The tusk's flat side
-    lies flat on the receiving timber's exit face only where the tenon meets that face square.
+    arrangement.top_face_on_butt_timber, as tusk_parameters.entry_face says.
+
+    The tenon must run square to the receiving timber's face, with the tenon timber turned any way
+    about its axis. A tenon entering the face obliquely is not possible yet: such an arrangement is
+    refused.
     """
+    _check_tenon_runs_square_to_receiving_face(arrangement, "A tusked tenon")
     return _cut_tusked_mortise_and_tenon_joint(
         arrangement, tenon_size, False, tenon_length_past_opposite_shoulder, tusk_parameters, tenon_position,
         mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
@@ -1823,6 +1827,15 @@ def cut_practice_round_tusked_mortise_and_tenon_joint(
         opposite_mortise_shoulder_inset: Distance of the opposite shoulder in from that far face.
         relief: Which timber is scribed and cut away where the two meet; None for no relief.
     """
+    _check_tenon_runs_square_to_receiving_face(arrangement, "A round tusked tenon")
+    return _cut_tusked_mortise_and_tenon_joint(
+        arrangement, create_v2(diameter, diameter), True, tenon_length_past_opposite_shoulder, tusk_parameters,
+        None, mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
+    )
+
+
+def _check_tenon_runs_square_to_receiving_face(arrangement: ButtJointTimberArrangement, what: str) -> None:
+    """Raise unless the tenon timber's axis is square to the receiving timber's face it enters."""
     tenon_end_direction = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
     mortise_face = arrangement.receiving_timber.get_closest_oriented_long_face_from_global_direction(
         -tenon_end_direction
@@ -1830,12 +1843,8 @@ def cut_practice_round_tusked_mortise_and_tenon_joint(
     arrangement_check(
         None if are_vectors_parallel(
             tenon_end_direction, arrangement.receiving_timber.get_face_direction_global(mortise_face))
-        else "A round tusked tenon must run square to the receiving timber's face",
+        else f"{what} must run square to the receiving timber's face",
         arrangement,
-    )
-    return _cut_tusked_mortise_and_tenon_joint(
-        arrangement, create_v2(diameter, diameter), True, tenon_length_past_opposite_shoulder, tusk_parameters,
-        None, mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
     )
 
 

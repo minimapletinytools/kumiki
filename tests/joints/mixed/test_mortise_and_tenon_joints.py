@@ -1600,6 +1600,46 @@ class TestTuskedTenonThroughATiltedTimber:
         # Its flat side is on the leg's outer face, x = 21".
         assert float(tusk.transform.position[0]) == pytest.approx(float(inches(21)))
 
+    @pytest.mark.parametrize("roll", [0, 30, 75])
+    def test_a_stretcher_turned_about_its_axis_gets_a_tusk_clear_of_the_leg(self, roll):
+        import trimesh
+        from kumiki.blueprint import _cut_timber_to_trimesh, _joint_accessory_to_trimesh
+        post = create_timber(length=inches(36), size=create_v2(inches(4), inches(6)),
+                             bottom_position=create_v3(0, 0, -inches(18)),
+                             length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket="post")
+        rail = create_timber(length=inches(26), size=create_v2(inches(2), inches(5)),
+                             bottom_position=create_v3(-inches(26), 0, 0), length_direction=create_v3(1, 0, 0),
+                             width_direction=create_v3(0, cos(degrees(roll)), sin(degrees(roll))), ticket="rail")
+        joint = cut_practice_tusked_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(rail, post, TimberEnd.TOP, top_face_on_butt_timber=TimberLongFace.RIGHT),
+            tenon_size=create_v2(inches(1), inches(3)), tenon_length_past_opposite_shoulder=inches(4),
+            tusk_parameters=self.tusk)
+        frame = Frame.from_joints([joint])
+        parts = [_cut_timber_to_trimesh(cut) for cut in frame.cut_timbers]
+        parts += [_joint_accessory_to_trimesh(accessory) for accessory in frame.accessories]
+        for i, a in enumerate(parts):
+            for b in parts[i + 1:]:
+                overlap = trimesh.boolean.intersection([a, b])
+                assert overlap.is_empty or abs(float(overlap.volume)) < 1e-9
+        # The tusk's flat side is on the post's far face, x = 2".
+        tusk = joint.jointAccessories["tusk"]
+        assert isinstance(tusk, CSGAccessory)
+        assert float(tusk.transform.position[0]) == pytest.approx(float(inches(2)))
+
+    def test_a_tenon_entering_the_face_obliquely_is_refused(self):
+        post = create_timber(length=inches(36), size=create_v2(inches(4), inches(6)),
+                             bottom_position=create_v3(0, 0, -inches(18)),
+                             length_direction=create_v3(0, 0, 1), width_direction=create_v3(1, 0, 0), ticket="post")
+        along = create_v3(cos(degrees(20)), 0, sin(degrees(20)))
+        rail = create_timber(length=inches(26), size=create_v2(inches(2), inches(5)),
+                             bottom_position=-along * inches(26), length_direction=along,
+                             width_direction=create_v3(0, 1, 0), ticket="rail")
+        with pytest.raises(Exception, match="square to the receiving timber's face"):
+            cut_practice_tusked_mortise_and_tenon_joint(
+                ButtJointTimberArrangement(rail, post, TimberEnd.TOP, top_face_on_butt_timber=TimberLongFace.RIGHT),
+                tenon_size=create_v2(inches(1), inches(3)), tenon_length_past_opposite_shoulder=inches(4),
+                tusk_parameters=self.tusk)
+
     def test_the_plane_aligned_version_cuts_what_it_cut_before(self):
         """It now delegates to the general version: same tenon, same tusk."""
         arrangement = create_canonical_example_butt_joint_timbers(create_v3(0, 0, 0))
