@@ -78,3 +78,4 @@ def test_glued_panel_leaves_as_one_unit():
 
     whole = solve_frame_assembly(frame.with_assembly_beta([AssemblyStage("panel", members=AssemblyUnit(boards))]))
     assert whole is not None and not whole.problems
+    assert not [warning for warning in whole.warnings if warning.startswith("in no stage")]

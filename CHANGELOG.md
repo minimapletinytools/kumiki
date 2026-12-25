@@ -23,6 +23,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   the other. The glued timbers can't leave each other, so an assembly plan takes them out together in one
   `AssemblyUnit`. A `Joint` may now cut nothing if its cuttings give an `assembly_freedom`. A pattern shows it:
   `board/plain_board`.
+- The assembly solver no longer warns that timbers are "in no stage, and still joined" when the only joints left
+  between them allow no move at all, as glued timbers are.
 
 #### Changed
 - **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
