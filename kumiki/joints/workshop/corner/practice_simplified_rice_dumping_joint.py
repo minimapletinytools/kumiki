@@ -22,6 +22,8 @@ def cut_practice_simplified_rice_dumping_joint(
     timber_1_tenon_distance_from_outer_faces: Numeric,
     timber_2_tenon_distance_from_outer_face: Numeric,
     tenon_size: V2,
+    timber_1_long_tenon_stop_from_top_face: Numeric = 0,
+    timber_2_tenon_stop_from_end_face: Numeric = 0,
 ) -> Joint:
     """Fit timber 2's rail tenon into timber 3, then seat both rails on timber 1's post.
 
@@ -30,6 +32,10 @@ def cut_practice_simplified_rice_dumping_joint(
     On timber 2, measure the offset from the outside face opposite the post. Its tenon
     is flush with the inside face toward timber 3. For all tenons, Y is the thickness
     normal to the face used for the offset and X is the width along that face.
+
+    At 0 both stops leave through tenons (透榫), as on a cabinet. `timber_1_long_tenon_stop_from_top_face`
+    stops the post's long tenon below the rails' top face (闷榫), as on a table.
+    `timber_2_tenon_stop_from_end_face` stops timber 2's tenon short of timber 3's outside face.
 
     [![Rice dumpling joint](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
     """
@@ -49,6 +55,7 @@ def cut_practice_simplified_rice_dumping_joint(
     inset = timber_1_tenon_distance_from_outer_faces
     rail_inset = timber_2_tenon_distance_from_outer_face
     short_tip = rail_inset + thickness
+    long_stop, rail_stop = timber_1_long_tenon_stop_from_top_face, timber_2_tenon_stop_from_end_face
     assert width > 0 and thickness > 0, "Tenon size must have positive X and Y dimensions"
     assert cheek > 0 and inset >= cheek, "The post tenons must clear the mitered outer cheeks"
     assert rail_inset > 0 and safe_compare(short_tip, min(rail_depth, receiver_depth), Comparison.LT), (
@@ -67,6 +74,13 @@ def cut_practice_simplified_rice_dumping_joint(
         "The horizontal rail tenon must clear the mitered peak"
     )
 
+    assert long_stop >= 0 and safe_compare(long_stop, depth, Comparison.LT), (
+        "The long post tenon must stop inside the rails"
+    )
+    assert rail_stop >= 0 and safe_compare(rail_stop, rail_y - width, Comparison.LT), (
+        "The rail tenon must reach past the rail miter"
+    )
+
     orientation = compute_timber_orientation(z, x)
 
     def box(x0: Numeric, x1: Numeric, y0: Numeric, y1: Numeric, z0: Numeric, z1: Numeric,
@@ -82,9 +96,9 @@ def cut_practice_simplified_rice_dumping_joint(
     cheeks = SolidUnion(children=[box(0, cheek, 0, post_y, 0, depth, "x_cheek"),
                                   box(0, post_x, 0, cheek, 0, depth, "y_cheek")])
     peak = Intersection(Intersection(cheeks, plane(z - x)), plane(z - y), label=CutCSGLabel("mitered_peak"))
-    long_tenon = box(post_x - width, post_x, inset, inset + thickness, 0, depth, "long_tenon")
+    long_tenon = box(post_x - width, post_x, inset, inset + thickness, long_stop, depth, "long_tenon")
     short_tenon = box(inset, inset + thickness, post_y - width, post_y, short_tip, depth, "short_tenon")
-    rail_tenon = box(0, rail_y, rail_y - width, rail_y, rail_inset, short_tip, "rail_tenon")
+    rail_tenon = box(rail_stop, rail_y, rail_y - width, rail_y, rail_inset, short_tip, "rail_tenon")
 
     # Only remove the stock actually occupied by a rail, including on unequal sections.
     rail_stock = box(0, max(post_x, receiver_x), 0, rail_y, 0, rail_depth, "rail_stock")

@@ -17,12 +17,17 @@ from kumiki.rule import *
 from .corner import (
     cut_uniform_finger_corner_joint,
     cut_practice_simplified_rice_dumping_joint,
+    HangingKeyParameters,
+    cut_practice_embracing_shoulder_joint_on_face_aligned_timbers,
     cut_plain_miter_joint,
     cut_plain_miter_joint_on_face_aligned_timbers,
     cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers,
     cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
 )
 from .butt import (
+    TenonMeeting,
+    cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
+    cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
     cut_plain_butt_joint,
     cut_plain_butt_joint_on_face_aligned_timbers,
     cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers,
@@ -99,6 +104,53 @@ def cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArran
         timber_2_tenon_distance_from_outer_face=depth * 5 / 16,
         tenon_size=create_v2(width / 4, depth * 3 / 16),
     )
+
+
+def cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers(arrangement: TriCornerArrangement) -> Joint:
+    """Size the tongue and hanging keys from the thinner apron, and the leg's two tenons from the leg (抱肩榫 / Baojian sun)."""
+    leg, apron_a, apron_b = arrangement.timber1, arrangement.timber2, arrangement.timber3
+    thickness = min(apron_a.get_size_in_direction_3d(apron_b.get_length_direction_global()),
+                    apron_b.get_size_in_direction_3d(apron_a.get_length_direction_global()))
+    leg_side = min(*leg.size)
+    return cut_practice_embracing_shoulder_joint_on_face_aligned_timbers(
+        arrangement, tongue_distance_from_outer_face=thickness / 5, tongue_thickness=thickness * 3 / 10,
+        key=HangingKeyParameters(width=(leg_side - thickness) * 3 / 10, depth=thickness * 3 / 10),
+        leg_tenon_size=create_v2(leg_side / 4, leg_side / 8),
+        leg_long_tenon_length=leg_side / 2, leg_short_tenon_length=leg_side / 4,
+    )
+
+
+def cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+        arrangement: ButtJointTimberArrangement) -> Joint:
+    """Cut a pointed mitered shoulder a sixth of the rail thick over a centered tenon a third of it thick (格肩榫 / Gejian sun)."""
+    assert arrangement.front_face_on_butt_timber is not None, "front_face_on_butt_timber names the mitered face"
+    rail, upright = arrangement.butt_timber, arrangement.receiving_timber
+    thickness = rail.get_size_in_direction_3d(rail.get_face_direction_global(arrangement.front_face_on_butt_timber))
+    width = rail.get_size_in_direction_3d(upright.get_length_direction_global())
+    return cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+        arrangement, tenon_size=create_v2(width * 3 / 5, thickness / 3),
+        tenon_length=upright.get_size_in_direction_3d(rail.get_length_direction_global()) * 2 / 3,
+        miter_shoulder_thickness=thickness / 6,
+    )
+
+
+def cut_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+        arrangement: DoubleButtJointTimberArrangement, tenon_meeting: TenonMeeting = TenonMeeting.MITERED) -> Joint:
+    """Cut both rails with a mitered shoulder a quarter of the rail thick over a centered tenon a third of it thick."""
+    rail, other, leg = arrangement.butt_timber_1, arrangement.butt_timber_2, arrangement.receiving_timber
+    thickness = rail.get_size_in_direction_3d(other.get_length_direction_global())
+    width = rail.get_size_in_direction_3d(leg.get_length_direction_global())
+    return cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+        arrangement, tenon_size=create_v2(width * 3 / 5, thickness / 3), miter_shoulder_thickness=thickness / 4,
+        tenon_meeting=tenon_meeting,
+    )
+
+
+# Aliases for Chinese joint functions
+cut_basic_practice_抱肩榫_on_face_aligned_timbers = cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers
+cut_basic_practice_baojian_sun_on_face_aligned_timbers = cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers
+cut_basic_practice_格肩榫_on_face_aligned_timbers = cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
+cut_basic_practice_gejian_sun_on_face_aligned_timbers = cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
 
 
 def _square_finger_count(span: Numeric, thickness: Numeric) -> int:

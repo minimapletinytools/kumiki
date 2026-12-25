@@ -9,6 +9,20 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_practice_embracing_shoulder_joint_on_face_aligned_timbers` (抱肩榫 / baojian sun): two aprons mitered onto a
+  leg's shoulders, with tongues behind the miters, optional dovetail hanging keys and optional leg tenons for a top frame.
+- `cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers` (格肩榫 / gejian sun): a tenon under
+  a mitered shoulder on the show face, pointed or cut short.
+- `cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers`: two such rails at right
+  angles into one leg, their tenons mitered against each other or long and short (`TenonMeeting`).
+- The rice dumpling joint takes `timber_1_long_tenon_stop_from_top_face` and `timber_2_tenon_stop_from_end_face`,
+  for the table form with a hidden long tenon and the form with no tenon showing.
+- `create_canonical_example_leg_and_apron_tri_corner_timbers` and
+  `create_canonical_example_orthogonal_double_butt_joint_timbers`.
+
 ### kigumi
 
 #### Fixed
