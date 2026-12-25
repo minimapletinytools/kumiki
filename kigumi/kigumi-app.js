@@ -226,6 +226,8 @@ function createKigumiApp({ extensionPath, storagePath, channel, enableTestComman
 
     const sidebarModel = new SidebarModel({
         library,
+        // If that fails, what the library has is still listed.
+        updateLibrary: () => prepareLibrary().then((done) => done || sidebarModel.refresh(true)),
         publishes: publishes ? () => publishes.list() : null,
         // Copying a frame into another project, where the host can list them and find their folders.
         copyToProject: Boolean(host.projects && host.projects.folderOf),
