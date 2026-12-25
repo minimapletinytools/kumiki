@@ -1519,9 +1519,24 @@ def cut_practice_round_tusked_mortise_and_tenon_joint(
     """Cut a round through tenon locked by a tusk, with the tenon timber turned any way about its axis.
 
     The tenon must run square to the receiving timber's face; the timbers need not be plane-aligned.
-    The tusk enters through the arrangement's front_face_on_butt_timber or top_face_on_butt_timber,
-    per tusk_parameters.entry_face. A negative mortise_shoulder_inset puts the shoulder that far
-    outside the entry face, so the tenon can first pass through other timbers.
+    Other entry angles, a tenon entering the face obliquely, are not possible yet: such an
+    arrangement is refused.
+
+    Args:
+        arrangement: The tenon timber (butt_timber) and the timber it passes through
+            (receiving_timber). The tusk enters through front_face_on_butt_timber or
+            top_face_on_butt_timber, per tusk_parameters.entry_face.
+        diameter: Diameter of the round tenon and of the mortise it passes through.
+        tenon_length_past_opposite_shoulder: How far the tenon runs past the opposite shoulder,
+            on the receiving timber's far side; the tusk passes through this part.
+        tusk_parameters: Size, taper and entry face of the tusk.
+        mortise_shoulder_inset: Distance of the tenon's shoulder in from the receiving timber's
+            entry face. Negative puts the shoulder that far outside it, so the tenon can first pass
+            through other timbers.
+        measure_opposite_shoulder_from: Whether the opposite shoulder is measured from the
+            receiving timber's perfect (nominal) far face or its rough far face.
+        opposite_mortise_shoulder_inset: Distance of the opposite shoulder in from that far face.
+        relief: Which timber is scribed and cut away where the two meet; None for no relief.
     """
     tenon_end_direction = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
     mortise_face = arrangement.receiving_timber.get_closest_oriented_long_face_from_global_direction(
