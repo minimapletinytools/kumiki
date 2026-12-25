@@ -14,6 +14,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Changed
 - **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
   either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
+- `use_peg=True` on the basic mortise and tenon joints makes a peg a third as wide as the tenon face it enters, up to
+  1.25", one peg width from the shoulder. A 4x4's peg goes from 0.22" to 1". It warns when the peg ends up too close to
+  the end of the tenon. For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
 
 #### Fixed
 - `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
