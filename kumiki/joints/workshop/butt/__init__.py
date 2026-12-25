@@ -6,11 +6,6 @@ from .plain_butt_joint import (
     cut_plain_butt_joint,
     cut_plain_butt_joint_on_face_aligned_timbers,
 )
-from .mortise_and_tenon_joint_with_mitered_shoulder import (
-    cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
-    cut_practice_格肩榫_on_face_aligned_timbers,
-    cut_practice_gejian_sun_on_face_aligned_timbers,
-)
 from .tongue_and_fork_butt_joint import (
     cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers,
 )
@@ -52,9 +47,6 @@ __all__ = [
     "cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers",
     "cut_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers",
     "cut_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers",
-    "cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers",
-    "cut_practice_格肩榫_on_face_aligned_timbers",
-    "cut_practice_gejian_sun_on_face_aligned_timbers",
     "cut_plain_butt_joint",
     "cut_plain_butt_joint_on_face_aligned_timbers",
     "cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers",
