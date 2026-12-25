@@ -1410,14 +1410,9 @@ def _basic_peg(arrangement: ButtJointTimberArrangement, size: V2, length: Numeri
         peg_face = arrangement.butt_timber.get_closest_oriented_long_face_from_global_direction(
             arrangement.compute_normalized_timber_cross_product())
         arrangement = replace(arrangement, front_face_on_butt_timber=peg_face)
-    from .shavings.build_a_butt import locate_mortise_timber_shoulder_plane_from_centerplane_towards_long_face, locate_tenon_origin_on_shoulder
     direction = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
     receiving = arrangement.receiving_timber
     face = receiving.get_closest_oriented_long_face_from_global_direction(-direction)
-    plane = locate_mortise_timber_shoulder_plane_from_centerplane_towards_long_face(
-        arrangement, receiving.get_size_in_face_normal_axis(face) / 2, face)
-    origin = locate_tenon_origin_on_shoulder(plane, arrangement.butt_timber,
-                                           arrangement.butt_timber_end, create_v2(0, 0))
     face_width = size[1 - arrangement.butt_timber.get_size_index_in_long_face_normal_axis(peg_face)]
     peg_size = face_width / 3
     # The peg is square to the tenon, so on an angled tenon its nearest corner sets the distance to the shoulder.
