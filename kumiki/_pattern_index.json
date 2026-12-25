@@ -9508,7 +9508,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 61,
+          "lineno": 125,
           "name": "davinci_bridge"
         }
       ],
@@ -9517,7 +9517,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/davinci_bridge.py",
-      "sha256": "4b7da8da663aec6c841143ee0836d771463a962171df55d5f343fc1c08cb1d51",
+      "sha256": "afb75adfc3c0d37705fb737f4de704f156dde5e7d538f672f99a87ba17c68c6c",
       "title": {
         "en": "Leonardo da Vinci's self-supporting bridge",
         "ja": "\u30ec\u30aa\u30ca\u30eb\u30c9\u30fb\u30c0\u30fb\u30f4\u30a3\u30f3\u30c1\u306e\u81ea\u7acb\u6a4b"
