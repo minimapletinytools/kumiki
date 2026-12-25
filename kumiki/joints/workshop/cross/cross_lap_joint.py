@@ -47,6 +47,10 @@ def _get_face_center_position(timber: PerfectTimberWithin, face: SomeTimberFace)
     return get_center_point_on_face_global(face, timber)
 
 
+def _middle(timber: PerfectTimberWithin) -> V3:
+    return timber.get_bottom_position_global() + timber.get_length_direction_global() * (timber.length / scalar(2))
+
+
 class CrossLapDiagonalMarking(Enum):
     """Which side faces meet at the corners a cross lap's diagonals run to, as timber1's x timber2's:
     those of the perfect timber within, or of the rough timber."""
@@ -114,6 +118,7 @@ def _locate_lap(arrangement: CrossJointTimberArrangement, cut_ratio: Numeric) ->
     if abs(denom) < scalar(1, 1000000):
         t = -safe_dot_product(d1, w) / a if a > 0 else 0
         closest_on_1 = p1 + t * d1
+        closest_on_2 = p2 + safe_dot_product(closest_on_1 - p2, d2) / c * d2
         distance = safe_norm(p2 - closest_on_1)
     else:
         t1 = (b * e - c * d) / denom
@@ -177,8 +182,9 @@ def _locate_lap(arrangement: CrossJointTimberArrangement, cut_ratio: Numeric) ->
         f"Face normals must oppose each other (dot product < 0, got {float(normal_dot):.4f})"
     )
 
-    faceA_position = _get_face_center_position(timberA, timberA_cut_face)
-    faceB_position = _get_face_center_position(timberB, timberB_cut_face)
+    # Each face's point is where the centerlines pass closest, not the middle of the face.
+    faceA_position = _get_face_center_position(timberA, timberA_cut_face) - _middle(timberA) + closest_on_1
+    faceB_position = _get_face_center_position(timberB, timberB_cut_face) - _middle(timberB) + closest_on_2
 
     cutting_plane_position = faceA_position * (1 - cut_ratio) + faceB_position * cut_ratio
     cutting_plane_normal = normalA * (1 - cut_ratio) - normalB * cut_ratio

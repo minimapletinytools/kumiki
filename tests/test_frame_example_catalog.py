@@ -65,3 +65,22 @@ def test_scene_shares_model_parameters_and_keeps_pavilion_parameters_separate():
     assert all(frame.kiwari is not None and frame.kiwari.origin is MODELS for frame in models)
     structure = pavilion()
     assert structure.kiwari is not None and structure.kiwari.origin is not MODELS
+
+
+@pytest.mark.parametrize("bays", [6, 7, 8])
+def test_da_vinci_bridge_weaves_two_bay_beam_pairs_over_its_crossbars(bays):
+    from patterns.structures.davinci_bridge import DAVINCI_BRIDGE, davinci_bridge
+
+    frame = davinci_bridge(replace(DAVINCI_BRIDGE, values={"bays": bays}))
+    paths = [cut.timber.ticket.path for cut in frame.cut_timbers]
+    assert sum(path.startswith("crossbar") for path in paths) == bays + 1
+    assert sum(path.startswith("beam") for path in paths) == 2 * (bays - 1)
+    # Each beam is notched where it crosses three crossbars.
+    assert len(frame.source_joints) == 3 * 2 * (bays - 1)
+
+
+def test_da_vinci_bridge_names_the_bays_that_fit_when_the_notches_would_not():
+    from patterns.structures.davinci_bridge import DAVINCI_BRIDGE, davinci_bridge
+
+    with pytest.raises(ValueError, match="Use 6 to 8 bays"):
+        davinci_bridge(replace(DAVINCI_BRIDGE, values={"bays": 4}))

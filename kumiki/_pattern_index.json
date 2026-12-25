@@ -9502,6 +9502,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/davinci_bridge.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "davinci_bridge",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 61,
+          "name": "davinci_bridge"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_davinci_bridge",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/davinci_bridge.py",
+      "sha256": "4b7da8da663aec6c841143ee0836d771463a962171df55d5f343fc1c08cb1d51",
+      "title": {
+        "en": "Leonardo da Vinci's self-supporting bridge",
+        "ja": "\u30ec\u30aa\u30ca\u30eb\u30c9\u30fb\u30c0\u30fb\u30f4\u30a3\u30f3\u30c1\u306e\u81ea\u7acb\u6a4b"
+      },
+      "warnings": []
+    },
     "patterns/structures/doublesawhorseworkbench.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "example",
