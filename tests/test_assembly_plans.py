@@ -39,6 +39,17 @@ def test_the_frames_plan_takes_it_apart(path, function, stages):
     assert not [warning for warning in solution.warnings if warning.startswith("in no stage")]
 
 
+def test_every_tusk_in_the_viking_bed_lies_level():
+    """Ten tusks: two per side rail, two per end board, one at each end of the middle slat. Each is
+    driven and knocked out sideways, and its thickness stands upright."""
+    frame = _frame("patterns/structures/viking_bed.py", "viking_bed")
+    assert len(frame.accessories) == 10
+    for tusk in frame.accessories:
+        (drive,) = tusk.assembly_freedom.translations
+        assert abs(float(drive.direction[2])) < 1e-9
+        assert abs(abs(float(tusk.transform.orientation.matrix[2, 2])) - 1) < 1e-9
+
+
 def test_the_tiny_house_front_and_back_walls_leave_whole_and_evenly():
     frame = _frame("patterns/structures/tinyhouse120.py", "example")
     solution = solve_frame_assembly(frame)

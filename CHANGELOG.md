@@ -12,8 +12,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- Viking bed pattern (`patterns/structures/viking_bed.py`), after the Gokstad and Oseberg beds: tusked side rails
-  through the posts and slats through the rails, the middle one tusked. It comes apart head, foot, a rail, slats, end boards.
+- Viking bed pattern (`patterns/structures/viking_bed.py`), after the Gokstad and Oseberg beds: side rails and end
+  boards tusked through the posts and slats through the rails, the middle one tusked, every tusk driven in level. It comes
+  apart head, foot, a rail, slats, end boards.
 
 #### Fixed
 - `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward

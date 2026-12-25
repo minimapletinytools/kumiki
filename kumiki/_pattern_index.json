@@ -9765,7 +9765,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 60,
+          "lineno": 68,
           "name": "viking_bed"
         }
       ],
@@ -9774,7 +9774,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/viking_bed.py",
-      "sha256": "473a2b573892748045dad56b645bbec9028bdd623632be6e810bb7e549121230",
+      "sha256": "097b99d8db286e6bdfa675b669a463265a78795dd1bf55870bea518de3b63d49",
       "title": {
         "en": "Viking bed",
         "ja": "\u30f4\u30a1\u30a4\u30ad\u30f3\u30b0\u306e\u5bdd\u53f0"
@@ -9804,7 +9804,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T16:25:05.273962+00:00",
+  "generated_at": "2026-12-25T20:00:45.665551+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
