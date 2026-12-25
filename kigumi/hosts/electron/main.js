@@ -421,7 +421,7 @@ function browseExamples() {
         setStatus('info', 'Open a project to browse examples.');
         return;
     }
-    if (!revealInExplorer(['example-frames-root', 'library-frames:kumiki'])) {
+    if (!revealInExplorer(['example-frames-root', 'library-frames:kumiki', 'library-frames:dep:kumiki-designs'])) {
         setStatus('info', 'No examples yet: kumiki is not installed in this project. Kigumi > Initialize Project sets it up.');
     }
 }

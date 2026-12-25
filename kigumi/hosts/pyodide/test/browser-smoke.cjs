@@ -361,7 +361,8 @@ app.whenReady().then(async () => {
 
         // A bigger frame from kumiki-designs' examples: the 120 sq ft tiny house, in its shed folder.
         await js(`window.kigumiShell.send({ type: 'shell:command', command: 'browseExamples', args: [] })`);
-        for (const key of ['library-frames:dep:kumiki-designs', 'library-frame-folder:library-frames:dep:kumiki-designs:shed']) {
+        // Browse Examples opens kumiki-designs; its folders start closed.
+        for (const key of ['library-frame-folder:library-frames:dep:kumiki-designs:shed']) {
             await wait(`${explorer}?.querySelector('.ks-row[data-key="${key}"]') ? true : null`, 30000);
             await js(`${explorer}.querySelector('.ks-row[data-key="${key}"]').click(); true`);
         }
