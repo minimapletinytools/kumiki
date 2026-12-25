@@ -167,6 +167,22 @@ describe('scanning', () => {
       ['face_aligned', 'basic/butt/face_aligned'], ['面を揃えた留め', 'basic/miter/face_aligned']]);
     expect(example.label).toBe('小屋');
   });
+
+  test('a dependency\'s example frames are one group, named for its package', async () => {
+    discoverDependencyContent.mockResolvedValue({
+      kumikiPatternbooks: [],
+      kumikiExamples: [],
+      dependencyPatternbooks: [],
+      dependencyExamples: ['/deps/kumiki_designs/examples/shed/oscarshed.py', '/deps/kumiki_designs/examples/gate/torii.py'],
+    });
+    const model = new SidebarModel();
+    await model.refresh(true);
+    const groups = [];
+    findNode(model.getTree(), (node) => { if (String(node.key).startsWith('library-frames:dep:')) groups.push(node); return false; });
+
+    expect(groups.map((group) => [group.label, group.children.map((child) => child.label)])).toEqual([
+      ['kumiki-designs', ['oscarshed', 'torii']]]);
+  });
 });
 
 describe('status rows', () => {

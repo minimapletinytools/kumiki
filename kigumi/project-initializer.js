@@ -462,6 +462,15 @@ async function installOrUpdateKumiki(workspaceRoot, pythonPath, isLocalDev) {
         summary.push(`Installed/upgraded Kumiki from PyPI (${pipSpec}).`);
     }
 
+    // The example designs the sidebar lists. With kumiki's own spec, so that pip never moves kumiki
+    // out of the versions this kigumi runs with. A project works without them.
+    try {
+        await pipInstall(workspaceRoot, pythonPath, ['--upgrade', ...(isLocalDev ? [] : [pipSpec]), 'kumiki-designs']);
+        summary.push('Installed/upgraded kumiki-designs (example designs) from PyPI.');
+    } catch (error) {
+        summary.push(`Could not install kumiki-designs (example designs): ${error.message}`);
+    }
+
     const missingAfter = await getMissingViewerDependencies(workspaceRoot, pythonPath);
     if (missingBefore.length > 0) {
         summary.push(`Missing viewer deps before install: ${missingBefore.join(', ')}`);

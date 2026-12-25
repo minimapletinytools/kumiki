@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from kumiki.viewer.rule_at_home import Float3
+from kumiki_designs import EXAMPLES as DESIGNS
 
 REPO = Path(__file__).resolve().parent.parent
 FRONT = "rptw.right×dovetail_right_flank"
@@ -33,7 +34,7 @@ def picked():
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        module_spec = importlib.util.spec_from_file_location("sawhorse", REPO / "patterns" / "structures" / "dovetailed_sawhorse.py")
+        module_spec = importlib.util.spec_from_file_location("sawhorse", DESIGNS / "sawhorse" / "dovetailed_sawhorse.py")
         assert module_spec is not None and module_spec.loader is not None
         module = importlib.util.module_from_spec(module_spec)
         module_spec.loader.exec_module(module)

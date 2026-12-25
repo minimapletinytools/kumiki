@@ -31,9 +31,11 @@ async function bootPyodide(base) {
 /** kumiki's files, unpacked from its wheel without its packages: for the core, which reads them. */
 async function unpackKumiki(py, base) {
     const manifest = await (await fetch(`${base}/manifest.json`)).json();
-    const wheel = await (await fetch(`${base}/${manifest.wheel}`)).arrayBuffer();
     const sitePackages = py.runPython('import site; site.getsitepackages()[0]');
-    py.unpackArchive(wheel, 'wheel', { extractDir: sitePackages });
+    // kumiki, then the example designs' wheels built with the site.
+    for (const name of [manifest.wheel, ...(manifest.extraWheels || [])]) {
+        py.unpackArchive(await (await fetch(`${base}/${name}`)).arrayBuffer(), 'wheel', { extractDir: sitePackages });
+    }
 }
 
 /** Load Pyodide with kumiki, its packages and Manifold. `status(text, step, detail)` reports progress. */
@@ -50,7 +52,8 @@ async function bootPython(base, status = () => {}) {
     await py.pyimport('micropip').install(PYPI_PACKAGES);
     status('Loading kumiki…', 2, '');
     const manifest = await (await fetch(`${base}/manifest.json`)).json();
-    await py.runPythonAsync(`import micropip\nawait micropip.install(${JSON.stringify(`${base}/${manifest.wheel}`)}, deps=False)`);
+    const wheels = [manifest.wheel, ...(manifest.extraWheels || [])].map((name) => `${base}/${name}`);
+    await py.runPythonAsync(`import micropip\nawait micropip.install(${JSON.stringify(wheels)}, deps=False)`);
     const Manifold = (await import(/* webpackIgnore: true */ MANIFOLD_URL)).default;
     const wasm = await Manifold();
     wasm.setup();
