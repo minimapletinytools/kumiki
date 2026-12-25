@@ -1,5 +1,6 @@
 """Check automatically sized joint geometry and compatibility entry points."""
 
+import warnings
 from dataclasses import replace
 
 import pytest
@@ -64,6 +65,49 @@ def test_basic_tenon_peg_is_optional_and_scales_with_small_stock():
     assert pegged.jointAccessories
 
 
+def _peg(joint):
+    (peg,) = joint.jointAccessories.values()
+    assert isinstance(peg, Peg)
+    return peg
+
+
+def test_basic_peg_is_a_third_of_the_tenon_face_it_enters():
+    arrangement = _butt()
+    narrow = replace(arrangement.butt_timber, size=create_v2(mm(120), mm(100)))
+    joint = cut_basic_mortise_and_tenon_joint(replace(arrangement, butt_timber=narrow), use_peg=True)
+    # The tenon is 3/4 of the 100 mm timber on the face that the peg enters.
+    assert _peg(joint).size == pytest.approx(mm(100) * 3 / 4 / 3)
+
+
+def test_basic_peg_warns_near_the_end_of_a_short_tenon():
+    arrangement = _butt()
+    thin = replace(arrangement.receiving_timber, size=create_v2(mm(60), mm(100)))
+    # The tenon is 45 mm long, 3/4 of the receiving timber's 60 mm.
+    with pytest.warns(UserWarning, match="from the end of its tenon"):
+        joint = cut_basic_mortise_and_tenon_joint(replace(arrangement, receiving_timber=thin), use_peg=True)
+    assert _peg(joint).size == pytest.approx(inches(5, 4))
+
+
+@pytest.mark.parametrize("inches_square, peg_inches", [(4, 1), (5, 1.25), (6, 1.25), (12, 1.25)])
+def test_basic_peg_does_not_warn_between_equal_square_timbers(inches_square, peg_inches):
+    arrangement = _butt()
+    size = create_v2(inches(inches_square), inches(inches_square))
+    equal = replace(arrangement, butt_timber=replace(arrangement.butt_timber, size=size),
+                    receiving_timber=replace(arrangement.receiving_timber, size=size))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        joint = cut_basic_mortise_and_tenon_joint(equal, use_peg=True)
+    assert _peg(joint).size == pytest.approx(inches(peg_inches))
+
+
+@pytest.mark.parametrize("angle", [30, 45, 60, 90])
+def test_basic_peg_stands_a_peg_width_behind_the_receiving_face(angle):
+    into, along = float(sin(degrees(angle))), float(cos(degrees(angle)))
+    peg = _peg(cut_basic_mortise_and_tenon_joint(_butt(create_v3(into, 0, along)), use_peg=True))
+    center_depth = float(peg.transform.position[0]) + mm(100)
+    assert center_depth - peg.size * (into + along) / 2 == pytest.approx(peg.size)
+
+
 @pytest.mark.parametrize("half_blind", [False, True])
 @pytest.mark.parametrize("span", [mm(40), mm(200), mm(500)])
 def test_dovetail_tail_count_scales_and_tails_fit(span, half_blind):
@@ -126,6 +170,26 @@ def test_corner_tenon_accepts_angled_members_and_optional_pegs(angle, use_peg):
         create_canonical_example_corner_joint_timbers(corner_angle=degrees(angle)), use_peg=use_peg)
     assert len(joint.cuttings) == 2
     assert bool(joint.jointAccessories) == use_peg
+
+
+@pytest.mark.parametrize("angle", [40, 60, 80, 90, 100, 120, 140])
+def test_basic_corner_peg_goes_through_the_tenon_and_the_mortise_timber(angle):
+    arrangement = create_canonical_example_corner_joint_timbers(corner_angle=degrees(angle))
+    joint = cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(arrangement, use_peg=True)
+    peg = _peg(joint)
+    drive = peg.transform.orientation.matrix[:, 2]
+    # The peg enters the mortise timber's 4" face and runs through its center plane, where the tenon is.
+    mortise_timber, tenon_timber = arrangement.timber2, arrangement.timber1
+    half = mortise_timber.get_size_in_direction_3d(drive) / 2
+    beside_tenon_global = peg.transform.position + drive * (half / 4)
+    in_tenon_global = peg.transform.position + drive * half
+    for timber, point_global in ((mortise_timber, beside_tenon_global), (tenon_timber, in_tenon_global)):
+        cutting = joint.cuttings[timber.ticket.path]
+        point_local = timber.transform.global_to_local(point_global)
+        # Without the peg hole there is wood here, and the peg hole removes it.
+        plain = cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(arrangement)
+        assert CutTimber(timber, [plain.cuttings[timber.ticket.path]]).render_timber_with_cuts_csg_local().contains_point(point_local)
+        assert not CutTimber(timber, [cutting]).render_timber_with_cuts_csg_local().contains_point(point_local)
 
 
 @pytest.mark.parametrize("angle", [60, 90, 120])

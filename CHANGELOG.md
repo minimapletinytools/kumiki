@@ -9,6 +9,35 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
+  for the table form with a hidden long tenon and the form with no tenon showing.
+- `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
+  turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
+  to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
+  shows it: `mixed/tusked_mortise_and_tenon/round`.
+- `cut_practice_plain_board_joint`: glues two timbers that lie face to face, such as boards edge-joined into a panel,
+  and cuts nothing. It raises an error unless the timbers run parallel and a long face of one lies on a long face of
+  the other. The glued timbers can't leave each other, so an assembly plan takes them out together in one
+  `AssemblyUnit`. A `Joint` may now cut nothing if its cuttings give an `assembly_freedom`. A pattern shows it:
+  `board/plain_board`.
+
+#### Changed
+- **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
+  either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
+- **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
+  perpendicular. For the same dovetail, pass 90 degrees minus the old angle, so `degrees(10)` for `degrees(80)`. Angles
+  over 45 degrees give a warning.
+- `use_peg=True` on the basic mortise and tenon joints makes a peg a third as wide as the tenon face it enters, up to
+  1.25", one peg width from the shoulder. A 4x4's peg goes from 0.22" to 1". It warns when the peg ends up too close to
+  the end of the tenon. For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
+
+#### Fixed
+- `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
+  the tenon timber. It picked a face beside it, so a tenon entering square raised an error.
+
 ### kigumi
 
 #### Fixed

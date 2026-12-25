@@ -208,6 +208,15 @@ def cut_free_dovetail_joint(dovetail_timber: TimberLike, receiving_timber: Timbe
 
     [![Free sliding dovetail](../../../assets/joint-drawings/free-sliding-dovetail.svg)](../../../assets/joint-drawings/free-sliding-dovetail.svg)
     [![Free tapered dovetail](../../../assets/joint-drawings/free-tapered-dovetail.svg)](../../../assets/joint-drawings/free-tapered-dovetail.svg)
+
+    Args:
+        dovetail_timber: The timber that keeps the tongue.
+        receiving_timber: The timber that gets the socket.
+        dovetail: The shape and placement of the dovetail. If its forward_length or backward_length is None,
+            this function extends that end of the dovetail just past both timbers.
+
+    Returns:
+        Joint with both cut timbers.
     """
     dovetail = dovetail.through(dovetail_timber, receiving_timber)
     # create a convex polygon extrusion from `dovetail`

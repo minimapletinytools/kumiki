@@ -13,12 +13,25 @@ def cut_uniform_finger_corner_joint(
 ) -> Joint:
     """Cut alternating square through fingers in two orthogonal rectangular ends.
 
-    Set finger_count to divide the shared width evenly (default five), or finger_width
+    Set finger_count to divide the shared width evenly, or finger_width
     to mark fixed widths inward from front_face_on_timber1, leaving any remainder at
     the far face. Timber1 keeps the first finger. The default front face follows the
     cross product of the two outward end directions.
 
     [![Box corner](../../../assets/joint-drawings/finger-corner.svg)](../../../assets/joint-drawings/finger-corner.svg)
+
+    Args:
+        arrangement: Timbers at right angles. timber1 keeps the first finger, at front_face_on_timber1.
+        finger_count: The number of fingers that divide the shared width evenly. Set either finger_count or
+            finger_width, not both.
+        finger_width: The width of every finger, laid out from front_face_on_timber1. Set either finger_count
+            or finger_width, not both.
+
+    Returns:
+        Joint with both cut timbers.
+
+    Raises:
+        ValueError: If neither or both of finger_count and finger_width are set.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
     arrangement_check(arrangement.check_plane_aligned(), arrangement)
