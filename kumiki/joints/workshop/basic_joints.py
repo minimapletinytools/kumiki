@@ -24,8 +24,8 @@ from .corner import (
 )
 from .butt import (
     TenonMeeting,
-    cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
-    cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
+    cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
+    cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers,
     cut_plain_butt_joint,
     cut_plain_butt_joint_on_face_aligned_timbers,
     cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers,
@@ -104,35 +104,35 @@ def cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArran
     )
 
 
-def cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+def cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(
         arrangement: ButtJointTimberArrangement) -> Joint:
     """Cut a pointed mitered shoulder a sixth of the rail thick over a centered tenon a third of it thick (格肩榫 / Gejian sun)."""
     assert arrangement.front_face_on_butt_timber is not None, "front_face_on_butt_timber names the mitered face"
     rail, upright = arrangement.butt_timber, arrangement.receiving_timber
     thickness = rail.get_size_in_direction_3d(rail.get_face_direction_global(arrangement.front_face_on_butt_timber))
     width = rail.get_size_in_direction_3d(upright.get_length_direction_global())
-    return cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+    return cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(
         arrangement, tenon_width_relative_to_arrangement=width * 3 / 5, tenon_height_relative_to_arrangement=thickness / 3,
         tenon_length=upright.get_size_in_direction_3d(rail.get_length_direction_global()) * 2 / 3,
         miter_shoulder_thickness=thickness / 6,
     )
 
 
-def cut_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+def cut_basic_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
         arrangement: DoubleButtJointTimberArrangement, tenon_meeting: TenonMeeting = TenonMeeting.MITERED) -> Joint:
     """Cut both rails with a mitered shoulder a quarter of the rail thick over a centered tenon a third of it thick."""
     rail, other, leg = arrangement.butt_timber_1, arrangement.butt_timber_2, arrangement.receiving_timber
     thickness = rail.get_size_in_direction_3d(other.get_length_direction_global())
     width = rail.get_size_in_direction_3d(leg.get_length_direction_global())
-    return cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+    return cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
         arrangement, tenon_width_relative_to_arrangement=width * 3 / 5, tenon_height_relative_to_arrangement=thickness / 3,
         miter_shoulder_thickness=thickness / 4, tenon_meeting=tenon_meeting,
     )
 
 
 # Aliases for Chinese joint functions
-cut_basic_practice_格肩榫_on_face_aligned_timbers = cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
-cut_basic_practice_gejian_sun_on_face_aligned_timbers = cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
+cut_basic_practice_格肩榫_on_face_aligned_timbers = cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers
+cut_basic_practice_gejian_sun_on_face_aligned_timbers = cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers
 
 
 def _square_finger_count(span: Numeric, thickness: Numeric) -> int:

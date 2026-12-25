@@ -1,14 +1,14 @@
 # Last checked on kumiki 0.9.22
 """Tenon one rail, or two at right angles, into a timber with a mitered shoulder on the show face."""
 
-__title__ = {"en": "Mitered shoulder mortise and tenon (practice)", "ja": "格肩榫（練習版）"}
+__title__ = {"en": "Mortise and tenon with a mitered shoulder (practice)", "ja": "格肩榫（練習版）"}
 
 from typing import Optional
 
 from kumiki import (
     KUMIKI_PATTERN_FOLDERS, Joint, Kiwari, TenonMeeting,
-    cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
-    cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers, inches, kiwari, pattern,
+    cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers,
+    cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers, inches, kiwari, pattern,
     pattern_folders,
 )
 from kumiki.example_shavings import (
@@ -17,7 +17,7 @@ from kumiki.example_shavings import (
 
 pattern_folders(KUMIKI_PATTERN_FOLDERS)
 
-_FOLDER = "butt/practice_mitered_shoulder_mortise_and_tenon_joint/"
+_FOLDER = "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder/"
 
 ONE_RAIL = kiwari(
     tenon_width=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)),
@@ -34,7 +34,7 @@ TWO_RAILS = kiwari(
 
 def _one_rail(k: Optional[Kiwari], shorten_mitered_shoulder_by=0) -> Joint:
     k = ONE_RAIL.resolve(k)
-    return cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+    return cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(
         create_canonical_example_butt_joint_timbers(timber_length=inches(24)),
         tenon_width_relative_to_arrangement=k.length("tenon_width"),
         tenon_height_relative_to_arrangement=k.length("tenon_height"),
@@ -46,7 +46,7 @@ def _one_rail(k: Optional[Kiwari], shorten_mitered_shoulder_by=0) -> Joint:
 
 def _two_rails(k: Optional[Kiwari], tenon_meeting: TenonMeeting) -> Joint:
     k = TWO_RAILS.resolve(k)
-    return cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+    return cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
         create_canonical_example_orthogonal_double_butt_joint_timbers(),
         tenon_width_relative_to_arrangement=k.length("tenon_width"),
         tenon_height_relative_to_arrangement=k.length("tenon_height"),

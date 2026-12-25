@@ -12,9 +12,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
-- `cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers` (格肩榫 / gejian sun): a tenon under
+- `cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers` (格肩榫 / gejian sun): a tenon under
   a mitered shoulder on the show face, pointed or cut short.
-- `cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers`: two such rails at right
+- `cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers`: two such rails at right
   angles into one leg, their tenons mitered against each other or long and short (`TenonMeeting`).
 - `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`: places a tenon by its distance from the
   arrangement's front and top faces.

@@ -6,10 +6,10 @@ from .plain_butt_joint import (
     cut_plain_butt_joint,
     cut_plain_butt_joint_on_face_aligned_timbers,
 )
-from .mitered_shoulder_mortise_and_tenon_joint import (
+from .mortise_and_tenon_joint_with_mitered_shoulder import (
     TenonMeeting,
-    cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
-    cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
+    cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
+    cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers,
     cut_practice_格肩榫_on_face_aligned_timbers,
     cut_practice_gejian_sun_on_face_aligned_timbers,
 )
@@ -55,8 +55,8 @@ __all__ = [
     "cut_practice_寄せ蟻枘仕口_joint_on_plane_aligned_timbers",
     "cut_practice_yose_ari_hozo_shiguchi_joint_on_plane_aligned_timbers",
     "TenonMeeting",
-    "cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers",
-    "cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers",
+    "cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers",
+    "cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers",
     "cut_practice_格肩榫_on_face_aligned_timbers",
     "cut_practice_gejian_sun_on_face_aligned_timbers",
     "cut_plain_butt_joint",

@@ -22,8 +22,8 @@ from ..shavings.corner_frame import CornerFrame
 class TenonMeeting(Enum):
     """How two tenons entering one leg at right angles avoid each other.
 
-    MITERED: equal tenons, their tips mitered against each other.
-    LONG_AND_SHORT: the first rail's tenon runs on; the second stops at its cheek.
+    MITERED: The tenons are equal, with their tips mitered against each other.
+    LONG_AND_SHORT: The first rail's tenon is long, and the second rail's stops at its cheek.
     """
 
     MITERED = "mitered"
@@ -104,7 +104,7 @@ def _cut_rail(frame: CornerFrame, rail: PerfectTimberWithin, rail_end: TimberEnd
     return cutting, with_print_clearance(SolidUnion([tenon, flap], label=CutCSGLabel("mortise")))
 
 
-def cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+def cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(
     arrangement: ButtJointTimberArrangement,
     tenon_width_relative_to_arrangement: Numeric,
     tenon_height_relative_to_arrangement: Numeric,
@@ -127,10 +127,10 @@ def cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timber
         tenon_length: From the shoulder, on the receiving timber's face, to the tenon's tip.
         miter_shoulder_thickness: Thickness of the skin, from the show face. If the tenon starts at this
             depth it backs the skin (实肩); if it is deeper, the receiving timber fills the gap (虚肩).
-        shorten_mitered_shoulder_by: Cuts this much off the tip of the miter (小格肩). 0 leaves it
-            pointed (大格肩).
+        shorten_mitered_shoulder_by: The length to cut off the tip of the miter (小格肩). If 0, the
+            miter is pointed (大格肩).
         tenon_position: Offset of the tenon's center from the rail's centerline, along the rail's local X
-            and Y. None centers it. To measure from the faces instead, use
+            and Y. If None, the tenon is centered. To measure from the faces instead, use
             `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
@@ -143,10 +143,10 @@ def cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timber
     return Joint(cuttings={
         "receiving_timber": frame.cutting(upright, upright_waste, "mortise"),
         "butt_timber": rail_cutting,
-    }, ticket=JointTicket(joint_type="practice_mitered_shoulder_mortise_and_tenon"))
+    }, ticket=JointTicket(joint_type="practice_mortise_and_tenon_with_mitered_shoulder_on_front_face"))
 
 
-def cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+def cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
     arrangement: DoubleButtJointTimberArrangement,
     tenon_width_relative_to_arrangement: Numeric,
     tenon_height_relative_to_arrangement: Numeric,
@@ -168,10 +168,12 @@ def cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned
         tenon_height_relative_to_arrangement: Size of both tenons through their rails, square to each show face.
         miter_shoulder_thickness: Thickness of each skin, from its show face.
         tenon_meeting: How the tenons avoid each other inside the leg.
-        long_tenon_length: Length of butt timber 1's tenon for LONG_AND_SHORT. None runs it through the leg.
-        shorten_mitered_shoulder_by: Cuts this much off the tip of each miter. 0 leaves them pointed.
+        long_tenon_length: Length of butt timber 1's tenon for LONG_AND_SHORT. If None, it
+            goes all the way through the leg.
+        shorten_mitered_shoulder_by: The length to cut off the tip of each miter. If 0, the miters are
+            pointed.
         butt_timber_1_tenon_position: Offset of butt timber 1's tenon from its rail's centerline, along
-            the rail's local X and Y. None centers it.
+            the rail's local X and Y. If None, the tenon is centered.
         butt_timber_2_tenon_position: The same for butt timber 2.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal_butts(), arrangement)
@@ -205,9 +207,9 @@ def cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned
         "receiving_timber": frames[0].cutting(leg, SolidUnion([cut[0][1], cut[1][1]]), "mortises"),
         "butt_timber_1": cut[0][0],
         "butt_timber_2": cut[1][0],
-    }, ticket=JointTicket(joint_type="practice_double_mitered_shoulder_mortise_and_tenon"))
+    }, ticket=JointTicket(joint_type="practice_double_butt_mortise_and_tenon_with_mitered_shoulders_on_outside_faces"))
 
 
 # Aliases for Chinese joint functions
-cut_practice_格肩榫_on_face_aligned_timbers = cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
-cut_practice_gejian_sun_on_face_aligned_timbers = cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
+cut_practice_格肩榫_on_face_aligned_timbers = cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers
+cut_practice_gejian_sun_on_face_aligned_timbers = cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers
