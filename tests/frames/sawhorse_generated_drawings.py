@@ -9,7 +9,7 @@ Development fixture; generated drawings; extra views.
 
 Concepts demonstrated — details
 ------------------------------
-Loads the public dovetailed sawhorse and adds generated drawings to it (with_auto_drawings): a plan,
+Loads kumiki-designs' dovetailed sawhorse and adds generated drawings to it (with_auto_drawings): a plan,
 a shop drawing for the beam, and one for the four legs with a view straight down on a leg's level
 top. The sawhorse's kiwari passes through, so the drawings follow a change to it. The sawhorse
 drawing tests load this frame.
@@ -23,10 +23,11 @@ from typing import Dict, Optional
 from kumiki import *
 from kumiki.drawings.auto_drawings import with_auto_drawings
 from kumiki.drawings.measure import ViewAxes
+from kumiki_designs import EXAMPLES as DESIGNS
 
 
 def _load_sawhorse():
-    path = FilePath(__file__).resolve().parent.parent / "patterns" / "structures" / "dovetailed_sawhorse.py"
+    path = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
     spec = importlib_util.spec_from_file_location("dovetailed_sawhorse_for_drawing_test", path)
     assert spec is not None and spec.loader is not None
     module = importlib_util.module_from_spec(spec)

@@ -18,6 +18,8 @@ from kumiki.joints.workshop.shavings.build_a_butt import (
     locate_mortise_timber_shoulder_plane_from_centerplane_towards_long_face,
     resolve_parallel_shoulder_face,
 )
+from kumiki.joints.workshop.mixed.mortise_and_tenon_joints import cut_mortise_and_tenon_joint
+from kumiki.joints.workshop.shavings.relief import does_shoulder_plane_need_notching
 from kumiki.timber import TimberLongFace
 
 
@@ -132,12 +134,54 @@ class TestMeasureMortiseShoulderPlane:
             expected_normal = -expected_normal
         assert are_vectors_parallel(plane_front.normal, expected_normal)
 
-        # Test with auto-detect (True)
-        resolved_face_auto = resolve_parallel_shoulder_face(arrangement, True)
-        plane_auto = locate_mortise_timber_shoulder_plane_from_centerplane_towards_long_face(
-            arrangement, scalar(0), resolved_face_auto
+    @pytest.mark.parametrize("butt_end", [TimberEnd.BOTTOM, TimberEnd.TOP])
+    @pytest.mark.parametrize("azimuth_degrees, expected_face", [
+        (0, TimberLongFace.RIGHT),
+        (30, TimberLongFace.RIGHT),
+        (60, TimberLongFace.FRONT),
+        (90, TimberLongFace.FRONT),
+        (180, TimberLongFace.LEFT),
+        (270, TimberLongFace.BACK),
+    ])
+    def test_true_picks_the_long_face_toward_the_butt_timber(self, azimuth_degrees, expected_face, butt_end):
+        azimuth = radians(scalar(azimuth_degrees, 180) * pi)
+        away_from_post = create_v3(cos(azimuth), sin(azimuth), scalar(0))
+        post = create_timber(
+            length=inches(48), size=create_v2(inches(4), inches(6)),
+            bottom_position=create_v3(scalar(0), scalar(0), -inches(24)),
+            length_direction=create_v3(scalar(0), scalar(0), scalar(1)),
+            width_direction=create_v3(scalar(1), scalar(0), scalar(0)), ticket="post",
         )
-        assert plane_auto.normal is not None
+        at_bottom = butt_end is TimberEnd.BOTTOM
+        beam = create_timber(
+            length=inches(48), size=create_v2(inches(4), inches(4)),
+            bottom_position=create_v3(scalar(0), scalar(0), scalar(0)) if at_bottom else away_from_post * inches(48),
+            length_direction=away_from_post if at_bottom else -away_from_post,
+            width_direction=create_v3(scalar(0), scalar(0), scalar(1)), ticket="beam",
+        )
+        arrangement = ButtJointTimberArrangement(beam, post, butt_end)
+        assert resolve_parallel_shoulder_face(arrangement, True) == expected_face
+
+        # The post is 4" x 6": only a shoulder below the chosen face needs a notch. Timbers that are not
+        # plane-aligned always get one.
+        half_size = inches(2) if expected_face in (TimberLongFace.RIGHT, TimberLongFace.LEFT) else inches(3)
+        for distance, needs_notch in ((half_size, False), (half_size - inches(1, 2), True)):
+            assert does_shoulder_plane_need_notching(
+                arrangement, distance, set_mortise_shoulder_parallel_to_face=True
+            ) is (needs_notch or azimuth_degrees % 90 != 0)
+
+        # Cutting the joint with True is the same as naming the face.
+        joints = [
+            cut_mortise_and_tenon_joint(
+                arrangement, create_v2(inches(1), inches(2)), inches(2), inches(3),
+                set_mortise_shoulder_parallel_to_face=choice,
+                mortise_shoulder_distance_from_centerline_or_centerplane=half_size,
+            )
+            for choice in (True, expected_face)
+        ]
+        for name in ("post", "beam"):
+            by_true, by_name = (joint.cuttings[name].negative_csg for joint in joints)
+            assert by_true == by_name
 
 
 class TestDovetailTenonGeometryLabels:
