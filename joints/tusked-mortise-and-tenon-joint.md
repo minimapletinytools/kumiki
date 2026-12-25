@@ -2,6 +2,7 @@
 methods:
   - cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers
   - cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers
+  - cut_practice_round_tusked_mortise_and_tenon_joint
 pages: [tusked-tenon]
 names:
   en: [keyed through tenon, wedged through tenon]

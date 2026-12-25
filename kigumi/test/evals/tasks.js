@@ -9,9 +9,11 @@
 const fs = require('fs');
 const path = require('path');
 
+const { design } = require('../designs');
+
 const STRUCTURES = path.join(__dirname, '..', '..', '..', 'patterns', 'structures');
 const STARTER = fs.readFileSync(path.join(STRUCTURES, 'my_cute_frame.py'), 'utf8');
-const TINY_HOUSE = fs.readFileSync(path.join(STRUCTURES, 'tinyhouse120.py'), 'utf8');
+const TINY_HOUSE = fs.readFileSync(design('shed', 'tinyhouse120.py'), 'utf8');
 
 /** `text` with `before` replaced by `after`, which must be there. */
 function changed(text, before, after) {

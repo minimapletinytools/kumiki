@@ -402,25 +402,8 @@ def does_shoulder_plane_need_notching(
     tenon_end_direction = tenon_timber.get_face_direction_global(
         TimberFace.TOP if tenon_end == TimberEnd.TOP else TimberFace.BOTTOM
     )
-    if set_mortise_shoulder_parallel_to_face is not False:
-        if set_mortise_shoulder_parallel_to_face is True:
-            x_axis = mortise_timber.get_width_direction_global()
-            y_axis = mortise_timber.get_height_direction_global()
-            dot_x = abs(safe_dot_product(tenon_end_direction, x_axis))
-            dot_y = abs(safe_dot_product(tenon_end_direction, y_axis))
-            proj = tenon_end_direction - mortise_timber.get_length_direction_global() * safe_dot_product(tenon_end_direction, mortise_timber.get_length_direction_global())
-            if dot_x < dot_y:
-                if safe_dot_product(x_axis, proj) > 0:
-                    mortise_face = TimberFace.RIGHT
-                else:
-                    mortise_face = TimberFace.LEFT
-            else:
-                if safe_dot_product(y_axis, proj) > 0:
-                    mortise_face = TimberFace.FRONT
-                else:
-                    mortise_face = TimberFace.BACK
-        else:
-            mortise_face = set_mortise_shoulder_parallel_to_face.to.face()
+    if isinstance(set_mortise_shoulder_parallel_to_face, TimberLongFace):
+        mortise_face = set_mortise_shoulder_parallel_to_face.to.face()
     else:
         mortise_face = mortise_timber.get_closest_oriented_long_face_from_global_direction(
             -tenon_end_direction

@@ -121,3 +121,49 @@ def test_rejects_misaligned_or_displaced_outside_edges():
     shifted = replace(timber.transform, position=timber.transform.position + create_v3(inches(1), 0, 0))
     with pytest.raises(AssertionError, match="Outside long edges"):
         cut_basic_practice_simplified_rice_dumping_joint(replace(arrangement, timber2=replace(timber, transform=shifted)))
+
+
+@pytest.mark.parametrize("long_tenon_length, rail_tenon_length", [(inches(3.25), None), (inches(3.25), inches(3.25))])
+def test_stopped_tenons_stay_inside_and_the_corner_still_comes_apart(long_tenon_length, rail_tenon_length):
+    arrangement = create_canonical_example_tri_corner_timbers()
+    side = inches(4)
+    joint = cut_practice_simplified_rice_dumping_joint(
+        arrangement, side / 8, side / 4, side * 5 / 16, create_v2(side / 4, side * 3 / 16),
+        timber_1_tenon_length=long_tenon_length, timber_2_tenon_length=rail_tenon_length)
+    post, rail, receiver = [CutTimber(timber, cuts=[joint.cuttings[f"timber{i + 1}"]]).render_timber_with_cuts_csg_local()
+                            for i, (timber, _) in enumerate(arrangement.members)]
+
+    def holds(solid, index, x, y, z):
+        timber = arrangement.members[index][0]
+        return solid.contains_point(timber.transform.global_to_local(create_v3(inches(y), inches(x), -inches(z))))
+
+    # Inches along the tenoned rail, the receiving rail and down the post from the outside corner.
+    assert holds(rail, 1, 3.5, 1.25, 0.5) and not holds(post, 0, 3.5, 1.25, 0.5)   # wood over the long tenon
+    assert holds(post, 0, 3.5, 1.25, 1)
+    through = rail_tenon_length is None
+    assert holds(rail, 1, 0.5, 3.5, 1.6) == through and holds(receiver, 2, 0.5, 3.5, 1.6) != through
+
+    frame = Frame.from_joints([joint])
+    solution = solve_frame_assembly(frame.with_assembly_beta())
+    assert solution is not None and solution.failure is None
+    meshes = {ct.timber.ticket.kumiki_id: _cut_timber_to_trimesh(ct, RenderMode.FULL_CUTS) for ct in frame.cut_timbers}
+    assert sum(mesh.volume for mesh in meshes.values()) == pytest.approx(448 * inches(1)**3)
+    solids = {key: Manifold(Mesh64(vert_properties=np.array(mesh.vertices, dtype=np.float64, order="C"),
+                                  tri_verts=np.array(mesh.faces, dtype=np.uint64, order="C"))) for key, mesh in meshes.items()}
+    for step in solution.steps:
+        for _ in range(32):
+            for move in step.movements:
+                solids[move.member_key] = solids[move.member_key].translate(
+                    [v * move.distance / 32 for v in move.direction])
+            for a, b in combinations(solids.values(), 2):
+                assert abs((a ^ b).volume()) < 1e-10
+
+
+def test_rejects_tenons_too_long_or_too_short():
+    arrangement = create_canonical_example_tri_corner_timbers()
+    side = inches(4)
+    layout = (side / 8, side / 4, side * 5 / 16, create_v2(side / 4, side * 3 / 16))
+    with pytest.raises(AssertionError, match="no longer than the rails"):
+        cut_practice_simplified_rice_dumping_joint(arrangement, *layout, timber_1_tenon_length=side + inches(1))
+    with pytest.raises(AssertionError, match="reach past the rail miter"):
+        cut_practice_simplified_rice_dumping_joint(arrangement, *layout, timber_2_tenon_length=side / 4)

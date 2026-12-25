@@ -586,7 +586,7 @@ async function start() {
         } else if (id === 'browsePatterns') {
             if (project) revealInExplorer(['patterns-root', 'pattern-section:workspace-patternbooks', 'pattern-section:shipped-patterns']);
         } else if (id === 'browseExamples') {
-            if (project && !revealInExplorer(['example-frames-root', 'library-frames:kumiki'])) {
+            if (project && !revealInExplorer(['example-frames-root', 'library-frames:kumiki', 'library-frames:dep:kumiki-designs'])) {
                 setStatus('info', 'No examples were found in kumiki.');
             }
         } else if (id === 'openLog') {

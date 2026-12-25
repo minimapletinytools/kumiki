@@ -18,6 +18,7 @@ from .mortise_and_tenon_joints import (
     cut_round_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers,
     cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
+    cut_practice_round_tusked_mortise_and_tenon_joint,
 )
 
 __all__ = [
@@ -36,4 +37,5 @@ __all__ = [
     "cut_round_mortise_and_tenon_joint_on_plane_aligned_timbers",
     "cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers",
     "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers",
+    "cut_practice_round_tusked_mortise_and_tenon_joint",
 ]
