@@ -248,6 +248,22 @@ def create_canonical_example_tri_corner_timbers() -> TriCornerArrangement:
                                 TimberEnd.BOTTOM, TimberEnd.BOTTOM, TimberEnd.BOTTOM)
 
 
+def create_canonical_example_leg_and_apron_tri_corner_timbers() -> TriCornerArrangement:
+    """Place a 3" square leg below two 1-1/4" x 3" aprons, flush outside, with their common outside corner at the origin."""
+    leg_side, thickness, height = inches(3), inches(5, 4), inches(3)
+    down, along_y, along_x = create_v3(0, 0, -1), create_v3(0, 1, 0), create_v3(1, 0, 0)
+
+    def member(axis: V3, width: V3, height_direction: V3, size: V2, ticket: str) -> Timber:
+        return create_timber(length=inches(8), size=size,
+                             bottom_position=width * (size[0] / 2) + height_direction * (size[1] / 2),
+                             length_direction=axis, width_direction=width, ticket=ticket)
+
+    return TriCornerArrangement(member(down, along_y, along_x, create_v2(leg_side, leg_side), "timber1"),
+                                member(along_y, along_x, down, create_v2(thickness, height), "timber2"),
+                                member(along_x, down, along_y, create_v2(height, thickness), "timber3"),
+                                TimberEnd.BOTTOM, TimberEnd.BOTTOM, TimberEnd.BOTTOM)
+
+
 def create_canonical_example_orthogonal_double_butt_joint_timbers() -> DoubleButtJointTimberArrangement:
     """Place a 3" square leg along Z with two 1-1/2" x 2-1/2" rails entering it along +X and +Y.
 
