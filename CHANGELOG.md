@@ -13,7 +13,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 #### Added
 - `cut_practice_tusked_mortise_and_tenon_joint`: the tusked through tenon for timbers that are not plane-aligned, such as a
-  level stretcher through a leaning leg. The plane-aligned version now calls it.
+  level stretcher through a leaning leg. The tenon must run square to the face it enters. The plane-aligned version
+  now calls it.
 - The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
   for the table form with a hidden long tenon and the form with no tenon showing.
 - `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
