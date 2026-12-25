@@ -171,3 +171,12 @@ def test_merge_tenons_on_a_sloping_shoulder():
         prism = _labelled(part, "tenon")
         point = prism.transform.local_to_global(create_v3(0, 0, inches(0.25)))
         assert finished.contains_point(point)
+
+
+def test_a_square_bore_lets_the_timbers_part_square_to_the_face():
+    # The post runs along +Y at x = 0 and the brace comes in to its +X face.
+    _, joint = _brace_joint(0.5, 0.5)
+    leave = {key: [tuple(float(v) for v in dof.direction) for dof in cut.assembly_freedom.translations]
+             for key, cut in joint.cuttings.items()}
+    assert any(direction == pytest.approx((1, 0, 0)) for direction in leave["brace"])
+    assert any(direction == pytest.approx((-1, 0, 0)) for direction in leave["timber1"])

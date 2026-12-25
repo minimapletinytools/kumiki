@@ -713,6 +713,7 @@ render-matplotlib = [
 [package.dev-dependencies]
 dev = [
     { name = "kumiki", extra = ["render", "render-matplotlib"] },
+    { name = "kumiki-designs" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-mock" },
@@ -747,6 +748,7 @@ provides-extras = ["render", "render-matplotlib"]
 [package.metadata.requires-dev]
 dev = [
     { name = "kumiki", extras = ["render", "render-matplotlib"] },
+    { name = "kumiki-designs", specifier = ">=0.1.0" },
     { name = "pytest", specifier = ">=7.0.0" },
     { name = "pytest-cov", specifier = ">=4.0.0" },
     { name = "pytest-mock", specifier = ">=3.10.0" },
@@ -761,6 +763,18 @@ docs = [
     { name = "mkdocs-material", specifier = ">=9.7.7" },
     { name = "mkdocs-section-index", specifier = ">=0.3.12" },
     { name = "mkdocstrings", extras = ["python"], specifier = ">=1.0.6" },
+]
+
+[[package]]
+name = "kumiki-designs"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "kumiki" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c9/4f/c2a7a9be3739724380834ec8de5a2d1fdfdef2d589e54f87a6207c0cbdfe/kumiki_designs-0.1.0.tar.gz", hash = "sha256:1dedb4b1c78e763804688e037b0f9f89704dd19ba23195ae81ce98e9a125aa7a", size = 114098, upload-time = "2026-12-25T19:58:27.025Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/e6/17458b10c3c78f22891674b4be2a48861b54fd08a92a0fa303b825ed0ac6/kumiki_designs-0.1.0-py3-none-any.whl", hash = "sha256:ca0e43db5aaf012848d1b9c4aecbac429e89a99df2b72712394f21df3aabe0b0", size = 123758, upload-time = "2026-12-25T19:58:25.448Z" },
 ]
 
 [[package]]

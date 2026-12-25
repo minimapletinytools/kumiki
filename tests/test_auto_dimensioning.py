@@ -15,7 +15,7 @@ from kumiki.csg.feature_paths import FeatureHandle
 from kumiki.drawings.auto_dimensioning import (DEFAULT_POLICY, Policy, from_reference, from_solved, is_reference, shortest)
 from kumiki.drawings.auto_drawings import shop_sheets, solve_piece, solve_plan
 
-PATTERN = FilePath(__file__).resolve().parent.parent / "hidden_structures" / "my_cute_frame_drawing_test.py"
+PATTERN = FilePath(__file__).resolve().parent.parent / "tests" / "frames" / "my_cute_frame_drawing.py"
 
 
 @pytest.fixture(scope="module")

@@ -6,6 +6,7 @@ import pytest
 from kumiki import *
 from kumiki.csg.cutcsg import Cylinder, CylinderAxisFeature, Difference, RectangularPrism, csg_children
 from kumiki.csg.feature_extent import extents_of
+from kumiki_designs import EXAMPLES as DESIGNS
 
 
 def _box(x, y, z):
@@ -106,7 +107,7 @@ def test_two_derived_features_named_alike_on_one_node_are_kept_apart():
     from kumiki.drawings.kigumi_measuring_helpers import feature_anchor
 
     # The rough cute frame the drawing pattern builds.
-    source = Path(__file__).resolve().parent.parent / "hidden_structures" / "my_cute_frame_drawing_test.py"
+    source = Path(__file__).resolve().parent.parent / "tests" / "frames" / "my_cute_frame_drawing.py"
     with contextlib.redirect_stdout(io.StringIO()):
         frame = runpy.run_path(str(source))["_load_cute_frame"]()()
 
@@ -132,7 +133,7 @@ def sawhorse_leg():
     """Return a sawhorse leg whose level top contains only the dovetail tongue."""
     import importlib.util
     from pathlib import Path
-    path = Path(__file__).resolve().parent.parent / "patterns" / "structures" / "dovetailed_sawhorse.py"
+    path = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
     spec = importlib.util.spec_from_file_location("sawhorse_for_extents", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

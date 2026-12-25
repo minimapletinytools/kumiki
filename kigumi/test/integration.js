@@ -42,13 +42,13 @@ const SUITES = [
         'kigumi/webview/viewer-drawings.js', 'kigumi/webview/drawing-*.js', 'kigumi/webview/measure*.js',
         'kigumi/webview/viewer-measuring.js', 'kigumi/webview/scale-ruler.js', 'kigumi/webview/dimension-text.js',
         'kigumi/webview/highlights.js', 'kigumi/webview/feature-states.js', 'kigumi/webview/hover-state.js',
-        'kumiki/drawings/**', 'kumiki/viewer/picking.py', 'hidden_structures/my_cute_frame_drawing_test.py',
+        'kumiki/drawings/**', 'kumiki/viewer/picking.py', 'tests/frames/my_cute_frame_drawing.py',
         'patterns/structures/my_cute_frame.py'] },
     { name: 'app:options-save', seconds: 20, covers: 'the viewer options\' save and reset', paths: [
         'kigumi/webview/viewer-app.js', 'kigumi/webview/viewer-panels.js', 'kigumi/webview/styles/options.css'] },
     { name: 'app:layout-edit', seconds: 30, covers: 'editing a drawing\'s layout', paths: [
         'kigumi/webview/viewer-layout-editing.js', 'kigumi/webview/viewport-layout.js', 'kumiki/drawings/layout.py',
-        'hidden_structures/my_cute_frame_drawing_test.py'] },
+        'tests/frames/my_cute_frame_drawing.py'] },
     { name: 'app:stl-placement', seconds: 35, covers: 'mesh timbers', paths: [
         'kigumi/webview/stl-placement-*.js', 'kigumi/stl_placement.py', 'kigumi/stl-placement-source.js', 'kumiki/stl.py'] },
     { name: 'app:new-files', seconds: 14, covers: 'new frame, new file', paths: [

@@ -11,9 +11,9 @@ import pytest
 from kumiki.csg.cutcsg import Difference, RectangularPrism
 from kumiki.csg.symmetry import SymmetryKind, csg_symmetries, match_timbers, timber_symmetries
 from kumiki.rule import Orientation, Transform, create_v2, create_v3
+from kumiki_designs import EXAMPLES as DESIGNS
 
 STRUCTURES = Path(__file__).resolve().parent.parent / "patterns" / "structures"
-HIDDEN = Path(__file__).resolve().parent.parent / "hidden_structures"
 
 
 def _module(name, folder=STRUCTURES):
@@ -30,14 +30,14 @@ def _module(name, folder=STRUCTURES):
 def coffee_table():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        return {cut.timber.ticket.path: cut for cut in _module("coffee_table").coffee_table().cut_timbers}
+        return {cut.timber.ticket.path: cut for cut in _module("coffee_table", DESIGNS / "furniture").coffee_table().cut_timbers}
 
 
 @pytest.fixture(scope="module")
 def cute_frame():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        frame = _module("my_cute_frame_drawing_test", HIDDEN)._load_cute_frame()()
+        frame = _module("my_cute_frame_drawing", STRUCTURES.parent.parent / "tests" / "frames")._load_cute_frame()()
     return {cut.timber.ticket.path: cut for cut in frame.cut_timbers}
 
 

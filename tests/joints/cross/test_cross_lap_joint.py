@@ -374,3 +374,35 @@ class TestCrossLapJointMouths:
             cut_cross_lap_joint(arrangement, timber_1_mouth_width=inches(6), relief=diagonal)
         with pytest.raises(AssertionError, match="timber_2_mouth_width"):
             cut_cross_lap_joint(arrangement, timber_2_mouth_width=scalar(0), relief=diagonal)
+
+
+class TestCrossLapBetweenFacesThatAreNotParallel:
+    """A lap between a crossbar and a beam tilted over it, as in a woven arch."""
+
+    def _tilted(self):
+        # The crossbar runs along y at the origin. The beam crosses 80 mm above it, sloping 20 degrees
+        # in xz, with its middle 1 m from the crossing so the middles of its faces are far from the lap.
+        tilt = degrees(20)
+        along = create_v3(cos(tilt), 0, sin(tilt))
+        up = create_v3(-sin(tilt), 0, cos(tilt))
+        crossbar = create_timber(length=mm(600), size=create_v2(mm(100), mm(100)),
+                                 bottom_position=create_v3(0, mm(-300), 0),
+                                 length_direction=create_v3(0, 1, 0), width_direction=create_v3(0, 0, 1))
+        beam = create_timber(length=mm(2400), size=create_v2(mm(100), mm(100)),
+                             bottom_position=create_v3(0, 0, mm(80)) - along * mm(200),
+                             length_direction=along, width_direction=create_v3(0, 1, 0))
+        joint = cut_cross_lap_joint(CrossJointTimberArrangement(crossbar, beam), relief=None)
+        return joint.cuttings["timberA"], joint.cuttings["timberB"], up
+
+    def test_the_lap_is_split_halfway_between_the_centerlines_where_they_pass_closest(self):
+        cut_crossbar, cut_beam, up = self._tilted()
+        # The plane halves the angle between the crossbar's top and the beam's underside. The
+        # centerlines pass closest at the origin and 80 mm * cos(20 degrees) up the beam's normal.
+        bisector = safe_normalize_vector(create_v3(0, 0, 1) + up)
+        middle = up * (mm(40) * cos(degrees(20)))
+        for across in (mm(-30), mm(0), mm(30)):
+            point = middle + create_v3(0, across, 0)
+            assert _render_cutting(cut_crossbar).is_point_on_boundary(cut_crossbar.timber.transform.global_to_local(point))
+            assert _render_cutting(cut_beam).is_point_on_boundary(cut_beam.timber.transform.global_to_local(point))
+            assert _contains(cut_crossbar, point - bisector * mm(5)) and not _contains(cut_crossbar, point + bisector * mm(5))
+            assert _contains(cut_beam, point + bisector * mm(5)) and not _contains(cut_beam, point - bisector * mm(5))

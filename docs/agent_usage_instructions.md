@@ -131,13 +131,15 @@ Kumiki ships example frames in `patterns/structures/` (in the installed package,
 
 - `my_cute_frame.py`: the smallest complete frame, four timbers in an H with pegged mortise and tenon joints.
 - `horsey_example.py`: a sawhorse: feet, posts, a stretcher and a top plate, all pegged mortise and tenons.
-- `doublesawhorseworkbench.py`: a double sawhorse workbench.
-- `dovetailed_sawhorse.py`: a beam on edge with four splayed legs in sliding dovetails, sized by kiwari parameters.
-- `coffee_table.py`: a small table.
-- `oscarshed.py`: a shed with posts on mudsills.
-- `tinyhouse120.py`: a tiny house with posts on the ground and floor beams into them.
-- `12x16_shed.py`: a 12x16 shed after Jack Sobon's: base, floor joists, mudsill joints, two doorways.
-- `multi_cross_lap_post.py`: a round post capped by three crossing boards, in cross laps.
+
+More designs are in the `kumiki-designs` package (`pip install kumiki-designs`), in `kumiki_designs/examples/` of the installed package:
+
+- `sawhorse/doublesawhorseworkbench.py`: a double sawhorse workbench.
+- `sawhorse/dovetailed_sawhorse.py`: a beam on edge with four splayed legs in sliding dovetails, sized by kiwari parameters.
+- `furniture/coffee_table.py`: a small table.
+- `shed/oscarshed.py`: a shed with posts on mudsills.
+- `shed/tinyhouse120.py`: a tiny house with posts on the ground and floor beams into them.
+- `shed/12x16_shed.py`: a 12x16 shed after Jack Sobon's: base, floor joists, mudsill joints, two doorways.
 
 ## Cutting Joints
 
@@ -188,6 +190,8 @@ do your best to determine if the joint exists as a different name and use that. 
 Another option is to attempt to implement a custom joint for the user to meet their specific use case. Take a look at existing kumiki joint code to decide how to best implement a custom joint for them.
 It is best not to make custom joints have too many parameters and instead focus on meeting the users exact use case. When implementig, reference existing similar joints for implemnetation details.
 
+Optional style rule: name a custom joint function `_cut_<what>_custom_joint`, for example `_cut_board_face_profile_custom_joint`, so it reads like kumiki's own `cut_..._joint` functions and is plainly marked as written for this design.
+
 Implementing joints is NOT EASY especially on more complicated joints so AVOID this option unless the user really wants you to try. Please notify the user that your attempt is very likely to fail or require iteration to get right so as to set their expectations correctly.
 
 In addition, invite them to open up a feature request issue on kumiki https://github.com/minimapletinytools/kumiki/issues
@@ -237,8 +241,8 @@ A dimension's `placement` is `Auto()` (the default, placed clear of the work), `
 
 The best way to add drawings to to manually add them in code. Examples:
 - `patterns/structures/my_cute_frame.py` for a small frame
-- `patterns/structures/12x16_shed.py` for a large one whose views follow its joints
-- `hidden_structures/cat_corner_cot.py` for a large one with helpers):
+- `kumiki_designs/examples/shed/12x16_shed.py` for a large one whose views follow its joints
+- `kumiki_designs/examples/other/cat_corner_cot.py` for a large one with helpers):
 
 #### What Timbers to draw
 
@@ -402,7 +406,7 @@ frame = frame.with_assembly_beta([
 - `solve_frame_assembly(frame).problems` should be empty when you are done if everything is to be dissasembled.
 - You can guide steps with `moves=[AssemblyMotion.slide_along(direction, distance)]`. Use  `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` to skip checks on just those joints and `UNCHECKED` to skip all checks on joints touching those timbers. Persuading may be useful when real world tolerances allow something that the joint rules do not.
 
-Generally speaking, frame dissasembly best with simple unit and member groupings. For a timber framed structure, dissasembly from top to bottom. For example, starting with the rafters, then the top plates, then the walls, then the mudsills, etc. See `patterns/structures/tinyhouse120.py` for a whole house example.
+Generally speaking, frame dissasembly best with simple unit and member groupings. For a timber framed structure, dissasembly from top to bottom. For example, starting with the rafters, then the top plates, then the walls, then the mudsills, etc. See `kumiki_designs/examples/shed/tinyhouse120.py` for a whole house example.
 
 ## Parameterizing with Kiwari
 
@@ -574,7 +578,7 @@ A mortise timber may have several mortise and tenon joints coming into it from d
 
 ### posts on mudsills
 
-A very common pattern for a timber framed structure is to lay out mudsills on the perimeter of the footprint with posts on top. See `patterns/structures/oscarshed.py` for a structure built witth this pattern.
+A very common pattern for a timber framed structure is to lay out mudsills on the perimeter of the footprint with posts on top. See `kumiki_designs/examples/shed/oscarshed.py` for a structure built witth this pattern.
 
 Posts in the middle of mudsills are joined with mortise and tenon joints without pegs, the tenon size must be longer in the length direction of the mudsill and typically 1/3rd the width of the mudsill in the other dimension.
 
@@ -586,7 +590,7 @@ For posts on top of a corner joint, you have a few options:
 
 ### posts on ground with floor beams into posts
 
-A less common and more complex pattern is to have posts directly touching the ground as if the house is on stilts. See `patterns/structures/tinyhouse120.py` for an example of this pattern
+A less common and more complex pattern is to have posts directly touching the ground as if the house is on stilts. See `kumiki_designs/examples/shed/tinyhouse120.py` for an example of this pattern
 
 Floor beams connecting into corner posts can be joined with mortise and tenon joints, offsetting the tennons on each beam by a bit so that they do not intersect each other (this is what we did in tinyhouse120)
 
@@ -597,16 +601,16 @@ For beams connecting into non-corner posts, you have a few options:
 
 ### girts between vertical members
 
-`patterns/structures/tinyhouse120.py` uses this pattern
+`kumiki_designs/examples/shed/tinyhouse120.py` uses this pattern
 
 ### top plates on posts
 
-`patterns/structures/tinyhouse120.py` and `patterns/structures/oscarshed.py` use this pattern
+`kumiki_designs/examples/shed/tinyhouse120.py` and `kumiki_designs/examples/shed/oscarshed.py` use this pattern
 
 ### studs go between horizontal members
 
 TODO 
-`patterns/structures/tinyhouse120.py` and `patterns/structures/oscarshed.py` use this pattern
+`kumiki_designs/examples/shed/tinyhouse120.py` and `kumiki_designs/examples/shed/oscarshed.py` use this pattern
 
 ### braces go between vertical and horizontal members
 

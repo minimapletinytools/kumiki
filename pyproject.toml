@@ -118,6 +118,9 @@ dev = [
     "pytest-mock>=3.10.0",
     "pytest-xdist>=3.6.0",
     "pyyaml>=6.0.3",
+    # The designs that tests and tools build, from PyPI. To take a newer release:
+    # uv lock --upgrade-package kumiki-designs
+    "kumiki-designs>=0.1.0",
 ]
 docs = [
     "mkdocs>=1.6.1",
@@ -129,4 +132,4 @@ docs = [
 ]
 
 [tool.ty.src]
-exclude = ["oldcrap", "fusion360/libs", "kigumi/**", "!kigumi/runner.py", "fusion360", "freecad", "patterns", "hidden_structures", "tools/gen_ref_pages.py"]
+exclude = ["oldcrap", "fusion360/libs", "kigumi/**", "!kigumi/runner.py", "fusion360", "freecad", "patterns", "hidden_structures", "tests/frames", "tools/gen_ref_pages.py"]
