@@ -96,9 +96,9 @@
       <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(420.00 355.00) rotate(0.00)">dovetail_depth</text>
     </g>
     <g class="dimension" fill="#b5452f">
-      <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="280.00" y1="145.33" x2="280.00" y2="91.73" />
-      <path stroke-width="1.8" d="M280.00 103.52 A41.81 41.81 0 0 1 319.02 160.35" fill="none" stroke="#b5452f" />
-      <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="299.51" y1="131.94" x2="420.00" y2="96.00" />
+      <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="280.00" y1="145.33" x2="331.58" y2="175.11" />
+      <path stroke-width="1.8" d="M317.33 166.89 A43.11 43.11 0 0 0 320.23 160.82" fill="none" stroke="#b5452f" />
+      <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="318.78" y1="163.85" x2="420.00" y2="96.00" />
       <text text-anchor="middle" font-size="15" x="420" y="90">dovetail_angle</text>
     </g>
     <g class="feature-label" stroke-width="1.2" fill="#2b2a28" stroke="#2b2a28" />
@@ -192,7 +192,7 @@
       <line x1="283.00" y1="165.70" x2="277.00" y2="159.70" />
       <line x1="280.00" y1="217.30" x2="280.00" y2="162.70" />
       <line stroke="#d07a63" stroke-dasharray="1 3" stroke-linecap="round" stroke-width="1.45" x1="280.00" y1="190.00" x2="280.00" y2="340.00" />
-      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(280.00 355.00) rotate(0.00)">dovetail_small_width + 2 × dovetail_depth × cos(dovetail_angle)</text>
+      <text text-anchor="middle" font-size="15" stroke="#f3f1ea" stroke-width="4" paint-order="stroke" stroke-linejoin="round" transform="translate(280.00 355.00) rotate(0.00)">dovetail_small_width + 2 × dovetail_depth × tan(dovetail_angle)</text>
     </g>
   </svg>
   <text font-size="20" font-weight="600" x="579" y="31" fill="#463a2c">Sliding housing</text>
