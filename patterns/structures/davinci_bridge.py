@@ -1,3 +1,4 @@
+# 🤖🤖🤖🤖🤖🤖
 # Last checked on kumiki 0.9.22
 """Purpose
 -------
@@ -76,6 +77,8 @@ def _offset_from_crossbar(radius: Numeric, bay_angle: Numeric) -> Numeric:
     return radius * tan(bay_angle / 2) ** 2
 
 
+# TODO replace with cut_cross_lap_joint once it shapes the notch to a round timber. It notches round
+# timbers now, but cuts the other timber's square bounding prism, not its round surface.
 def _cut_saddle_notch_custom_joint(first: RoundTimber, second: RoundTimber) -> Joint:
     """Notch two crossing logs into each other where they bear.
 
