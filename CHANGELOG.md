@@ -11,6 +11,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Added
+- `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
+  turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
+  to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
+  shows it: `mixed/tusked_mortise_and_tenon/round`.
+
 #### Fixed
 - `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
   the tenon timber. It picked a face beside it, so a tenon entering square raised an error.

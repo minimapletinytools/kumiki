@@ -1500,8 +1500,58 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
         tenon_width_relative_to_joint=tenon_width_relative_to_joint,
         tenon_height_relative_to_joint=tenon_height_relative_to_joint,
     )
-    height_index = _tenon_height_index(arrangement)
+    return _cut_tusked_mortise_and_tenon_joint(
+        arrangement, tenon_size, False, tenon_length_past_opposite_shoulder, tusk_parameters, tenon_position,
+        mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
+    )
 
+
+def cut_practice_round_tusked_mortise_and_tenon_joint(
+    arrangement: ButtJointTimberArrangement,
+    diameter: Numeric,
+    tenon_length_past_opposite_shoulder: Numeric,
+    tusk_parameters: TuskParameters,
+    mortise_shoulder_inset: Numeric = scalar(0),
+    measure_opposite_shoulder_from: MeasureOppositeShoulderFrom = MeasureOppositeShoulderFrom.Perfect,
+    opposite_mortise_shoulder_inset: Numeric = scalar(0),
+    relief: Union[None, ButtJointScribeReliefConfig] = ButtJointScribeReliefConfig.butt_timber(),
+) -> Joint:
+    """Cut a round through tenon locked by a tusk, with the tenon timber turned any way about its axis.
+
+    The tenon must run square to the receiving timber's face; the timbers need not be plane-aligned.
+    The tusk enters through the arrangement's front_face_on_butt_timber or top_face_on_butt_timber,
+    per tusk_parameters.entry_face. A negative mortise_shoulder_inset puts the shoulder that far
+    outside the entry face, so the tenon can first pass through other timbers.
+    """
+    tenon_end_direction = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
+    mortise_face = arrangement.receiving_timber.get_closest_oriented_long_face_from_global_direction(
+        -tenon_end_direction
+    ).to.face()
+    arrangement_check(
+        None if are_vectors_parallel(
+            tenon_end_direction, arrangement.receiving_timber.get_face_direction_global(mortise_face))
+        else "A round tusked tenon must run square to the receiving timber's face",
+        arrangement,
+    )
+    return _cut_tusked_mortise_and_tenon_joint(
+        arrangement, create_v2(diameter, diameter), True, tenon_length_past_opposite_shoulder, tusk_parameters,
+        None, mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
+    )
+
+
+def _cut_tusked_mortise_and_tenon_joint(
+    arrangement: ButtJointTimberArrangement,
+    tenon_size: V2,
+    use_round_tenon: bool,
+    tenon_length_past_opposite_shoulder: Numeric,
+    tusk_parameters: TuskParameters,
+    tenon_position: Optional[V2],
+    mortise_shoulder_inset: Numeric,
+    measure_opposite_shoulder_from: MeasureOppositeShoulderFrom,
+    opposite_mortise_shoulder_inset: Numeric,
+    relief: Union[None, ButtJointScribeReliefConfig],
+) -> Joint:
+    """Return the tusked through tenon; tenon_size is in the tenon timber's local X and Y."""
     tenon_timber = arrangement.butt_timber
     mortise_timber = arrangement.receiving_timber
     tenon_end = arrangement.butt_timber_end
@@ -1532,16 +1582,29 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
     distance_between_shoulders = entry_shoulder_distance_from_centerline - opposite_shoulder_distance_from_centerline
     tenon_length = distance_between_shoulders + tenon_length_past_opposite_shoulder
 
-    base_joint = cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
-        arrangement=arrangement,
-        tenon_width_relative_to_joint=tenon_size[1 - height_index],
-        tenon_height_relative_to_joint=tenon_size[height_index],
-        tenon_length=tenon_length,
-        mortise_depth=None,
-        tenon_position=tenon_position,
-        mortise_shoulder_inset=mortise_shoulder_inset,
-        relief=relief,
-    )
+    if use_round_tenon:
+        base_joint = cut_mortise_and_tenon_joint(
+            arrangement=arrangement,
+            tenon_size=tenon_size,
+            tenon_length=tenon_length,
+            mortise_depth=None,
+            mortise_shoulder_distance_from_centerline_or_centerplane=entry_shoulder_distance_from_centerline,
+            tenon_position=tenon_position,
+            use_round_tenon=True,
+            relief=relief,
+        )
+    else:
+        height_index = _tenon_height_index(arrangement)
+        base_joint = cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
+            arrangement=arrangement,
+            tenon_width_relative_to_joint=tenon_size[1 - height_index],
+            tenon_height_relative_to_joint=tenon_size[height_index],
+            tenon_length=tenon_length,
+            mortise_depth=None,
+            tenon_position=tenon_position,
+            mortise_shoulder_inset=mortise_shoulder_inset,
+            relief=relief,
+        )
 
     entry_face_designation = (
         arrangement.front_face_on_butt_timber
