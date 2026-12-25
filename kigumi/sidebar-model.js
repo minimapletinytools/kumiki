@@ -243,6 +243,12 @@ class SidebarModel {
         const library = this.options.library;
         if (!workspaceRoot && getHost().projects && library && library.ready()) {
             // No project open: kumiki's examples and patterns, from the library.
+            // A library set up before kumiki-designs is brought up to date, once.
+            if (!this._libraryUpdated && this.options.updateLibrary && library.hasDesigns && !library.hasDesigns()) {
+                this._libraryUpdated = true;
+                this.options.updateLibrary();
+                return;
+            }
             this._state = emptyState({ isScanning: true });
             this._fire();
             const timeoutMs = Math.max(1000, Number(getHost().getConfig('explorer.scanTimeoutSeconds', 15)) * 1000);
