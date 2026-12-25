@@ -684,7 +684,7 @@ wheels = [
 
 [[package]]
 name = "kumiki"
-version = "0.9.21"
+version = "0.9.22"
 source = { editable = "." }
 dependencies = [
     { name = "lxml" },

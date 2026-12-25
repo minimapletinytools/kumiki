@@ -602,27 +602,27 @@ def _face_profile_axes(face: TimberFace) -> Tuple[TimberFace, TimberFace]:
 
 def cut_practice_convex_polygon_extrusion_decoration(
     timber: BlockLike,
-    front_face: TimberFace,
+    cut_face: TimberFace,
     points: List[V2],
     depth: Optional[Numeric] = None,
 ) -> Joint:
     """
-    Cut a convex polygon, drawn on `front_face`, straight into the timber from that face.
+    Cut a convex polygon, drawn on `cut_face`, straight into the timber from that face.
 
-    The polygon's origin is the center of the timber, seen on `front_face`: the middle of that face, halfway along
+    The polygon's origin is the center of the timber, seen on `cut_face`: the middle of that face, halfway along
     the timber and halfway across the face, on the face's (finished) surface. On an end face it is the end's middle,
     on the centerline. Other joints that measure from a corner do not do this.
 
-    Profile axes, looking at `front_face` from outside the timber:
+    Profile axes, looking at `cut_face` from outside the timber:
 
     - on a long face (RIGHT, FRONT, LEFT, BACK), +x runs along the timber toward its TOP end, and
-      +y is `TimberFace.TOP.rotate_about(front_face)`, the direction 90 degrees counterclockwise from +x;
+      +y is `TimberFace.TOP.rotate_about(cut_face)`, the direction 90 degrees counterclockwise from +x;
     - on an end face (TOP, BOTTOM), +x runs toward the RIGHT face, and +y is
-      `TimberFace.RIGHT.rotate_about(front_face)`.
+      `TimberFace.RIGHT.rotate_about(cut_face)`.
 
     The polygon may run past the timber's edges: only wood inside it is cut, so a polygon that crosses an edge
     trims the timber's outline (a chamfer, a notch, a shaped end). The cut also takes any rough stock outside
-    `front_face`.
+    `cut_face`.
 
       +y
       |    ______
@@ -632,10 +632,11 @@ def cut_practice_convex_polygon_extrusion_decoration(
 
     Args:
         timber: The timber to cut.
-        front_face: The face the polygon is drawn on and the cut goes in from.
-        points: The polygon's corners, in order, as (x, y) on `front_face` from the origin above. At least 3, and the
-            polygon must be convex. Either winding is fine.
-        depth: How far the cut goes into the timber from `front_face`. None (the default) cuts through to the
+        cut_face: The face the polygon is drawn on and the cut goes in from.
+        points: The polygon's corners, in order, as (x, y) on `cut_face` from the origin above. At least 3, and the
+            polygon must be convex. Either winding is fine. A straight edge from the last point back to the first
+            closes it, so the first point need not be repeated.
+        depth: How far the cut goes into the timber from `cut_face`. None (the default) cuts through to the
             opposite face, taking any rough stock beyond it as well.
 
     Returns:
@@ -645,7 +646,7 @@ def cut_practice_convex_polygon_extrusion_decoration(
         ValueError: if there are fewer than 3 points, the polygon is not convex or has no area, or `depth` is not
             positive.
     """
-    face = front_face.to.face()
+    face = cut_face.to.face()
     profile = [create_v2(p[0], p[1]) for p in points]
     if len(profile) < 3:
         raise ValueError(f"cut_practice_convex_polygon_extrusion_decoration needs at least 3 points, got {len(profile)}")
