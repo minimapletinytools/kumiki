@@ -1,19 +1,22 @@
+# 🤖🤖🤖🤖🤖🤖
 # Last checked on kumiki 0.9.22
 """Purpose
 -------
-Build a 16th century German work table: two X-shaped trestles, one stretcher tusked through both,
-and a loose plank top. No metal.
+Build a 16th century German work table: two X-shaped trestles, one stretcher tusked through the
+crossing of each, and a loose plank top. No metal.
 
 Concepts demonstrated — overview
 --------------------------------
-Furniture; knock-down joinery; timbers that lean; a tusked tenon through a leaning leg.
+Furniture; knock-down joinery; timbers that lean; a tusked tenon through two crossed legs.
 
 Concepts demonstrated — details
 -------------------------------
 Each trestle is two legs leaning across the table, cross-halved where they cross. The stretcher
-runs the length of the table just above the crossings. At each end its tenon passes square
-through the face of one leg, and a tapered key driven down through the tenon draws the shoulder
-tight against the leg. The legs are cut level at the floor and under the top, and the top only
+runs the length of the table through the center of both crossings. At each end its tenon passes
+square through both legs where they cross, which holds the X together, and a tapered key driven
+down through the tenon draws the shoulder tight against the legs. The mortise through the second
+leg of each X is the first leg's mortise, cut into it by a joint of the pattern's own.
+The legs are cut level at the floor and under the top, and the top only
 rests on them. Knock out the keys, pull the trestles off the stretcher, and the table packs flat.
 
 Recipe notes
@@ -21,7 +24,7 @@ Recipe notes
 After the work tables in Jost Amman's Book of Trades (1568), as drawn in Thomas Rettie's "Making
 a tusk tenon for knockdown furniture" (https://www.his.com/~tom/sca/tusktenons.pdf). The
 dimensions are ours: a 72" by 30" top, 1-1/2" thick, 30" off the floor; 5" by 2" legs whose
-feet stand 22" apart across the table; a 5-1/2" by 1-3/4" stretcher with 4" tall tenons running
+feet stand 22" apart across the table; a 5-1/2" by 1-3/4" stretcher with 3" tall tenons running
 5" past the legs, and 1/2" keys.
 """
 
@@ -41,8 +44,7 @@ leg_spread = inches(22)
 # Along the table, between the two trestles' centers.
 trestle_spacing = inches(54)
 stretcher_size = create_v2(inches(11, 2), inches(7, 4))
-stretcher_height = inches(20)
-tenon_height = inches(4)
+tenon_height = inches(3)
 tenon_past_leg = inches(5)
 tusk = TuskParameters(tusk_thickness=inches(1, 2), tusk_small_width=inches(3, 4),
                       tusk_angle=degrees(8), entry_face=TuskEntryFace.Top)
@@ -55,6 +57,19 @@ def _floor_cut(timber: Timber) -> Joint:
     return Joint(
         cuttings={timber.ticket.path: Cutting(timber=timber, negative_csg=adopt_csg(None, timber.transform, waste),
                                               label=CutCSGLabel(name))},
+        ticket=JointTicket(joint_type=name),
+    )
+
+
+def _mortise_through(joint: Joint, mortised: Timber, other: Timber) -> Joint:
+    """Return a joint that cuts into `other` the mortise `joint` cuts into `mortised`."""
+    cut = joint.cuttings[mortised.ticket.path]
+    assert cut.negative_csg is not None
+    name = "crossing_mortise"
+    return Joint(
+        cuttings={other.ticket.path: Cutting(
+            timber=other, negative_csg=adopt_csg(mortised.transform, other.transform, cut.negative_csg),
+            label=CutCSGLabel(name))},
         ticket=JointTicket(joint_type=name),
     )
 
@@ -84,8 +99,8 @@ def x_trestle_table(k: Optional[Kiwari] = None) -> Frame:
     # Leg length past the floor and the top, cut away there.
     overrun = leg_size[0]
 
-    # Every "Rising" leg climbs toward +y and takes the stretcher; every "Falling" leg climbs toward -y.
-    stretcher_y = -run / 2 + stretcher_height * run / rise
+    # Every "Rising" leg climbs toward +y and every "Falling" leg toward -y; they cross at y = 0.
+    stretcher_height = leg_top / 2
     joints = []
     trestles = []
     rising_legs = []
@@ -108,20 +123,21 @@ def x_trestle_table(k: Optional[Kiwari] = None) -> Frame:
         rising_legs.append(rising)
         falling_legs.append(falling)
 
-    # The stretcher's ends are its tenons' ends, past each rising leg's outer face.
+    # The stretcher's ends are its tenons' ends, past each trestle's outer face.
     stretcher_half_length = trestle_spacing / 2 + leg_size[1] / 2 + tenon_past_leg
     stretcher = create_axis_aligned_timber(
-        bottom_position=create_v3(-stretcher_half_length, stretcher_y, stretcher_height),
+        bottom_position=create_v3(-stretcher_half_length, 0, stretcher_height),
         length=stretcher_half_length * 2, size=stretcher_size,
         length_direction=TimberFace.RIGHT, width_direction=TimberFace.TOP,
         ticket=TimberTicket(path="Stretcher", tags=("stretcher",)))
-    for leg, end in zip(rising_legs, (TimberEnd.BOTTOM, TimberEnd.TOP)):
-        joints.append(cut_practice_tusked_mortise_and_tenon_joint(
-            ButtJointTimberArrangement(stretcher, leg, end, top_face_on_butt_timber=TimberLongFace.RIGHT),
+    for rising, falling, end in zip(rising_legs, falling_legs, (TimberEnd.BOTTOM, TimberEnd.TOP)):
+        tusked = cut_practice_tusked_mortise_and_tenon_joint(
+            ButtJointTimberArrangement(stretcher, rising, end, top_face_on_butt_timber=TimberLongFace.RIGHT),
             tenon_size=create_v2(tenon_height, stretcher_size[1]),
             tenon_length_past_opposite_shoulder=tenon_past_leg,
             tusk_parameters=tusk,
-        ))
+        )
+        joints += [tusked, _mortise_through(tusked, rising, falling)]
 
     top = create_axis_aligned_timber(
         bottom_position=create_v3(-top_length / 2, 0, leg_top + top_size[1] / 2),
