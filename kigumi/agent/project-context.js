@@ -1,5 +1,5 @@
 const { createProjectFiles } = require('./project-files');
-const { findKumikiSource, kumikiExamples, projectPython } = require('./kumiki-source');
+const { findKumikiSource, findKumikiDesigns, kumikiExamples, projectPython } = require('./kumiki-source');
 const { pythonKumikiApi } = require('./kumiki-api');
 const { kumikiDocsFolder } = require('./kumiki-docs');
 const { loadSystemPrompt } = require('./system-prompt');
@@ -8,6 +8,7 @@ const { viewHost } = require('./agent');
 /** Return agent hosts bound to the currently open project. */
 function createProjectContext({ root, panels, run, projects }) {
     let source = null;
+    let designs = null;
     let sourceFor;
     let finding = Promise.resolve();
     function knownSource() {
@@ -15,13 +16,14 @@ function createProjectContext({ root, panels, run, projects }) {
         if (sourceFor !== asked) {
             sourceFor = asked;
             source = null;
-            finding = findKumikiSource(asked).then((folder) => {
-                if (sourceFor === asked) source = folder;
+            designs = null;
+            finding = Promise.all([findKumikiSource(asked), findKumikiDesigns(asked)]).then(([folder, designsFolder]) => {
+                if (sourceFor === asked) [source, designs] = [folder, designsFolder];
             });
         }
         return source;
     }
-    /** Resolves once the open project's kumiki has been looked for. */
+    /** Resolves once the open project's kumiki and kumiki-designs have been looked for. */
     async function kumikiLooked() {
         knownSource();
         await finding;
@@ -40,12 +42,16 @@ function createProjectContext({ root, panels, run, projects }) {
         knownSource();
         return viewHost({
             panels: livePanels, run,
-            files: createProjectFiles({ root, readOnly: () => [source, kumikiExamples(source)].filter(Boolean) }),
+            files: createProjectFiles({ root, readOnly: () => [source, kumikiExamples(source), designs].filter(Boolean) }),
             workspaceFolders: () => root() ? [root()] : [],
             kumikiApi: pythonKumikiApi({ python: () => projectPython(root()), cwd: root }),
             kumikiSource: knownSource,
             kumikiLooked,
             kumikiExamples: () => kumikiExamples(knownSource()),
+            kumikiDesigns: () => {
+                knownSource();
+                return designs;
+            },
             kumikiDocs: () => kumikiDocsFolder(knownSource(), root()),
             systemPrompt: loadSystemPrompt(),
             projects: projects(),

@@ -19,6 +19,17 @@ test('the example frames are named where the prompt says, else under the source'
     expect(prompt('/lib/kumiki')).toBe('Hi. Source /lib/kumiki, examples /lib/kumiki/patterns.');
 });
 
+test('the part after a second --- is added only with kumiki-designs', () => {
+    const prompt = systemPromptFrom('Hi.\n---\nSource {kumikiSource}.\n---\nDesigns\n{kumikiDesigns}.');
+    expect(prompt('/lib/kumiki', null, '/lib/kumiki_designs/examples')).toBe('Hi. Source /lib/kumiki. Designs /lib/kumiki_designs/examples.');
+    expect(prompt('/lib/kumiki')).toBe('Hi. Source /lib/kumiki.');
+    expect(prompt(null, null, '/lib/kumiki_designs/examples')).toBe('Hi.');
+    const real = loadSystemPrompt();
+    expect(real('/lib/kumiki', null, '/site/kumiki_designs/examples')).toContain('are in /site/kumiki_designs/examples (read-only)');
+    expect(real('/lib/kumiki')).not.toContain('kumikiDesigns');
+    expect(real('/lib/kumiki')).not.toContain('kumiki_designs');
+});
+
 test("kumiki's examples: inside an installed package, else the checkout's patterns/ beside it", () => {
     const fs = require('fs');
     const os = require('os');
