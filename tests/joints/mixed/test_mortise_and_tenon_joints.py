@@ -1553,6 +1553,71 @@ class TestTuskedMortiseAndTenonCSGNaming:
         assert "tusk_clearance" in self._labels(self._tusked_joint(rough_receiving))
 
 
+class TestTuskedTenonThroughATiltedTimber:
+    """A level stretcher tusked through the face of a leg that leans in the plane square to it."""
+
+    tusk = TuskParameters(tusk_thickness=inches(1, 2), tusk_small_width=inches(3, 4),
+                          tusk_angle=degrees(8), entry_face=TuskEntryFace.Top)
+
+    def _arrangement(self):
+        # The leg leans in the YZ plane, so none of its long faces is parallel to one of the stretcher's.
+        leg = create_timber(length=inches(40), size=create_v2(inches(5), inches(2)),
+                            bottom_position=create_v3(inches(20), -inches(13), 0),
+                            length_direction=create_v3(0, 3, 4) / 5, width_direction=create_v3(0, -4, 3) / 5,
+                            ticket="leg")
+        stretcher_z = inches(20)
+        stretcher = create_timber(length=inches(30), size=create_v2(inches(6), inches(7, 4)),
+                                  bottom_position=create_v3(0, -inches(13) + stretcher_z * 3 / 4, stretcher_z),
+                                  length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 0, 1),
+                                  ticket="stretcher")
+        return ButtJointTimberArrangement(stretcher, leg, TimberEnd.TOP, top_face_on_butt_timber=TimberLongFace.RIGHT)
+
+    def _joint(self):
+        return cut_practice_tusked_mortise_and_tenon_joint(
+            self._arrangement(), tenon_size=create_v2(inches(4), inches(7, 4)),
+            tenon_length_past_opposite_shoulder=inches(5), tusk_parameters=self.tusk)
+
+    def test_the_plane_aligned_version_refuses_it(self):
+        assert not are_timbers_plane_aligned(self._arrangement().butt_timber, self._arrangement().receiving_timber)
+        with pytest.raises(Exception, match="plane-aligned"):
+            cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
+                self._arrangement(), tenon_length_past_opposite_shoulder=inches(5), tusk_parameters=self.tusk,
+                tenon_width_relative_to_joint=inches(4), tenon_height_relative_to_joint=inches(7, 4))
+
+    def test_the_mortise_goes_through_the_leg_on_the_stretchers_axis(self):
+        arrangement = self._arrangement()
+        leg = arrangement.receiving_timber
+        mortise = self._joint().cuttings["leg"].get_negative_csg_local()
+        on_axis = arrangement.butt_timber.get_bottom_position_global()
+        for x in (inches(19), inches(20), inches(21)):
+            point = create_v3(x, on_axis[1], on_axis[2])
+            assert mortise.contains_point(leg.transform.global_to_local(point))
+
+    def test_the_tusk_is_driven_down_against_the_legs_far_face(self):
+        tusk = self._joint().jointAccessories["tusk"]
+        drive = tusk.transform.orientation.matrix[:, 0]
+        assert are_vectors_parallel(drive, create_v3(0, 0, -1))
+        # Its flat side is on the leg's outer face, x = 21".
+        assert float(tusk.transform.position[0]) == pytest.approx(float(inches(21)))
+
+    def test_the_plane_aligned_version_cuts_what_it_cut_before(self):
+        """It now delegates to the general version: same tenon, same tusk."""
+        arrangement = create_canonical_example_butt_joint_timbers(create_v3(0, 0, 0))
+        arrangement = ButtJointTimberArrangement(
+            arrangement.butt_timber, arrangement.receiving_timber, arrangement.butt_timber_end,
+            front_face_on_butt_timber=arrangement.front_face_on_butt_timber)
+        tusk = TuskParameters(tusk_thickness=inches(1, 2), tusk_small_width=inches(1, 2))
+        aligned = cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
+            arrangement, tenon_length_past_opposite_shoulder=inches(3), tusk_parameters=tusk,
+            tenon_width_relative_to_joint=inches(1), tenon_height_relative_to_joint=inches(2))
+        from kumiki.joints.workshop.mixed.mortise_and_tenon_joints import _resolve_tenon_size_relative_to_joint
+        size = _resolve_tenon_size_relative_to_joint(arrangement, None, inches(1), inches(2))
+        general = cut_practice_tusked_mortise_and_tenon_joint(
+            arrangement, tenon_size=size, tenon_length_past_opposite_shoulder=inches(3), tusk_parameters=tusk)
+        assert aligned.cuttings == general.cuttings
+        assert aligned.jointAccessories == general.jointAccessories
+
+
 class TestUnionIntoCut:
     """_union_into_cut keeps one node per cutting rather than nesting."""
 

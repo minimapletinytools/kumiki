@@ -1,6 +1,7 @@
 ---
 methods:
   - cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers
+  - cut_practice_tusked_mortise_and_tenon_joint
   - cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers
 pages: [tusked-tenon]
 names:

@@ -9,6 +9,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_practice_tusked_mortise_and_tenon_joint`: the tusked through tenon for timbers that are not plane-aligned, such as a
+  level stretcher through a leaning leg. The plane-aligned version now calls it.
+- A German X-trestle work table pattern, its stretcher tusked through both trestles.
+
 ### kigumi
 
 #### Fixed

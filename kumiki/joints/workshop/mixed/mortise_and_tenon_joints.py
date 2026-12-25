@@ -1500,8 +1500,37 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
         tenon_width_relative_to_joint=tenon_width_relative_to_joint,
         tenon_height_relative_to_joint=tenon_height_relative_to_joint,
     )
-    height_index = _tenon_height_index(arrangement)
+    return cut_practice_tusked_mortise_and_tenon_joint(
+        arrangement=arrangement,
+        tenon_size=tenon_size,
+        tenon_length_past_opposite_shoulder=tenon_length_past_opposite_shoulder,
+        tusk_parameters=tusk_parameters,
+        tenon_position=tenon_position,
+        mortise_shoulder_inset=mortise_shoulder_inset,
+        measure_opposite_shoulder_from=measure_opposite_shoulder_from,
+        opposite_mortise_shoulder_inset=opposite_mortise_shoulder_inset,
+        relief=relief,
+    )
 
+
+def cut_practice_tusked_mortise_and_tenon_joint(
+    arrangement: ButtJointTimberArrangement,
+    tenon_size: V2,
+    tenon_length_past_opposite_shoulder: Numeric,
+    tusk_parameters: TuskParameters,
+    tenon_position: Optional[V2] = None,
+    mortise_shoulder_inset: Numeric = scalar(0),
+    measure_opposite_shoulder_from: MeasureOppositeShoulderFrom = MeasureOppositeShoulderFrom.Perfect,
+    opposite_mortise_shoulder_inset: Numeric = scalar(0),
+    relief: Union[None, ButtJointScribeReliefConfig] = ButtJointScribeReliefConfig.butt_timber(),
+) -> Joint:
+    """Cut a through mortise and tenon locked by a tapered crosswise key (a "tusk"), the timbers need not be plane-aligned.
+
+    `tenon_size` is in the tenon timber's local X and Y, as in cut_mortise_and_tenon_joint. The tusk
+    is driven in through the tenon timber's face named by arrangement.front_face_on_butt_timber or
+    arrangement.top_face_on_butt_timber, as tusk_parameters.entry_face says. The tusk's flat side
+    lies flat on the receiving timber's exit face only where the tenon meets that face square.
+    """
     tenon_timber = arrangement.butt_timber
     mortise_timber = arrangement.receiving_timber
     tenon_end = arrangement.butt_timber_end
@@ -1532,14 +1561,13 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
     distance_between_shoulders = entry_shoulder_distance_from_centerline - opposite_shoulder_distance_from_centerline
     tenon_length = distance_between_shoulders + tenon_length_past_opposite_shoulder
 
-    base_joint = cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
+    base_joint = cut_mortise_and_tenon_joint(
         arrangement=arrangement,
-        tenon_width_relative_to_joint=tenon_size[1 - height_index],
-        tenon_height_relative_to_joint=tenon_size[height_index],
+        tenon_size=tenon_size,
         tenon_length=tenon_length,
         mortise_depth=None,
+        mortise_shoulder_distance_from_centerline_or_centerplane=entry_shoulder_distance_from_centerline,
         tenon_position=tenon_position,
-        mortise_shoulder_inset=mortise_shoulder_inset,
         relief=relief,
     )
 

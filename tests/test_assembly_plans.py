@@ -26,6 +26,7 @@ def _frame(path: str, function: str):
 @pytest.mark.parametrize("path, function, stages", [
     ("patterns/structures/tinyhouse120.py", "example", 16),
     ("hidden_structures/assembly_preview_demo.py", "assembly_preview_demo", 4),
+    ("patterns/structures/x_trestle_table.py", "x_trestle_table", 3),
 ])
 def test_the_frames_plan_takes_it_apart(path, function, stages):
     frame = _frame(path, function)
@@ -93,3 +94,18 @@ def test_the_stool_comes_apart_in_one_step_at_three_speeds():
     # Its seat is cut round by a joint of one timber, which is nothing to warn about.
     assert any(len(joint.cuttings) == 1 for joint in _frame(
         "hidden_structures/development/n_legged_stool.py", "n_legged_stool").source_joints)
+
+
+def test_the_x_trestle_tables_keys_come_out_before_the_trestles_leave():
+    """Each key lifts out of its tenon, then the trestles part along the stretcher, one each way."""
+    frame = _frame("patterns/structures/x_trestle_table.py", "x_trestle_table")
+    solution = solve_frame_assembly(frame)
+    assert solution is not None and not solution.problems
+    names = {cut.timber.ticket.kumiki_id: cut.timber.ticket.path for cut in frame.cut_timbers}
+    trestle_steps = [step for step in solution.steps if step.name == "trestles"]
+    keys, trestles = trestle_steps
+    assert all(m.member_key not in names for m in keys.movements) and len(keys.movements) == 2
+    assert {tuple(round(float(x), 6) for x in m.direction) for m in keys.movements} == {(0.0, 0.0, 1.0)}
+    moved = {names[m.member_key]: round(float(m.direction[0]), 6) for m in trestles.movements}
+    assert moved == {"West Trestle/Rising Leg": -1.0, "West Trestle/Falling Leg": -1.0,
+                     "East Trestle/Rising Leg": 1.0, "East Trestle/Falling Leg": 1.0}
