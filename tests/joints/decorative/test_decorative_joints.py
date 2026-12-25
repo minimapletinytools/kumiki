@@ -474,13 +474,27 @@ class TestConvexPolygonExtrusionDecoration:
         assert not cut.contains_point(Matrix([0.0, 0.9, 6.0]))
 
     def test_origin_is_the_middle_of_the_face_and_x_runs_toward_top(self):
-        # A triangle off to +x on RIGHT (x=+2): +x is +Z, +y is TOP.rotate_about(RIGHT) = BACK (-Y).
+        # A triangle off to +x on RIGHT (x=+2): +x is +Z, +y is FRONT (+Y).
         triangle = [create_v2(3, 0), create_v2(5, 0), create_v2(3, 2)]
         _, _, cut = self._cut(TimberFace.RIGHT, triangle, depth=scalar(1))
-        assert cut.contains_point(Matrix([1.5, -0.5, 6.0 + 3.5]))
-        assert not cut.contains_point(Matrix([1.5, 0.5, 6.0 + 3.5]))
-        assert not cut.contains_point(Matrix([1.5, -0.5, 6.0 - 3.5]))
-        assert not cut.contains_point(Matrix([0.5, -0.5, 6.0 + 3.5]))
+        assert cut.contains_point(Matrix([1.5, 0.5, 6.0 + 3.5]))
+        assert not cut.contains_point(Matrix([1.5, -0.5, 6.0 + 3.5]))
+        assert not cut.contains_point(Matrix([1.5, 0.5, 6.0 - 3.5]))
+        assert not cut.contains_point(Matrix([0.5, 0.5, 6.0 + 3.5]))
+
+    @pytest.mark.parametrize("face, inside", [
+        (TimberFace.RIGHT, [1.9, 1.0, 9.0]),
+        (TimberFace.LEFT, [-1.9, 1.0, 9.0]),
+        (TimberFace.FRONT, [1.0, 2.9, 9.0]),
+        (TimberFace.BACK, [1.0, -2.9, 9.0]),
+        (TimberFace.TOP, [3.0, 1.0, 11.9]),
+        (TimberFace.BOTTOM, [3.0, 1.0, 0.1]),
+    ])
+    def test_axes_follow_the_timbers_own_on_every_face(self, face, inside):
+        # A small square at (x, y) = (3, 1): +x is TOP on long faces and RIGHT on ends; +y is RIGHT on FRONT/BACK, else FRONT.
+        square = [create_v2(2.9, 0.9), create_v2(3.1, 0.9), create_v2(3.1, 1.1), create_v2(2.9, 1.1)]
+        _, _, cut = self._cut(face, square, depth=scalar(0.5))
+        assert cut.contains_point(Matrix(inside))
 
     def test_end_face_origin_is_on_the_centerline(self):
         # On TOP, +x is RIGHT (+X) and +y is FRONT (+Y); the origin is (0, 0, 12).

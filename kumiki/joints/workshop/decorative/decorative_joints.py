@@ -593,11 +593,12 @@ def cut_practice_circular_arc_cutout_decoration(
 def _face_profile_axes(face: TimberFace) -> Tuple[TimberFace, TimberFace]:
     """Return the faces whose directions are the profile's +x and +y on `face`.
 
-    On a long face +x runs toward the TOP end and +y is +x turned a quarter turn about the face's outward normal,
-    so (+x, +y, outward normal) is right-handed. On an end face +x runs toward RIGHT, turned the same way for +y.
+    The timber's own axes: +x toward TOP on a long face and toward RIGHT on an end face; +y toward RIGHT on FRONT and
+    BACK, and toward FRONT on every other face.
     """
     x_face = TimberFace.RIGHT if face in (TimberFace.TOP, TimberFace.BOTTOM) else TimberFace.TOP
-    return x_face, x_face.rotate_about(face)
+    y_face = TimberFace.RIGHT if face in (TimberFace.FRONT, TimberFace.BACK) else TimberFace.FRONT
+    return x_face, y_face
 
 
 def cut_practice_convex_polygon_extrusion_decoration(
@@ -613,12 +614,14 @@ def cut_practice_convex_polygon_extrusion_decoration(
     the timber and halfway across the face, on the face's (finished) surface. On an end face it is the end's middle,
     on the centerline. Other joints that measure from a corner do not do this.
 
-    Profile axes, looking at `cut_face` from outside the timber:
+    Profile axes follow the timber's own axes, whichever of two opposite faces is cut:
 
-    - on a long face (RIGHT, FRONT, LEFT, BACK), +x runs along the timber toward its TOP end, and
-      +y is `TimberFace.TOP.rotate_about(cut_face)`, the direction 90 degrees counterclockwise from +x;
-    - on an end face (TOP, BOTTOM), +x runs toward the RIGHT face, and +y is
-      `TimberFace.RIGHT.rotate_about(cut_face)`.
+    - on RIGHT and LEFT, +x runs along the timber toward its TOP end and +y toward the FRONT face;
+    - on FRONT and BACK, +x runs toward the TOP end and +y toward the RIGHT face;
+    - on an end face (TOP, BOTTOM), +x runs toward the RIGHT face and +y toward the FRONT face.
+
+    So seen from outside the timber, +y is counterclockwise from +x on LEFT, FRONT and TOP, and clockwise on
+    RIGHT, BACK and BOTTOM.
 
     The polygon may run past the timber's edges: only wood inside it is cut, so a polygon that crosses an edge
     trims the timber's outline (a chamfer, a notch, a shaped end). The cut also takes any rough stock outside
@@ -647,7 +650,10 @@ def cut_practice_convex_polygon_extrusion_decoration(
             positive.
     """
     face = cut_face.to.face()
-    profile = [create_v2(p[0], p[1]) for p in points]
+    x_face, y_face = _face_profile_axes(face)
+    # The extrusion's own +y is a quarter turn from +x about the face's normal: flip y where that is not y_face.
+    y_sign = 1 if x_face.rotate_about(face) == y_face else -1
+    profile = [create_v2(p[0], y_sign * p[1]) for p in points]
     if len(profile) < 3:
         raise ValueError(f"cut_practice_convex_polygon_extrusion_decoration needs at least 3 points, got {len(profile)}")
     if depth is not None and not safe_compare(depth, 0, Comparison.GT):
@@ -669,9 +675,8 @@ def cut_practice_convex_polygon_extrusion_decoration(
     if safe_compare(area, 0, Comparison.LT):
         profile = profile[::-1]
 
-    x_face, y_face = _face_profile_axes(face)
     x_dir = timber.get_face_direction_global(x_face)
-    y_dir = timber.get_face_direction_global(y_face)
+    y_dir = timber.get_face_direction_global(x_face.rotate_about(face))
     out_dir = timber.get_face_direction_global(face)
     orientation = Orientation(Matrix([
         [x_dir[0], y_dir[0], out_dir[0]],
