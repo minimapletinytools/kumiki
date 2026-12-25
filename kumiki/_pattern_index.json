@@ -9574,7 +9574,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 44,
+          "lineno": 53,
           "name": "japanese_coffee_table"
         }
       ],
@@ -9583,7 +9583,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "973982c4da0daddaf6bd67dc445de2c82d73827bb601668341029541e94c2da8",
+      "sha256": "90bd26e2dc2f30fe1af9dff8ebe58c1895551a35292a96fb78ecbfe3d70110b4",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -9699,7 +9699,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 1369,
+          "lineno": 1396,
           "name": "example"
         }
       ],
@@ -9708,7 +9708,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/oscarshed.py",
-      "sha256": "ae1b73e360ee1b224a51c7a92a26c5f230d43f6112b886d6679db5cf6d945351",
+      "sha256": "f51e24114b6abb32e9022db2586a5be4c7b2295347bee4098fcf8a51120cd36a",
       "title": {
         "en": "Oscar's shed",
         "ja": "\u30aa\u30b9\u30ab\u30fc\u306e\u5c0f\u5c4b"
@@ -9759,6 +9759,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/viking_bed.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "viking_bed",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 60,
+          "name": "viking_bed"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_viking_bed",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/viking_bed.py",
+      "sha256": "473a2b573892748045dad56b645bbec9028bdd623632be6e810bb7e549121230",
+      "title": {
+        "en": "Viking bed",
+        "ja": "\u30f4\u30a1\u30a4\u30ad\u30f3\u30b0\u306e\u5bdd\u53f0"
+      },
+      "warnings": []
+    },
     "patterns/structures/wedged_tenon_bench.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "bench",
@@ -9782,7 +9804,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-22T03:10:22.876962+00:00",
+  "generated_at": "2026-12-25T16:25:05.273962+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
