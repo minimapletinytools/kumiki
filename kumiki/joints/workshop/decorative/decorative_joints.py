@@ -124,6 +124,14 @@ def cut_practice_roundover_decoration(timber: BlockLike, edges: List[TimberEdge]
     Cuts a roundover of radius `radius` along edges of timber.
     Short edges (edges on the timber ends) are at the declared length of the timber rather than the maybe_end_cut length (which is not known here).
     Note, this does not check if round radii overlap.
+
+    Args:
+        timber: The timber to cut.
+        edges: The edges to round.
+        radius: The radius of the rounding.
+
+    Returns:
+        Joint with the cut timber.
     """
     assert edges, "cut_practice_roundover_decoration needs at least one edge to round over"
 
@@ -162,6 +170,19 @@ def cut_practice_rounded_end_decoration(
     `rounded_face`'s normal, i.e. that normal is the cylinder's own axis).
 
     [![Rounded end](../../../assets/joint-drawings/rounded-end.svg)](../../../assets/joint-drawings/rounded-end.svg)
+
+    Args:
+        timber: The timber to cut.
+        rounded_face: The face that shows the curved outline.
+        rounded_end: The end to round.
+        radius: The radius of the arc. It must reach across the whole width of the end.
+        distance_from_end: The distance from the end in to the arc's center. Below `radius`, the middle of
+            the end stays flat and only the corners are rounded.
+        lateral_offset: The offset of the arc's center from the timber's centerline, across the end, +
+            toward rounded_end.rotate_about(rounded_face).
+
+    Returns:
+        Joint with the cut timber.
     """
     if safe_compare(distance_from_end, radius, Comparison.LT):
         warnings.warn(
@@ -241,9 +262,24 @@ def cut_practice_rafter_tail_scallop_corner_end_decoration(
                    |
     ______________◜  ←scallop_height
                 ↑
-                scallop_width
+                scallop_length
+
+    Cut a scallop out of the corner between a timber's end and one of its long faces.
+
+    The scallop is an arc of a circle. The arc meets the end square, scallop_height above the long face,
+    and leaves a corner where it meets the long face, scallop_length from the end.
 
     [![Rafter tail scallop](../../../assets/joint-drawings/rafter-scallop.svg)](../../../assets/joint-drawings/rafter-scallop.svg)
+
+    Args:
+        timber: The timber to cut.
+        short_edge: The edge to scallop, where the timber's end (the end side) meets a long face (the cut
+            side).
+        scallop_height: The height of the scallop on the end side, up from the cut side.
+        scallop_length: The length of the scallop on the cut side, in from the end.
+
+    Returns:
+        Joint with the cut timber.
     """
     assert safe_compare(scallop_length, 0, Comparison.GT), "scallop_length must be positive"
     assert safe_compare(scallop_height, 0, Comparison.GT), "scallop_height must be positive"
@@ -299,7 +335,9 @@ def cut_practice_path_extrusion_corner_end_decoration(
     cut_path: List[PathSegment],
 ) -> Joint:
     """
-    path coordinates is based on cut_corner
+    Cut the corner between a timber's end and a long face to the outline of a path.
+
+    Path coordinates are measured from cut_corner:
 
     +y
     |
@@ -307,6 +345,15 @@ def cut_practice_path_extrusion_corner_end_decoration(
     |________|__ +x
     ^
     cut_corner
+
+    Args:
+        timber: The timber to cut.
+        cut_corner: The edge where the timber's end meets a long face. It is the path's origin.
+        cut_path: The connected segments of the cut's outline, starting on the end and finishing on the long
+            face. x runs in from the end along the timber, and y runs in from the long face.
+
+    Returns:
+        Joint with the cut timber.
     """
     assert len(cut_path) > 0, "cut_path must have at least one segment"
 
@@ -398,6 +445,19 @@ def cut_practice_straight_angled_end_cut_decoration(
     ____________
     front_face  \\      <-timber_end
     _____________\\
+
+    Args:
+        timber: The timber to cut.
+        front_face: The long face that shows the cut as an angled line.
+        position_from_end: The distance from timber_end to the point where the cut crosses the timber's
+            centerline.
+        angle: The angle of the cut in radians. 0 cuts square across the timber.
+        angle_towards_face: The face that a positive angle turns the cut end toward: one of the two long
+            faces next to front_face. None uses timber_end.rotate_about(front_face).
+        timber_end: The end to cut.
+
+    Returns:
+        Joint with the cut timber.
     """
     timber_end_face = timber_end.to.face()
     assert timber_end_face in (TimberFace.TOP, TimberFace.BOTTOM), (
@@ -472,6 +532,16 @@ def cut_practice_circular_arc_cutout_decoration(
              .----------.     ↕arc_height
     ________/            \\________  ←cut_face
             |←arc_length→|
+
+    Args:
+        timber: The timber to cut.
+        cut_face: The long face that the arc is cut into.
+        position_from_bottom: The distance from the timber's bottom end to the middle of the arc.
+        arc_length: The straight distance between the arc's two ends, on cut_face.
+        arc_height: The depth of the arc at its middle.
+
+    Returns:
+        Joint with the cut timber.
     """
     assert safe_compare(arc_length, 0, Comparison.GT), "arc_length must be positive"
     assert safe_compare(arc_height, 0, Comparison.GT), "arc_height must be positive"

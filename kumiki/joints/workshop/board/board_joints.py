@@ -470,4 +470,12 @@ def cut_practice_board_in_dado_joint_on_plane_aligned_timbers(
     dado_timbers: ExtendedTimberArrangement,
     dado_depth: Numeric = scalar(0),
 ):
+    """Fit boards into dados in timbers. Not implemented yet: calling it raises an AssertionError.
+
+    Args:
+        boards: The boards that fit into the dados.
+        dado_timbers: The timbers that get a dado for the boards.
+        dado_depth: The depth of the dados, from the face of each timber's perfect timber within. The boards
+            are cut to fill them.
+    """
     assert False, "not implemented yet"

@@ -28,6 +28,21 @@ def cut_uniform_finger_splice_joint_on_coaxial_matched_timbers(
     ends when omitted. splice_point is deprecated: a world-space point projected onto the axis.
 
     [![Tapered finger splice](../../../assets/joint-drawings/finger-splice.svg)](../../../assets/joint-drawings/finger-splice.svg)
+
+    Args:
+        arrangement: Matching timbers end to end. timber1 keeps the first finger, at front_face_on_timber1.
+        finger_length: The length of the fingers, along the timbers.
+        finger_count: The number of fingers that divide the section evenly. None makes five.
+        finger_width: The width of every finger halfway along the overlap, laid out from
+            front_face_on_timber1. Use it instead of finger_count.
+        taper_angle: The angle of each finger's sides to the grain, in radians. 0 makes straight fingers.
+        splice_point: Deprecated: use joint_center_relative_to_timber1_end instead. A global point level
+            with the center of the overlap.
+        joint_center_relative_to_timber1_end: The distance from timber1's end inward to the center of the
+            overlap. None centers the overlap between the two joined ends.
+
+    Returns:
+        Joint with both cut timbers.
     """
     arrangement_check(arrangement.check_face_aligned_and_parallel_axis(), arrangement)
     first, second = arrangement.timber1, arrangement.timber2

@@ -19,6 +19,15 @@ def cut_uniform_finger_corner_joint(
     cross product of the two outward end directions.
 
     [![Box corner](../../../assets/joint-drawings/finger-corner.svg)](../../../assets/joint-drawings/finger-corner.svg)
+
+    Args:
+        arrangement: Timbers at right angles. timber1 keeps the first finger, at front_face_on_timber1.
+        finger_count: The number of fingers that divide the shared width evenly. None makes five.
+        finger_width: The width of every finger, laid out from front_face_on_timber1. Use it instead of
+            finger_count.
+
+    Returns:
+        Joint with both cut timbers.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
     arrangement_check(arrangement.check_plane_aligned(), arrangement)

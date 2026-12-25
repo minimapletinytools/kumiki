@@ -32,6 +32,19 @@ def cut_practice_simplified_rice_dumping_joint(
     normal to the face used for the offset and X is the width along that face.
 
     [![Rice dumpling joint](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
+
+    Args:
+        arrangement: timber1 is the post, timber2 the rail with the tenon, and timber3 the rail that
+            receives it.
+        timber1_miter_thickness: The thickness of the post's mitered cheeks, in from its two outside faces.
+        timber_1_tenon_distance_from_outer_faces: The distance from each of the post's outside faces to the
+            post tenon nearest to it.
+        timber_2_tenon_distance_from_outer_face: The distance from timber2's outside face, the one opposite
+            the post, to its tenon.
+        tenon_size: The (width, thickness) of all three tenons.
+
+    Returns:
+        Joint with all three cut timbers.
     """
     corner_global = arrangement.locate_outside_corner_global()
     warn_if_arrangement_timbers_imperfect(arrangement)

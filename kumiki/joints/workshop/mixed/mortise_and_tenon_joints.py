@@ -107,6 +107,7 @@ class WedgeParameters:
 
     The default spread axis is the tenon's X or Y axis closest to the receiving
     timber's length. Spreading along its grain reduces the risk of splitting it.
+    wedge_orientation chooses the axis instead.
     wedge_position is signed from the tenon center along the spread axis.
     paired_edge_inset places two kerf centerlines that far inside opposite cheeks.
     A pair uses a common spread axis and requires wedge_position to be zero.
@@ -434,6 +435,9 @@ def cut_mortise_and_tenon_joint(
 ) -> Joint:
     """Cut a mortise and tenon with optional pegs and end-driven wedges.
 
+    For plane-aligned or face-aligned timbers, prefer cut_mortise_and_tenon_joint_on_plane_aligned_timbers
+    or cut_mortise_and_tenon_joint_on_face_aligned_timbers: they measure from the timbers' faces.
+
     wedge_parameters sizes the wedge and saw kerf on a rectangular tenon.
     Flared walls run from the shoulder to mortise_depth, or through the receiver
     when depth is omitted.
@@ -442,6 +446,46 @@ def cut_mortise_and_tenon_joint(
     and deepens the mortise to show the configurable cutter's layout.
 
     [![Tenon size and position, mortise depth and shoulder position](../../../assets/joint-drawings/mortise-and-tenon.svg)](../../../assets/joint-drawings/mortise-and-tenon.svg)
+
+    Args:
+        arrangement: The butt timber gets the tenon and the receiving timber gets the mortise.
+        tenon_size: The tenon's (X, Y) size along the tenon timber's local axes.
+        tenon_length: The length from the shoulder to the tenon's tip, along the tenon. On an angled joint,
+            make it a little longer than the mortise needs.
+        mortise_depth: The depth from the shoulder, along the tenon. None cuts the mortise all the way
+            through.
+        set_mortise_shoulder_parallel_to_face: The mortise timber's long face that the shoulder is parallel
+            to. False makes the shoulder parallel to the mortise timber's length and as square to the
+            tenon as that allows. True picks the long face whose plane is closest to parallel with the
+            tenon, which fails when the tenon enters square: name the face instead.
+        mortise_shoulder_distance_from_centerline_or_centerplane: The distance from the mortise timber's
+            center to the shoulder, + toward the tenon timber. Measured from the centerline, or from the
+            center plane when set_mortise_shoulder_parallel_to_face is set.
+        tenon_position: The offset of the tenon's center from the tenon timber's centerline, along that
+            timber's local X and Y. None centers the tenon.
+        wedge_parameters: The wedges driven into the tenon's end, and their saw kerfs. None leaves them out.
+        peg_parameters: The pegs' shape, size and positions. None leaves the joint unpegged. By default, a
+            peg's distance from the shoulder is measured along the tenon.
+        bore_mortise_perpendicular_to_face: True bores the mortise square to the face that the tenon enters
+            and crops the tenon's tip to fit; it needs plane-aligned timbers and mortise_depth, which is
+            then measured square to that face. False bores the mortise along the tenon.
+        use_round_tenon: True cuts a round tenon and mortise. Both parts of tenon_size must then be equal,
+            and pegs, wedges and bore_mortise_perpendicular_to_face are not supported.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within.
+            - ButtJointScribeReliefConfig (default): scribe the tenon timber onto the mortise timber.
+              inset_shoulder_relief_style applies as well.
+            - ButtJointNotchReliefConfig: cut a four-sided notch in the mortise timber, starting from the
+              shoulder. It replaces inset_shoulder_relief_style, so set that to NoRelief.
+            - None: apply only inset_shoulder_relief_style.
+        inset_shoulder_relief_style: How the mortise timber makes room for the part of the tenon timber
+            behind an inset shoulder.
+            - Rough (default): cut the mortise timber to fit the tenon timber's rough size.
+            - PerfectOnly: cut the mortise timber to fit the tenon timber's perfect size, and trim the
+              tenon timber's extra wood so that it still seats.
+            - NoRelief: cut nothing.
+
+    Returns:
+        Joint with both cut timbers and any pegs and wedges.
     """
     tenon_timber = arrangement.butt_timber
     mortise_timber = arrangement.receiving_timber
@@ -1157,7 +1201,46 @@ def cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
     inset_shoulder_relief_style: Optional[InsetShoulderReliefStyle] = None,
 ) -> Joint:
     """
-    Creates a mortise and tenon joint for plane-aligned timbers.
+    Cut a mortise and tenon between timbers that lie in the same plane and meet at any angle.
+
+    Args:
+        arrangement: Plane-aligned timbers. The butt timber gets the tenon and the receiving timber gets the
+            mortise.
+        tenon_length: The length from the shoulder to the tenon's tip, along the tenon. On an angled joint,
+            make it a little longer than the mortise needs.
+        tenon_size: Deprecated: use the two sizes below instead. The tenon's (X, Y) size along the tenon
+            timber's local axes.
+        tenon_width_relative_to_joint: The tenon's size parallel to the joint plane, the plane that both
+            timbers lie in.
+        tenon_height_relative_to_joint: The tenon's size perpendicular to the joint plane. Give it and
+            tenon_width_relative_to_joint together.
+        mortise_depth: The depth from the shoulder, along the tenon. None cuts the mortise all the way
+            through.
+        tenon_position: The offset of the tenon's center from the tenon timber's centerline, along that
+            timber's local X and Y. None centers the tenon.
+        mortise_shoulder_inset: The depth of the shoulder below the face that the tenon enters. 0 puts the
+            shoulder flush with that face.
+        wedge_parameters: The wedges driven into the tenon's end, and their saw kerfs. None leaves them out.
+        peg_parameters: The pegs' shape, size and positions. None leaves the joint unpegged.
+        bore_mortise_perpendicular_to_face: True bores the mortise square to the face that the tenon enters
+            and crops the tenon's tip to fit; it needs mortise_depth, which is then measured square to
+            that face. False bores the mortise along the tenon.
+        use_round_tenon: True cuts a round tenon and mortise. The tenon's two sizes must then be equal, and
+            pegs, wedges and bore_mortise_perpendicular_to_face are not supported.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within.
+            - ButtJointScribeReliefConfig (default): scribe the tenon timber onto the mortise timber.
+            - ButtJointNotchReliefConfig: cut a two-sided notch in the mortise timber, starting from the
+              shoulder (NotchFrom.Shoulder) or from the face that the tenon enters (NotchFrom.Face).
+            - None: skip this step.
+        inset_shoulder_relief_style: As for cut_mortise_and_tenon_joint. A ButtJointNotchReliefConfig
+            overrides it.
+
+    Returns:
+        Joint with both cut timbers and any pegs and wedges.
+
+    Raises:
+        KumikiArrangementError: If the timbers are not plane-aligned, or the tenon's size is not given in
+            exactly one of the two ways.
     """
     arrangement_check(arrangement.check_plane_aligned(), arrangement)
 
@@ -1251,9 +1334,45 @@ def cut_mortise_and_tenon_joint_on_face_aligned_timbers(
     inset_shoulder_relief_style: Optional[InsetShoulderReliefStyle] = None,
 ) -> Joint:
     """
-    Creates a mortise and tenon joint for face-aligned orthogonal timbers.
+    Cut a mortise and tenon between face-aligned timbers at right angles.
+
+    For timbers that meet at another angle, use cut_mortise_and_tenon_joint_on_plane_aligned_timbers.
 
     [![Mortise and tenon](../../../assets/joint-drawings/mortise-and-tenon.svg)](../../../assets/joint-drawings/mortise-and-tenon.svg)
+
+    Args:
+        arrangement: Face-aligned timbers at right angles. The butt timber gets the tenon and the receiving
+            timber gets the mortise.
+        tenon_length: The length from the shoulder to the tenon's tip.
+        tenon_size: Deprecated: use the two sizes below instead. The tenon's (X, Y) size along the tenon
+            timber's local axes.
+        tenon_width_relative_to_joint: The tenon's size parallel to the joint plane, the plane that both
+            timbers lie in.
+        tenon_height_relative_to_joint: The tenon's size perpendicular to the joint plane. Give it and
+            tenon_width_relative_to_joint together.
+        mortise_depth: The depth from the shoulder. None cuts the mortise all the way through.
+        tenon_position: The offset of the tenon's center from the tenon timber's centerline, along that
+            timber's local X and Y. None centers the tenon.
+        mortise_shoulder_inset: The depth of the shoulder below the face that the tenon enters. 0 puts the
+            shoulder flush with that face.
+        wedge_parameters: The wedges driven into the tenon's end, and their saw kerfs. None leaves them out.
+        peg_parameters: The pegs' shape, size and positions. None leaves the joint unpegged.
+        use_round_tenon: True cuts a round tenon and mortise. The tenon's two sizes must then be equal, and
+            pegs and wedges are not supported.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within.
+            - ButtJointScribeReliefConfig (default): scribe the tenon timber onto the mortise timber.
+            - ButtJointNotchReliefConfig: cut a two-sided notch in the mortise timber, starting from the
+              shoulder (NotchFrom.Shoulder) or from the face that the tenon enters (NotchFrom.Face).
+            - None: skip this step.
+        inset_shoulder_relief_style: As for cut_mortise_and_tenon_joint. A ButtJointNotchReliefConfig
+            overrides it.
+
+    Returns:
+        Joint with both cut timbers and any pegs and wedges.
+
+    Raises:
+        KumikiArrangementError: If the timbers are not face-aligned, or the tenon's size is not given in
+            exactly one of the two ways.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
 
@@ -1286,9 +1405,28 @@ def cut_round_mortise_and_tenon_joint(
     inset_shoulder_relief_style: InsetShoulderReliefStyle = InsetShoulderReliefStyle.Rough,
 ) -> Joint:
     """
-    Creates a simplified round mortise and tenon joint with any orientation.
+    Cut a round mortise and tenon between timbers at any angle.
 
     [![Round tenon](../../../assets/joint-drawings/round-tenon.svg)](../../../assets/joint-drawings/round-tenon.svg)
+
+    Args:
+        arrangement: The butt timber gets the tenon and the receiving timber gets the mortise.
+        diameter: The diameter of the tenon and mortise.
+        tenon_length: The length from the shoulder to the tenon's tip, along the tenon. On an angled joint,
+            make it a little longer than the mortise needs.
+        mortise_depth: The depth from the shoulder, along the tenon. None cuts the mortise all the way
+            through.
+        mortise_shoulder_distance_from_centerline_or_centerplane: The distance from the mortise timber's
+            center to the shoulder, + toward the tenon timber. Measured from the centerline, or from the
+            center plane when set_mortise_shoulder_parallel_to_face is set.
+        set_mortise_shoulder_parallel_to_face: The mortise timber's long face that the shoulder is parallel
+            to, or False, as for cut_mortise_and_tenon_joint.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within, as for
+            cut_mortise_and_tenon_joint.
+        inset_shoulder_relief_style: As for cut_mortise_and_tenon_joint.
+
+    Returns:
+        Joint with both cut timbers.
     """
     return cut_mortise_and_tenon_joint(
         arrangement=arrangement,
@@ -1314,9 +1452,27 @@ def cut_round_mortise_and_tenon_joint_on_plane_aligned_timbers(
     inset_shoulder_relief_style: InsetShoulderReliefStyle = InsetShoulderReliefStyle.Rough,
 ) -> Joint:
     """
-    Creates a simplified round mortise and tenon joint for plane-aligned timbers.
+    Cut a round mortise and tenon between timbers that lie in the same plane.
 
     [![Round tenon](../../../assets/joint-drawings/round-tenon.svg)](../../../assets/joint-drawings/round-tenon.svg)
+
+    Args:
+        arrangement: Plane-aligned timbers. The butt timber gets the tenon and the receiving timber gets the
+            mortise.
+        diameter: The diameter of the tenon and mortise.
+        tenon_length: The length from the shoulder to the tenon's tip, along the tenon. On an angled joint,
+            make it a little longer than the mortise needs.
+        mortise_depth: The depth from the shoulder, along the tenon. None cuts the mortise all the way
+            through.
+        mortise_shoulder_inset: The depth of the shoulder below the face that the tenon enters. 0 puts the
+            shoulder flush with that face.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within, as for
+            cut_mortise_and_tenon_joint_on_plane_aligned_timbers.
+        inset_shoulder_relief_style: As for cut_mortise_and_tenon_joint. A ButtJointNotchReliefConfig
+            overrides it.
+
+    Returns:
+        Joint with both cut timbers.
     """
     return cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
         arrangement=arrangement,
@@ -1345,12 +1501,39 @@ def cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
     bore_mortise_perpendicular_to_face: bool = False,
 ) -> Joint:
     """
-    Creates a mortise and tenon corner joint on plane-aligned timbers.
-
-    bore_mortise_perpendicular_to_face cuts the mortise square to the mortise timber's face where the
-    corner is not square, as in cut_mortise_and_tenon_joint; it needs mortise_depth.
+    Cut a mortise and tenon at a corner, between timbers that lie in the same plane.
 
     [![Corner mortise and tenon](../../../assets/joint-drawings/corner-tenon.svg)](../../../assets/joint-drawings/corner-tenon.svg)
+
+    Args:
+        arrangement: Plane-aligned timbers. timber1 gets the tenon and timber2 gets the mortise. Pegs enter
+            from front_face_on_timber1.
+        tenon_width_relative_to_joint: The tenon's size parallel to the joint plane, the plane that both
+            timbers lie in.
+        tenon_height_relative_to_joint: The tenon's size perpendicular to the joint plane.
+        tenon_length: The length from the shoulder to the tenon's tip, along the tenon. On an angled joint,
+            make it a little longer than the mortise needs.
+        tenon_distance_from_end: The distance, along the width of the tenon, from timber1's face at
+            timber2's end to the near side of the tenon. 0 leaves that side of the tenon exposed, as in a
+            tongue and fork. A larger distance leaves a horn of timber2 beyond the tenon and hides it.
+        tenon_lateral_offset: The offset of the tenon from timber1's centerline, perpendicular to the joint
+            plane, + along timber1's own local axis.
+        mortise_depth: The depth from the shoulder, along the tenon. None cuts the mortise all the way
+            through.
+        mortise_shoulder_inset: The depth of the shoulder below the face that the tenon enters. 0 puts the
+            shoulder flush with that face.
+        peg_parameters: The pegs' shape, size and positions. None leaves the joint unpegged.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within. By default, scribe
+            timber1 onto timber2. None skips this step.
+        bore_mortise_perpendicular_to_face: True bores the mortise square to the face that the tenon enters
+            and crops the tenon's tip to fit; it needs mortise_depth, which is then measured square to
+            that face. False bores the mortise along the tenon.
+
+    Returns:
+        Joint with both cut timbers and any pegs.
+
+    Raises:
+        KumikiArrangementError: If the timbers are not plane-aligned.
     """
     arrangement_check(arrangement.check_plane_aligned(), arrangement)
 
@@ -1464,6 +1647,17 @@ class TuskEntryFace(Enum):
 
 @dataclass(frozen=True)
 class TuskParameters:
+    """The size, taper and entry face of a tusk: the key driven through a tenon to lock it.
+
+    Attributes:
+        tusk_thickness: The size of the tusk across the tenon, which does not taper.
+        tusk_small_width: The width of the tusk, along the tenon, where it leaves the tenon.
+        tusk_tip_stickout: How far the narrow end sticks out of the tenon. None uses two thirds of the
+            tenon's size in the direction the tusk is driven.
+        tusk_back_stickout: How far the wide end sticks out of the tenon. None uses the same default.
+        tusk_angle: The angle of the tapered side to the direction the tusk is driven, in radians.
+        entry_face: The face of the arrangement that the tusk is driven in from.
+    """
     tusk_thickness: Numeric
     tusk_small_width: Numeric
     tusk_tip_stickout: Optional[Numeric] = None
@@ -1486,12 +1680,38 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
     relief: Union[None, ButtJointScribeReliefConfig] = ButtJointScribeReliefConfig.butt_timber(),
 ) -> Joint:
     """
-    Creates a through mortise-and-tenon joint locked by a tapered crosswise key (a "tusk").
+    Cut a through mortise and tenon locked by a tapered crosswise key (a "tusk").
 
-    The tenon is sized as in cut_mortise_and_tenon_joint_on_plane_aligned_timbers: by
-    tenon_width_relative_to_joint and tenon_height_relative_to_joint, or by the deprecated tenon_size.
+    The tusk goes through the part of the tenon that sticks out of the receiving timber, and bears on
+    the opposite shoulder: the plane where the tenon leaves the receiving timber.
 
     [![Tusked through tenon](../../../assets/joint-drawings/tusked-tenon.svg)](../../../assets/joint-drawings/tusked-tenon.svg)
+
+    Args:
+        arrangement: Plane-aligned timbers. The butt timber gets the tenon and the receiving timber gets the
+            mortise. Set front_face_on_butt_timber or top_face_on_butt_timber, whichever
+            tusk_parameters.entry_face names.
+        tenon_length_past_opposite_shoulder: The length of the tenon beyond the opposite shoulder.
+        tusk_parameters: The tusk's size, taper and entry face.
+        tenon_size: Deprecated: use the two sizes below instead. The tenon's (X, Y) size along the tenon
+            timber's local axes.
+        tenon_width_relative_to_joint: The tenon's size parallel to the joint plane, the plane that both
+            timbers lie in.
+        tenon_height_relative_to_joint: The tenon's size perpendicular to the joint plane. Give it and
+            tenon_width_relative_to_joint together.
+        tenon_position: The offset of the tenon's center from the tenon timber's centerline, along that
+            timber's local X and Y. None centers the tenon.
+        mortise_shoulder_inset: The depth of the shoulder below the face that the tenon enters. 0 puts the
+            shoulder flush with that face.
+        measure_opposite_shoulder_from: Perfect puts the opposite shoulder at the far face of the receiving
+            timber's perfect timber within. Rough puts it at the far face of the rough timber.
+        opposite_mortise_shoulder_inset: Moves the opposite shoulder from that face toward the entry
+            shoulder. It can be negative.
+        relief: How to clear wood that lies outside the timbers' perfect timbers within. By default, scribe
+            the tenon timber onto the receiving timber. None skips this step.
+
+    Returns:
+        Joint with both cut timbers and the "tusk" accessory.
     """
     arrangement_check(arrangement.check_plane_aligned(), arrangement)
     tenon_size = _resolve_tenon_size_relative_to_joint(

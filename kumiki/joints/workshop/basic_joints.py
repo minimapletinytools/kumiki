@@ -132,6 +132,13 @@ def cut_basic_finger_splice_joint(
     center in from timber1's end; splice_point is deprecated.
 
     [![Tapered finger splice](../../../assets/joint-drawings/finger-splice.svg)](../../../assets/joint-drawings/finger-splice.svg)
+
+    Args:
+        arrangement: Matching timbers end to end.
+        splice_point: Deprecated: use joint_center_relative_to_timber1_end instead. A global point level
+            with the center of the overlap.
+        joint_center_relative_to_timber1_end: The distance from timber1's end inward to the center of the
+            overlap. None centers the overlap between the two joined ends.
     """
     first = arrangement.timber1
     face = arrangement.front_face_on_timber1
@@ -225,6 +232,12 @@ def cut_basic_tongue_and_fork_joint_on_plane_aligned_timbers(
     """Compatibility alias for `cut_basic_tongue_and_fork_corner_joint_on_plane_aligned_timbers`.
 
     [![Tongue and fork](../../../assets/joint-drawings/tongue-and-fork.svg)](../../../assets/joint-drawings/tongue-and-fork.svg)
+
+    Args:
+        arrangement: Plane-aligned timbers. timber1 gets the tongue and timber2 gets the fork.
+        tongue_thickness: The thickness of the tongue, perpendicular to the plane of the corner. None uses a
+            third of timber1's size that way.
+        tongue_position: The offset of the tongue's center from timber1's centerline, the same way.
     """
     return cut_basic_tongue_and_fork_corner_joint_on_plane_aligned_timbers(
         arrangement=arrangement,
@@ -1049,6 +1062,12 @@ def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     """Cut a housed dovetail with length and neck width each half the butt timber's profile width.
 
     [![Drop-in dovetail flare, neck width and length beside the socket depth and shoulder inset](../../../assets/joint-drawings/drop-in-dovetail.svg)](../../../assets/joint-drawings/drop-in-dovetail.svg)
+
+    Args:
+        arrangement: Face-aligned timbers. front_face_on_butt_timber is required: it shows the dovetail's
+            outline.
+        receiving_timber_shoulder_inset: The depth of the housing for the butt timber's shoulder. 0 cuts no
+            housing.
     """
     face = arrangement.front_face_on_butt_timber
     assert face is not None, "Set front_face_on_butt_timber to select the drop-in direction"
@@ -1324,7 +1343,12 @@ def cut_basic_practice_nuki_joint_on_plane_aligned_timbers(arrangement: CrossJoi
 def cut_basic_multi_cross_lap_joint_on_plane_aligned_timbers(
     timbers: List[TimberLike], starting_face_on_first_timber: TimberFace,
 ) -> Joint:
-    """Cut a chain of cross laps with uniformly spaced cut boundaries."""
+    """Cut a chain of cross laps with uniformly spaced cut boundaries.
+
+    Args:
+        timbers: At least two timbers, in the order they stack. Each one laps the next.
+        starting_face_on_first_timber: The long face of timbers[0] on the outside of the stack.
+    """
     from .cross.multi_cross_lap_joint import cut_multi_cross_lap_joint_on_plane_aligned_timbers
     return cut_multi_cross_lap_joint_on_plane_aligned_timbers(timbers, starting_face_on_first_timber)
 
@@ -1441,6 +1465,10 @@ def cut_basic_mortise_and_tenon_joint(
     and deepens the mortise to show the configurable cutter's layout.
 
     [![Tenon size and position, mortise depth and shoulder position](../../../assets/joint-drawings/mortise-and-tenon.svg)](../../../assets/joint-drawings/mortise-and-tenon.svg)
+
+    Args:
+        arrangement: The butt timber gets the tenon and the receiving timber gets the mortise.
+        use_peg: True adds one square peg through the tenon.
     """
     from .mixed import cut_mortise_and_tenon_joint
     size, length, face = _basic_tenon_dimensions(arrangement)
@@ -1476,6 +1504,10 @@ def cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
     """Cut a centered stopped corner tenon with shoulders on both sides.
 
     [![Corner mortise and tenon](../../../assets/joint-drawings/corner-tenon.svg)](../../../assets/joint-drawings/corner-tenon.svg)
+
+    Args:
+        arrangement: Plane-aligned timbers. timber1 gets the tenon and timber2 gets the mortise.
+        use_peg: True adds one square peg through the tenon.
     """
     from .mixed import cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers
     butt = ButtJointTimberArrangement(arrangement.timber1, arrangement.timber2,
@@ -1500,6 +1532,11 @@ def cut_basic_tongue_and_groove_joint(tongue_board: Board, groove_board: Board) 
     """Cut a tongue within the shared thickness and overlap of two boards.
 
     [![Tongue and groove](../../../assets/joint-drawings/tongue-and-groove.svg)](../../../assets/joint-drawings/tongue-and-groove.svg)
+
+    Args:
+        tongue_board: The board that gets the tongue, on the side toward groove_board.
+        groove_board: The board that gets the groove. It must overlap tongue_board across the width and in
+            thickness.
     """
     from .board import cut_tongue_and_groove_joint
     other = tongue_board.transform.global_to_local(groove_board.transform.position)
@@ -1544,6 +1581,11 @@ def cut_basic_dovetail_corner_joint(
 
     [![Through dovetail corner](../../../assets/joint-drawings/through-dovetails.svg)](../../../assets/joint-drawings/through-dovetails.svg)
     [![Half-blind dovetail corner](../../../assets/joint-drawings/half-blind-dovetails.svg)](../../../assets/joint-drawings/half-blind-dovetails.svg)
+
+    Args:
+        arrangement: timber1 gets the dovetails and timber2 gets the sockets.
+        half_blind: True stops the dovetails two thirds of the way through timber2, so that its outside face
+            hides them. False runs them through.
     """
     from .corner.profiled_corner_joints import (
         cut_dovetail_corner_joint, SingleDovetailSizeParameter, _with_front_face_on_timber1)
@@ -1615,7 +1657,12 @@ cut_basic_practice_kama_hozo_kumi_joint = cut_basic_practice_gooseneck_corner_jo
 
 
 def cut_basic_practice_roundover_decoration(timber: BlockLike, edges: List[TimberEdge]) -> Joint:
-    """Round selected edges with a radius one quarter of their smallest adjacent dimension."""
+    """Round selected edges with a radius one quarter of their smallest adjacent dimension.
+
+    Args:
+        timber: The timber to cut.
+        edges: The edges to round.
+    """
     from .decorative.decorative_joints import cut_practice_roundover_decoration, _EDGE_ADJACENT_FACES
     assert edges, "Select at least one edge"
     dimensions = [timber.get_size_in_face_normal_axis(face) for edge in edges for face in _EDGE_ADJACENT_FACES[edge]]
@@ -1628,6 +1675,11 @@ def cut_basic_practice_rounded_end_decoration(
     """Cut a centered semicircular end spanning the selected profile.
 
     [![Rounded end](../../../assets/joint-drawings/rounded-end.svg)](../../../assets/joint-drawings/rounded-end.svg)
+
+    Args:
+        timber: The timber to cut.
+        rounded_face: The face that shows the curved outline.
+        rounded_end: The end to round.
     """
     from .decorative.decorative_joints import cut_practice_rounded_end_decoration
     span_face = rounded_end.rotate_about(rounded_face)
@@ -1642,6 +1694,10 @@ def cut_basic_practice_rafter_tail_scallop_corner_end_decoration(
     """Cut a quarter-depth scallop extending one profile depth along the timber.
 
     [![Rafter tail scallop](../../../assets/joint-drawings/rafter-scallop.svg)](../../../assets/joint-drawings/rafter-scallop.svg)
+
+    Args:
+        timber: The timber to cut.
+        short_edge: The edge to scallop, where the timber's end meets a long face.
     """
     from .decorative.decorative_joints import cut_practice_rafter_tail_scallop_corner_end_decoration
     depth = timber.get_size_in_face_normal_axis(short_edge.long_face)

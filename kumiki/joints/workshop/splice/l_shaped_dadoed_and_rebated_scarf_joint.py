@@ -285,6 +285,24 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_squa
 
     cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers, which documents
     the arguments, with the timbers checked to be square.
+
+    Args:
+        arrangement: Splice arrangement of square timbers that share a centerline. front_face_on_timber1 is
+            required.
+        scarf_length: The length of the scarf along the timbers, shoulder to shoulder. The tip tongues reach
+            dado_depth past it at each end.
+        rebated_shoulder_depth: The depth of the rebated shoulders. Each pair of shoulders forms a key hole.
+        front_face_joint_centerline_lateral_distance_from_outer_face: On the front face, the distance from
+            the edge opposite the top face to the line that both scarf tips lie on.
+        top_face_joint_centerline_lateral_distance_from_outer_face: On the top face, the distance from the
+            edge opposite the front face to the line that both scarf tips lie on.
+        dado_depth: The length of the tip tongues and their dados, along the timbers.
+        rebated_shoulder_width: The width of the key holes along the scarf. None makes them square.
+        joint_center_relative_to_timber1_end: The distance from timber1's end inward to the middle of the
+            joint.
+
+    Returns:
+        Joint with both cut timbers and the two keys, "front_peg" and "top_peg".
     """
     arrangement_check(arrangement.check_square(), arrangement)
     return cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(

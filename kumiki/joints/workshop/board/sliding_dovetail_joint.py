@@ -109,7 +109,8 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
     [![Sliding dovetail](../../../assets/joint-drawings/sliding-dovetail.svg)](../../../assets/joint-drawings/sliding-dovetail.svg)
 
     Args:
-        arrangement:
+        arrangement: Boards at right angles. Set front_face_on_butt_timber, the side the dovetail slides in
+            from.
         dovetail_depth: the depth of the dovetail, see diagram
         dovetail_small_width: the width of the smaller part of the dovetail, see diagram
         dovetail_angle: the angle the dovetail expands by from the smaller part of the dovetail
@@ -120,6 +121,7 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
         taper_angle: the narrower side is always pointing towards front_face_on_butt_timber
 
     Returns:
+        Joint with both cut timbers.
     """
     butt_timber = arrangement.butt_timber
     receiving_timber = arrangement.receiving_timber
@@ -350,10 +352,22 @@ def cut_practice_sliding_dovetail_joint_with_locking_keys(
     top_face_on_butt_timber, then slides down across the dovetail.
 
     Args:
-        arrangement: needs front_face_on_butt_timber and top_face_on_butt_timber.
-        keys: one for each key.
+        arrangement: Boards at right angles. Set front_face_on_butt_timber, the side the dovetail slides in
+            from, and top_face_on_butt_timber, the side the keys go in from.
+        dovetail_depth: The depth of the dovetail into the receiving timber.
+        dovetail_small_width: The width of the dovetail at its narrow side, the shoulder.
+        dovetail_angle: The angle that each side of the dovetail leans outward.
+        keys: The size and position of each key.
+        lateral_offset: The offset of the dovetail from the butt timber's centerline, + along the butt
+            timber's own local axis.
+        dovetail_length: The length of the dovetail along the slide, from where shorten_dovetail_by starts
+            it. None runs it to the back of the butt timber.
+        shorten_dovetail_by: The distance from front_face_on_butt_timber to the start of the dovetail.
+        extend_front_dovetail_housing_by: The length of the housing in front of the dovetail. None runs the
+            housing out through the front of the receiving timber.
 
-    The other arguments are those of cut_practice_sliding_dovetail_joint_on_orthogonal_boards.
+    Returns:
+        Joint with both cut timbers and the keys.
     """
     if arrangement.top_face_on_butt_timber is None:
         raise arrangement_error("top_face_on_butt_timber is required for cut_practice_sliding_dovetail_joint_with_locking_keys", arrangement)
