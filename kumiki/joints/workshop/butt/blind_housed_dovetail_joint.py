@@ -37,16 +37,16 @@ def cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers(
     Args:
         arrangement: Butt arrangement; top_face_on_butt_timber is required, and the face across
             the dovetail must be parallel to the receiving timber's entry face.
-        dovetail_small_width: Width of the dovetail at the shoulder.
-        dovetail_angle: Angle each flank leans out from the shoulder's normal.
-        dovetail_length: Length of the dovetail along the slide.
-        dovetail_depth: Depth of the dovetail into the receiving timber.
-        dovetail_lateral_offset: Distance of the dovetail from the butt timber's centerline, +
-            toward front_face_on_butt_timber when set.
-        dovetail_offset_from_top_face: Distance from the butt timber's top face to the dovetail.
-        dovetail_housing_extra_length: Length of the entry mortise beyond dovetail_length.
-        dovetail_taper_angle: Angle each flank closes in toward the top face. The end away from
-            the top face keeps the untapered size.
+        dovetail_small_width: The width of the dovetail at its narrow side, the shoulder.
+        dovetail_angle: The angle that each side of the dovetail leans outward. Must be >=0. 0 is perpendicular.
+        dovetail_length: The length of the dovetail along the slide.
+        dovetail_depth: The depth of the dovetail into the receiving timber.
+        dovetail_lateral_offset: The offset of the dovetail from the butt timber's centerline, + is toward
+            front_face_on_butt_timber when set.
+        dovetail_offset_from_top_face: The distance from the butt timber's top face to the dovetail.
+        dovetail_housing_extra_length: The length of the entry mortise beyond dovetail_length.
+        dovetail_taper_angle: The angle that each side of the dovetail closes in toward the top face. The end
+            away from the top face keeps the untapered size.
 
     Returns:
         Joint with both cut timbers.
@@ -202,14 +202,24 @@ def cut_practice_blind_housed_dovetail_joint_on_plane_aligned_timbers(
     """
     Cut a blind housed dovetail (寄せ蟻枘仕口 / Yose Ari Hozo Shiguchi) on the end of a butt timber.
 
-    The same joint as `cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers`,
-    which takes the other arguments. An unset front_face_on_butt_timber is the long face parallel
+    The same joint as `cut_practice_blind_housed_dovetail_board_joint_on_plane_aligned_timbers`.
+    An unset front_face_on_butt_timber is the long face parallel
     to the plane both timbers lie in, and an unset top_face_on_butt_timber is front.rotate_right().
 
     [![Blind housed dovetail](../../../assets/joint-drawings/yose-ari.svg)](../../../assets/joint-drawings/yose-ari.svg)
 
     Args:
         arrangement: Butt arrangement; the timbers must be plane aligned.
+        dovetail_small_width: The width of the dovetail at its narrow side, the shoulder.
+        dovetail_angle: The angle that each side of the dovetail leans outward. Must be >=0. 0 is perpendicular.
+        dovetail_length: The length of the dovetail along the slide.
+        dovetail_depth: The depth of the dovetail into the receiving timber.
+        dovetail_lateral_offset: The offset of the dovetail from the butt timber's centerline, + is toward
+            front_face_on_butt_timber.
+        dovetail_offset_from_top_face: The distance from the butt timber's top face to the dovetail.
+        dovetail_housing_extra_length: The length of the entry mortise beyond dovetail_length.
+        dovetail_taper_angle: The angle that each side of the dovetail closes in toward the top face. The end
+            away from the top face keeps the untapered size.
 
     Returns:
         Joint with both cut timbers.

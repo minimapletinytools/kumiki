@@ -68,14 +68,14 @@
     "id": "rice-dumpling",
     "exploded": true,
     "function": "cut_practice_simplified_rice_dumping_joint",
-    "signature": "cut_practice_simplified_rice_dumping_joint(\n    arrangement: kumiki.construction.TriCornerArrangement,\n    timber1_miter_thickness: Union[float, int],\n    timber_1_tenon_distance_from_outer_faces: Union[float, int],\n    timber_2_tenon_distance_from_outer_face: Union[float, int],\n    tenon_size: kumiki.rule.Matrix,\n    timber_1_tenon_length: Union[float, int, NoneType] = None,\n    timber_2_tenon_length: Union[float, int, NoneType] = None,\n) -> kumiki.timber.Joint",
+    "signature": "cut_practice_simplified_rice_dumping_joint(\n    arrangement: kumiki.construction.TriCornerArrangement,\n    timber1_miter_thickness: Union[float, int],\n    timber_1_tenon_distance_from_outer_faces: Union[float, int],\n    timber_2_tenon_distance_from_outer_face: Union[float, int],\n    tenon_size: kumiki.rule.Matrix,\n) -> kumiki.timber.Joint",
     "basic": "cut_basic_practice_simplified_rice_dumping_joint",
     "family": "mortise-and-tenon",
     "kind": "variant",
     "arrangement": "corner",
     "japanese": null,
     "api": "https://kumiki.build/docs/reference/joints/workshop/corner/#kumiki.joints.workshop.corner.cut_practice_simplified_rice_dumping_joint",
-    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/practice_simplified_rice_dumping_joint.py#L20"
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/corner/practice_simplified_rice_dumping_joint.py#L19"
   },
   {
     "id": "tongue-and-fork",

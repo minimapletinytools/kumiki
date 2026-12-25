@@ -19,7 +19,7 @@ resists:
   shear:
   bending:
 visual_traits: []
-related: [simplified-rice-dumping-joint, mitered-shoulder-mortise-and-tenon-joint]
+related: [simplified-rice-dumping-joint, mortise-and-tenon-joint-with-mitered-shoulder]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Baojian sun

@@ -465,8 +465,7 @@
         "pattern_names": [
           "practice_simplified_rice_dumping_joint",
           "practice_embracing_shoulder_joint",
-          "practice_mitered_shoulder_mortise_and_tenon_joint",
-          "practice_double_mitered_shoulder_mortise_and_tenon_joint",
+          "practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face",
           "angled",
           "face_aligned",
           "tongue_and_fork_corner_joint",
@@ -545,19 +544,10 @@
           },
           {
             "names": {
-              "en": "Mitered shoulder mortise and tenon (practice)",
+              "en": "Mortise and tenon with a mitered shoulder (practice)",
               "ja": "\u683c\u80a9\u69ab\uff08\u7df4\u7fd2\u7248\uff09"
             },
-            "path": "basic_joints/practice_mitered_shoulder_mortise_and_tenon_joint",
-            "pattern_type": "frame",
-            "tags": []
-          },
-          {
-            "names": {
-              "en": "Two rails with mitered shoulders into a leg (practice)",
-              "ja": "\u683c\u80a9\u69ab\u306e\u4e8c\u65b9\u5dee\u3057\uff08\u7df4\u7fd2\u7248\uff09"
-            },
-            "path": "basic_joints/practice_double_mitered_shoulder_mortise_and_tenon_joint",
+            "path": "basic_joints/practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face",
             "pattern_type": "frame",
             "tags": []
           },
@@ -1074,7 +1064,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "53abea99241f1b05525d7d6ac49fc9c1db24c22b92ca6c3adcc9d9bbba5c34f9",
+      "sha256": "488dd420cbb2c697d0264bda17df3b1fbcdb76c83a9672ed64ac2b393126fdc0",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -1333,7 +1323,7 @@
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "1a7c5665f1a57ad5ee572df999d7262919294392019c71dae483b21be09d1e56",
+      "sha256": "72ab81d046c7c28793e170122444ba56b5777ca990a5fc4cc6332135ce9c629b",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -2255,12 +2245,12 @@
       },
       "warnings": []
     },
-    "patterns/butt/practice_mitered_shoulder_mortise_and_tenon_joint_patterns.py": {
+    "patterns/butt/practice_mortise_and_tenon_joint_with_mitered_shoulder_patterns.py": {
       "chosen_frame_kind": null,
       "chosen_frame_name": null,
       "frames": [],
       "load_error": null,
-      "module_name": "giraffe_librarian_dynamic_butt_practice_mitered_shoulder_mortise_and_tenon_joint_patterns",
+      "module_name": "giraffe_librarian_dynamic_butt_practice_mortise_and_tenon_joint_with_mitered_shoulder_patterns",
       "multiple_frames": false,
       "patternbook": {
         "folder_names": {
@@ -2415,9 +2405,7 @@
         },
         "pattern_names": [
           "pointed",
-          "cut_short",
-          "two_rails_mitered_tenons",
-          "two_rails_long_and_short_tenons"
+          "cut_short"
         ],
         "patterns": [
           {
@@ -2425,7 +2413,7 @@
               "en": "Pointed mitered shoulder",
               "ja": "\u5927\u683c\u80a9"
             },
-            "path": "butt/practice_mitered_shoulder_mortise_and_tenon_joint/pointed",
+            "path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder/pointed",
             "pattern_type": "frame",
             "tags": []
           },
@@ -2434,34 +2422,16 @@
               "en": "Mitered shoulder cut short",
               "ja": "\u5c0f\u683c\u80a9"
             },
-            "path": "butt/practice_mitered_shoulder_mortise_and_tenon_joint/cut_short",
-            "pattern_type": "frame",
-            "tags": []
-          },
-          {
-            "names": {
-              "en": "Two rails, mitered tenons",
-              "ja": "\u4e8c\u65b9\u5dee\u3057\uff08\u6798\u3092\u7559\u3081\u306b\uff09"
-            },
-            "path": "butt/practice_mitered_shoulder_mortise_and_tenon_joint/two_rails_mitered_tenons",
-            "pattern_type": "frame",
-            "tags": []
-          },
-          {
-            "names": {
-              "en": "Two rails, long and short tenons",
-              "ja": "\u4e8c\u65b9\u5dee\u3057\uff08\u9577\u77ed\u306e\u6798\uff09"
-            },
-            "path": "butt/practice_mitered_shoulder_mortise_and_tenon_joint/two_rails_long_and_short_tenons",
+            "path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder/cut_short",
             "pattern_type": "frame",
             "tags": []
           }
         ]
       },
-      "relative_path": "butt/practice_mitered_shoulder_mortise_and_tenon_joint_patterns.py",
-      "sha256": "6165279c49be96c05e58e6d746d2f45474e457e54aa0d7f9f2f8cc808fa9cc47",
+      "relative_path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder_patterns.py",
+      "sha256": "54ada98394810bf1e17d6fb6f4e430016440269b8f680427f4c30f40a46043d2",
       "title": {
-        "en": "Mitered shoulder mortise and tenon (practice)",
+        "en": "Mortise and tenon with a mitered shoulder (practice)",
         "ja": "\u683c\u80a9\u69ab\uff08\u7df4\u7fd2\u7248\uff09"
       },
       "warnings": []
@@ -4690,7 +4660,7 @@
         ]
       },
       "relative_path": "corner/practice_simplified_rice_dumping_joint_patterns.py",
-      "sha256": "2ee6461be333d6971292da718c159e21b08b4987f090c2aed71de1d176c42ab8",
+      "sha256": "6c0279bfd2e95542fc3a5173f191932254cb0d7447af4ac3ac33794649a88730",
       "title": {
         "en": "Simplified rice dumpling joint (practice)",
         "ja": "\u7cbd\u89d2\u69ab\uff08\u7c21\u6613\u7df4\u7fd2\u7248\uff09"
@@ -6493,6 +6463,7 @@
           "round_plane_aligned",
           "front_entry",
           "top_entry",
+          "round",
           "board_edge",
           "blind_wedged",
           "through_wedged",
@@ -6618,6 +6589,15 @@
           },
           {
             "names": {
+              "en": "Round, through a slanted board",
+              "ja": "\u4e38\u6798\u3001\u659c\u3081\u306e\u677f\u3092\u8cab\u304f"
+            },
+            "path": "mixed/tusked_mortise_and_tenon/round",
+            "pattern_type": "frame",
+            "tags": []
+          },
+          {
+            "names": {
               "en": "Tenon on a board edge",
               "ja": "\u677f\u306e\u5074\u9762\u306e\u6798"
             },
@@ -6655,7 +6635,7 @@
         ]
       },
       "relative_path": "mixed/mortise_and_tenon_joints_patterns.py",
-      "sha256": "2235219bbff64c17507fd91b3ec2eb2eb4f0997c38d5cfa1102724fb1fe35f4f",
+      "sha256": "b8359b21e1c2b12d89ab6a5371f224d9e14e813bac2553f33247d95cf830c2ff",
       "title": {
         "en": "Mortise and tenon joints",
         "ja": "\u6798\u5dee\u3057"
@@ -9917,7 +9897,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/coffee_table.py",
-      "sha256": "ed51c7ae8dbdd66146a70511b36c4f9998b588e28f52ef970f182dd302df82ba",
+      "sha256": "3e5ec74120e9b796ba406d2aa6db0e3d648488d5b3efd1337cf0903c2931e9c1",
       "title": {
         "en": "Coffee table",
         "ja": "\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -10005,7 +9985,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "90bd26e2dc2f30fe1af9dff8ebe58c1895551a35292a96fb78ecbfe3d70110b4",
+      "sha256": "2827ae05c9767d1b9a63d08fa99c0b36a7e9eb47de2a4b96a91ab10526c5fc18",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -10204,7 +10184,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T02:42:25.378988+00:00",
+  "generated_at": "2026-12-25T18:19:27.179779+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

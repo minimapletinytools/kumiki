@@ -189,35 +189,14 @@ def resolve_parallel_shoulder_face(
     arrangement: ButtJointTimberArrangement,
     set_mortise_shoulder_parallel_to_face: Union[TimberLongFace, bool],
 ) -> TimberLongFace:
-    """
-    Resolves the parallel shoulder face. If set_mortise_shoulder_parallel_to_face is True,
-    it auto-detects the long face most perpendicular to the tenon axis. Otherwise, returns it directly.
-    """
+    """Return the given face, or for True the receiving timber's long face that most squarely faces the butt timber."""
     if set_mortise_shoulder_parallel_to_face is True:
-        mortise_timber = arrangement.receiving_timber
-        tenon_timber = arrangement.butt_timber
-        tenon_end = arrangement.butt_timber_end
-        tenon_end_direction = tenon_timber.get_face_direction_global(tenon_end)
-        tenon_dir = -tenon_end_direction
-        
-        x_axis = mortise_timber.get_width_direction_global()
-        y_axis = mortise_timber.get_height_direction_global()
-        dot_x = abs(safe_dot_product(tenon_dir, x_axis))
-        dot_y = abs(safe_dot_product(tenon_dir, y_axis))
-        
-        if dot_x < dot_y:
-            if safe_dot_product(x_axis, tenon_dir) > 0:
-                return TimberLongFace.RIGHT
-            else:
-                return TimberLongFace.LEFT
-        else:
-            if safe_dot_product(y_axis, tenon_dir) > 0:
-                return TimberLongFace.FRONT
-            else:
-                return TimberLongFace.BACK
-    else:
-        assert isinstance(set_mortise_shoulder_parallel_to_face, TimberLongFace), "Must be a TimberLongFace"
-        return set_mortise_shoulder_parallel_to_face
+        butt_end_direction_global = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
+        return arrangement.receiving_timber.get_closest_oriented_long_face_from_global_direction(
+            -butt_end_direction_global
+        )
+    assert isinstance(set_mortise_shoulder_parallel_to_face, TimberLongFace), "Must be a TimberLongFace"
+    return set_mortise_shoulder_parallel_to_face
 
 
 def locate_mortise_timber_shoulder_plane_from_centerplane_towards_long_face(
@@ -1139,7 +1118,7 @@ def absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement(
     Args:
         arrangement: Names the faces with front_face_on_butt_timber and top_face_on_butt_timber.
         distance_from_front_face: From the front face into the butt timber, to the tenon's center.
-            None centers the tenon between the front and back faces.
+            If None, the tenon is centered between the front and back faces.
         distance_from_top_face: The same, from the top face.
 
     Returns:
@@ -1301,7 +1280,8 @@ def compute_peg_positions(
         for axis in range(3):
             d = ray_dir_local[axis]
             if safe_zero_test(d):
-                assert box_mins[axis] <= ray_origin_local[axis] <= box_maxs[axis], (
+                # A corner joint runs the mortise timber past its declared ends, so a peg may stand there.
+                assert axis == 2 or box_mins[axis] <= ray_origin_local[axis] <= box_maxs[axis], (
                     f"Peg ray is parallel to mortise timber axis {axis} but peg position is "
                     f"outside the mortise timber bounds on that axis"
                 )

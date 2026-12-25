@@ -41,14 +41,25 @@ def cut_practice_embracing_shoulder_joint_on_face_aligned_timbers(
 
     Timber 1 is the leg; timbers 2 and 3 are the aprons, thinner than the leg and flush with its
     two outside faces. Each apron end is mitered at 45 degrees down from the outside corner and
-    laps the leg above the miter. Behind the miter a triangular tongue of the apron, `tongue_thickness`
-    thick and `tongue_distance_from_outer_face` in from the apron's outside face, enters the leg's shoulder.
+    laps the leg above the miter. Behind the miter, a triangular tongue of the apron enters the leg's
+    shoulder.
 
-    With `key`, each apron drops onto a dovetail key on the leg; without, it may also slide off along
-    its own length. `leg_tenon_size` (X along the face a tenon lies against, Y its thickness) adds a
-    long and a short tenon on the leg's end for a top frame: the long one beside timber 3's apron,
-    the short one beside timber 2's, both `leg_tenon_distance_from_outer_faces` in (default: the
-    thicker apron's thickness).
+    Args:
+        arrangement: timber1 is the leg, and timber2 and timber3 are the aprons.
+        tongue_distance_from_outer_face: The distance from each apron's outside face to the near side of its
+            tongue.
+        tongue_thickness: The thickness of each tongue.
+        key: The dovetail key on the leg that each apron drops onto. If None, there are no keys, and each
+            apron can also slide off along its own length.
+        leg_tenon_size: The (width, thickness) of two tenons on the leg's end for a top frame, with the width
+            along the face each tenon lies against. If None, the leg has no tenons.
+        leg_tenon_distance_from_outer_faces: The distance from the leg's outside faces to the near side of
+            each tenon. If None, the thickness of the thicker apron.
+        leg_long_tenon_length: The length of the tenon beside timber3's apron.
+        leg_short_tenon_length: The length of the tenon beside timber2's apron.
+
+    Returns:
+        Joint with all three cut timbers.
     """
     corner_global = arrangement.locate_outside_corner_global()
     warn_if_arrangement_timbers_imperfect(arrangement)

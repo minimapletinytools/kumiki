@@ -1,7 +1,6 @@
 """Cut a Zongjiao corner with two mitered rails and a locking post."""
 
 from dataclasses import replace
-from typing import Optional
 
 from kumiki.assembly import AssemblyFreedom, Ordering
 from kumiki.construction import TriCornerArrangement
@@ -23,8 +22,6 @@ def cut_practice_simplified_rice_dumping_joint(
     timber_1_tenon_distance_from_outer_faces: Numeric,
     timber_2_tenon_distance_from_outer_face: Numeric,
     tenon_size: V2,
-    timber_1_tenon_length: Optional[Numeric] = None,
-    timber_2_tenon_length: Optional[Numeric] = None,
 ) -> Joint:
     """Fit timber 2's rail tenon into timber 3, then seat both rails on timber 1's post.
 
@@ -34,12 +31,20 @@ def cut_practice_simplified_rice_dumping_joint(
     is flush with the inside face toward timber 3. For all tenons, Y is the thickness
     normal to the face used for the offset and X is the width along that face.
 
-    `timber_1_tenon_length` is the post's long tenon, from the post's shoulder. `timber_2_tenon_length`
-    is the rail's tenon, from the inside corner of the rails' miter. None makes a through tenon (透榫),
-    as on a cabinet; a shorter one is hidden (闷榫), as on a table. The post's short tenon always stops
-    under the rail's.
-
     [![Rice dumpling joint](../../../assets/joint-drawings/rice-dumpling.svg)](../../../assets/joint-drawings/rice-dumpling.svg)
+
+    Args:
+        arrangement: timber1 is the post, timber2 the rail with the tenon, and timber3 the rail that
+            receives it.
+        timber1_miter_thickness: The thickness of the post's mitered cheeks, in from its two outside faces.
+        timber_1_tenon_distance_from_outer_faces: The distance from each of the post's outside faces to the
+            near side of the post tenon closest to it.
+        timber_2_tenon_distance_from_outer_face: The distance from timber2's outside face, the one opposite
+            the post, to the near side of its tenon.
+        tenon_size: The (width, thickness) of all three tenons.
+
+    Returns:
+        Joint with all three cut timbers.
     """
     corner_global = arrangement.locate_outside_corner_global()
     warn_if_arrangement_timbers_imperfect(arrangement)
@@ -57,8 +62,6 @@ def cut_practice_simplified_rice_dumping_joint(
     inset = timber_1_tenon_distance_from_outer_faces
     rail_inset = timber_2_tenon_distance_from_outer_face
     short_tip = rail_inset + thickness
-    long_tenon_length = depth if timber_1_tenon_length is None else timber_1_tenon_length
-    rail_tenon_length = rail_y if timber_2_tenon_length is None else timber_2_tenon_length
     assert width > 0 and thickness > 0, "Tenon size must have positive X and Y dimensions"
     assert cheek > 0 and inset >= cheek, "The post tenons must clear the mitered outer cheeks"
     assert rail_inset > 0 and safe_compare(short_tip, min(rail_depth, receiver_depth), Comparison.LT), (
@@ -77,13 +80,6 @@ def cut_practice_simplified_rice_dumping_joint(
         "The horizontal rail tenon must clear the mitered peak"
     )
 
-    assert long_tenon_length > 0 and safe_compare(long_tenon_length, depth, Comparison.LE), (
-        "timber_1_tenon_length must be positive and no longer than the rails are deep"
-    )
-    assert safe_compare(rail_tenon_length, width, Comparison.GT) and safe_compare(rail_tenon_length, rail_y, Comparison.LE), (
-        "timber_2_tenon_length must reach past the rail miter and no further than timber 3's outside face"
-    )
-
     orientation = compute_timber_orientation(z, x)
 
     def box(x0: Numeric, x1: Numeric, y0: Numeric, y1: Numeric, z0: Numeric, z1: Numeric,
@@ -99,9 +95,9 @@ def cut_practice_simplified_rice_dumping_joint(
     cheeks = SolidUnion(children=[box(0, cheek, 0, post_y, 0, depth, "x_cheek"),
                                   box(0, post_x, 0, cheek, 0, depth, "y_cheek")])
     peak = Intersection(Intersection(cheeks, plane(z - x)), plane(z - y), label=CutCSGLabel("mitered_peak"))
-    long_tenon = box(post_x - width, post_x, inset, inset + thickness, depth - long_tenon_length, depth, "long_tenon")
+    long_tenon = box(post_x - width, post_x, inset, inset + thickness, 0, depth, "long_tenon")
     short_tenon = box(inset, inset + thickness, post_y - width, post_y, short_tip, depth, "short_tenon")
-    rail_tenon = box(rail_y - rail_tenon_length, rail_y, rail_y - width, rail_y, rail_inset, short_tip, "rail_tenon")
+    rail_tenon = box(0, rail_y, rail_y - width, rail_y, rail_inset, short_tip, "rail_tenon")
 
     # Only remove the stock actually occupied by a rail, including on unequal sections.
     rail_stock = box(0, max(post_x, receiver_x), 0, rail_y, 0, rail_depth, "rail_stock")

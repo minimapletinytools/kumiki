@@ -155,8 +155,7 @@ def test_published_drawings_cover_the_reviewed_patterns():
                'rectangular_tenon', 'round_tenon', 'example_basic_cross_lap_joint_with_X_shaped_notch'}
     # Not drawn yet.
     omitted |= {'example_basic_practice_embracing_shoulder_joint',
-                'example_basic_practice_mitered_shoulder_mortise_and_tenon_joint',
-                'example_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint'}
+                'example_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face'}
     assert basic - omitted == set(pilots) | {fn.__name__ for fn, *_ in CATALOG if fn.__module__ == basic_joints_patterns.__name__}
     assets = {file.stem for file in OUT.glob('*.svg')}
     assert assets == set(pilots.values()) | {slug for _, slug, *_ in CATALOG}

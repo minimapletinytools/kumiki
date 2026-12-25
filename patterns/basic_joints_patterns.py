@@ -21,8 +21,7 @@ from kumiki.ticket import BoardTicket, TimberTicket, Ticket
 from kumiki.joints.workshop.basic_joints import (
     cut_basic_mortise_and_tenon_joint,
     cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers,
-    cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
-    cut_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
+    cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
     cut_basic_round_mortise_and_tenon_joint,
     cut_basic_dovetail_corner_joint,
     cut_basic_practice_hammerhead_corner_joint,
@@ -81,7 +80,6 @@ from kumiki.example_shavings import (
     create_canonical_example_corner_joint_timbers,
     create_canonical_example_tri_corner_timbers,
     create_canonical_example_leg_and_apron_tri_corner_timbers,
-    create_canonical_example_orthogonal_double_butt_joint_timbers,
     create_canonical_example_right_angle_corner_joint_timbers,
     create_canonical_example_butt_joint_timbers,
     create_canonical_example_splice_joint_timbers,
@@ -123,16 +121,10 @@ def example_basic_practice_embracing_shoulder_joint() -> Joint:
         create_canonical_example_leg_and_apron_tri_corner_timbers())
 
 
-@pattern("basic_joints/practice_mitered_shoulder_mortise_and_tenon_joint", name={"en": "Mitered shoulder mortise and tenon (practice)", "ja": "格肩榫（練習版）"})
-def example_basic_practice_mitered_shoulder_mortise_and_tenon_joint() -> Joint:
-    return cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
+@pattern("basic_joints/practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face", name={"en": "Mortise and tenon with a mitered shoulder (practice)", "ja": "格肩榫（練習版）"})
+def example_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face() -> Joint:
+    return cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(
         create_canonical_example_butt_joint_timbers())
-
-
-@pattern("basic_joints/practice_double_mitered_shoulder_mortise_and_tenon_joint", name={"en": "Two rails with mitered shoulders into a leg (practice)", "ja": "格肩榫の二方差し（練習版）"})
-def example_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint() -> Joint:
-    return cut_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
-        create_canonical_example_orthogonal_double_butt_joint_timbers())
 
 
 @pattern("basic_joints/miter_joint/angled", name={"en": "Angled miter", "ja": "斜めの留め"}, tags=["main"])
