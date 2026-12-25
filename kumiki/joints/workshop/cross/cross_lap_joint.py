@@ -604,6 +604,8 @@ def cut_plain_cross_lap_joint(
                      The cut face on timber2 is implicitly the opposite face.
         cut_ratio: Fraction [0, 1] controlling how much is removed from each timber.
             0 = only timber2 is cut; 1 = only timber1 is cut; 0.5 = equal split (default).
+        relief: How to clear wood that lies outside the timbers' perfect timbers within. By default, scribe
+            timber1 onto timber2. If None, no relief is cut.
 
     Returns:
         Joint object containing the two CutTimbers.
@@ -630,6 +632,8 @@ def cut_simple_cog_cross_lap_joint(
                      is the face the mouth is cut into; if None, chosen automatically.
         timber_1_mouth_width: Width of the mouth in timber1, measured across timber2 and centered on
             timber2's centerline.
+        relief: How the timbers divide the wood beside the mouth, along diagonal planes. See
+            CrossLapJointDiagonalReliefConfig.
 
     Returns:
         Joint object containing the two CutTimbers.

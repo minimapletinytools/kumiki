@@ -18,6 +18,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   shows it: `mixed/tusked_mortise_and_tenon/round`.
 
 #### Changed
+- **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
+  either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
 - **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
   perpendicular. For the same dovetail, pass 90 degrees minus the old angle, so `degrees(10)` for `degrees(80)`. Angles
   over 45 degrees give a warning.
