@@ -5437,7 +5437,8 @@
           "path_extrusion_corner_end",
           "straight_angled_end_cut",
           "circular_arc_cutout",
-          "rounded_end"
+          "rounded_end",
+          "convex_polygon_extrusion"
         ],
         "patterns": [
           {
@@ -5514,11 +5515,22 @@
             "path": "decorative/rounded_end",
             "pattern_type": "frame",
             "tags": []
+          },
+          {
+            "names": {
+              "en": "Convex polygon cutout",
+              "ja": "\u51f8\u591a\u89d2\u5f62\u306e\u5233\u308a\u629c\u304d"
+            },
+            "path": "decorative/convex_polygon_extrusion",
+            "pattern_type": "frame",
+            "tags": [
+              "main"
+            ]
           }
         ]
       },
       "relative_path": "decorative/decorative_joints_patterns.py",
-      "sha256": "0dba5d1231bcff3d5e72cf506481f8d2c07bf384a18a59f422a320564f6563d6",
+      "sha256": "7effff8cb8084ccc6a14f3b6482eacbf7effd67b29e0dcf0768adf6d0555a385",
       "title": {
         "en": "Decorative cuts",
         "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
@@ -9792,7 +9804,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T18:16:42.330748+00:00",
+  "generated_at": "2026-12-25T19:59:42.689184+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
