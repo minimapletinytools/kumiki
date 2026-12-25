@@ -1211,6 +1211,7 @@
         },
         "pattern_names": [
           "tongue_and_groove",
+          "plain_board",
           "board_in_grooved_frame",
           "board_in_rebate",
           "side_to_face",
@@ -1226,6 +1227,17 @@
               "ja": "\u672c\u5b9f"
             },
             "path": "board/tongue_and_groove",
+            "pattern_type": "frame",
+            "tags": [
+              "main"
+            ]
+          },
+          {
+            "names": {
+              "en": "Plain board joint",
+              "ja": "\u828b\u77e7\u304e"
+            },
+            "path": "board/plain_board",
             "pattern_type": "frame",
             "tags": [
               "main"
@@ -1303,7 +1315,7 @@
         ]
       },
       "relative_path": "board/board_joints_patterns.py",
-      "sha256": "72ab81d046c7c28793e170122444ba56b5777ca990a5fc4cc6332135ce9c629b",
+      "sha256": "19a32495679e71deed177a0f42eec6fcb0369f1ee27c83f6863a0ac4337f7a05",
       "title": {
         "en": "Board joints",
         "ja": "\u677f\u306e\u4ed5\u53e3"
@@ -9569,7 +9581,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T22:29:08.536244+00:00",
+  "generated_at": "2026-12-25T22:38:29.361191+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

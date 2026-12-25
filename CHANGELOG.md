@@ -24,6 +24,15 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - `cut_practice_convex_polygon_extrusion_decoration`: cuts a convex polygon, drawn on any face, straight into a timber,
   through it or to a `depth`. The polygon's origin is the timber's center seen on that face (the middle of the face),
   not a corner. A pattern shows it: `decorative/convex_polygon_extrusion`.
+- `cut_practice_plain_board_joint_on_touching_timbers`: joins the two boards of a `PanelBoardArrangement` where they
+  touch, such as boards edge-joined into a panel, with glue alone. The boards come apart along the normal of the shared
+  face. A pattern shows it: `board/plain_board`.
+- `PanelBoardArrangement.check_touching`: each board touches the next (they share a surface but do not overlap). Also
+  `are_timbers_touching` and `find_touching_faces`.
+- `join_tenons_on_shared_shoulder`, with `ShoulderTenon`, `rectangular_shoulder_tenon_profile` and
+  `dovetail_shoulder_tenon_profile` (build-a-butt helpers): cut several straight tenons standing on one shoulder, and
+  their mortises, as one joint. Each tenon is a convex profile on the shoulder, so a dovetail and a rectangular tenon
+  can share it. Through or blind.
 
 #### Changed
 - **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need

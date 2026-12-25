@@ -463,6 +463,42 @@ def are_timbers_plane_aligned(timber1: PerfectTimberWithin, timber2: PerfectTimb
     
     return False
 
+def _extent_along(timber: PerfectTimberWithin, direction: Direction3D) -> Tuple[Numeric, Numeric]:
+    """Return the (low, high) extent of `timber`'s perfect box along the unit global `direction`."""
+    middle = timber.get_bottom_position_global() + timber.get_length_direction_global() * (timber.length / scalar(2))
+    center = safe_dot_product(middle, direction)
+    half = timber.get_size_in_direction_3d(direction) / scalar(2)
+    return center - half, center + half
+
+
+def find_touching_faces(timber1: PerfectTimberWithin, timber2: PerfectTimberWithin) -> Optional[Tuple[TimberFace, TimberFace]]:
+    """Return the face of `timber1` and the face of `timber2` that lie on one plane, facing each
+    other, with some area in common, or None if the timbers' perfect boxes have no such faces."""
+    faces = (TimberFace.RIGHT, TimberFace.FRONT, TimberFace.TOP)
+    axes = [timber.get_face_direction_global(face) for timber in (timber1, timber2) for face in faces]
+    for face1 in TimberFace:
+        normal = timber1.get_face_direction_global(face1)
+        face2 = timber2.get_closest_oriented_face_from_global_direction(-normal)
+        if not safe_equality_test(safe_dot_product(timber2.get_face_direction_global(face2), normal), scalar(-1)):
+            continue
+        if not safe_equality_test(_extent_along(timber1, normal)[1], _extent_along(timber2, normal)[0]):
+            continue
+        # The faces share area if they overlap along every edge direction of both.
+        in_plane = [axis for axis in axes if safe_zero_test(safe_dot_product(axis, normal))]
+        if all(
+            safe_compare(min(_extent_along(timber1, axis)[1], _extent_along(timber2, axis)[1])
+                         - max(_extent_along(timber1, axis)[0], _extent_along(timber2, axis)[0]), scalar(0), Comparison.GT)
+            for axis in in_plane
+        ):
+            return face1, face2
+    return None
+
+
+def are_timbers_touching(timber1: PerfectTimberWithin, timber2: PerfectTimberWithin) -> bool:
+    """Return whether the timbers' perfect boxes share a surface but do not overlap."""
+    return find_touching_faces(timber1, timber2) is not None
+
+
 def do_xy_cross_section_on_parallel_timbers_overlap(timberA: PerfectTimberWithin, timberB: PerfectTimberWithin) -> bool:
     """
     Check if the cross-section of two parallel timbers overlap.
