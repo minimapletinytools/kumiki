@@ -12,6 +12,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- Glastonbury chair pattern (`patterns/structures/glastonbury_chair.py`): a 16th-century knockdown chair on round tusked
+  tenons, which comes apart side, boards, side.
 - `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
   turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
   to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern

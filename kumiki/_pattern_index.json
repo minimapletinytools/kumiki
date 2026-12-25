@@ -9556,6 +9556,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/glastonbury_chair.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "glastonbury_chair",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 208,
+          "name": "glastonbury_chair"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_glastonbury_chair",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/glastonbury_chair.py",
+      "sha256": "eaace209cfa2b55ce1a51e8b66c8db1f76dfd21224be46b669b73c0f098e1965",
+      "title": {
+        "en": "Glastonbury chair",
+        "ja": "\u30b0\u30e9\u30b9\u30c8\u30f3\u30d9\u30ea\u30fc\u30fb\u30c1\u30a7\u30a2"
+      },
+      "warnings": []
+    },
     "patterns/structures/horsey_example.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "example",
@@ -9792,7 +9814,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T16:20:13.861002+00:00",
+  "generated_at": "2026-12-25T16:20:16.734799+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
