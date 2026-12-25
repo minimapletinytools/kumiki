@@ -456,8 +456,7 @@ def cut_mortise_and_tenon_joint(
             through.
         set_mortise_shoulder_parallel_to_face: The mortise timber's long face that the shoulder is parallel
             to. False makes the shoulder parallel to the mortise timber's length and as square to the
-            tenon as that allows. True picks the long face whose plane is closest to parallel with the
-            tenon, which fails when the tenon enters square: name the face instead.
+            tenon as that allows. True picks the long face toward the tenon timber.
         mortise_shoulder_distance_from_centerline_or_centerplane: The distance from the mortise timber's
             center to the shoulder, + toward the tenon timber. Measured from the centerline, or from the
             center plane when set_mortise_shoulder_parallel_to_face is set.
