@@ -188,6 +188,8 @@ do your best to determine if the joint exists as a different name and use that. 
 Another option is to attempt to implement a custom joint for the user to meet their specific use case. Take a look at existing kumiki joint code to decide how to best implement a custom joint for them.
 It is best not to make custom joints have too many parameters and instead focus on meeting the users exact use case. When implementig, reference existing similar joints for implemnetation details.
 
+Optional style rule: name a custom joint function `_cut_<what>_custom_joint`, for example `_cut_board_face_profile_custom_joint`, so it reads like kumiki's own `cut_..._joint` functions and is plainly marked as written for this design.
+
 Implementing joints is NOT EASY especially on more complicated joints so AVOID this option unless the user really wants you to try. Please notify the user that your attempt is very likely to fail or require iteration to get right so as to set their expectations correctly.
 
 In addition, invite them to open up a feature request issue on kumiki https://github.com/minimapletinytools/kumiki/issues

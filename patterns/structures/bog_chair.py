@@ -56,13 +56,13 @@ def _cut(timber: Timber, name: str, negative: CutCSG) -> Joint:
     )
 
 
-def _floor_cut(timber: Timber) -> Joint:
+def _cut_floor_custom_joint(timber: Timber) -> Joint:
     """Return a cut that takes away all of `timber` below the floor (z = 0), leaving it standing level."""
     below = HalfSpace(normal=create_v3(0, 0, -1), offset=scalar(0), label=CutCSGLabel("floor"))
     return _cut(timber, "floor_cut", adopt_csg(None, timber.transform, below))
 
 
-def _board_face_profile(timber: Timber, name: str, corners: List[V2], arc: ArcSegment) -> Joint:
+def _cut_board_face_profile_custom_joint(timber: Timber, name: str, corners: List[V2], arc: ArcSegment) -> Joint:
     """Return a cut through a board's thickness, shaped by `arc` and then `corners` back to its start.
 
     Points are (across the board, along it): timber-local X and Z.
@@ -80,7 +80,7 @@ def _board_face_profile(timber: Timber, name: str, corners: List[V2], arc: ArcSe
     return _cut(timber, name, waste)
 
 
-def _rounded_corner(timber: Timber, side: int, end: Numeric) -> Joint:
+def _cut_rounded_corner_custom_joint(timber: Timber, side: int, end: Numeric) -> Joint:
     """Return a cut that rounds a board's corner at `end` (timber-local Z) to `corner_radius`.
 
     `side` is -1 or +1: the board's edge along local -X or +X.
@@ -93,7 +93,7 @@ def _rounded_corner(timber: Timber, side: int, end: Numeric) -> Joint:
     corners = [create_v2(arc.end[0], end + margin) if side > 0 else create_v2(edge - margin, end - corner_radius),
                create_v2(edge + side * margin, end + margin),
                create_v2(edge + margin, end - corner_radius) if side > 0 else create_v2(arc.start[0], end + margin)]
-    return _board_face_profile(timber, "rounded_corner", corners, arc)
+    return _cut_board_face_profile_custom_joint(timber, "rounded_corner", corners, arc)
 
 
 @frame
@@ -128,17 +128,17 @@ def bog_chair(k: Optional[Kiwari] = None) -> Frame:
             mortise_depth=None,
             relief=None,
         ),
-        _floor_cut(seat),
-        _floor_cut(back),
+        _cut_floor_custom_joint(seat),
+        _cut_floor_custom_joint(back),
     ]
-    joints += [_rounded_corner(seat, side, seat_length) for side in (-1, 1)]
+    joints += [_cut_rounded_corner_custom_joint(seat, side, seat_length) for side in (-1, 1)]
 
     # A notch up from the back's foot: straight sides and a round top.
     notch_radius = notch_width / 2
     notch_top = ArcSegment(center=create_v2(0, notch_height - notch_radius), radius=notch_radius,
                            start_angle=degrees(0), sweep_angle=degrees(180))
     below_foot = -board_thickness
-    joints.append(_board_face_profile(back, "foot_notch", [
+    joints.append(_cut_board_face_profile_custom_joint(back, "foot_notch", [
         create_v2(-notch_radius, below_foot), create_v2(notch_radius, below_foot)], notch_top))
 
     chair = Frame.from_joints(joints, name="Bog chair", kiwari=k)
