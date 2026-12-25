@@ -11,6 +11,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Changed
+- **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
+  either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
+
 #### Fixed
 - `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
   the tenon timber. It picked a face beside it, so a tenon entering square raised an error.

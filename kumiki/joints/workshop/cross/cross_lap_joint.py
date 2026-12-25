@@ -605,7 +605,7 @@ def cut_plain_cross_lap_joint(
         cut_ratio: Fraction [0, 1] controlling how much is removed from each timber.
             0 = only timber2 is cut; 1 = only timber1 is cut; 0.5 = equal split (default).
         relief: How to clear wood that lies outside the timbers' perfect timbers within. By default, scribe
-            timber1 onto timber2. None cuts no relief.
+            timber1 onto timber2. If None, no relief is cut.
 
     Returns:
         Joint object containing the two CutTimbers.

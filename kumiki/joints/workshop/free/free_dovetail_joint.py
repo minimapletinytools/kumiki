@@ -212,7 +212,8 @@ def cut_free_dovetail_joint(dovetail_timber: TimberLike, receiving_timber: Timbe
     Args:
         dovetail_timber: The timber that keeps the tongue.
         receiving_timber: The timber that gets the socket.
-        dovetail: The shape and placement of the dovetail. A length left as None runs through both timbers.
+        dovetail: The shape and placement of the dovetail. If its forward_length or backward_length is None,
+            this function extends that end of the dovetail just past both timbers.
 
     Returns:
         Joint with both cut timbers.

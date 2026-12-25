@@ -320,8 +320,8 @@ def cut_plain_tongue_and_fork_joint_on_plane_aligned_timbers(
 
     Args:
         arrangement: Plane-aligned timbers. timber1 gets the tongue and timber2 gets the fork.
-        tongue_thickness: The thickness of the tongue, perpendicular to the plane of the corner. None uses a
-            third of timber1's size that way.
+        tongue_thickness: The thickness of the tongue, perpendicular to the plane of the corner. If None,
+            a third of timber1's size that way.
         tongue_position: The offset of the tongue's center from timber1's centerline, the same way.
     """
     return cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers(

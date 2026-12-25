@@ -297,7 +297,7 @@ def cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_squa
         top_face_joint_centerline_lateral_distance_from_outer_face: On the top face, the distance from the
             edge opposite the front face to the line that both scarf tips lie on.
         dado_depth: The length of the tip tongues and their dados, along the timbers.
-        rebated_shoulder_width: The width of the key holes along the scarf. None makes them square.
+        rebated_shoulder_width: The width of the key holes along the scarf. If None, the holes are square.
         joint_center_relative_to_timber1_end: The distance from timber1's end inward to the middle of the
             joint.
 

@@ -138,7 +138,7 @@ def cut_basic_finger_splice_joint(
         splice_point: Deprecated: use joint_center_relative_to_timber1_end instead. A global point level
             with the center of the overlap.
         joint_center_relative_to_timber1_end: The distance from timber1's end inward to the center of the
-            overlap. None centers the overlap between the two joined ends.
+            overlap. If None, the overlap is centered between the two joined ends.
     """
     first = arrangement.timber1
     face = arrangement.front_face_on_timber1
@@ -235,8 +235,8 @@ def cut_basic_tongue_and_fork_joint_on_plane_aligned_timbers(
 
     Args:
         arrangement: Plane-aligned timbers. timber1 gets the tongue and timber2 gets the fork.
-        tongue_thickness: The thickness of the tongue, perpendicular to the plane of the corner. None uses a
-            third of timber1's size that way.
+        tongue_thickness: The thickness of the tongue, perpendicular to the plane of the corner. If None,
+            a third of timber1's size that way.
         tongue_position: The offset of the tongue's center from timber1's centerline, the same way.
     """
     return cut_basic_tongue_and_fork_corner_joint_on_plane_aligned_timbers(
@@ -1066,8 +1066,8 @@ def cut_basic_dropin_dovetail_butt_joint_on_face_aligned_timbers(
     Args:
         arrangement: Face-aligned timbers. front_face_on_butt_timber is required: it shows the dovetail's
             outline.
-        receiving_timber_shoulder_inset: The depth of the housing for the butt timber's shoulder. 0 cuts no
-            housing.
+        receiving_timber_shoulder_inset: The depth of the housing for the butt timber's shoulder. If 0, there
+            is no housing.
     """
     face = arrangement.front_face_on_butt_timber
     assert face is not None, "Set front_face_on_butt_timber to select the drop-in direction"
@@ -1468,7 +1468,7 @@ def cut_basic_mortise_and_tenon_joint(
 
     Args:
         arrangement: The butt timber gets the tenon and the receiving timber gets the mortise.
-        use_peg: True adds one square peg through the tenon.
+        use_peg: If True, adds one square peg through the tenon.
     """
     from .mixed import cut_mortise_and_tenon_joint
     size, length, face = _basic_tenon_dimensions(arrangement)
@@ -1507,7 +1507,7 @@ def cut_basic_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
 
     Args:
         arrangement: Plane-aligned timbers. timber1 gets the tenon and timber2 gets the mortise.
-        use_peg: True adds one square peg through the tenon.
+        use_peg: If True, adds one square peg through the tenon.
     """
     from .mixed import cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers
     butt = ButtJointTimberArrangement(arrangement.timber1, arrangement.timber2,
@@ -1584,8 +1584,8 @@ def cut_basic_dovetail_corner_joint(
 
     Args:
         arrangement: timber1 gets the dovetails and timber2 gets the sockets.
-        half_blind: True stops the dovetails two thirds of the way through timber2, so that its outside face
-            hides them. False runs them through.
+        half_blind: If True, the dovetails stop two thirds of the way through timber2, so that its outside
+            face hides them. If False, they go all the way through.
     """
     from .corner.profiled_corner_joints import (
         cut_dovetail_corner_joint, SingleDovetailSizeParameter, _with_front_face_on_timber1)

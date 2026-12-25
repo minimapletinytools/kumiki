@@ -38,9 +38,9 @@ def cut_practice_simplified_rice_dumping_joint(
             receives it.
         timber1_miter_thickness: The thickness of the post's mitered cheeks, in from its two outside faces.
         timber_1_tenon_distance_from_outer_faces: The distance from each of the post's outside faces to the
-            post tenon nearest to it.
+            near side of the post tenon closest to it.
         timber_2_tenon_distance_from_outer_face: The distance from timber2's outside face, the one opposite
-            the post, to its tenon.
+            the post, to the near side of its tenon.
         tenon_size: The (width, thickness) of all three tenons.
 
     Returns:

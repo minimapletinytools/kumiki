@@ -178,7 +178,7 @@ def cut_practice_rounded_end_decoration(
         radius: The radius of the arc. It must reach across the whole width of the end.
         distance_from_end: The distance from the end in to the arc's center. Below `radius`, the middle of
             the end stays flat and only the corners are rounded.
-        lateral_offset: The offset of the arc's center from the timber's centerline, across the end, +
+        lateral_offset: The offset of the arc's center from the timber's centerline, across the end, + is
             toward rounded_end.rotate_about(rounded_face).
 
     Returns:
@@ -264,19 +264,18 @@ def cut_practice_rafter_tail_scallop_corner_end_decoration(
                 ↑
                 scallop_length
 
-    Cut a scallop out of the corner between a timber's end and one of its long faces.
-
-    The scallop is an arc of a circle. The arc meets the end square, scallop_height above the long face,
-    and leaves a corner where it meets the long face, scallop_length from the end.
+    Cuts out a "scallop" shape from scallop_height measured up from cut_side on the end_side
+    to scallop_length measured inwards from the end on the cut_side.
+    The scallop is the circle touching the 2 points above such that the circle is perpendicular to the
+    end_side face. There is a slight kink where the curve meets the cut_side.
 
     [![Rafter tail scallop](../../../assets/joint-drawings/rafter-scallop.svg)](../../../assets/joint-drawings/rafter-scallop.svg)
 
     Args:
-        timber: The timber to cut.
-        short_edge: The edge to scallop, where the timber's end (the end side) meets a long face (the cut
-            side).
-        scallop_height: The height of the scallop on the end side, up from the cut side.
-        scallop_length: The length of the scallop on the cut side, in from the end.
+        timber: Timber to cut decoration on
+        short_edge: The short edge defining the end face (the end side) and cut face (the cut side)
+        scallop_height: The height the scallop meets the end side of the timber, measured up from the cut side.
+        scallop_length: The length the scallop meets the cut side of the timber, measured in from the end side.
 
     Returns:
         Joint with the cut timber.
@@ -350,7 +349,7 @@ def cut_practice_path_extrusion_corner_end_decoration(
         timber: The timber to cut.
         cut_corner: The edge where the timber's end meets a long face. It is the path's origin.
         cut_path: The connected segments of the cut's outline, starting on the end and finishing on the long
-            face. x runs in from the end along the timber, and y runs in from the long face.
+            face. +x runs in from the end along the timber, and +y runs in from the long face.
 
     Returns:
         Joint with the cut timber.
@@ -447,14 +446,13 @@ def cut_practice_straight_angled_end_cut_decoration(
     _____________\\
 
     Args:
-        timber: The timber to cut.
-        front_face: The long face that shows the cut as an angled line.
-        position_from_end: The distance from timber_end to the point where the cut crosses the timber's
-            centerline.
-        angle: The angle of the cut in radians. 0 cuts square across the timber.
-        angle_towards_face: The face that a positive angle turns the cut end toward: one of the two long
-            faces next to front_face. None uses timber_end.rotate_about(front_face).
-        timber_end: The end to cut.
+        timber: the timber to have the decoration cut on it
+        front_face: the face that the angle cut is visible from
+        position_from_end: distance from timber_end along the timber's centerline where the angle cut plane lies
+        angle: angle to make the cut, 0 is perpendicular, angle is in the front_face axis
+        angle_towards_face: optional face towards which positive angle tilts. Must be next to front_face. If
+            None, timber_end.rotate_about(front_face).
+        timber_end: the end of the timber the decoration is cut on (defaults to TimberEnd.TOP)
 
     Returns:
         Joint with the cut timber.

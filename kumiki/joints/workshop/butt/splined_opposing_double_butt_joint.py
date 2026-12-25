@@ -93,18 +93,19 @@ def cut_splined_opposing_double_butt_joint_on_face_aligned_timbers(
         spline_length: Length of the spline, along the butt timbers.
         slot_facing_end_on_receiving_timber: The end of the receiving timber that the slot opens toward.
         spline_extra_depth: How far the spline, and the slot in the receiving timber, reach past the butt
-            timbers' face. None uses a quarter of slot_depth.
+            timbers' face. If None, a quarter of slot_depth.
         slot_symmetric_extra_length: Clearance between the slot and each end of the spline.
-        shoulder_symmetric_inset: Depth that each butt timber is housed into the receiving timber. 0 puts
-            the shoulders flush with its faces.
+        shoulder_symmetric_inset: Depth that each butt timber is housed into the receiving timber. If 0,
+            the shoulders are flush with its faces.
         slot_lateral_offset: Offset of the slot from the butt timbers' centerlines, perpendicular to the
-            joint plane, + along the cross product of butt_timber_1's and the receiving timber's length
+            joint plane, + is along the cross product of butt_timber_1's and the receiving timber's length
             directions.
-        peg_parameters: Pegs through each butt timber and the spline. None leaves them out. The joint
-            ignores stickout_length: each peg sticks out by half its depth.
+        peg_parameters: Pegs through each butt timber and the spline (optional). The joint ignores
+            stickout_length: each peg sticks out by half its depth.
         timber1_stubby_mini_tenons: Short tenons on butt_timber_1, each in a mortise in the receiving
-            timber. None leaves them out.
-        timber2_stubby_mini_tenons: The same for butt_timber_2. None mirrors butt_timber_1's tenons.
+            timber (optional).
+        timber2_stubby_mini_tenons: The same for butt_timber_2. If None, butt_timber_1's tenons are
+            reflected across to line up with them.
 
     Returns:
         Joint containing all three cut timbers, the spline and any pegs.
