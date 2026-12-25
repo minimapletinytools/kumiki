@@ -847,9 +847,15 @@ class SidebarModel {
             nodes.push(libraryGroup('library-frames:kumiki', t('sidebar.kumiki'), 'package', this._state.shippedExamples));
         }
 
+        // A dependency's frames are under its package's examples/ or patterns/ folder: one group per package.
+        const packageOf = (sourceFile) => {
+            const parts = path.resolve(sourceFile).split(path.sep);
+            const at = Math.max(parts.lastIndexOf('examples'), parts.lastIndexOf('patterns'));
+            return at > 0 ? parts[at - 1].replace(/_/g, '-') : path.basename(sourceFile, '.py');
+        };
         const depsByLib = {};
         for (const item of this._state.dependencyExamples) {
-            const libName = item.name || path.basename(item.sourceFile, '.py');
+            const libName = packageOf(item.sourceFile);
             (depsByLib[libName] = depsByLib[libName] || []).push(item);
         }
         for (const libName of Object.keys(depsByLib).sort()) {

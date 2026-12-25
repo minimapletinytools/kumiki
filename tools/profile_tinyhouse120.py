@@ -26,7 +26,8 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 
 def _load_structure_factory(module_name: str, factory_name: str):
-    module_path = PROJECT_ROOT / "patterns" / "structures" / f"{module_name}.py"
+    from kumiki_designs import EXAMPLES
+    module_path = EXAMPLES / "shed" / f"{module_name}.py"
     spec = importlib.util.spec_from_file_location(f"patterns_structures_{module_name}", module_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load module from {module_path}")

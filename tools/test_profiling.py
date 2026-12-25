@@ -22,7 +22,8 @@ from datetime import datetime
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
-sys.path.insert(0, str(PROJECT_ROOT / "patterns" / "structures"))
+import kumiki_designs  # noqa: E402
+sys.path.insert(0, str(kumiki_designs.EXAMPLES / "shed"))
 
 # Registry of all known patterns: (name, import_func)
 # import_func is a callable that returns (module_func, args) to defer imports

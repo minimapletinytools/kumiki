@@ -1,6 +1,6 @@
 """The double sawhorse workbench taken apart from the top, turning once around, and put back together."""
 
-from patterns.structures.doublesawhorseworkbench import build_double_sawhorse_workbench
+from kumiki_designs.examples.sawhorse.doublesawhorseworkbench import build_double_sawhorse_workbench
 from tools.shorts.shot import Segment, Shot, State, after
 
 SHOT = Shot(

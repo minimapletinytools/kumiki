@@ -255,46 +255,44 @@ Slow drawing work can go in a finishing routine (`frame.with_finishing`, `Finish
 - `kumiki/drawings/measure.py`: `Measure`, and its placements `Auto`, `Beside`, `Offset`
 - `Joint.feature`, `CutTimber.feature` / `face` / `edge` / `corner` (kumiki/timber.py), and the names in `kumiki/joints/workshop/feature_names.py`, name the features to measure between; the `describe` tool lists them for a timber
 - `kumiki/finishing.py`: `Finishing`
-- drawn by hand, no generation: `patterns/structures/my_cute_frame.py` (small), `patterns/structures/12x16_shed.py` (a whole frame, views from its joints), `hidden_structures/cat_corner_cot.py` (a whole frame, with helpers); and "Drawing by hand" in `agent_usage_instructions.md`
+- drawn by hand, no generation: `patterns/structures/my_cute_frame.py` (small), `kumiki_designs/examples/shed/12x16_shed.py` (a whole frame, views from its joints), `kumiki_designs/examples/other/cat_corner_cot.py` (a whole frame, with helpers); and "Drawing by hand" in `agent_usage_instructions.md`
 - `unknown_features(frame, drawing)` (kumiki/drawings/auto_drawings.py): what a one-piece drawing's dimensions leave unknown, from the feature solver
 
 
 ## Examples
 
 Use these files as source references for the concepts you need. Each starts with its
-purpose, a short concept list, and implementation details. Public examples live in
-`patterns/structures/`; open a file in Kigumi or find it with `kumiki_source`.
+purpose, a short concept list, and implementation details. Kumiki's own examples live in
+`patterns/structures/`; open a file in Kigumi or find it with `kumiki_source`. The linked ones are
+in the `kumiki-designs` package (`pip install kumiki-designs`), under `kumiki_designs/examples/`.
 
 | Example | Good reference for | Kiwari controls |
 |---|---|---|
 | [Starter frame](../patterns/structures/my_cute_frame.py) | Simple four-member frame; face-aligned and axis-oriented construction; pegged tenons | None; source dimensions |
 | [Simple sawhorse](../patterns/structures/horsey_example.py) | Small furniture; orthogonal feet, posts, stretcher, and top beam | None; source dimensions |
-| [Wedged twin-tenon bench](../patterns/structures/wedged_tenon_bench.py) | Arched slab feet with two through-tenons per foot and two flush wedges per tenon | None |
-| [Double-sawhorse workbench](../patterns/structures/doublesawhorseworkbench.py) | Furniture; through/stopped tenons; cross-lapped stretcher and tool tray | None; source dimensions |
-| [Coffee table](../patterns/structures/coffee_table.py) | Furniture; several joints meeting shared legs; tusked stretchers and decorative cuts | None; source dimensions |
+| [Wedged twin-tenon bench](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/furniture/wedged_tenon_bench.py) | Arched slab feet with two through-tenons per foot and two flush wedges per tenon | None |
+| [Double-sawhorse workbench](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/sawhorse/doublesawhorseworkbench.py) | Furniture; through/stopped tenons; cross-lapped stretcher and tool tray | None; source dimensions |
+| [Coffee table](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/furniture/coffee_table.py) | Furniture; several joints meeting shared legs; tusked stretchers and decorative cuts | None; source dimensions |
 | [Japanese joinery coffee table](../patterns/structures/japanese_coffee_table.py) | Furniture; ten kinds of Japanese joint on shared timbers: spliced legs and plates, keyed miters, nuki ends, cross laps, keyed sliding dovetails, tongue and groove; [the prompts it was written from](../patterns/structures/japanese_coffee_table.md) | None; source dimensions |
-| [Dovetailed sawhorse](../patterns/structures/dovetailed_sawhorse.py) | Non-square construction; splayed legs; tapered dovetails; router templates | Sizing and angles: height, timber dimensions, leg spacing and splay; separate template-tool controls |
+| [Dovetailed sawhorse](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/sawhorse/dovetailed_sawhorse.py) | Non-square construction; splayed legs; tapered dovetails; router templates | Sizing and angles: height, timber dimensions, leg spacing and splay; separate template-tool controls |
 | [Wood character](../patterns/structures/ki_kanji.py) | Small sculpture; diagonal members; splined and pegged joints; curved profiles | None; source dimensions |
-| [Cross-lapped post](../patterns/structures/multi_cross_lap_post.py) | Three boards at 60-degree plan intervals; round stock; multi-member joinery | None; source dimensions and count |
-| [Oscar's shed](../patterns/structures/oscarshed.py) | Small standard timber-frame building; **single-pitch rafters** housed in unequal-height plates | None; source dimensions and counts |
-| [12x16 timber frame shed](../patterns/structures/12x16_shed.py) | Medium standard frame, after Jack Sobon's 12x16 shed; floor joists; angled braces; two doorways; **paired rafters joined at the peak** with collars; shop drawings by hand | Structural counts: joists, rafter pairs, intermediate posts; sizing: footprint |
-| [120-square-foot tiny house](../patterns/structures/tinyhouse120.py) | Medium standard frame; king posts and ridge beam; **ridge-supported rafters** with eave extensions | None; source dimensions and counts |
-| [Multiple frames: pavilion yard](../patterns/structures/multiple_frames.py) | Multiple frames in one file; roofed timber pavilion; simple building models as context | Shared model spacing/height; independent pavilion member sizes, roof rise and rafter count |
+| [Oscar's shed](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/shed/oscarshed.py) | Small standard timber-frame building; **single-pitch rafters** housed in unequal-height plates | None; source dimensions and counts |
+| [12x16 timber frame shed](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/shed/12x16_shed.py) | Medium standard frame, after Jack Sobon's 12x16 shed; floor joists; angled braces; two doorways; **paired rafters joined at the peak** with collars; shop drawings by hand | Structural counts: joists, rafter pairs, intermediate posts; sizing: footprint |
+| [120-square-foot tiny house](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/shed/tinyhouse120.py) | Medium standard frame; king posts and ridge beam; **ridge-supported rafters** with eave extensions | None; source dimensions and counts |
+| [Multiple frames: pavilion yard](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/other/multiple_frames.py) | Multiple frames in one file; roofed timber pavilion; simple building models as context | Shared model spacing/height; independent pavilion member sizes, roof rise and rafter count |
+| [Cat corner cot](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/other/cat_corner_cot.py) | Multiple frames; non-rectangular supporting context; stepped members and sloping roof | |
+| [N-legged stool](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/furniture/n_legged_stool.py) | Radial furniture; splayed round legs; Kiwari leg count, dimensions and angles | |
+| [Six-piece Luban lock](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/actually_kumiki/luban_lock_1.py) | Diamond cross-sections and cyclic housings | |
+| [Three-piece Luban lock](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/actually_kumiki/luban_lock_2.py) | Custom cuts; rotation followed by translation during disassembly | |
+| [Gordian knot](https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/actually_kumiki/gordian_knot.py) | Cell-based CSG cutouts and interlocking pieces | |
 
 Development fixtures live together in `hidden_structures/`, outside the published
 pattern catalog. They are useful for specific mechanisms rather than as starting designs:
 
 | Development example | Concepts |
 |---|---|
-| [Assembly preview](../hidden_structures/assembly_preview_demo.py) | An assembly plan: stages, a rigid unit, peg removal |
 | [Cabriole table and STL placement](../hidden_structures/cabriole_table.py) | Four imported cabriole legs; a placeholder for interactive STL alignment |
-| [Drawing fixture](../hidden_structures/my_cute_frame_drawing_test.py) | Rough stock, reference features, matching pieces, generated drawings |
-| [Cat corner cot](../hidden_structures/cat_corner_cot.py) | Multiple frames; non-rectangular supporting context; stepped members and sloping roof |
-| [N-legged stool](../hidden_structures/development/n_legged_stool.py) | Radial furniture; splayed round legs; Kiwari leg count, dimensions and angles |
-| [Simultaneous assembly](../hidden_structures/development/simple_simultaneous_assembly.py) | Reciprocal polygon; Kiwari member count, cross-section and radius |
-| [Six-piece Luban lock](../hidden_structures/actually_kumiki/luban_lock_1.py) | Diamond cross-sections and cyclic housings |
-| [Three-piece Luban lock](../hidden_structures/actually_kumiki/luban_lock_2.py) | Custom cuts; rotation followed by translation during disassembly |
-| [Gordian knot](../hidden_structures/actually_kumiki/gordian_knot.py) | Cell-based CSG cutouts and interlocking pieces |
+| [Cross-lapped post](../hidden_structures/multi_cross_lap_post.py) | Three boards at 60-degree plan intervals; round stock; multi-member joinery |
 
 The hidden collection also contains relief-algorithm patterns in
 `hidden_structures/development/relief_example_patterns.py`.
