@@ -65,3 +65,22 @@ def test_scene_shares_model_parameters_and_keeps_pavilion_parameters_separate():
     assert all(frame.kiwari is not None and frame.kiwari.origin is MODELS for frame in models)
     structure = pavilion()
     assert structure.kiwari is not None and structure.kiwari.origin is not MODELS
+
+
+def test_poffenberger_barn_keeps_the_habs_drawings_dimensions():
+    from kumiki import feet, inches
+    from patterns.structures.poffenberger_bank_barn import poffenberger_bank_barn
+
+    frame = poffenberger_bank_barn()
+    timbers = {cut.timber.ticket.path: cut.timber for cut in frame.cut_timbers}
+    # Bent centerlines on sheet 3, from the west corner post's center.
+    bents = [float(timbers[f"tie beam {i}"].get_bottom_position_global()[0]) for i in range(1, 6)]
+    spacing = [b - a for a, b in zip(bents, bents[1:])]
+    expected = [feet(19) + inches(49, 8), feet(19) + inches(95, 8), feet(16) + inches(9), feet(23) + inches(37, 8)]
+    assert spacing == pytest.approx([float(e) for e in expected])
+    # Top of plate 15'-1 1/8" above the upper floor, the top of the sills (sheet 1).
+    plate = timbers["plate S west"]
+    plate_top = float(plate.get_bottom_position_global()[2]) + float(plate.size[1]) / 2
+    sill_top = float(inches(31, 4))
+    assert plate_top - sill_top == pytest.approx(float(feet(15) + inches(9, 8)))
+    assert sum(path.startswith("rafter") for path in timbers) == 74

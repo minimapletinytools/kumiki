@@ -9715,6 +9715,28 @@
       },
       "warnings": []
     },
+    "patterns/structures/poffenberger_bank_barn.py": {
+      "chosen_frame_kind": "function",
+      "chosen_frame_name": "poffenberger_bank_barn",
+      "frames": [
+        {
+          "kind": "function",
+          "lineno": 123,
+          "name": "poffenberger_bank_barn"
+        }
+      ],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structures_poffenberger_bank_barn",
+      "multiple_frames": false,
+      "patternbook": null,
+      "relative_path": "structures/poffenberger_bank_barn.py",
+      "sha256": "859f68f40c5677b4876662b9cbdaa2ddf7caff31a686c53a309e61364e40e279",
+      "title": {
+        "en": "Poffenberger bank barn (HABS)",
+        "ja": "\u30dd\u30c3\u30d5\u30a7\u30f3\u30d0\u30fc\u30ac\u30fc\u8fb2\u5834\u306e\u30d0\u30f3\u30af\u30d0\u30fc\u30f3\uff08HABS\uff09"
+      },
+      "warnings": []
+    },
     "patterns/structures/tinyhouse120.py": {
       "chosen_frame_kind": "function",
       "chosen_frame_name": "example",

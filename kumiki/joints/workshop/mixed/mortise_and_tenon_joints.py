@@ -891,13 +891,14 @@ def cut_mortise_and_tenon_joint(
 
     if bore_mortise_perpendicular_to_face:
         assert mortise_depth is not None
+        # The shoulder plane's normal points out of the mortise face, toward the tenon timber.
         tenon_freedom = AssemblyFreedom.combine(
             tenon_freedom,
-            AssemblyFreedom.translation(-mortise_face_normal, freed_after=mortise_depth),
+            AssemblyFreedom.translation(mortise_face_normal, freed_after=mortise_depth),
         )
         mortise_freedom = AssemblyFreedom.combine(
             mortise_freedom,
-            AssemblyFreedom.translation(mortise_face_normal, freed_after=mortise_depth),
+            AssemblyFreedom.translation(-mortise_face_normal, freed_after=mortise_depth),
         )
 
     tenon_cut_timber = replace(
