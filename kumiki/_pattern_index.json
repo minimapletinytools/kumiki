@@ -4469,7 +4469,7 @@
         ]
       },
       "relative_path": "corner/practice_simplified_rice_dumping_joint_patterns.py",
-      "sha256": "6c0279bfd2e95542fc3a5173f191932254cb0d7447af4ac3ac33794649a88730",
+      "sha256": "2ee6461be333d6971292da718c159e21b08b4987f090c2aed71de1d176c42ab8",
       "title": {
         "en": "Simplified rice dumpling joint (practice)",
         "ja": "\u7cbd\u89d2\u69ab\uff08\u7c21\u6613\u7df4\u7fd2\u7248\uff09"
@@ -9993,7 +9993,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T18:16:43.553426+00:00",
+  "generated_at": "2026-12-25T19:58:16.308473+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

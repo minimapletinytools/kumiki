@@ -5,7 +5,7 @@ methods:
   - cut_basic_practice_simplified_rice_dumping_joint
 pages: [rice-dumpling]
 names:
-  zh: [{romanized: Zongjiao sun, native: 粽角榫}]
+  zh: [{romanized: Zongjiao sun, native: 粽角榫}, {romanized: San peng jian, native: 三碰肩}]
   en: [Rice dumpling joint, three-way miter]
 tags: [chinese]
 common_usages: []
@@ -24,6 +24,12 @@ related: []
 ## Use
 
 The three-way mitered corner of Chinese furniture: the top corner of a table or cabinet, showing a miter on all three faces. This is a simplified version for practice.
+
+## Notes: kumiki
+
+- By default both tenons run through (透榫), as on a cabinet or shelf: the post's long tenon shows on the top face and the rail tenon on the other rail's outside face.
+- `timber_1_tenon_length` can stop the long tenon below the top (闷榫), as on a table. `timber_2_tenon_length` can hide the rail tenon as well.
+- Not cut: the leg's point set a little below the rails (托肩), rails grooved for a panel, and the double-tenon form.
 
 ---
 

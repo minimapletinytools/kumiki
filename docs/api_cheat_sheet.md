@@ -113,7 +113,7 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 
 | Basic joint signature | When to use |
 |---|---|
-| `cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArrangement) -> Joint` | Stock-sized practice version of the rice dumpling joint. For explicit dimensions, use `cut_practice_simplified_rice_dumping_joint` (alias `cut_简化粽角榫`). Join the tenoned rail (2) to the receiving rail (3), then insert the post. [Joint preview](assets/zongjiao-joint.png) |
+| `cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArrangement) -> Joint` | Stock-sized practice version of the rice dumpling joint. For explicit dimensions, use `cut_practice_simplified_rice_dumping_joint` (alias `cut_简化粽角榫`). Join the tenoned rail (2) to the receiving rail (3), then insert the post. Its two tenon length arguments can hide the tenons: [the three forms](assets/rice-dumpling-joint-forms.png). [Joint preview](assets/zongjiao-joint.png) |
 | `cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(arrangement: ButtJointTimberArrangement) -> Joint` | Mortise and tenon with a mitered shoulder on the show face (格肩榫), for flush square stock. `front_face_on_butt_timber` names the show face. [Joint preview](assets/mitered-shoulder-joint.png) |
 | `cut_basic_plain_miter_joint(arrangement: CornerJointTimberArrangement) -> Joint` |Mitered frame corners. |
 | `cut_basic_plain_miter_joint_on_face_aligned_timbers(arrangement: CornerJointTimberArrangement) -> Joint` | |
