@@ -12,6 +12,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers` (格肩榫 /
+  gejian sun): a tenon under a mitered shoulder on the show face, pointed or cut short.
+- `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`: places a tenon by its distance from the
+  arrangement's front and top faces.
 - The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
   for the table form with a hidden long tenon and the form with no tenon showing.
 - `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be

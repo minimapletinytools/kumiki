@@ -1108,6 +1108,40 @@ def locate_tenon_origin_on_shoulder(
     )
 
 
+def absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement(
+    arrangement: ButtJointTimberArrangement,
+    distance_from_front_face: Optional[Numeric] = None,
+    distance_from_top_face: Optional[Numeric] = None,
+) -> V2:
+    """Return the `tenon_position` that puts the tenon's center at these distances from the arrangement's faces.
+
+    Args:
+        arrangement: Names the faces with front_face_on_butt_timber and top_face_on_butt_timber.
+        distance_from_front_face: From the front face into the butt timber, to the tenon's center.
+            If None, the tenon is centered between the front and back faces.
+        distance_from_top_face: The same, from the top face.
+
+    Returns:
+        The tenon's offset from the butt timber's centerline, along the timber's local X and Y.
+    """
+    timber = arrangement.butt_timber
+    front, top = arrangement.front_face_on_butt_timber, arrangement.top_face_on_butt_timber
+    assert front is None or top is None or are_vectors_perpendicular(
+        timber.get_face_direction_global(front), timber.get_face_direction_global(top)
+    ), "front_face_on_butt_timber and top_face_on_butt_timber must be perpendicular"
+    position = [scalar(0), scalar(0)]
+    for name, face, distance in (("front", front, distance_from_front_face), ("top", top, distance_from_top_face)):
+        if distance is None:
+            continue
+        assert face is not None, f"distance_from_{name}_face needs {name}_face_on_butt_timber on the arrangement"
+        axis = timber.get_size_index_in_long_face_normal_axis(face)
+        positive_face = TimberLongFace.RIGHT if axis == 0 else TimberLongFace.FRONT
+        center_plane = locate_into_face(distance, face, timber)
+        position[axis] = timber.size[axis] / 2 - mark_distance_from_face_in_normal_direction(
+            center_plane, timber, positive_face).distance
+    return create_v2(*position)
+
+
 def compute_peg_positions(
     arrangement: ButtJointTimberArrangement,
     shoulder_plane: Plane,
