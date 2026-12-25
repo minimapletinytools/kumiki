@@ -25,7 +25,7 @@ def _frame(path: str, function: str):
 
 @pytest.mark.parametrize("path, function, stages", [
     ("patterns/structures/tinyhouse120.py", "example", 16),
-    ("patterns/structures/anarchists_workbench.py", "anarchists_workbench", 3),
+    ("patterns/structures/anarchists_workbench.py", "anarchists_workbench", 4),
     ("hidden_structures/assembly_preview_demo.py", "assembly_preview_demo", 4),
 ])
 def test_the_frames_plan_takes_it_apart(path, function, stages):

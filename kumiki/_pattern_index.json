@@ -9508,7 +9508,7 @@
       "frames": [
         {
           "kind": "function",
-          "lineno": 69,
+          "lineno": 114,
           "name": "anarchists_workbench"
         }
       ],
@@ -9517,7 +9517,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/anarchists_workbench.py",
-      "sha256": "9f4f078b4e8f1bd05e1d4185ae5e67c5709eb8d15c30f69b5abd21728c613621",
+      "sha256": "56bbb33d7de5870cecb82687d47de5662d7a3e1aa96eb03d16ef80d8af3c450c",
       "title": {
         "en": "The Anarchist's Workbench",
         "ja": "\u30a2\u30ca\u30ad\u30b9\u30c8\u306e\u4f5c\u696d\u53f0"
@@ -9826,7 +9826,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T20:05:38.198518+00:00",
+  "generated_at": "2026-12-25T20:11:01.570866+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }
