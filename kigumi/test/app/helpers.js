@@ -6,13 +6,15 @@
 const fs = require('fs');
 const path = require('path');
 
+const { design } = require('../designs');
+
 const REPO = path.resolve(__dirname, '..', '..', '..');
 const FRAME = path.join(REPO, 'patterns', 'structures', 'my_cute_frame.py');
-const PARAMETER_FRAME = path.join(REPO, 'patterns', 'structures', 'dovetailed_sawhorse.py');
+const PARAMETER_FRAME = design('sawhorse', 'dovetailed_sawhorse.py');
 // A frame with drawings, in rough stock: its views draw dotted perfect faces and centerlines.
-const DRAWING_FRAME = path.join(REPO, 'hidden_structures', 'my_cute_frame_drawing_test.py');
+const DRAWING_FRAME = path.join(REPO, 'tests', 'frames', 'my_cute_frame_drawing.py');
 // The sawhorse with generated drawings, which follow its parameters.
-const GENERATED_DRAWING_FRAME = path.join(REPO, 'hidden_structures', 'sawhorse_generated_drawings_test.py');
+const GENERATED_DRAWING_FRAME = path.join(REPO, 'tests', 'frames', 'sawhorse_generated_drawings.py');
 const ARTIFACTS = process.env.KIGUMI_TEST_ARTIFACTS || null;
 
 // The settings a scenario may change, as every scenario starts with them.

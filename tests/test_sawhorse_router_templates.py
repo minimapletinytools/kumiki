@@ -11,8 +11,9 @@ import pytest
 
 from kumiki import Kigumi, TimberFace
 from kumiki.csg.triangles import mesh_cutcsg
+from kumiki_designs import EXAMPLES as DESIGNS
 
-PATTERN = Path(__file__).resolve().parent.parent / "patterns" / "structures" / "dovetailed_sawhorse.py"
+PATTERN = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
 
 
 @pytest.fixture(scope="module")

@@ -29,7 +29,9 @@ OUT_DIR = ROOT / "website" / "public" / "models"
 sys.path.insert(0, str(ROOT))
 
 from kumiki.kigumi_at_home import RenderMode, _accessory_to_trimesh, _cut_timber_to_trimesh  # noqa: E402
-from patterns.structures import dovetailed_sawhorse, japanese_coffee_table  # noqa: E402
+from patterns.structures import japanese_coffee_table  # noqa: E402
+from kumiki_designs import EXAMPLES as DESIGNS  # noqa: E402
+from kumiki_designs.examples.sawhorse import dovetailed_sawhorse  # noqa: E402
 from patterns.mixed import mortise_and_tenon_joints_patterns  # noqa: E402
 from patterns.splice import rebated_oblique_and_dadoed_scarf_joint_patterns as kanawa  # noqa: E402
 from kumiki import (Frame, SingleDovetailSizeParameter, TimberFace, TimberLongFace, atan, create_v2, cut_dovetail_corner_joint,  # noqa: E402
@@ -39,9 +41,9 @@ from kumiki.timber import solve_frame_assembly  # noqa: E402
 
 
 def _load_frame(file_name: str, builder: str):
-    """A builder from a pattern file whose name isn't a module name (it starts with a digit)."""
+    """A builder from a kumiki-designs file whose name isn't a module name (it starts with a digit)."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location(Path(file_name).stem, ROOT / "patterns" / "structures" / file_name)
+    spec = importlib.util.spec_from_file_location(Path(file_name).stem, DESIGNS / file_name)
     if spec is None or spec.loader is None:
         raise ImportError(f"can't load {file_name}")
     module = importlib.util.module_from_spec(spec)
@@ -145,7 +147,7 @@ TURNED = {"keyedlap": 45.0}
 
 # (slug, builder, how it is exploded: None for assembled, else (spread scale, adjustment or None)).
 MODELS = [
-    ("shed", _load_frame("12x16_shed.py", "shed_12x16"), None),
+    ("shed", _load_frame("shed/12x16_shed.py", "shed_12x16"), None),
     ("coffeetable", japanese_coffee_table.japanese_coffee_table, None),
     ("sawhorse", dovetailed_sawhorse.dovetailed_sawhorse, None),
     ("dovetail", half_blind_dovetail_boards, (0.5, None)),
