@@ -12,6 +12,10 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers` (格肩榫 /
+  gejian sun): a tenon under a mitered shoulder on the show face, pointed or cut short.
+- `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`: places a tenon by its distance from the
+  arrangement's front and top faces.
 - `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
   turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
   to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
