@@ -14,12 +14,19 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - Glastonbury chair pattern (`patterns/structures/glastonbury_chair.py`): a 16th-century knockdown chair on round tusked
   tenons, which comes apart side, boards, side.
+- The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
+  for the table form with a hidden long tenon and the form with no tenon showing.
 - `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
   turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
   to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
   shows it: `mixed/tusked_mortise_and_tenon/round`.
+- `cut_practice_convex_polygon_extrusion_decoration`: cuts a convex polygon, drawn on any face, straight into a timber,
+  through it or to a `depth`. The polygon's origin is the timber's center seen on that face (the middle of the face),
+  not a corner. A pattern shows it: `decorative/convex_polygon_extrusion`.
 
 #### Changed
+- **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
+  either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
 - **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
   perpendicular. For the same dovetail, pass 90 degrees minus the old angle, so `degrees(10)` for `degrees(80)`. Angles
   over 45 degrees give a warning.

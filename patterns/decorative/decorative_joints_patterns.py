@@ -172,3 +172,20 @@ def rounded_end(k: Optional[Kiwari] = None) -> Joint:
                     transform=Transform.identity(), ticket=TimberTicket(path="timber"))
     return cut_practice_rounded_end_decoration(
         timber, TimberFace.RIGHT, TimberFace.TOP, k.length("radius"), k.length("distance"))
+
+
+CONVEX_POLYGON_EXTRUSION = kiwari(
+    across=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5), about="Width of the hexagon, corner to corner"),
+)
+
+
+@pattern("decorative/convex_polygon_extrusion", name={"en": "Convex polygon cutout", "ja": "凸多角形の刳り抜き"},
+         tags=["main"], kiwari=CONVEX_POLYGON_EXTRUSION)
+def example_convex_polygon_extrusion_decoration(k: Optional[Kiwari] = None) -> Joint:
+    """A single timber with a hexagonal window cut through its middle, drawn from the timber's center."""
+    k = CONVEX_POLYGON_EXTRUSION.resolve(k)
+    radius = k.length("across") / 2
+    hexagon = [create_v2(radius * cos(degrees(60 * i)), radius * sin(degrees(60 * i))) for i in range(6)]
+    timber = Timber(length=feet(3), size=create_v2(inches(4), inches(6)),
+                    transform=Transform.identity(), ticket=TimberTicket(path="timber"))
+    return cut_practice_convex_polygon_extrusion_decoration(timber, TimberFace.RIGHT, hexagon)

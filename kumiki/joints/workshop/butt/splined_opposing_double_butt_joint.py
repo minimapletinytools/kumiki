@@ -61,30 +61,17 @@ class StubbyMiniTenon:
 
 def cut_splined_opposing_double_butt_joint_on_face_aligned_timbers(
     arrangement: DoubleButtJointTimberArrangement,
-    # thickness is in the axis perpendicular to the joint plane
     slot_thickness: Numeric,
-    # depth is in the axis of the receiving timber, measured from the face of the butt timber that aligns with slot_facing_end_on_receiving_timber
     slot_depth: Numeric,
-    # length is in the axis parallel to the butt timbers
     spline_length: Numeric,
-    # REQUIRED: the slot faces this end of the receiving timber
     slot_facing_end_on_receiving_timber: TimberEnd,
-    # the spline has this much extra depth beyond the slot depth; defaults to 1/4 of slot_depth
     spline_extra_depth=None,
-    # the slot extends this much beyond the spline on each end for clearance
     slot_symmetric_extra_length=mm(3),
-    # inset the shoulder plane on both sides by this amount, flush with faces of receiving timber if 0
     shoulder_symmetric_inset=scalar(0),
-    # offset the slot by this much, measured relative to receiving timber centerline in the axis perpendicular to the joint plane
     slot_lateral_offset=scalar(0),
-    # optional peg setup; pegs will be drilled through each butt timber and the spline
     peg_parameters: Optional[SimplePegParameters] = None,
-
-    # stubby mini tenons on butt_timber_1, each in a mortise in the receiving timber
     timber1_stubby_mini_tenons: Optional[List[StubbyMiniTenon]] = None,
-    # those on butt_timber_2; None for timber1's, reflected across to line up with them
     timber2_stubby_mini_tenons: Optional[List[StubbyMiniTenon]] = None,
-
 ) -> Joint:
     """
     Creates a splined opposing double butt joint.
@@ -99,9 +86,29 @@ def cut_splined_opposing_double_butt_joint_on_face_aligned_timbers(
     Args:
         arrangement: Double butt joint arrangement with butt_timber_1, butt_timber_2,
             receiving_timber, butt_timber_1_end, butt_timber_2_end.
+        slot_thickness: Thickness of the slot and spline, perpendicular to the joint plane: the plane that
+            the three timbers' centerlines lie in.
+        slot_depth: Depth of the slot in the butt timbers, along the receiving timber, from the butt
+            timbers' face toward slot_facing_end_on_receiving_timber.
+        spline_length: Length of the spline, along the butt timbers.
+        slot_facing_end_on_receiving_timber: The end of the receiving timber that the slot opens toward.
+        spline_extra_depth: How far the spline, and the slot in the receiving timber, reach past the butt
+            timbers' face. If None, a quarter of slot_depth.
+        slot_symmetric_extra_length: Clearance between the slot and each end of the spline.
+        shoulder_symmetric_inset: Depth that each butt timber is housed into the receiving timber. If 0,
+            the shoulders are flush with its faces.
+        slot_lateral_offset: Offset of the slot from the butt timbers' centerlines, perpendicular to the
+            joint plane, + is along the cross product of butt_timber_1's and the receiving timber's length
+            directions.
+        peg_parameters: Pegs through each butt timber and the spline (optional). The joint ignores
+            stickout_length: each peg sticks out by half its depth.
+        timber1_stubby_mini_tenons: Short tenons on butt_timber_1, each in a mortise in the receiving
+            timber (optional).
+        timber2_stubby_mini_tenons: The same for butt_timber_2. If None, butt_timber_1's tenons are
+            reflected across to line up with them.
 
     Returns:
-        Joint containing all three cut timbers.
+        Joint containing all three cut timbers, the spline and any pegs.
 
     Raises:
         AssertionError: If the arrangement fails the cardinal-and-opposing-butts check.
