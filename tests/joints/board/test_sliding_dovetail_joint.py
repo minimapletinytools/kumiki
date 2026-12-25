@@ -1,5 +1,6 @@
 """Tests for the sliding dovetail joint with locking keys."""
 
+import warnings
 from dataclasses import replace
 
 import pytest
@@ -7,9 +8,10 @@ import pytest
 from kumiki.example_shavings import create_canonical_example_board_butt_joint_boards_end_to_face
 from kumiki.joints.workshop.board import (
     SlidingDovetailKeyParameters,
+    cut_practice_sliding_dovetail_joint_on_orthogonal_boards,
     cut_practice_sliding_dovetail_joint_with_locking_keys,
 )
-from kumiki.rule import create_v3, degrees, inches, safe_equality_test
+from kumiki.rule import create_v3, degrees, inches, safe_equality_test, tan
 from kumiki.timber import CutTimber, TimberFace
 
 
@@ -29,7 +31,7 @@ def _key(**changes):
 
 def _cut(keys, arrangement=None):
     return cut_practice_sliding_dovetail_joint_with_locking_keys(
-        arrangement or _arrangement(), inches(1, 4), inches(1, 2), degrees(80), keys)
+        arrangement or _arrangement(), inches(1, 4), inches(1, 2), degrees(10), keys)
 
 
 def _contains(joint, timber):
@@ -37,6 +39,35 @@ def _contains(joint, timber):
     csg = CutTimber(timber, cuts=[joint.cuttings[timber.ticket.path]]).render_timber_with_cuts_csg_local()
     return lambda x, y, z: csg.contains_point(
         timber.transform.global_to_local(create_v3(inches(x, 8), inches(y, 8), inches(z, 8))))
+
+
+@pytest.mark.parametrize("angle", [0, 10, 30, 45])
+def test_dovetail_angle_leans_each_side_out_from_perpendicular(angle):
+    arrangement = _arrangement()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        joint = cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
+            arrangement, inches(1, 4), inches(1, 2), degrees(angle))
+    in_butt = _contains(joint, arrangement.butt_timber)
+    # In eighths of an inch, the dovetail is 4 wide at the shoulder (y = 4) and 2 deep.
+    for depth in (0.1, 1, 1.9):
+        edge = 2 + depth * tan(degrees(angle))
+        for side in (-1, 1):
+            assert in_butt(side * (edge - 0.02), 4 - depth, 0)
+            assert not in_butt(side * (edge + 0.02), 4 - depth, 0)
+
+
+@pytest.mark.parametrize("angle", [-1, 90])
+def test_dovetail_angle_out_of_range(angle):
+    with pytest.raises(ValueError, match="dovetail_angle"):
+        cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
+            _arrangement(), inches(1, 4), inches(1, 2), degrees(angle))
+
+
+def test_wide_dovetail_angle_warns():
+    with pytest.warns(UserWarning, match="0 is perpendicular"):
+        cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
+            _arrangement(), inches(1, 4), inches(1, 2), degrees(80))
 
 
 def test_keys_and_their_housings():

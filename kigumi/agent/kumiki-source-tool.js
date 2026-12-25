@@ -1,7 +1,7 @@
 /**
  * The kumiki_source tool: list, read and search kumiki's docs, the kumiki library the project's Python
- * imports (in its .venv, or the checkout an editable install points at) and kumiki's example frames,
- * read-only. For agents that can't read those folders themselves, such as MCP clients without file access.
+ * imports (in its .venv, or the checkout an editable install points at), kumiki's example frames and
+ * kumiki-designs' designs, read-only. For agents that can't read those folders themselves, such as MCP clients without file access.
  */
 
 const path = require('path');
@@ -14,19 +14,24 @@ const { KIGUMI_SKILLS, listDocs, listSkills } = require('./kumiki-docs');
 const MAX_LISTED = 500;
 const MAX_MATCHES = 100;
 const NOT_FOUND = 'kumiki isn\'t found yet: open a project whose .venv has kumiki.';
+const NO_DESIGNS = 'kumiki-designs (more example designs) isn\'t installed in this project. Kigumi > Initialize Project '
+    + 'installs it, as does `pip install kumiki-designs` in the project\'s .venv. Until then, start from examples/.';
+// How the docs name a design: kumiki_designs/examples/shed/oscarshed.py, or its GitHub link.
+const DESIGNS_PATH = /^(.*\/)?kumiki_designs\/examples(\/|$)/;
 
 const text = (value) => [{ type: 'text', text: value }];
 
 /**
  * The tool over `docs()`, kumiki's docs folder, `source()`, its package folder, `examples()`, its
- * example frames' folder (each null until found), and `skills()`, Kigumi's own skills' folder.
+ * example frames' folder (each null until found), `designs()`, the folder of kumiki-designs' designs
+ * (null when it isn't installed), and `skills()`, Kigumi's own skills' folder.
  * `looked()` resolves once kumiki has been looked for; the tool waits for it.
- * Paths are docs/..., kumiki/..., examples/... and kigumi-skills/...
+ * Paths are docs/..., kumiki/..., examples/..., designs/... and kigumi-skills/...
  */
-function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, examples, skills = () => KIGUMI_SKILLS }) {
+function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, examples, designs = () => null, skills = () => KIGUMI_SKILLS }) {
     function roots() {
         const real = (folder) => (folder && fs.existsSync(folder) ? fs.realpathSync(folder) : null);
-        const [docsFolder, kumiki, frames, own] = [real(docs()), real(source()), real(examples()), real(skills())];
+        const [docsFolder, kumiki, frames, more, own] = [real(docs()), real(source()), real(examples()), real(designs()), real(skills())];
         if (!docsFolder && !kumiki) throw new Error(NOT_FOUND);
         const root = (name, folder, kind) => ({ name, folder, kind, files: createProjectFiles({ root: () => folder }),
             // An installed kumiki keeps its docs and examples inside it: they're listed in their own sections only.
@@ -36,15 +41,19 @@ function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, 
             ...(docsFolder ? [root('docs', docsFolder, '*.md')] : []),
             ...(kumiki ? [root('kumiki', kumiki, '*.py')] : []),
             ...(frames ? [root('examples', frames, '*.py')] : []),
+            ...(more ? [root('designs', more, '*.py')] : []),
             ...(own ? [root('kigumi-skills', own, '*.md')] : []),
         ];
     }
 
-    /** The root and the path inside it that `wanted` names: docs/..., kumiki/x.py, examples/..., a doc's name, or a module. */
+    /**
+     * The root and the path inside it that `wanted` names: docs/..., kumiki/x.py, examples/..., designs/...
+     * (or kumiki_designs/examples/...), a doc's name, or a module.
+     */
     function locate(wanted) {
         const all = roots();
         const named = (name) => all.find((one) => one.name === name);
-        let name = String(wanted || '').trim().replace(/^\.\//, '').replace(/\/+$/, '');
+        let name = String(wanted || '').trim().replace(/^\.\//, '').replace(DESIGNS_PATH, 'designs/').replace(/\/+$/, '');
         if (/^kumiki(\.\w+)+$/.test(name) && named('kumiki')) {
             // A package is its folder, listed; a module its file.
             const parts = name.split('.').slice(1).join('/');
@@ -53,6 +62,7 @@ function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, 
         const [head, ...rest] = name.split('/');
         const root = named(head);
         if (!root && (head === 'kumiki' || /^kumiki\./.test(head))) throw new Error(NOT_FOUND);
+        if (!root && head === 'designs') throw new Error(NO_DESIGNS);
         // A doc by its name alone, with or without .md: api_cheat_sheet.
         if (root && root.name === 'docs' && rest.length === 1 && !rest[0].endsWith('.md')) return { root, inner: `${rest[0]}.md` };
         if (root) return { root, inner: rest.join('/') };
@@ -100,7 +110,9 @@ function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, 
                 lines.push(`${shown(root, relative)} (${count} lines)`);
             }
         }
-        if (!lines.length) return `Nothing under ${folder || 'docs/, kumiki/ or examples/'}.`;
+        if (!lines.length) return `Nothing under ${folder || 'docs/, kumiki/, examples/ or designs/'}.`;
+        const has = (name) => targets.some(({ root }) => root.name === name);
+        if (!folder && has('kumiki') && !has('designs')) lines.push(`designs/: ${NO_DESIGNS}`);
         return lines.join('\n') + (lines.length >= MAX_LISTED ? `\n(first ${MAX_LISTED} only)` : '');
     }
 
@@ -108,14 +120,16 @@ function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, 
         name: 'kumiki_source',
         description: 'Read kumiki\'s docs, its library source and its example frames, as installed for this project (read-only). '
             + 'With no arguments, lists them: docs/... (read docs/agent_usage_instructions.md and docs/api_cheat_sheet.md '
-            + 'before writing a frame), kumiki/... the library, examples/... the example frames, and the skills '
+            + 'before writing a frame), kumiki/... the library, examples/... the example frames, designs/... more example '
+            + 'designs by kind (sheds, furniture, sawhorses; the kumiki-designs package, which the docs name as '
+            + 'kumiki_designs/examples/...), and the skills '
             + '(docs/skills/<name>/SKILL.md, kigumi-skills/<name>/SKILL.md): each is the steps for one kind of task, to read and '
             + 'follow when its description fits. With a path (docs/concepts.md, '
             + 'kumiki/construction.py, a module like kumiki.construction, examples/structures/..., or a folder), reads the file '
             + 'with line numbers, a page at a time, or lists the folder. With search, finds a regular expression in them. '
             + 'For one name\'s signature and docstring, kumiki_api is quicker.',
         shape: {
-            path: z.string().optional().describe('A file or folder: docs/..., kumiki/..., examples/..., or a module, e.g. kumiki.construction.'),
+            path: z.string().optional().describe('A file or folder: docs/..., kumiki/..., examples/..., designs/..., or a module, e.g. kumiki.construction.'),
             offset: z.number().int().min(1).optional().describe('Reading a file: the first line to read (1-based).'),
             limit: z.number().int().min(1).optional().describe('Reading a file: how many lines.'),
             search: z.string().optional().describe('A JavaScript regular expression to find, e.g. "def cut_.*scarf"; under path if given.'),

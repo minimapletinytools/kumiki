@@ -1,4 +1,4 @@
-# Last checked on kumiki 0.9.8
+# Last checked on kumiki 0.9.22
 """
 Mortise and Tenon Joints Patterns
 """
@@ -663,6 +663,38 @@ def tusked_front(k: Optional[Kiwari] = None) -> Joint:
 @pattern("mixed/tusked_mortise_and_tenon/top_entry", name={"en": "From the top", "ja": "上から差す"}, kiwari=TUSKED)
 def tusked_top(k: Optional[Kiwari] = None) -> Joint:
     return _tusked(TUSKED.resolve(k), TuskEntryFace.Top)
+
+
+ROUND_TUSKED = kiwari(
+    diameter=kiwari.length(inches(9, 8), minimum=inches(1, 2), maximum=inches(5, 4)),
+    stickout=kiwari.length(inches(2), minimum=inches(1)),
+    board_angle=kiwari.angle(degrees(45), minimum=degrees(0), maximum=degrees(90)),
+    rail_turn=kiwari.angle(degrees(10), minimum=degrees(0), maximum=degrees(90)),
+)
+
+
+@pattern("mixed/tusked_mortise_and_tenon/round", name={"en": "Round, through a slanted board", "ja": "丸枘、斜めの板を貫く"},
+         kiwari=ROUND_TUSKED)
+def round_tusked(k: Optional[Kiwari] = None) -> Joint:
+    """Cut a round tusked tenon on a 1-1/4" x 2-3/4" rail through a 1" x 3" board slanted across it."""
+    k = ROUND_TUSKED.resolve(k)
+    board_angle, rail_turn = k.angle("board_angle"), k.angle("rail_turn")
+    board = create_timber(
+        bottom_position=create_v3(inches(4), inches(-8) * cos(board_angle), inches(-8) * sin(board_angle)),
+        length=inches(16), size=create_v2(inches(1), inches(3)),
+        length_direction=create_v3(0, cos(board_angle), sin(board_angle)), width_direction=create_v3(1, 0, 0),
+        ticket="board")
+    rail = create_timber(
+        bottom_position=create_v3(inches(-8), 0, 0), length=inches(16), size=create_v2(inches(5, 4), inches(11, 4)),
+        length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, cos(rail_turn), sin(rail_turn)),
+        ticket="rail")
+    return cut_practice_round_tusked_mortise_and_tenon_joint(
+        ButtJointTimberArrangement(butt_timber=rail, receiving_timber=board, butt_timber_end=TimberEnd.TOP,
+                                   front_face_on_butt_timber=TimberLongFace.FRONT),
+        diameter=k.length("diameter"), tenon_length_past_opposite_shoulder=k.length("stickout"),
+        tusk_parameters=TuskParameters(tusk_thickness=k.length("diameter") * scalar(4, 9),
+                                       tusk_small_width=inches(1, 2), tusk_angle=degrees(15)),
+    )
 
 
 EDGE_TENON = kiwari(

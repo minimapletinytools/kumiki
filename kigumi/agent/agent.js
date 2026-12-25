@@ -11,8 +11,9 @@
  *   kumikiSource()  the kumiki library's folder, which the agent may read; or null
  *   kumikiLooked()  resolves once kumikiSource() is final for the open project
  *   kumikiExamples() kumiki's example frames' folder; or null
+ *   kumikiDesigns() the folder of kumiki-designs' designs; or null when it isn't installed
  *   kumikiDocs()    kumiki's docs folder (agent/kumiki-docs.js), which kumiki_source reads; or null
- *   systemPrompt    (kumikiSource, kumikiExamples) => string (agent/system-prompt.js)
+ *   systemPrompt    (kumikiSource, kumikiExamples, kumikiDesigns) => string (agent/system-prompt.js)
  */
 
 const { createKigumiTools } = require('./tools');
@@ -29,10 +30,10 @@ const { PLAN_MODE_NOTE } = require('./permissions');
 
 /** A host over the app's views. */
 function viewHost({ panels, run, files, workspaceFolders = () => [files.root()].filter(Boolean), kumikiApi = null,
-    kumikiSource = () => null, kumikiLooked = async () => {}, kumikiExamples = () => null, kumikiDocs = () => null, systemPrompt = () => '', projects = null,
+    kumikiSource = () => null, kumikiLooked = async () => {}, kumikiExamples = () => null, kumikiDesigns = () => null, kumikiDocs = () => null, systemPrompt = () => '', projects = null,
     sharing = false }) {
     return { files, frames: viewFrames({ panels, run, files }), view: { panels, run, workspaceFolders, resolve: (file) => files.resolve(file) },
-        kumikiApi, kumikiSource, kumikiLooked, kumikiExamples, kumikiDocs, systemPrompt, projects,
+        kumikiApi, kumikiSource, kumikiLooked, kumikiExamples, kumikiDesigns, kumikiDocs, systemPrompt, projects,
         shared: sharing ? createSharedTools({ run, root: () => files.root() }) : [] };
 }
 
@@ -49,7 +50,8 @@ function sharedTools(host) {
         ...(host.view && host.frames.measure ? [measureTool(host.frames)] : []),
         // Both read the project's kumiki: its names, and its docs and files.
         ...(host.kumikiApi ? [kumikiApiTool(host.kumikiApi), kumikiSourceTool({ docs: host.kumikiDocs || (() => null),
-            source: host.kumikiSource || (() => null), looked: host.kumikiLooked, examples: host.kumikiExamples || (() => null) })] : []),
+            source: host.kumikiSource || (() => null), looked: host.kumikiLooked, examples: host.kumikiExamples || (() => null),
+            designs: host.kumikiDesigns || (() => null) })] : []),
     ];
 }
 
@@ -87,7 +89,7 @@ function agentTools(host, { checkpoints, onTodos = () => {}, onPictures = () => 
 
 /** The built-in agent's system prompt. */
 function instructions(host, { planMode = false } = {}) {
-    const prompt = host.systemPrompt(host.kumikiSource(), host.kumikiExamples());
+    const prompt = host.systemPrompt(host.kumikiSource(), host.kumikiExamples(), host.kumikiDesigns ? host.kumikiDesigns() : null);
     return planMode ? `${prompt}\n\n${PLAN_MODE_NOTE}` : prompt;
 }
 

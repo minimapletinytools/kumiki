@@ -36,7 +36,9 @@ def finger_slots(shoulder_global: V3, front_global: V3, along_global: V3, width:
     Thickness spans the third axis, centered on the shoulder point.
     """
     if finger_width is None:
-        count = 5 if finger_count is None else finger_count
+        if finger_count is None:
+            raise ValueError("Set either finger_count or finger_width")
+        count = finger_count
         if isinstance(count, bool) or not isinstance(count, int) or count < 2:
             raise ValueError("finger_count must be an integer of at least 2")
         pitch = width / count
