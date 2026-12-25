@@ -100,7 +100,7 @@ def _side_board(name: str, start: V2, end: V2, x: Numeric, start_overhang: Numer
 
 
 def _arm(name: str, front_hole: V2, back_hole: V2, x: Numeric) -> tuple:
-    """Return an arm at lateral center `x` and the joint that cuts its outline.
+    """Return an arm at lateral center `x` and the joints that cut its outline.
 
     The arm is an 8"-deep board along the line from `front_hole` to `back_hole` ((y, z), world),
     rising at the front to a scroll above the hole line and tapering to 3" at the back.
@@ -120,12 +120,10 @@ def _arm(name: str, front_hole: V2, back_hole: V2, x: Numeric) -> tuple:
         width_direction=create_v3(1, 0, 0),
         ticket=TimberTicket(path=name, tags=("arm",)),
     )
-    # Outline points go to the arm's local (Z, Y): Z along it from the front end, Y across it.
-    up_sign = 1 if arm.get_height_direction_global().dot(create_v3(0, rise[0], rise[1])) > 0 else -1
-
-    def local(along_arm, up_from_edge):
-        return create_v2(along_arm, up_sign * (up_from_edge - arm_depth / 2))
-
+    # Draw the outline on the side face whose +y is up: +x runs along the arm toward its back end
+    # and the origin is the board's middle, so (along, up) maps to (along - length/2, up - depth/2).
+    rises_along_height = arm.get_height_direction_global().dot(create_v3(0, rise[0], rise[1])) > 0
+    face = TimberFace.LEFT if rises_along_height else TimberFace.RIGHT
     above = arm_depth + inches(1)
     wastes = [
         [(-inches(1), arm_outline_front[0][1]), (-inches(1), above), (arm_outline_front[1][0], above),
@@ -134,20 +132,8 @@ def _arm(name: str, front_hole: V2, back_hole: V2, x: Numeric) -> tuple:
         [arm_scroll_foot, (arm_scroll_foot[0], above), (length + inches(1), above),
          (length + inches(1), arm_back_height)],
     ]
-    profile_axes = Orientation.from_x_and_y(x_direction=create_v3(0, 0, 1), y_direction=create_v3(0, 1, 0))
-    pieces = []
-    for waste in wastes:
-        points = [local(a, u) for a, u in waste]
-        area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(points, points[1:] + points[:1]))
-        pieces.append(ConvexPolygonExtrusion(
-            points=points if area > 0 else points[::-1],
-            transform=Transform(position=create_v3(0, 0, 0), orientation=profile_axes),
-            start_distance=-board_thickness, end_distance=board_thickness,
-        ))
-    outline = Joint(
-        cuttings={name: Cutting(timber=arm, negative_csg=SolidUnion(children=pieces), label=CutCSGLabel("arm_outline"))},
-        ticket=JointTicket(joint_type="arm_outline"),
-    )
+    outline = [cut_practice_convex_polygon_extrusion_decoration(
+        arm, face, [create_v2(a - length / 2, u - arm_depth / 2) for a, u in waste]) for waste in wastes]
     return arm, outline
 
 
@@ -204,6 +190,16 @@ def _groove(rail: Timber, board: Timber, board_leaves: V3) -> Joint:
                                     for key, cutting in joint.cuttings.items()})
 
 
+def _cut_floor_custom_joint(leg: Timber) -> Joint:
+    """Return the joint that cuts `leg`'s foot level with the floor (world Z = 0)."""
+    floor = HalfSpace(normal=create_v3(0, 0, -1), offset=0)
+    return Joint(
+        cuttings={leg.ticket.path: Cutting(timber=leg, negative_csg=adopt_csg(None, leg.transform, floor),
+                                           label=CutCSGLabel("floor_cut"))},
+        ticket=JointTicket(joint_type="floor_cut"),
+    )
+
+
 @frame
 def glastonbury_chair(k: Optional[Kiwari] = None) -> Frame:
     """Build the chair: two side frames of five boards, four tusked cross rails, a seat board and a back board."""
@@ -247,7 +243,7 @@ def glastonbury_chair(k: Optional[Kiwari] = None) -> Frame:
     bottom_back_rail = _rail("Bottom Back Rail", seat_back, seat_level_rail_size, back_normal, rail_half_length)
     front_seat_rail = _rail("Front Seat Rail", seat_front, seat_level_rail_size, create_v3(0, 1, 0), rail_half_length)
 
-    joints = [outline for _, outline in arms.values()]
+    joints = [cut for _, outline in arms.values() for cut in outline]
     for boards in sides.values():
         joints += _through_rail_joints(stretcher, [boards["back leg"], boards["front leg"]], -up)
         joints += _through_rail_joints(top_back_rail, [boards["back rail"], boards["arm"]], -up)
@@ -258,14 +254,8 @@ def glastonbury_chair(k: Optional[Kiwari] = None) -> Frame:
             front_seat_rail, [boards["seat rail"], boards["back leg"], boards["arm"]], -forward)
 
     # The legs' feet are cut level with the floor.
-    for boards in sides.values():
-        for leg in (boards["back leg"], boards["front leg"]):
-            floor = HalfSpace(normal=create_v3(0, 0, -1), offset=0)
-            joints.append(Joint(
-                cuttings={leg.ticket.path: Cutting(timber=leg, negative_csg=adopt_csg(None, leg.transform, floor),
-                                                   label=CutCSGLabel("floor_cut"))},
-                ticket=JointTicket(joint_type="floor_cut"),
-            ))
+    joints += [_cut_floor_custom_joint(leg) for boards in sides.values()
+               for leg in (boards["back leg"], boards["front leg"])]
 
     # The seat board spans the seat rails' grooves, between the front rail and the bottom rail of the back.
     seat_board_width = 2 * (layer[0] - board_thickness / 2 + groove_depth)
@@ -291,20 +281,17 @@ def glastonbury_chair(k: Optional[Kiwari] = None) -> Frame:
         width_direction=create_v3(1, 0, 0),
         ticket=TimberTicket(path="Back Board", tags=("board",)),
     )
-    # Its bottom corners are notched clear of the seat rails' back ends (board-local: X across, Z up).
-    notches = [RectangularPrism(
-        size=create_v2(back_board_notch[0], panel_thickness * 2),
-        transform=Transform(position=create_v3(sign * (back_board_width - back_board_notch[0]) / 2, 0, 0),
-                            orientation=Orientation.identity()),
-        start_distance=-back_board_notch[1], end_distance=back_board_notch[1],
-    ) for sign in (1, -1)]
-    back_notch_joint = Joint(
-        cuttings={"Back Board": Cutting(timber=back_board, negative_csg=SolidUnion(children=notches),
-                                        label=CutCSGLabel("seat_rail_notches"))},
-        ticket=JointTicket(joint_type="seat_rail_notches"),
-    )
-    joints.append(back_notch_joint)
-    notched_back_board = CutTimber.from_joints(back_board, [back_notch_joint])
+    # Its bottom corners are notched clear of the seat rails' back ends. Drawn on its FRONT face, +x runs up
+    # the board from its middle and +y across it toward its RIGHT face.
+    notch_x = (-back_board_height / 2 - back_board_notch[1], -back_board_height / 2 + back_board_notch[1])
+    back_notch_joints = []
+    for sign in (1, -1):
+        y_inner, y_outer = sign * (back_board_width / 2 - back_board_notch[0]), sign * back_board_width / 2
+        back_notch_joints.append(cut_practice_convex_polygon_extrusion_decoration(back_board, TimberFace.FRONT, [
+            create_v2(notch_x[0], y_inner), create_v2(notch_x[1], y_inner),
+            create_v2(notch_x[1], y_outer), create_v2(notch_x[0], y_outer)]))
+    joints += back_notch_joints
+    notched_back_board = CutTimber.from_joints(back_board, back_notch_joints)
 
     for side, sign in (("Right", 1), ("Left", -1)):
         leaving = create_v3(-sign, 0, 0)
