@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Fixed
+- `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
+  the tenon timber. It picked a face beside it, so a tenon entering square raised an error.
+
 ### kigumi
 
 #### Fixed
