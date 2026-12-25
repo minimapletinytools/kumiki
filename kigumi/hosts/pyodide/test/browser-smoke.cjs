@@ -359,17 +359,18 @@ app.whenReady().then(async () => {
         const listed = await tool('list_projects');
         check("the agent's list_projects names the open project", listed.includes('"open": "Shed"'), listed.replace(/\s+/g, ' ').slice(0, 120));
 
-        // A bigger frame from kumiki-designs' examples: the 120 sq ft tiny house.
+        // A bigger frame from kumiki-designs' examples: the 120 sq ft tiny house, in its shed folder.
         await js(`window.kigumiShell.send({ type: 'shell:command', command: 'browseExamples', args: [] })`);
-        const designsGroup = `${explorer}?.querySelector('.ks-row[data-key="library-frames:dep:kumiki-designs"]')`;
-        await wait(`${designsGroup} ? true : null`, 30000);
-        await js(`${designsGroup}.click(); true`);
+        for (const key of ['library-frames:dep:kumiki-designs', 'library-frame-folder:library-frames:dep:kumiki-designs:shed']) {
+            await wait(`${explorer}?.querySelector('.ks-row[data-key="${key}"]') ? true : null`, 30000);
+            await js(`${explorer}.querySelector('.ks-row[data-key="${key}"]').click(); true`);
+        }
         const houseRow = await wait(`(() => {
             const row = [...(${explorer}?.querySelectorAll('.ks-row') || [])].find((one) => (one.dataset.key || '').includes('tinyhouse120'));
             return row ? row.dataset.key : null;
         })()`, 30000);
         const examples = await js(`[...${explorer}.querySelectorAll('.ks-row')].map((one) => one.dataset.key || '').filter((key) => key.startsWith('frame-file:library:'))`);
-        check('Example Frames lists each of kumiki\'s examples once', examples.length > 0 && new Set(examples).size === examples.length
+        check('Example Frames lists each example in the open folder once', examples.length > 0 && new Set(examples).size === examples.length
             && new Set(examples.map((key) => key.split('/').pop())).size === examples.length, `${examples.length} rows`);
         const shipped = await js(`[...${explorer}.querySelectorAll('.ks-row')].find((one) => one.dataset.key === 'pattern-section:shipped-patterns')?.textContent || ''`);
         check('kumiki\'s own patterns are listed', /\((\d+)\)/.test(shipped) && Number(shipped.match(/\((\d+)\)/)[1]) > 0, shipped.trim());
