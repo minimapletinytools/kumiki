@@ -109,6 +109,38 @@ What it leaves out, and what that says the real joints need:
 - **Center blocks.** The prototype puts a block on every crossing that carries something. The
   text is more particular about where a qixindou goes.
 
+## The corner set (轉角鋪作)
+
+The set on a corner column has a diagonal arm (角華栱) out over the corner, and its other arms
+turn the corner: each is an arm along one wall and, past the crossing, a projecting arm of the
+other (列栱). Three members cross in the cap block.
+
+The Yingzao Fashi draws every piece with its notches in juan 30 (絞割鋪作栱昂枓等所用卯口). Read
+with the notch depths of juan 4, the crossing is three layers:
+
+| Member | Notched | Keeps at the crossing |
+|---|---|---|
+| Arm along one wall | from the top, deep | the bottom 5 fen |
+| Arm along the other wall | from the bottom 5 and from the top | the 5 fen above that |
+| Diagonal arm | from the bottom 10, one wide notch over both | everything above 10 |
+
+- The drawings show the two turning arms as a pair, one with a deep slot from the top and one
+  notched top and bottom, and the diagonal arm with one wide notch underneath.
+- The corner cap block (36 square) has the crossed mouth and one diagonal slot, which cuts through
+  the two ears on the diagonal.
+- The arms' block seats are drawn with a small rectangular hole each: the dowels.
+- On upper tiers the diagonal arm has a notch for each pair of arms it passes over: at the center
+  and at each step, where the two walls' rows meet on the diagonal.
+
+`dougong_corner_crossing` in the prototype builds the first tier this way from three
+`cut_cross_lap_joint` calls, two of them at 45 degrees. The pieces do not overlap, and each owns
+its 5 fen at the center.
+
+Not inferred: the widths of the notches where the diagonal passes (the prototype's are exactly the
+diagonal's footprint), the ear tabs in the diagonal slot, and the corner ang and the you'ang (由昂)
+above it, which are drawn but slant. The drawings are freehand and carry no dimensions, and this
+reading is from the Siku Quanshu copy of them.
+
 ## Proposed API
 
 A new folder, `kumiki/joints/workshop/dougong/`, with patterns in `patterns/dougong/`.
@@ -191,7 +223,7 @@ pinyin, from a source.
 3. Full-depth projecting arms and column sets, where a beam replaces the inner arms.
 4. Qing proportions and the false ang (a level member with a carved beak).
 5. The Song inclined ang.
-6. Corner sets: members at 45 degrees and arms that turn the corner.
+6. Corner sets: the three-way crossing above, arms that turn the corner, and the corner ang.
 
 ## Open questions
 
@@ -211,6 +243,8 @@ pinyin, from a source.
 
 - Yingzao Fashi, juan 4, 5, 17 and 18: <https://zh.wikisource.org/wiki/營造法式/第四卷>. The
   Song sizes, notches and piece counts above are from this text.
+- Yingzao Fashi, juan 30, the carpentry drawings: `File:CADAL06051724 營造法式·卷三十~卷三十二.djvu` on
+  Wikimedia Commons, pages 18-28 (the pieces and their notches) and 34-37 (corner sets in elevation).
 - Collation of juan 4 with Liu Dunzhen's emendations: <https://www.daowen.com/lilun/1905382.html>
 - Qing sizes, second-hand: quotations of Gongcheng Zuofa juan 28
   (<https://www.sohu.com/a/253249230_617491>) and <https://chinesejoinery.com/zh/joints/pingshenke/>,

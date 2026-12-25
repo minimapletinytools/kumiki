@@ -298,3 +298,48 @@ def dougong_bay(k: Optional[Kiwari] = None) -> Frame:
         bottom_position=create_v3(_fen(21), 0, _fen(-15)),
         length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0)))
     return _join(arms, blocks, others, "dougong_bay")
+
+
+@frame
+def dougong_corner_crossing(k: Optional[Kiwari] = None) -> Frame:
+    """The first tier of a corner set (轉角鋪作): two arms that turn the corner and the diagonal arm over them.
+
+    The walls run toward -X and -Y from the corner column, so the diagonal arm points out along (1, 1).
+    At the crossing the arm along X keeps its bottom 5 fen, the arm along Y the 5 above, and the
+    diagonal arm what is above 10: the notch depths of the Yingzao Fashi, read with its drawings of
+    the corner pieces (juan 30).
+    """
+    # Each is a nidaogong along its own wall and a huagong out past the other.
+    arm_x = _Arm(_along("corner/lie_gong_x", -31, 36, 0, 1), None)
+    arm_y = _Arm(_across("corner/lie_gong_y", 0, -31, 36, 1), None)
+    reach = _fen(STEP) * sqrt(2) + _fen(6)
+    out = safe_normalize_vector(create_v3(1, 1, 0))
+    diagonal = create_timber(
+        ticket="corner/jiao_huagong", length=reach * 2, size=create_v2(_fen(ARM_THICKNESS), _fen(ARM_HEIGHT)),
+        bottom_position=-out * reach + create_v3(0, 0, _fen(_seat(1) + Fraction(ARM_HEIGHT, 2))),
+        length_direction=out, width_direction=safe_normalize_vector(create_v3(1, -1, 0)))
+    block = _block("corner/jiao_ludou", 0, 0, 0, 36, 36, 20)
+
+    joints: List[Joint] = []
+    for timber, bottom_end, top_end in (
+            (arm_x.piece.timber, (4, Fraction(7, 2)), (4, Fraction(4))),
+            (arm_y.piece.timber, (4, Fraction(7, 2)), (4, Fraction(4))),
+            (diagonal, (4, Fraction(4)), (4, Fraction(4)))):
+        joints.append(cut_practice_path_extrusion_corner_end_decoration(
+            timber, TimberShortEdge.BOTTOM_BACK, _juansha_path(*bottom_end)))
+        joints.append(cut_practice_path_extrusion_corner_end_decoration(
+            timber, TimberShortEdge.TOP_BACK, _juansha_path(*top_end)))
+
+    def lap(lower: Timber, upper: Timber, kept_below: int, mouth: Optional[int]) -> Joint:
+        """Return a lap where `lower` keeps `kept_below` fen under `upper`."""
+        return cut_cross_lap_joint(
+            CrossJointTimberArrangement(timber1=lower, timber2=upper, front_face_on_timber1=TimberLongFace.FRONT),
+            cut_ratio=scalar(ARM_HEIGHT - kept_below, ARM_HEIGHT),
+            timber_1_mouth_width=None if mouth is None else _fen(mouth))
+
+    joints.append(lap(arm_x.piece.timber, arm_y.piece.timber, 5, WALL_ARM_NOTCH_WIDTH))
+    joints.append(lap(arm_x.piece.timber, diagonal, 10, None))
+    joints.append(lap(arm_y.piece.timber, diagonal, 10, None))
+    joints.append(_foot_bevel(block, 8, 4))
+    joints.append(cut_free_house_joint(block.timber, [arm_x.piece.timber, arm_y.piece.timber, diagonal]))
+    return Frame.from_joints(joints, name="dougong_corner_crossing")
