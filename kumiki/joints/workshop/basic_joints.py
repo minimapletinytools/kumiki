@@ -112,7 +112,7 @@ def cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_
     thickness = rail.get_size_in_direction_3d(rail.get_face_direction_global(arrangement.front_face_on_butt_timber))
     width = rail.get_size_in_direction_3d(upright.get_length_direction_global())
     return cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
-        arrangement, tenon_size=create_v2(width * 3 / 5, thickness / 3),
+        arrangement, tenon_width_relative_to_arrangement=width * 3 / 5, tenon_height_relative_to_arrangement=thickness / 3,
         tenon_length=upright.get_size_in_direction_3d(rail.get_length_direction_global()) * 2 / 3,
         miter_shoulder_thickness=thickness / 6,
     )
@@ -125,8 +125,8 @@ def cut_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_a
     thickness = rail.get_size_in_direction_3d(other.get_length_direction_global())
     width = rail.get_size_in_direction_3d(leg.get_length_direction_global())
     return cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
-        arrangement, tenon_size=create_v2(width * 3 / 5, thickness / 3), miter_shoulder_thickness=thickness / 4,
-        tenon_meeting=tenon_meeting,
+        arrangement, tenon_width_relative_to_arrangement=width * 3 / 5, tenon_height_relative_to_arrangement=thickness / 3,
+        miter_shoulder_thickness=thickness / 4, tenon_meeting=tenon_meeting,
     )
 
 

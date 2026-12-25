@@ -6,7 +6,7 @@ __title__ = {"en": "Mitered shoulder mortise and tenon (practice)", "ja": "格�
 from typing import Optional
 
 from kumiki import (
-    KUMIKI_PATTERN_FOLDERS, Joint, Kiwari, TenonMeeting, create_v2,
+    KUMIKI_PATTERN_FOLDERS, Joint, Kiwari, TenonMeeting,
     cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers,
     cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers, inches, kiwari, pattern,
     pattern_folders,
@@ -21,25 +21,26 @@ _FOLDER = "butt/practice_mitered_shoulder_mortise_and_tenon_joint/"
 
 ONE_RAIL = kiwari(
     tenon_width=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)),
-    tenon_thickness=kiwari.length(inches(1), minimum=inches(0.5), maximum=inches(1.5)),
+    tenon_height=kiwari.length(inches(1), minimum=inches(0.5), maximum=inches(1.5)),
     tenon_length=kiwari.length(inches(3), minimum=inches(1), maximum=inches(5)),
     miter_shoulder_thickness=kiwari.length(inches(0.75), minimum=inches(0.25), maximum=inches(1.25)),
 )
 TWO_RAILS = kiwari(
     tenon_width=kiwari.length(inches(1.5), minimum=inches(0.75), maximum=inches(2.5)),
-    tenon_thickness=kiwari.length(inches(0.5), minimum=inches(0.25), maximum=inches(0.5)),
+    tenon_height=kiwari.length(inches(0.5), minimum=inches(0.25), maximum=inches(0.5)),
     miter_shoulder_thickness=kiwari.length(inches(0.375), minimum=inches(0.125), maximum=inches(0.5)),
 )
 
 
-def _one_rail(k: Optional[Kiwari], miter_shoulder_length=None) -> Joint:
+def _one_rail(k: Optional[Kiwari], shorten_mitered_shoulder_by=0) -> Joint:
     k = ONE_RAIL.resolve(k)
     return cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
         create_canonical_example_butt_joint_timbers(timber_length=inches(24)),
-        tenon_size=create_v2(k.length("tenon_width"), k.length("tenon_thickness")),
+        tenon_width_relative_to_arrangement=k.length("tenon_width"),
+        tenon_height_relative_to_arrangement=k.length("tenon_height"),
         tenon_length=k.length("tenon_length"),
         miter_shoulder_thickness=k.length("miter_shoulder_thickness"),
-        miter_shoulder_length=miter_shoulder_length,
+        shorten_mitered_shoulder_by=shorten_mitered_shoulder_by,
     )
 
 
@@ -47,7 +48,8 @@ def _two_rails(k: Optional[Kiwari], tenon_meeting: TenonMeeting) -> Joint:
     k = TWO_RAILS.resolve(k)
     return cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
         create_canonical_example_orthogonal_double_butt_joint_timbers(),
-        tenon_size=create_v2(k.length("tenon_width"), k.length("tenon_thickness")),
+        tenon_width_relative_to_arrangement=k.length("tenon_width"),
+        tenon_height_relative_to_arrangement=k.length("tenon_height"),
         miter_shoulder_thickness=k.length("miter_shoulder_thickness"),
         tenon_meeting=tenon_meeting,
     )
@@ -60,7 +62,7 @@ def pointed_mitered_shoulder(k: Optional[Kiwari] = None) -> Joint:
 
 @pattern(_FOLDER + "cut_short", name={"en": "Mitered shoulder cut short", "ja": "小格肩"}, kiwari=ONE_RAIL)
 def mitered_shoulder_cut_short(k: Optional[Kiwari] = None) -> Joint:
-    return _one_rail(k, miter_shoulder_length=inches(1))
+    return _one_rail(k, shorten_mitered_shoulder_by=inches(1.5))
 
 
 @pattern(_FOLDER + "two_rails_mitered_tenons", name={"en": "Two rails, mitered tenons", "ja": "二方差し（枘を留めに）"}, kiwari=TWO_RAILS)

@@ -19,8 +19,8 @@ LAYOUT = kiwari(
     rail_tenon_inset=kiwari.length(inches(1.25), minimum=inches(0.25), maximum=inches(1.5)),
     tenon_width=kiwari.length(inches(1), minimum=inches(0.5), maximum=inches(1.25)),
     tenon_thickness=kiwari.length(inches(0.75), minimum=inches(0.5), maximum=inches(1)),
-    long_tenon_stop_from_top_face=kiwari.length(inches(0), minimum=inches(0), maximum=inches(2)),
-    rail_tenon_stop_from_end_face=kiwari.length(inches(0), minimum=inches(0), maximum=inches(2)),
+    post_tenon_length=kiwari.length(inches(4), minimum=inches(2), maximum=inches(4)),
+    rail_tenon_length=kiwari.length(inches(4), minimum=inches(2), maximum=inches(4)),
 )
 
 
@@ -33,6 +33,6 @@ def practice_simplified_rice_dumping_joint(k: Optional[Kiwari] = None) -> Joint:
         timber_1_tenon_distance_from_outer_faces=k.length("post_tenon_inset"),
         timber_2_tenon_distance_from_outer_face=k.length("rail_tenon_inset"),
         tenon_size=create_v2(k.length("tenon_width"), k.length("tenon_thickness")),
-        timber_1_long_tenon_stop_from_top_face=k.length("long_tenon_stop_from_top_face"),
-        timber_2_tenon_stop_from_end_face=k.length("rail_tenon_stop_from_end_face"),
+        timber_1_tenon_length=k.length("post_tenon_length"),
+        timber_2_tenon_length=k.length("rail_tenon_length"),
     )

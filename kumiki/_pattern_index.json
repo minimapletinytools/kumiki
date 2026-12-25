@@ -2449,7 +2449,7 @@
         ]
       },
       "relative_path": "butt/practice_mitered_shoulder_mortise_and_tenon_joint_patterns.py",
-      "sha256": "f668135b2d6ac77410cde40eafafeff30afa62a126d909b8cf9814b2ef116863",
+      "sha256": "6165279c49be96c05e58e6d746d2f45474e457e54aa0d7f9f2f8cc808fa9cc47",
       "title": {
         "en": "Mitered shoulder mortise and tenon (practice)",
         "ja": "\u683c\u80a9\u69ab\uff08\u7df4\u7fd2\u7248\uff09"
@@ -4499,7 +4499,7 @@
         ]
       },
       "relative_path": "corner/practice_simplified_rice_dumping_joint_patterns.py",
-      "sha256": "d56c33aac2714843ff51cd877e10580c4235a1533eb4c77b6f6eb281ce5c9abf",
+      "sha256": "2ee6461be333d6971292da718c159e21b08b4987f090c2aed71de1d176c42ab8",
       "title": {
         "en": "Simplified rice dumpling joint (practice)",
         "ja": "\u7cbd\u89d2\u69ab\uff08\u7c21\u6613\u7df4\u7fd2\u7248\uff09"
@@ -10013,7 +10013,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T02:39:43.298909+00:00",
+  "generated_at": "2026-12-25T02:41:32.154560+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

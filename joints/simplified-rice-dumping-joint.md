@@ -27,8 +27,8 @@ The three-way mitered corner of Chinese furniture: the top corner of a table or 
 
 ## Notes: kumiki
 
-- With no stops both tenons run through (透榫), as on a cabinet or shelf: the post's long tenon shows on the top face and the rail tenon on the other rail's outside face.
-- `timber_1_long_tenon_stop_from_top_face` stops the long tenon below the top (闷榫), as on a table. `timber_2_tenon_stop_from_end_face` hides the rail tenon as well.
+- By default both tenons run through (透榫), as on a cabinet or shelf: the post's long tenon shows on the top face and the rail tenon on the other rail's outside face.
+- `timber_1_tenon_length` can stop the long tenon below the top (闷榫), as on a table. `timber_2_tenon_length` can hide the rail tenon as well.
 - Not cut: the leg's point set a little below the rails (托肩), rails grooved for a panel, and the double-tenon form.
 
 ---

@@ -56,30 +56,42 @@ def _rail_frame(rail: PerfectTimberWithin, rail_end: TimberEnd, upright: Perfect
     return CornerFrame(origin, x, y, z)
 
 
+def _locate_tenon_center(frame: CornerFrame, rail: PerfectTimberWithin,
+                         tenon_position: Optional[V2]) -> tuple[Numeric, Numeric]:
+    """Return the frame's y and z of the tenon's center."""
+    y, z = rail.get_size_in_direction_3d(frame.y) / 2, rail.get_size_in_direction_3d(frame.z) / 2
+    if tenon_position is None:
+        return y, z
+    offset = rail.get_width_direction_global() * tenon_position[0] + rail.get_height_direction_global() * tenon_position[1]
+    return y + safe_dot_product(offset, frame.y), z + safe_dot_product(offset, frame.z)
+
+
 def _cut_rail(frame: CornerFrame, rail: PerfectTimberWithin, rail_end: TimberEnd, upright: PerfectTimberWithin,
-              tenon_size: V2, tenon_length: Numeric, miter_shoulder_thickness: Numeric,
-              miter_shoulder_length: Optional[Numeric], tenon_distance_from_front_face: Optional[Numeric],
+              tenon_width: Numeric, tenon_height: Numeric, tenon_length: Numeric, miter_shoulder_thickness: Numeric,
+              shorten_mitered_shoulder_by: Numeric, tenon_position: Optional[V2],
               tenon_clip: Optional[HalfSpace]) -> tuple[Cutting, CutCSG]:
     """Return the rail's cutting and the global waste its tenon and mitered shoulder leave in the upright."""
     width, thickness = rail.get_size_in_direction_3d(frame.y), rail.get_size_in_direction_3d(frame.z)
     upright_width = upright.get_size_in_direction_3d(frame.x)
-    tenon_width, tenon_thickness = tenon_size
-    flap_length = width / 2 if miter_shoulder_length is None else miter_shoulder_length
-    tenon_z = (thickness - tenon_thickness) / 2 if tenon_distance_from_front_face is None \
-        else tenon_distance_from_front_face
-    assert tenon_width > 0 and tenon_thickness > 0 and tenon_length > 0, "The tenon needs positive dimensions"
-    assert safe_compare(tenon_width, width, Comparison.LE), "The tenon must fit across the rail"
+    flap_length = width / 2 - shorten_mitered_shoulder_by
+    tenon_center_y, tenon_center_z = _locate_tenon_center(frame, rail, tenon_position)
+    tenon_y, tenon_z = tenon_center_y - tenon_width / 2, tenon_center_z - tenon_height / 2
+    assert tenon_width > 0 and tenon_height > 0 and tenon_length > 0, "The tenon needs positive dimensions"
+    assert safe_compare(tenon_y, 0, Comparison.GE) and safe_compare(tenon_y + tenon_width, width, Comparison.LE), (
+        "The tenon must fit across the rail"
+    )
     assert safe_compare(tenon_length, upright_width, Comparison.LE), "The tenon must not pass through the other timber"
     assert 0 < miter_shoulder_thickness and safe_compare(miter_shoulder_thickness, tenon_z, Comparison.LE), (
         "The mitered shoulder must lie in front of the tenon"
     )
-    assert safe_compare(tenon_z + tenon_thickness, thickness, Comparison.LE), "The tenon must fit within the rail"
-    assert 0 < flap_length and safe_compare(flap_length, min(width / 2, upright_width), Comparison.LE), (
-        "The mitered shoulder must end at or before its point, inside the other timber"
+    assert safe_compare(tenon_z + tenon_height, thickness, Comparison.LE), "The tenon must fit within the rail"
+    assert shorten_mitered_shoulder_by >= 0 and safe_compare(flap_length, 0, Comparison.GT), (
+        "shorten_mitered_shoulder_by must be at least 0 and less than half the rail's width"
     )
+    assert safe_compare(flap_length, upright_width, Comparison.LE), "The mitered shoulder must end inside the other timber"
 
-    tenon: CutCSG = frame.box(-tenon_length, 0, (width - tenon_width) / 2, (width + tenon_width) / 2,
-                              tenon_z, tenon_z + tenon_thickness, "tenon")
+    tenon: CutCSG = frame.box(-tenon_length, 0, tenon_y, tenon_y + tenon_width,
+                              tenon_z, tenon_z + tenon_height, "tenon")
     if tenon_clip is not None:
         tenon = Intersection(tenon, tenon_clip, label=CutCSGLabel("mitered_tenon"))
     flap = Intersection(Intersection(frame.box(-flap_length, 0, 0, width, 0, miter_shoulder_thickness, "shoulder"),
@@ -94,29 +106,40 @@ def _cut_rail(frame: CornerFrame, rail: PerfectTimberWithin, rail_end: TimberEnd
 
 def cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
     arrangement: ButtJointTimberArrangement,
-    tenon_size: V2,
+    tenon_width_relative_to_arrangement: Numeric,
+    tenon_height_relative_to_arrangement: Numeric,
     tenon_length: Numeric,
     miter_shoulder_thickness: Numeric,
-    miter_shoulder_length: Optional[Numeric] = None,
-    tenon_distance_from_front_face: Optional[Numeric] = None,
+    shorten_mitered_shoulder_by: Numeric = 0,
+    tenon_position: Optional[V2] = None,
 ) -> Joint:
     """Tenon a rail into another timber with a mitered shoulder on its front face (格肩榫 / Gejian sun).
 
-    `arrangement.front_face_on_butt_timber` is the show face, flush with the receiving timber's.
-    On it a skin `miter_shoulder_thickness` thick runs past the shoulder as a triangle with 45-degree
-    sides, let into the receiving timber. `miter_shoulder_length` cuts the triangle off short of its
-    point (小格肩); by default it comes to a point (大格肩).
+    On the show face, a skin of the rail runs past the shoulder as a triangle with 45-degree sides, let
+    into the receiving timber. The tip of the miter is always on the centerline of the rail's perfect
+    timber within, wherever the tenon is.
 
-    `tenon_size` is X across the rail, Y through its thickness. The tenon is centered unless
-    `tenon_distance_from_front_face` is set; when that equals `miter_shoulder_thickness` the skin
-    is backed by the tenon (实肩), otherwise wood of the receiving timber stands between them (虚肩).
+    Args:
+        arrangement: Face-aligned timbers. front_face_on_butt_timber is required: it names the show face,
+            which must be flush with the receiving timber's.
+        tenon_width_relative_to_arrangement: Tenon size across the rail, along the receiving timber's length.
+        tenon_height_relative_to_arrangement: Tenon size through the rail, square to the show face.
+        tenon_length: From the shoulder, on the receiving timber's face, to the tenon's tip.
+        miter_shoulder_thickness: Thickness of the skin, from the show face. If the tenon starts at this
+            depth it backs the skin (实肩); if it is deeper, the receiving timber fills the gap (虚肩).
+        shorten_mitered_shoulder_by: Cuts this much off the tip of the miter (小格肩). 0 leaves it
+            pointed (大格肩).
+        tenon_position: Offset of the tenon's center from the rail's centerline, along the rail's local X
+            and Y. None centers it. To measure from the faces instead, use
+            `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
     assert arrangement.front_face_on_butt_timber is not None, "front_face_on_butt_timber names the mitered face"
     rail, upright, end = arrangement.butt_timber, arrangement.receiving_timber, arrangement.butt_timber_end
     frame = _rail_frame(rail, end, upright, rail.get_face_direction_global(arrangement.front_face_on_butt_timber))
-    rail_cutting, upright_waste = _cut_rail(frame, rail, end, upright, tenon_size, tenon_length, miter_shoulder_thickness,
-                                            miter_shoulder_length, tenon_distance_from_front_face, None)
+    rail_cutting, upright_waste = _cut_rail(
+        frame, rail, end, upright, tenon_width_relative_to_arrangement, tenon_height_relative_to_arrangement,
+        tenon_length, miter_shoulder_thickness, shorten_mitered_shoulder_by, tenon_position, None)
     return Joint(cuttings={
         "receiving_timber": frame.cutting(upright, upright_waste, "mortise"),
         "butt_timber": rail_cutting,
@@ -125,19 +148,31 @@ def cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timber
 
 def cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
     arrangement: DoubleButtJointTimberArrangement,
-    tenon_size: V2,
+    tenon_width_relative_to_arrangement: Numeric,
+    tenon_height_relative_to_arrangement: Numeric,
     miter_shoulder_thickness: Numeric,
     tenon_meeting: TenonMeeting = TenonMeeting.MITERED,
     long_tenon_length: Optional[Numeric] = None,
-    miter_shoulder_length: Optional[Numeric] = None,
-    tenon_distance_from_front_face: Optional[Numeric] = None,
+    shorten_mitered_shoulder_by: Numeric = 0,
+    butt_timber_1_tenon_position: Optional[V2] = None,
+    butt_timber_2_tenon_position: Optional[V2] = None,
 ) -> Joint:
     """Tenon two rails at right angles into one leg, each with a mitered shoulder on its outside face.
 
     Each rail's outside face, the one turned away from the other rail, must be flush with the leg's.
-    The rails are cut as by `cut_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers`,
-    and their tenons meet inside the leg as `tenon_meeting` says. `long_tenon_length` is butt timber 1's
-    tenon for LONG_AND_SHORT (default: through the leg).
+    The tip of each miter is always on the centerline of its rail's perfect timber within.
+
+    Args:
+        arrangement: Two rails at right angles to each other and to the leg, all face-aligned.
+        tenon_width_relative_to_arrangement: Size of both tenons across their rails, along the leg's length.
+        tenon_height_relative_to_arrangement: Size of both tenons through their rails, square to each show face.
+        miter_shoulder_thickness: Thickness of each skin, from its show face.
+        tenon_meeting: How the tenons avoid each other inside the leg.
+        long_tenon_length: Length of butt timber 1's tenon for LONG_AND_SHORT. None runs it through the leg.
+        shorten_mitered_shoulder_by: Cuts this much off the tip of each miter. 0 leaves them pointed.
+        butt_timber_1_tenon_position: Offset of butt timber 1's tenon from its rail's centerline, along
+            the rail's local X and Y. None centers it.
+        butt_timber_2_tenon_position: The same for butt timber 2.
     """
     arrangement_check(arrangement.check_face_aligned_and_orthogonal_butts(), arrangement)
     leg = arrangement.receiving_timber
@@ -146,9 +181,10 @@ def cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned
     away = [-rail.get_face_direction_global(end) for rail, end in rails]
     frames = [_rail_frame(rail, end, leg, -away[1 - i]) for i, (rail, end) in enumerate(rails)]
     leg_widths = [leg.get_size_in_direction_3d(frame.x) for frame in frames]
-    thickness = tenon_size[1]
-    tenon_z = [(rail.get_size_in_direction_3d(frame.z) - thickness) / 2 if tenon_distance_from_front_face is None
-               else tenon_distance_from_front_face for (rail, _), frame in zip(rails, frames)]
+    thickness = tenon_height_relative_to_arrangement
+    positions = [butt_timber_1_tenon_position, butt_timber_2_tenon_position]
+    tenon_z = [_locate_tenon_center(frame, rail, position)[1] - thickness / 2
+               for (rail, _), frame, position in zip(rails, frames, positions)]
     # Distance from each rail's shoulder to the far cheek of the other rail's tenon.
     to_far_cheek = [leg_widths[i] - tenon_z[1 - i] for i in range(2)]
 
@@ -163,8 +199,8 @@ def cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned
         lengths = [leg_widths[0] if long_tenon_length is None else long_tenon_length, to_far_cheek[1] - thickness]
         assert safe_compare(lengths[1], 0, Comparison.GT), "The short tenon has no room before the long one"
 
-    cut = [_cut_rail(frames[i], rails[i][0], rails[i][1], leg, tenon_size, lengths[i], miter_shoulder_thickness,
-                     miter_shoulder_length, tenon_distance_from_front_face, clips[i]) for i in range(2)]
+    cut = [_cut_rail(frames[i], rails[i][0], rails[i][1], leg, tenon_width_relative_to_arrangement, thickness, lengths[i],
+                     miter_shoulder_thickness, shorten_mitered_shoulder_by, positions[i], clips[i]) for i in range(2)]
     return Joint(cuttings={
         "receiving_timber": frames[0].cutting(leg, SolidUnion([cut[0][1], cut[1][1]]), "mortises"),
         "butt_timber_1": cut[0][0],

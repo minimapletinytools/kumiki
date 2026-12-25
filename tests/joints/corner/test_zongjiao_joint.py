@@ -123,13 +123,13 @@ def test_rejects_misaligned_or_displaced_outside_edges():
         cut_basic_practice_simplified_rice_dumping_joint(replace(arrangement, timber2=replace(timber, transform=shifted)))
 
 
-@pytest.mark.parametrize("long_stop, rail_stop", [(inches(0.75), 0), (inches(0.75), inches(0.75))])
-def test_stopped_tenons_stay_inside_and_the_corner_still_comes_apart(long_stop, rail_stop):
+@pytest.mark.parametrize("long_tenon_length, rail_tenon_length", [(inches(3.25), None), (inches(3.25), inches(3.25))])
+def test_stopped_tenons_stay_inside_and_the_corner_still_comes_apart(long_tenon_length, rail_tenon_length):
     arrangement = create_canonical_example_tri_corner_timbers()
     side = inches(4)
     joint = cut_practice_simplified_rice_dumping_joint(
         arrangement, side / 8, side / 4, side * 5 / 16, create_v2(side / 4, side * 3 / 16),
-        timber_1_long_tenon_stop_from_top_face=long_stop, timber_2_tenon_stop_from_end_face=rail_stop)
+        timber_1_tenon_length=long_tenon_length, timber_2_tenon_length=rail_tenon_length)
     post, rail, receiver = [CutTimber(timber, cuts=[joint.cuttings[f"timber{i + 1}"]]).render_timber_with_cuts_csg_local()
                             for i, (timber, _) in enumerate(arrangement.members)]
 
@@ -140,7 +140,7 @@ def test_stopped_tenons_stay_inside_and_the_corner_still_comes_apart(long_stop, 
     # Inches along the tenoned rail, the receiving rail and down the post from the outside corner.
     assert holds(rail, 1, 3.5, 1.25, 0.5) and not holds(post, 0, 3.5, 1.25, 0.5)   # wood over the long tenon
     assert holds(post, 0, 3.5, 1.25, 1)
-    through = rail_stop == 0
+    through = rail_tenon_length is None
     assert holds(rail, 1, 0.5, 3.5, 1.6) == through and holds(receiver, 2, 0.5, 3.5, 1.6) != through
 
     frame = Frame.from_joints([joint])
@@ -159,11 +159,11 @@ def test_stopped_tenons_stay_inside_and_the_corner_still_comes_apart(long_stop, 
                 assert abs((a ^ b).volume()) < 1e-10
 
 
-def test_rejects_stops_that_leave_no_tenon():
+def test_rejects_tenons_too_long_or_too_short():
     arrangement = create_canonical_example_tri_corner_timbers()
     side = inches(4)
     layout = (side / 8, side / 4, side * 5 / 16, create_v2(side / 4, side * 3 / 16))
-    with pytest.raises(AssertionError, match="stop inside the rails"):
-        cut_practice_simplified_rice_dumping_joint(arrangement, *layout, timber_1_long_tenon_stop_from_top_face=side)
+    with pytest.raises(AssertionError, match="no longer than the rails"):
+        cut_practice_simplified_rice_dumping_joint(arrangement, *layout, timber_1_tenon_length=side + inches(1))
     with pytest.raises(AssertionError, match="reach past the rail miter"):
-        cut_practice_simplified_rice_dumping_joint(arrangement, *layout, timber_2_tenon_stop_from_end_face=inches(3))
+        cut_practice_simplified_rice_dumping_joint(arrangement, *layout, timber_2_tenon_length=side / 4)

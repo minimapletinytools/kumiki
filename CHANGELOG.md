@@ -16,7 +16,9 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   a mitered shoulder on the show face, pointed or cut short.
 - `cut_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers`: two such rails at right
   angles into one leg, their tenons mitered against each other or long and short (`TenonMeeting`).
-- The rice dumpling joint takes `timber_1_long_tenon_stop_from_top_face` and `timber_2_tenon_stop_from_end_face`,
+- `absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement`: places a tenon by its distance from the
+  arrangement's front and top faces.
+- The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
   for the table form with a hidden long tenon and the form with no tenon showing.
 - `create_canonical_example_orthogonal_double_butt_joint_timbers`.
 

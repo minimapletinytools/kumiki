@@ -32,9 +32,10 @@ A mortise and tenon for flush square stock in Chinese furniture: on the show fac
 
 ## Notes: kumiki
 
-- The triangle comes to a point (大格肩) or is cut off short of it (小格肩), by `miter_shoulder_length`.
+- The triangle comes to a point (大格肩) or is cut off short of it (小格肩), by `shorten_mitered_shoulder_by`. Its tip is always on the centerline of the rail's perfect timber within.
 - The skin is backed by the tenon (实肩) when the tenon starts at the skin's depth, and stands free of it (虚肩) otherwise.
 - The two-rail function cuts both rails into one leg. Their tenons meet mitered against each other, or one runs on and the other stops at its cheek. The third way sources describe, both tenons through with one on the upper half and one on the lower (大进小出), is not cut.
+- The English name is kumiki's own translation: 格肩 describes the mitered shoulder and 榫 is a tenon.
 - No source consulted gives the skin's thickness or how far a cut-short shoulder runs; the basic recipe's proportions are kumiki's own.
 
 ## Notes: sources
