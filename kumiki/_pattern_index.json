@@ -465,7 +465,6 @@
         "pattern_names": [
           "practice_simplified_rice_dumping_joint",
           "practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face",
-          "practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces",
           "angled",
           "face_aligned",
           "tongue_and_fork_corner_joint",
@@ -539,15 +538,6 @@
               "ja": "\u683c\u80a9\u69ab\uff08\u7df4\u7fd2\u7248\uff09"
             },
             "path": "basic_joints/practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face",
-            "pattern_type": "frame",
-            "tags": []
-          },
-          {
-            "names": {
-              "en": "Two rails with mitered shoulders into a leg (practice)",
-              "ja": "\u683c\u80a9\u69ab\u306e\u4e8c\u65b9\u5dee\u3057\uff08\u7df4\u7fd2\u7248\uff09"
-            },
-            "path": "basic_joints/practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces",
             "pattern_type": "frame",
             "tags": []
           },
@@ -1064,7 +1054,7 @@
         ]
       },
       "relative_path": "basic_joints_patterns.py",
-      "sha256": "7787ebb469f109fbc9225287e9c48c98185d31f8a213dd1ed635707ea81c0483",
+      "sha256": "761d208156cf9e2e032a50e82526f98f665acfee8b36b0faff14b85e796e3c09",
       "title": {
         "en": "Basic joints",
         "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
@@ -2405,9 +2395,7 @@
         },
         "pattern_names": [
           "pointed",
-          "cut_short",
-          "two_rails_mitered_tenons",
-          "two_rails_long_and_short_tenons"
+          "cut_short"
         ],
         "patterns": [
           {
@@ -2427,29 +2415,11 @@
             "path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder/cut_short",
             "pattern_type": "frame",
             "tags": []
-          },
-          {
-            "names": {
-              "en": "Two rails, mitered tenons",
-              "ja": "\u4e8c\u65b9\u5dee\u3057\uff08\u6798\u3092\u7559\u3081\u306b\uff09"
-            },
-            "path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder/two_rails_mitered_tenons",
-            "pattern_type": "frame",
-            "tags": []
-          },
-          {
-            "names": {
-              "en": "Two rails, long and short tenons",
-              "ja": "\u4e8c\u65b9\u5dee\u3057\uff08\u9577\u77ed\u306e\u6798\uff09"
-            },
-            "path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder/two_rails_long_and_short_tenons",
-            "pattern_type": "frame",
-            "tags": []
           }
         ]
       },
       "relative_path": "butt/practice_mortise_and_tenon_joint_with_mitered_shoulder_patterns.py",
-      "sha256": "8587bb4134d807ca38c9276578f816f6ac962d5d7fad5b6272168b85b60a8c39",
+      "sha256": "54ada98394810bf1e17d6fb6f4e430016440269b8f680427f4c30f40a46043d2",
       "title": {
         "en": "Mortise and tenon with a mitered shoulder (practice)",
         "ja": "\u683c\u80a9\u69ab\uff08\u7df4\u7fd2\u7248\uff09"
@@ -10023,7 +9993,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T17:04:29.403678+00:00",
+  "generated_at": "2026-12-25T18:16:23.016543+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

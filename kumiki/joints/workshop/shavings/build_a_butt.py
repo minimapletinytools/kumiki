@@ -1118,7 +1118,7 @@ def absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement(
     Args:
         arrangement: Names the faces with front_face_on_butt_timber and top_face_on_butt_timber.
         distance_from_front_face: From the front face into the butt timber, to the tenon's center.
-            None centers the tenon between the front and back faces.
+            If None, the tenon is centered between the front and back faces.
         distance_from_top_face: The same, from the top face.
 
     Returns:

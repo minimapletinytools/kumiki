@@ -248,27 +248,6 @@ def create_canonical_example_tri_corner_timbers() -> TriCornerArrangement:
                                 TimberEnd.BOTTOM, TimberEnd.BOTTOM, TimberEnd.BOTTOM)
 
 
-def create_canonical_example_orthogonal_double_butt_joint_timbers() -> DoubleButtJointTimberArrangement:
-    """Place a 3" square leg along Z with two 1-1/2" x 2-1/2" rails entering it along +X and +Y.
-
-    Each rail's outside face is flush with the leg's, and both rails are centered on the origin's height.
-    """
-    leg_side, thickness, height, length = inches(3), inches(3, 2), inches(5, 2), inches(10)
-    up, along_x, along_y = create_v3(0, 0, 1), create_v3(1, 0, 0), create_v3(0, 1, 0)
-    leg = create_timber(length=length, size=create_v2(leg_side, leg_side),
-                        bottom_position=create_v3(leg_side / 2, leg_side / 2, -length / 2),
-                        length_direction=up, width_direction=along_x, ticket="receiving_timber")
-
-    def rail(axis: V3, across: V3, ticket: str) -> Timber:
-        return create_timber(length=length, size=create_v2(thickness, height),
-                             bottom_position=axis * (leg_side + length) + across * (thickness / 2),
-                             length_direction=-axis, width_direction=across, ticket=ticket)
-
-    return DoubleButtJointTimberArrangement(
-        butt_timber_1=rail(along_x, along_y, "butt_timber_1"), butt_timber_2=rail(along_y, along_x, "butt_timber_2"),
-        receiving_timber=leg, butt_timber_1_end=TimberEnd.TOP, butt_timber_2_end=TimberEnd.TOP)
-
-
 def create_canonical_example_corner_joint_timbers(
     corner_angle: Optional[Numeric] = None,
     position: Optional[V3] = None,

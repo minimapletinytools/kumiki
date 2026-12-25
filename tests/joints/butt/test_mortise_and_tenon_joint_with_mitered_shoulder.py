@@ -6,19 +6,14 @@ import pytest
 from manifold3d import Manifold, Mesh64
 
 from kumiki import (
-    CutTimber, Frame, KumikiArrangementError, TenonMeeting, TimberLongFace,
+    CutTimber, Frame, TimberLongFace,
     absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement, create_v2, create_v3,
-    cut_basic_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers,
     cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
-    cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers,
     cut_practice_gejian_sun_on_face_aligned_timbers,
     cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
     cut_practice_格肩榫_on_face_aligned_timbers, inches, safe_dot_product, solve_frame_assembly,
 )
-from kumiki.example_shavings import (
-    create_canonical_example_butt_joint_timbers, create_canonical_example_opposing_double_butt_joint_timbers,
-    create_canonical_example_orthogonal_double_butt_joint_timbers,
-)
+from kumiki.example_shavings import create_canonical_example_butt_joint_timbers
 from kumiki.kigumi_at_home import RenderMode, _cut_timber_to_trimesh
 
 
@@ -51,7 +46,7 @@ def _assert_comes_apart_cleanly(joint, stock_volume):
 # The canonical butt: a 4" x 5" receiving timber along X and a rail along Y whose end meets it at
 # y = -2.5", both 4" thick in Z with the front face at z = +2".
 @pytest.mark.parametrize("shorten_by, at_the_point", [(0, "butt_timber"), (inches(1.5), "receiving_timber")])
-def test_one_rail_keeps_a_mitered_skin_and_a_tenon(shorten_by, at_the_point):
+def test_rail_keeps_a_mitered_skin_and_a_tenon(shorten_by, at_the_point):
     arrangement = create_canonical_example_butt_joint_timbers(timber_length=inches(24))
     assert cut_practice_格肩榫_on_face_aligned_timbers is cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers
     assert cut_practice_gejian_sun_on_face_aligned_timbers is cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers
@@ -70,7 +65,7 @@ def test_one_rail_keeps_a_mitered_skin_and_a_tenon(shorten_by, at_the_point):
     _assert_comes_apart_cleanly(joint, 2 * inches(4) * inches(5) * inches(24) - inches(4) * inches(5) * inches(14.5))
 
 
-def test_one_rail_basic_recipe_and_rejections():
+def test_basic_recipe_and_rejections():
     arrangement = create_canonical_example_butt_joint_timbers(timber_length=inches(24))
     joint = cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers(arrangement)
     assert _owners(joint, (0, -2, 1.9)) == ["butt_timber"]
@@ -120,39 +115,3 @@ def test_tenon_position_from_the_front_and_top_faces():
     with pytest.raises(AssertionError, match="needs top_face_on_butt_timber"):
         absolute_tenon_position_from_relative_to_front_and_top_face_of_arrangement(
             replace(arrangement, top_face_on_butt_timber=None), distance_from_top_face=inches(2))
-
-
-# The canonical corner: a 3" leg on x, y in [0, 3"], rail 1 arriving along +X on y in [0, 1.5"],
-# rail 2 along +Y on x in [0, 1.5"], both 2.5" tall about z = 0.
-@pytest.mark.parametrize("meeting", list(TenonMeeting))
-def test_two_rails_share_the_leg(meeting):
-    arrangement = create_canonical_example_orthogonal_double_butt_joint_timbers()
-    joint = cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
-        arrangement, inches(1.5), inches(0.5), inches(0.375), meeting)
-    assert set(joint.cuttings) == {"receiving_timber", "butt_timber_1", "butt_timber_2"}
-    mitered = meeting == TenonMeeting.MITERED
-    for point, owner in [
-        ((2.5, 0.1, 0), "butt_timber_1"), ((0.1, 2.5, 0), "butt_timber_2"),    # each skin on its outside face
-        ((2.5, 0.1, 1.2), "receiving_timber"),
-        ((2, 0.75, 0), "butt_timber_1"), ((0.75, 2, 0), "butt_timber_2"),      # each tenon near its shoulder
-        ((0.9, 0.6, 0), "butt_timber_1"),                                      # where the tenons cross
-        ((0.6, 0.9, 0), "butt_timber_2" if mitered else "butt_timber_1"),
-        ((0.25, 0.75, 0), "receiving_timber" if mitered else "butt_timber_1"), # the long tenon runs through
-        ((0.75, 1.25, 0), "butt_timber_2"),
-    ]:
-        assert _owners(joint, point) == [owner], point
-    stock = inches(3) * inches(3) * inches(10) + 2 * inches(1.5) * inches(2.5) * inches(10)
-    _assert_comes_apart_cleanly(joint, stock)
-
-
-def test_two_rails_basic_recipe_and_rejections():
-    arrangement = create_canonical_example_orthogonal_double_butt_joint_timbers()
-    joint = cut_basic_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(arrangement)
-    assert _owners(joint, (2.5, 0.1, 0)) == ["butt_timber_1"]
-    with pytest.raises(KumikiArrangementError, match="orthogonal"):
-        cut_basic_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
-            create_canonical_example_opposing_double_butt_joint_timbers())
-    with pytest.raises(AssertionError, match="no room"):
-        cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
-            arrangement, inches(1.5), inches(0.5), inches(0.375), TenonMeeting.LONG_AND_SHORT,
-            butt_timber_1_tenon_position=create_v2(inches(9), 0))

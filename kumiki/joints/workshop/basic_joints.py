@@ -24,9 +24,7 @@ from .corner import (
     cut_mitered_and_keyed_lap_joint_on_plane_aligned_timbers,
 )
 from .butt import (
-    TenonMeeting,
     cut_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_face_on_face_aligned_timbers,
-    cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers,
     cut_plain_butt_joint,
     cut_plain_butt_joint_on_face_aligned_timbers,
     cut_tongue_and_fork_butt_joint_on_plane_aligned_timbers,
@@ -116,26 +114,6 @@ def cut_basic_practice_mortise_and_tenon_joint_with_mitered_shoulder_on_front_fa
         arrangement, tenon_width_relative_to_arrangement=width * 3 / 5, tenon_height_relative_to_arrangement=thickness / 3,
         tenon_length=upright.get_size_in_direction_3d(rail.get_length_direction_global()) * 2 / 3,
         miter_shoulder_thickness=thickness / 6,
-    )
-
-
-def cut_basic_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
-        arrangement: DoubleButtJointTimberArrangement, tenon_meeting: TenonMeeting = TenonMeeting.MITERED) -> Joint:
-    """Cut both rails with a mitered shoulder a quarter of the rail thick over a centered tenon a third of it thick.
-
-    Args:
-        arrangement: Two rails at right angles to each other and to the leg, all face-aligned.
-        tenon_meeting: How the tenons avoid each other inside the leg.
-
-    Returns:
-        Joint with all three cut timbers.
-    """
-    rail, other, leg = arrangement.butt_timber_1, arrangement.butt_timber_2, arrangement.receiving_timber
-    thickness = rail.get_size_in_direction_3d(other.get_length_direction_global())
-    width = rail.get_size_in_direction_3d(leg.get_length_direction_global())
-    return cut_practice_double_butt_mortise_and_tenon_joint_with_mitered_shoulders_on_outside_faces_on_face_aligned_timbers(
-        arrangement, tenon_width_relative_to_arrangement=width * 3 / 5, tenon_height_relative_to_arrangement=thickness / 3,
-        miter_shoulder_thickness=thickness / 4, tenon_meeting=tenon_meeting,
     )
 
 
