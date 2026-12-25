@@ -1573,7 +1573,7 @@ class TestTuskedTenonThroughATiltedTimber:
         return ButtJointTimberArrangement(stretcher, leg, TimberEnd.TOP, top_face_on_butt_timber=TimberLongFace.RIGHT)
 
     def _joint(self):
-        return cut_practice_tusked_mortise_and_tenon_joint(
+        return cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
             self._arrangement(), tenon_size=create_v2(inches(4), inches(7, 4)),
             tenon_length_past_opposite_shoulder=inches(5), tusk_parameters=self.tusk)
 
@@ -1610,7 +1610,7 @@ class TestTuskedTenonThroughATiltedTimber:
         rail = create_timber(length=inches(26), size=create_v2(inches(2), inches(5)),
                              bottom_position=create_v3(-inches(26), 0, 0), length_direction=create_v3(1, 0, 0),
                              width_direction=create_v3(0, cos(degrees(roll)), sin(degrees(roll))), ticket="rail")
-        joint = cut_practice_tusked_mortise_and_tenon_joint(
+        joint = cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
             ButtJointTimberArrangement(rail, post, TimberEnd.TOP, top_face_on_butt_timber=TimberLongFace.RIGHT),
             tenon_size=create_v2(inches(1), inches(3)), tenon_length_past_opposite_shoulder=inches(4),
             tusk_parameters=self.tusk)
@@ -1635,7 +1635,7 @@ class TestTuskedTenonThroughATiltedTimber:
                              bottom_position=-along * inches(26), length_direction=along,
                              width_direction=create_v3(0, 1, 0), ticket="rail")
         with pytest.raises(Exception, match="square to the receiving timber's face"):
-            cut_practice_tusked_mortise_and_tenon_joint(
+            cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
                 ButtJointTimberArrangement(rail, post, TimberEnd.TOP, top_face_on_butt_timber=TimberLongFace.RIGHT),
                 tenon_size=create_v2(inches(1), inches(3)), tenon_length_past_opposite_shoulder=inches(4),
                 tusk_parameters=self.tusk)
@@ -1652,7 +1652,7 @@ class TestTuskedTenonThroughATiltedTimber:
             tenon_width_relative_to_joint=inches(1), tenon_height_relative_to_joint=inches(2))
         from kumiki.joints.workshop.mixed.mortise_and_tenon_joints import _resolve_tenon_size_relative_to_joint
         size = _resolve_tenon_size_relative_to_joint(arrangement, None, inches(1), inches(2))
-        general = cut_practice_tusked_mortise_and_tenon_joint(
+        general = cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
             arrangement, tenon_size=size, tenon_length_past_opposite_shoulder=inches(3), tusk_parameters=tusk)
         assert aligned.cuttings == general.cuttings
         assert aligned.jointAccessories == general.jointAccessories

@@ -1767,7 +1767,7 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
     )
 
 
-def cut_practice_tusked_mortise_and_tenon_joint(
+def cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
     arrangement: ButtJointTimberArrangement,
     tenon_size: V2,
     tenon_length_past_opposite_shoulder: Numeric,
@@ -1784,9 +1784,8 @@ def cut_practice_tusked_mortise_and_tenon_joint(
     is driven in through the tenon timber's face named by arrangement.front_face_on_butt_timber or
     arrangement.top_face_on_butt_timber, as tusk_parameters.entry_face says.
 
-    The tenon must run square to the receiving timber's face, with the tenon timber turned any way
-    about its axis. A tenon entering the face obliquely is not possible yet: such an arrangement is
-    refused.
+    The timbers must be butt aligned: the tenon runs square to the receiving timber's face, with the
+    tenon timber turned any way about its axis. A tenon entering the face obliquely is refused.
     """
     _check_tenon_runs_square_to_receiving_face(arrangement, "A tusked tenon")
     return _cut_tusked_mortise_and_tenon_joint(
@@ -1843,7 +1842,7 @@ def _check_tenon_runs_square_to_receiving_face(arrangement: ButtJointTimberArran
     arrangement_check(
         None if are_vectors_parallel(
             tenon_end_direction, arrangement.receiving_timber.get_face_direction_global(mortise_face))
-        else f"{what} must run square to the receiving timber's face",
+        else f"{what} needs butt aligned timbers: the tenon must run square to the receiving timber's face",
         arrangement,
     )
 
