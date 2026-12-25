@@ -7,6 +7,9 @@ on:
     types: [created]
   # pull_request_target so the check can comment on PRs from forks. It never
   # checks out or runs the PR's code.
+  # GitHub blocks this event on public repositories by default. The Actions
+  # policy "Let the CLA check run on pull requests" (Settings > Actions >
+  # Policies) allows it for this file; any event added here must be added there.
   pull_request_target:
     types: [opened, closed, synchronize]
 
