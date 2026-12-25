@@ -23,8 +23,6 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   the other. The glued timbers can't leave each other, so an assembly plan takes them out together in one
   `AssemblyUnit`. A `Joint` may now cut nothing if its cuttings give an `assembly_freedom`. A pattern shows it:
   `board/plain_board`.
-- The assembly solver no longer warns that timbers are "in no stage, and still joined" when the only joints left
-  between them allow no move at all, as glued timbers are.
 - `join_tenons_on_shared_shoulder`, with `ShoulderTenon`, `rectangular_shoulder_tenon_profile` and
   `dovetail_shoulder_tenon_profile` (build-a-butt helpers): cut several straight tenons standing on one shoulder, and
   their mortises, as one joint. Each tenon is a convex profile on the shoulder, so a dovetail and a rectangular tenon
@@ -33,6 +31,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   the top with a sliding dovetail and a through tenon, and a tongue-and-groove tray.
 
 #### Changed
+- The assembly solver no longer warns that timbers are "in no stage, and still joined" when the only joints left
+  between them allow no move at all, as glued timbers are.
 - **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
   either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
 - **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
