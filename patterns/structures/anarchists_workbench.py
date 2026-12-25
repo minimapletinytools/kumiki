@@ -18,7 +18,8 @@ through tenons on one shoulder, the underside of the top: a dovetail at the top'
 edge, showing on that edge and widening away from it, and a rectangular tenon further in. Both
 keep their cross-section all the way up, so the top drops straight onto the legs. The long and
 short stretchers have barefaced tenons one lamination (1-1/4") thick and as tall as the
-stretcher, drawbored with one 5/8" peg through the leg. Ten 1x6 boards, tongued and grooved
+stretcher, drawbored with one 5/8" peg through the leg. The short stretchers' pegs are 1-1/4" above
+the long stretchers', so the two pass each other inside the leg. Ten 1x6 boards, tongued and grooved
 together, lie across the long stretchers as a tray. The front faces of the top, the front legs and
 the front stretcher are in one plane, and so are the outer faces of the legs and the short
 stretchers. The vise, planing stop and holdfast holes are not modelled.
@@ -75,8 +76,10 @@ short_stretcher_tenon_length = inches(5, 2)
 
 drawbore_pegs = dict(shape=PegShape.ROUND, size=inches(5, 8), tenon_hole_offset=inches(1, 8))
 peg_from_shoulder = inches(1)
-# How far the short stretchers' pegs sit above the long ones'. Their local Y points down.
-short_peg_raise = inches(7, 8)
+# The short stretchers' pegs sit this far above the middle of the stretcher and the long ones' this
+# far below, so the two pass each other inside the leg. A long stretcher's joint Y points up, a
+# short one's down.
+peg_stagger = inches(5, 8)
 
 # Nominal 1x6 tray boards, tongued on their right edge and grooved on their left.
 tray_board_size = create_v2(inches(11, 2), inches(3, 4))   # (wide, thick)
@@ -188,7 +191,7 @@ def anarchists_workbench(k: Optional[Kiwari] = None) -> Frame:
                 tenon_height_relative_to_joint=lamination,
                 tenon_position=create_v2(tenon_x, 0),
                 mortise_depth=stretcher_mortise_depth,
-                peg_parameters=SimplePegParameters(peg_positions=[(peg_from_shoulder, 0)], **drawbore_pegs)))
+                peg_parameters=SimplePegParameters(peg_positions=[(peg_from_shoulder, -peg_stagger)], **drawbore_pegs)))
     for side, stretcher in short_stretchers.items():
         tenon_x = inward if side == "Left" else -inward
         for end, row in ((TimberEnd.BOTTOM, "Front"), (TimberEnd.TOP, "Back")):
@@ -200,7 +203,7 @@ def anarchists_workbench(k: Optional[Kiwari] = None) -> Frame:
                 tenon_height_relative_to_joint=lamination,
                 tenon_position=create_v2(tenon_x, 0),
                 mortise_depth=short_stretcher_tenon_length + inches(1, 8),
-                peg_parameters=SimplePegParameters(peg_positions=[(peg_from_shoulder, -short_peg_raise)], **drawbore_pegs)))
+                peg_parameters=SimplePegParameters(peg_positions=[(peg_from_shoulder, -peg_stagger)], **drawbore_pegs)))
 
     for tongue_board, groove_board in zip(tray_boards, tray_boards[1:]):
         joints.append(cut_tongue_and_groove_joint(
