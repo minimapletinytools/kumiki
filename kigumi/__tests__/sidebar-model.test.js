@@ -50,6 +50,22 @@ beforeEach(() => {
 });
 
 describe('scanning', () => {
+  test('with no project open, a library without kumiki-designs is updated once, then scanned', async () => {
+    workspaceRoots = [];
+    setHost({ ...getHost(), projects: {} });
+    const library = { root: '/storage/library', ready: () => true, preparing: false, hasDesigns: () => false };
+    const updateLibrary = jest.fn();
+    const model = new SidebarModel({ library, updateLibrary });
+
+    await model.refresh(true);
+    expect(updateLibrary).toHaveBeenCalledTimes(1);
+    expect(discoverDependencyContent).not.toHaveBeenCalled();
+
+    await model.refresh(true);
+    expect(updateLibrary).toHaveBeenCalledTimes(1);
+    expect(discoverDependencyContent).toHaveBeenCalled();
+  });
+
   test('with no workspace it says to open one and lists nothing', async () => {
     workspaceRoots = [];
     const model = new SidebarModel();

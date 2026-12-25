@@ -11,11 +11,12 @@ from kumiki.joints.workshop.decorative import (
     cut_practice_rounded_end_decoration,
     cut_practice_straight_angled_end_cut_decoration,
     cut_practice_circular_arc_cutout_decoration,
+    cut_practice_convex_polygon_extrusion_decoration,
 )
 from kumiki.ticket import TimberTicket
-from kumiki.rule import scalar, Transform, Matrix, degrees
+from kumiki.rule import scalar, Transform, Matrix, degrees, create_v2, create_v3, Orientation
 from kumiki.timber import Timber, TimberEdge, TimberEnd, TimberFace, TimberLongFace, TimberShortEdge
-from kumiki.csg.cutcsg import Difference, Cylinder
+from kumiki.csg.cutcsg import Difference, Cylinder, ConvexPolygonExtrusion
 from kumiki.csg.triangles import triangulate_cutcsg
 
 WIDTH = scalar(4)
@@ -434,3 +435,107 @@ class TestStraightAngledEndCutDecoration:
                 timber_end=TimberFace.RIGHT,
             )
 
+
+
+class TestConvexPolygonExtrusionDecoration:
+    """Tests for cut_practice_convex_polygon_extrusion_decoration."""
+
+    SQUARE = [create_v2(-1, -1), create_v2(1, -1), create_v2(1, 1), create_v2(-1, 1)]
+
+    @staticmethod
+    def _cut(face, points, depth=None, timber=None):
+        timber = timber or _make_timber()
+        joint = cut_practice_convex_polygon_extrusion_decoration(timber, face, points, depth)
+        return timber, joint, joint.cuttings["timber"].negative_csg
+
+    @staticmethod
+    def _removed(timber, cut):
+        result = Difference(base=timber.get_perfect_timber_within_csg_local(), subtract=[cut])
+        mesh = triangulate_cutcsg(result).mesh
+        assert mesh.is_watertight
+        return float(WIDTH) * float(HEIGHT) * float(LENGTH) - mesh.volume
+
+    def test_joint_structure(self):
+        _, joint, cut = self._cut(TimberFace.FRONT, self.SQUARE)
+        assert joint.ticket.joint_type == "convex_polygon_extrusion_decoration"
+        assert joint.is_decorative()
+        assert isinstance(cut, ConvexPolygonExtrusion)
+
+    def test_through_cut_removes_the_polygon_times_the_depth_of_the_timber(self):
+        # FRONT is y=+3; through runs the full 6" height.
+        timber, _, cut = self._cut(TimberFace.FRONT, self.SQUARE)
+        assert self._removed(timber, cut) == pytest.approx(4 * float(HEIGHT))
+        assert cut.contains_point(Matrix([0.0, -2.9, 6.0]))
+
+    def test_depth_stops_the_cut(self):
+        timber, _, cut = self._cut(TimberFace.FRONT, self.SQUARE, depth=scalar(2))
+        assert self._removed(timber, cut) == pytest.approx(4 * 2)
+        assert cut.contains_point(Matrix([0.0, 1.1, 6.0]))
+        assert not cut.contains_point(Matrix([0.0, 0.9, 6.0]))
+
+    def test_origin_is_the_middle_of_the_face_and_x_runs_toward_top(self):
+        # A triangle off to +x on RIGHT (x=+2): +x is +Z, +y is FRONT (+Y).
+        triangle = [create_v2(3, 0), create_v2(5, 0), create_v2(3, 2)]
+        _, _, cut = self._cut(TimberFace.RIGHT, triangle, depth=scalar(1))
+        assert cut.contains_point(Matrix([1.5, 0.5, 6.0 + 3.5]))
+        assert not cut.contains_point(Matrix([1.5, -0.5, 6.0 + 3.5]))
+        assert not cut.contains_point(Matrix([1.5, 0.5, 6.0 - 3.5]))
+        assert not cut.contains_point(Matrix([0.5, 0.5, 6.0 + 3.5]))
+
+    @pytest.mark.parametrize("face, inside", [
+        (TimberFace.RIGHT, [1.9, 1.0, 9.0]),
+        (TimberFace.LEFT, [-1.9, 1.0, 9.0]),
+        (TimberFace.FRONT, [1.0, 2.9, 9.0]),
+        (TimberFace.BACK, [1.0, -2.9, 9.0]),
+        (TimberFace.TOP, [3.0, 1.0, 11.9]),
+        (TimberFace.BOTTOM, [3.0, 1.0, 0.1]),
+    ])
+    def test_axes_follow_the_timbers_own_on_every_face(self, face, inside):
+        # A small square at (x, y) = (3, 1): +x is TOP on long faces and RIGHT on ends; +y is RIGHT on FRONT/BACK, else FRONT.
+        square = [create_v2(2.9, 0.9), create_v2(3.1, 0.9), create_v2(3.1, 1.1), create_v2(2.9, 1.1)]
+        _, _, cut = self._cut(face, square, depth=scalar(0.5))
+        assert cut.contains_point(Matrix(inside))
+
+    def test_end_face_origin_is_on_the_centerline(self):
+        # On TOP, +x is RIGHT (+X) and +y is FRONT (+Y); the origin is (0, 0, 12).
+        triangle = [create_v2(0.5, 0.5), create_v2(1.5, 0.5), create_v2(0.5, 1.5)]
+        timber, _, cut = self._cut(TimberFace.TOP, triangle, depth=scalar(3))
+        assert cut.contains_point(Matrix([0.7, 0.7, 10.0]))
+        assert not cut.contains_point(Matrix([-0.7, 0.7, 10.0]))
+        assert not cut.contains_point(Matrix([0.7, 0.7, 8.9]))
+        assert self._removed(timber, cut) == pytest.approx(0.5 * 3)
+
+    def test_polygon_past_the_edge_trims_the_outline(self):
+        # A wide band across the BACK face's +x end takes the top 1" off the timber.
+        band = [create_v2(5, -10), create_v2(10, -10), create_v2(10, 10), create_v2(5, 10)]
+        timber, _, cut = self._cut(TimberFace.BACK, band)
+        assert self._removed(timber, cut) == pytest.approx(float(WIDTH) * float(HEIGHT) * 1)
+
+    def test_winding_does_not_matter(self):
+        timber, _, cut = self._cut(TimberFace.LEFT, self.SQUARE[::-1], depth=scalar(1))
+        assert self._removed(timber, cut) == pytest.approx(4)
+
+    def test_rotated_timber(self):
+        timber = Timber(
+            length=LENGTH,
+            size=Matrix([WIDTH, HEIGHT]),
+            transform=Transform(position=Matrix([10, 20, 30]),
+                                orientation=Orientation.from_x_and_y(x_direction=create_v3(0, 0, 1),
+                                                                    y_direction=create_v3(1, 0, 0))),
+            ticket=TimberTicket(path="timber"),
+        )
+        _, joint, cut = self._cut(TimberFace.FRONT, self.SQUARE, depth=scalar(1), timber=timber)
+        assert self._removed(timber, cut) == pytest.approx(4)
+
+    @pytest.mark.parametrize("points", [
+        [create_v2(0, 0), create_v2(1, 0)],
+        [create_v2(0, 0), create_v2(1, 0), create_v2(2, 0)],
+        [create_v2(0, 0), create_v2(2, 0), create_v2(1, 0.5), create_v2(1, 2)],
+    ])
+    def test_bad_polygons_raise(self, points):
+        with pytest.raises(ValueError):
+            cut_practice_convex_polygon_extrusion_decoration(_make_timber(), TimberFace.FRONT, points)
+
+    def test_nonpositive_depth_raises(self):
+        with pytest.raises(ValueError):
+            cut_practice_convex_polygon_extrusion_decoration(_make_timber(), TimberFace.FRONT, self.SQUARE, scalar(0))

@@ -1627,18 +1627,6 @@ def _timbers_held(world: _World) -> List[AssemblyMember]:
             if not member.is_accessory and _held_joints(world, frozenset({key}))]
 
 
-def _never_comes_apart(world: _World, joint_index: int) -> bool:
-    """Return whether the joint offers no move from its start, as a glued joint does."""
-    assembly = world.joints[joint_index].assembly
-    return assembly is not None and not assembly.moves_at(assembly.start())
-
-
-def _timbers_held_apart_from_glue(world: _World) -> List[AssemblyMember]:
-    """Return the timbers still joined to something by a joint that can come apart."""
-    return [member for member in _timbers_held(world)
-            if not all(_never_comes_apart(world, index) for index in _held_joints(world, frozenset({member.key})))]
-
-
 def propose_stages(members: Sequence[AssemblyMember], joints: Sequence[AssemblyJoint],
                    should_cancel: Optional[Callable[[], bool]] = None,
                    earlier: Sequence[AssemblyStage] = ()) -> List[AssemblyStage]:
@@ -1748,13 +1736,12 @@ def solve_assembly(
     plan = list(propose_stages(members, joints, should_cancel) if stages is None else stages)
     world, steps, problems, _ = _run(members, joints, plan, should_cancel)
     warnings = list(world.warnings)
-    # Timbers glued to each other stay together for good, so they are not left over.
-    held = sorted(member.name for member in _timbers_held_apart_from_glue(world))
+    held = sorted(member.name for member in _timbers_held(world))
     if held and not proposed:
         warnings.append("in no stage, and still joined to each other: " + ", ".join(held))
     elif len(held) > 1:
         blocks: List[str] = []
-        for member in _timbers_held_apart_from_glue(world):
+        for member in _timbers_held(world):
             unit = frozenset({member.key})
             joints_held = _held_joints(world, unit)
             blocks.extend(f"{member.name}: {line}" for line in _describe_block(

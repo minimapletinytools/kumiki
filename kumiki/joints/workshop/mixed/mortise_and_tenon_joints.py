@@ -952,13 +952,14 @@ def cut_mortise_and_tenon_joint(
 
     if bore_mortise_perpendicular_to_face:
         assert mortise_depth is not None
+        # The shoulder plane's normal points out of the mortise face, toward the tenon timber.
         tenon_freedom = AssemblyFreedom.combine(
             tenon_freedom,
-            AssemblyFreedom.translation(-mortise_face_normal, freed_after=mortise_depth),
+            AssemblyFreedom.translation(mortise_face_normal, freed_after=mortise_depth),
         )
         mortise_freedom = AssemblyFreedom.combine(
             mortise_freedom,
-            AssemblyFreedom.translation(mortise_face_normal, freed_after=mortise_depth),
+            AssemblyFreedom.translation(-mortise_face_normal, freed_after=mortise_depth),
         )
 
     tenon_cut_timber = replace(
@@ -1767,6 +1768,33 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
     )
 
 
+def cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers(
+    arrangement: ButtJointTimberArrangement,
+    tenon_size: V2,
+    tenon_length_past_opposite_shoulder: Numeric,
+    tusk_parameters: TuskParameters,
+    tenon_position: Optional[V2] = None,
+    mortise_shoulder_inset: Numeric = scalar(0),
+    measure_opposite_shoulder_from: MeasureOppositeShoulderFrom = MeasureOppositeShoulderFrom.Perfect,
+    opposite_mortise_shoulder_inset: Numeric = scalar(0),
+    relief: Union[None, ButtJointScribeReliefConfig] = ButtJointScribeReliefConfig.butt_timber(),
+) -> Joint:
+    """Cut a through mortise and tenon locked by a tapered crosswise key (a "tusk"), the timbers need not be plane-aligned.
+
+    `tenon_size` is in the tenon timber's local X and Y, as in cut_mortise_and_tenon_joint. The tusk
+    is driven in through the tenon timber's face named by arrangement.front_face_on_butt_timber or
+    arrangement.top_face_on_butt_timber, as tusk_parameters.entry_face says.
+
+    The timbers must be butt aligned: the tenon runs square to the receiving timber's face, with the
+    tenon timber turned any way about its axis. A tenon entering the face obliquely is refused.
+    """
+    _check_tenon_runs_square_to_receiving_face(arrangement, "A tusked tenon")
+    return _cut_tusked_mortise_and_tenon_joint(
+        arrangement, tenon_size, False, tenon_length_past_opposite_shoulder, tusk_parameters, tenon_position,
+        mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
+    )
+
+
 def cut_practice_round_tusked_mortise_and_tenon_joint(
     arrangement: ButtJointTimberArrangement,
     diameter: Numeric,
@@ -1799,6 +1827,15 @@ def cut_practice_round_tusked_mortise_and_tenon_joint(
         opposite_mortise_shoulder_inset: Distance of the opposite shoulder in from that far face.
         relief: Which timber is scribed and cut away where the two meet; None for no relief.
     """
+    _check_tenon_runs_square_to_receiving_face(arrangement, "A round tusked tenon")
+    return _cut_tusked_mortise_and_tenon_joint(
+        arrangement, create_v2(diameter, diameter), True, tenon_length_past_opposite_shoulder, tusk_parameters,
+        None, mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
+    )
+
+
+def _check_tenon_runs_square_to_receiving_face(arrangement: ButtJointTimberArrangement, what: str) -> None:
+    """Raise unless the tenon timber's axis is square to the receiving timber's face it enters."""
     tenon_end_direction = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
     mortise_face = arrangement.receiving_timber.get_closest_oriented_long_face_from_global_direction(
         -tenon_end_direction
@@ -1806,12 +1843,8 @@ def cut_practice_round_tusked_mortise_and_tenon_joint(
     arrangement_check(
         None if are_vectors_parallel(
             tenon_end_direction, arrangement.receiving_timber.get_face_direction_global(mortise_face))
-        else "A round tusked tenon must run square to the receiving timber's face",
+        else f"{what} needs butt aligned timbers: the tenon must run square to the receiving timber's face",
         arrangement,
-    )
-    return _cut_tusked_mortise_and_tenon_joint(
-        arrangement, create_v2(diameter, diameter), True, tenon_length_past_opposite_shoulder, tusk_parameters,
-        None, mortise_shoulder_inset, measure_opposite_shoulder_from, opposite_mortise_shoulder_inset, relief,
     )
 
 
@@ -1858,29 +1891,16 @@ def _cut_tusked_mortise_and_tenon_joint(
     distance_between_shoulders = entry_shoulder_distance_from_centerline - opposite_shoulder_distance_from_centerline
     tenon_length = distance_between_shoulders + tenon_length_past_opposite_shoulder
 
-    if use_round_tenon:
-        base_joint = cut_mortise_and_tenon_joint(
-            arrangement=arrangement,
-            tenon_size=tenon_size,
-            tenon_length=tenon_length,
-            mortise_depth=None,
-            mortise_shoulder_distance_from_centerline_or_centerplane=entry_shoulder_distance_from_centerline,
-            tenon_position=tenon_position,
-            use_round_tenon=True,
-            relief=relief,
-        )
-    else:
-        height_index = _tenon_height_index(arrangement)
-        base_joint = cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
-            arrangement=arrangement,
-            tenon_width_relative_to_joint=tenon_size[1 - height_index],
-            tenon_height_relative_to_joint=tenon_size[height_index],
-            tenon_length=tenon_length,
-            mortise_depth=None,
-            tenon_position=tenon_position,
-            mortise_shoulder_inset=mortise_shoulder_inset,
-            relief=relief,
-        )
+    base_joint = cut_mortise_and_tenon_joint(
+        arrangement=arrangement,
+        tenon_size=tenon_size,
+        tenon_length=tenon_length,
+        mortise_depth=None,
+        mortise_shoulder_distance_from_centerline_or_centerplane=entry_shoulder_distance_from_centerline,
+        tenon_position=tenon_position,
+        use_round_tenon=use_round_tenon,
+        relief=relief,
+    )
 
     entry_face_designation = (
         arrangement.front_face_on_butt_timber

@@ -2792,12 +2792,12 @@ class Joint:
         return replace(self, assembly=assembly)
 
     def __post_init__(self) -> None:
-        # A joint that cuts nothing must at least say how its timbers come apart, as a glued joint
-        # does: otherwise it joins nothing.
+        # A cutting that removes nothing contributes no CSG node, so a joint
+        # whose cuttings all remove nothing would cut no timber at all.
         assert any(
-            cutting.get_negative_csg_local() is not None or cutting.assembly_freedom is not None
+            cutting.get_negative_csg_local() is not None
             for cutting in self.cuttings.values()
-        ), f"Joint '{self.ticket.path}' has no cutting that removes anything or says how it comes apart"
+        ), f"Joint '{self.ticket.path}' has no cutting that removes anything"
 
     def feature(self, name: str, index: Optional[int] = None,
                 on: Optional['PerfectTimberWithin'] = None,

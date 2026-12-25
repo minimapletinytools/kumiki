@@ -6,8 +6,8 @@ import warnings
 from typing import Dict, List, Optional, Tuple, Union
 
 from kumiki.timber import BlockLike, TimberEdge, TimberEnd, TimberFace, TimberLongFace, TimberShortEdge, Cutting, Joint, JointTicket
-from kumiki.rule import Numeric, Comparison, safe_compare, safe_zero_test, scalar, create_v2, Transform, Orientation, Abs, Matrix, degrees, safe_normalize_vector, safe_dot_product, cos, sin
-from kumiki.csg.cutcsg import RectangularPrism, Cylinder, Difference, SolidUnion, adopt_csg, CutCSGLabel, HalfSpace
+from kumiki.rule import Numeric, Comparison, safe_compare, safe_zero_test, scalar, create_v2, Transform, Orientation, Abs, Matrix, degrees, safe_normalize_vector, safe_dot_product, cos, sin, V2
+from kumiki.csg.cutcsg import ConvexPolygonExtrusion, RectangularPrism, Cylinder, Difference, SolidUnion, adopt_csg, CutCSGLabel, HalfSpace
 from kumiki.csg.pathcsg import PathSegment, StraightSegment, Path, PathExtrusion
 from kumiki.measuring import get_center_point_on_face_global
 
@@ -587,4 +587,119 @@ def cut_practice_circular_arc_cutout_decoration(
     return Joint(
         cuttings={timber.ticket.path: cutting},
         ticket=JointTicket(joint_type="circular_arc_cutout_decoration"),
+    )
+
+
+def _face_profile_axes(face: TimberFace) -> Tuple[TimberFace, TimberFace]:
+    """Return the faces whose directions are the profile's +x and +y on `face`.
+
+    The timber's own axes: +x toward TOP on a long face and toward RIGHT on an end face; +y toward RIGHT on FRONT and
+    BACK, and toward FRONT on every other face.
+    """
+    x_face = TimberFace.RIGHT if face in (TimberFace.TOP, TimberFace.BOTTOM) else TimberFace.TOP
+    y_face = TimberFace.RIGHT if face in (TimberFace.FRONT, TimberFace.BACK) else TimberFace.FRONT
+    return x_face, y_face
+
+
+def cut_practice_convex_polygon_extrusion_decoration(
+    timber: BlockLike,
+    cut_face: TimberFace,
+    points: List[V2],
+    depth: Optional[Numeric] = None,
+) -> Joint:
+    """
+    Cut a convex polygon, drawn on `cut_face`, straight into the timber from that face.
+
+    The polygon's origin is the center of the timber, seen on `cut_face`: the middle of that face, halfway along
+    the timber and halfway across the face, on the face's (finished) surface. On an end face it is the end's middle,
+    on the centerline. Other joints that measure from a corner do not do this.
+
+    Profile axes follow the timber's own axes, whichever of two opposite faces is cut:
+
+    - on RIGHT and LEFT, +x runs along the timber toward its TOP end and +y toward the FRONT face;
+    - on FRONT and BACK, +x runs toward the TOP end and +y toward the RIGHT face;
+    - on an end face (TOP, BOTTOM), +x runs toward the RIGHT face and +y toward the FRONT face.
+
+    So seen from outside the timber, +y is counterclockwise from +x on LEFT, FRONT and TOP, and clockwise on
+    RIGHT, BACK and BOTTOM.
+
+    The polygon may run past the timber's edges: only wood inside it is cut, so a polygon that crosses an edge
+    trims the timber's outline (a chamfer, a notch, a shaped end). The cut also takes any rough stock outside
+    `cut_face`.
+
+      +y
+      |    ______
+      |   /      \\
+      +--/--------\\-- +x     origin at the face's middle
+        /__________\\
+
+    Args:
+        timber: The timber to cut.
+        cut_face: The face the polygon is drawn on and the cut goes in from.
+        points: The polygon's corners, in order, as (x, y) on `cut_face` from the origin above. At least 3, and the
+            polygon must be convex. Either winding is fine. A straight edge from the last point back to the first
+            closes it, so the first point need not be repeated.
+        depth: How far the cut goes into the timber from `cut_face`. None (the default) cuts through to the
+            opposite face, taking any rough stock beyond it as well.
+
+    Returns:
+        Joint with the cut timber.
+
+    Raises:
+        ValueError: if there are fewer than 3 points, the polygon is not convex or has no area, or `depth` is not
+            positive.
+    """
+    face = cut_face.to.face()
+    x_face, y_face = _face_profile_axes(face)
+    # The extrusion's own +y is a quarter turn from +x about the face's normal: flip y where that is not y_face.
+    y_sign = 1 if x_face.rotate_about(face) == y_face else -1
+    profile = [create_v2(p[0], y_sign * p[1]) for p in points]
+    if len(profile) < 3:
+        raise ValueError(f"cut_practice_convex_polygon_extrusion_decoration needs at least 3 points, got {len(profile)}")
+    if depth is not None and not safe_compare(depth, 0, Comparison.GT):
+        raise ValueError(f"cut_practice_convex_polygon_extrusion_decoration: depth must be positive, got {depth}")
+
+    count = len(profile)
+    turns = []
+    for i in range(count):
+        a, b, c = profile[i], profile[(i + 1) % count], profile[(i + 2) % count]
+        turns.append((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]))
+    bends = [turn for turn in turns if not safe_zero_test(turn)]
+    if not bends or not (all(safe_compare(t, 0, Comparison.GT) for t in bends)
+                         or all(safe_compare(t, 0, Comparison.LT) for t in bends)):
+        raise ValueError(
+            f"cut_practice_convex_polygon_extrusion_decoration: the polygon on {timber.ticket.path}'s {face.name} is "
+            f"not convex (or has no area). Split a concave outline into convex pieces, one joint each."
+        )
+    area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(profile, profile[1:] + profile[:1]))
+    if safe_compare(area, 0, Comparison.LT):
+        profile = profile[::-1]
+
+    x_dir = timber.get_face_direction_global(x_face)
+    y_dir = timber.get_face_direction_global(x_face.rotate_about(face))
+    out_dir = timber.get_face_direction_global(face)
+    orientation = Orientation(Matrix([
+        [x_dir[0], y_dir[0], out_dir[0]],
+        [x_dir[1], y_dir[1], out_dir[1]],
+        [x_dir[2], y_dir[2], out_dir[2]],
+    ]))
+
+    # The cut starts a timber's depth outside the face, clear of any rough stock there.
+    through = timber.get_size_in_face_normal_axis(face) + _rough_excess_in_face_normal_axis(timber, face.get_opposite_face())
+    extrusion = ConvexPolygonExtrusion(
+        points=profile,
+        transform=Transform(position=get_center_point_on_face_global(face, timber), orientation=orientation),
+        start_distance=-(through if depth is None else depth),
+        end_distance=_rough_excess_in_face_normal_axis(timber, face) + timber.get_size_in_face_normal_axis(face),
+        label=CutCSGLabel("convex_polygon_extrusion"),
+    )
+
+    cutting = Cutting(
+        timber=timber,
+        negative_csg=adopt_csg(None, timber.transform, extrusion),
+        label=CutCSGLabel("convex_polygon_extrusion_decoration"),
+    )
+    return Joint(
+        cuttings={timber.ticket.path: cutting},
+        ticket=JointTicket(joint_type="convex_polygon_extrusion_decoration"),
     )

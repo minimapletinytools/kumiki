@@ -62,7 +62,7 @@ def example_tongue_and_groove(position=None) -> Joint:
 
 @pattern('board/plain_board', name={"en": "Plain board joint", "ja": "芋矧ぎ"}, tags=["main"])
 def example_plain_board_joint() -> Frame:
-    """Four boards glued edge to edge into a panel, with nothing cut."""
+    """Four boards glued edge to edge into a panel."""
     board_width = inches(6)
     boards = [
         Board(
@@ -74,7 +74,7 @@ def example_plain_board_joint() -> Frame:
         for i in range(4)
     ]
     joints = [
-        cut_practice_plain_board_joint_on_touching_timbers(first, second)
+        cut_practice_plain_board_joint_on_touching_timbers(PanelBoardArrangement(boards=[first, second]))
         for first, second in zip(boards, boards[1:])
     ]
     return Frame.from_joints(joints, name="Plain board joint")

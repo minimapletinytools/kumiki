@@ -12,25 +12,29 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers`: the tusked through tenon for timbers that are not plane-aligned, such as a
+  level stretcher through a leaning leg. The timbers must be butt aligned: the tenon runs square to the face it enters. The plane-aligned version
+  now calls it.
 - The rice dumpling joint takes `timber_1_tenon_length` and `timber_2_tenon_length`,
   for the table form with a hidden long tenon and the form with no tenon showing.
 - `cut_practice_round_tusked_mortise_and_tenon_joint`: a round through tenon locked by a tusk. The tenon timber may be
   turned any way about its axis, so it need not be plane-aligned with the timber it goes through, but it must run square
   to that timber's face. A negative `mortise_shoulder_inset` leaves tenon to pass through other timbers first. A pattern
   shows it: `mixed/tusked_mortise_and_tenon/round`.
-- `cut_practice_plain_board_joint_on_touching_timbers`: glues two touching timbers that lie face to face, such as
-  boards edge-joined into a panel, and cuts nothing. It raises an error unless the timbers run parallel and a long
-  face of one lies on a long face of the other without overlapping. The glued timbers can't leave each other, so an assembly plan takes them out together in one
-  `AssemblyUnit`. A `Joint` may now cut nothing if its cuttings give an `assembly_freedom`. A pattern shows it:
-  `board/plain_board`.
+- `cut_practice_convex_polygon_extrusion_decoration`: cuts a convex polygon, drawn on any face, straight into a timber,
+  through it or to a `depth`. The polygon's origin is the timber's center seen on that face (the middle of the face),
+  not a corner. A pattern shows it: `decorative/convex_polygon_extrusion`.
+- `cut_practice_plain_board_joint_on_touching_timbers`: joins the two boards of a `PanelBoardArrangement` where they
+  touch, such as boards edge-joined into a panel, with glue alone. The boards come apart along the normal of the shared
+  face. A pattern shows it: `board/plain_board`.
+- `PanelBoardArrangement.check_touching`: each board touches the next (they share a surface but do not overlap). Also
+  `are_timbers_touching` and `find_touching_faces`.
 - `join_tenons_on_shared_shoulder`, with `ShoulderTenon`, `rectangular_shoulder_tenon_profile` and
   `dovetail_shoulder_tenon_profile` (build-a-butt helpers): cut several straight tenons standing on one shoulder, and
   their mortises, as one joint. Each tenon is a convex profile on the shoulder, so a dovetail and a rectangular tenon
   can share it. Through or blind.
 
 #### Changed
-- The assembly solver no longer warns that timbers are "in no stage, and still joined" when the only joints left
-  between them allow no move at all, as glued timbers are.
 - **Breaking:** `cut_uniform_finger_corner_joint` and `cut_uniform_finger_splice_joint_on_coaxial_matched_timbers` need
   either `finger_count` or `finger_width`. For the five fingers that leaving both out used to cut, pass `finger_count=5`.
 - **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
