@@ -11,8 +11,8 @@ from kumiki.rule import (
     Numeric,
     V3,
     Matrix,
-    cos,
     tan,
+    degrees,
     scalar,
     create_v2,
     Comparison,
@@ -82,7 +82,7 @@ def _dovetail_trapezoid_points(
     lateral_offset: Numeric,
 ) -> List[V3]:
     half_small = dovetail_small_width / scalar(2)
-    flare = cos(dovetail_angle) * dovetail_depth
+    flare = tan(dovetail_angle) * dovetail_depth
     return [
         create_v2(lateral_offset - half_small, scalar(0)),
         create_v2(lateral_offset - half_small - flare, dovetail_depth),
@@ -113,8 +113,7 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
             in from.
         dovetail_depth: the depth of the dovetail, see diagram
         dovetail_small_width: the width of the smaller part of the dovetail, see diagram
-        dovetail_angle: The angle between each side of the dovetail and the shoulder. 90 degrees is
-            perpendicular, and smaller angles flare out more.
+        dovetail_angle: The angle that each side of the dovetail leans outward. Must be >=0. 0 is perpendicular.
         lateral_offset: offset the dovetail from the centerline by this amount (sign based on local axis of the butting timber and not based on front_face_on_butt_timber)
         dovetail_length: the length of the dovetail on the butting timber, measurement starts from where shorten_dovetail_by defines the start of the dovetail.
         shorten_dovetail_by: shortens the dovetail from front_face_on_butt_timber by this amount (i.e. so part of the dovetail on the butting board is cut off)
@@ -124,6 +123,11 @@ def cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
     Returns:
         Joint with both cut timbers.
     """
+    if not 0 <= dovetail_angle < degrees(90):
+        raise ValueError("dovetail_angle must be at least 0 and less than 90 degrees")
+    if safe_compare(dovetail_angle, degrees(45), Comparison.GT):
+        warn_user("dovetail_angle is over 45 degrees, which makes a very wide dovetail. 0 is perpendicular, so for "
+                  "sides at 80 degrees to the shoulder, pass 10 degrees.")
     butt_timber = arrangement.butt_timber
     receiving_timber = arrangement.receiving_timber
     butt_timber_face = arrangement.butt_timber_face
@@ -357,8 +361,7 @@ def cut_practice_sliding_dovetail_joint_with_locking_keys(
             in from, and top_face_on_butt_timber to the side the keys go in from.
         dovetail_depth: The depth of the dovetail into the receiving timber.
         dovetail_small_width: The width of the dovetail at its narrow side, the shoulder.
-        dovetail_angle: The angle between each side of the dovetail and the shoulder. 90 degrees is
-            perpendicular, and smaller angles flare out more.
+        dovetail_angle: The angle that each side of the dovetail leans outward. Must be >=0. 0 is perpendicular.
         keys: The size and position of each key.
         lateral_offset: The offset of the dovetail from the butt timber's centerline, + is along the butt
             timber's own local axis.

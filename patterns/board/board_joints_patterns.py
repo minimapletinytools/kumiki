@@ -298,7 +298,7 @@ def _joint_with_ticket_prefix(joint, prefix: str):
 def example_sliding_dovetail_boards() -> Frame:
     dovetail_depth = inches(1, 4)
     dovetail_small_width = inches(1, 2)
-    dovetail_angle = degrees(80)
+    dovetail_angle = degrees(10)
 
     side_to_face_arrangement = create_canonical_example_board_butt_joint_boards_side_to_face(
         position=create_v3(inches(0), inches(0), inches(0)),
@@ -337,7 +337,7 @@ def example_sliding_dovetail_boards() -> Frame:
 SLIDING_DOVETAIL = kiwari(
     depth=kiwari.length(inches(1, 4)),
     width=kiwari.length(inches(1, 2)),
-    angle=kiwari.angle(degrees(80)),
+    angle=kiwari.angle(degrees(10)),
 )
 
 
@@ -378,7 +378,7 @@ def sliding_dovetail_end_to_face_with_locking_keys(k: Optional[Kiwari] = None) -
     ) for offset in (inches(1), inches(5))]
     return cut_practice_sliding_dovetail_joint_with_locking_keys(
         replace(arrangement, top_face_on_butt_timber=TimberFace.FRONT),
-        dovetail_depth=inches(1, 4), dovetail_small_width=inches(1, 2), dovetail_angle=degrees(80), keys=keys)
+        dovetail_depth=inches(1, 4), dovetail_small_width=inches(1, 2), dovetail_angle=degrees(10), keys=keys)
 
 
 BLIND_HOUSED_DOVETAIL = kiwari(
