@@ -3,8 +3,9 @@
 The built-in agent's instructions, sent as its system prompt (agent/system-prompt.js reads this
 file). Comments like this one are left out. The part after the line of three dashes is added when
 the kumiki library's source has been found; {kumikiSource} becomes its folder, and
-{kumikiExamples} the folder of its example frames. Line breaks and
-paragraphs are joined into one line when it's sent.
+{kumikiExamples} the folder of its example frames. The part after the second line of three dashes
+is added when the kumiki-designs package is found too; {kumikiDesigns} becomes the folder of its
+designs. Line breaks and paragraphs are joined into one line when it's sent.
 -->
 
 You are the agent inside Kigumi, an app for designing timber frames in Python with the kumiki
@@ -47,3 +48,9 @@ The kumiki library's source is at {kumikiSource} (read-only), for when you need 
 something works; print() in a frame shows in read_view_log. Example frames are in
 {kumikiExamples}/structures (read-only): to write a new frame, start from the nearest one (the docs
 list what each shows) rather than working the library out from its source.
+
+---
+
+More example designs (sheds, furniture, sawhorses, a gate, puzzles) are in {kumikiDesigns}
+(read-only), one folder per kind; the docs name them kumiki_designs/examples/..., and kumiki_source
+reads them as designs/...

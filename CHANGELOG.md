@@ -27,8 +27,6 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   `dovetail_shoulder_tenon_profile` (build-a-butt helpers): cut several straight tenons standing on one shoulder, and
   their mortises, as one joint. Each tenon is a convex profile on the shoulder, so a dovetail and a rectangular tenon
   can share it. Through or blind.
-- Pattern `structures/anarchists_workbench`: The Anarchist's Workbench, with a top of four glued boards, legs through
-  the top with a sliding dovetail and a through tenon, and a tongue-and-groove tray.
 
 #### Changed
 - The assembly solver no longer warns that timbers are "in no stage, and still joined" when the only joints left

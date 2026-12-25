@@ -22,6 +22,7 @@ from kumiki.blueprint import (
 )
 from kumiki.timber import CutTimber, Frame, Peg, PegShape, Timber, create_timber
 from kumiki.rule import Transform, create_v3, create_v2, scalar
+from kumiki_designs import EXAMPLES as DESIGNS
 
 
 # ---------------------------------------------------------------------------
@@ -71,7 +72,7 @@ def _simple_frame_with_accessory() -> Frame:
 
 def _load_structure_factory(module_name: str, factory_name: str) -> Any:
     module_path = (
-        Path(__file__).resolve().parent.parent / "patterns" / "structures" / f"{module_name}.py"
+        DESIGNS / "shed" / f"{module_name}.py"
     )
     spec = importlib.util.spec_from_file_location(f"patterns_structures_{module_name}", module_path)
     if spec is None or spec.loader is None:
