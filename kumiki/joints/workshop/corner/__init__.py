@@ -7,12 +7,6 @@ from .practice_simplified_rice_dumping_joint import (
     cut_practice_simplified_rice_dumping_joint,
     cut_简化粽角榫,
 )
-from .embracing_shoulder_joint import (
-    HangingKeyParameters,
-    cut_practice_embracing_shoulder_joint_on_face_aligned_timbers,
-    cut_practice_抱肩榫_on_face_aligned_timbers,
-    cut_practice_baojian_sun_on_face_aligned_timbers,
-)
 from .plain_miter_joint import (
     cut_plain_miter_joint,
     cut_plain_miter_joint_on_face_aligned_timbers,
@@ -56,10 +50,6 @@ __all__ = [
     "cut_box_corner_joint",
     "cut_practice_simplified_rice_dumping_joint",
     "cut_简化粽角榫",
-    "HangingKeyParameters",
-    "cut_practice_embracing_shoulder_joint_on_face_aligned_timbers",
-    "cut_practice_抱肩榫_on_face_aligned_timbers",
-    "cut_practice_baojian_sun_on_face_aligned_timbers",
     "cut_plain_miter_joint",
     "cut_plain_miter_joint_on_face_aligned_timbers",
     "cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers",

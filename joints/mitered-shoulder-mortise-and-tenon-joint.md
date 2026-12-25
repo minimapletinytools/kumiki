@@ -21,7 +21,7 @@ resists:
   shear:
   bending:
 visual_traits: []
-related: [mortise-and-tenon-joint, embracing-shoulder-joint]
+related: [mortise-and-tenon-joint]
 ---
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # Gejian sun

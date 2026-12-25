@@ -17,8 +17,6 @@ from kumiki.rule import *
 from .corner import (
     cut_uniform_finger_corner_joint,
     cut_practice_simplified_rice_dumping_joint,
-    HangingKeyParameters,
-    cut_practice_embracing_shoulder_joint_on_face_aligned_timbers,
     cut_plain_miter_joint,
     cut_plain_miter_joint_on_face_aligned_timbers,
     cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers,
@@ -106,20 +104,6 @@ def cut_basic_practice_simplified_rice_dumping_joint(arrangement: TriCornerArran
     )
 
 
-def cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers(arrangement: TriCornerArrangement) -> Joint:
-    """Size the tongue and hanging keys from the thinner apron, and the leg's two tenons from the leg (抱肩榫 / Baojian sun)."""
-    leg, apron_a, apron_b = arrangement.timber1, arrangement.timber2, arrangement.timber3
-    thickness = min(apron_a.get_size_in_direction_3d(apron_b.get_length_direction_global()),
-                    apron_b.get_size_in_direction_3d(apron_a.get_length_direction_global()))
-    leg_side = min(*leg.size)
-    return cut_practice_embracing_shoulder_joint_on_face_aligned_timbers(
-        arrangement, tongue_distance_from_outer_face=thickness / 5, tongue_thickness=thickness * 3 / 10,
-        key=HangingKeyParameters(width=(leg_side - thickness) * 3 / 10, depth=thickness * 3 / 10),
-        leg_tenon_size=create_v2(leg_side / 4, leg_side / 8),
-        leg_long_tenon_length=leg_side / 2, leg_short_tenon_length=leg_side / 4,
-    )
-
-
 def cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers(
         arrangement: ButtJointTimberArrangement) -> Joint:
     """Cut a pointed mitered shoulder a sixth of the rail thick over a centered tenon a third of it thick (格肩榫 / Gejian sun)."""
@@ -147,8 +131,6 @@ def cut_basic_practice_double_mitered_shoulder_mortise_and_tenon_joint_on_face_a
 
 
 # Aliases for Chinese joint functions
-cut_basic_practice_抱肩榫_on_face_aligned_timbers = cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers
-cut_basic_practice_baojian_sun_on_face_aligned_timbers = cut_basic_practice_embracing_shoulder_joint_on_face_aligned_timbers
 cut_basic_practice_格肩榫_on_face_aligned_timbers = cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
 cut_basic_practice_gejian_sun_on_face_aligned_timbers = cut_basic_practice_mitered_shoulder_mortise_and_tenon_joint_on_face_aligned_timbers
 
