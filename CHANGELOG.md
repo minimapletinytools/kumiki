@@ -11,6 +11,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ### kumiki
 
+#### Changed
+- **Breaking:** the sliding dovetail joints measure `dovetail_angle` from perpendicular, as the other dovetails do: 0 is
+  perpendicular. For the same dovetail, pass 90 degrees minus the old angle, so `degrees(10)` for `degrees(80)`. Angles
+  over 45 degrees give a warning.
+
 #### Fixed
 - `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
   the tenon timber. It picked a face beside it, so a tenon entering square raised an error.

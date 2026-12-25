@@ -46,7 +46,7 @@ def coffee_table(k: Optional[Kiwari] = None) -> Frame:
 
     dovetail_depth = inches(3/8)
     dovetail_small_width = inches(3/8)
-    dovetail_angle = degrees(83)
+    dovetail_angle = degrees(7)
 
     roundover_radius = inches(1/2)
     all_long_edges = [TimberEdge.RIGHT_FRONT, TimberEdge.FRONT_LEFT, TimberEdge.LEFT_BACK, TimberEdge.BACK_RIGHT]

@@ -1532,7 +1532,7 @@ def cut_basic_practice_sliding_dovetail_joint_on_orthogonal_boards(arrangement: 
     # The underlying cutter measures flare with cosine rather than tangent.
     return cut_practice_sliding_dovetail_joint_on_orthogonal_boards(
         arrangement, dovetail_depth=depth, dovetail_small_width=width / 2,
-        dovetail_angle=acos(scalar(1, 6)))
+        dovetail_angle=atan(scalar(1, 6)))
 
 
 def cut_basic_dovetail_corner_joint(
