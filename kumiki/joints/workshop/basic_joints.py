@@ -1400,7 +1400,7 @@ def _basic_tenon_dimensions(arrangement: ButtJointTimberArrangement, round_tenon
 
 
 def _basic_peg(arrangement: ButtJointTimberArrangement, size: V2, length: Numeric):
-    """Return the arrangement with a peg face and one square peg, a third as wide as the tenon face it enters.
+    """Return the arrangement with a peg face and one square peg, a third as wide as the tenon face it enters, up to 1.25".
 
     The peg stands one peg width from the shoulder. Warns if that puts it less than a peg width from the
     tenon's end.
@@ -1414,7 +1414,7 @@ def _basic_peg(arrangement: ButtJointTimberArrangement, size: V2, length: Numeri
     receiving = arrangement.receiving_timber
     face = receiving.get_closest_oriented_long_face_from_global_direction(-direction)
     face_width = size[1 - arrangement.butt_timber.get_size_index_in_long_face_normal_axis(peg_face)]
-    peg_size = face_width / 3
+    peg_size = min(face_width / 3, inches(5, 4))
     # The peg is square to the tenon, so on an angled tenon its nearest corner sets the distance to the shoulder.
     into_face = Abs(safe_dot_product(direction, receiving.get_face_direction_global(face)))
     along_face = sqrt(max(scalar(0), 1 - into_face ** 2))
@@ -1434,7 +1434,8 @@ def cut_basic_mortise_and_tenon_joint(
 
     Start with 3/4 of the butt's in-plane size and 1/3 of the smaller transverse
     timber dimension; reduce both to fit the receiving face. The shoulder follows that entry face.
-    With `use_peg`, one square peg a third as wide as the tenon face it enters, one peg width from the shoulder.
+    With `use_peg`, one square peg a third as wide as the tenon face it enters, up to 1.25", one peg width
+    from the shoulder.
 
     The drawing uses the basic pattern's stock and tenon dimensions. It offsets the tenon
     and deepens the mortise to show the configurable cutter's layout.

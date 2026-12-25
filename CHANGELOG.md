@@ -12,9 +12,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Changed
-- `use_peg=True` on the basic mortise and tenon joints makes a peg a third as wide as the tenon face it enters, one peg
-  width from the shoulder. A 4x4's peg goes from 0.22" to 1". It warns when the peg ends up too close to the end of the
-  tenon. For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
+- `use_peg=True` on the basic mortise and tenon joints makes a peg a third as wide as the tenon face it enters, up to
+  1.25", one peg width from the shoulder. A 4x4's peg goes from 0.22" to 1". It warns when the peg ends up too close to
+  the end of the tenon. For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
+
+#### Fixed
+- `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
+  the tenon timber. It picked a face beside it, so a tenon entering square raised an error.
 
 ### kigumi
 

@@ -72,22 +72,24 @@ def _peg(joint):
 
 
 def test_basic_peg_is_a_third_of_the_tenon_face_it_enters():
-    # The tenon is 3/4 of the 160 mm timber on the face that the peg enters.
-    joint = cut_basic_mortise_and_tenon_joint(_butt(), use_peg=True)
-    assert _peg(joint).size == pytest.approx(mm(160) * 3 / 4 / 3)
+    arrangement = _butt()
+    narrow = replace(arrangement.butt_timber, size=create_v2(mm(120), mm(100)))
+    joint = cut_basic_mortise_and_tenon_joint(replace(arrangement, butt_timber=narrow), use_peg=True)
+    # The tenon is 3/4 of the 100 mm timber on the face that the peg enters.
+    assert _peg(joint).size == pytest.approx(mm(100) * 3 / 4 / 3)
 
 
 def test_basic_peg_warns_near_the_end_of_a_short_tenon():
     arrangement = _butt()
-    tall = replace(arrangement.butt_timber, size=create_v2(mm(120), mm(400)))
-    # The tenon is 150 mm long, 3/4 of the receiving timber's 200 mm, and the peg is 100 mm.
+    thin = replace(arrangement.receiving_timber, size=create_v2(mm(60), mm(100)))
+    # The tenon is 45 mm long, 3/4 of the receiving timber's 60 mm.
     with pytest.warns(UserWarning, match="from the end of its tenon"):
-        joint = cut_basic_mortise_and_tenon_joint(replace(arrangement, butt_timber=tall), use_peg=True)
-    assert _peg(joint).size == pytest.approx(mm(400) * 3 / 4 / 3)
+        joint = cut_basic_mortise_and_tenon_joint(replace(arrangement, receiving_timber=thin), use_peg=True)
+    assert _peg(joint).size == pytest.approx(inches(5, 4))
 
 
-@pytest.mark.parametrize("inches_square", [4, 6, 8])
-def test_basic_peg_does_not_warn_between_equal_square_timbers(inches_square):
+@pytest.mark.parametrize("inches_square, peg_inches", [(4, 1), (5, 1.25), (6, 1.25), (12, 1.25)])
+def test_basic_peg_does_not_warn_between_equal_square_timbers(inches_square, peg_inches):
     arrangement = _butt()
     size = create_v2(inches(inches_square), inches(inches_square))
     equal = replace(arrangement, butt_timber=replace(arrangement.butt_timber, size=size),
@@ -95,7 +97,7 @@ def test_basic_peg_does_not_warn_between_equal_square_timbers(inches_square):
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         joint = cut_basic_mortise_and_tenon_joint(equal, use_peg=True)
-    assert _peg(joint).size == pytest.approx(inches(inches_square) / 4)
+    assert _peg(joint).size == pytest.approx(inches(peg_inches))
 
 
 @pytest.mark.parametrize("angle", [30, 45, 60, 90])
