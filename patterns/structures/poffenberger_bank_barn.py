@@ -1,3 +1,4 @@
+# 🤖🤖🤖🤖🤖🤖
 # Last checked on kumiki 0.9.22
 """Purpose
 -------
@@ -7,33 +8,38 @@ item md1104).
 
 Concepts demonstrated — overview
 --------------------------------
-Large timber-frame building; five bents; canted queen posts and purlin plates; scarfed sills,
-plates and purlins; common rafters; an assembly plan in stages.
+Large timber-frame building; five bents; canted queen posts with struts, and purlin plates; scarfed
+sills, plates and purlins; common rafters; an assembly plan in stages.
 
 Concepts demonstrated — details
 -------------------------------
 The upper level of a Pennsylvania bank barn, as drawn on HABS sheets 1, 3, 7 and 8: five bents
-across the barn, posts on sills, a long-wall girt in each bay, a cross beam and a tie beam in each
-bent, canted queen posts on the tie beams carrying canted purlin plates, a collar between each pair
-of queen posts, braces from the queen posts to the purlins and from the corner and long-wall posts
-down to the sills, plates on the wall posts and common rafters over plates and purlins, pinned at
-the ridge. The gable and mow bents have five posts; the middle bent over the threshing floor has
-two interior posts, set wide. Every joint is a pegged mortise and tenon except: posts into sills
-and sills into sills, unpegged; sills scarfed with a lapped gooseneck; plates and purlins scarfed
-with a keyed rebated oblique scarf (kanawa tsugi); rafters housed into plates and purlins and joined
-at the ridge with a tongue and fork. No metal.
+across the barn, posts on sills, a long-wall girt in each bay, plates on the wall posts, and in each
+bent a cross beam from wall to wall on the interior posts, a tie beam at the plates, two upper posts
+between them, a canted queen post on the tie beam over each upper post, and a strut from the tie
+beam near the wall to each queen post. The queen posts carry canted purlin plates, with braces from
+the queen posts to the purlins; braces run from the corner and long-wall posts down to the sills;
+common rafters lie over plates and purlins, pinned at the ridge. The gable and mow bents have five
+posts; the middle bent over the threshing floor has two interior posts, set wide. Every joint is a
+pegged mortise and tenon except: posts into sills and sills into sills, unpegged; sills scarfed with
+a lapped gooseneck; plates and purlins scarfed with a keyed rebated oblique scarf (kanawa tsugi);
+tie beams lapped over the plates; rafters housed into plates, tie beams and purlins and joined at
+the ridge with a tongue and fork. No metal.
 
 Recipe notes
 ------------
 Sizes from sheet 8 (timber framing axonometric): sill 7 1/2" x 7 3/4", corner post 7 1/2" x
 9 1/4", post 7 1/2" square, plate 7 3/4" x 10", tie beam 7 1/2" x 8 1/2", cross beam, queen post
-and purlin 7 1/2" square, wall brace 4" x 5 3/4", purlin brace 3 1/2" x 4", rafter 1 3/4" x 4 7/8".
+and purlin 7 1/2" square, strut 4" square, wall brace 4" x 5 3/4", purlin brace 3 1/2" x 4", rafter
+1 3/4" x 4 7/8".
 Bent spacing 19'-6 1/8", 19'-11 7/8", 16'-9", 23'-4 5/8" and the post spacing across the gables
 from sheet 3; top of plate 15'-1 1/8" above the upper floor and the rafter peak 13'-7 5/8" above
-the plate from sheet 1. Read off the drawings by eye, not dimensioned: the cross beam (10'-9" to its
-top), girt (7'-9") and tie beam heights, the threshing-floor posts 14' in from the walls, the purlins
-over the quarter lines, the brace layouts and the rafter spacing. Left out: floor joists, siding,
-nailing rails, doors, the granary and the masonry below. The upper floor is at the top of the sills.
+the plate from sheet 1. Read off the drawings by eye, not dimensioned: the cross beam (11'-8" to its
+top) and girt (7'-9") heights, the tie beams level with the plates, the threshing-floor posts 14' in
+from the walls, the purlins over the quarter lines, the struts' ends, the brace layouts and the
+rafter spacing. The roof is one straight pitch and the queen posts and purlins are square to it; the
+drawings show the roof steeper below the purlins than above. Left out: floor joists, siding, nailing
+rails, doors, the granary and the masonry below. The upper floor is at the top of the sills.
 """
 
 __title__ = {"en": "Poffenberger bank barn (HABS)", "ja": "ポッフェンバーガー農場のバンクバーン（HABS）"}
@@ -53,20 +59,24 @@ POST_SIZE = create_v2(inches(15, 2), inches(15, 2))
 CORNER_POST_SIZE = create_v2(inches(37, 4), inches(15, 2))   # (along the long walls, across)
 PLATE_SIZE = create_v2(inches(31, 4), inches(10))            # (across, tall)
 TIE_BEAM_SIZE = create_v2(inches(15, 2), inches(17, 2))      # (thick, tall)
-BEAM_SIZE = create_v2(inches(15, 2), inches(15, 2))          # cross beams, girts, queen posts, collars, purlins
+BEAM_SIZE = create_v2(inches(15, 2), inches(15, 2))          # cross beams, girts, queen posts, purlins
+STRUT_SIZE = create_v2(inches(4), inches(4))
 WALL_BRACE_SIZE = create_v2(inches(4), inches(23, 4))        # (thick, in the wall)
 PURLIN_BRACE_SIZE = create_v2(inches(7, 2), inches(4))
 RAFTER_SIZE = create_v2(inches(7, 4), inches(39, 8))          # (thick, deep)
 
 PLATE_TOP_ABOVE_FLOOR = feet(15) + inches(9, 8)
 RAFTER_PEAK_ABOVE_PLATE = feet(13) + inches(61, 8)
-TIE_BEAM_BELOW_PLATE = inches(4)
-CROSS_BEAM_TOP = feet(10) + inches(9)
+CROSS_BEAM_TOP = feet(11) + inches(8)
 GIRT_TOP = feet(7) + inches(9)
 THRESHING_POST_INSET = feet(14)
-COLLAR_BELOW_PURLIN = inches(18)
 WALL_BRACE_LEG = feet(6)
-PURLIN_BRACE_LEG = feet(3)
+# Purlin braces: down the queen post and along the purlin, from where the two meet.
+PURLIN_BRACE_LEG = feet(4) + inches(3)
+PURLIN_BRACE_RUN = feet(5)
+# Struts: from the tie beam, STRUT_FOOT_INSET in from the wall's outer face, to the queen post.
+STRUT_BELOW_PURLIN = inches(15)
+STRUT_FOOT_INSET = feet(2) + inches(6)
 # How deep the rafters sit into the plates' outer edges and the purlins' tops.
 RAFTER_SEAT = inches(1)
 EAVE = feet(1)
@@ -140,7 +150,7 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
     floor = SILL_SIZE[1]
     plate_top = floor + PLATE_TOP_ABOVE_FLOOR
     plate_bottom = plate_top - PLATE_SIZE[1]
-    tie_top = plate_bottom - TIE_BEAM_BELOW_PLATE
+    tie_top = plate_top
     tie_bottom = tie_top - TIE_BEAM_SIZE[1]
 
     joints: list = []
@@ -191,8 +201,10 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
 
     # Plates, scarfed in bay 3, on the wall posts.
     plates = {}
+    plate_faces = {}
     for side, y in walls.items():
         center_y = y - outward[side] * (POST_SIZE[1] - PLATE_SIZE[0]) / 2
+        plate_faces[side] = center_y + outward[side] * PLATE_SIZE[0] / 2
         z = plate_bottom + PLATE_SIZE[1] / 2
         whole = _member(f"plate {side}", point(0, center_y, z), point(length, center_y, z), PLATE_SIZE, north, "plate")
         pieces = split_timber(whole, (bent_x[2] + bent_x[3]) / 2,
@@ -235,43 +247,43 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
                 joints.append(_mortise_and_tenon(brace, long_sill_at(side, foot[0]), TimberEnd.TOP, inches(9, 2),
                                                  inches(3, 2), inches(3), inches(3), peg=BRACE_PEG, angled=True))
 
-    # The bents: interior posts, cross beams between all of a bent's posts, a tie beam from wall to wall.
+    # The bents: a cross beam from wall to wall on the interior posts, and above it a tie beam lapped
+    # over the plates.
     tie_beams = []
+    cross_beams = []
     bent_frames = []
     gable_braces = []
-    cross_z = floor + CROSS_BEAM_TOP - BEAM_SIZE[1] / 2
+    cross_top = floor + CROSS_BEAM_TOP
+    cross_z = cross_top - BEAM_SIZE[1] / 2
     for b, x in enumerate(bent_x):
         if b == 2:
             interior_y = [THRESHING_POST_INSET, width - THRESHING_POST_INSET]
         else:
             interior_y = line_y[1:-1]
-        tie = _member(f"tie beam {b + 1}", point(x, walls["S"], tie_top - TIE_BEAM_SIZE[1] / 2),
-                      point(x, walls["N"], tie_top - TIE_BEAM_SIZE[1] / 2), TIE_BEAM_SIZE, east, "tie beam")
+        tie = _member(f"tie beam {b + 1}", point(x, plate_faces["S"], tie_top - TIE_BEAM_SIZE[1] / 2),
+                      point(x, plate_faces["N"], tie_top - TIE_BEAM_SIZE[1] / 2), TIE_BEAM_SIZE, east, "tie beam")
         tie_beams.append(tie)
+        for side in walls:
+            plate = plates[side][0] if x < (bent_x[2] + bent_x[3]) / 2 else plates[side][1]
+            joints.append(cut_plain_cross_lap_joint(CrossJointTimberArrangement(
+                plate, tie, front_face_on_timber1=plate.get_closest_oriented_long_face_from_global_direction(up))))
+
+        cross = _member(f"cross beam {b + 1}", point(x, walls["S"], cross_z), point(x, walls["N"], cross_z),
+                        BEAM_SIZE, east, "cross beam")
+        cross_beams.append(cross)
         for side, end in (("S", TimberEnd.BOTTOM), ("N", TimberEnd.TOP)):
-            joints.append(_mortise_and_tenon(tie, wall_posts[side][b], end, inches(7), inches(2), inches(4), inches(9, 2), peg=PEG))
+            joints.append(_mortise_and_tenon(cross, wall_posts[side][b], end, inches(6), inches(2), inches(13, 4), inches(7, 2), peg=PEG))
 
         interior = []
         for i, y in enumerate(interior_y):
             post = create_axis_aligned_timber(
-                bottom_position=point(x, y, floor), length=tie_bottom - floor, size=POST_SIZE,
+                bottom_position=point(x, y, floor), length=cross_top - BEAM_SIZE[1] - floor, size=POST_SIZE,
                 length_direction=TimberFace.TOP, width_direction=TimberFace.RIGHT,
                 ticket=TimberTicket(f"post {b + 1}.{i + 1}", tags=("post",)))
             interior.append(post)
             joints.append(_mortise_and_tenon(post, cross_sills[b], TimberEnd.BOTTOM, inches(6), inches(5, 2), inches(3), inches(7, 2)))
-            joints.append(_mortise_and_tenon(post, tie, TimberEnd.TOP, inches(6), inches(2), inches(4), inches(9, 2), peg=PEG))
-
-        row = [wall_posts["S"][b], *interior, wall_posts["N"][b]]
-        cross_beams = []
-        for i in range(len(row) - 1):
-            south_post, north_post = row[i], row[i + 1]
-            beam = _member(f"cross beam {b + 1}.{i + 1}",
-                           point(x, south_post.get_bottom_position_global()[1], cross_z),
-                           point(x, north_post.get_bottom_position_global()[1], cross_z), BEAM_SIZE, east, "cross beam")
-            cross_beams.append(beam)
-            for post, end in ((south_post, TimberEnd.BOTTOM), (north_post, TimberEnd.TOP)):
-                joints.append(_mortise_and_tenon(beam, post, end, inches(6), inches(2), inches(13, 4), inches(7, 2), peg=PEG))
-        bent_frames.append(interior + cross_beams)
+            joints.append(_mortise_and_tenon(post, cross, TimberEnd.TOP, inches(6), inches(2), inches(3), inches(13, 4), peg=PEG))
+        bent_frames.append([*interior, cross])
 
         # The gables: down braces from the corner posts to the end sills.
         if b in (0, 4):
@@ -321,52 +333,55 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
     def purlin_at(side: str, x: Numeric) -> Timber:
         return purlins[side][0] if x < (bent_x[1] + bent_x[2]) / 2 else purlins[side][1]
 
-    # Queen posts, square to the roof, from each tie beam to the purlins, with a collar and braces.
+    # Queen posts, square to the roof, from each tie beam to the purlins, each over an upper post that
+    # stands on the cross beam, with a strut from the tie beam and braces to the purlin.
     queen_frames = []
-    queen_posts_by_side = {side: [] for side in walls}
+    upper_posts = []
+    struts = []
     purlin_braces = []
-    collars = []
     for b, x in enumerate(bent_x):
-        frame_members = []
-        queen_posts = {}
+        tie = tie_beams[b]
         for side in walls:
             normal, downslope, _ = roof[side]
             top = purlin_centers[side] + east * x
             foot = top - normal * ((top[2] - tie_top) / normal[2])
             queen = _member(f"queen post {side} {b + 1}", foot, top, BEAM_SIZE, east, "queen post")
-            queen_posts[side] = queen
-            queen_posts_by_side[side].append(queen)
-            frame_members.append(queen)
-            joints.append(_mortise_and_tenon(queen, tie_beams[b], TimberEnd.BOTTOM, inches(6), inches(2),
+            joints.append(_mortise_and_tenon(queen, tie, TimberEnd.BOTTOM, inches(6), inches(2),
                                              inches(7, 2), inches(7, 2), peg=PEG, angled=True))
             joints.append(_mortise_and_tenon(queen, purlin_at(side, x), TimberEnd.TOP, inches(6), inches(2),
                                              inches(4), inches(9, 2), peg=PEG))
+
+            upper = create_axis_aligned_timber(
+                bottom_position=point(x, foot[1], cross_top), length=tie_bottom - cross_top, size=POST_SIZE,
+                length_direction=TimberFace.TOP, width_direction=TimberFace.RIGHT,
+                ticket=TimberTicket(f"upper post {side} {b + 1}", tags=("post",)))
+            upper_posts.append(upper)
+            bent_frames[b].append(upper)
+            joints.append(_mortise_and_tenon(upper, cross_beams[b], TimberEnd.BOTTOM, inches(6), inches(2), inches(3), inches(13, 4), peg=PEG))
+            joints.append(_mortise_and_tenon(upper, tie, TimberEnd.TOP, inches(6), inches(2), inches(3), inches(13, 4), peg=PEG))
+
+            edge_y = scalar(0) if side == "S" else width
+            strut = _member(f"strut {side} {b + 1}",
+                            point(x, edge_y - outward[side] * STRUT_FOOT_INSET, tie_top - TIE_BEAM_SIZE[1] / 2),
+                            top - normal * STRUT_BELOW_PURLIN, STRUT_SIZE, east, "strut")
+            struts.append(strut)
+            joints.append(_mortise_and_tenon(strut, tie, TimberEnd.BOTTOM, inches(3), inches(5, 4),
+                                             inches(3), inches(3), peg=BRACE_PEG, angled=True))
+            joints.append(_mortise_and_tenon(strut, queen, TimberEnd.TOP, inches(3), inches(5, 4),
+                                             inches(3), inches(3), peg=BRACE_PEG, angled=True))
+            queen_frames.append([queen, strut])
+
             for toward, sign in (("W", -1), ("E", 1)):
                 if (b == 0 and sign < 0) or (b == 4 and sign > 0):
                     continue
                 brace = _member(f"purlin brace {side} {b + 1} {toward}", top - normal * PURLIN_BRACE_LEG,
-                                top + east * (sign * PURLIN_BRACE_LEG), PURLIN_BRACE_SIZE,
+                                top + east * (sign * PURLIN_BRACE_RUN), PURLIN_BRACE_SIZE,
                                 cross_product(normal, east), "purlin brace")
-                frame_members.append(brace)
                 purlin_braces.append(brace)
                 joints.append(_mortise_and_tenon(brace, queen, TimberEnd.BOTTOM, inches(3), inches(5, 4),
                                                  inches(3), inches(3), peg=BRACE_PEG, angled=True))
-                joints.append(_mortise_and_tenon(brace, purlin_at(side, top[0] + sign * PURLIN_BRACE_LEG), TimberEnd.TOP,
+                joints.append(_mortise_and_tenon(brace, purlin_at(side, top[0] + sign * PURLIN_BRACE_RUN), TimberEnd.TOP,
                                                  inches(3), inches(5, 4), inches(3), inches(3), peg=BRACE_PEG, angled=True))
-
-        collar_z = purlin_centers["S"][2] - COLLAR_BELOW_PURLIN
-
-        def on_queen(queen: Timber) -> V3:
-            start, direction = queen.get_bottom_position_global(), queen.get_length_direction_global()
-            return start + direction * ((collar_z - start[2]) / direction[2])
-
-        collar = _member(f"collar {b + 1}", on_queen(queen_posts["S"]), on_queen(queen_posts["N"]), BEAM_SIZE, east, "collar")
-        frame_members.append(collar)
-        collars.append(collar)
-        for side, end in (("S", TimberEnd.BOTTOM), ("N", TimberEnd.TOP)):
-            joints.append(_mortise_and_tenon(collar, queen_posts[side], end, inches(6), inches(2),
-                                             inches(7, 2), inches(7, 2), peg=PEG, angled=True))
-        queen_frames.append(frame_members)
 
     # Common rafters, the outer pairs flush with the gables, housed into the plates and purlins and
     # joined at the ridge.
@@ -386,6 +401,9 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
                 start = piece.get_bottom_position_global()[0]
                 if start - feet(2) <= x <= start + piece.length + feet(2):
                     joints.append(cut_plain_cross_lap_house_joint(CrossJointTimberArrangement(piece, rafter)))
+            for tie in tie_beams:
+                if abs(tie.get_bottom_position_global()[0] - x) < (TIE_BEAM_SIZE[0] + RAFTER_SIZE[0]) / 2:
+                    joints.append(cut_plain_cross_lap_house_joint(CrossJointTimberArrangement(tie, rafter)))
         joints.append(cut_tongue_and_fork_corner_joint_on_plane_aligned_timbers(
             CornerJointTimberArrangement(pair[0], pair[1], TimberEnd.TOP, TimberEnd.TOP)))
         rafter_pairs.append(pair)
@@ -393,7 +411,7 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
     built = Frame.from_joints(joints, name="Poffenberger bank barn", kiwari=k)
 
     def housings(pair: list) -> list:
-        seats = [piece for side in walls for piece in (*plates[side], *purlins[side])]
+        seats = [*tie_beams, *(piece for side in walls for piece in (*plates[side], *purlins[side]))]
         return [joint for rafter in pair for seat in seats for joint in built.joints_between(seat, rafter)]
 
     lift = feet(4)
@@ -407,8 +425,8 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
         AssemblyStage("purlin scarfs", members=[purlins[side][1] for side in walls], min_travel=feet(2)),
         AssemblyStage("purlin braces", members=purlin_braces, min_travel=feet(1)),
         AssemblyStage("queen posts", members=[AssemblyUnit(members) for members in queen_frames], min_travel=feet(3)),
-        AssemblyStage("south queen posts", members=queen_posts_by_side["S"], min_travel=feet(1)),
-        AssemblyStage("collars", members=collars, min_travel=feet(1)),
+        AssemblyStage("struts", members=struts, min_travel=feet(1)),
+        AssemblyStage("tie beams", members=tie_beams, min_travel=feet(3)),
         AssemblyStage("plates", members=[AssemblyUnit(list(plates[side])) for side in walls], min_travel=feet(3)),
         AssemblyStage("plate scarfs", members=[plates[side][1] for side in walls], min_travel=feet(2)),
         AssemblyStage("long walls", min_travel=feet(8), members=[
@@ -419,9 +437,8 @@ def poffenberger_bank_barn(k: Optional[Kiwari] = None) -> Frame:
         AssemblyStage("wall braces", members=[brace for side in walls for brace in wall_braces[side]], min_travel=feet(1)),
         AssemblyStage("long wall girts and posts", min_travel=feet(1),
                       members=[timber for side in walls for timber in (*wall_posts[side], *girts[side])]),
-        AssemblyStage("tie beams", members=tie_beams, min_travel=feet(3)),
         AssemblyStage("bents", members=[AssemblyUnit(members) for members in bent_frames], min_travel=feet(3)),
-        AssemblyStage("bent posts and cross beams", members=[timber for members in bent_frames for timber in members],
-                      min_travel=feet(1)),
+        AssemblyStage("upper posts", members=upper_posts, min_travel=feet(1)),
+        AssemblyStage("cross beams", members=cross_beams, min_travel=feet(1)),
         AssemblyStage("gable braces", members=gable_braces, min_travel=feet(2)),
     ])
