@@ -50,6 +50,26 @@ beforeEach(() => {
 });
 
 describe('scanning', () => {
+  test('local development lists the designs of a kumiki-designs checkout beside the workspace', async () => {
+    const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'kigumi-sibling-'));
+    const examples = path.join(parent, 'kumiki-designs', 'kumiki_designs', 'examples');
+    fs.mkdirSync(path.join(examples, 'furniture', 'tests'), { recursive: true });
+    fs.writeFileSync(path.join(examples, 'furniture', 'stool.py'), '@frame\ndef stool():\n    pass\n');
+    fs.writeFileSync(path.join(examples, 'furniture', 'helpers.py'), 'x = 1\n');
+    fs.writeFileSync(path.join(examples, 'furniture', 'tests', 'test_stool.py'), '@frame\ndef t():\n    pass\n');
+    workspaceRoots = [path.join(parent, 'kumiki')];
+    getInitializationStatus.mockReturnValue({ projectStatus: 'local-dev', isInitialized: false });
+    const model = new SidebarModel({});
+
+    await model.refresh(true);
+
+    expect(discoverDependencyContent).not.toHaveBeenCalled();
+    expect(model._state.dependencyExamples.map((item) => item.sourceFile)).toEqual([path.join(examples, 'furniture', 'stool.py')]);
+    const group = findNode(model.getTree(), (node) => node.key === 'library-frames:dep:kumiki-designs');
+    expect(group).toBeTruthy();
+    fs.rmSync(parent, { recursive: true, force: true });
+  });
+
   test('with no project open, a library without kumiki-designs is updated once, then scanned', async () => {
     workspaceRoots = [];
     setHost({ ...getHost(), projects: {} });

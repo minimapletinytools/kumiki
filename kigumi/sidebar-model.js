@@ -10,6 +10,7 @@
  * listed yet: the page asks for it (sidebarExpand) once it is opened.
  */
 
+const fs = require('fs');
 const path = require('path');
 const { scanWorkspaceForFrames } = require('./frame-scanner');
 const { discoverDependencyContent } = require('./discovery-adapter');
@@ -90,6 +91,32 @@ function patternRowActions(sectionKey) {
 
 function byLabelThenDescription(a, b) {
     return `${a.label}:${a.description}`.localeCompare(`${b.label}:${b.description}`);
+}
+
+const emptyShipped = () => ({ shippedPatterns: [], dependencyPatterns: [], shippedExamples: [], dependencyExamples: [] });
+
+/** In local development, the designs of a kumiki-designs checkout beside the workspace. */
+function siblingDesigns(workspaceRoot) {
+    const items = [];
+    const walk = (folder) => {
+        let entries = [];
+        try {
+            entries = fs.readdirSync(folder, { withFileTypes: true });
+        } catch (_error) {
+            return;
+        }
+        for (const entry of entries) {
+            const filePath = path.join(folder, entry.name);
+            if (entry.isDirectory()) {
+                if (entry.name !== 'tests' && entry.name !== '__pycache__') walk(filePath);
+            } else if (entry.name.endsWith('.py') && /^\s*@frame\b/m.test(fs.readFileSync(filePath, 'utf8'))) {
+                const name = path.basename(filePath, '.py');
+                items.push({ sourceFile: filePath, name, label: name, groups: [] });
+            }
+        }
+    };
+    walk(path.resolve(workspaceRoot, '..', 'kumiki-designs', 'kumiki_designs', 'examples'));
+    return items;
 }
 
 class SidebarModel {
@@ -299,7 +326,7 @@ class SidebarModel {
 
         const [workspaceResult, shippedResult] = await Promise.allSettled([
             this._scanWorkspace(workspaceRoot, timeoutMs),
-            isLocalDev ? Promise.resolve(null) : this._scanShipped(workspaceRoot, timeoutMs),
+            isLocalDev ? Promise.resolve({ ...emptyShipped(), dependencyExamples: siblingDesigns(workspaceRoot) }) : this._scanShipped(workspaceRoot, timeoutMs),
         ]);
 
         const scanErrors = [];
@@ -314,7 +341,7 @@ class SidebarModel {
         }
 
         const discoveryErrors = [];
-        let shipped = { shippedPatterns: [], dependencyPatterns: [], shippedExamples: [], dependencyExamples: [] };
+        let shipped = emptyShipped();
         if (shippedResult && shippedResult.status === 'fulfilled' && shippedResult.value) {
             shipped = shippedResult.value;
         } else if (shippedResult && shippedResult.status === 'rejected') {
