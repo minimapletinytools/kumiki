@@ -9,6 +9,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+## [kumiki 0.9.23 / kigumi 0.9.25] - 2026-12-26
+
 ### kumiki
 
 #### Added
@@ -45,12 +47,25 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   the end of the tenon. For another size, pass `peg_parameters` to `cut_mortise_and_tenon_joint`.
 - `cut_practice_circular_arc_cutout_decoration` is renamed `cut_practice_circular_arc_side_cut_decoration`. The old
   name still works and is deprecated.
+- The example designs (the sheds, tables, sawhorses, torii, puzzles and cat cot) moved to the `kumiki-designs` package:
+  `pip install kumiki-designs`, then `kumiki_designs/examples/`. kumiki keeps the starter frame, the simple sawhorse,
+  the Japanese coffee table and the wood character.
 
 #### Fixed
 - `cut_mortise_and_tenon_joint`: `set_mortise_shoulder_parallel_to_face=True` picks the mortise timber's long face toward
   the tenon timber. It picked a face beside it, so a tenon entering square raised an error.
+- `cut_cross_lap_joint` splits a lap between faces that are not parallel at the crossing. It split it at the middles of
+  the faces, which is the wrong depth when the crossing is near a timber's end.
+- A mortise bored square to the face (`bore_mortise_perpendicular_to_face=True`) lets the timbers part away from the
+  face. They were let move toward each other instead, so some frames could not be taken apart.
 
 ### kigumi
+
+#### Added
+- The example designs come from the `kumiki-designs` package, installed beside kumiki when a project is set up. They
+  show in the Explorer as a `kumiki-designs` group, under their folders. With no project open they are listed too.
+- The agent reads the designs with `kumiki_source`, under `designs/`.
+- In local development, the Explorer lists the designs of a `kumiki-designs` checkout beside the workspace.
 
 #### Fixed
 - The agent panel keeps the newest lines in view when it gets shorter, as when the window shrinks or a phone's

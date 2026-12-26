@@ -2,7 +2,7 @@
   "name": "kigumi",
   "displayName": "Kigumi",
   "description": "Interactive 3D viewer and CAD environment for Kumiki timber framing and woodworking joinery in Python",
-  "version": "0.9.24",
+  "version": "0.9.25",
   "publisher": "minimaple",
   "license": "GPL-3.0-only",
   "homepage": "https://kumiki.build",
