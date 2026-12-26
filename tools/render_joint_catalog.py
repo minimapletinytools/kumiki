@@ -209,7 +209,7 @@ ENTRIES = [
       "decorative", focus="bottom", toward=(1, -1, -1)),
     E("angled-end-cut", CATALOG["angled-end-cut"], "cut_practice_straight_angled_end_cut_decoration", "decoration", "variant",
       "decorative", focus="top", toward=(1, 1, 1)),
-    E("arc-cutout", CATALOG["arc-cutout"], "cut_practice_circular_arc_cutout_decoration", "decoration", "variant",
+    E("arc-cutout", CATALOG["arc-cutout"], "cut_practice_circular_arc_side_cut_decoration", "decoration", "variant",
       "decorative", focus="middle", toward=(1, -1, -1)),
 ]
 

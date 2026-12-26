@@ -10,8 +10,8 @@ from kumiki.joints.workshop.decorative import (
     cut_practice_rafter_tail_scallop_corner_end_decoration,
     cut_practice_rounded_end_decoration,
     cut_practice_straight_angled_end_cut_decoration,
-    cut_practice_circular_arc_cutout_decoration,
-    cut_practice_convex_polygon_extrusion_decoration,
+    cut_practice_circular_arc_side_cut_decoration,
+    cut_practice_convex_polygon_center_extrusion_decoration,
 )
 from kumiki.ticket import TimberTicket
 from kumiki.rule import scalar, Transform, Matrix, degrees, create_v2, create_v3, Orientation
@@ -188,12 +188,12 @@ class TestRafterTailScallopDecoration:
 
 
 class TestCircularArcCutoutDecoration:
-    """Tests for cut_practice_circular_arc_cutout_decoration."""
+    """Tests for cut_practice_circular_arc_side_cut_decoration."""
 
     def test_arc_is_cut_into_the_face_at_the_given_position(self):
         # BACK face is y=-3; the arc spans z=4..8, 1 deep at z=6.
         timber = _make_timber()
-        joint = cut_practice_circular_arc_cutout_decoration(
+        joint = cut_practice_circular_arc_side_cut_decoration(
             timber,
             cut_face=TimberLongFace.BACK,
             position_from_bottom=scalar(6),
@@ -217,12 +217,12 @@ class TestCircularArcCutoutDecoration:
 
     def test_arc_too_deep_raises(self):
         with pytest.raises(AssertionError):
-            cut_practice_circular_arc_cutout_decoration(
+            cut_practice_circular_arc_side_cut_decoration(
                 _make_timber(), TimberLongFace.BACK, scalar(6), scalar(4), HEIGHT)
 
     def test_arc_off_the_end_raises(self):
         with pytest.raises(AssertionError):
-            cut_practice_circular_arc_cutout_decoration(
+            cut_practice_circular_arc_side_cut_decoration(
                 _make_timber(), TimberLongFace.BACK, scalar(1), scalar(4), scalar(1))
 
 
@@ -438,14 +438,14 @@ class TestStraightAngledEndCutDecoration:
 
 
 class TestConvexPolygonExtrusionDecoration:
-    """Tests for cut_practice_convex_polygon_extrusion_decoration."""
+    """Tests for cut_practice_convex_polygon_center_extrusion_decoration."""
 
     SQUARE = [create_v2(-1, -1), create_v2(1, -1), create_v2(1, 1), create_v2(-1, 1)]
 
     @staticmethod
     def _cut(face, points, depth=None, timber=None):
         timber = timber or _make_timber()
-        joint = cut_practice_convex_polygon_extrusion_decoration(timber, face, points, depth)
+        joint = cut_practice_convex_polygon_center_extrusion_decoration(timber, face, points, depth)
         return timber, joint, joint.cuttings["timber"].negative_csg
 
     @staticmethod
@@ -534,8 +534,22 @@ class TestConvexPolygonExtrusionDecoration:
     ])
     def test_bad_polygons_raise(self, points):
         with pytest.raises(ValueError):
-            cut_practice_convex_polygon_extrusion_decoration(_make_timber(), TimberFace.FRONT, points)
+            cut_practice_convex_polygon_center_extrusion_decoration(_make_timber(), TimberFace.FRONT, points)
 
     def test_nonpositive_depth_raises(self):
         with pytest.raises(ValueError):
-            cut_practice_convex_polygon_extrusion_decoration(_make_timber(), TimberFace.FRONT, self.SQUARE, scalar(0))
+            cut_practice_convex_polygon_center_extrusion_decoration(_make_timber(), TimberFace.FRONT, self.SQUARE, scalar(0))
+
+
+def test_old_decoration_names_still_cut_and_warn():
+    from kumiki.joints.workshop.decorative import (
+        cut_practice_circular_arc_cutout_decoration,
+        cut_practice_convex_polygon_extrusion_decoration,
+    )
+
+    timber = _make_timber()
+    square = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    with pytest.warns(DeprecationWarning):
+        assert cut_practice_convex_polygon_extrusion_decoration(timber, TimberFace.FRONT, square) is not None
+    with pytest.warns(DeprecationWarning):
+        assert cut_practice_circular_arc_cutout_decoration(timber, TimberLongFace.FRONT, 6, 4, 1) is not None

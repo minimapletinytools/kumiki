@@ -153,7 +153,7 @@ def example_circular_arc_cutout_decoration(k: Optional[Kiwari] = None) -> Joint:
         transform=Transform.identity(),
         ticket=TimberTicket(path="timber"),
     )
-    return cut_practice_circular_arc_cutout_decoration(
+    return cut_practice_circular_arc_side_cut_decoration(
         timber=timber,
         cut_face=TimberLongFace.BACK,
         position_from_bottom=feet(2),
@@ -188,4 +188,4 @@ def example_convex_polygon_extrusion_decoration(k: Optional[Kiwari] = None) -> J
     hexagon = [create_v2(radius * cos(degrees(60 * i)), radius * sin(degrees(60 * i))) for i in range(6)]
     timber = Timber(length=feet(3), size=create_v2(inches(4), inches(6)),
                     transform=Transform.identity(), ticket=TimberTicket(path="timber"))
-    return cut_practice_convex_polygon_extrusion_decoration(timber, TimberFace.RIGHT, hexagon)
+    return cut_practice_convex_polygon_center_extrusion_decoration(timber, TimberFace.RIGHT, hexagon)

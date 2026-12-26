@@ -764,14 +764,14 @@
   {
     "id": "arc-cutout",
     "exploded": false,
-    "function": "cut_practice_circular_arc_cutout_decoration",
-    "signature": "cut_practice_circular_arc_cutout_decoration(\n    timber: Union[kumiki.timber.Timber, kumiki.timber.Board],\n    cut_face: kumiki.timber_features.TimberLongFace,\n    position_from_bottom: Union[float, int],\n    arc_length: Union[float, int],\n    arc_height: Union[float, int],\n) -> kumiki.timber.Joint",
+    "function": "cut_practice_circular_arc_side_cut_decoration",
+    "signature": "cut_practice_circular_arc_side_cut_decoration(\n    timber: Union[kumiki.timber.Timber, kumiki.timber.Board],\n    cut_face: kumiki.timber_features.TimberLongFace,\n    position_from_bottom: Union[float, int],\n    arc_length: Union[float, int],\n    arc_height: Union[float, int],\n) -> kumiki.timber.Joint",
     "basic": null,
     "family": "decoration",
     "kind": "variant",
     "arrangement": "decorative",
     "japanese": null,
-    "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_circular_arc_cutout_decoration",
+    "api": "https://kumiki.build/docs/reference/joints/workshop/decorative/#kumiki.joints.workshop.decorative.cut_practice_circular_arc_side_cut_decoration",
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/decorative/decorative_joints.py#L458"
   }
 ]

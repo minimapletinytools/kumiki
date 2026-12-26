@@ -5542,7 +5542,7 @@
         ]
       },
       "relative_path": "decorative/decorative_joints_patterns.py",
-      "sha256": "7effff8cb8084ccc6a14f3b6482eacbf7effd67b29e0dcf0768adf6d0555a385",
+      "sha256": "9fa21432e214e7b15eba46205fa6c520c0451fd79868910db93272d8d17a45d7",
       "title": {
         "en": "Decorative cuts",
         "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
@@ -9507,7 +9507,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/horsey_example.py",
-      "sha256": "2b94e3e4b312a93a224cdb4bae4e83d78a7d14924cfd3ccc5fad65ef8521375d",
+      "sha256": "50851170552280bc281cccd5137391e42351f2fcc754ec29317e5136a73a9b20",
       "title": {
         "en": "Sawhorse",
         "ja": "\u99ac\uff08\u4f5c\u696d\u53f0\uff09"
@@ -9529,7 +9529,7 @@
       "multiple_frames": false,
       "patternbook": null,
       "relative_path": "structures/japanese_coffee_table.py",
-      "sha256": "2827ae05c9767d1b9a63d08fa99c0b36a7e9eb47de2a4b96a91ab10526c5fc18",
+      "sha256": "135e9e6e2d6860f72964f0906ad68a59f785d8b24f9c9f232668feb3ada40e33",
       "title": {
         "en": "Japanese joinery coffee table",
         "ja": "\u7d99\u624b\u4ed5\u53e3\u306e\u30b3\u30fc\u30d2\u30fc\u30c6\u30fc\u30d6\u30eb"
@@ -9581,7 +9581,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2026-12-25T22:38:29.361191+00:00",
+  "generated_at": "2026-12-26T03:34:15.750188+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

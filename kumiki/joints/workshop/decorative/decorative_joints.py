@@ -3,6 +3,7 @@ Kumiki - Decorative joint construction functions
 """
 
 import warnings
+from typing_extensions import deprecated
 from typing import Dict, List, Optional, Tuple, Union
 
 from kumiki.timber import BlockLike, TimberEdge, TimberEnd, TimberFace, TimberLongFace, TimberShortEdge, Cutting, Joint, JointTicket
@@ -513,7 +514,7 @@ def cut_practice_straight_angled_end_cut_decoration(
     )
 
 
-def cut_practice_circular_arc_cutout_decoration(
+def cut_practice_circular_arc_side_cut_decoration(
     timber: BlockLike,
     cut_face: TimberLongFace,
     position_from_bottom: Numeric,
@@ -528,8 +529,8 @@ def cut_practice_circular_arc_cutout_decoration(
 
     ______________________________
              .----------.     ↕arc_height
-    ________/            \\________  ←cut_face
-            |←arc_length→|
+    ________/            \\________  
+            |←arc_length→|.     ^cut_face
 
     Args:
         timber: The timber to cut.
@@ -601,7 +602,7 @@ def _face_profile_axes(face: TimberFace) -> Tuple[TimberFace, TimberFace]:
     return x_face, y_face
 
 
-def cut_practice_convex_polygon_extrusion_decoration(
+def cut_practice_convex_polygon_center_extrusion_decoration(
     timber: BlockLike,
     cut_face: TimberFace,
     points: List[V2],
@@ -655,9 +656,9 @@ def cut_practice_convex_polygon_extrusion_decoration(
     y_sign = 1 if x_face.rotate_about(face) == y_face else -1
     profile = [create_v2(p[0], y_sign * p[1]) for p in points]
     if len(profile) < 3:
-        raise ValueError(f"cut_practice_convex_polygon_extrusion_decoration needs at least 3 points, got {len(profile)}")
+        raise ValueError(f"cut_practice_convex_polygon_center_extrusion_decoration needs at least 3 points, got {len(profile)}")
     if depth is not None and not safe_compare(depth, 0, Comparison.GT):
-        raise ValueError(f"cut_practice_convex_polygon_extrusion_decoration: depth must be positive, got {depth}")
+        raise ValueError(f"cut_practice_convex_polygon_center_extrusion_decoration: depth must be positive, got {depth}")
 
     count = len(profile)
     turns = []
@@ -668,7 +669,7 @@ def cut_practice_convex_polygon_extrusion_decoration(
     if not bends or not (all(safe_compare(t, 0, Comparison.GT) for t in bends)
                          or all(safe_compare(t, 0, Comparison.LT) for t in bends)):
         raise ValueError(
-            f"cut_practice_convex_polygon_extrusion_decoration: the polygon on {timber.ticket.path}'s {face.name} is "
+            f"cut_practice_convex_polygon_center_extrusion_decoration: the polygon on {timber.ticket.path}'s {face.name} is "
             f"not convex (or has no area). Split a concave outline into convex pieces, one joint each."
         )
     area = sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(profile, profile[1:] + profile[:1]))
@@ -703,3 +704,15 @@ def cut_practice_convex_polygon_extrusion_decoration(
         cuttings={timber.ticket.path: cutting},
         ticket=JointTicket(joint_type="convex_polygon_extrusion_decoration"),
     )
+
+
+@deprecated("Use cut_practice_circular_arc_side_cut_decoration instead")
+def cut_practice_circular_arc_cutout_decoration(*args, **kwargs) -> Joint:
+    """Forward to cut_practice_circular_arc_side_cut_decoration."""
+    return cut_practice_circular_arc_side_cut_decoration(*args, **kwargs)
+
+
+@deprecated("Use cut_practice_convex_polygon_center_extrusion_decoration instead")
+def cut_practice_convex_polygon_extrusion_decoration(*args, **kwargs) -> Joint:
+    """Forward to cut_practice_convex_polygon_center_extrusion_decoration."""
+    return cut_practice_convex_polygon_center_extrusion_decoration(*args, **kwargs)

@@ -267,14 +267,14 @@ def create_sawhorse() -> Frame:
     # Decorative cuts
     # ============================================================================
     # Arches under the feet
-    left_foot_arch = cut_practice_circular_arc_cutout_decoration(
+    left_foot_arch = cut_practice_circular_arc_side_cut_decoration(
         timber=left_beam,
         cut_face=TimberLongFace.FRONT,  # FRONT faces down
         position_from_bottom=beam_length / 2,
         arc_length=foot_arch_length,
         arc_height=foot_arch_height,
     )
-    right_foot_arch = cut_practice_circular_arc_cutout_decoration(
+    right_foot_arch = cut_practice_circular_arc_side_cut_decoration(
         timber=right_beam,
         cut_face=TimberLongFace.FRONT,
         position_from_bottom=beam_length / 2,
