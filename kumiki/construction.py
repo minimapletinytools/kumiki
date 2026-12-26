@@ -2337,6 +2337,19 @@ class PanelBoardArrangement:
                 )
         return None
 
+    def check_touching(self) -> Optional[str]:
+        """Return None if each board touches the next one in the list (they share a surface but do
+        not overlap), else an error message."""
+        if len(self.boards) < 2:
+            return "boards must have at least two boards"
+        for i, (board, next_board) in enumerate(zip(self.boards, self.boards[1:])):
+            if not are_timbers_touching(board, next_board):
+                return (
+                    f"each board must be touching the next: share a surface but not overlap "
+                    f"(board {i} '{board.ticket.path}' does not touch board {i + 1} '{next_board.ticket.path}')"
+                )
+        return None
+
 
 # TODO rename this?
 @dataclass(frozen=True)

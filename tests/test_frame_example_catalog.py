@@ -10,6 +10,7 @@ import pytest
 
 from kumiki import Frame, mm
 from kumiki.frame_decorators import module_entries
+from kumiki_designs import EXAMPLES as DESIGNS
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "patterns" / "structures"
@@ -17,6 +18,7 @@ HIDDEN = ROOT / "hidden_structures"
 FRAME_FILES = sorted([
     *EXAMPLES.glob("*.py"),
     *(path for path in HIDDEN.rglob("*.py") if path.name != "relief_example_patterns.py"),
+    *DESIGNS.rglob("*.py"),
 ])
 
 
@@ -37,18 +39,16 @@ def test_examples_have_explicit_buildable_entries_without_warnings(path):
         assert frame.cut_timbers
 
 
-def test_packaged_catalog_promotes_multiple_frames_and_excludes_development_examples():
+def test_packaged_catalog_lists_the_starter_frame_and_excludes_development_examples():
     index = json.loads((ROOT / "kumiki" / "_pattern_index.json").read_text())
     paths = index["entries"]
-    assert "patterns/structures/multiple_frames.py" in paths
+    assert "patterns/structures/my_cute_frame.py" in paths
     assert not any("onlypoop" in path or "hidden_structures" in path for path in paths)
-    entry = paths["patterns/structures/multiple_frames.py"]
-    assert len(entry["frames"]) == 4
 
 
 @pytest.mark.parametrize("pairs,rise", [(3, mm(500)), (5, mm(900)), (9, mm(1500))])
 def test_pavilion_roof_controls_change_members_and_ridge_height(pairs, rise):
-    from patterns.structures.multiple_frames import PAVILION, pavilion
+    from kumiki_designs.examples.other.multiple_frames import PAVILION, pavilion
 
     frame = pavilion(replace(PAVILION, values={"rafter_pairs": pairs, "roof_rise": rise}))
     rafters = [cut for cut in frame.cut_timbers if "_rafter_" in cut.timber.ticket.path]
@@ -59,7 +59,7 @@ def test_pavilion_roof_controls_change_members_and_ridge_height(pairs, rise):
 
 
 def test_scene_shares_model_parameters_and_keeps_pavilion_parameters_separate():
-    from patterns.structures.multiple_frames import MODELS, cottage, tower, shed, pavilion
+    from kumiki_designs.examples.other.multiple_frames import MODELS, cottage, tower, shed, pavilion
 
     models = [build() for build in (cottage, tower, shed)]
     assert all(frame.kiwari is not None and frame.kiwari.origin is MODELS for frame in models)

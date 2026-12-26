@@ -243,6 +243,12 @@ class SidebarModel {
         const library = this.options.library;
         if (!workspaceRoot && getHost().projects && library && library.ready()) {
             // No project open: kumiki's examples and patterns, from the library.
+            // A library set up before kumiki-designs is brought up to date, once.
+            if (!this._libraryUpdated && this.options.updateLibrary && library.hasDesigns && !library.hasDesigns()) {
+                this._libraryUpdated = true;
+                this.options.updateLibrary();
+                return;
+            }
             this._state = emptyState({ isScanning: true });
             this._fire();
             const timeoutMs = Math.max(1000, Number(getHost().getConfig('explorer.scanTimeoutSeconds', 15)) * 1000);
@@ -832,24 +838,61 @@ class SidebarModel {
 
     _libraryFrameNodes() {
         const nodes = [];
-        const libraryGroup = (key, label, icon, items) => node({
-            key,
-            type: 'libraryFrameGroup',
-            label,
-            icon,
-            expanded: false,
-            children: items.map((item) => this._frameNode(`frame-file:library:${item.sourceFile}`, item.label || item.name, item.sourceFile, item,
-                ['viewSource', 'duplicate', 'openInViewer'])).sort(byLabelThenDescription),
-            data: { items },
-        });
+        // The folders of a frame's file below its package's examples/ or patterns/ folder.
+        const foldersOf = (sourceFile) => {
+            const parts = path.resolve(sourceFile).split(path.sep);
+            const at = Math.max(parts.lastIndexOf('examples'), parts.lastIndexOf('patterns'));
+            return at > 0 ? parts.slice(at + 1, -1) : [];
+        };
+        // Folders first, then frames, each by name.
+        const folderChildren = (groupKey, items, depth) => {
+            const byFolder = {};
+            const frames = [];
+            for (const item of items) {
+                const folder = foldersOf(item.sourceFile)[depth];
+                if (folder === undefined) {
+                    frames.push(this._frameNode(`frame-file:library:${item.sourceFile}`, item.label || item.name, item.sourceFile, item,
+                        ['viewSource', 'duplicate', 'openInViewer']));
+                } else {
+                    (byFolder[folder] = byFolder[folder] || []).push(item);
+                }
+            }
+            const folders = Object.keys(byFolder).sort().map((folder) => {
+                const folderPath = [...foldersOf(byFolder[folder][0].sourceFile).slice(0, depth), folder].join('/');
+                return node({
+                    key: `library-frame-folder:${groupKey}:${folderPath}`,
+                    type: 'libraryFrameFolder',
+                    label: folder,
+                    icon: 'folder',
+                    expanded: false,
+                    children: folderChildren(groupKey, byFolder[folder], depth + 1),
+                    data: { items: byFolder[folder] },
+                });
+            });
+            return [...folders, ...frames.sort(byLabelThenDescription)];
+        };
+        const libraryGroup = (key, label, icon, items) => {
+            let children = folderChildren(key, items, 0);
+            // A lone folder holding every frame is left out.
+            while (children.length === 1 && children[0].type === 'libraryFrameFolder') {
+                children = children[0].children;
+            }
+            return node({ key, type: 'libraryFrameGroup', label, icon, expanded: false, children, data: { items } });
+        };
 
         if (this._state.shippedExamples.length > 0) {
             nodes.push(libraryGroup('library-frames:kumiki', t('sidebar.kumiki'), 'package', this._state.shippedExamples));
         }
 
+        // One group per package: the folder holding the examples/ or patterns/ folder.
+        const packageOf = (sourceFile) => {
+            const parts = path.resolve(sourceFile).split(path.sep);
+            const at = Math.max(parts.lastIndexOf('examples'), parts.lastIndexOf('patterns'));
+            return at > 0 ? parts[at - 1].replace(/_/g, '-') : path.basename(sourceFile, '.py');
+        };
         const depsByLib = {};
         for (const item of this._state.dependencyExamples) {
-            const libName = item.name || path.basename(item.sourceFile, '.py');
+            const libName = packageOf(item.sourceFile);
             (depsByLib[libName] = depsByLib[libName] || []).push(item);
         }
         for (const libName of Object.keys(depsByLib).sort()) {

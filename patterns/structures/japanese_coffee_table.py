@@ -298,7 +298,7 @@ def japanese_coffee_table(k: Optional[Kiwari] = None) -> Frame:
                 top_face_on_butt_timber=middle_rafter.get_closest_oriented_face_from_global_direction(along_x)),
             dovetail_depth=dovetail_depth,
             dovetail_small_width=rafter_size[0] / 2,
-            dovetail_angle=acos(scalar(1, 6)),
+            dovetail_angle=atan(scalar(1, 6)),
             keys=[key],
             # Stopped short of the outer end only: with no length given the dovetail runs on to
             # the rafter's far end, so the two boards share one tail and neither cut removes

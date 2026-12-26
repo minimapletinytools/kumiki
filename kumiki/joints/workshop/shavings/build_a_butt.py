@@ -17,7 +17,7 @@ outside of the purview of build-a-butt-joint, finish the joint:
 
 from __future__ import annotations
 from kumiki.construction import arrangement_error
-from typing import List, NamedTuple, Optional, Union
+from typing import List, NamedTuple, Optional, Sequence, Union
 
 from kumiki.timber import *
 from kumiki.joints.workshop.feature_names import MortiseAndTenonFeatures as MT
@@ -44,9 +44,11 @@ from kumiki.csg.cutcsg import (
     FeatureProperties,
     HALF_SPACE_PLANE,
     START_CAP,
+    adopt_csg,
     side_key,
     shoulder_override,
 )
+from kumiki.csg.print_clearance import with_print_clearance
 
 
 #: A dovetail tenon face is named and measurable, and meets exactly one other feature:
@@ -189,35 +191,14 @@ def resolve_parallel_shoulder_face(
     arrangement: ButtJointTimberArrangement,
     set_mortise_shoulder_parallel_to_face: Union[TimberLongFace, bool],
 ) -> TimberLongFace:
-    """
-    Resolves the parallel shoulder face. If set_mortise_shoulder_parallel_to_face is True,
-    it auto-detects the long face most perpendicular to the tenon axis. Otherwise, returns it directly.
-    """
+    """Return the given face, or for True the receiving timber's long face that most squarely faces the butt timber."""
     if set_mortise_shoulder_parallel_to_face is True:
-        mortise_timber = arrangement.receiving_timber
-        tenon_timber = arrangement.butt_timber
-        tenon_end = arrangement.butt_timber_end
-        tenon_end_direction = tenon_timber.get_face_direction_global(tenon_end)
-        tenon_dir = -tenon_end_direction
-        
-        x_axis = mortise_timber.get_width_direction_global()
-        y_axis = mortise_timber.get_height_direction_global()
-        dot_x = abs(safe_dot_product(tenon_dir, x_axis))
-        dot_y = abs(safe_dot_product(tenon_dir, y_axis))
-        
-        if dot_x < dot_y:
-            if safe_dot_product(x_axis, tenon_dir) > 0:
-                return TimberLongFace.RIGHT
-            else:
-                return TimberLongFace.LEFT
-        else:
-            if safe_dot_product(y_axis, tenon_dir) > 0:
-                return TimberLongFace.FRONT
-            else:
-                return TimberLongFace.BACK
-    else:
-        assert isinstance(set_mortise_shoulder_parallel_to_face, TimberLongFace), "Must be a TimberLongFace"
-        return set_mortise_shoulder_parallel_to_face
+        butt_end_direction_global = arrangement.butt_timber.get_face_direction_global(arrangement.butt_timber_end)
+        return arrangement.receiving_timber.get_closest_oriented_long_face_from_global_direction(
+            -butt_end_direction_global
+        )
+    assert isinstance(set_mortise_shoulder_parallel_to_face, TimberLongFace), "Must be a TimberLongFace"
+    return set_mortise_shoulder_parallel_to_face
 
 
 def locate_mortise_timber_shoulder_plane_from_centerplane_towards_long_face(
@@ -1267,7 +1248,8 @@ def compute_peg_positions(
         for axis in range(3):
             d = ray_dir_local[axis]
             if safe_zero_test(d):
-                assert box_mins[axis] <= ray_origin_local[axis] <= box_maxs[axis], (
+                # A corner joint runs the mortise timber past its declared ends, so a peg may stand there.
+                assert axis == 2 or box_mins[axis] <= ray_origin_local[axis] <= box_maxs[axis], (
                     f"Peg ray is parallel to mortise timber axis {axis} but peg position is "
                     f"outside the mortise timber bounds on that axis"
                 )
@@ -1337,3 +1319,186 @@ def convert_mortise_shoulder_inset_to_centerline_distance(
     inset_plane = locate_into_face(mortise_shoulder_inset, mortise_face, receiving_timber)
     inset_marking = mark_plane_from_edge_in_direction(inset_plane, receiving_timber, TimberCenterline.CENTERLINE)
     return inset_marking.distance
+
+
+# ============================================================================
+# Several Tenons on One Shoulder
+# ============================================================================
+
+@dataclass(frozen=True)
+class ShoulderTenon:
+    """
+    One straight tenon standing on a shoulder shared with other tenons.
+
+    The tenon keeps the same cross-section from the shoulder to its tip, so every tenon on the
+    shoulder slides in along the butt timber's axis.
+
+    Attributes:
+        profile: The tenon's cross-section on the shoulder: a convex polygon in the (Y, Z)
+            coordinates of the shoulder's marking space (see ButtJointShoulderResult), in either
+            winding.
+        length: Distance from the shoulder to the tenon's tip.
+        mortise_depth: Distance from the shoulder to the bottom of its mortise. None: the
+            mortise runs through to the receiving timber's far side.
+        name: Label for the tenon's and the mortise's CSG nodes, e.g. "dovetail" names them
+            "dovetail_tenon" and "dovetail_mortise".
+    """
+    profile: Sequence[V2]
+    length: Numeric
+    mortise_depth: Optional[Numeric] = None
+    name: str = "tenon"
+
+
+def rectangular_shoulder_tenon_profile(size: V2, center: V2) -> List[V2]:
+    """Return the corners of a `size` rectangle centered on `center`, both in the shoulder marking
+    space's (Y, Z) coordinates."""
+    half_y, half_z = size[0] / scalar(2), size[1] / scalar(2)
+    return [
+        create_v2(center[0] - half_y, center[1] - half_z),
+        create_v2(center[0] + half_y, center[1] - half_z),
+        create_v2(center[0] + half_y, center[1] + half_z),
+        create_v2(center[0] - half_y, center[1] + half_z),
+    ]
+
+
+def dovetail_shoulder_tenon_profile(
+    mouth_center: V2,
+    inward: V2,
+    length: Numeric,
+    mouth_width: Numeric,
+    dovetail_angle: Numeric,
+) -> List[V2]:
+    """Return the corners of a dovetail's cross-section on the shoulder, narrowest at its mouth.
+
+    Args:
+        mouth_center: Middle of the narrow end, in the shoulder marking space's (Y, Z) coordinates.
+            Put it on a face of the receiving timber for a dovetail that shows on that face.
+        inward: Unit (Y, Z) direction from the mouth toward the wide end.
+        length: Distance from the mouth to the wide end.
+        mouth_width: Width of the narrow end.
+        dovetail_angle: Angle of each flared side from `inward`. 0 makes a rectangle.
+    """
+    if safe_compare(length, scalar(0), Comparison.LE) or safe_compare(mouth_width, scalar(0), Comparison.LE):
+        raise ValueError(f"length and mouth_width must be positive, got {length} and {mouth_width}")
+    across = create_v2(-inward[1], inward[0])
+    half_mouth = mouth_width / scalar(2)
+    half_tail = half_mouth + length * tan(dovetail_angle)
+    tail_center = mouth_center + inward * length
+    return [
+        mouth_center - across * half_mouth,
+        mouth_center + across * half_mouth,
+        tail_center + across * half_tail,
+        tail_center - across * half_tail,
+    ]
+
+
+def _counter_clockwise(points: Sequence[V2]) -> List[V2]:
+    """Return `points` wound counter-clockwise, reversing them if they run clockwise."""
+    twice_area = sum(
+        (a[0] * b[1] - b[0] * a[1] for a, b in zip(points, list(points[1:]) + [points[0]])),
+        scalar(0),
+    )
+    return list(points) if safe_compare(twice_area, scalar(0), Comparison.GT) else list(reversed(points))
+
+
+def join_tenons_on_shared_shoulder(
+    arrangement: ButtJointTimberArrangement,
+    shoulder: ButtJointShoulderResult,
+    tenons: Sequence[ShoulderTenon],
+    joint_type: str = "mortise_and_tenon",
+) -> Joint:
+    """Cut several straight tenons standing on one shoulder, and their mortises, into one Joint.
+
+    Each tenon is its profile extruded from the shoulder along the butt timber's axis, and its
+    mortise the same profile extruded to `mortise_depth`. The butt timber is cut away past the
+    shoulder except for the tenons, and its end is cut at the longest tenon's tip. The timbers
+    come apart by sliding along the butt timber's axis, as far as the longest tenon.
+
+    No relief or pegs are cut: the timbers must be perfect where the joint is.
+
+    Args:
+        arrangement: The butt timber carries the tenons; the receiving timber takes the mortises.
+        shoulder: The shared shoulder, from compute_butt_joint_shoulder. Its marking space gives
+            the (Y, Z) coordinates the profiles are in.
+        tenons: At least one tenon. Their mortises must not overlap one another.
+        joint_type: The joint's JointTicket type.
+
+    Raises:
+        ValueError: if no tenon is given, a length or depth isn't positive, or a profile corner is
+            outside the butt timber's cross-section.
+    """
+    if not tenons:
+        raise ValueError("join_tenons_on_shared_shoulder needs at least one tenon")
+    tenon_timber = arrangement.butt_timber
+    mortise_timber = arrangement.receiving_timber
+    insertion = shoulder.butt_direction
+    origin = shoulder.marking_space.transform.position
+    matrix = shoulder.marking_space.transform.orientation.matrix
+    marking_y = create_v3(matrix[0, 1], matrix[1, 1], matrix[2, 1])
+    marking_z = create_v3(matrix[0, 2], matrix[1, 2], matrix[2, 2])
+    # Profile X and Y are the marking space's Y and Z, so the extrusion axis is its X: out of the
+    # receiving timber. The tenons run from the shoulder at 0 to minus their length.
+    profile_transform = Transform(position=origin, orientation=Orientation.from_x_and_y(marking_y, marking_z))
+    far_side = (
+        safe_dot_product(mortise_timber.get_bottom_position_global()
+                         + mortise_timber.get_length_direction_global() * (mortise_timber.length / scalar(2))
+                         - origin, insertion)
+        + mortise_timber.get_size_in_direction_3d(insertion) / scalar(2)
+    )
+
+    kept_tenons: List[CutCSG] = []
+    mortises: List[CutCSG] = []
+    for tenon in tenons:
+        depth = far_side if tenon.mortise_depth is None else tenon.mortise_depth
+        if safe_compare(tenon.length, scalar(0), Comparison.LE) or safe_compare(depth, scalar(0), Comparison.LE):
+            raise ValueError(f"{tenon.name}: length and mortise depth must be positive, got {tenon.length} and {depth}")
+        for corner in tenon.profile:
+            corner_local = tenon_timber.transform.global_to_local(origin + marking_y * corner[0] + marking_z * corner[1])
+            if (safe_compare(abs(corner_local[0]), tenon_timber.size[0] / scalar(2), Comparison.GT)
+                    or safe_compare(abs(corner_local[1]), tenon_timber.size[1] / scalar(2), Comparison.GT)):
+                raise ValueError(f"{tenon.name}: profile corner {corner} is outside {tenon_timber.ticket.path}'s cross-section")
+        points = _counter_clockwise(tenon.profile)
+        kept_tenons.append(ConvexPolygonExtrusion(
+            points=points, transform=profile_transform, start_distance=-tenon.length, end_distance=scalar(0),
+            feature_overrides=[*(FeatureOverride(side_key(i), None, _TENON_FACE) for i in range(len(points))),
+                               FeatureOverride(START_CAP, None, _TENON_FACE)],
+            label=CutCSGLabel(f"{tenon.name}_tenon"),
+        ))
+        mortises.append(ConvexPolygonExtrusion(
+            points=points, transform=profile_transform, start_distance=-depth, end_distance=scalar(0),
+            feature_overrides=[*(FeatureOverride(side_key(i), None, _MORTISE_WALL) for i in range(len(points))),
+                               FeatureOverride(START_CAP, None, _MORTISE_WALL)],
+            label=CutCSGLabel(f"{tenon.name}_mortise"),
+        ))
+
+    shoulder_half_space = HalfSpace(
+        normal=insertion, offset=safe_dot_product(insertion, origin), label=CutCSGLabel("shoulder"),
+        feature_overrides=[shoulder_override(HALF_SPACE_PLANE, name=MT.SHOULDER, group=FeatureGroup.SHOULDER_PLANE)],
+    )
+    tenon_waste = Difference(base=shoulder_half_space, subtract=kept_tenons, label=CutCSGLabel("tenon_waste"))
+    longest = tenons[0].length
+    for tenon in tenons[1:]:
+        if safe_compare(tenon.length, longest, Comparison.GT):
+            longest = tenon.length
+    tip_z_local = tenon_timber.transform.global_to_local(origin + insertion * longest)[2]
+    tenon_end = arrangement.butt_timber_end
+
+    tenon_cut = Cutting(
+        timber=tenon_timber,
+        maybe_top_end_cut_distance_from_bottom=tip_z_local if tenon_end == TimberEnd.TOP else None,
+        maybe_bottom_end_cut_distance_from_bottom=tip_z_local if tenon_end == TimberEnd.BOTTOM else None,
+        negative_csg=adopt_csg(None, tenon_timber.transform, tenon_waste),
+        label=CutCSGLabel(joint_type),
+        assembly_freedom=AssemblyFreedom.translation(-insertion, freed_after=longest),
+    )
+    mortise_cut = Cutting(
+        timber=mortise_timber,
+        negative_csg=with_print_clearance(
+            adopt_csg(None, mortise_timber.transform, SolidUnion(children=mortises, label=CutCSGLabel("mortise_cut")))),
+        label=CutCSGLabel(joint_type),
+        assembly_freedom=AssemblyFreedom.translation(insertion, freed_after=longest),
+    )
+    return Joint(
+        cuttings={tenon_timber.ticket.path: tenon_cut, mortise_timber.ticket.path: mortise_cut},
+        ticket=JointTicket(joint_type=joint_type),
+    )

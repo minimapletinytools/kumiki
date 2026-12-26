@@ -210,7 +210,20 @@ fs.writeFileSync(path.join(OUT, 'kigumi-files.json'), JSON.stringify(files));
 
 // kumiki, as a wheel built from this checkout.
 execFileSync('uv', ['build', '--wheel', '--out-dir', OUT, '-q'], { cwd: REPO, stdio: 'inherit' });
-const wheel = fs.readdirSync(OUT).find((name) => name.endsWith('.whl'));
-fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ wheel }));
+const wheel = fs.readdirSync(OUT).find((name) => /^kumiki-.*\.whl$/.test(name));
+
+// kumiki-designs, the example designs: built from the checkout KUMIKI_DESIGNS names, else PyPI's.
+// The site still builds without it, with kumiki's own examples only.
+try {
+    if (process.env.KUMIKI_DESIGNS) {
+        execFileSync('uv', ['build', '--wheel', '--out-dir', OUT, '-q'], { cwd: process.env.KUMIKI_DESIGNS, stdio: 'inherit' });
+    } else {
+        execFileSync('uvx', ['pip', 'download', 'kumiki-designs', '--no-deps', '--only-binary', ':all:', '-d', OUT, '-q'], { stdio: 'inherit' });
+    }
+} catch (error) {
+    console.warn(`kumiki-designs was not added: ${error.message}`);
+}
+const extraWheels = fs.readdirSync(OUT).filter((name) => /^kumiki_designs-.*\.whl$/.test(name));
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ wheel, extraWheels }));
 
 console.log(`Built ${path.relative(process.cwd(), DIST) || 'dist'} (${RELEASE_DIR}): ${wheel}, ${Object.keys(files).length} runtime files.`);

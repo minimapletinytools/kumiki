@@ -50,6 +50,22 @@ beforeEach(() => {
 });
 
 describe('scanning', () => {
+  test('with no project open, a library without kumiki-designs is updated once, then scanned', async () => {
+    workspaceRoots = [];
+    setHost({ ...getHost(), projects: {} });
+    const library = { root: '/storage/library', ready: () => true, preparing: false, hasDesigns: () => false };
+    const updateLibrary = jest.fn();
+    const model = new SidebarModel({ library, updateLibrary });
+
+    await model.refresh(true);
+    expect(updateLibrary).toHaveBeenCalledTimes(1);
+    expect(discoverDependencyContent).not.toHaveBeenCalled();
+
+    await model.refresh(true);
+    expect(updateLibrary).toHaveBeenCalledTimes(1);
+    expect(discoverDependencyContent).toHaveBeenCalled();
+  });
+
   test('with no workspace it says to open one and lists nothing', async () => {
     workspaceRoots = [];
     const model = new SidebarModel();
@@ -166,6 +182,49 @@ describe('scanning', () => {
     expect(group.children.map((child) => [child.label, child.data.patternName])).toEqual([
       ['face_aligned', 'basic/butt/face_aligned'], ['面を揃えた留め', 'basic/miter/face_aligned']]);
     expect(example.label).toBe('小屋');
+  });
+
+  const exampleGroups = async (examples) => {
+    discoverDependencyContent.mockResolvedValue({ kumikiPatternbooks: [], dependencyPatternbooks: [], kumikiExamples: [], dependencyExamples: [], ...examples });
+    const model = new SidebarModel();
+    await model.refresh(true);
+    return findNode(model.getTree(), (node) => node.key === 'example-frames-root').children;
+  };
+  const shape = (nodes) => nodes.map((one) => (one.type === 'frameFile' ? one.label : [one.label, shape(one.children)]));
+
+  test('a dependency\'s example frames are one group, named for its package, with its folders first', async () => {
+    const groups = await exampleGroups({ dependencyExamples: [
+      '/deps/kumiki_designs/examples/shed/oscarshed.py', '/deps/kumiki_designs/examples/gate/torii.py',
+      '/deps/kumiki_designs/examples/shed/big/barn.py', '/deps/kumiki_designs/examples/arch.py'] });
+
+    expect(groups.map((group) => group.key)).toEqual(['library-frames:dep:kumiki-designs']);
+    expect(shape(groups)).toEqual([['kumiki-designs', [['gate', ['torii']], ['shed', [['big', ['barn']], 'oscarshed']], 'arch']]]);
+    const shed = groups[0].children[1];
+    expect(shed).toMatchObject({ key: 'library-frame-folder:library-frames:dep:kumiki-designs:shed', type: 'libraryFrameFolder', icon: 'folder', expanded: false });
+    expect(shed.children[0].key).toBe('library-frame-folder:library-frames:dep:kumiki-designs:shed/big');
+    expect(shed.children[1]).toMatchObject({
+      key: 'frame-file:library:/deps/kumiki_designs/examples/shed/oscarshed.py', rowActions: ['viewSource', 'duplicate', 'openInViewer'] });
+  });
+
+  test('a lone folder holding all of a group\'s example frames is left out', async () => {
+    const groups = await exampleGroups({
+      kumikiExamples: ['/deps/kumiki/patterns/structures/shed.py', '/deps/kumiki/patterns/structures/bench.py'],
+      dependencyExamples: ['/deps/other_lib/examples/a/b/one.py', '/deps/other_lib/examples/a/c/two.py'],
+    });
+
+    expect(shape(groups)).toEqual([['Kumiki', ['bench', 'shed']], ['other-lib', [['b', ['one']], ['c', ['two']]]]]);
+  });
+
+  test('the same folder name in two packages, and the same file name in two folders, have their own keys', async () => {
+    const groups = await exampleGroups({
+      kumikiExamples: ['/deps/kumiki/examples/shed/a.py', '/deps/kumiki/examples/gate/a.py'],
+      dependencyExamples: ['/deps/other_lib/examples/shed/a.py', '/deps/other_lib/examples/gate/a.py'],
+    });
+    const keys = [];
+    findNode(groups, (node) => { keys.push(node.key); return false; });
+
+    expect(keys).toHaveLength(10);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 

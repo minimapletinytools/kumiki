@@ -20,6 +20,14 @@ function createLibrary({ root }) {
             return managedEnvironment || isPythonAvailable(getVenvPython(root));
         },
 
+        /** Whether its Python has kumiki-designs, the example designs. The browser's is built with it. */
+        hasDesigns() {
+            if (managedEnvironment) return true;
+            const venv = path.join(root, '.venv');
+            const libs = fs.existsSync(path.join(venv, 'lib')) ? fs.readdirSync(path.join(venv, 'lib')).map((one) => path.join(venv, 'lib', one)) : [];
+            return [...libs, path.join(venv, 'Lib')].some((lib) => fs.existsSync(path.join(lib, 'site-packages', 'kumiki_designs')));
+        },
+
         get preparing() {
             return Boolean(preparing);
         },

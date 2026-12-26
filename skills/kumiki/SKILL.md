@@ -49,6 +49,8 @@ The documentation in the package matches the installed version of kumiki. This c
 | `docs/agent_usage_instructions.md` | Detailed guidance on choosing and sizing joints, drawings, assembly and rendering. If you are not using the Kigumi app, skip the parts about projects and MCP tools. |
 | `patterns/structures/` | Complete designs. `my_cute_frame.py` is the simplest frame, and `japanese_coffee_table.py` has a tabletop made of `Board`s. |
 
+More complete designs (sheds, furniture, sawhorses) are in the `kumiki-designs` package: after `pip install kumiki-designs`, they are in `kumiki_designs/examples/` beside the kumiki folder. They are also at https://github.com/minimapletinytools/kumiki-designs.
+
 Look up each function in the cheat sheet or with `help()` before you call it. Don't guess names or arguments.
 
 ## Steps for making a design
