@@ -120,7 +120,7 @@ dev = [
     "pyyaml>=6.0.3",
     # The designs that tests and tools build, from PyPI. To take a newer release:
     # uv lock --upgrade-package kumiki-designs
-    "kumiki-designs>=0.1.0",
+    "kumiki-designs>=0.2.0",
 ]
 docs = [
     "mkdocs>=1.6.1",

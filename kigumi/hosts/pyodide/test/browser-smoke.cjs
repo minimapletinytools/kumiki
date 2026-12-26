@@ -359,10 +359,10 @@ app.whenReady().then(async () => {
         const listed = await tool('list_projects');
         check("the agent's list_projects names the open project", listed.includes('"open": "Shed"'), listed.replace(/\s+/g, ' ').slice(0, 120));
 
-        // A bigger frame from kumiki-designs' examples: the 120 sq ft tiny house, in its shed folder.
+        // A bigger frame from kumiki-designs' examples: the 120 sq ft tiny house, in its structures folder.
         await js(`window.kigumiShell.send({ type: 'shell:command', command: 'browseExamples', args: [] })`);
         // Browse Examples opens kumiki-designs; its folders start closed.
-        for (const key of ['library-frame-folder:library-frames:dep:kumiki-designs:shed']) {
+        for (const key of ['library-frame-folder:library-frames:dep:kumiki-designs:structures']) {
             await wait(`${explorer}?.querySelector('.ks-row[data-key="${key}"]') ? true : null`, 30000);
             await js(`${explorer}.querySelector('.ks-row[data-key="${key}"]').click(); true`);
         }

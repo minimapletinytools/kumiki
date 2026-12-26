@@ -274,8 +274,8 @@ app.whenReady().then(async () => {
         await js(`${menu}.querySelector('[data-key="${designs}"]').click()`);
         check('one tap expands kumiki-designs and lists its folders', await wait(
             `${menu}.querySelector('[data-key="${designs}"]').ariaExpanded === 'true'
-            && !!${menu}.querySelector('[data-key="library-frame-folder:${designs}:shed"]') || null`, 5000) === true);
-        await js(`${menu}.querySelector('[data-key="library-frame-folder:${designs}:shed"]').click()`);
+            && !!${menu}.querySelector('[data-key="library-frame-folder:${designs}:structures"]') || null`, 5000) === true);
+        await js(`${menu}.querySelector('[data-key="library-frame-folder:${designs}:structures"]').click()`);
         check('one tap expands a folder and lists its example frames', await wait(
             `!!${menu}.querySelector('[data-key^="frame-file:library:"]') || null`, 5000) === true);
         await js(`${menu}.querySelector('.ks-phone-button.is-quiet').click()`);
