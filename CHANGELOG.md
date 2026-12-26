@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kigumi
+
+#### Fixed
+- In the browser, a tab left open across a release opened blank views. It now checks for a newer release when it is
+  used, and offers the reload at once.
+
 ## [kumiki 0.9.23 / kigumi 0.9.25] - 2026-12-26
 
 ### kumiki

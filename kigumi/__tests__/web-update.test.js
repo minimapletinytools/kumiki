@@ -36,3 +36,16 @@ test('a local build never checks, and a failed check offers nothing', async () =
   await offline.check.check();
   expect(offline.check.available).toBeNull();
 });
+
+test('checkSoon checks again only after a minute', async () => {
+  let time = 0;
+  const fetchJson = jest.fn(async () => ({ version: '0.9.15' }));
+  const check = createWebUpdateCheck({ currentVersion: '0.9.15', versionUrl: 'u', fetchJson, now: () => time });
+  await check.checkSoon();
+  time = 30 * 1000;
+  await check.checkSoon();
+  expect(fetchJson).toHaveBeenCalledTimes(1);
+  time = 61 * 1000;
+  await check.checkSoon();
+  expect(fetchJson).toHaveBeenCalledTimes(2);
+});

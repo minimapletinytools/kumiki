@@ -248,7 +248,10 @@ async function start() {
             if (!response.ok) throw new Error(`${response.status} for ${url}`);
             return response.json();
         },
-        onChange: () => connection.pushState(),
+        onChange: () => {
+            connection.pushState();
+            void onCommand('showUpdate');
+        },
         log,
     });
     updates.start();
@@ -550,6 +553,7 @@ async function start() {
     });
 
     async function onCommand(id, ...args) {
+        if (updates && id !== 'showUpdate') void updates.checkSoon();
         if (id === 'web:openProject') {
             const { files } = args[0] || {};
             await switchProject({ ...checkProject(args[0]), files });
@@ -574,7 +578,7 @@ async function start() {
             if (!version) return;
             const reload = await connection.confirm({
                 message: `Kigumi ${version} is out`,
-                detail: 'Reload the page to use it. Your projects are kept in this browser; save any edits first.',
+                detail: 'Reload the page to use it: until then, newly opened views may stay blank. Your projects are kept in this browser; save any edits first.',
                 action: 'Reload',
                 cancel: 'Later',
             });
