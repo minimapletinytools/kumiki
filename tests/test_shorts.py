@@ -93,7 +93,7 @@ def test_members_start_in_place_and_end_apart():
 
 
 def test_a_timber_moves_in_every_step_it_is_in():
-    from kumiki_designs.examples.sawhorse.doublesawhorseworkbench import build_double_sawhorse_workbench
+    from kumiki_designs.examples.woodworking.doublesawhorseworkbench import build_double_sawhorse_workbench
     subject = Subject(build_double_sawhorse_workbench(), gap=0.3)
     timbers = {key for key, kind, _, _ in subject.parts if kind == "timber"}
     seen, again = set(), set()

@@ -18,7 +18,7 @@ HIDDEN = ROOT / "hidden_structures"
 FRAME_FILES = sorted([
     *EXAMPLES.glob("*.py"),
     *(path for path in HIDDEN.rglob("*.py") if path.name != "relief_example_patterns.py"),
-    *DESIGNS.rglob("*.py"),
+    *(path for path in DESIGNS.rglob("*.py") if "tests" not in path.relative_to(DESIGNS).parts),
 ])
 
 

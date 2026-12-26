@@ -23,7 +23,7 @@ from kumiki.blueprint import export_frame_step, export_cut_timber_step, _OCP_AVA
 
 def _load_structure_factory(module_name: str, factory_name: str):
     from kumiki_designs import EXAMPLES
-    module_path = EXAMPLES / "shed" / f"{module_name}.py"
+    module_path = EXAMPLES / "structures" / f"{module_name}.py"
     spec = importlib.util.spec_from_file_location(f"patterns_structures_{module_name}", module_path)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load module from {module_path}")

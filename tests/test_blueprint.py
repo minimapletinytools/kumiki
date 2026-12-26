@@ -72,7 +72,7 @@ def _simple_frame_with_accessory() -> Frame:
 
 def _load_structure_factory(module_name: str, factory_name: str) -> Any:
     module_path = (
-        DESIGNS / "shed" / f"{module_name}.py"
+        DESIGNS / "structures" / f"{module_name}.py"
     )
     spec = importlib.util.spec_from_file_location(f"patterns_structures_{module_name}", module_path)
     if spec is None or spec.loader is None:

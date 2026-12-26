@@ -241,7 +241,7 @@ A dimension's `placement` is `Auto()` (the default, placed clear of the work), `
 
 The best way to add drawings to to manually add them in code. Examples:
 - `patterns/structures/my_cute_frame.py` for a small frame
-- `kumiki_designs/examples/shed/12x16_shed.py` for a large one whose views follow its joints
+- `kumiki_designs/examples/structures/12x16_shed.py` for a large one whose views follow its joints
 - `kumiki_designs/examples/other/cat_corner_cot.py` for a large one with helpers):
 
 #### What Timbers to draw
@@ -406,7 +406,7 @@ frame = frame.with_assembly_beta([
 - `solve_frame_assembly(frame).problems` should be empty when you are done if everything is to be dissasembled.
 - You can guide steps with `moves=[AssemblyMotion.slide_along(direction, distance)]`. Use  `override=AssemblyOverride.PERSUADE, joints=frame.joints_between(a, b)` to skip checks on just those joints and `UNCHECKED` to skip all checks on joints touching those timbers. Persuading may be useful when real world tolerances allow something that the joint rules do not.
 
-Generally speaking, frame dissasembly best with simple unit and member groupings. For a timber framed structure, dissasembly from top to bottom. For example, starting with the rafters, then the top plates, then the walls, then the mudsills, etc. See `kumiki_designs/examples/shed/tinyhouse120.py` for a whole house example.
+Generally speaking, frame dissasembly best with simple unit and member groupings. For a timber framed structure, dissasembly from top to bottom. For example, starting with the rafters, then the top plates, then the walls, then the mudsills, etc. See `kumiki_designs/examples/structures/tinyhouse120.py` for a whole house example.
 
 ## Parameterizing with Kiwari
 
@@ -578,7 +578,7 @@ A mortise timber may have several mortise and tenon joints coming into it from d
 
 ### posts on mudsills
 
-A very common pattern for a timber framed structure is to lay out mudsills on the perimeter of the footprint with posts on top. See `kumiki_designs/examples/shed/oscarshed.py` for a structure built witth this pattern.
+A very common pattern for a timber framed structure is to lay out mudsills on the perimeter of the footprint with posts on top. See `kumiki_designs/examples/structures/oscarshed.py` for a structure built witth this pattern.
 
 Posts in the middle of mudsills are joined with mortise and tenon joints without pegs, the tenon size must be longer in the length direction of the mudsill and typically 1/3rd the width of the mudsill in the other dimension.
 
@@ -590,7 +590,7 @@ For posts on top of a corner joint, you have a few options:
 
 ### posts on ground with floor beams into posts
 
-A less common and more complex pattern is to have posts directly touching the ground as if the house is on stilts. See `kumiki_designs/examples/shed/tinyhouse120.py` for an example of this pattern
+A less common and more complex pattern is to have posts directly touching the ground as if the house is on stilts. See `kumiki_designs/examples/structures/tinyhouse120.py` for an example of this pattern
 
 Floor beams connecting into corner posts can be joined with mortise and tenon joints, offsetting the tennons on each beam by a bit so that they do not intersect each other (this is what we did in tinyhouse120)
 
@@ -601,16 +601,16 @@ For beams connecting into non-corner posts, you have a few options:
 
 ### girts between vertical members
 
-`kumiki_designs/examples/shed/tinyhouse120.py` uses this pattern
+`kumiki_designs/examples/structures/tinyhouse120.py` uses this pattern
 
 ### top plates on posts
 
-`kumiki_designs/examples/shed/tinyhouse120.py` and `kumiki_designs/examples/shed/oscarshed.py` use this pattern
+`kumiki_designs/examples/structures/tinyhouse120.py` and `kumiki_designs/examples/structures/oscarshed.py` use this pattern
 
 ### studs go between horizontal members
 
 TODO 
-`kumiki_designs/examples/shed/tinyhouse120.py` and `kumiki_designs/examples/shed/oscarshed.py` use this pattern
+`kumiki_designs/examples/structures/tinyhouse120.py` and `kumiki_designs/examples/structures/oscarshed.py` use this pattern
 
 ### braces go between vertical and horizontal members
 

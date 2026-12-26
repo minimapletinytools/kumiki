@@ -30,7 +30,7 @@ def drawings():
     """The shed's drawings, serialized and resolved as the viewer gets them."""
     saved_modules = dict(sys.modules)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        slot = runner.load_slot_state(str(DESIGNS / "shed" / "12x16_shed.py"))
+        slot = runner.load_slot_state(str(DESIGNS / "structures" / "12x16_shed.py"))
         # The drawings come from a finishing routine, after the frame is shown.
         assert slot.frame.drawings == ()
         slot.frame = slot.frame.finish()

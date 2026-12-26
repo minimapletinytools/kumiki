@@ -13,7 +13,7 @@ def record(operation, meshes):
     return out
 T._manifold_boolean = record
 import kumiki_designs
-spec = importlib.util.spec_from_file_location("s", kumiki_designs.EXAMPLES / "sawhorse" / "dovetailed_sawhorse.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+spec = importlib.util.spec_from_file_location("s", kumiki_designs.EXAMPLES / "woodworking" / "dovetailed_sawhorse.py"); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 frame = m.dovetailed_sawhorse()
 leg = [c for c in frame.cut_timbers if c.timber.ticket.path == 'leg +x +y'][0]
 mesh_cutcsg(leg.render_timber_with_cuts_csg_local())

@@ -226,7 +226,7 @@ class TestTriangles:
         assert all(abs(bound) < 10 for cut in seen for bound in cut.bounds.ravel())
 
     def test_the_dovetailed_sawhorse_legs_keep_their_cuts(self):
-        path = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
+        path = DESIGNS / "woodworking" / "dovetailed_sawhorse.py"
         spec = importlib.util.spec_from_file_location("sawhorse_under_test", path)
         assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)

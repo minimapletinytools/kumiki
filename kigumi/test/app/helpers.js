@@ -10,7 +10,7 @@ const { design } = require('../designs');
 
 const REPO = path.resolve(__dirname, '..', '..', '..');
 const FRAME = path.join(REPO, 'patterns', 'structures', 'my_cute_frame.py');
-const PARAMETER_FRAME = design('sawhorse', 'dovetailed_sawhorse.py');
+const PARAMETER_FRAME = design('woodworking', 'dovetailed_sawhorse.py');
 // A frame with drawings, in rough stock: its views draw dotted perfect faces and centerlines.
 const DRAWING_FRAME = path.join(REPO, 'tests', 'frames', 'my_cute_frame_drawing.py');
 // The sawhorse with generated drawings, which follow its parameters.

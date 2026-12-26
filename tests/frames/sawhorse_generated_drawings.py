@@ -27,7 +27,7 @@ from kumiki_designs import EXAMPLES as DESIGNS
 
 
 def _load_sawhorse():
-    path = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
+    path = DESIGNS / "woodworking" / "dovetailed_sawhorse.py"
     spec = importlib_util.spec_from_file_location("dovetailed_sawhorse_for_drawing_test", path)
     assert spec is not None and spec.loader is not None
     module = importlib_util.module_from_spec(spec)

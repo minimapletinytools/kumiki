@@ -133,7 +133,7 @@ def sawhorse_leg():
     """Return a sawhorse leg whose level top contains only the dovetail tongue."""
     import importlib.util
     from pathlib import Path
-    path = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
+    path = DESIGNS / "woodworking" / "dovetailed_sawhorse.py"
     spec = importlib.util.spec_from_file_location("sawhorse_for_extents", path)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)

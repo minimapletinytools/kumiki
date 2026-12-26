@@ -11,7 +11,7 @@ from kumiki import AssemblyStage, Board, solve_frame_assembly
 from kumiki.frame_decorators import module_patterns
 from kumiki.kigumi_at_home import RenderMode, _cut_timber_to_trimesh
 from patterns.board.board_joints_patterns import example_board_in_grooved_frame
-from kumiki_designs.examples.shed.oscarshed import create_oscarshed
+from kumiki_designs.examples.structures.oscarshed import create_oscarshed
 
 # The joints that take two moves, and the wedged half dovetails, whose one move is sloped.
 PATHS = [

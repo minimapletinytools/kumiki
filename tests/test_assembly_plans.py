@@ -234,7 +234,7 @@ def _simple_simultaneous_assembly(k: Optional[Kiwari] = None) -> Frame:
 
 
 @pytest.mark.parametrize("build, stages", [
-    (lambda: _frame("shed/tinyhouse120.py", "example"), 16),
+    (lambda: _frame("structures/tinyhouse120.py", "example"), 16),
     (lambda: _assembly_preview_demo(), 4),
 ], ids=["tinyhouse120", "assembly_preview_demo"])
 def test_the_frames_plan_takes_it_apart(build, stages):
@@ -249,7 +249,7 @@ def test_the_frames_plan_takes_it_apart(build, stages):
 
 
 def test_the_tiny_house_front_and_back_walls_leave_whole_and_evenly():
-    frame = _frame("shed/tinyhouse120.py", "example")
+    frame = _frame("structures/tinyhouse120.py", "example")
     solution = solve_frame_assembly(frame)
     assert solution is not None
     names = {cut.timber.ticket.kumiki_id: cut.timber.ticket.path for cut in frame.cut_timbers}

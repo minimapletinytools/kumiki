@@ -13,7 +13,7 @@ from kumiki import Kigumi, TimberFace
 from kumiki.csg.triangles import mesh_cutcsg
 from kumiki_designs import EXAMPLES as DESIGNS
 
-PATTERN = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
+PATTERN = DESIGNS / "woodworking" / "dovetailed_sawhorse.py"
 
 
 @pytest.fixture(scope="module")

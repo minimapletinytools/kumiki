@@ -16,7 +16,7 @@ const MAX_MATCHES = 100;
 const NOT_FOUND = 'kumiki isn\'t found yet: open a project whose .venv has kumiki.';
 const NO_DESIGNS = 'kumiki-designs (more example designs) isn\'t installed in this project. Kigumi > Initialize Project '
     + 'installs it, as does `pip install kumiki-designs` in the project\'s .venv. Until then, start from examples/.';
-// How the docs name a design: kumiki_designs/examples/shed/oscarshed.py, or its GitHub link.
+// How the docs name a design: kumiki_designs/examples/structures/oscarshed.py, or its GitHub link.
 const DESIGNS_PATH = /^(.*\/)?kumiki_designs\/examples(\/|$)/;
 
 const text = (value) => [{ type: 'text', text: value }];

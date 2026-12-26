@@ -34,7 +34,7 @@ def picked():
 
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        module_spec = importlib.util.spec_from_file_location("sawhorse", DESIGNS / "sawhorse" / "dovetailed_sawhorse.py")
+        module_spec = importlib.util.spec_from_file_location("sawhorse", DESIGNS / "woodworking" / "dovetailed_sawhorse.py")
         assert module_spec is not None and module_spec.loader is not None
         module = importlib.util.module_from_spec(module_spec)
         module_spec.loader.exec_module(module)

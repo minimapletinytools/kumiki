@@ -767,14 +767,14 @@ docs = [
 
 [[package]]
 name = "kumiki-designs"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "kumiki" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c9/4f/c2a7a9be3739724380834ec8de5a2d1fdfdef2d589e54f87a6207c0cbdfe/kumiki_designs-0.1.0.tar.gz", hash = "sha256:1dedb4b1c78e763804688e037b0f9f89704dd19ba23195ae81ce98e9a125aa7a", size = 114098, upload-time = "2026-12-25T19:58:27.025Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/65/18db41b89a756aabe3e0b278d7c1ef37a7f9d77db16caa10c8efb467422a/kumiki_designs-0.2.0.tar.gz", hash = "sha256:abb81995aa825c7e1214ff8d2a0ddcf544cc6c004133493b4e8cbb3ea78e2c1a", size = 120396, upload-time = "2026-12-26T00:18:39.017Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/00/e6/17458b10c3c78f22891674b4be2a48861b54fd08a92a0fa303b825ed0ac6/kumiki_designs-0.1.0-py3-none-any.whl", hash = "sha256:ca0e43db5aaf012848d1b9c4aecbac429e89a99df2b72712394f21df3aabe0b0", size = 123758, upload-time = "2026-12-25T19:58:25.448Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/21/2d124149343716ce401b9ae4d477a630f8e4a7d3f7b71358cd4b2d1e5969/kumiki_designs-0.2.0-py3-none-any.whl", hash = "sha256:2e4dbbf41060155a167ea9110f255bad702cf90404f3db7eeb6407b3e916eb1c", size = 132571, upload-time = "2026-12-26T00:18:37.558Z" },
 ]
 
 [[package]]

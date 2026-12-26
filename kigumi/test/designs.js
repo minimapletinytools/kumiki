@@ -17,7 +17,7 @@ function designsFolder() {
     return execFileSync(python, ['-c', 'import kumiki_designs; print(kumiki_designs.EXAMPLES)'], { encoding: 'utf8' }).trim();
 }
 
-/** The path of a design file, e.g. design('shed', 'tinyhouse120.py'). */
+/** The path of a design file, e.g. design('structures', 'tinyhouse120.py'). */
 const design = (...parts) => path.join(designsFolder(), ...parts);
 
 module.exports = { design };

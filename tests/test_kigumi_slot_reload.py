@@ -15,7 +15,7 @@ from tests.module_isolation import restore_modules
 from kumiki_designs import EXAMPLES as DESIGNS
 
 REPO = Path(__file__).resolve().parent.parent
-SAWHORSE = DESIGNS / "sawhorse" / "dovetailed_sawhorse.py"
+SAWHORSE = DESIGNS / "woodworking" / "dovetailed_sawhorse.py"
 DOVETAILS = REPO / "patterns" / "free" / "free_dovetail_joint_patterns.py"
 
 

@@ -15,7 +15,7 @@ function installedKumiki() {
         'kumiki/docs/agent_usage_instructions.md': '# How to write frames\nUse a scarf.\n',
         'kumiki/__pycache__/rule.cpython-313.pyc': 'x',
         'kumiki_designs/__init__.py': '',
-        'kumiki_designs/examples/shed/oscarshed.py': 'from kumiki import *\n# a shed on mudsills\n',
+        'kumiki_designs/examples/structures/oscarshed.py': 'from kumiki import *\n# a shed on mudsills\n',
         'secret.txt': 'not kumiki',
     };
     for (const [file, content] of Object.entries(files)) {
@@ -80,19 +80,19 @@ describe('kumiki_source', () => {
 
         test('lists, reads and searches its designs under designs/', async () => {
             const listed = (await ask({})).split('\n');
-            expect(listed).toContain('designs/shed/oscarshed.py (3 lines)');
+            expect(listed).toContain('designs/structures/oscarshed.py (3 lines)');
             expect(listed.some((line) => line.includes("isn't installed"))).toBe(false);
-            expect(await ask({ path: 'designs' })).toBe('designs/shed/oscarshed.py (3 lines)');
-            expect(await ask({ path: 'designs/shed/oscarshed.py' })).toContain('2\t# a shed on mudsills');
-            expect(await ask({ search: 'mudsills' })).toBe('designs/shed/oscarshed.py:2: # a shed on mudsills');
+            expect(await ask({ path: 'designs' })).toBe('designs/structures/oscarshed.py (3 lines)');
+            expect(await ask({ path: 'designs/structures/oscarshed.py' })).toContain('2\t# a shed on mudsills');
+            expect(await ask({ search: 'mudsills' })).toBe('designs/structures/oscarshed.py:2: # a shed on mudsills');
         });
 
         test('reads a design by the path or link the docs give', async () => {
-            const link = 'https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/shed/oscarshed.py';
-            for (const wanted of ['kumiki_designs/examples/shed/oscarshed.py', link]) {
-                expect(await ask({ path: wanted })).toMatch(/^designs\/shed\/oscarshed\.py\n/);
+            const link = 'https://github.com/minimapletinytools/kumiki-designs/blob/main/kumiki_designs/examples/structures/oscarshed.py';
+            for (const wanted of ['kumiki_designs/examples/structures/oscarshed.py', link]) {
+                expect(await ask({ path: wanted })).toMatch(/^designs\/structures\/oscarshed\.py\n/);
             }
-            expect(await ask({ path: 'kumiki_designs/examples' })).toBe('designs/shed/oscarshed.py (3 lines)');
+            expect(await ask({ path: 'kumiki_designs/examples' })).toBe('designs/structures/oscarshed.py (3 lines)');
         });
 
         test('reads nothing outside the designs', async () => {
@@ -102,7 +102,7 @@ describe('kumiki_source', () => {
 
     test('without kumiki-designs, says how to install it', async () => {
         expect((await run({})).split('\n').pop()).toMatch(/^designs\/: kumiki-designs .* isn't installed in this project/);
-        for (const wanted of ['designs', 'designs/shed/oscarshed.py', 'kumiki_designs/examples/shed/oscarshed.py']) {
+        for (const wanted of ['designs', 'designs/structures/oscarshed.py', 'kumiki_designs/examples/structures/oscarshed.py']) {
             await expect(run({ path: wanted })).rejects.toThrow('pip install kumiki-designs');
         }
         await expect(run({ search: 'shed', path: 'designs' })).rejects.toThrow("isn't installed in this project");
