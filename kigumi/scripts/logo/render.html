@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- Draws the 木 frame's meshes as charred timber, for make-logo.py. Query: stl (folder URL), three (three.js folder URL). -->
+<html><body style="margin:0;background:transparent">
+<script>
+const P = new URLSearchParams(location.search);
+const imports = { three: `${P.get('three')}/build/three.module.js`, 'three/addons/': `${P.get('three')}/examples/jsm/` };
+document.write(`<script type="importmap">${JSON.stringify({ imports })}<\/script>`);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+const SIZE = 2048;
+const TURN = -2, TILT = 4;  // degrees: a little from the left, a little from above
+const TIMBER = ['#474240', '#1d1a19'], PEG = ['#e8bf78', '#c9974e'];  // each: light grain, dark grain
+// Every timber's grain runs along its length.
+const GRAIN = { post: [0, 0, 1], beam_W: [1, 0, 0], beam_E: [1, 0, 0],
+                side_stroke_W: [-0.7071, 0, -0.7071], side_stroke_E: [0.7071, 0, -0.7071] };
+const ACCESSORIES = ['accessory_0', 'accessory_1', 'accessory_2', 'accessory_3', 'accessory_4'];
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(SIZE, SIZE);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.3;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+
+const NOISE = `
+float h3(vec3 p){ p = fract(p*0.3183099+.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*n3(p); p*=2.03; a*=.5; } return s; }`;
+
+/** A wood material: growth rings stretched along `axis`, from `light` to `dark`. */
+function wood(axis, [light, dark], seed, strength) {
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.55, metalness: 0 });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, { uAxis: { value: axis }, uLight: { value: new THREE.Color(light) },
+      uDark: { value: new THREE.Color(dark) }, uSeed: { value: seed }, uStrength: { value: strength } });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix*vec4(position,1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>',
+      '#include <common>\nvarying vec3 vW; uniform vec3 uAxis,uLight,uDark; uniform float uSeed,uStrength;' + NOISE)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float along = dot(vW, uAxis); vec3 across = vW - along*uAxis;
+        vec3 q = across*0.035 + uAxis*along*0.0028 + uSeed;
+        float warp = fbm(q*1.3)*2.4;
+        float rings = sin((length(across.xz + across.y*0.6 + vec2(37.0*uSeed, 11.0))*0.16 + warp)*6.2831);
+        float band = smoothstep(-0.25, 0.9, rings);
+        float fine = fbm(across*0.9 + uAxis*along*0.02 + uSeed*3.0);
+        float t = clamp(band*0.75 + (fine-0.5)*0.6, 0.0, 1.0);
+        diffuseColor.rgb = mix(uLight, mix(uLight, uDark, t), uStrength);`);
+  };
+  return material;
+}
+
+const frame = new THREE.Group();
+scene.add(frame);
+const loader = new STLLoader();
+let index = 0;
+for (const name of [...Object.keys(GRAIN), ...ACCESSORIES]) {
+  const geometry = await loader.loadAsync(`${P.get('stl')}/${name}.stl`);
+  const timber = name in GRAIN;
+  const material = timber ? wood(new THREE.Vector3(...GRAIN[name]), TIMBER, 1.7 + 2.3 * index, 1.0)
+                          : wood(new THREE.Vector3(0, 1, 0), PEG, 9.1 + index, name === 'accessory_2' ? 0.8 : 0.5);
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  frame.add(mesh);
+  frame.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 28),
+    new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55 })));
+  index++;
+}
+const box = new THREE.Box3().setFromObject(frame);
+const size = box.getSize(new THREE.Vector3());
+frame.position.sub(box.getCenter(new THREE.Vector3()));
+
+// The frame stands in the XZ plane (millimeters), seen from -Y.
+const reach = Math.max(size.x, size.z) * 0.68;
+const camera = new THREE.OrthographicCamera(-reach, reach, reach, -reach, 1, 20000);
+camera.up.set(0, 0, 1);
+const turn = TURN * Math.PI / 180, tilt = TILT * Math.PI / 180;
+camera.position.set(Math.sin(turn) * Math.cos(tilt), -Math.cos(turn) * Math.cos(tilt), Math.sin(tilt)).multiplyScalar(5000);
+camera.lookAt(0, 0, 0);
+
+scene.add(new THREE.HemisphereLight(0xfff4e2, 0xb89468, 1.45));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.2);  // from the upper right, in front
+key.position.set(1100, -1600, 1500);
+key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096);
+key.shadow.radius = 6;
+key.shadow.bias = -0.0004;
+Object.assign(key.shadow.camera, { left: -700, right: 700, top: 700, bottom: -700, near: 100, far: 5000 });
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+fill.position.set(1200, -900, -200);
+scene.add(fill);
+
+renderer.render(scene, camera);
+window.DONE = true;
+</script></body></html>
