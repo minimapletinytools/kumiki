@@ -20,8 +20,9 @@ in `.claude/plans/todo/promotion.md`; this file is the register.
   and STEP; Kigumi runs on macOS, Windows, VS Code, Cursor and the browser.
 - Search terms to work in: woodworking CAD, timber framing CAD, timber frame design software,
   parametric joinery, open-source. Write "Kumiki CAD" where the bare name could mean the puzzles.
-- The kumiki library has no MCP server: don't list one as a feature, and no MCP registries. No fake reviews, mass-posted comments, or text
-  hidden for AI.
+- The kumiki library has no MCP server, so don't list one as a feature of kumiki. The Kigumi app has
+  one, and that is what goes in MCP registries.
+- No fake reviews, mass-posted comments, or text hidden for AI.
 - When a listing changes, update its row here, with the date.
 
 ## What we control
@@ -56,6 +57,9 @@ GitHub topics as of 2026-12-27: `woodworking` `woodwork` `woodworking-cad` `wood
 | `mlightcad/awesome-cad` | Drafted, not sent | An entry under "Code-Driven / Scriptable CAD", in the format of its Contributing section | Pull request. It prefers projects over 100 stars |
 | `mlightcad/awesome-cad-agent` | Drafted, not sent | An entry under "CAD Agent Skills", leading with the skill and its install line | Pull request |
 | `shvyac/awesome-cad-cae` | Drafted, not sent | An entry under "CAD kernels & scripting", in `README.md` and `README.ja.md` | Pull request |
+| Official MCP Registry (registry.modelcontextprotocol.io) | Not submitted | Kigumi's MCP server, as the `server.json` below: metadata only, since the server runs inside the app and has no package or public URL | The maintainer: `mcp-publisher login github`, then `mcp-publisher publish`. The GitHub login owns the `io.github.minimapletinytools/` names |
+| Glama (glama.ai/mcp/servers) | Not submitted | The repo | "Add Server" on its directory page. Not checked further |
+| `punkpeye/awesome-mcp-servers` | Not submitted | One line under "Architecture & Design", marked as a local service | Pull request. It asks for a link to the Glama listing, so Glama comes first |
 | Google Search Console | Verified for kumiki.build | Sitemap | The maintainer's account |
 | Printables, MakerWorld | Planned | Printable joint models, each linking to its code and its page on kumiki.build | The maintainer uploads |
 | Hugging Face | Pinned | Woodworking benchmark prompts and scoring, as a dataset | |
@@ -64,7 +68,9 @@ GitHub topics as of 2026-12-27: `woodworking` `woodwork` `woodworking-cad` `wood
 ## Decided against
 
 - `Tzenoglio10/awesome-woodwork`: it has never merged a pull request.
-- MCP server registries.
+- A standalone MCP server for the kumiki library: agents use the library directly.
+- mcp.so: it charges for a listing.
+- MCPB bundles: the format launches a command and has no way to point at the app's local server.
 
 ## Entry text
 
@@ -76,7 +82,7 @@ The entry for `mlightcad/awesome-cad`. Reuse its facts for the other lists, in e
 <https://github.com/minimapletinytools/kumiki>
 Website: <https://kumiki.build>
 
-A Python library for **timber framing and woodworking CAD**, where the building blocks are timbers and parametric joints rather than generic solids.
+A Python programmatic CAD library for **timber framing and woodworking**, where the building blocks are timbers and parametric joints rather than generic solids.
 
 **Key Features**
 
@@ -86,6 +92,20 @@ A Python library for **timber framing and woodworking CAD**, where the building 
 -   Kigumi viewer for macOS, Windows, VS Code and the browser
 -   Agent skill for AI coding agents
 -   GPL-3.0
+```
+
+The `server.json` for the official MCP Registry. `version` is Kigumi's; `description` may be at most
+100 characters.
+
+```json
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.minimapletinytools/kigumi",
+  "description": "Kigumi, a timber framing CAD app: agents build, view and measure kumiki designs in it.",
+  "repository": { "url": "https://github.com/minimapletinytools/kumiki", "source": "github" },
+  "version": "0.9.25",
+  "websiteUrl": "https://github.com/minimapletinytools/kumiki#connecting-your-agent-to-the-kigumi-mcp"
+}
 ```
 
 ## Is it working?
