@@ -3,7 +3,7 @@
 import Layout from '../layouts/Layout.astro';
 import { type Lang, localePath, strings } from '../i18n';
 
-export type GuideSlug = 'timber-frame-shed-cad' | 'japanese-joinery-cad' | 'woodworking-shop-drawings' | 'cnc-step-timber-framing';
+export type GuideSlug = 'timber-frame-shed-cad' | 'japanese-joinery-cad' | 'woodworking-shop-drawings' | 'cnc-step-timber-framing' | 'open-source-woodworking-cad';
 
 interface Props {
   lang: Lang;
@@ -38,6 +38,11 @@ const mediaBySlug: Record<GuideSlug, { hero: string; second: string; code?: stri
     second: 'tinyhouse120_angle.png',
     code: `# STEP for CNC, STL for templates. Or in Kigumi: Export -> STEP / STL / OBJ / 3MF\nexport_frame_step(frame, "out", combined=True)  # needs cadquery-ocp\nexport_frame_stl(frame, "out", combined=True)`,
   },
+  'open-source-woodworking-cad': {
+    hero: 'kigumi-tiny-house-workspace.webp',
+    second: 'joint_tusked_tenon_exploded.webp',
+    code: `# One call cuts the tenon, mortise, shoulder and peg, sized from the two timbers:\njoint = cut_basic_mortise_and_tenon_joint(\n    ButtJointTimberArrangement(butt_timber=beam, receiving_timber=post, butt_timber_end=TimberEnd.BOTTOM),\n    use_peg=True)`,
+  },
 };
 
 const media = mediaBySlug[slug];
@@ -46,6 +51,7 @@ const allSlugs: GuideSlug[] = [
   'japanese-joinery-cad',
   'woodworking-shop-drawings',
   'cnc-step-timber-framing',
+  'open-source-woodworking-cad',
 ];
 const related = allSlugs
   .filter((other) => other !== slug)
@@ -87,6 +93,23 @@ const related = allSlugs
         <section class="guide-section">
           <h2>{section.heading}</h2>
           <p>{section.body}</p>
+          {'table' in section && section.table && (
+            <div class="guide-table">
+              <table>
+                <thead>
+                  <tr>{section.table.headers.map((h) => <th scope="col">{h}</th>)}</tr>
+                </thead>
+                <tbody>
+                  {section.table.rows.map(([label, ...cells]) => (
+                    <tr>
+                      <th scope="row">{label}</th>
+                      {cells.map((cell) => <td>{cell}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {section.points && (
             <ul class="guide-points">
               {section.points.map((point) => <li>{point}</li>)}
@@ -187,6 +210,17 @@ const related = allSlugs
     height: 1px;
     background: var(--accent);
   }
+  .guide-table { margin-top: 1.25rem; overflow-x: auto; }
+  .guide-table table { width: 100%; min-width: 46rem; border-collapse: collapse; font-size: 0.9rem; }
+  .guide-table th, .guide-table td {
+    padding: 0.6rem 0.75rem;
+    border-top: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .guide-table thead th { border-top: 0; border-bottom: 1px solid var(--rule-strong); }
+  .guide-table tbody th { font-weight: 500; white-space: nowrap; }
+  .guide-table td:first-of-type { background: var(--sheet); }
   .code-box {
     margin-top: 2.75rem;
     padding: 1.35rem 1.5rem;
