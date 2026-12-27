@@ -20,7 +20,7 @@ in `.claude/plans/todo/promotion.md`; this file is the register.
   and STEP; Kigumi runs on macOS, Windows, VS Code, Cursor and the browser.
 - Search terms to work in: woodworking CAD, timber framing CAD, timber frame design software,
   parametric joinery, open-source. Write "Kumiki CAD" where the bare name could mean the puzzles.
-- No standalone MCP server and no MCP registries. No fake reviews, mass-posted comments, or text
+- The kumiki library has no MCP server: don't list one as a feature, and no MCP registries. No fake reviews, mass-posted comments, or text
   hidden for AI.
 - When a listing changes, update its row here, with the date.
 
@@ -37,7 +37,7 @@ in `.claude/plans/todo/promotion.md`; this file is the register.
 | kumiki.build for agents | `llms.txt`, `llms-full.txt` | `website/public/` | Push to main deploys |
 | kumiki.build sitemap | Pages and guides | `website/public/sitemap.xml`; joints are generated | Add a `<url>` for each new page, in both languages |
 | Guides | One page per search we want to win | `guides.items` in the i18n files, `website/src/views/GuideDetail.astro` | Add the slug in both `[slug].astro` files, `Guides.astro`, `GuideDetail.astro` and the sitemap |
-| Agent skill | `skills/kumiki/SKILL.md` | The repo | Merging to main publishes it |
+| Agent skill | `skills/kumiki/SKILL.md` | The repo | Merging to main publishes it. Raise `version` in `skills/kumiki/.claude-plugin/plugin.json` with every change to the skill: plugin users get the change only then |
 | Claude Code marketplace | Plugin `kumiki` | `.claude-plugin/marketplace.json` | Merging to main publishes it |
 | YouTube shorts | Playlist `PLWKU1B561fyM` | `shorts` skill | The maintainer uploads |
 | Community | GitHub Discussions, Discord | | |
@@ -84,7 +84,7 @@ A Python library for **timber framing and woodworking CAD**, where the building 
 -   Mesh-based CSG (Manifold); exports STL, OBJ, 3MF and STEP
 -   Cut lists, dimensioned shop drawings and a solved assembly order
 -   Kigumi viewer for macOS, Windows, VS Code and the browser
--   Agent skill and MCP server for AI coding agents
+-   Agent skill for AI coding agents
 -   GPL-3.0
 ```
 
