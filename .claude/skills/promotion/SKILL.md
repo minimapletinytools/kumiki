@@ -45,7 +45,7 @@ in `.claude/plans/todo/promotion.md`; this file is the register.
 GitHub topics as of 2026-12-27: `woodworking` `woodwork` `woodworking-cad` `woodworking-software`
 `timber-framing` `timber-frame` `timber-frame-design` `carpentry` `joinery` `japanese-joinery`
 `furniture-design` `cad` `cad-software` `parametric-cad` `code-cad` `3d-modeling` `ai-agents`
-`agent-skills` `mcp` `python`.
+`agent-skills` `programmatic-cad` `python`.
 
 ## Listings on other sites
 
