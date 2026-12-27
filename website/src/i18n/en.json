@@ -833,6 +833,191 @@
             "answer": "Yes. Each timber and accessory is exported as a closed, watertight solid."
           }
         ]
+      },
+      "open-source-woodworking-cad": {
+        "title": "Woodworking CAD Compared: Kumiki, FreeCAD, OpenSCAD, build123d, SketchUp & Claude | Kumiki",
+        "description": "How Kumiki CAD compares with FreeCAD's Woodworking workbench, OpenSCAD, build123d, SketchUp and Claude artifacts for woodworking and timber framing: joinery, cut lists, drawings, export and licence.",
+        "keywords": "open-source woodworking CAD, free woodworking CAD software, timber framing CAD, parametric joinery software, FreeCAD Woodworking workbench alternative, OpenSCAD woodworking, build123d woodworking, Kumiki CAD, SketchUp alternative for woodworking, woodworking with Claude, AI woodworking design",
+        "kicker": "Choosing a tool",
+        "shortTitle": "Woodworking CAD compared",
+        "heading": "Woodworking CAD compared: Kumiki, FreeCAD, OpenSCAD, build123d, SketchUp and Claude artifacts",
+        "summary": "Six tools side by side, four of them open source: joinery, cut lists, drawings, export and licence, and what each one is best at.",
+        "lead": "Six ways to design woodwork on a computer, four of them free and open source. They overlap less than it seems: one is a point-and-click workbench for cabinets, two are general-purpose modeling tools driven by code, one is a drawing app, one is an AI writing a web page, and Kumiki is a Python library whose building blocks are timbers and joints.",
+        "imageAlt": "A two-story timber frame tiny house open in the Kigumi viewer",
+        "secondAlt": "Exploded view of a tusked mortise and tenon joint modeled in Kumiki",
+        "sections": [
+          {
+            "heading": "Side by side",
+            "body": "Each column is the tool as it comes, without extra libraries unless the cell names one.",
+            "table": {
+              "headers": [
+                "",
+                "Kumiki",
+                "FreeCAD Woodworking workbench",
+                "OpenSCAD",
+                "build123d",
+                "SketchUp",
+                "Claude artifacts"
+              ],
+              "rows": [
+                [
+                  "What it is",
+                  "Python library, with the Kigumi viewer",
+                  "Add-on for the FreeCAD desktop app",
+                  "Desktop app with its own scripting language",
+                  "Python library",
+                  "Drawing app, in the browser or on the desktop",
+                  "A web page Claude writes during a chat"
+                ],
+                [
+                  "How you design",
+                  "Write Python, or ask an AI agent to",
+                  "Click in a 3D view",
+                  "Write OpenSCAD scripts",
+                  "Write Python",
+                  "Draw and push-pull in a 3D view",
+                  "Describe it in chat"
+                ],
+                [
+                  "Made for",
+                  "Timber frames and solid-wood joinery",
+                  "Cabinets and panel furniture",
+                  "Any solid shape",
+                  "Any solid shape, mostly mechanical parts",
+                  "Buildings, interiors and furniture",
+                  "Pictures and small interactive pages"
+                ],
+                [
+                  "Building blocks",
+                  "Timbers, boards and joints",
+                  "Panels, dowels, screws and drilled holes",
+                  "Cubes, cylinders, extrusions and booleans",
+                  "Sketches, extrusions, fillets and booleans",
+                  "Faces, edges, groups and components",
+                  "Whatever the code draws, usually three.js boxes"
+                ],
+                [
+                  "Wood joints built in",
+                  "Dozens: mortise and tenon, dovetails, laps, scarfs, Japanese joints",
+                  "Dowels, screws and pocket holes",
+                  "None. Libraries such as BOSL2 add dovetails",
+                  "None",
+                  "None. You draw each one",
+                  "None. Each one is drawn from scratch"
+                ],
+                [
+                  "Cut list",
+                  "Yes, rough stock sizes",
+                  "Yes, as CSV, HTML, JSON or Markdown",
+                  "No",
+                  "No",
+                  "With an extension such as OpenCutList, on the paid desktop app",
+                  "Only what the page computes, unchecked"
+                ],
+                [
+                  "Shop drawings",
+                  "Dimensioned drawings of each timber (beta)",
+                  "With FreeCAD's TechDraw",
+                  "No",
+                  "Projections to SVG and DXF, laid out in code",
+                  "With LayOut, in the paid versions",
+                  "No"
+                ],
+                [
+                  "Assembly order",
+                  "Worked out from the joints and played back",
+                  "No",
+                  "No",
+                  "No",
+                  "No",
+                  "No"
+                ],
+                [
+                  "Export",
+                  "STL, OBJ, 3MF and STEP",
+                  "STEP, STL and FreeCAD's other formats",
+                  "STL, 3MF and other meshes, DXF and SVG. No STEP",
+                  "STEP, STL, 3MF and more",
+                  "STL from the free web app. DWG, DXF, OBJ and more in the paid versions",
+                  "A web page. No CAD file unless the page writes one"
+                ],
+                [
+                  "Licence",
+                  "GPL-3.0",
+                  "MIT, on FreeCAD (LGPL)",
+                  "GPL-2.0",
+                  "Apache-2.0",
+                  "Proprietary. Free web app for personal use, paid subscriptions",
+                  "Proprietary service, with free and paid plans"
+                ]
+              ]
+            }
+          },
+          {
+            "heading": "Kumiki: when the joints matter",
+            "body": "In a general-purpose tool a mortise is a box you draw and subtract, and you redraw it when the post changes size. In Kumiki a joint is one function call that takes the two timbers and sizes the tenon, shoulders, housing and pegs from them.",
+            "points": [
+              "Timber frames, sheds, workbenches and furniture held together by joinery rather than hardware",
+              "Japanese and Western joints by name, such as kanawa tsugi, drop-in dovetails and tusked tenons",
+              "Designs an AI agent can write and check: the agent calls joints instead of working out their geometry"
+            ]
+          },
+          {
+            "heading": "FreeCAD Woodworking workbench: cabinets and sheet goods",
+            "body": "The Woodworking workbench is made for simple cabinets. You place panels in FreeCAD's 3D view, add dowels, screws and pocket holes, and get a cut list at the end. It is the better choice when you would rather click than write code, and when the piece is plywood and fasteners.",
+            "points": [
+              "Cut lists with dimensions, weight and cost",
+              "All of FreeCAD is there for the parts the workbench does not cover"
+            ]
+          },
+          {
+            "heading": "OpenSCAD and build123d: shapes that are not timber",
+            "body": "Both model anything from code, and neither has wood in it. OpenSCAD is the simplest to learn and has years of shared libraries. build123d is Python on the Open Cascade kernel, with exact curved surfaces, fillets and STEP export. Use them for brackets, jigs, hardware and 3D-printed parts, or when you want full control over every cut.",
+            "points": [
+              "A joint is yours to model, and to remodel when a size changes",
+              "A model from either one can sit beside a Kumiki frame: export both as STEP or STL"
+            ]
+          },
+          {
+            "heading": "SketchUp: drawing it by hand",
+            "body": "SketchUp is not open source, but it is what many woodworkers already use, and its web app is free for personal use. You draw every part and every joint yourself, which is quick for one piece and slow to change. Cut lists and drawings come from extensions and LayOut, in the paid versions.",
+            "points": [
+              "The easiest of these to pick up, with a large library of woodworking tutorials",
+              "A drawn model does not follow its sizes: change the leg and you redraw the mortise"
+            ]
+          },
+          {
+            "heading": "Claude artifacts: a quick picture",
+            "body": "Ask Claude for a 3D model and it can write a web page that draws one, usually boxes in three.js. That is good for seeing an idea in a minute. The page is a picture rather than a design: there are no joints, nothing checks that parts fit or clear each other, and there is no file to send to a CNC or a printer. With the Kumiki skill installed, Claude can write a Kumiki design instead.",
+            "points": [
+              "Use it to settle proportions before designing",
+              "Use Kumiki when you need real joints, a cut list or an export"
+            ]
+          },
+          {
+            "heading": "Where Kumiki falls short",
+            "body": "Kumiki is young and has a narrower aim than the others.",
+            "points": [
+              "There is no point-and-click modeling. Kigumi shows, measures and adjusts a design, and the design itself is code",
+              "The library changes between minor versions, so an older design may need small fixes after an upgrade",
+              "For plywood cabinets with hinges and drawer slides, the Woodworking workbench fits better"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Is Kumiki free?",
+            "answer": "Yes. Kumiki and its viewer Kigumi are open source under GPL-3.0. Install the library with pip install kumiki, or get Kigumi for Mac, Windows, VS Code or the browser."
+          },
+          {
+            "question": "Can I use Kumiki together with FreeCAD?",
+            "answer": "Yes. Export a frame or a single timber as STEP and open it in FreeCAD, Fusion or any other CAD program."
+          },
+          {
+            "question": "Do I need to know Python?",
+            "answer": "It helps, but an AI agent can write the design for you. Kumiki ships with examples and agent instructions, and Kigumi has an agent built in."
+          }
+        ]
       }
     }
   }

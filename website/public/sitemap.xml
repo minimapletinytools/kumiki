@@ -47,6 +47,11 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://kumiki.build/guides/open-source-woodworking-cad/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://kumiki.build/about/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -89,6 +94,11 @@
   </url>
   <url>
     <loc>https://kumiki.build/ja/guides/cnc-step-timber-framing/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://kumiki.build/ja/guides/open-source-woodworking-cad/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
