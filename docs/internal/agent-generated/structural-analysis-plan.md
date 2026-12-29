@@ -1,254 +1,309 @@
 <!-- 🤖🤖🤖🤖🤖🤖 -->
-# Plan: structural analysis with stick timbers and spring joints
+# Plan: structural analysis with stick timbers and declared joints
 
-A proposal, not yet agreed. It describes a fast structural model for any kumiki frame. Each timber is
-a stick whose properties change along its length, and each joint is a spring with its own properties
-in each direction. It is meant to be quick enough to re-solve on every click in Kigumi.
+A fast structural model for any kumiki frame. Each timber is a stick whose section changes along its
+length. Each joint declares in code how it carries load. The model gives the bent shape, the stress in
+each timber, the force in each joint, and an estimate of the load at which something fails. It should
+be quick enough to re-solve on every click in Kigumi.
 
-Solid finite-element analysis (meshing each timber and solving contact between faces) is not part of
-this plan. A prototype of that took minutes for a single joint, so it can't drive an interactive view
-of a whole frame. It could later supply better joint numbers (see [Where joint numbers come
-from](#where-joint-numbers-come-from)), but nothing here depends on it.
+Names in the code samples are sketches.
 
 ## Goal
 
 - Click a timber in Kigumi to add a load: a point force, a load spread along it, or a person standing
   on it. The frame's own weight is always included.
-- The frame bends, with the movement exaggerated so it shows. Timbers are coloured by stress, joints by
-  how close they are to their capacity, and each support shows its reaction.
+- The frame bends, with the movement exaggerated so it shows. Timbers and joints are coloured by how
+  close they are to failing, and each support shows its reaction.
+- Name what fails first, how it fails (bending, splitting at a notch, a peg shearing) and at roughly
+  what load.
 - If the frame can move with nothing resisting it (a rectangle with pinned corners and no brace racks
-  over), say so and show the way it moves. That alone is useful to a designer.
-- Results are qualitative, like the videos. This is not a check against building codes (NDS, Eurocode
-  5) and the UI must say so.
+  over), say so and show the way it moves.
+- Results are estimates for a designer, not a check against a building code. The UI must say so.
 
-## The model
+## Scope
 
-A 3D frame model. Nodes have six degrees of freedom: three translations and three rotations. Two kinds
-of element join them:
+The model covers static loads on a finished frame. It leaves out:
 
-- **Stick segments** carry a timber between two nodes on its centreline.
-- **Joint springs** connect a node on one timber to a node on another.
-
-A frame of a few hundred timbers gives a few thousand unknowns. One linear solve of that size takes
-milliseconds with a sparse solver.
+- **Gaps and fit.** A direction with a gap has no resistance. There is no slack, preload or green-timber
+  setting.
+- **Contact finding.** Where a joint bears comes from the joint's declaration, not from searching the
+  geometry for touching faces.
+- **Assembly.** `assembly_freedom` and `Joint.assembly` say how a joint comes apart. The model doesn't
+  read them.
+- **Solid finite elements.** Timbers aren't meshed.
+- **How a split grows.** The model finds the load at which a split starts, and stops there.
+- **Friction, creep, moisture and large movements.**
 
 ## Timbers as sticks
 
 ### Stations along the length
 
-A timber is split at stations along its length. Between two stations the section is treated as
-constant, and the stick there is one beam element.
+A timber is split at stations along its length. Between two stations the section is constant, and the
+stick there is one beam element with six degrees of freedom at each end.
 
-- **Where stations go:** at each timber end, at every place a cut starts or stops changing the section
-  (a mortise, a housing, a lap, a notch, a tenon's shoulder), at each joint's connection point, and at
-  each applied load. Long plain lengths get extra stations every so often, so the bent shape draws
-  smoothly.
-- **Section properties at a station** come from the cut timber's CSG, sliced across the length with
-  `plane_cross_section` in `kumiki/csg/cross_sections.py`. From the polygon regions it returns:
-  - area `A` (`area` already exists);
-  - the centroid (`cross_section_centroid` already exists), which moves off the centreline where a cut
-    takes wood from one side only;
-  - second moments of area `Iy` and `Iz` about the centroid, and the section moduli for bending stress;
-  - a torsion constant `J`. For a rectangle this has a standard formula. For an irregular section an
-    approximation is enough to start.
-- A section cut right through, such as at a through mortise, has a hole in it. The polygon regions
-  already describe holes, so the properties come out right.
-- Each segment uses the properties at its midpoint. Where the centroid moves off the centreline, the
-  segment is placed on the moved centroid, joined to its neighbours by short rigid links. That
-  eccentricity is what makes a timber notched on one side bend under a straight push.
+- **Where stations go:** each timber end, each place a cut starts or stops changing the section, each
+  point where a joint or support attaches, and each load. Long plain lengths get extra stations so the
+  bent shape draws smoothly.
+- **Section properties** come from slicing the cut timber's CSG at each segment's midpoint with
+  `plane_cross_section` (`kumiki/csg/cross_sections.py`). Slice between cuts, never on a cut's own
+  face: there the function returns the material on both sides of the plane together. From the polygons:
+  - area and centroid (`area` and `cross_section_centroid` exist);
+  - second moments of area about the centroid, and section moduli (to write);
+  - a torsion constant, approximate for irregular sections (to write).
+- **Shapes it can't slice** return None. Use the uncut section there and flag the timber in the results.
+- **A moved centroid.** Where a cut takes wood from one side, the segment sits on the moved centroid,
+  joined to its neighbours by rigid links. A timber notched on one side then bends under a straight push.
+- **Two separate pieces.** Where a cut leaves two long pieces side by side, such as a fork or a long
+  slot, each piece is its own stick, joined where the timber is whole again.
+
+Segments are Timoshenko beams, which include shear deformation. Timber-frame members are often short
+and deep enough for it to matter.
+
+### Stiffness
+
+A stick needs two stiffnesses: along the grain, `E`, and in shear, `G`. Stiffness across the grain
+matters where timbers press on each other, so it belongs to the [joints](#stiffness-1).
+
+Wood right beside a notch carries little stress. Extend each reduced section slightly past both ends of
+the notch, by a length set in phase 2 from published deflection tests.
+
+### Failure checks
+
+A stick knows the stress along the grain and in shear. It doesn't know the stress pulling the wood
+apart across the grain, which is what splits a timber at a notch. That needs its own check, using the
+stick's forces at the notch. Each check gives a utilisation: demand over strength, failing at 1.
+
+| Check | Where | Uses |
+|---|---|---|
+| Bending with axial force | every station | rupture and crushing strength, section moduli |
+| Shear | every station | shear strength, section shape |
+| Splitting at a notch | each notch the load pulls open | shear force, remaining depth, distance to the support |
+| Splitting under a hanging load | each joint pulling a timber across its grain | the pull, and its height in the timber |
+| Tearing out behind a peg | each pegged connection | distance from peg to end, thickness, shear strength |
+
+**Splitting at a notch.** Start with Eurocode 5's rule for a notch at a support, for solid timber:
+
+```
+1.5 V / (b h_ef)  <=  k_v f_v
+
+k_v = min(1,  5 (1 + 1.1 i^1.5 / sqrt(h))
+              / ( sqrt(h) ( sqrt(a (1 - a)) + 0.8 (x / h) sqrt(1/a - a^2) ) ) )
+```
+
+`V` is the shear force, `b` the width, `h` the full depth and `h_ef` the depth left, in mm; `a` is
+`h_ef / h`; `x` is the distance from the support's force to the notch corner; `i` is the slope of a
+tapered notch (0 for a square one). It needs only the shear strength `f_v`. `k_v` falls as `h` grows,
+so a deep timber splits at a lower stress than a shallow one.
+
+- It applies on the side the load pulls open. A notch being pressed closed gets the ordinary shear
+  check on the depth left.
+- The rule is for end notches. For a notch away from a support, a fracture-mechanics rule using both
+  the shear and the bending moment at the corner is needed. Choosing it is an open question.
+- The rules are fitted to plain rectangular notches. Other shapes use the nearest rectangle and are
+  flagged as rougher estimates.
+
+**Splitting under a hanging load.** A joist tenoned low in a beam pulls the wood below it away from the
+wood above. Eurocode 5's rule for connections loaded across the grain is the starting point. It was
+fitted to softwood with metal fasteners, so check it against mortised beams.
+
+**Finding notches.** A notch is a step in the section between neighbouring segments. The slices give
+its depth and side, and the sign of the forces there says whether it opens.
 
 ### Material
 
-`WoodInfo` in `kumiki/materials.py` already holds what the model needs, for the woods that have data:
+`WoodInfo` (`kumiki/materials.py`) already has density, elastic modulus, modulus of rupture and crushing
+strength along the grain. All four are known for 67 of the 71 built-in woods. To add:
 
-| Field | Units | Used for |
+| Property | Default when unknown | Used for |
 |---|---|---|
-| `elastic_modulus` | GPa, along the grain | bending and axial stiffness, `E` |
-| `density` | kg/m³ | self weight, segment volume × density × g |
-| `modulus_of_rupture` | MPa | bending strength, for the stress colour |
-| `crushing_strength` | MPa, along the grain | compression strength |
+| Shear modulus | about `E / 16` | shear deformation, twist |
+| Stiffness across the grain | a fraction of `E` | bearing in joints |
+| Shear strength along the grain | a fraction of rupture strength | shear, notches, tearing out |
+| Tension strength across the grain | a fraction of rupture strength | splitting |
+| Crushing strength across the grain | a fraction of crushing strength | bearing in joints |
 
-What the model needs and kumiki doesn't hold yet:
+- A timber with no material, or one with no data, uses a generic softwood and is flagged.
+- Published strengths are usually averages from small, clear, dry samples. Real timbers have knots and
+  are weaker, so scale them down by one named factor that the results show.
+- The grain runs along the timber's length.
 
-- **Shear modulus `G`.** Use the usual ratio for softwoods and hardwoods, about `E / 16`, unless a wood
-  sets its own.
-- **Strength across the grain and in shear.** This is where joints usually fail: wood crushing under
-  a peg, a tenon's cheek splitting. Add these fields to `WoodInfo`, with defaults as fractions of the
-  along-grain values.
-- **A fallback** for a timber whose material has no data: a generic softwood, flagged in the results.
+## Joints
 
-The grain runs along the timber's length, which is how kumiki already treats every timber.
+### Declared on the joint
 
-### Beam theory
+`Joint` gets an optional `structure`, beside `assembly` and using the same member keys: those of its
+cuttings and accessories. The function that cuts the joint fills it in. For a pegged mortise and tenon:
 
-Timber frames use short, deep members. Shear deformation is not negligible there, so the segments use
-Timoshenko beams, which include shear deformation, rather than Euler–Bernoulli beams, which ignore it.
-The cost is the same.
-
-## Joints as springs
-
-### Where a joint connects
-
-A joint spring joins one node on each timber, both at the joint's connection point: the centroid of
-the faces where the two timbers touch. Those faces can be found from the geometry, as
-`with_print_clearance_on_contacts` (`kumiki/csg/print_clearance.py`) already does for every joint
-that sets print clearance.
-
-A joint between three or more timbers, such as a post where two beams meet, becomes one spring per
-pair that touches.
-
-### The joint's axes
-
-Each spring works in the joint's own axes, not the world's. Take the first axis along the member that
-enters the joint (the tenon's length, say), the second along the other member's length, and the third
-across both. The spring has six components in those axes: pull and push, two sideways shears, twist
-and two bends.
-
-### Per axis
-
-Each of the six components has a load–movement curve, piecewise linear:
-
-```
-force
-  ^            ______________  capacity (strength)
-  |           /
-  |          /  stiffness
-  |         /
-  |--------+------------------> movement
-     slack
+```python
+Joint(
+    cuttings=..., jointAccessories=...,
+    structure=JointStructure((
+        Bearing(tenon_key, F.SHOULDER, against=mortise_key),
+        Bearing(tenon_key, F.TENON_LEFT, against=mortise_key),
+        Bearing(tenon_key, F.TENON_RIGHT, against=mortise_key),
+        Bearing(tenon_key, F.TENON_FRONT, against=mortise_key),
+        Bearing(tenon_key, F.TENON_BACK, against=mortise_key),
+        Pegged("peg_0", through=(tenon_key, mortise_key)),
+    )),
+)
 ```
 
-| Value | What it is | Default source |
-|---|---|---|
-| Stiffness, `k+` and `k-` | force per unit of movement once the faces bear, each way | joint table, scaled by size |
-| Slack, `g+` and `g-` | movement before the faces bear, each way | a fit setting (below) |
-| Strength, `F+` and `F-` | force at which the joint stops resisting more | joint table, scaled by size |
-| Preload | a force already in the joint before any load | wedged, draw-bored and tusked joints |
+The feature says **where**: its position, direction and area. The declaration says **what it does** and
+which member it acts on. It isn't kept in `FeatureProperties`, because resistance belongs to a pair of
+members and a peg is a separate accessory.
 
-- **One way and the other differ.** A tenon bears when pushed and slides out when pulled. A dovetail
-  locks one way and is free the other. A pegged tenon resists pulling only through its peg.
-- **Free directions come from kumiki.** Each `Cutting` and accessory already declares its
-  `assembly_freedom`: the ways a member leaves the joint. The direction a member slides out has no
-  stiffness in that direction. This is information kumiki already has, and it is right for every joint
-  that declares it.
-- **Pegs, wedges and keys** are part of the joint's numbers, not separate sticks. A peg adds stiffness
-  and strength in the direction it locks, limited by its shear and by the wood crushing around it.
-- **Fit setting:** tight, normal, loose, or green timber, applied to the whole frame with overrides per
-  joint. It sets the slack: zero for tight, a cutting tolerance like 0.5 mm for normal, more for loose,
-  and more again for green timber that will shrink. Wedged, draw-bored and tusked joints have no slack
-  and get a preload instead. Slack is the main reason real frames rack, and a loose joint carries
-  nothing until it closes, which shifts load onto the tighter joints.
+| Part | Carries |
+|---|---|
+| `Bearing(member, feature, against)` | a push into the face; nothing when pulled away |
+| `Pegged(accessory, through)` | force across the peg, both ways; nothing along it |
+| `Spring(at, axes, stiffness, strength)` | whatever it is given, for joints the others don't describe |
+| `Pinned(at)` | all three movements, no rotation |
+| `Rigid(at)` | everything |
 
-Combined loads fail sooner than any one alone: a tenon pulled and bent at once gives way before it
-would under either. For the colour, use a simple interaction rule: the sum of each component's load
-over its strength, compared to 1.
+- **Undeclared directions have no resistance.** An unpegged tenon carries a push and slides out under a
+  pull.
+- **A joint held by friction or a tight fit** needs a `Spring` from its author, or it comes out loose.
+- **Part of a face.** A `Bearing` uses the part of the feature on the finished surface
+  (`face_cross_section`). The author can give a smaller area when only some of it bears.
+- **No `structure`:** the joint is treated as pinned and flagged.
+- **Three or more members:** each part names its own pair, so one declaration covers the whole joint.
 
-### Where joint numbers come from
+### Stiffness
 
-In order of effort:
+By default a part's stiffness is estimated, and the joint can override it.
 
-1. **A table per joint type** (`joint_type` on the joint's ticket), with stiffness and strength per
-   axis for a reference size. Scale to the actual size by the contact areas and the section of the
-   member entering the joint. Start with hand-set values for the common joints (mortise and tenon,
-   pegged tenon, dovetail, lap, splices), checked against published test results.
-2. **An estimate from the geometry.** Find the contact faces. A face resists movement into it, with a
-   stiffness of its area times the wood's stiffness for being pressed in, which differs along and
-   across the grain. A peg's numbers come from its diameter and the wood around it. This covers any
-   joint, including ones nobody has put in the table.
-3. **Offline solid FEM**, run once per joint type, could later replace either with measured numbers.
-   That is a separate project.
+- **Bearing:** area times the wood's stiffness in the pressing direction, over an effective depth. The
+  two members act in series, so the one pressed across its grain usually decides.
+- **Peg:** from its diameter, its wood, and the wood around it.
 
-Each joint's numbers are worked out once and cached, keyed by the joint's geometry. Clicking to move a
-load re-solves the frame, but it doesn't recompute the joints.
+### Strength
+
+- **Bearing:** area times crushing strength in the pressing direction.
+- **Peg:** the lowest of the peg breaking, the wood crushing around it, and the wood tearing out behind it.
+- **Tenon:** a tenon is part of its timber's stick, so the timber's checks cover it.
+
+A joint's utilisation is that of its worst part.
+
+### Two levels of detail
+
+Both levels come from the same declaration.
+
+- **Detailed.** Each `Bearing` becomes a few push-only point springs spread over the face, joined to the
+  stick by rigid arms. A shoulder can then bear on one edge, and a joint pressed together resists
+  bending better than one pulled apart.
+- **Simple.** The parts are combined into one spring at the joint's centre, with a stiffness each way for
+  each of its three movements and three rotations. It doesn't capture how a push changes the bending
+  resistance.
+
+A joint that declares only a `Spring`, `Pinned` or `Rigid` is the same in both. The detailed level adds
+no unknowns, since the arms attach to the same nodes. It costs more passes of the solver. If it is fast
+enough it is the default, with the simple level used while a load is being dragged.
+
+## Supports
+
+Supports are declared on the frame, because they depend on how it is used:
+
+```python
+Frame(..., supports=(
+    Support(post, TimberEnd.BOTTOM, Hold.PINNED),
+    Support(sill, TimberFace.BOTTOM, Hold.RESTS),
+    Support(joint.feature("shoulder"), Hold.FIXED),
+))
+```
+
+A support names a timber's end, a timber's face, or any named feature.
+
+| Hold | Meaning |
+|---|---|
+| `FIXED` | no movement or rotation |
+| `PINNED` | no movement, free to rotate |
+| `RESTS` | pushes back, but can lift off; sideways movement is held |
+
+- **Not timber tags.** A tag covers the whole timber and can't pick out an end or a face.
+- **Default.** With no supports given, the timber ends and faces lying on the ground inside
+  `Frame.footprints` rest on it. With no footprint, use the frame's lowest ends and faces. Show which
+  were picked.
+- **In Kigumi,** click an end or face to hold it for this session, and copy the line of code to keep it.
+
+## Loads
+
+- Self weight, from each segment's volume and density.
+- Point loads and loads spread along a timber, placed by clicking or in code.
+- Named cases (dead load, snow, people, wind from one side) and combinations. Faces that only push make
+  the model nonlinear, so solve each combination by itself. Results of separate cases can't be added.
 
 ## The solve
 
-- **Supports:** by default from the frame's footprint (`kumiki/footprint.py`): sills and feet that sit
-  on the ground can't move down. The user can pin, fix or free any support.
-- **Loads:**
-  - self weight, from each segment's volume and the wood's density;
-  - point loads and loads spread along a timber, placed by clicking;
-  - named load cases (dead load, snow on the rafters, people on the floor, wind from one side) and
-    combinations of them.
-- **Linear part:** assemble the global stiffness matrix, sparse, and solve. Use `scipy.sparse` when it
-  is installed. It is an optional dependency today (the `render` extra), so either add it to the
-  analysis extra or fall back to dense numpy for small frames.
-- **Nonlinear part:** one-way springs and slack make the joints piecewise linear. Solve, find each
-  spring's state from its movement (slack not closed, bearing, at capacity), update the stiffness and
-  solve again. This settles in a few iterations for most frames. Cap the iterations, and report a frame
-  that doesn't settle.
-- **Movements stay small.** No large-displacement effects. A frame that would need them has already
-  failed.
-- **A frame that moves freely** makes the stiffness matrix singular. Find the null space, report it as
-  "this frame racks", and show how it moves. Don't let the solver return nonsense.
+1. **Reduce each timber** to the nodes where joints, supports and loads attach. A frame of 200 timbers
+   with 10 stations each has about 12,000 unknowns; reducing first leaves far fewer, and the inner
+   stations are recovered afterwards. Self weight and spread loads are reduced the same way.
+2. **Check for free movement.** Treat every face as holding both ways and look for movements nothing
+   resists. If there are any, report "this frame racks", show the movement and stop.
+3. **Solve and update.** Solve, turn off the faces being pulled apart, turn on those pressed together,
+   and repeat until nothing changes. Cap the passes and report a frame that doesn't settle.
+4. **A frame that loses its hold** during step 3, such as an unpegged tenon being pulled out, is
+   reported with the joint that let go.
+5. **Failure load.** Self weight stays constant while the applied load is scaled up until the first
+   check reaches 1. The set of pressed faces can change on the way, so this takes several solves.
+   Report the load, the place and the check.
+
+Use `scipy.sparse` where it is installed. It is an optional dependency today, in the `render` extra.
+After the reduction, dense numpy may be enough for most frames; measure before adding a dependency.
 
 ## Results
 
 | For | Values | Shown as |
 |---|---|---|
+| Frame | what fails first, how, and at what load; or how it racks | a line of text, and the place highlighted |
 | Each node | movement and rotation | the bent frame, exaggerated |
-| Each stick, along its length | axial force, two shears, two bending moments, torque | a diagram on request |
-| Each station | stress: axial over area plus bending over section modulus, both ways | colour along the timber, compared to the wood's strength |
-| Each joint | force in its six components, state of each (slack, bearing, at capacity) | colour by the interaction rule |
-| Each support | reaction | an arrow |
+| Each timber, along its length | axial force, shears, moments, torque | a diagram on request |
+| Each station | utilisation, and which check governs | colour along the timber |
+| Each notch | splitting utilisation | a mark at the corner |
+| Each joint | force in each declared part, its utilisation | colour, with the parts on request |
+| Each support | reaction, or lifted off | an arrow |
 
-Colour by stress along each timber, not one colour per timber. A beam notched for a housing is weakest
-at the notch, and that's what should show.
+Flags for missing material data, undeclared joints, unsliceable timbers and rough notch shapes are
+listed with the results.
 
 ## Where it lives
 
-- **`kumiki/analysis/`**, a new package in Python:
-  - `sections.py` builds stations and section properties from a timber's CSG;
-  - `sticks.py` builds beam segments;
-  - `joints.py` builds joint springs from a `Joint`, with the table and the geometric estimate;
-  - `solve.py` assembles the system and runs the nonlinear solve;
-  - `results.py` holds what the solve returns.
-- **API sketch:**
+- **`kumiki/structure.py`**: `JointStructure` and its parts, `Support`, `Hold`, and the loads. Joints and
+  frames use these, so it doesn't depend on the solver.
+- **`kumiki/analysis/`**: `sections.py` (stations and section properties), `sticks.py` (beam segments and
+  the reduction), `joints.py` (declared parts to springs), `checks.py` (failure checks), `solve.py`, and
+  `results.py`.
 
-  ```python
-  model = analysis.build(frame, fit=Fit.NORMAL)          # sections and joints, cached
-  result = model.solve([SelfWeight(), PointLoad(timber_path, at=0.5, force=(0, 0, -1000))])
-  result.movement(timber_path, at=0.5)
-  result.stress_along(timber_path)                       # [(position, stress, utilisation)]
-  result.joint(joint_path).utilisation
-  result.mechanism                                       # None, or how the frame moves freely
-  ```
+```python
+model = analysis.build(frame)                      # sections and joints, held by the model
+result = model.solve([SelfWeight(), PointLoad(beam, at=0.5, force=(0, 0, -1000))])
+result.timber(beam).utilisation                    # along its length, with the governing check
+result.joint(joint).parts
+result.mechanism                                   # None, or how the frame moves freely
+model.failure_load([PointLoad(...)])               # load factor, place and check
+```
 
-- **Kigumi** gets an analysis mode. The runner builds the model once per frame change, then calls
-  `solve` on each load edit and sends the results to the viewer for colouring. If round trips to Python
-  are too slow for dragging a load, port `solve.py` (a few hundred lines) to JavaScript and keep the
-  model building in Python.
+The model holds what it has worked out, with no module-level cache. In Kigumi, the runner builds it once
+per frame change and solves on each edit to the loads or supports.
 
 ## Phases
 
-1. **Plain sticks, rigid or pinned joints.** Constant sections, every joint fully fixed or fully
-   pinned. Tests against textbook results: a cantilever's tip deflection `PL³/3EI`, a simply supported
-   beam with a central load, a portal frame. A pinned rectangle must come out as a mechanism, and a
-   brace must make it rigid.
-2. **Sections from the CSG.** Stations at cut changes and properties from `plane_cross_section`. Test:
-   a beam notched halfway through at midspan deflects more, by the amount hand calculation gives, and
-   the stress peaks at the notch.
-3. **Joint springs from the table, free directions from `assembly_freedom`.** One-way springs and the
-   iteration. Test: an unpegged tenon carries a push and no pull. A pegged one carries a pull up to the
-   peg's strength.
-4. **Slack and preload, with the fit setting.** Test: a loose frame racks further under the same side
-   load, and the load moves to the tighter joints.
-5. **Kigumi analysis mode.** Click to load, colours, the exaggerated bent shape, the mechanism view.
-6. **Joint numbers from the geometry**, so joints not in the table still get sensible values.
-
-Each phase is useful by itself. Phase 1 already answers "does this frame rack", and phase 2 already
-shows where a notch weakens a beam.
+1. **Plain sticks and supports.** Uncut sections, and joints pinned or rigid. Tests: a cantilever's tip
+   moves `PL³/3EI`; a simply supported beam and a portal frame match textbook results; a pinned
+   rectangle racks and a brace stops it.
+2. **Cut sections and timber failure checks.** Needs no joints. Tests: a beam notched at midspan deflects
+   as a hand calculation says; an end-notched beam's failure load is compared with published tests.
+3. **Declared joints.** `JointStructure` on a pegged mortise and tenon, a lap and a dovetail, at both
+   levels of detail. Tests: an unpegged tenon carries a push and no pull; a pegged one carries a pull up
+   to its peg's strength; a pegged frame's racking stiffness is compared with a published test.
+4. **Kigumi analysis mode.** Click to load and support, colours, the bent shape, the racking view.
+5. **The rest of the joint library**, one family at a time. Undeclared joints stay pinned and flagged.
 
 ## Open questions
 
-- **Joint numbers to start from.** Which published tests to trust for the first table, and how
-  conservative to be. The load at which the wood first reaches its limit understates what real joints
-  carry, because they crush and keep holding.
-- **How much of the joint to include in the sticks.** The stick sections already lose the wood a
-  mortise removes. Whether the joint spring should then exclude that same local softness, so it isn't
-  counted twice, needs one or two worked examples to settle.
-- **Friction.** Faces pressed together resist sliding. Leaving it out is conservative and keeps the
-  solve simple. A joint that only holds by friction would then show as free.
-- **Moisture and long-term creep.** Out of scope at first. The green-timber fit setting covers the
-  biggest effect, shrinkage opening the joints.
-- **Python or JavaScript for the solve** in Kigumi, decided by measuring phase 5.
+- **Notches away from a support:** which rule to use for splitting.
+- **Default fractions** for strengths and stiffness across the grain, and the factor for real timbers.
+- **Effective depth for bearing stiffness.** Racking tests of pegged frames should settle it.
+- **Counting softness twice.** The stick already loses the wood a mortise removes, and the bearing springs
+  add local softness there too. Phase 3's comparison should show whether this matters.
+- **Which published tests** to compare with in phases 2 and 3.
+- **Python or JavaScript for the solve** in Kigumi, decided by measuring in phase 4.
