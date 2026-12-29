@@ -133,6 +133,26 @@ force
   that declares it.
 - **Pegs, wedges and keys** are part of the joint's numbers, not separate sticks. A peg adds stiffness
   and strength in the direction it locks, limited by its shear and by the wood crushing around it.
+- **One type for all of it.** These per-axis values are a `Restraint`, the same type an anchor uses
+  ([Supports: anchor joints](#supports-anchor-joints)):
+
+  ```python
+  @dataclass(frozen=True)
+  class AxisRestraint:
+      stiffness: Tuple[Optional[float], Optional[float]]  # N/m or N·m/rad, (+, -); None rigid, 0 free
+      strength: Tuple[Optional[float], Optional[float]]   # N or N·m, (+, -); None unlimited
+      slack: Tuple[float, float] = (0, 0)                 # m or rad, (+, -)
+      preload: float = 0                                  # N or N·m
+
+  @dataclass(frozen=True)
+  class Restraint:
+      orientation: Orientation   # the axes, in world space
+      along: Tuple[AxisRestraint, AxisRestraint, AxisRestraint]    # translations on x, y, z
+      about: Tuple[AxisRestraint, AxisRestraint, AxisRestraint]    # rotations about x, y, z
+  ```
+
+  The analysis works a joint's `Restraint` out from the table or the geometry. A design can also set
+  one on a joint to override that, for example to say a joint is pinned.
 - **Fit setting:** tight, normal, loose, or green timber, applied to the whole frame with overrides per
   joint. It sets the slack: zero for tight, a cutting tolerance like 0.5 mm for normal, more for loose,
   and more again for green timber that will shrink. Wedged, draw-bored and tusked joints have no slack
@@ -163,8 +183,10 @@ load re-solves the frame, but it doesn't recompute the joints.
 
 ## The solve
 
-- **Supports:** by default from the frame's footprint (`kumiki/footprint.py`): sills and feet that sit
-  on the ground can't move down. The user can pin, fix or free any support.
+- **Supports** are the frame's anchor joints
+  ([Supports: anchor joints](#supports-anchor-joints)), each a `Restraint` to fixed ground. A frame
+  with no anchors gets a warning, not a guess. In Kigumi the user can add a temporary anchor by
+  clicking, to try a support before putting it in the design.
 - **Loads:**
   - self weight, from each segment's volume and the wood's density;
   - point loads and loads spread along a timber, placed by clicking;
@@ -182,6 +204,86 @@ load re-solves the frame, but it doesn't recompute the joints.
 - **A frame that moves freely** makes the stiffness matrix singular. Find the null space, report it as
   "this frame racks", and show how it moves. Don't let the solver return nonsense.
 
+## Supports: anchor joints
+
+Nothing in kumiki says where or how a frame is held down today. `Footprint` is a 2D outline for laying
+timbers out; it doesn't say which timbers touch the foundation or how they're fixed. Supports should be
+part of the design, so they can be seen, drawn and put in the cut list, and the analysis can read
+them.
+
+### The mechanism
+
+An anchor is an accessory. A joint that holds one is an anchor joint: a joint with one timber, whose
+other side is the foundation.
+
+```python
+class AnchorKind(Enum):
+    BEARING = "bearing"          # sits on a stone or pad (石場建て)
+    DOWEL = "dowel"              # a dowel into the stone (太枘)
+    ANCHOR_BOLT = "anchor_bolt"  # a bolt through a sill into concrete
+    HOLD_DOWN = "hold_down"      # a bracket or strap, bolted or screwed to the timber
+    FIXED_BASE = "fixed_base"    # a steel post base that holds the post upright
+    EMBEDDED = "embedded"        # a post set in the ground
+
+class FoundationKind(Enum):
+    STONE = "stone"
+    CONCRETE = "concrete"
+    SOIL = "soil"
+
+@dataclass(frozen=True)
+class Anchor:
+    kind: AnchorKind
+    at: V3                                   # world point where load passes to the foundation
+    into: Direction3D                        # from the timber into the foundation, usually down
+    foundation: FoundationKind
+    restraint: Optional[Restraint] = None    # None: the kind's defaults, from its sizes
+
+class FoundationAnchor(Accessory):
+    """Draw the anchor's hardware (bolt, washer and nut, dowel, bracket, stone) and hold its Anchor."""
+    anchor: Anchor
+
+def cut_foundation_anchor_joint(timber, location, kind, foundation=FoundationKind.CONCRETE,
+                                **sizes) -> Joint:
+    """Return a joint of `timber` alone: the cut for the anchor (none for BEARING) and a FoundationAnchor."""
+```
+
+`location` names where on the timber: a point, and the face that bears on the foundation (a post's
+bottom end, a sill's underside). `sizes` are the kind's own: bolt diameter and washer size, dowel
+diameter and length, bracket plate size.
+
+The anchor lives on an accessory rather than a bare field on `Joint` because it is a physical thing.
+The bolt or dowel needs geometry to draw, a line in the hardware list and a step in the assembly. A
+sill held by three bolts is one joint with three `FoundationAnchor` accessories, each with its own `at`.
+
+### How each kind restrains
+
+Each kind gives a default `Restraint`, worked out from its sizes and the foundation. A design can pass
+its own `restraint` to override it.
+
+| Kind | Cut in the timber | Resists | Doesn't resist |
+|---|---|---|---|
+| `BEARING` | nothing | push into the foundation; sliding up to friction (from the foundation kind) | uplift; sliding past friction |
+| `DOWEL` | a hole for the dowel | push, sliding | uplift |
+| `ANCHOR_BOLT` | a bolt hole, a recess for the washer and nut | push, sliding, uplift (washer bearing on the wood) | much bending |
+| `HOLD_DOWN` | bolt or screw holes | uplift, sliding | bending |
+| `FIXED_BASE` | a slot for the plate, or nothing | everything, bending included | — |
+| `EMBEDDED` | nothing | everything, softer, set by the soil | — |
+
+In the solve, an anchor is a joint spring with its far end fixed. The same one-way and slack rules
+apply: a post on a stone lifts off under uplift, and a bolt in an oversized hole slides before it bears.
+
+### What changes in kumiki
+
+- **`Joint.is_decorative()`** is `len(cuttings) == 1`, which would class every anchor joint as
+  decoration. It becomes false when the joint holds a `FoundationAnchor`.
+- **`Joint.__post_init__`** asserts that some cutting removes wood. A `BEARING` or `EMBEDDED` anchor
+  removes nothing, so a joint holding a `FoundationAnchor` is exempt.
+- **`Frame.anchors()`** lists every anchor in the frame, for the analysis and for drawings.
+- **Assembly:** the foundation stays put. Each anchor's `assembly_freedom` says how the timber leaves
+  it. A post on a stone lifts straight off. A bolted sill lifts off only after the nut, which is its
+  own accessory step.
+- **Drawings and the cut list** show the anchors and list their hardware.
+
 ## Results
 
 | For | Values | Shown as |
@@ -197,10 +299,14 @@ at the notch, and that's what should show.
 
 ## Where it lives
 
+- **`Restraint`, `Anchor` and `FoundationAnchor`** go in the library (`kumiki/timber.py` or a new
+  module beside it), not in the analysis package, since designs set them. `cut_foundation_anchor_joint`
+  goes with the other joint functions, under `kumiki/joints/`.
 - **`kumiki/analysis/`**, a new package in Python:
   - `sections.py` builds stations and section properties from a timber's CSG;
   - `sticks.py` builds beam segments;
   - `joints.py` builds joint springs from a `Joint`, with the table and the geometric estimate;
+  - `anchors.py` turns each `Anchor` into a spring to fixed ground;
   - `solve.py` assembles the system and runs the nonlinear solve;
   - `results.py` holds what the solve returns.
 - **API sketch:**
@@ -221,8 +327,11 @@ at the notch, and that's what should show.
 
 ## Phases
 
+0. **Anchor joints.** `Anchor`, `FoundationAnchor` and `cut_foundation_anchor_joint` with `BEARING`
+   and `ANCHOR_BOLT` first, the `is_decorative` and no-cut changes, and the anchors drawn. Useful
+   without any analysis, and the analysis needs them for its supports.
 1. **Plain sticks, rigid or pinned joints.** Constant sections, every joint fully fixed or fully
-   pinned. Tests against textbook results: a cantilever's tip deflection `PL³/3EI`, a simply supported
+   pinned, supported by the anchors. Tests against textbook results: a cantilever's tip deflection `PL³/3EI`, a simply supported
    beam with a central load, a portal frame. A pinned rectangle must come out as a mechanism, and a
    brace must make it rigid.
 2. **Sections from the CSG.** Stations at cut changes and properties from `plane_cross_section`. Test:
@@ -236,7 +345,7 @@ at the notch, and that's what should show.
 5. **Kigumi analysis mode.** Click to load, colours, the exaggerated bent shape, the mechanism view.
 6. **Joint numbers from the geometry**, so joints not in the table still get sensible values.
 
-Each phase is useful by itself. Phase 1 already answers "does this frame rack", and phase 2 already
+Each phase is useful by itself. Phase 0 puts the foundation in the design, phase 1 already answers "does this frame rack", and phase 2 already
 shows where a notch weakens a beam.
 
 ## Open questions
@@ -251,4 +360,7 @@ shows where a notch weakens a beam.
   solve simple. A joint that only holds by friction would then show as free.
 - **Moisture and long-term creep.** Out of scope at first. The green-timber fit setting covers the
   biggest effect, shrinkage opening the joints.
+- **Anchors on old designs.** Existing patterns have no anchors. Either add them pattern by pattern, or
+  offer a helper that puts `BEARING` anchors under every timber end at the lowest level, as a starting
+  point the designer then corrects.
 - **Python or JavaScript for the solve** in Kigumi, decided by measuring phase 5.
