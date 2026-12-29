@@ -56,7 +56,7 @@ def test_the_tongue_ends_flush_with_the_grooved_board():
     assert len(past_the_mitre) and np.abs(across).max() <= width / 2 + 1e-9
 
 
-def test_the_batten_ends_flush_with_the_boards_upper_edges_and_the_keys_leave_upward():
+def test_the_batten_stays_inside_the_boards_upper_edges_and_the_keys_leave_upward():
     frame = suitsuki_ogami()
     values = SUITSUKI_OGAMI.resolve(None)
     width, pitch = float(values.length("board_width")), float(values.angle("pitch"))

@@ -49,7 +49,7 @@ def suitsuki_ogami(k: Optional[Kiwari] = None) -> Frame:
     key in each board that crosses under the batten.
 
     The mitre is the plane x = 0 and the boards' centrelines meet at the world origin. The show face is y = 0, the
-    back y = board_thickness. The batten's ends are cut flush with the boards' upper edges. The keys go in from
+    back y = board_thickness. The batten is just short enough that its square ends stay inside the boards' upper edges. The keys go in from
     the boards' upper edges and leave the same way, the batten slides out along x, then the boards part off the
     tongue.
     """
@@ -71,8 +71,8 @@ def suitsuki_ogami(k: Optional[Kiwari] = None) -> Frame:
 
     left, right = board(-1, "left fascia board"), board(+1, "right fascia board")
     batten_z = -drop
-    # Out to where the batten's line leaves the boards' upper edges; its ends are then cut along them.
-    half_batten = (width / 2 + drop * c) / s
+    # Each end's top corner on a board's upper edge, which slopes down away from the peak.
+    half_batten = (width / 2 + (drop - BATTEN_WIDTH / 2) * c) / s
     batten = create_timber(length=half_batten * 2, size=create_v2(BATTEN_WIDTH, BATTEN_THICKNESS),
                            bottom_position=create_v3(-half_batten, thickness - dovetail_depth + BATTEN_THICKNESS / 2, batten_z),
                            length_direction=ALONG, width_direction=UP,
@@ -90,8 +90,8 @@ def suitsuki_ogami(k: Optional[Kiwari] = None) -> Frame:
     tongue = RectangularPrism(size=create_v2(tongue_depth, tongue_thickness),
                               transform=Transform(position=create_v3(tongue_depth / 2, thickness / 2, 0), orientation=UPRIGHT),
                               start_distance=None, end_distance=None)
-    # Square to each board in the plane of the fascia, pointing up across it toward its upper edge.
-    across_left, across_right = create_v3(-s, 0, c), create_v3(s, 0, c)
+    # Square to the right board in the plane of the fascia, pointing up across it toward its upper edge.
+    across_right = create_v3(s, 0, c)
     outside_right = SolidUnion(children=[HalfSpace(normal=across_right, offset=width / 2),
                                          HalfSpace(normal=-across_right, offset=width / 2)])
     mitre = Joint(cuttings={
@@ -113,12 +113,11 @@ def suitsuki_ogami(k: Optional[Kiwari] = None) -> Frame:
     beside_tail = Difference(base=_box((-FAR, FAR), (thickness - dovetail_depth, thickness),
                                        (batten_z - BATTEN_WIDTH / 2, batten_z + BATTEN_WIDTH / 2)),
                              subtract=[housing])
-    past_the_upper_edges = SolidUnion(children=[HalfSpace(normal=across_left, offset=width / 2),
-                                                HalfSpace(normal=across_right, offset=width / 2)])
-    batten_cut = SolidUnion(children=[beside_tail, past_the_upper_edges])
-    slide = AssemblyFreedom.bidirectional_translation(ALONG, half_batten * 2)
+    # Far enough that the batten's near end is past where the housing leaves the far board.
+    housing_out = (width / 2 + (drop + BATTEN_WIDTH / 2) * c) / s
+    slide = AssemblyFreedom.bidirectional_translation(ALONG, half_batten + housing_out)
     dovetails = [Joint(cuttings={
-        batten.ticket.path: _cutting(batten, batten_cut, slide),
+        batten.ticket.path: _cutting(batten, beside_tail, slide),
         fascia.ticket.path: _cutting(fascia, housing, slide),
     }, ticket=JointTicket(joint_type="sliding_dovetail")) for fascia in (left, right)]
 
