@@ -54,3 +54,17 @@ def test_the_tongue_ends_flush_with_the_grooved_board():
     # Across the right board, from its centreline: inside its edges means within half its width.
     across = past_the_mitre @ np.array([np.sin(pitch), 0, np.cos(pitch)])
     assert len(past_the_mitre) and np.abs(across).max() <= width / 2 + 1e-9
+
+
+def test_the_batten_ends_flush_with_the_boards_upper_edges_and_the_keys_leave_upward():
+    frame = suitsuki_ogami()
+    values = SUITSUKI_OGAMI.resolve(None)
+    width, pitch = float(values.length("board_width")), float(values.angle("pitch"))
+    batten = next(cut for cut in frame.cut_timbers if cut.timber.ticket.path == "batten")
+    vertices = np.asarray(_cut_timber_to_trimesh(batten, RenderMode.FULL_CUTS).vertices)
+    # Up across each board from its centreline: at most half its width means below its upper edge.
+    for across in ([-np.sin(pitch), 0, np.cos(pitch)], [np.sin(pitch), 0, np.cos(pitch)]):
+        assert (vertices @ np.array(across)).max() <= width / 2 + 1e-9
+    solution = solve_frame_assembly(frame)
+    assert all(np.array(move.direction, dtype=float).ravel() @ [0, 0, 1] == pytest.approx(1)
+               for move in solution.steps[0].movements)
