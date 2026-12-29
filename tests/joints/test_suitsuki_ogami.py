@@ -66,5 +66,6 @@ def test_the_batten_ends_flush_with_the_boards_upper_edges_and_the_keys_leave_up
     for across in ([-np.sin(pitch), 0, np.cos(pitch)], [np.sin(pitch), 0, np.cos(pitch)]):
         assert (vertices @ np.array(across)).max() <= width / 2 + 1e-9
     solution = solve_frame_assembly(frame)
+    assert solution is not None
     assert all(np.array(move.direction, dtype=float).ravel() @ [0, 0, 1] == pytest.approx(1)
                for move in solution.steps[0].movements)
