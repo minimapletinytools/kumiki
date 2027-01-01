@@ -139,6 +139,7 @@ These tables list the most common joints. `docs/api_cheat_sheet.md` lists more, 
 | L-shaped keyed scarf | hakosen tsugi (箱栓継ぎ) | `cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers` |
 | Hidden box scarf | hako kakushi tsugi (箱隠し継ぎ) | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers` |
 | Cross-shaped stub tenon | mechigai tsugi (目違い継ぎ) | `cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers` |
+| X-shaped scarf for round posts | kai no kuchi tsugi (貝の口継ぎ) | `cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers` |
 
 ### Joints between boards
 

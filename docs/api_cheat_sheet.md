@@ -129,6 +129,7 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 | `cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
+| `cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | Splicing round posts. |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
 | `cut_basic_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers(arrangement: SpliceJointTimberArrangement) -> Joint` | |
