@@ -245,3 +245,9 @@ def test_basic_sizes_come_from_the_timbers(cutter):
     # Bottom tenon 3" along the bottom beam by 2" across; top tenon 4/3" by 1-1/2".
     assert holders(1.49, 0.99, 2) == {"post"} and holders(1.51, 0, 2) == {"bottom"} and holders(0, 1.01, 2) == {"bottom"}
     assert holders(0.66, 0.74, 9.9) == {"post"} and holders(0.67, 0, 9.9) == {"top"} and holders(0, 0.76, 9.9) == {"top"}
+
+
+def test_cross_timbers_need_not_be_plane_aligned_with_each_other():
+    leaning = stack(lean=degrees(10))
+    assert not are_timbers_plane_aligned(leaning.cross_timber_1, leaning.cross_timber_2)
+    assert leaning.check_cross_timbers_plane_aligned_with_post() is None

@@ -196,7 +196,7 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned
 
     Args:
         arrangement: The post gets the tenons, cross_timber_1 is the bottom timber, and cross_timber_2
-            the top timber. Must satisfy arrangement.check_plane_aligned().
+            the top timber. Each must be plane-aligned with the post, but they need not be with each other.
         bottom_tenon_width_relative_to_timber1_in_joint: Size along the bottom timber's length of the tenon in the
             bottom timber.
         bottom_tenon_height_relative_to_timber1_in_joint: Size across the bottom timber of the tenon in the bottom
@@ -221,7 +221,7 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned
             meet, or cross_timber_1 is not the one nearer the post.
         AssertionError: If the top tenon's cross section reaches outside the bottom tenon's.
     """
-    arrangement_check(arrangement.check_plane_aligned(), arrangement)
+    arrangement_check(arrangement.check_cross_timbers_plane_aligned_with_post(), arrangement)
     arrangement_check(arrangement.check_timbers_intersect(), arrangement)
     stack = _locate_stack(arrangement)
     tenon = _lay_out_stepped_tenon(

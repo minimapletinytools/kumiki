@@ -1381,9 +1381,9 @@ def cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_a
 
     Args:
         arrangement: The post gets the tenons, cross_timber_1 is the bottom timber, and cross_timber_2
-            the top timber. Must be plane-aligned.
+            the top timber. Each must be plane-aligned with the post.
     """
-    arrangement_check(arrangement.check_plane_aligned(), arrangement)
+    arrangement_check(arrangement.check_cross_timbers_plane_aligned_with_post(), arrangement)
     return cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(
         arrangement, *_basic_stacked_tenon_sizes(arrangement))
 
