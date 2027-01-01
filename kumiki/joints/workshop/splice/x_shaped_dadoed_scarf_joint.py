@@ -32,35 +32,14 @@ def cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(
 
     The cuts run out past the timbers' rough sections, so they go through a round or rough timber too.
 
-    Timber1's end, seen square on, front face up:
-
-               front
-        +-----------------+
-        | \\             / |        X: the two X cuts, through the centerline
-        |  \\  timber1  /  |
-        |   \\  tongue /   |        timber1's tongues: the front and back quadrants
-        |    \\       /    |        timber2's tongues: the two side quadrants
-        |     \\     /     |
-        |      \\   /      |
-        |        X        |
-        |      /   \\      |
-        |     /     \\     |
-        |    /       \\    |
-        |   /  timber1\\   |
-        |  /   tongue  \\  |
-        | /             \\ |
-        +-----------------+
-
     [![X-shaped dadoed scarf, both cut ends](../../../assets/joint-drawings/kai-no-kuchi-tsugi.svg)](../../../assets/joint-drawings/kai-no-kuchi-tsugi.svg)
 
     Args:
         arrangement: Splice arrangement; the timbers must be coaxial and matched.
         length: Distance along the timbers from timber1's shoulder to timber2's shoulder. The
             ridges and dadoes run `dado_depth` past it at each end.
-        dado_width: Width of each dado and ridge, measured across the timber, square to the X
-            face it runs along.
-        dado_depth: Depth of each dado into its shoulder, and height of each ridge on its tongue
-            tip, along the timbers.
+        dado_width: Width of each dado, square to the X face it runs along.
+        dado_depth: Depth of each dado into its shoulder, along the timbers.
         cut_x_to_timber_edges: True to run the X cuts from the centerline to the four long edges
             of the perfect timber within; False to run them at 45 degrees to the front face. The
             same on a square timber.
