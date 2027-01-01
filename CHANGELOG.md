@@ -9,6 +9,14 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- `cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers`: a post tenoned through two timbers that
+  cross on its end, as on the back corner posts of Oscar's shed. The bottom timber houses the top one, and the tenon steps in between
+  them. It takes a `CrossCapJointTimberArrangement`, which gains `check_plane_aligned` and `check_timbers_intersect`. A pattern shows
+  it: `mixed/stacked_mortise_and_tenon/house_lap`.
+
 ### kigumi
 
 #### Fixed

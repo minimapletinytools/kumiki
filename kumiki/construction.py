@@ -1997,6 +1997,21 @@ class CrossCapJointTimberArrangement:
     cross_timber_1: TimberLike
     cross_timber_2: TimberLike
 
+    def check_plane_aligned(self) -> Optional[str]:
+        """Return None if each cross timber is plane-aligned with the post, else an error message."""
+        if not are_timbers_plane_aligned(self.cross_timber_1, self.post_timber):
+            return "cross_timber_1 must be plane-aligned with post_timber"
+        if not are_timbers_plane_aligned(self.cross_timber_2, self.post_timber):
+            return "cross_timber_2 must be plane-aligned with post_timber"
+        return None
+
+    def check_timbers_intersect(self) -> Optional[str]:
+        """Return None if the cross timbers overlap each other and the post, extended past its ends,
+        else an error message."""
+        return (_check_timbers_intersect(self.post_timber, "post_timber", True, self.cross_timber_1, "cross_timber_1", False)
+                or _check_timbers_intersect(self.post_timber, "post_timber", True, self.cross_timber_2, "cross_timber_2", False)
+                or _check_timbers_intersect(self.cross_timber_1, "cross_timber_1", False, self.cross_timber_2, "cross_timber_2", False))
+
     def check_face_aligned_and_orthogonal(self) -> Optional[str]:
         if not are_timbers_face_aligned(self.cross_timber_1, self.post_timber):
             return "cross_timber_1 must be face-aligned with post_timber"

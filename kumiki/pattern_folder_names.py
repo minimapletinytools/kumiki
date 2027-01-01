@@ -37,6 +37,7 @@ KUMIKI_PATTERN_FOLDERS = {
     "free/free_dovetail_joint": {"en": "Free dovetail joints", "ja": "自由な配置の蟻"},
     "mixed": {"en": "Mixed joints", "ja": "いろいろな仕口"},
     "mixed/mortise_and_tenon": {"en": "Mortise and tenon", "ja": "枘差し"},
+    "mixed/stacked_mortise_and_tenon": {"en": "Stacked mortise and tenon", "ja": "重ね枘"},
     "mixed/tusked_mortise_and_tenon": {"en": "Tusked mortise and tenon", "ja": "割り楔の通し枘"},
     "patternbook_examples": {"en": "Pattern book examples", "ja": "パターンブックの例"},
     "splice": {"en": "Splice joints", "ja": "継手"},
