@@ -281,3 +281,24 @@ def test_scarf_overview_measures_to_original_timber_end(monkeypatch):
     assert np.dot(end - drawings.as_ndarray(timber.get_bottom_position_global()), axis) == pytest.approx(float(timber.length))
     assert np.dot(end - center, axis) == pytest.approx(float(mm(73)))
     assert root.findall('svg')[-1].get('width') == str(2 * drawings.WIDTH)
+
+
+def test_a_round_timbers_own_surface_is_drawn_as_stock():
+    """Only the faces of a notch in a round timber are cut faces; its bark and ends are stock."""
+    from kumiki import Transform, create_v3
+    from kumiki.csg.cutcsg import Cylinder, Difference, RectangularPrism
+    from kumiki.drawings import svg as S
+    from tools.joint_style import _faces
+
+    post = Cylinder(axis_direction=create_v3(0, 0, 1), radius=1, start_distance=0, end_distance=10)
+    notch = RectangularPrism(size=create_v2(4, 4), transform=Transform(position=create_v3(2.5, 0, 0), orientation=Transform.identity().orientation),
+                             start_distance=4, end_distance=6)
+    view = S._Viewport(dict(center=[0, 0, 5], right=(0, 1, 0), up=(0, 0, 1), width=12, height=12), 100, 100)
+
+    def cut_and_stock(root):
+        [(_, faces)] = _faces({'post': S.DrawingSolid(root, Transform.identity())}, view)
+        return sum(cut for _, _, cut in faces), sum(not cut for _, _, cut in faces)
+
+    assert cut_and_stock(post)[0] == 0
+    cut, stock = cut_and_stock(Difference(post, [notch]))
+    assert cut and stock
