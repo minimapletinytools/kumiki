@@ -11,8 +11,8 @@ from xml.etree import ElementTree as ET
 import numpy as np
 
 from kumiki.csg.cutcsg import Difference
+from kumiki.csg.triangles import triangulate_cutcsg
 from kumiki.drawings import svg as S
-from kumiki.rule import as_ndarray, create_v3
 
 
 @dataclass(frozen=True)
@@ -84,18 +84,17 @@ def _faces(members, view, see_through=()):
     for key in keys:
         solid = members[key]
         local = solid.triangles
-        # Stock faces lie on the member's bounding box, or on the surface of the shape its cuts were taken from.
+        # Stock faces lie on the member's bounding box, or in a facet of the shape its cuts were taken from.
         low, high = local.reshape(-1, 3).min(axis=0), local.reshape(-1, 3).max(axis=0)
-        stock = solid.root.base if isinstance(solid.root, Difference) else solid.root
+        stock = triangulate_cutcsg(solid.root.base if isinstance(solid.root, Difference) else solid.root).mesh
+        stock_normals = np.asarray(stock.face_normals)
+        stock_offsets = (stock_normals * np.asarray(stock.triangles)[:, 0]).sum(axis=1)
         local_normals = np.cross(local[:, 1] - local[:, 0], local[:, 2] - local[:, 0])
 
         def on_stock(i):
-            """Return whether triangle `i` lies on the stock's surface and faces the way it does."""
-            corners = [create_v3(*corner) for corner in local[i]]
-            if not all(stock.is_point_on_boundary(corner, eps=1e-6) for corner in corners):
-                return False
-            outward = stock.get_outward_normal(corners[0], eps=1e-6)
-            return outward is not None and float(as_ndarray(outward) @ local_normals[i]) > 0.9 * np.linalg.norm(local_normals[i])
+            """Return whether triangle `i` lies in a facet of the stock's mesh, facing the way it does."""
+            normal = local_normals[i] / np.linalg.norm(local_normals[i])
+            return bool(np.any((stock_normals @ normal > 1 - 1e-9) & (np.abs(stock_offsets - normal @ local[i][0]) < 1e-6)))
 
         projected = projected_members[key]
         normals = -np.cross(projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0])
