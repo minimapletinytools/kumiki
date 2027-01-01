@@ -1,7 +1,7 @@
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # One hosted MCP address for Kigumi in the browser
 
-Status: not started. A follow-up from listing Kigumi in MCP registries (`promotion` skill).
+Status: designed, not started. A follow-up from listing Kigumi in MCP registries (`promotion` skill).
 
 ## Why
 
@@ -9,40 +9,53 @@ A registry entry is strongest when it has a public address an agent can connect 
 
 - The desktop app serves MCP on `127.0.0.1`, with a token it makes.
 - The browser version has a relay on `kigumi-backend`, but each tab gets its own address and bearer
-  token, which end after 24 hours or when MCP is turned off (`kigumi/hosts/pyodide/README.md`,
-  "Remote MCP").
+  token (`kigumi/hosts/pyodide/README.md`, "Remote MCP").
 
-So the registry entry is metadata only, and points at setup instructions. With one fixed address,
-such as `https://mcp.kumiki.build/mcp`, it could be listed as a remote server that agents add once.
+With one fixed address, such as `https://mcp.kumiki.build/mcp`, Kigumi can be listed as a remote server
+that agents add once.
 
-## The idea
+## Design
 
-One address for everyone. The server works out who is calling and passes the call to that person's
-open Kigumi tab, over the relay the browser version already has.
+One address for everyone, on the Worker that runs the relay now. An agent signs in with OAuth, its token
+says whose account it is, and each call goes to that account's open Kigumi tab.
 
-## Telling users apart
+### Signing in
 
-The suggestion was cookies. An agent is not a browser, so it has no cookies to send: MCP clients
-sign in to a remote server with OAuth, and then send a bearer token with each call. The two halves:
+There are two separate steps, and a different system does each:
 
-- **The agent**: OAuth against the account Kigumi already signs in with. The first connection opens
-  a browser window to sign in; the server needs the OAuth metadata and client registration that MCP
-  clients expect.
-- **The tab**: already signed in, so it joins the relay as that account, as it does today.
+- **Who the person is: Supabase Auth**, as now. It holds the Kigumi accounts and the GitHub and Google
+  sign-in.
+- **What an agent may do: Cloudflare's `workers-oauth-provider`**, a library in our Worker. It registers
+  the agent, and issues, refreshes and revokes the agent's tokens. It has no accounts of its own.
 
-## To decide
+They meet at the approval page: the person is signed in to Supabase there, the Worker checks that token
+and records the approval under the Supabase user ID. The agent never gets a Supabase token, so it can't
+call the model or credit routes.
 
-- More than one tab open for an account: the most recent, or a tool to choose.
-- No tab open: an error that says to open kumiki.build/try, or a small set of tools that work without
-  one.
-- Whether the per-tab address and token stay as a second way in.
-- What the account plan allows: is hosted MCP free or part of a subscription?
-- Limits on calls, and on the size of what a call returns.
+Supabase's own OAuth server is not used. As of January 2027 it has these open issues in `supabase/auth`:
+#2703 (refuses changing loopback ports, which Claude Code uses), #2610 (tokens not bound to one server,
+which the MCP spec requires) and #2850 (no Client ID Metadata Documents).
+
+### Decided
+
+- **Several tabs open:** the most recently used one gets the call. A tool lists the tabs, and a call can
+  name one.
+- **Turning it on:** MCP stays off by default. Once on, it is on for every tab of that browser.
+- **Price:** free, with rate limits.
+- **Per-tab addresses:** kept, for agents that can't use OAuth. They are routes to the same relay, not
+  separate servers.
+- **No tab open:** tools are still listed; a call returns an error that says to open kumiki.build/try.
 
 ## Steps
 
-1. Read the MCP authorization spec as it stands, and what Cloudflare offers for it.
-2. `kigumi-backend`: the fixed address, OAuth, and a table from account to connected tabs.
-3. Kigumi in the browser: join the relay by account; show connected agents in the MCP section.
-4. Tests beside the existing `mcp-smoke.cjs`.
-5. Add `remotes` to the registry's `server.json` and publish again.
+1. `kigumi-backend`: the OAuth library (needs a KV namespace and the `global_fetch_strictly_public`
+   flag), the approval page, and the fixed address.
+2. `kigumi-backend`: find an account's connected tabs through its session registry, and pass calls on.
+3. Kigumi: a `title` on every tool, and a tool list the backend can serve with no tab open.
+4. Kigumi in the browser: turning MCP on or off reaches tabs already open; report the tab last used;
+   show connected agents, with a way to disconnect one.
+5. Reword the MCP instructions: Claude's directory rejects tools that send the agent elsewhere for
+   instructions.
+6. Privacy policy: what passes through the relay.
+7. Tests beside the existing `mcp-smoke.cjs`, and by hand in Claude and Codex.
+8. Add `remotes` to the registry's `server.json` and publish; submit to Claude's connector directory.
