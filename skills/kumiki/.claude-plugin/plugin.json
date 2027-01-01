@@ -1,6 +1,6 @@
 {
   "name": "kumiki",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "Kumiki programmatic CAD for woodworking and timber framing",
   "description": "Woodworking, timber framing and Japanese woodworking design: 3D models with real joints, in Python.",
   "author": {

@@ -361,6 +361,22 @@
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plus_shaped_stub_mortise_and_tenon_splice_joint.py#L15"
   },
   {
+    "id": "kai-no-kuchi-tsugi",
+    "exploded": true,
+    "function": "cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers",
+    "signature": "cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(\n    arrangement: kumiki.construction.SpliceJointTimberArrangement,\n    length: Union[float, int],\n    dado_width: Union[float, int],\n    dado_depth: Union[float, int],\n    cut_x_to_timber_edges: bool = False,\n    joint_center_relative_to_timber1_end: Union[float, int] = 0.0,\n) -> kumiki.timber.Joint",
+    "basic": "cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers",
+    "family": "scarf",
+    "kind": "variant",
+    "arrangement": "splice",
+    "japanese": {
+      "romaji": "Kai no kuchi tsugi",
+      "kanji": "貝の口継ぎ"
+    },
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/x_shaped_dadoed_scarf_joint.py#L16"
+  },
+  {
     "id": "sumi-niho-kama-tsugi",
     "exploded": true,
     "function": "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers",

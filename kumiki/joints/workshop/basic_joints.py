@@ -54,6 +54,7 @@ from .splice import (
     cut_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers,
+    cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers,
     cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_timbers,
@@ -751,6 +752,35 @@ def cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched
 
 cut_basic_目違い継ぎ_on_coaxial_matched_timbers = cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
 cut_basic_mechigai_tsugi_on_coaxial_matched_timbers = cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers
+
+
+def cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """
+    Creates an X-shaped dadoed scarf (貝の口継ぎ / Kai No Kuchi Tsugi) with default proportions.
+
+    The X is cut at 45 degrees to the front face. The joint is 3 times timber1's larger side from
+    shoulder to shoulder, centered on timber1's end, and the dadoes are 1/8 of its smaller side
+    wide and deep.
+
+    [![X-shaped dadoed scarf](../../../assets/joint-drawings/kai-no-kuchi-tsugi.svg)](../../../assets/joint-drawings/kai-no-kuchi-tsugi.svg)
+
+    Args:
+        arrangement: Splice joint arrangement. Timbers must be coaxial and matched.
+
+    Returns:
+        Joint object containing the two CutTimbers.
+    """
+    size = arrangement.timber1.size
+    dado = min(size[0], size[1]) / scalar(8)
+    return cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(
+        arrangement, length=max(size[0], size[1]) * scalar(3), dado_width=dado, dado_depth=dado,
+    )
+
+
+cut_basic_practice_貝の口継ぎ_on_coaxial_matched_timbers = cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers
+cut_basic_practice_kai_no_kuchi_tsugi_on_coaxial_matched_timbers = cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers
 
 
 def cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers(

@@ -14,6 +14,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Added
 - Pattern `structural/gable_fascia/suitsuki_ogami`: gable fascia boards meeting at the peak with a mitred tongue and
   groove, held by a keyed sliding dovetail batten across their back.
+- `cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers` (貝の口継ぎ / Kai No Kuchi Tsugi): an X through the
+  centerline splits the cross-section into four quadrants and each timber keeps two opposite ones as tongues, with a
+  ridge on each tongue's tip in a dado in the other's shoulder. The cuts run out to the rough section, so it works on
+  round timbers. Also `cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers`, the Japanese name
+  aliases, and a pattern.
 
 #### Fixed
 - Drawings of round timbers and other curved surfaces drew an arc wherever a cut's flat face met the curve, even where

@@ -61,6 +61,7 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_practice_four_sided_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers,
     cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers,
+    cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers,
     cut_basic_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers,
     cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers,
     cut_basic_practice_blind_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers,
@@ -527,6 +528,17 @@ def example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint(position=None)
     canonical splice joint timbers.
     """
     return cut_basic_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers(
+        create_canonical_example_splice_joint_timbers(position)
+    )
+
+
+@pattern("basic_joints/x_shaped_dadoed_scarf_joint", name={"en": "X-shaped dadoed scarf", "ja": "貝の口継ぎ"})
+def example_basic_x_shaped_dadoed_scarf_joint(position=None) -> Joint:
+    """
+    Create a basic X-shaped dadoed scarf (貝の口継ぎ / Kai No Kuchi Tsugi) using canonical splice
+    joint timbers.
+    """
+    return cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(
         create_canonical_example_splice_joint_timbers(position)
     )
 

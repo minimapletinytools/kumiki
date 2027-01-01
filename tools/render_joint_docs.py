@@ -14,10 +14,10 @@ from kumiki.drawings.label_placement import place_label
 from kumiki.drawings.svg import DrawingSolid
 from kumiki.timber import TimberEnd
 from tools.joint_style import PAPER, render_view
-from kumiki.example_shavings import (create_canonical_example_butt_joint_timbers, create_canonical_example_right_angle_corner_joint_timbers,
+from kumiki.example_shavings import (RoundTimberConfig, create_canonical_example_butt_joint_timbers, create_canonical_example_right_angle_corner_joint_timbers,
                                      create_canonical_example_splice_joint_timbers)
 from kumiki.geometry import Plane, Point, intersect_line_plane, intersect_planes
-from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions
+from kumiki.joints.workshop.basic_joints import _basic_tenon_dimensions, cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers
 from kumiki.joints.workshop.mixed import cut_mortise_and_tenon_joint
 from kumiki.joints.workshop.splice import (
     cut_practice_blind_dadoed_and_rebated_scarf_joint_on_parallel_and_face_aligned_timbers,
@@ -892,6 +892,49 @@ def mechigai(joint, faces=()):
     return root
 
 
+def round_kai_no_kuchi_example():
+    """Cut the basic X-shaped dadoed scarf on round timbers as wide as the canonical timber's diagonal."""
+    size = create_canonical_example_splice_joint_timbers().timber1.size
+    return cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers(
+        create_canonical_example_splice_joint_timbers(
+            timber_config=RoundTimberConfig(diameter=float(np.hypot(float(size[0]), float(size[1]))))))
+
+
+def kai_no_kuchi(joint, faces=()):
+    """Draw both cut ends of the X-shaped dadoed scarf, with the joint's length and a ridge's measures on timber 1."""
+    cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
+    first, second = cuts['timber1'], cuts['timber2']
+    timber = first.timber
+    axis = as_ndarray(timber.get_length_direction_global())
+    across, up = (as_ndarray(d) for d in (timber.get_width_direction_global(), timber.get_height_direction_global()))
+    nominal_end = as_ndarray(timber.get_bottom_position_global()) + float(timber.length) * axis
+    width, height = float(timber.size[0]), float(timber.size[1])
+    # The basic joint's sizes on a round timber; the canonical front face is the one across the width, and the X is at 45 degrees.
+    length, dado = 3 * max(width, height), min(width, height) / 8
+    # Timber 1 is seen from its cut end; the face of each pair that the camera sees there.
+    side = max((1, -1), key=lambda sign: sign * across @ np.array(BACK_RIGHT))
+    lift = max((1, -1), key=lambda sign: sign * up @ np.array(BACK_RIGHT))
+
+    def on_x_cut(u, out, into_tongue=0.0):
+        """Return the point `out` from the centerline along an X cut and `into_tongue` square to it, `u` past timber 1's end."""
+        return (nominal_end + u * axis + (out + into_tongue) / np.sqrt(2) * side * across
+                + (out - into_tongue) / np.sqrt(2) * lift * up)
+
+    root = sheet('X-shaped dadoed scarf', 'Both cut ends of a round timber: two opposite quadrants of each run on as tongues, each with a ridge on its tip.')
+    # Where an X cut meets the round's surface.
+    edge = float(timber.diameter) / 2
+    view, project = panel(root, 0, 'Timber 1', first, BACK_RIGHT, nominal_end, [], field_width=SPLICE_OVERVIEW_WIDTH,
+                          labels=feature_labels(first, faces))
+    annotate(view, 'length', (on_x_cut(-length / 2, edge), on_x_cut(length / 2, edge)), project, 40)
+    annotate(view, 'dado_depth', (on_x_cut(length / 2, edge), on_x_cut(length / 2 + dado, edge)), project, 40,
+             caption_at=(95, 105))
+    annotate(view, 'dado_width', (on_x_cut(length / 2 + dado, edge / 2), on_x_cut(length / 2 + dado, edge / 2, dado)), project, -18,
+             caption_at=(55, 215))
+    panel(root, 1, 'Timber 2', second, FRONT_LEFT, nominal_end, [], field_width=SPLICE_OVERVIEW_WIDTH,
+          labels=feature_labels(second, faces))
+    return root
+
+
 def yose_ari(joint, faces=()):
     """Draw the blind housed dovetail's tenon with its measures, and the housing with its entry mortise."""
     cuts = {ct.timber.ticket.path: ct for ct in Frame.from_joints([joint]).cut_timbers}
@@ -1207,6 +1250,7 @@ FACES = {
     'shiho-kama-tsugi': _splice_faces,
     'shiho-ari-tsugi': _splice_faces,
     'mechigai-tsugi': _splice_faces,
+    'kai-no-kuchi-tsugi': _splice_faces,
     'yose-ari': lambda: given(
         replace(create_canonical_example_butt_joint_timbers(), front_face_on_butt_timber=TimberLongFace.RIGHT,
                 top_face_on_butt_timber=TimberLongFace.RIGHT.rotate_right()),
@@ -1240,6 +1284,7 @@ def main(only=()):
         'shiho-kama-tsugi': lambda faces: shiho_kama(offset_shiho_kama_example(), faces),
         'shiho-ari-tsugi': lambda faces: shiho_ari(offset_shiho_ari_example(), faces),
         'mechigai-tsugi': lambda faces: mechigai(example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint(), faces),
+        'kai-no-kuchi-tsugi': lambda faces: kai_no_kuchi(round_kai_no_kuchi_example(), faces),
         'yose-ari': lambda faces: yose_ari(example_basic_blind_housed_dovetail_joint(), faces),
         'sumi-niho-kama-tsugi': lambda faces: sumi_niho_kama(offset_sumi_niho_kama_example(), faces),
         'kakushi-kanawa-tsugi': lambda faces: kakushi(offset_kakushi_example(), faces),
