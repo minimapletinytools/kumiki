@@ -10,6 +10,8 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
+from kumiki.csg.cutcsg import Difference
+from kumiki.csg.triangles import triangulate_cutcsg
 from kumiki.drawings import svg as S
 
 
@@ -82,8 +84,18 @@ def _faces(members, view, see_through=()):
     for key in keys:
         solid = members[key]
         local = solid.triangles
-        # Stock faces lie on the member's bounding box; everything inside it was cut.
+        # Stock faces lie on the member's bounding box, or in a facet of the shape its cuts were taken from.
         low, high = local.reshape(-1, 3).min(axis=0), local.reshape(-1, 3).max(axis=0)
+        stock = triangulate_cutcsg(solid.root.base if isinstance(solid.root, Difference) else solid.root).mesh
+        stock_normals = np.asarray(stock.face_normals)
+        stock_offsets = (stock_normals * np.asarray(stock.triangles)[:, 0]).sum(axis=1)
+        local_normals = np.cross(local[:, 1] - local[:, 0], local[:, 2] - local[:, 0])
+
+        def on_stock(i):
+            """Return whether triangle `i` lies in a facet of the stock's mesh, facing the way it does."""
+            normal = local_normals[i] / np.linalg.norm(local_normals[i])
+            return bool(np.any((stock_normals @ normal > 1 - 1e-9) & (np.abs(stock_offsets - normal @ local[i][0]) < 1e-6)))
+
         projected = projected_members[key]
         normals = -np.cross(projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0])
         lengths = np.linalg.norm(normals, axis=1)
@@ -100,7 +112,7 @@ def _faces(members, view, see_through=()):
             normal = normals[i] / lengths[i] * np.sign(normals[i][2])
             on_box = any(np.allclose(local[i][:, axis], bound[axis], atol=1e-6)
                          for axis in range(3) for bound in (low, high))
-            faces.append((" ".join(parts), max(0.0, float(normal @ _LIGHT)), not on_box))
+            faces.append((" ".join(parts), max(0.0, float(normal @ _LIGHT)), not (on_box or on_stock(i))))
         yield key, faces
 
 

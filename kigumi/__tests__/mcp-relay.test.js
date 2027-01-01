@@ -180,6 +180,18 @@ describe('keeping the session across reloads', () => {
         expect(JSON.stringify(page.kept)).not.toContain('t-s1');
     });
 
+    test("the relay's hourly ping is answered and leaves the tab connected", async () => {
+        const page = tab();
+        const relay = page.load();
+        await relay.sync();
+        const [socket] = page.sockets;
+        socket.send = jest.fn();
+        socket.onmessage({ data: JSON.stringify({ v: 1, id: 'check', method: 'ping', deadline: Date.now() + 1000 }) });
+        await settle();
+        expect(JSON.parse(socket.send.mock.calls[0][0])).toMatchObject({ v: 1, id: 'check', error: expect.any(String) });
+        expect(relay.controls.state().running).toBe(true);
+    });
+
     test('a failed reconnect is retried on the same session, waiting longer each time', async () => {
         const page = tab();
         await page.load().sync();

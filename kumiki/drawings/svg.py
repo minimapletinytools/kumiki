@@ -17,7 +17,7 @@ from ..csg.cross_sections import (PolygonRegions, cross_section_outline, cross_s
 from ..csg.curves import CylindricalPatch, EllipseArc, angular_roots, cylindrical_patches
 from ..csg.cutcsg import (ConvexPolygonSimpleLoft, CurvedFaceFeature, CutCSG, ExtrusionCap, FaceFeature,
                           walk_csg_with_parity)
-from ..csg.edges_on_csg import crop_line_to_crease_segments_on_csg
+from ..csg.edges_on_csg import crop_line_to_crease_segments_on_csg, is_crease_at
 from ..csg.feature_extent import extents_of
 from ..csg.meshcsg import TriangleSolid
 from ..csg.pathcsg import ArcSegment, CurvedSide, PathExtrusion
@@ -164,6 +164,11 @@ class DrawingSolid:
         return (first.is_point_on_boundary(at, eps=1e-8) and second.is_point_on_boundary(at, eps=1e-8)
                 and self.root.is_point_on_boundary(at, eps=1e-8))
 
+    def _creases_along(self, point, direction) -> bool:
+        """Return whether the root's surface creases at `point` along the unit `direction`, both local."""
+        line = Line(point=create_v3(*point), direction=create_v3(*direction))
+        return is_crease_at(line, self.root, line.point, tolerance=1e-8, analysis=self.analysis)
+
     def _add_rims(self, owner: CutCSG, patch: CylindricalPatch):
         seen = set()
         for plane in self.planes:
@@ -182,7 +187,11 @@ class DrawingSolid:
                 interval = (key, round(low, 10), round(high, 10))
                 if interval in seen or abs(high - low) < 1e-10:
                     continue
-                if self._on_both(arc.point((low + high) / 2), owner, plane.owner):
+                middle = (low + high) / 2
+                # A plane's face can lie under material its own cut left standing: no edge there.
+                tangent = arc.v * math.cos(middle) - arc.u * math.sin(middle)
+                if (self._on_both(arc.point(middle), owner, plane.owner)
+                        and self._creases_along(arc.point(middle), tangent / np.linalg.norm(tangent))):
                     self.rims.append(Rim(owner, patch, plane.name, arc, low, high))
                     seen.add(interval)
 
@@ -238,8 +247,13 @@ class DrawingSolid:
                         stops.update(float(t.real) for t in roots if abs(t.imag) < 1e-9 and low < t.real < high)
                 bounds = sorted(stops)
                 for start, stop in zip(bounds, bounds[1:]):
-                    point = create_v3(*(origin + patch.axis * ((start + stop) / 2)))
-                    if cutting_owner.is_point_on_boundary(point, eps=1e-8) and self.root.is_point_on_boundary(point, eps=1e-8):
+                    at = origin + patch.axis * ((start + stop) / 2)
+                    point = create_v3(*at)
+                    if not (cutting_owner.is_point_on_boundary(point, eps=1e-8)
+                            and self.root.is_point_on_boundary(point, eps=1e-8)):
+                        continue
+                    # The barrel's own outline is no crease; another shape's line on it must be one.
+                    if cutting_owner is owner or self._creases_along(at, patch.axis):
                         yield 'barrel', origin + start * patch.axis, origin + stop * patch.axis
 
 

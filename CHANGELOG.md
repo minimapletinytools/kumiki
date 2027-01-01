@@ -20,11 +20,18 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   round timbers. Also `cut_basic_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers`, the Japanese name
   aliases, and a pattern.
 
+#### Fixed
+- Drawings of round timbers and other curved surfaces drew an arc wherever a cut's flat face met the curve, even where
+  that face lay under material the cut left standing, so a line ran across smooth surface. An arc, or a cut's straight
+  line along a barrel, is now drawn only where the surface creases.
+
 ### kigumi
 
 #### Fixed
 - In the browser, a tab left open across a release opened blank views. It now checks for a newer release when it is
   used, and offers the reload at once.
+- In the browser, an agent's MCP setup stopped working after 24 hours with the tab still open. It now works for as long as the
+  tab stays connected, up to 30 days. An hour with no tab connected still ends it.
 
 ## [kumiki 0.9.23 / kigumi 0.9.25] - 2026-12-26
 
