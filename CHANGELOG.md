@@ -19,6 +19,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   also named `cut_practice_watari_ago_niju_hozo_shiguchi_joint_on_face_aligned_timbers`.
 - Basic versions of both, and patterns in `mixed/stacked_mortise_and_tenon` and `basic_joints/stacked_mortise_and_tenon`. They take a
   `CrossCapJointTimberArrangement`, which gains `check_plane_aligned` and `check_timbers_intersect`.
+- Pattern `structural/gable_fascia/suitsuki_ogami`: gable fascia boards meeting at the peak with a mitred tongue and
+  groove, held by a keyed sliding dovetail batten across their back.
 
 ### kigumi
 

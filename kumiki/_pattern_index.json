@@ -164,6 +164,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -476,6 +484,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -1251,6 +1267,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -1530,6 +1554,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -1719,6 +1751,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -1908,6 +1948,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -2097,6 +2145,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -2286,6 +2342,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -2485,6 +2549,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -2686,6 +2758,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -2887,6 +2967,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -3076,6 +3164,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -3399,6 +3495,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -3618,6 +3722,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -3807,6 +3919,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -4016,6 +4136,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -4215,6 +4343,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -4426,6 +4562,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -4615,6 +4759,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -4844,6 +4996,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -5043,6 +5203,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -5232,6 +5400,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -5421,6 +5597,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -5652,6 +5836,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -5925,6 +6117,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -6126,6 +6326,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -6315,6 +6523,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -6674,6 +6890,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -6873,6 +7097,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -7161,6 +7393,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -7350,6 +7590,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -7549,6 +7797,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -7738,6 +7994,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -7927,6 +8191,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -8116,6 +8388,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -8305,6 +8585,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -8494,6 +8782,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -8693,6 +8989,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -8882,6 +9186,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -9081,6 +9393,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -9280,6 +9600,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -9471,6 +9799,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -9660,6 +9996,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -9849,6 +10193,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -10038,6 +10390,14 @@
           "splice": {
             "en": "Splice joints",
             "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
           }
         },
         "pattern_names": [
@@ -10060,6 +10420,203 @@
       "title": {
         "en": "Stub tenoned scarf",
         "ja": "\u53f0\u6301\u3061\u7d99\u304e"
+      },
+      "warnings": []
+    },
+    "patterns/structural/gable_fascia/suitsuki_ogami.py": {
+      "chosen_frame_kind": null,
+      "chosen_frame_name": null,
+      "frames": [],
+      "load_error": null,
+      "module_name": "giraffe_librarian_dynamic_structural_gable_fascia_suitsuki_ogami",
+      "multiple_frames": false,
+      "patternbook": {
+        "folder_names": {
+          "basic_joints": {
+            "en": "Basic joints",
+            "ja": "\u57fa\u672c\u306e\u7d99\u624b\u30fb\u4ed5\u53e3"
+          },
+          "basic_joints/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "basic_joints/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "basic_joints/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
+          "basic_joints/miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "basic_joints/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "basic_joints/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "basic_joints/round_mortise_and_tenon": {
+            "en": "Round mortise and tenon",
+            "ja": "\u4e38\u6798\u5dee\u3057"
+          },
+          "basic_joints/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "basic_joints/splined_opposing_double_butt_joint": {
+            "en": "Splined opposing double butt joints",
+            "ja": "\u96c7\u3044\u6798\u3067\u5411\u304b\u3044\u5408\u3046\u4ed5\u53e3"
+          },
+          "basic_joints/stacked_mortise_and_tenon": {
+            "en": "Stacked mortise and tenon",
+            "ja": "\u4e8c\u91cd\u6798"
+          },
+          "board": {
+            "en": "Board joints",
+            "ja": "\u677f\u306e\u4ed5\u53e3"
+          },
+          "board/sliding_dovetail": {
+            "en": "Sliding dovetails",
+            "ja": "\u9001\u308a\u87fb"
+          },
+          "butt": {
+            "en": "Butt joints",
+            "ja": "T\u5b57\u306e\u4ed5\u53e3"
+          },
+          "butt/plain_butt_joint": {
+            "en": "Plain butt joints",
+            "ja": "\u7a81\u304d\u4ed8\u3051"
+          },
+          "butt/tongue_and_fork": {
+            "en": "Tongue and fork butt joints",
+            "ja": "T\u5b57\u306e\u7d44\u624b"
+          },
+          "construction": {
+            "en": "Placing timbers",
+            "ja": "\u6750\u306e\u914d\u7f6e"
+          },
+          "construction/attach_face_aligned_timber": {
+            "en": "Attach a face-aligned timber",
+            "ja": "\u9762\u3092\u63c3\u3048\u3066\u6750\u3092\u53d6\u308a\u4ed8\u3051\u308b"
+          },
+          "construction/attach_face_aligned_timber/stickout": {
+            "en": "Stickout",
+            "ja": "\u7a81\u304d\u51fa\u3057"
+          },
+          "construction/footprint": {
+            "en": "Footprints",
+            "ja": "\u5e73\u9762\u306e\u5916\u5f62"
+          },
+          "corner": {
+            "en": "Corner joints",
+            "ja": "\u9685\u306e\u4ed5\u53e3"
+          },
+          "corner/dovetail_corner_joint": {
+            "en": "Dovetail corner joints",
+            "ja": "\u9685\u306e\u87fb\u7d44\u307f"
+          },
+          "corner/gooseneck_corner_joint": {
+            "en": "Gooseneck corner joints",
+            "ja": "\u938c\u6798\u7d44\u307f"
+          },
+          "corner/hammerhead_corner_joint": {
+            "en": "Hammerhead corner joints",
+            "ja": "\u6728\u53e3\u87fb"
+          },
+          "corner/mitered_and_keyed_lap_joint": {
+            "en": "Mitered and keyed lap joints",
+            "ja": "\u7bb1\u76f8\u6b20\u304d\u8eca\u77e5\u6813\u4ed5\u53e3"
+          },
+          "corner/plain_corner_lap_joint": {
+            "en": "Corner lap joints",
+            "ja": "\u9685\u306e\u76f8\u6b20\u304d"
+          },
+          "corner/plain_miter_joint": {
+            "en": "Miter joints",
+            "ja": "\u7559\u3081"
+          },
+          "corner/tongue_and_fork_corner_joint": {
+            "en": "Tongue and fork corner joints",
+            "ja": "\u9685\u306e\u7d44\u624b"
+          },
+          "cross": {
+            "en": "Cross joints",
+            "ja": "\u4ea4\u5dee\u3059\u308b\u4ed5\u53e3"
+          },
+          "csg_debug": {
+            "en": "CSG debugging",
+            "ja": "CSG \u306e\u30c7\u30d0\u30c3\u30b0"
+          },
+          "decorative": {
+            "en": "Decorative cuts",
+            "ja": "\u88c5\u98fe\u306e\u52a0\u5de5"
+          },
+          "free": {
+            "en": "Free joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u4ed5\u53e3"
+          },
+          "free/free_dovetail_joint": {
+            "en": "Free dovetail joints",
+            "ja": "\u81ea\u7531\u306a\u914d\u7f6e\u306e\u87fb"
+          },
+          "mixed": {
+            "en": "Mixed joints",
+            "ja": "\u3044\u308d\u3044\u308d\u306a\u4ed5\u53e3"
+          },
+          "mixed/mortise_and_tenon": {
+            "en": "Mortise and tenon",
+            "ja": "\u6798\u5dee\u3057"
+          },
+          "mixed/stacked_mortise_and_tenon": {
+            "en": "Stacked mortise and tenon",
+            "ja": "\u4e8c\u91cd\u6798"
+          },
+          "mixed/tusked_mortise_and_tenon": {
+            "en": "Tusked mortise and tenon",
+            "ja": "\u5272\u308a\u6954\u306e\u901a\u3057\u6798"
+          },
+          "patternbook_examples": {
+            "en": "Pattern book examples",
+            "ja": "\u30d1\u30bf\u30fc\u30f3\u30d6\u30c3\u30af\u306e\u4f8b"
+          },
+          "splice": {
+            "en": "Splice joints",
+            "ja": "\u7d99\u624b"
+          },
+          "structural": {
+            "en": "Structural details",
+            "ja": "\u69cb\u9020\u306e\u7d0d\u307e\u308a"
+          },
+          "structural/gable_fascia": {
+            "en": "Gable fascia",
+            "ja": "\u7834\u98a8"
+          }
+        },
+        "pattern_names": [
+          "suitsuki_ogami"
+        ],
+        "patterns": [
+          {
+            "names": {
+              "en": "Suitsuki ogami",
+              "ja": "\u5438\u3044\u4ed8\u304d\u685f\u306e\u62dd\u307f"
+            },
+            "path": "structural/gable_fascia/suitsuki_ogami",
+            "pattern_type": "frame",
+            "tags": []
+          }
+        ]
+      },
+      "relative_path": "structural/gable_fascia/suitsuki_ogami.py",
+      "sha256": "b84919e43e607265ddfd2665967bf03a4a7628c35b54e6ad73624d5defe96ab9",
+      "title": {
+        "en": "Gable fascia",
+        "ja": "\u7834\u98a8"
       },
       "warnings": []
     },
@@ -10152,7 +10709,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2027-01-01T21:39:23.438989+00:00",
+  "generated_at": "2027-01-01T21:41:48.232719+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

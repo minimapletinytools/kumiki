@@ -42,4 +42,6 @@ KUMIKI_PATTERN_FOLDERS = {
     "mixed/tusked_mortise_and_tenon": {"en": "Tusked mortise and tenon", "ja": "割り楔の通し枘"},
     "patternbook_examples": {"en": "Pattern book examples", "ja": "パターンブックの例"},
     "splice": {"en": "Splice joints", "ja": "継手"},
+    "structural": {"en": "Structural details", "ja": "構造の納まり"},
+    "structural/gable_fascia": {"en": "Gable fascia", "ja": "破風"},
 }
