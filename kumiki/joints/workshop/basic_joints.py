@@ -37,6 +37,8 @@ from .butt import (
 )
 from .mixed import (
     cut_mortise_and_tenon_joint_on_face_aligned_timbers,
+    cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers,
+    cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers,
     cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     TuskParameters,
 )
@@ -67,6 +69,7 @@ from .cross import (
 )
 from kumiki.construction import (
     ButtJointTimberArrangement,
+    CrossCapJointTimberArrangement,
     SpliceJointTimberArrangement,
     CornerJointTimberArrangement,
     TriCornerArrangement,
@@ -1352,6 +1355,60 @@ def cut_basic_multi_cross_lap_joint_on_plane_aligned_timbers(
     """
     from .cross.multi_cross_lap_joint import cut_multi_cross_lap_joint_on_plane_aligned_timbers
     return cut_multi_cross_lap_joint_on_plane_aligned_timbers(timbers, starting_face_on_first_timber)
+
+
+def _basic_stacked_tenon_sizes(arrangement: CrossCapJointTimberArrangement) -> Tuple[Numeric, Numeric, Numeric, Numeric]:
+    """Return (bottom width, bottom height, top height, top width) for the stacked mortise and tenon joints, each
+    relative to its own timber."""
+    post, bottom, top = arrangement.post_timber, arrangement.cross_timber_1, arrangement.cross_timber_2
+    across_bottom = cross_product(post.get_length_direction_global(), bottom.get_length_direction_global())
+    along_bottom = cross_product(across_bottom, post.get_length_direction_global())
+    bottom_width = post.get_size_in_direction_3d(along_bottom) / 2
+    bottom_height = min(post.get_size_in_direction_3d(across_bottom), bottom.get_size_in_direction_3d(across_bottom)) / 3
+    top_height = min(bottom_width * scalar(3, 4), top.get_size_in_direction_3d(along_bottom) / 3)
+    return bottom_width, bottom_height, top_height, bottom_height * scalar(3, 4)
+
+
+def cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(
+    arrangement: CrossCapJointTimberArrangement,
+) -> Joint:
+    """Cut a post tenoned through two crossing timbers, the bottom one housing the top one, sized from the timbers.
+
+    Both tenons are centered on the post. Along the bottom timber's length, the bottom tenon is 1/2 of the
+    post's size and the top one 3/4 of that, up to 1/3 of the top timber's width. Across the bottom timber,
+    the bottom tenon is 1/3 of the post's size or the bottom timber's, whichever is less, and the top one
+    3/4 of that. The top tenon ends flush with the far face of the top timber.
+
+    Args:
+        arrangement: The post gets the tenons, cross_timber_1 is the bottom timber, and cross_timber_2
+            the top timber. Each must be plane-aligned with the post.
+    """
+    arrangement_check(arrangement.check_cross_timbers_plane_aligned_with_post(), arrangement)
+    return cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(
+        arrangement, *_basic_stacked_tenon_sizes(arrangement))
+
+
+def cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers(
+    arrangement: CrossCapJointTimberArrangement,
+) -> Joint:
+    """Cut a post tenoned through two crossing timbers that are cogged together (渡腮二重枘仕口 / Watari Ago
+    Niju Hozo Shiguchi), sized from the timbers.
+
+    The tenons are sized as in cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers.
+    The mouth in the top timber is 1/2 of the bottom timber's width.
+
+    Args:
+        arrangement: The post gets the tenons, cross_timber_1 is the bottom timber, and cross_timber_2
+            the top timber. Must be face-aligned and square to each other.
+    """
+    arrangement_check(arrangement.check_face_aligned_and_orthogonal(), arrangement)
+    bottom_width = arrangement.cross_timber_1.get_size_in_direction_3d(arrangement.cross_timber_2.get_length_direction_global())
+    return cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers(
+        arrangement, bottom_width / 2, *_basic_stacked_tenon_sizes(arrangement))
+
+
+cut_basic_practice_渡腮二重枘仕口_joint_on_face_aligned_timbers = cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers
+cut_basic_practice_watari_ago_niju_hozo_shiguchi_joint_on_face_aligned_timbers = cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers
 
 
 def _basic_tenon_dimensions(arrangement: ButtJointTimberArrangement, round_tenon: bool = False, receiving_end: Optional[TimberEnd] = None):

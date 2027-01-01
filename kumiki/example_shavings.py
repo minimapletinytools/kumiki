@@ -27,6 +27,7 @@ from kumiki.construction import (
     SpliceJointTimberArrangement,
     CornerJointTimberArrangement,
     TriCornerArrangement,
+    CrossCapJointTimberArrangement,
     CrossJointTimberArrangement,
     BraceJointTimberArrangement,
 )
@@ -390,6 +391,28 @@ def create_canonical_example_cross_joint_timbers(
         timber1=timber1,
         timber2=timber2
     )
+
+
+def create_canonical_example_cross_cap_joint_timbers(housing_depth: Numeric = inches(2)) -> CrossCapJointTimberArrangement:
+    """Create a 6"x6" post pointing up, capped by two beams that overlap by `housing_depth`.
+
+    The post's top is at the origin. cross_timber_1 is a 6"x6" beam resting on it along +X, and
+    cross_timber_2 a beam 4" wide and 6" tall crossing over that along +Y.
+    """
+    up = create_v3(0, 0, 1)
+    length = inches(30)
+    return CrossCapJointTimberArrangement(
+        post_timber=create_timber(
+            length=length, size=create_v2(inches(6), inches(6)), bottom_position=create_v3(0, 0, -length),
+            length_direction=up, width_direction=create_v3(1, 0, 0), ticket="post"),
+        post_timber_end=TimberEnd.TOP,
+        cross_timber_1=create_timber(
+            length=length, size=create_v2(inches(6), inches(6)), bottom_position=create_v3(-length / 2, 0, inches(3)),
+            length_direction=create_v3(1, 0, 0), width_direction=up, ticket="bottom_beam"),
+        cross_timber_2=create_timber(
+            length=length, size=create_v2(inches(6), inches(4)),
+            bottom_position=create_v3(0, -length / 2, inches(9) - housing_depth),
+            length_direction=create_v3(0, 1, 0), width_direction=up, ticket="top_beam"))
 
 
 def create_canonical_example_brace_joint_timbers(

@@ -149,10 +149,13 @@ def test_published_drawings_cover_the_reviewed_patterns():
     # The lapped dovetail without its stub tenon shares the stub-tenoned one's drawing, the hako kakushi
     # tsugi the blind dadoed and rebated scarf's, and the L-shaped scarf on oblong timbers the square one's.
     # The angled tenons have no drawing: the square ones show the same arguments. The X-shaped notch takes none.
+    # The stacked mortise and tenons are not on the website yet.
     omitted = {'basic_multi_cross_lap', 'example_basic_butt_joint', 'example_basic_miter_joint_face_aligned',
                'example_basic_lapped_dovetail_joint_without_stub_tenon', 'example_basic_hako_kakushi_tsugi',
                'example_basic_L_shaped_dadoed_and_rebated_scarf_joint_on_oblong_timbers',
-               'rectangular_tenon', 'round_tenon', 'example_basic_cross_lap_joint_with_X_shaped_notch'}
+               'rectangular_tenon', 'round_tenon', 'example_basic_cross_lap_joint_with_X_shaped_notch',
+               'example_basic_stacked_mortise_and_tenon_with_house_lap',
+               'example_basic_stacked_mortise_and_tenon_with_cog_lap'}
     assert basic - omitted == set(pilots) | {fn.__name__ for fn, *_ in CATALOG if fn.__module__ == basic_joints_patterns.__name__}
     assets = {file.stem for file in OUT.glob('*.svg')}
     assert assets == set(pilots.values()) | {slug for _, slug, *_ in CATALOG}

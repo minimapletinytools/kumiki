@@ -21,6 +21,12 @@ from .mortise_and_tenon_joints import (
     cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_practice_round_tusked_mortise_and_tenon_joint,
 )
+from .stacked_mortise_and_tenon_joints import (
+    cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers,
+    cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers,
+    cut_practice_渡腮二重枘仕口_joint_on_face_aligned_timbers,
+    cut_practice_watari_ago_niju_hozo_shiguchi_joint_on_face_aligned_timbers,
+)
 
 __all__ = [
     "MortiseAndTenonFeatures",
@@ -40,4 +46,8 @@ __all__ = [
     "cut_practice_tusked_mortise_and_tenon_joint_on_butt_aligned_timbers",
     "cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers",
     "cut_practice_round_tusked_mortise_and_tenon_joint",
+    "cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers",
+    "cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers",
+    "cut_practice_渡腮二重枘仕口_joint_on_face_aligned_timbers",
+    "cut_practice_watari_ago_niju_hozo_shiguchi_joint_on_face_aligned_timbers",
 ]

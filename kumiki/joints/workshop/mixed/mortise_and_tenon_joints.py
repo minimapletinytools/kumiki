@@ -1236,11 +1236,12 @@ def cut_mortise_and_tenon_joint_on_plane_aligned_timbers(
             Deprecated in favor of tenon_width_relative_to_joint / tenon_height_relative_to_joint;
             provide this or that pair, not both.
         tenon_width_relative_to_joint: Tenon dimension along the axis parallel to the joint
-            plane (the plane shared by the two arrangement timbers). Must be provided together
-            with tenon_height_relative_to_joint, and only when tenon_size is not provided.
+            plane (the plane shared by the two arrangement timbers): along the mortise timber's
+            length when the timbers are square to each other. Must be provided
+            together with tenon_height_relative_to_joint, and only when tenon_size is not provided.
         tenon_height_relative_to_joint: Tenon dimension along the axis perpendicular to the
-            joint plane. Must be provided together with tenon_width_relative_to_joint, and only
-            when tenon_size is not provided.
+            joint plane: across the mortise timber. Must be provided together with
+            tenon_width_relative_to_joint, and only when tenon_size is not provided.
         mortise_depth: Depth of the mortise (None = through mortise, only valid when
             bore_mortise_perpendicular_to_face is False).
         tenon_position: Offset of the tenon center from the timber centerline in the tenon's
@@ -1386,11 +1387,12 @@ def cut_mortise_and_tenon_joint_on_face_aligned_timbers(
             Deprecated in favor of tenon_width_relative_to_joint / tenon_height_relative_to_joint;
             provide this or that pair, not both.
         tenon_width_relative_to_joint: Tenon dimension along the axis parallel to the joint
-            plane (the plane shared by the two arrangement timbers). Must be provided together
-            with tenon_height_relative_to_joint, and only when tenon_size is not provided.
+            plane (the plane shared by the two arrangement timbers): along the mortise timber's
+            length when the timbers are square to each other. Must be provided
+            together with tenon_height_relative_to_joint, and only when tenon_size is not provided.
         tenon_height_relative_to_joint: Tenon dimension along the axis perpendicular to the
-            joint plane. Must be provided together with tenon_width_relative_to_joint, and only
-            when tenon_size is not provided.
+            joint plane: across the mortise timber. Must be provided together with
+            tenon_width_relative_to_joint, and only when tenon_size is not provided.
         mortise_depth: Depth of the mortise (None = through mortise).
         tenon_position: Offset of the tenon center from the timber centerline in the tenon's
             local cross-section. (0, 0) = centered on the centerline.
@@ -1546,8 +1548,8 @@ def cut_practice_mortise_and_tenon_corner_joint_on_plane_aligned_timbers(
 
     Args:
         arrangement: timber1 is the tenon timber, timber2 is the mortise timber, front_face_on_timber1 is the peg entry face
-        tenon_width_relative_to_joint: the "width" of the tenon which is in the axis that's parallel to the joint plane
-        tenon_height_relative_to_joint: the "height" of the tenon which is in the axis that's perpendicular to the joint plane
+        tenon_width_relative_to_joint: the "width" of the tenon which is in the axis that's parallel to the joint plane: along the mortise timber's length when the timbers are square to each other
+        tenon_height_relative_to_joint: the "height" of the tenon which is in the axis that's perpendicular to the joint plane: across the mortise timber
         tenon_length: see cut_mortise_and_tenon_joint
         tenon_distance_from_end: distance, along the axis parallel to the joint plane, from the face on
             timber1 (the tenon timber) that aligns with timber2's end face to the near edge of the
@@ -1736,11 +1738,12 @@ def cut_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers(
             Deprecated in favor of tenon_width_relative_to_joint / tenon_height_relative_to_joint;
             provide this or that pair, not both.
         tenon_width_relative_to_joint: Tenon dimension along the axis parallel to the joint
-            plane (the plane shared by the two arrangement timbers). Must be provided together
-            with tenon_height_relative_to_joint, and only when tenon_size is not provided.
+            plane (the plane shared by the two arrangement timbers): along the mortise timber's
+            length when the timbers are square to each other. Must be provided
+            together with tenon_height_relative_to_joint, and only when tenon_size is not provided.
         tenon_height_relative_to_joint: Tenon dimension along the axis perpendicular to the
-            joint plane. Must be provided together with tenon_width_relative_to_joint, and only
-            when tenon_size is not provided.
+            joint plane: across the mortise timber. Must be provided together with
+            tenon_width_relative_to_joint, and only when tenon_size is not provided.
         tenon_position: Offset of the tenon center from the timber centerline in the tenon's
             local cross-section. (0, 0) = centered on the centerline.
         mortise_shoulder_inset: Distance from the mortise entry face to the shoulder plane,

@@ -146,6 +146,8 @@ Example usage of joints can be found in the `patterns` folder in source, you can
 | `cut_basic_plain_cross_lap_house_joint(arrangement: CrossJointTimberArrangement) -> Joint` | |
 | `cut_basic_multi_cross_lap_joint_on_plane_aligned_timbers(timbers: List[TimberLike], starting_face_on_first_timber: TimberFace) -> Joint` | |
 | `cut_basic_mortise_and_tenon_joint(arrangement: ButtJointTimberArrangement, *, use_peg: bool=False) -> Joint` |A beam into a post, or a rail into a leg. |
+| `cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(arrangement: CrossCapJointTimberArrangement) -> Joint` |A post through two beams that cross on top of it. |
+| `cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers(arrangement: CrossCapJointTimberArrangement) -> Joint` |The same, with the beams cogged together. |
 | `cut_basic_round_mortise_and_tenon_joint(arrangement: ButtJointTimberArrangement) -> Joint` | |
 | `cut_basic_tongue_and_groove_joint(tongue_board: Board, groove_board: Board) -> Joint` |Joining board edges. |
 | `cut_basic_practice_sliding_dovetail_joint_on_orthogonal_boards(arrangement: ButtJointBoardArrangement) -> Joint` | |

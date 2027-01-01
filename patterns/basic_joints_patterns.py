@@ -70,6 +70,8 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_practice_tusked_mortise_and_tenon_joint_on_plane_aligned_timbers,
     cut_basic_practice_nuki_joint_on_plane_aligned_timbers,
     cut_basic_nuki_end_joint_on_face_aligned_timbers,
+    cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers,
+    cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers,
 )
 from kumiki.example_shavings import (
     create_canonical_example_brace_joint_timbers,
@@ -80,6 +82,7 @@ from kumiki.example_shavings import (
     create_canonical_example_right_angle_corner_joint_timbers,
     create_canonical_example_butt_joint_timbers,
     create_canonical_example_splice_joint_timbers,
+    create_canonical_example_cross_cap_joint_timbers,
     create_canonical_example_cross_joint_timbers,
     create_canonical_example_opposing_double_butt_joint_timbers,
     _CANONICAL_EXAMPLE_TIMBER_LENGTH,
@@ -649,6 +652,20 @@ def example_basic_nuki_end_joint() -> Joint:
         length_direction=create_v3(1, 0, 0), width_direction=create_v3(0, 1, 0), ticket="nuki")
     return cut_basic_nuki_end_joint_on_face_aligned_timbers(
         ButtJointTimberArrangement(butt_timber=nuki, receiving_timber=_nuki_post(), butt_timber_end=TimberEnd.BOTTOM))
+
+
+@pattern("basic_joints/stacked_mortise_and_tenon/house_lap", name={"en": "With a house lap", "ja": "大入れ"})
+def example_basic_stacked_mortise_and_tenon_with_house_lap() -> Joint:
+    """A post through two crossing beams, the lower housing the upper, with every size derived from the timbers."""
+    return cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(
+        create_canonical_example_cross_cap_joint_timbers())
+
+
+@pattern("basic_joints/stacked_mortise_and_tenon/cog_lap", name={"en": "With a cog lap", "ja": "渡腮二重枘仕口"})
+def example_basic_stacked_mortise_and_tenon_with_cog_lap() -> Joint:
+    """A post through two crossing beams that are cogged together, with every size derived from the timbers."""
+    return cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers(
+        create_canonical_example_cross_cap_joint_timbers())
 
 
 from kumiki.joints.workshop.basic_joints import (
