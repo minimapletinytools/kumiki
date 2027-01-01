@@ -2,6 +2,7 @@
 const { z } = require('zod');
 const { MCP_INSTRUCTIONS } = require('./mcp-instructions');
 const { MCP_CLIENTS, mcpSetupText } = require('./mcp-setup');
+const { listedTool } = require('./mcp-tool-list');
 
 const SESSION_KEY = 'kigumi.mcp.session';
 const FIRST_RETRY_MS = 3000;
@@ -28,6 +29,11 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
     const pendingRevocations = new Map();
     const saveRevocations = () => storage?.setItem('kigumi.mcp.revocations', JSON.stringify([...pendingRevocations]));
     let calls = Promise.resolve();
+    let tab = { focused: false, project: null };
+    /** Tell the relay which project is open, and whether the user is in this tab now. */
+    function reportTab() {
+        if (socket?.readyState === 1) socket.send(JSON.stringify({ v: 1, method: 'tab/state', params: tab }));
+    }
     const listeners = new Set();
     const state = () => ({ enabled: settings.get('mcp.enabled', false) === true, running: socket?.readyState === 1,
         url: session?.url || null, error, clients: [], setups: MCP_CLIENTS });
@@ -148,7 +154,7 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
         url.searchParams.set('ticket', ticket);
         const ws = socket = new WebSocketClass(url.href);
-        ws.onopen = () => { error = null; retryMs = FIRST_RETRY_MS; notify(); };
+        ws.onopen = () => { error = null; retryMs = FIRST_RETRY_MS; reportTab(); notify(); };
         ws.onmessage = ({ data }) => {
             calls = calls.then(async () => {
                 const message = JSON.parse(data);
@@ -158,9 +164,7 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
                     if (owner !== account().userId() || epoch !== generation || ws !== socket || Date.now() > message.deadline) throw new Error('Call expired');
                     const available = tools();
                     if (message.method === 'tools/list') {
-                        reply = { tools: available.map(tool => ({ name: tool.name, description: tool.description,
-                            inputSchema: z.toJSONSchema(z.object(tool.shape)),
-                            annotations: { readOnlyHint: tool.effect === 'read', destructiveHint: tool.effect === 'edit' } })) };
+                        reply = { tools: available.map(listedTool) };
                     } else if (message.method === 'tools/call') {
                         const tool = available.find(tool => tool.name === message.params?.name);
                         if (!tool) throw new Error('Unknown tool');
@@ -208,6 +212,11 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
     }
     return {
         sync,
+        /** Note a change to `focused` (whether the user is in this tab) or `project` (the open project's name, or null). */
+        setTab(change) {
+            tab = { ...tab, ...change };
+            reportTab();
+        },
         controls: {
             state,
             onChange(listener) { listeners.add(listener); return { dispose: () => listeners.delete(listener) }; },

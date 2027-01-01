@@ -23,6 +23,7 @@ function createProjectTools(projects) {
     return [
         {
             name: 'list_projects',
+            title: 'List projects',
             description: 'The project folder open in Kigumi, if any, and the ones opened recently.',
             shape: {},
             effect: 'read',
@@ -30,6 +31,7 @@ function createProjectTools(projects) {
         },
         {
             name: 'open_project',
+            title: 'Open a project',
             description: 'Open an existing project folder in Kigumi, in place of the one open: its tabs and '
                 + 'views close. Only when the user asks to switch projects. But with no project open, when what the user '
                 + 'asked for needs one (such as fixing a shared frame), give default: true to open their default project, '
@@ -53,6 +55,7 @@ function createProjectTools(projects) {
         },
         {
             name: 'new_project',
+            title: 'Make a project',
             description: 'Make a new project (its venv, kumiki and a starter frame) and open it in Kigumi. A folder '
                 + 'that does not exist yet is made; setting up an existing one overwrites nothing. Only when the '
                 + 'user asks for a new project.',
@@ -65,6 +68,7 @@ function createProjectTools(projects) {
         },
         {
             name: 'close_project',
+            title: 'Close the project',
             description: 'Close the project open in Kigumi, leaving none open. Only when the user asks.',
             shape: {},
             effect: 'edit',

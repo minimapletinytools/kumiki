@@ -152,6 +152,11 @@ its parent folders, and renaming can move a file into another folder. Changes us
 storage as the editor. Standalone MCP leaves file access to the client's local filesystem tools;
 the built-in agent has these tools on both hosts.
 
+The switch is for the whole browser: turning MCP on or off in one tab does the same in the others. Each tab
+tells the relay its open project's name and whether the user is in it, which the address every account
+shares (`kigumi-backend`, "The shared address") uses to pick a tab. The build publishes the tools for that
+address as `dist/mcp-tools.json`.
+
 Each tab gets its own relay session, kept in `sessionStorage`: reloading the page reconnects
 to the same URL and token. Calls fail with HTTP 503 until the page is back, and the open
 project has to be opened again. A duplicated tab gets a session of its own.

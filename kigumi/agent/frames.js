@@ -93,6 +93,7 @@ function viewFrames({ panels, run, files }) {
 function checkFrameTool(frames) {
     return {
         name: 'check_frame',
+        title: 'Build and check a frame',
         description: 'Build a Python frame file and say whether it built, with its warnings and errors. Opens '
             + 'it in a view first if none shows it.',
         shape: { file_path: z.string().describe('A .py frame file: relative to the project folder, or absolute inside it.') },
@@ -111,6 +112,7 @@ function describeTool(frames, name = 'describe') {
     const timbered = name === 'describe';
     return {
         name,
+        title: timbered ? 'Describe a frame or timber' : 'Describe a frame',
         description: timbered
             ? `${DESCRIBE_FRAME} Give timber (its path) for that timber instead: its faces' feature names, and each joint `
                 + 'on it with the timbers it joins and the features it names, with their kumiki constants, to measure in a drawing.'
@@ -138,6 +140,7 @@ function describeFrameTool(frames) {
 function drawingsTool(frames) {
     return {
         name: 'drawings',
+        title: 'List or open drawings',
         description: 'A frame\'s drawings (those its code declares and those saved in the project), and which one '
             + 'its view shows. Give open (a drawing\'s name or id, or "3d" for the model) to show that one. Opens '
             + 'the frame in a view first if none shows it.',
@@ -164,6 +167,7 @@ const END = z.union([
 function measureTool(frames) {
     return {
         name: 'measure',
+        title: 'Measure between features',
         description: 'Measure between two features of a frame and show the dimension in its view: the 3D view, or with '
             + 'drawing and viewport a view of a drawing. Returns the value. The measurement is not saved and is gone when '
             + 'the view is rebuilt from a changed file, so use it to answer a question ("how far apart are the posts?") '

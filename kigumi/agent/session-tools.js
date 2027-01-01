@@ -23,6 +23,7 @@ function describeBuild(report) {
 function todoTool(onChange) {
     return {
         name: 'update_todos',
+        title: 'Update the to-do list',
         description: 'Set your to-do list for a task of several steps (the whole list each time), ticking off '
             + 'what is done. The user sees it pinned in the panel.',
         shape: {

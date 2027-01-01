@@ -13,6 +13,7 @@ const { z } = require('zod');
 function kumikiApiTool(lookup) {
     return {
         name: 'kumiki_api',
+        title: 'Look up the kumiki API',
         description: 'Look up a kumiki function, class or module by name, as a frame file uses it after `from kumiki '
             + 'import *` (e.g. "create_axis_aligned_timber", "ButtJointTimberArrangement", "Frame.from_joints", '
             + '"kumiki.construction"): its exact signature, docstring and where it is defined; a class\'s fields and '
