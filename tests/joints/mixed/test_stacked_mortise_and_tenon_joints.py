@@ -19,6 +19,11 @@ CUBIC_INCH = float(inches(1)) ** 3
 cut = cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers
 
 
+def cut_cog(arrangement, top_timber_mouth_width=inches(3), **options):
+    return cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers(
+        arrangement, top_timber_mouth_width, **options)
+
+
 def stack(housing=inches(2), end=TimberEnd.TOP, lean=scalar(0), post_width=create_v3(1, 0, 0), rough=scalar(0)):
     """A 6x6 post whose end is at the origin, a 6x6 beam on it along X, and a 4x6 beam along Y, housed
     `housing` deep. The post leans by `lean` along the bottom beam, and the top beam turns with it.
@@ -56,6 +61,21 @@ def solids(joint):
     return found
 
 
+def volumes(bodies):
+    return {name: body.volume() / CUBIC_INCH for name, body in bodies.items()}
+
+
+def holder_at(joint):
+    """Return a function giving the names of the timbers with wood at a point, in world inches."""
+    bodies = {c.timber.ticket.path: (c.timber, c.render_timber_with_cuts_csg_local()) for c in Frame.from_joints([joint]).cut_timbers}
+
+    def holders(x, y, z):
+        point = create_v3(inches(x), inches(y), inches(z))
+        return {name for name, (timber, csg) in bodies.items() if csg.contains_point(timber.transform.global_to_local(point))}
+
+    return holders
+
+
 def assert_nothing_overlaps(bodies):
     for (one, a), (other, b) in combinations(bodies.items(), 2):
         assert abs((a ^ b).volume()) < CUBIC_INCH / 1000, f"{one} overlaps {other}"
@@ -65,14 +85,9 @@ def assert_nothing_overlaps(bodies):
 @pytest.mark.parametrize("post_width", [create_v3(1, 0, 0), create_v3(0, 1, 0), create_v3(-1, 0, 0)])
 def test_post_steps_in_at_each_timber(end, post_width):
     joint = cut(stack(end=end, post_width=post_width), **TENONS)
-    bodies = {c.timber.ticket.path: c for c in Frame.from_joints([joint]).cut_timbers}
-    assert set(bodies) == {"post", "bottom", "top"}
+    assert {c.timber.ticket.path for c in joint.cuttings.values()} == {"post", "bottom", "top"}
     assert not joint.jointAccessories
-
-    def holders(x, y, z):
-        point = create_v3(inches(x), inches(y), inches(z))
-        return {name for name, body in bodies.items()
-                if body.render_timber_with_cuts_csg_local().contains_point(body.timber.transform.global_to_local(point))}
+    holders = holder_at(joint)
 
     # Inside both tenons, in the bottom tenon's width and height only, and outside both.
     for z, beam in ((1, "bottom"), (3.5, "bottom"), (4.5, "top"), (9.5, "top")):
@@ -97,11 +112,10 @@ def test_timbers_fit_without_overlapping(lean, rough):
 
 
 def test_wood_removed_matches_the_housing_and_mortises():
-    bodies = solids(cut(stack(), **TENONS))
-    volumes = {name: body.volume() / CUBIC_INCH for name, body in bodies.items()}
-    assert volumes["bottom"] == pytest.approx(6 * 6 * 30 - 6 * 4 * 2 - 3 * 2 * 4)
-    assert volumes["top"] == pytest.approx(4 * 6 * 30 - 2 * 1.5 * 6)
-    assert volumes["post"] == pytest.approx(6 * 6 * 30 + 3 * 2 * 4 + 2 * 1.5 * 6)
+    assert volumes(solids(cut(stack(), **TENONS))) == pytest.approx({
+        "bottom": 6 * 6 * 30 - 6 * 4 * 2 - 3 * 2 * 4,
+        "top": 4 * 6 * 30 - 2 * 1.5 * 6,
+        "post": 6 * 6 * 30 + 3 * 2 * 4 + 2 * 1.5 * 6})
 
 
 def test_stopped_top_tenon():
@@ -111,8 +125,9 @@ def test_stopped_top_tenon():
     assert bodies["top"].volume() / CUBIC_INCH == pytest.approx(4 * 6 * 30 - 2 * 1.5 * 4)
 
 
-def test_timbers_lift_off_one_at_a_time():
-    frame = Frame.from_joints([cut(stack(), **TENONS)])
+@pytest.mark.parametrize("cutter, top_lift", [(cut, 6), (cut_cog, 6)], ids=["house", "cog"])
+def test_timbers_lift_off_one_at_a_time(cutter, top_lift):
+    frame = Frame.from_joints([cutter(stack(), **TENONS)])
     frame = frame.with_assembly_beta([AssemblyStage(name, members=frame.timbers_matching(name)) for name in ("top", "bottom")])
     solution = solve_frame_assembly(frame)
     assert solution is not None and not solution.problems
@@ -120,7 +135,7 @@ def test_timbers_lift_off_one_at_a_time():
     moves = [(names[m.member_key], [float(v) for v in m.direction]) for step in solution.steps for m in step.movements]
     assert moves == [("top", pytest.approx([0, 0, 1])), ("bottom", pytest.approx([0, 0, 1]))]
     distances = [float(m.distance) for step in solution.steps for m in step.movements]
-    assert distances[0] >= float(inches(6)) - 1e-9 and distances[1] >= float(inches(10)) - 1e-9
+    assert distances[0] >= float(inches(top_lift)) - 1e-9 and distances[1] >= float(inches(10)) - 1e-9
 
 
 def test_rejects_timbers_that_do_not_stack():
@@ -134,5 +149,96 @@ def test_rejects_timbers_that_do_not_stack():
         orientation=Orientation.from_z_and_x(create_v3(0, 0, 1), create_v3(cos(degrees(30)), sin(degrees(30)), 0))))
     with pytest.raises(KumikiArrangementError, match="plane-aligned"):
         cut(replace(good, post_timber=twisted), **TENONS)
-    with pytest.raises(AssertionError, match="larger"):
+    with pytest.raises(AssertionError, match="within the bottom tenon"):
         cut(good, **{**TENONS, "top_tenon_width_relative_to_joint": inches(4)})
+
+
+@pytest.mark.parametrize("cutter", [cut, cut_cog], ids=["house", "cog"])
+def test_top_tenon_takes_missing_sizes_from_the_bottom_one(cutter):
+    bottom_only = {name: size for name, size in TENONS.items() if name.startswith("bottom")}
+    same = volumes(solids(cutter(stack(), **bottom_only)))
+    assert same["post"] == pytest.approx(6 * 6 * 30 + 3 * 2 * 10)
+    narrowed = volumes(solids(cutter(stack(), **bottom_only, top_tenon_width_relative_to_joint=inches(2))))
+    above_step = 6 if cutter is cut else 4
+    assert same["post"] - narrowed["post"] == pytest.approx(1 * 2 * above_step)
+
+
+@pytest.mark.parametrize("cutter, mouth", [(cut, {}), (cut_cog, dict(top_timber_mouth_width=inches(4)))], ids=["house", "cog"])
+def test_tenon_positions_are_in_the_posts_axes(cutter, mouth):
+    # The post's RIGHT faces world +Y, and its FRONT world -X.
+    joint = cutter(stack(post_width=create_v3(0, 1, 0)), **TENONS, **mouth,
+                   bottom_tenon_position=create_v2(inches(scalar(1, 2)), inches(-1)),
+                   top_tenon_position_relative_to_bottom_tenon_position=create_v2(inches(scalar(1, 4)), inches(scalar(1, 2))))
+    assert_nothing_overlaps(solids(joint))
+    holders = holder_at(joint)
+    # The bottom tenon spans x -0.5..2.5 and y -0.5..1.5, and the top one x -0.5..1.5 and y 0..1.5.
+    for x, y, inside in ((-0.4, 0.5, True), (-0.6, 0.5, False), (2.4, 0.5, True), (2.6, 0.5, False),
+                         (1, -0.4, True), (1, -0.6, False), (1, 1.4, True), (1, 1.6, False)):
+        assert holders(x, y, 2) == ({"post"} if inside else {"bottom"}), (x, y)
+    for x, y, inside in ((-0.4, 0.5, True), (-0.6, 0.5, False), (1.4, 0.5, True), (1.6, 0.5, False),
+                         (1, 0.1, True), (1, -0.1, False), (1, 1.4, True), (1, 1.6, False)):
+        assert holders(x, y, 8) == ({"post"} if inside else {"top"}), (x, y)
+
+
+@pytest.mark.parametrize("cutter", [cut, cut_cog], ids=["house", "cog"])
+def test_top_tenon_may_not_slide_off_the_bottom_one(cutter):
+    def shifted(x, y):
+        return cutter(stack(), **TENONS, top_tenon_position_relative_to_bottom_tenon_position=create_v2(inches(x), inches(y)))
+
+    shifted(0.5, -0.25)
+    for x, y in ((0.6, 0), (0, -0.3)):
+        with pytest.raises(AssertionError, match="within the bottom tenon"):
+            shifted(x, y)
+
+
+@pytest.mark.parametrize("end", list(TimberEnd))
+def test_cog_fills_the_mouth_and_the_tenon_steps_in_at_its_top(end):
+    joint = cut_cog(stack(end=end), **TENONS)
+    assert not joint.jointAccessories
+    holders = holder_at(joint)
+    # Up the middle of the post, the tenon keeps its full width through the cog, up to the bottom timber's top.
+    for z in (1, 3.5, 4.5, 5.9):
+        assert holders(1.4, 0.9, z) == {"post"}
+    assert holders(1.4, 0.5, 6.1) == {"top"} and holders(0.9, 0.7, 6.1) == {"post"}
+    # Either side of the cog, the top timber sits down into the bottom one.
+    assert holders(1.7, 1.4, 4.1) == {"bottom"} and holders(1.7, 1.6, 4.1) == {"top"}
+    assert holders(1.7, 1.6, 3.9) == {"bottom"} and holders(1.7, 2.9, 5.9) == {"top"}
+
+
+@pytest.mark.parametrize("rough", [scalar(0), inches(scalar(1, 4))], ids=["perfect", "rough"])
+@pytest.mark.parametrize("end", list(TimberEnd))
+def test_cogged_timbers_fit_without_overlapping(end, rough):
+    bodies = solids(cut_cog(stack(end=end, rough=rough), **TENONS))
+    assert_nothing_overlaps(bodies)
+    assert all(len(body.decompose()) == 1 for body in bodies.values())
+    if not rough:
+        assert volumes(bodies) == pytest.approx({
+            "bottom": 6 * 6 * 30 - 3 * 2 * 6 - 2 * 4 * 2 * 1.5,
+            "top": 4 * 6 * 30 - 4 * 3 * 2 - 2 * 1.5 * 4,
+            "post": 6 * 6 * 30 + 3 * 2 * 6 + 2 * 1.5 * 4})
+
+
+def test_cog_rejects_what_does_not_fit():
+    with pytest.raises(AssertionError, match="inside the cog"):
+        cut_cog(stack(), **{**TENONS, "bottom_tenon_height_relative_to_joint": inches(3)})
+    with pytest.raises(AssertionError, match="inside the cog"):
+        cut_cog(stack(), **TENONS, bottom_tenon_position=create_v2(0, inches(1)))
+    with pytest.raises(KumikiArrangementError, match="face-aligned|orthogonal"):
+        cut_cog(stack(lean=degrees(10)), **TENONS)
+    with pytest.raises(AssertionError, match="wood above"):
+        thin = replace(stack().cross_timber_2, size=create_v2(inches(4), inches(2)),
+                       transform=Transform(position=create_v3(0, -LENGTH / 2, inches(5)),
+                                           orientation=stack().cross_timber_2.transform.orientation))
+        cut_cog(replace(stack(), cross_timber_2=thin), **TENONS)
+
+
+@pytest.mark.parametrize("cutter", [
+    cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers,
+    cut_basic_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers], ids=["house", "cog"])
+def test_basic_sizes_come_from_the_timbers(cutter):
+    joint = cutter(stack())
+    assert_nothing_overlaps(solids(joint))
+    holders = holder_at(joint)
+    # Bottom tenon 3" along the bottom beam by 2" across; top tenon 4/3" by 1-1/2".
+    assert holders(1.49, 0.99, 2) == {"post"} and holders(1.51, 0, 2) == {"bottom"} and holders(0, 1.01, 2) == {"bottom"}
+    assert holders(0.66, 0.74, 9.9) == {"post"} and holders(0.67, 0, 9.9) == {"top"} and holders(0, 0.76, 9.9) == {"top"}
