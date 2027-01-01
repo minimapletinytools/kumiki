@@ -34,7 +34,7 @@ More common on round timbers than square ones.
 
 ### Example
 
-Canonical 4"×5" timbers.
+Round timbers as wide as the canonical 4"×5" timber's diagonal, which is their perfect timber within.
 
 ### View
 

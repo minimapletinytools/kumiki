@@ -31,7 +31,7 @@ from tools import joint_doc_patterns as catalog
 from tools import render_joint_docs as docs
 from tools.joint_sheets import japanese_name
 from tools.joint_style import render_view
-from tools.render_joint_docs import offset_scarf_example, offset_tenon_example
+from tools.render_joint_docs import offset_scarf_example, offset_tenon_example, round_kai_no_kuchi_example
 
 ROOT = Path(__file__).resolve().parents[1]
 RENDERS = ROOT / "docs/assets/joint-renders"
@@ -162,7 +162,7 @@ ENTRIES = [
       "cut_practice_four_sided_dovetail_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("mechigai-tsugi", basic.example_basic_plus_shaped_stub_mortise_and_tenon_splice_joint,
       "cut_plus_shaped_stub_mortise_and_tenon_splice_joint_on_coaxial_matched_timbers", "mortise-and-tenon", "variant", "splice"),
-    E("kai-no-kuchi-tsugi", basic.example_basic_x_shaped_dadoed_scarf_joint,
+    E("kai-no-kuchi-tsugi", round_kai_no_kuchi_example,
       "cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
     E("sumi-niho-kama-tsugi", basic.example_basic_diagonal_gooseneck_splice_joint,
       "cut_practice_diagonal_gooseneck_with_dadoes_splice_joint_on_coaxial_matched_timbers", "scarf", "variant", "splice"),
