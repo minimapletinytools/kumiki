@@ -9,6 +9,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 
 ## [Unreleased]
 
+### kumiki
+
+#### Added
+- Pattern `structural/gable_fascia/suitsuki_ogami`: gable fascia boards meeting at the peak with a mitred tongue and
+  groove, held by a keyed sliding dovetail batten across their back.
+
 ### kigumi
 
 #### Fixed
