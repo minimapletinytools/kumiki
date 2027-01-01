@@ -20,6 +20,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 #### Fixed
 - In the browser, a tab left open across a release opened blank views. It now checks for a newer release when it is
   used, and offers the reload at once.
+- In the browser, an agent's MCP setup stopped working after 24 hours with the tab still open. It now works for as long as the
+  tab stays connected, up to 30 days. An hour with no tab connected still ends it.
 
 ## [kumiki 0.9.23 / kigumi 0.9.25] - 2026-12-26
 

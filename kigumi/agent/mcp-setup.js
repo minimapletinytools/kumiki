@@ -38,7 +38,7 @@ function setupPrompt(url, token) {
             : "The URL is Kigumi's relay, a Cloudflare Worker that forwards calls to the Kigumi window I have open.",
         local
             ? "The token is a credential Kigumi generated for its MCP server; it only reaches Kigumi, and only from this computer."
-            : 'The token is a temporary credential for this connection. It expires within 24 hours and stops working when I turn off the MCP server.',
+            : 'The token is a temporary credential for this connection. It works while my Kigumi tab stays connected, for at most 30 days, and stops when I turn off the MCP server.',
         "Please don't commit it, write it into project files or repeat it in replies.",
         '',
         "Add the server the way your client normally adds an HTTP MCP server. If you'd rather not add it yourself, say so and I'll use the setup for my agent from the same panel.",
