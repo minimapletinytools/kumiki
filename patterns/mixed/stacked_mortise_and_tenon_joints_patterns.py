@@ -13,8 +13,8 @@ STACK = dict(
     housing_depth=kiwari.length(inches(2), minimum=inches(0.5), maximum=inches(4)),
     bottom_tenon_width=kiwari.length(inches(3), minimum=inches(2), maximum=inches(4)),
     bottom_tenon_height=kiwari.length(inches(2), minimum=inches(1.5), maximum=inches(2.5)),
-    top_tenon_width=kiwari.length(inches(2), minimum=inches(1), maximum=inches(2)),
-    top_tenon_height=kiwari.length(inches(1.5), minimum=inches(1), maximum=inches(1.5)),
+    top_tenon_width=kiwari.length(inches(1.5), minimum=inches(1), maximum=inches(1.5)),
+    top_tenon_height=kiwari.length(inches(2), minimum=inches(1), maximum=inches(2)),
     bottom_tenon_position=kiwari.point2(create_v2(0, 0)),
     top_tenon_position_relative_to_bottom=kiwari.point2(create_v2(0, 0)),
 )
@@ -26,8 +26,8 @@ def _tenons(k: Kiwari) -> dict:
     return dict(
         bottom_tenon_width_relative_to_timber1_in_joint=k.length("bottom_tenon_width"),
         bottom_tenon_height_relative_to_timber1_in_joint=k.length("bottom_tenon_height"),
-        top_tenon_width_relative_to_timber1_in_joint=k.length("top_tenon_width"),
-        top_tenon_height_relative_to_timber1_in_joint=k.length("top_tenon_height"),
+        top_tenon_width_relative_to_timber2_in_joint=k.length("top_tenon_width"),
+        top_tenon_height_relative_to_timber2_in_joint=k.length("top_tenon_height"),
         bottom_tenon_position=k.v2("bottom_tenon_position"),
         top_tenon_position_relative_to_bottom_tenon_position=k.v2("top_tenon_position_relative_to_bottom"),
     )

@@ -1358,14 +1358,15 @@ def cut_basic_multi_cross_lap_joint_on_plane_aligned_timbers(
 
 
 def _basic_stacked_tenon_sizes(arrangement: CrossCapJointTimberArrangement) -> Tuple[Numeric, Numeric, Numeric, Numeric]:
-    """Return (bottom width, bottom height, top height, top width) for the stacked mortise and tenon joints."""
+    """Return (bottom width, bottom height, top height, top width) for the stacked mortise and tenon joints, each
+    relative to its own timber."""
     post, bottom, top = arrangement.post_timber, arrangement.cross_timber_1, arrangement.cross_timber_2
     across_bottom = cross_product(post.get_length_direction_global(), bottom.get_length_direction_global())
     along_bottom = cross_product(across_bottom, post.get_length_direction_global())
     bottom_width = post.get_size_in_direction_3d(along_bottom) / 2
     bottom_height = min(post.get_size_in_direction_3d(across_bottom), bottom.get_size_in_direction_3d(across_bottom)) / 3
-    top_width = min(bottom_width * scalar(3, 4), top.get_size_in_direction_3d(along_bottom) / 3)
-    return bottom_width, bottom_height, bottom_height * scalar(3, 4), top_width
+    top_height = min(bottom_width * scalar(3, 4), top.get_size_in_direction_3d(along_bottom) / 3)
+    return bottom_width, bottom_height, top_height, bottom_height * scalar(3, 4)
 
 
 def cut_basic_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(

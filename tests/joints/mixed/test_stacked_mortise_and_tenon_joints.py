@@ -14,7 +14,7 @@ from kumiki.kigumi_at_home import RenderMode, _cut_timber_to_trimesh
 LENGTH = inches(30)
 TENONS = dict(
     bottom_tenon_width_relative_to_timber1_in_joint=inches(3), bottom_tenon_height_relative_to_timber1_in_joint=inches(2),
-    top_tenon_width_relative_to_timber1_in_joint=inches(2), top_tenon_height_relative_to_timber1_in_joint=inches(scalar(3, 2)))
+    top_tenon_height_relative_to_timber2_in_joint=inches(2), top_tenon_width_relative_to_timber2_in_joint=inches(scalar(3, 2)))
 CUBIC_INCH = float(inches(1)) ** 3
 cut = cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers
 
@@ -150,16 +150,18 @@ def test_rejects_timbers_that_do_not_stack():
     with pytest.raises(KumikiArrangementError, match="plane-aligned"):
         cut(replace(good, post_timber=twisted), **TENONS)
     with pytest.raises(AssertionError, match="within the bottom tenon"):
-        cut(good, **{**TENONS, "top_tenon_width_relative_to_timber1_in_joint": inches(4)})
+        cut(good, **{**TENONS, "top_tenon_height_relative_to_timber2_in_joint": inches(4)})
 
 
 @pytest.mark.parametrize("cutter", [cut, cut_cog], ids=["house", "cog"])
-def test_top_tenon_is_as_wide_as_the_bottom_one_is_high_by_default(cutter):
-    sizes = {name: size for name, size in TENONS.items() if name != "top_tenon_width_relative_to_timber1_in_joint"}
+def test_top_tenon_carries_the_bottom_ones_height_straight_up_by_default(cutter):
+    sizes = {name: size for name, size in TENONS.items() if name != "top_tenon_width_relative_to_timber2_in_joint"}
     holders = holder_at(cutter(stack(), **sizes))
-    # The bottom tenon is 2" across the bottom beam, so the top one is 2" along it, and 1-1/2" across as given.
-    assert holders(0.99, 0.74, 8) == {"post"} and holders(1.01, 0, 8) == {"top"} and holders(0, 0.76, 8) == {"top"}
-    del sizes["top_tenon_height_relative_to_timber1_in_joint"]
+    # The tenon stays 2" across the bottom beam all the way up, and narrows from 3" to 2" along it.
+    for z, beam in ((2, "bottom"), (8, "top")):
+        assert holders(0, 0.99, z) == {"post"} and holders(0, 1.01, z) == {beam}
+    assert holders(0.99, 0, 8) == {"post"} and holders(1.01, 0, 8) == {"top"}
+    del sizes["top_tenon_height_relative_to_timber2_in_joint"]
     with pytest.raises(TypeError, match="top_tenon_height"):
         cutter(stack(), **sizes)
 
