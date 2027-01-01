@@ -6926,7 +6926,7 @@
         ]
       },
       "relative_path": "mixed/stacked_mortise_and_tenon_joints_patterns.py",
-      "sha256": "a7c6c887b3556218a0bcbd7f53a5818fb92f512baa05f09b8fbaba9379c41942",
+      "sha256": "2a4c9aabe370634909b691cc71d4960e3a6a5aec26058f9ef9b34b287b8bd47c",
       "title": {
         "en": "Stacked mortise and tenon joints",
         "ja": "\u4e8c\u91cd\u6798"
@@ -10709,7 +10709,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2027-01-01T21:41:48.232719+00:00",
+  "generated_at": "2027-01-01T21:46:33.784500+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

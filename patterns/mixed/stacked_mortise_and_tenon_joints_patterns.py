@@ -24,10 +24,10 @@ COG_LAP = kiwari(mouth_width=kiwari.length(inches(3.5), minimum=inches(3), maxim
 
 def _tenons(k: Kiwari) -> dict:
     return dict(
-        bottom_tenon_width_relative_to_joint=k.length("bottom_tenon_width"),
-        bottom_tenon_height_relative_to_joint=k.length("bottom_tenon_height"),
-        top_tenon_width_relative_to_joint=k.length("top_tenon_width"),
-        top_tenon_height_relative_to_joint=k.length("top_tenon_height"),
+        bottom_tenon_width_relative_to_timber1_in_joint=k.length("bottom_tenon_width"),
+        bottom_tenon_height_relative_to_timber1_in_joint=k.length("bottom_tenon_height"),
+        top_tenon_width_relative_to_timber1_in_joint=k.length("top_tenon_width"),
+        top_tenon_height_relative_to_timber1_in_joint=k.length("top_tenon_height"),
         bottom_tenon_position=k.v2("bottom_tenon_position"),
         top_tenon_position_relative_to_bottom_tenon_position=k.v2("top_tenon_position_relative_to_bottom"),
     )

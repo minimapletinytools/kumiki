@@ -72,12 +72,12 @@ def _lay_out_stepped_tenon(
     arrangement: CrossCapJointTimberArrangement,
     bottom_width: Numeric,
     bottom_height: Numeric,
+    top_height: Numeric,
     top_width: Optional[Numeric],
-    top_height: Optional[Numeric],
     bottom_position: V2,
     top_position_relative_to_bottom: V2,
 ) -> _SteppedTenon:
-    """Return the two tenons, filling in the top one's sizes from the bottom one's. Raise AssertionError if
+    """Return the two tenons, with the top one as wide as the bottom one is high when `top_width` is None. Raise AssertionError if
     the top tenon's cross section reaches outside the bottom one's."""
     height_index = _tenon_height_index(ButtJointTimberArrangement(
         arrangement.post_timber, arrangement.cross_timber_1, arrangement.post_timber_end))
@@ -86,7 +86,7 @@ def _lay_out_stepped_tenon(
         return create_v2(width, height) if height_index == 1 else create_v2(height, width)
 
     bottom_size = local(bottom_width, bottom_height)
-    top_size = local(bottom_width if top_width is None else top_width, bottom_height if top_height is None else top_height)
+    top_size = local(bottom_height if top_width is None else top_width, top_height)
     for axis, name in ((0, "x"), (1, "y")):
         reach = Abs(top_position_relative_to_bottom[axis]) + top_size[axis] / 2
         assert safe_compare(reach - bottom_size[axis] / 2, 0, Comparison.LE), (
@@ -166,10 +166,10 @@ def _cut_stack(
 
 def cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers(
     arrangement: CrossCapJointTimberArrangement,
-    bottom_tenon_width_relative_to_joint: Numeric,
-    bottom_tenon_height_relative_to_joint: Numeric,
-    top_tenon_width_relative_to_joint: Optional[Numeric] = None,
-    top_tenon_height_relative_to_joint: Optional[Numeric] = None,
+    bottom_tenon_width_relative_to_timber1_in_joint: Numeric,
+    bottom_tenon_height_relative_to_timber1_in_joint: Numeric,
+    top_tenon_height_relative_to_timber1_in_joint: Numeric,
+    top_tenon_width_relative_to_timber1_in_joint: Optional[Numeric] = None,
     top_tenon_length: Optional[Numeric] = None,
     top_mortise_depth: Optional[Numeric] = None,
     bottom_tenon_position: V2 = create_v2(0, 0),
@@ -186,22 +186,21 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned
 
     "Bottom" is the timber nearer the post, whichever way the post points.
 
-    Both tenons' widths are measured along the length of the bottom timber (cross_timber_1), and their
-    heights across it, along the length of the top timber (cross_timber_2). On a leaning post they are
-    measured square to the post: the width parallel to the plane of the post and the bottom timber, and the
-    height perpendicular to that plane.
+    "timber1" in the size names is the bottom timber, cross_timber_1, for both tenons. Widths are measured
+    along its length, and heights across it, along the length of the top timber (cross_timber_2). On a
+    leaning post they are measured square to the post: the width parallel to the plane of the post and the
+    bottom timber, and the height perpendicular to that plane.
 
     Args:
         arrangement: The post gets the tenons, cross_timber_1 is the bottom timber, and cross_timber_2
             the top timber. Must satisfy arrangement.check_plane_aligned().
-        bottom_tenon_width_relative_to_joint: Size along the bottom timber's length of the tenon in the
+        bottom_tenon_width_relative_to_timber1_in_joint: Size along the bottom timber's length of the tenon in the
             bottom timber.
-        bottom_tenon_height_relative_to_joint: Size across the bottom timber of the tenon in the bottom
+        bottom_tenon_height_relative_to_timber1_in_joint: Size across the bottom timber of the tenon in the bottom
             timber.
-        top_tenon_width_relative_to_joint: Size along the bottom timber's length of the tenon in the top
-            timber. None uses bottom_tenon_width_relative_to_joint.
-        top_tenon_height_relative_to_joint: Size across the bottom timber of the tenon in the top timber.
-            None uses bottom_tenon_height_relative_to_joint.
+        top_tenon_height_relative_to_timber1_in_joint: Size across the bottom timber of the tenon in the top timber.
+        top_tenon_width_relative_to_timber1_in_joint: Size along the bottom timber's length of the tenon in the top
+            timber. None uses bottom_tenon_height_relative_to_timber1_in_joint.
         top_tenon_length: Length of the tenon in the top timber, from the step to the tip, along the
             post. None ends it at the far face of the top timber.
         top_mortise_depth: Depth of the top timber's mortise along the post, from the step. None cuts it
@@ -223,8 +222,8 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned
     arrangement_check(arrangement.check_timbers_intersect(), arrangement)
     stack = _locate_stack(arrangement)
     tenon = _lay_out_stepped_tenon(
-        arrangement, bottom_tenon_width_relative_to_joint, bottom_tenon_height_relative_to_joint,
-        top_tenon_width_relative_to_joint, top_tenon_height_relative_to_joint,
+        arrangement, bottom_tenon_width_relative_to_timber1_in_joint, bottom_tenon_height_relative_to_timber1_in_joint,
+        top_tenon_height_relative_to_timber1_in_joint, top_tenon_width_relative_to_timber1_in_joint,
         bottom_tenon_position, top_tenon_position_relative_to_bottom_tenon_position)
     lap_joint = cut_plain_cross_lap_house_joint(CrossJointTimberArrangement(
         arrangement.cross_timber_1, arrangement.cross_timber_2, front_face_on_timber1=stack.bottom_exit_face))
@@ -235,10 +234,10 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned
 def cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_timbers(
     arrangement: CrossCapJointTimberArrangement,
     top_timber_mouth_width: Numeric,
-    bottom_tenon_width_relative_to_joint: Numeric,
-    bottom_tenon_height_relative_to_joint: Numeric,
-    top_tenon_width_relative_to_joint: Optional[Numeric] = None,
-    top_tenon_height_relative_to_joint: Optional[Numeric] = None,
+    bottom_tenon_width_relative_to_timber1_in_joint: Numeric,
+    bottom_tenon_height_relative_to_timber1_in_joint: Numeric,
+    top_tenon_height_relative_to_timber1_in_joint: Numeric,
+    top_tenon_width_relative_to_timber1_in_joint: Optional[Numeric] = None,
     top_tenon_length: Optional[Numeric] = None,
     top_mortise_depth: Optional[Numeric] = None,
     bottom_tenon_position: V2 = create_v2(0, 0),
@@ -258,8 +257,8 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_ti
 
     "Bottom" is the timber nearer the post, whichever way the post points.
 
-    Both tenons' widths are measured along the length of the bottom timber (cross_timber_1), and their
-    heights across it, along the length of the top timber (cross_timber_2).
+    "timber1" in the size names is the bottom timber, cross_timber_1, for both tenons. Widths are measured
+    along its length, and heights across it, along the length of the top timber (cross_timber_2).
 
     Args:
         arrangement: The post gets the tenons, cross_timber_1 is the bottom timber, which gets the cog, and
@@ -267,14 +266,13 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_ti
             to each other.
         top_timber_mouth_width: Width of the mouth along the top timber's length, which is the width of the
             cog across the bottom timber. Centered on the bottom timber's centerline.
-        bottom_tenon_width_relative_to_joint: Size along the bottom timber's length of the tenon in the
+        bottom_tenon_width_relative_to_timber1_in_joint: Size along the bottom timber's length of the tenon in the
             bottom timber.
-        bottom_tenon_height_relative_to_joint: Size across the bottom timber of the tenon in the bottom
+        bottom_tenon_height_relative_to_timber1_in_joint: Size across the bottom timber of the tenon in the bottom
             timber. It must fit inside the cog.
-        top_tenon_width_relative_to_joint: Size along the bottom timber's length of the tenon in the top
-            timber. None uses bottom_tenon_width_relative_to_joint.
-        top_tenon_height_relative_to_joint: Size across the bottom timber of the tenon in the top timber.
-            None uses bottom_tenon_height_relative_to_joint.
+        top_tenon_height_relative_to_timber1_in_joint: Size across the bottom timber of the tenon in the top timber.
+        top_tenon_width_relative_to_timber1_in_joint: Size along the bottom timber's length of the tenon in the top
+            timber. None uses bottom_tenon_height_relative_to_timber1_in_joint.
         top_tenon_length: Length of the tenon in the top timber, from the step to the tip, along the
             post. None ends it at the far face of the top timber.
         top_mortise_depth: Depth of the top timber's mortise along the post, from the step. None cuts it
@@ -301,8 +299,8 @@ def cut_practice_stacked_mortise_and_tenon_joint_with_cog_lap_on_face_aligned_ti
         "The mouth must leave wood above it: cross_timber_2 must reach past cross_timber_1 along the post"
     )
     tenon = _lay_out_stepped_tenon(
-        arrangement, bottom_tenon_width_relative_to_joint, bottom_tenon_height_relative_to_joint,
-        top_tenon_width_relative_to_joint, top_tenon_height_relative_to_joint,
+        arrangement, bottom_tenon_width_relative_to_timber1_in_joint, bottom_tenon_height_relative_to_timber1_in_joint,
+        top_tenon_height_relative_to_timber1_in_joint, top_tenon_width_relative_to_timber1_in_joint,
         bottom_tenon_position, top_tenon_position_relative_to_bottom_tenon_position)
 
     post, bottom = arrangement.post_timber, arrangement.cross_timber_1

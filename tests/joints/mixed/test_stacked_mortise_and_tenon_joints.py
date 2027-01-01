@@ -13,8 +13,8 @@ from kumiki.kigumi_at_home import RenderMode, _cut_timber_to_trimesh
 
 LENGTH = inches(30)
 TENONS = dict(
-    bottom_tenon_width_relative_to_joint=inches(3), bottom_tenon_height_relative_to_joint=inches(2),
-    top_tenon_width_relative_to_joint=inches(2), top_tenon_height_relative_to_joint=inches(scalar(3, 2)))
+    bottom_tenon_width_relative_to_timber1_in_joint=inches(3), bottom_tenon_height_relative_to_timber1_in_joint=inches(2),
+    top_tenon_width_relative_to_timber1_in_joint=inches(2), top_tenon_height_relative_to_timber1_in_joint=inches(scalar(3, 2)))
 CUBIC_INCH = float(inches(1)) ** 3
 cut = cut_practice_stacked_mortise_and_tenon_joint_with_house_lap_on_plane_aligned_timbers
 
@@ -150,17 +150,18 @@ def test_rejects_timbers_that_do_not_stack():
     with pytest.raises(KumikiArrangementError, match="plane-aligned"):
         cut(replace(good, post_timber=twisted), **TENONS)
     with pytest.raises(AssertionError, match="within the bottom tenon"):
-        cut(good, **{**TENONS, "top_tenon_width_relative_to_joint": inches(4)})
+        cut(good, **{**TENONS, "top_tenon_width_relative_to_timber1_in_joint": inches(4)})
 
 
 @pytest.mark.parametrize("cutter", [cut, cut_cog], ids=["house", "cog"])
-def test_top_tenon_takes_missing_sizes_from_the_bottom_one(cutter):
-    bottom_only = {name: size for name, size in TENONS.items() if name.startswith("bottom")}
-    same = volumes(solids(cutter(stack(), **bottom_only)))
-    assert same["post"] == pytest.approx(6 * 6 * 30 + 3 * 2 * 10)
-    narrowed = volumes(solids(cutter(stack(), **bottom_only, top_tenon_width_relative_to_joint=inches(2))))
-    above_step = 6 if cutter is cut else 4
-    assert same["post"] - narrowed["post"] == pytest.approx(1 * 2 * above_step)
+def test_top_tenon_is_as_wide_as_the_bottom_one_is_high_by_default(cutter):
+    sizes = {name: size for name, size in TENONS.items() if name != "top_tenon_width_relative_to_timber1_in_joint"}
+    holders = holder_at(cutter(stack(), **sizes))
+    # The bottom tenon is 2" across the bottom beam, so the top one is 2" along it, and 1-1/2" across as given.
+    assert holders(0.99, 0.74, 8) == {"post"} and holders(1.01, 0, 8) == {"top"} and holders(0, 0.76, 8) == {"top"}
+    del sizes["top_tenon_height_relative_to_timber1_in_joint"]
+    with pytest.raises(TypeError, match="top_tenon_height"):
+        cutter(stack(), **sizes)
 
 
 @pytest.mark.parametrize("cutter, mouth", [(cut, {}), (cut_cog, dict(top_timber_mouth_width=inches(4)))], ids=["house", "cog"])
@@ -220,7 +221,7 @@ def test_cogged_timbers_fit_without_overlapping(end, rough):
 
 def test_cog_rejects_what_does_not_fit():
     with pytest.raises(AssertionError, match="inside the cog"):
-        cut_cog(stack(), **{**TENONS, "bottom_tenon_height_relative_to_joint": inches(3)})
+        cut_cog(stack(), **{**TENONS, "bottom_tenon_height_relative_to_timber1_in_joint": inches(3)})
     with pytest.raises(AssertionError, match="inside the cog"):
         cut_cog(stack(), **TENONS, bottom_tenon_position=create_v2(0, inches(1)))
     with pytest.raises(KumikiArrangementError, match="face-aligned|orthogonal"):
