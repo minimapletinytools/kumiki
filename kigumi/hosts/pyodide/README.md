@@ -155,7 +155,7 @@ the built-in agent has these tools on both hosts.
 Each tab gets its own relay session, kept in `sessionStorage`: reloading the page reconnects
 to the same URL and token. Calls fail with HTTP 503 until the page is back, and the open
 project has to be opened again. A duplicated tab gets a session of its own.
-Sessions end after 24 hours, or an hour with no tab connected; Kigumi then makes a new one, and says to copy the new
+Sessions last while their tab stays connected, for at most 30 days, and end after an hour with no tab connected; Kigumi then makes a new one, and says to copy the new
 setup. Turning MCP off revokes the session, so turning it on again also needs the new setup. Turning MCP off immediately closes the connection and aborts connection setup.
 Failed credential revocations are kept locally and retried, including after sign-out.
 The browser serializes remote operations and validates their arguments. Calls lost
