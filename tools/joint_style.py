@@ -10,7 +10,9 @@ from xml.etree import ElementTree as ET
 
 import numpy as np
 
+from kumiki.csg.cutcsg import Difference
 from kumiki.drawings import svg as S
+from kumiki.rule import as_ndarray, create_v3
 
 
 @dataclass(frozen=True)
@@ -82,8 +84,19 @@ def _faces(members, view, see_through=()):
     for key in keys:
         solid = members[key]
         local = solid.triangles
-        # Stock faces lie on the member's bounding box; everything inside it was cut.
+        # Stock faces lie on the member's bounding box, or on the surface of the shape its cuts were taken from.
         low, high = local.reshape(-1, 3).min(axis=0), local.reshape(-1, 3).max(axis=0)
+        stock = solid.root.base if isinstance(solid.root, Difference) else solid.root
+        local_normals = np.cross(local[:, 1] - local[:, 0], local[:, 2] - local[:, 0])
+
+        def on_stock(i):
+            """Return whether triangle `i` lies on the stock's surface and faces the way it does."""
+            corners = [create_v3(*corner) for corner in local[i]]
+            if not all(stock.is_point_on_boundary(corner, eps=1e-6) for corner in corners):
+                return False
+            outward = stock.get_outward_normal(corners[0], eps=1e-6)
+            return outward is not None and float(as_ndarray(outward) @ local_normals[i]) > 0.9 * np.linalg.norm(local_normals[i])
+
         projected = projected_members[key]
         normals = -np.cross(projected[:, 1] - projected[:, 0], projected[:, 2] - projected[:, 0])
         lengths = np.linalg.norm(normals, axis=1)
@@ -100,7 +113,7 @@ def _faces(members, view, see_through=()):
             normal = normals[i] / lengths[i] * np.sign(normals[i][2])
             on_box = any(np.allclose(local[i][:, axis], bound[axis], atol=1e-6)
                          for axis in range(3) for bound in (low, high))
-            faces.append((" ".join(parts), max(0.0, float(normal @ _LIGHT)), not on_box))
+            faces.append((" ".join(parts), max(0.0, float(normal @ _LIGHT)), not (on_box or on_stock(i))))
         yield key, faces
 
 

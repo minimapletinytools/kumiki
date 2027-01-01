@@ -49,6 +49,24 @@ def test_notch_trims_original_rim_at_the_cut_plane():
     assert all(rim.arc.point((rim.start + rim.stop) / 2)[1] < .5 for rim in opening)
 
 
+def test_rim_stops_where_a_cut_face_lies_under_material_the_cut_left_standing():
+    """A step cut into a round: the lower cut face shows a rim only where the step's tread is open."""
+    post = Cylinder(axis_direction=create_v3(0, 0, 1), radius=1, start_distance=0, end_distance=10)
+    # Everything past x = 0 above z = 5, less a riser left standing from x = 0.5 out, up to z = 6.
+    cut = Difference(_box(width=2, bottom=5, top=10, x=1), [_box(width=1.5, bottom=5, top=6, x=1.25)])
+    solid = DrawingSolid(Difference(post, [cut]), Transform.identity())
+
+    def spans_at(z):
+        rims = [rim for rim in solid.rims if abs(rim.arc.center[2] - z) < 1e-7]
+        return rims, sum(abs(rim.stop - rim.start) for rim in rims)
+
+    tread, tread_span = spans_at(5)
+    assert tread_span == pytest.approx(math.pi / 3)
+    assert all(0 < rim.arc.point((rim.start + rim.stop) / 2)[0] < .5 for rim in tread)
+    _, riser_top_span = spans_at(6)
+    assert riser_top_span == pytest.approx(2 * math.pi / 3)
+
+
 def test_one_bore_removes_the_overlapping_part_of_another_bores_rim():
     bores = [Cylinder(axis_direction=create_v3(0, 0, 1), position=create_v3(x, 0, 0),
                       radius=1, start_distance=.4, end_distance=2) for x in (0, 1)]

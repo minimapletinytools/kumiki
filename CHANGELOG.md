@@ -15,6 +15,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 - Pattern `structural/gable_fascia/suitsuki_ogami`: gable fascia boards meeting at the peak with a mitred tongue and
   groove, held by a keyed sliding dovetail batten across their back.
 
+#### Fixed
+- Drawings of round timbers and other curved surfaces drew an arc wherever a cut's flat face met the curve, even where
+  that face lay under material the cut left standing, so a line ran across smooth surface. An arc, or a cut's straight
+  line along a barrel, is now drawn only where the surface creases.
+
 ### kigumi
 
 #### Fixed
