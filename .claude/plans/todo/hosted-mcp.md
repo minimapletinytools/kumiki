@@ -1,7 +1,7 @@
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # One hosted MCP address for Kigumi in the browser
 
-Status: in progress. Steps 1 to 3 and part of 4 are in pull requests (kigumi-backend #13 and its kumiki counterpart). A follow-up from listing Kigumi in MCP registries (`promotion` skill).
+Status: in progress. Steps 1 to 3 are live at `https://mcp.kumiki.build/mcp` since Kigumi 0.9.26, and step 4 is done once its agent panel PR is released. A follow-up from listing Kigumi in MCP registries (`promotion` skill).
 
 ## Why
 
@@ -55,8 +55,7 @@ which the MCP spec requires) and #2850 (no Client ID Metadata Documents).
 2. `kigumi-backend`: find an account's connected tabs through its session registry, and pass calls on.
 3. Kigumi: a `title` on every tool, and a tool list the backend can serve with no tab open.
 4. Kigumi in the browser: turning MCP on or off reaches tabs already open; report the tab last used.
-   Still to do: offer the shared address in the agent panel, and show connected agents with a way to
-   disconnect one (`GET` and `DELETE /mcp-agents`).
+   The agent panel offers the shared address, and lists connected agents with a way to disconnect one.
 5. Reword the MCP instructions: Claude's directory rejects tools that send the agent elsewhere for
    instructions.
 6. Privacy policy: what passes through the relay, including the open project's name.

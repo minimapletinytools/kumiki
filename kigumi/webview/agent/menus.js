@@ -155,31 +155,62 @@ export class Menus {
         if (!state.running) {
             return this.mcpDetails.replaceChildren(el('div', 'settings-hint-block', state.error || t('agent.mcp.starting')));
         }
+        if (state.shared) return this.mcpDetails.replaceChildren(...this.sharedMcp(state));
         const clients = state.clients || [];
         const count = clients.length === 0 ? t('agent.mcp.agents.none')
             : clients.length === 1 ? t('agent.mcp.agents.one') : t('agent.mcp.agents.many', { count: clients.length });
-        // What to do with what was just copied, under the buttons until another is copied.
+        const agents = el('div', 'settings-hint-block', count);
+        agents.title = clients.map((client) => client.name || client.id || '').join(', ');
+        const serving = el('div', 'settings-hint-block mcp-url', t('agent.mcp.serving'));
+        serving.title = state.url;
+        this.mcpDetails.replaceChildren(serving, ...this.mcpSetups(state.setups), agents);
+    }
+
+    /** Return the buttons that copy each of `setups`, and the note on what to do with the one just copied. */
+    mcpSetups(setups = [], { strings = 'agent.mcp.next', ...options } = {}) {
         const next = el('div', 'settings-hint-block mcp-next');
         next.hidden = true;
-        const copy = (clientId) => {
-            this.post({ type: 'agent:copyMcpSetup', client: clientId });
-            next.textContent = t(`agent.mcp.next.${clientId}`);
+        const copy = (client) => {
+            this.post({ type: 'agent:copyMcpSetup', client, ...options });
+            next.textContent = t(`${strings}.${client}`);
             next.hidden = false;
         };
         const all = Object.assign(el('button', 'mcp-setup-all', t('agent.mcp.copyAll')), { type: 'button' });
         all.addEventListener('click', () => copy('all'));
-        const setups = el('div', 'mcp-setups');
-        setups.append(...(state.setups || []).map((setup) => {
+        const each = el('div', 'mcp-setups');
+        each.append(...setups.map((setup) => {
             const button = Object.assign(el('button', 'mcp-setup', setup.label), { type: 'button' });
             button.dataset.client = setup.id;
             button.addEventListener('click', () => copy(setup.id));
             return button;
         }));
-        const agents = el('div', 'settings-hint-block', count);
-        agents.title = clients.map((client) => client.name || client.id || '').join(', ');
-        const serving = el('div', 'settings-hint-block mcp-url', t('agent.mcp.serving'));
-        serving.title = state.url;
-        this.mcpDetails.replaceChildren(serving, all, el('div', 'settings-hint-block', t('agent.mcp.copyFor')), setups, next, agents);
+        return [all, el('div', 'settings-hint-block', t('agent.mcp.copyFor')), each, next];
+    }
+
+    /** Return the setup for the address all the account's tabs share, its agents, and this tab's own address, folded. */
+    sharedMcp({ shared, setups }) {
+        const signInSetups = setups.map((setup) => (setup.id === 'url' ? { ...setup, label: 'URL' } : setup));
+        const agents = el('div', 'mcp-agents');
+        agents.append(...shared.agents.map(({ id, name }) => {
+            const row = el('div', 'mcp-agent');
+            const button = Object.assign(el('button', 'mcp-setup', t('agent.mcp.disconnect')), { type: 'button' });
+            button.setAttribute('aria-label', t('agent.mcp.disconnectNamed', { name }));
+            button.addEventListener('click', () => {
+                button.disabled = true;
+                this.post({ type: 'agent:disconnectMcpAgent', id });
+            });
+            row.append(el('span', 'mcp-agent-name', name), button);
+            return row;
+        }));
+        if (!shared.agents.length) agents.append(el('div', 'settings-hint-block', t('agent.mcp.allowed.none')));
+        const own = el('details', 'mcp-own');
+        own.open = this.ownAddressOpen === true;
+        own.addEventListener('toggle', () => { this.ownAddressOpen = own.open; });
+        own.append(el('summary', null, t('agent.mcp.own')), el('div', 'settings-hint-block', t('agent.mcp.own.note')),
+            ...this.mcpSetups(setups, { ownAddress: true }));
+        return [el('div', 'settings-hint-block', t('agent.mcp.shared.note')), el('code', 'mcp-url', shared.url),
+            ...this.mcpSetups(signInSetups, { strings: 'agent.mcp.sharedNext' }),
+            el('div', 'settings-subheading', t('agent.mcp.allowed')), agents, own];
     }
 
 }

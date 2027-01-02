@@ -111,15 +111,25 @@ describe('keeping the session across reloads', () => {
     const settle = () => new Promise(resolve => setImmediate(resolve));
     /** One browser tab and its relay backend; `load()` starts the page's relay again, as a reload does. */
     function tab({ kept = {}, claimSession } = {}) {
-        const page = { user: 'alice', enabled: true, kept, created: 0, revoked: [], sockets: [], gone: new Set(), setStatus: jest.fn(), ticketStatus: null };
+        const page = { user: 'alice', enabled: true, kept, created: 0, revoked: [], sockets: [], gone: new Set(), setStatus: jest.fn(), copyText: jest.fn(), ticketStatus: null,
+            shared: { url: null, agents: [] }, disconnected: [], disconnectStatus: null };
         class Socket {
             constructor(url) { this.url = url; this.readyState = 1; page.sockets.push(this); }
+            send() {}
             close() { this.readyState = 3; }
         }
         const respond = (status, value) => ({ ok: status === 200, status, json: async () => value });
         page.load = () => createMcpRelay({
             settings: { get: () => page.enabled },
-            account: () => ({ userId: () => page.user, fetchWithToken: async url => {
+            account: () => ({ userId: () => page.user, fetchWithToken: async (url, init) => {
+                if (url.endsWith('/mcp-agents')) return respond(200, page.shared);
+                if (init.method === 'DELETE') {
+                    if (page.disconnectStatus) return respond(page.disconnectStatus);
+                    const id = url.split('/').at(-1);
+                    page.disconnected.push(id);
+                    page.shared = { ...page.shared, agents: page.shared.agents.filter(agent => encodeURIComponent(agent.id) !== id) };
+                    return respond(200, { ok: true });
+                }
                 if (url.endsWith('/mcp-sessions')) {
                     const id = `s${++page.created}`;
                     return respond(200, { id, token: `t-${id}`, revokeToken: `r-${id}`, url: `https://relay.test/mcp/${id}` });
@@ -129,7 +139,7 @@ describe('keeping the session across reloads', () => {
             } }),
             fetch: async url => { page.revoked.push(url.split('/').at(-2)); return { ok: true }; },
             tabStorage: { getItem: key => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: key => { delete kept[key]; } },
-            backendUrl: 'https://relay.test', tools: () => [], copyText() {}, setStatus: page.setStatus, WebSocketClass: Socket,
+            backendUrl: 'https://relay.test', tools: () => [], copyText: page.copyText, setStatus: page.setStatus, WebSocketClass: Socket,
             ...(claimSession ? { claimSession } : {}),
         });
         return page;
@@ -156,7 +166,67 @@ describe('keeping the session across reloads', () => {
         const reloaded = page.load();
         await reloaded.sync();
         expect(reloaded.controls.state().url).toBe('https://relay.test/mcp/s2');
-        expect(page.setStatus).toHaveBeenCalledWith('warning', expect.stringContaining('expired'));
+        expect(page.setStatus).toHaveBeenCalledWith('warning', expect.stringContaining('new MCP address'));
+    });
+
+    test('the shared address is copied without a token, and the tab\'s own when asked for', async () => {
+        const page = tab();
+        page.shared = { url: 'https://mcp.test/mcp', agents: [{ id: 'g1', name: 'Claude Code', allowed: 1 }] };
+        const relay = page.load();
+        await relay.sync();
+        page.sockets[0].onopen();
+        expect(relay.controls.state().shared).toEqual({ url: 'https://mcp.test/mcp', agents: [{ id: 'g1', name: 'Claude Code' }] });
+        relay.controls.copySetup('claude-code');
+        expect(page.copyText).toHaveBeenLastCalledWith('claude mcp add --transport http kigumi https://mcp.test/mcp');
+        relay.controls.copySetup('claude-code', { ownAddress: true });
+        expect(page.copyText).toHaveBeenLastCalledWith(expect.stringContaining('https://relay.test/mcp/s1 --header "Authorization: Bearer t-s1"'));
+        page.enabled = false;
+        await relay.sync();
+        expect(relay.controls.state().shared).toBeNull();
+    });
+
+    test('a backend with no shared address leaves the tab its own', async () => {
+        const page = tab();
+        const relay = page.load();
+        await relay.sync();
+        expect(relay.controls.state().shared).toBeNull();
+        relay.controls.copySetup('claude-code');
+        expect(page.copyText).toHaveBeenLastCalledWith(expect.stringContaining('Bearer t-s1'));
+    });
+
+    test('the agents are read again on coming back to the tab, and after disconnecting one', async () => {
+        const page = tab();
+        page.shared = { url: 'https://mcp.test/mcp', agents: [] };
+        const relay = page.load();
+        await relay.sync();
+        const changes = jest.fn();
+        relay.controls.onChange(changes);
+        page.shared = { ...page.shared, agents: [{ id: 'g/1', name: 'Codex' }] };
+        relay.setTab({ focused: true });
+        await settle();
+        expect(changes).toHaveBeenLastCalledWith(expect.objectContaining({ shared: expect.objectContaining({ agents: [{ id: 'g/1', name: 'Codex' }] }) }));
+        changes.mockClear();
+        relay.setTab({ focused: false });
+        relay.setTab({ focused: true });
+        await settle();
+        expect(changes).not.toHaveBeenCalled();
+        await relay.controls.disconnectAgent('g/1');
+        expect(page.disconnected).toEqual(['g%2F1']);
+        expect(relay.controls.state().shared.agents).toEqual([]);
+    });
+
+    test('a failed disconnect says so and keeps the agent listed', async () => {
+        const page = tab();
+        page.shared = { url: 'https://mcp.test/mcp', agents: [{ id: 'g1', name: 'Codex' }] };
+        const relay = page.load();
+        await relay.sync();
+        page.disconnectStatus = 503;
+        const changes = jest.fn();
+        relay.controls.onChange(changes);
+        await relay.controls.disconnectAgent('g1');
+        expect(page.setStatus).toHaveBeenCalledWith('warning', expect.stringContaining('still connected'));
+        expect(changes).toHaveBeenCalled();
+        expect(relay.controls.state().shared.agents).toHaveLength(1);
     });
 
     test('a duplicated tab gets its own session and leaves the original alone', async () => {

@@ -112,6 +112,24 @@ app.whenReady().then(async () => {
             return { open: open(), noteShown: !document.querySelector('.mcp-next').hidden };
         })()`);
 
+        // The address all the account's tabs share, with an agent on it and the tab's own address folded.
+        const shared = { url: 'https://mcp.test/mcp', agents: [{ id: 'g1', name: '<b>Claude Code</b>' }] };
+        await send({ ...MCP, state: { ...MCP.state, shared } });
+        await run(`document.querySelector('.mcp-own').open = true`);
+        from = await count();
+        await run(`document.querySelector('#mcp-details > .mcp-setup-all').click()`);
+        result.copyShared = await posted('agent:copyMcpSetup', from);
+        from = await count();
+        await run(`document.querySelector('.mcp-own .mcp-setup[data-client="claude-code"]').click()`);
+        result.copyOwn = await posted('agent:copyMcpSetup', from);
+        from = await count();
+        await run(`document.querySelector('.mcp-agent button').click()`);
+        result.disconnect = await posted('agent:disconnectMcpAgent', from);
+        await send({ ...MCP, state: { ...MCP.state, shared: { ...shared, agents: [] } } });
+        result.sharedShown = await run(`({ url: document.querySelector('.mcp-url').textContent,
+            agents: document.querySelectorAll('.mcp-agent').length, ownStillOpen: document.querySelector('.mcp-own').open })`);
+        await send(MCP);
+
         from = await count();
         await run(`(() => { window.confirm = () => true; document.getElementById('clear-conversations').click(); })()`);
         result.clearConversations = await posted('agent:clearConversations', from);

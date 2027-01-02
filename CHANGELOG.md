@@ -25,6 +25,13 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   that face lay under material the cut left standing, so a line ran across smooth surface. An arc, or a cut's straight
   line along a barrel, is now drawn only where the surface creases.
 
+### kigumi
+
+#### Added
+- In the browser, agents can connect at one address, `https://mcp.kumiki.build/mcp`, by signing in to Kigumi. Set up an
+  agent once and it reaches whichever tab you used last. The agent panel copies the setup, lists connected agents and can
+  disconnect them. Each tab's own address is still there, for agents that can't sign in.
+
 ## [kigumi 0.9.26] - 2027-01-01
 
 ### kigumi

@@ -606,6 +606,32 @@ textarea::placeholder {
 .mcp-setup-all:hover {
     opacity: 0.9;
 }
+.mcp-setup:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+.mcp-agents {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.mcp-agent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.mcp-agent-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.mcp-own {
+    margin-top: 6px;
+}
+.mcp-own summary {
+    color: var(--ka-muted);
+    cursor: pointer;
+}
 /* What to do with what was just copied. */
 .mcp-next {
     color: var(--ka-fg);

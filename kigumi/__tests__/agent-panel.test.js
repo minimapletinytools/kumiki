@@ -87,6 +87,13 @@ const canRun = typeof electron === 'string' && fs.existsSync(electron) && (proce
         expect(result.unansweredLeft).toBe(0);
     });
 
+    test('with a shared address, its setup comes first, its agents can be disconnected, and the tab\'s own stays at hand', () => {
+        expect(result.copyShared).toEqual({ type: 'agent:copyMcpSetup', client: 'all' });
+        expect(result.copyOwn).toEqual({ type: 'agent:copyMcpSetup', client: 'claude-code', ownAddress: true });
+        expect(result.disconnect).toEqual({ type: 'agent:disconnectMcpAgent', id: 'g1' });
+        expect(result.sharedShown).toEqual({ url: 'https://mcp.test/mcp', agents: 0, ownStillOpen: true });
+    });
+
     test('of the example prompts only the first is sent, without its "try me"; the welcome points up to the MCP', () => {
         expect(result.tried).toMatchObject({ type: 'agent:prompt', text: result.triedShown });
         expect(result.tried.text).not.toMatch(/try me/);

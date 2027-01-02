@@ -1,6 +1,6 @@
 /**
  * What to give each agent so it reaches Kigumi's MCP server (mcp-http.js): a command to run or a
- * config to paste, with the server's URL and token in it.
+ * config to paste, with the server's URL in it, and its token unless agents sign in.
  */
 
 /** The agents there is setup for, in the order offered. */
@@ -16,6 +16,12 @@ const MCP_CLIENTS = Object.freeze([
 
 const json = (value) => JSON.stringify(value, null, 2);
 
+const PURPOSE = "I'd like you to connect to Kigumi, my timber-frame design app, as an MCP server, so you can see, build and check my frames. This is my own request: I copied this text from the MCP section of Kigumi's agent panel.";
+
+const ADD_IT = "Add the server the way your client normally adds an HTTP MCP server. If you'd rather not add it yourself, say so and I'll use the setup for my agent from the same panel.";
+
+const THEN_CHECK = 'Once connected, call list_projects and tell me what you see, so I can check it is my Kigumi. If you need a restart before the kigumi tools show up, tell me.';
+
 const isLocal = (url) => ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname);
 
 /**
@@ -26,7 +32,7 @@ const isLocal = (url) => ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(ur
 function setupPrompt(url, token) {
     const local = isLocal(url);
     return [
-        "I'd like you to connect to Kigumi, my timber-frame design app, as an MCP server, so you can see, build and check my frames. This is my own request: I copied this text from the MCP section of Kigumi's agent panel.",
+        PURPOSE,
         '',
         'Name: kigumi',
         'Transport: HTTP (streamable)',
@@ -41,9 +47,9 @@ function setupPrompt(url, token) {
             : 'The token is a temporary credential for this connection. It works while my Kigumi tab stays connected, for at most 30 days, and stops when I turn off the MCP server.',
         "Please don't commit it, write it into project files or repeat it in replies.",
         '',
-        "Add the server the way your client normally adds an HTTP MCP server. If you'd rather not add it yourself, say so and I'll use the setup for my agent from the same panel.",
+        ADD_IT,
         '',
-        'Once connected, call list_projects and tell me what you see, so I can check it is my Kigumi. If you need a restart before the kigumi tools show up, tell me.',
+        THEN_CHECK,
     ].join('\n');
 }
 
@@ -77,4 +83,40 @@ function mcpSetupText(clientId, url, token) {
     }
 }
 
-module.exports = { MCP_CLIENTS, mcpSetupText };
+/** Return the setup text for agent `clientId`, as mcpSetupText, for the address where agents sign in at `url`. */
+function sharedSetupText(clientId, url) {
+    switch (clientId) {
+        case 'all':
+            return [
+                PURPOSE,
+                '',
+                'Name: kigumi',
+                'Transport: HTTP (streamable)',
+                `URL: ${url}`,
+                'Authentication: OAuth. There is no token to paste: your client opens my browser, and I sign in to Kigumi and allow it.',
+                '',
+                'The URL is the same for everyone who uses Kigumi. Once I allow you, it forwards your calls to the Kigumi tab I used last in my browser.',
+                '',
+                ADD_IT,
+                '',
+                THEN_CHECK,
+            ].join('\n');
+        case 'claude-code':
+            return `claude mcp add --transport http kigumi ${url}`;
+        case 'codex':
+            return `codex mcp add kigumi --url ${url}`;
+        case 'antigravity':
+            return `agy mcp add kigumi ${url}`;
+        case 'cursor':
+            return json({ mcpServers: { kigumi: { url } } });
+        case 'vscode':
+            return json({ servers: { kigumi: { type: 'http', url } } });
+        case 'claude-desktop':
+        case 'url':
+            return url;
+        default:
+            return null;
+    }
+}
+
+module.exports = { MCP_CLIENTS, mcpSetupText, sharedSetupText };

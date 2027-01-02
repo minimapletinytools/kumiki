@@ -48,7 +48,7 @@
  * @property {(callback: (affects: (key: string) => boolean) => void) => Disposable} onConfigChange
  * @property {(callback: (change: {filePath, languageId, isDirty, saved}) => void) => Disposable} onDocumentChange
  * @property {(options: {title: string, beside: boolean, resourceRoot: string, filePath: string}) => ViewerSurface} createViewerSurface
- * @property {{state: () => object, onChange: (listener: (state: object) => void) => Disposable, copySetup: (clientId: string) => void}} [mcp]
+ * @property {{state: () => object, onChange: (listener: (state: object) => void) => Disposable, copySetup: (clientId: string, options?: {ownAddress?: boolean}) => void, disconnectAgent?: (id: string) => Promise<void>}} [mcp]
  *   Kigumi's MCP server, where the host runs one (the standalone app's main.js)
  * @property {() => Promise<any>} [closeProject]  close the open project, leaving none: tabs close, asking about
  *   unsaved edits (the standalone app; VS Code has its own)

@@ -6,7 +6,7 @@ export const PANEL_TO_SESSION = [
     'agent:ready', 'agent:prompt', 'agent:stop', 'agent:resetSession', 'agent:retry', 'agent:permissionAnswer',
     'agent:setModel', 'agent:setSetting', 'agent:restore', 'agent:unqueue', 'agent:listFiles',
     'agent:signIn', 'agent:signOut',
-    'agent:copyMcpSetup', 'agent:clearConversations',
+    'agent:copyMcpSetup', 'agent:disconnectMcpAgent', 'agent:clearConversations',
 ];
 
 /** What the session sends. */

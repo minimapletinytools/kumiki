@@ -548,7 +548,8 @@ async function start() {
         // The page keeps them (IndexedDB), and gives them back at start (web:conversations).
         onConversationFiles: (update) => post({ type: 'web:conversationFiles', ...update }),
         mcp: { state: () => mcp.controls.state(), onChange: (listener) => mcp.controls.onChange(listener),
-            copySetup: (clientId) => mcp.controls.copySetup(clientId) },
+            copySetup: (clientId, options) => mcp.controls.copySetup(clientId, options),
+            disconnectAgent: (id) => mcp.controls.disconnectAgent(id) },
         locale: locale(),
         log,
     });
