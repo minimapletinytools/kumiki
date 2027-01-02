@@ -14,10 +14,10 @@ from kumiki.joints.workshop.basic_joints import (
 WIDTH, THICKNESS = 4.0, 6.0
 MARGIN = 0.05
 
-DOVETAIL = SingleDovetailKeySizeParameter(angle=degrees(15), small_width=inches(1), length=inches(3), depth=inches(1))
-HAMMERHEAD = SingleHammerheadKeySizeParameter(
+DOVETAIL = DovetailSpliceKeySizeParameter(angle=degrees(15), small_width=inches(1), total_length=inches(6), depth=inches(1))
+HAMMERHEAD = HammerheadSpliceKeySizeParameter(
     hammer_large_width=inches(2), hammer_small_width=inches(1), hammer_head_length=inches(3, 2),
-    hammer_total_length=inches(3), hammer_depth=inches(1))
+    hammer_total_length=inches(6), hammer_depth=inches(1))
 
 
 def _arrangement(timber1_end=TimberEnd.TOP, timber2_size=None, timber2_shift=None, top_face=None):
@@ -66,7 +66,7 @@ def _dovetail_half_width(key=DOVETAIL):
 def _hammerhead_half_width(key=HAMMERHEAD):
     inch = float(inches(1))
     small, large = float(key.hammer_small_width) / inch / 2, float(key.hammer_large_width) / inch / 2
-    neck = float(key.hammer_total_length - key.hammer_head_length) / inch
+    neck = float(key.hammer_total_length / 2 - key.hammer_head_length) / inch
     return lambda along: min(large, max(small, small + along - neck))
 
 
@@ -117,7 +117,7 @@ def test_hammerhead_key_and_its_sockets(timber1_end):
 
 def test_keys_are_laid_out_from_the_side_face():
     """Distances run from timber1's RIGHT face by default, and from top_face_on_timber1 when set."""
-    key = SingleDovetailKeySizeParameter(angle=degrees(10), small_width=inches(1, 2), length=inches(2), depth=inches(1))
+    key = DovetailSpliceKeySizeParameter(angle=degrees(10), small_width=inches(1, 2), total_length=inches(4), depth=inches(1))
     half_width = _dovetail_half_width(key)
     for top_face, side_sign in ((None, 1), (TimberLongFace.LEFT, -1)):
         arrangement = _arrangement(top_face=top_face)
@@ -138,9 +138,9 @@ def test_keys_are_laid_out_from_the_side_face():
 
 def test_joint_center_and_through_depth():
     arrangement = _arrangement()
-    through = SingleHammerheadKeySizeParameter(
+    through = HammerheadSpliceKeySizeParameter(
         hammer_large_width=inches(2), hammer_small_width=inches(1), hammer_head_length=inches(3, 2),
-        hammer_total_length=inches(3))
+        hammer_total_length=inches(6))
     joint = cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
         arrangement, through, joint_center_relative_to_timber1_end=inches(2))
     at = _material(arrangement, joint)
@@ -153,11 +153,11 @@ def test_basic_joints_and_japanese_names():
     arrangement = _arrangement()
     dovetail = cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(arrangement)
     _assert_key(_material(arrangement, dovetail),
-                _dovetail_half_width(SingleDovetailKeySizeParameter(degrees(15), inches(1), inches(2))), 2.0, 2.0)
+                _dovetail_half_width(DovetailSpliceKeySizeParameter(degrees(15), inches(1), inches(4))), 2.0, 2.0)
     hammerhead = cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(arrangement)
-    _assert_key(_material(arrangement, hammerhead), _hammerhead_half_width(SingleHammerheadKeySizeParameter(
-        inches(2), inches(1), inches(1), inches(2))), 2.0, 2.0)
-    assert (cut_practice_single_chigiri_tsugi_on_parallel_and_face_aligned_timbers
+    _assert_key(_material(arrangement, hammerhead), _hammerhead_half_width(HammerheadSpliceKeySizeParameter(
+        inches(2), inches(1), inches(1), inches(4))), 2.0, 2.0)
+    assert (cut_practice_chigiri_tsugi_on_parallel_and_face_aligned_timbers
             is cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers)
 
 
@@ -173,12 +173,12 @@ def test_invalid_keys_and_arrangements_raise():
     with pytest.raises(AssertionError, match="runs past the face opposite"):
         cut(arrangement, [inches(7, 2)], [DOVETAIL])
     with pytest.raises(AssertionError, match="depth"):
-        cut(arrangement, [inches(2)], [SingleDovetailKeySizeParameter(degrees(15), inches(1), inches(3), depth=inches(7))])
-    with pytest.raises(AssertionError, match="length"):
-        cut(arrangement, [inches(2)], [SingleDovetailKeySizeParameter(degrees(15), inches(1), inches(40))])
+        cut(arrangement, [inches(2)], [DovetailSpliceKeySizeParameter(degrees(15), inches(1), inches(6), depth=inches(7))])
+    with pytest.raises(AssertionError, match="total_length"):
+        cut(arrangement, [inches(2)], [DovetailSpliceKeySizeParameter(degrees(15), inches(1), inches(80))])
     with pytest.raises(AssertionError, match="hammer_head_length"):
         cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
-            arrangement, SingleHammerheadKeySizeParameter(inches(2), inches(1), inches(4), inches(3)))
+            arrangement, HammerheadSpliceKeySizeParameter(inches(2), inches(1), inches(4), inches(6)))
 
     narrow = _arrangement(timber2_size=create_v2(inches(2), inches(THICKNESS)))
     with pytest.raises(AssertionError, match="timber2"):

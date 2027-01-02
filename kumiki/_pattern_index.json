@@ -9708,7 +9708,7 @@
         ]
       },
       "relative_path": "splice/profiled_keyed_splice_joint_patterns.py",
-      "sha256": "a008bad5fecc76d11af50bf22803743b029439ceb18b6248d76ab1672d2ae5d4",
+      "sha256": "d5c1a97d0f76c3889eaeff55a94725fac0f67e702caf030a2284a83f4d029c84",
       "title": {
         "en": "Keyed butt splices",
         "ja": "\u5343\u5207\u308a\u7d99\u304e"
@@ -10560,7 +10560,7 @@
       "warnings": []
     }
   },
-  "generated_at": "2027-01-02T03:09:36.343629+00:00",
+  "generated_at": "2027-01-02T03:21:37.886524+00:00",
   "root_folder": "patterns",
   "schema_version": 2
 }

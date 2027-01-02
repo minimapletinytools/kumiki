@@ -12,7 +12,7 @@ pattern_folders(KUMIKI_PATTERN_FOLDERS)
 DOVETAIL_KEY = kiwari(
     angle=kiwari.angle(degrees(15), minimum=degrees(0), maximum=degrees(30)),
     small_width=kiwari.length(inches(1), minimum=inches(1, 4)),
-    length=kiwari.length(inches(5, 2), minimum=inches(1, 2)),
+    total_length=kiwari.length(inches(5), minimum=inches(1)),
     depth=kiwari.length(inches(1), minimum=inches(1, 4), maximum=inches(4)),
     lateral_offset=kiwari.length(inches(0)),
 )
@@ -20,7 +20,7 @@ HAMMERHEAD_KEY = kiwari(
     hammer_large_width=kiwari.length(inches(2), minimum=inches(1, 2)),
     hammer_small_width=kiwari.length(inches(1), minimum=inches(1, 4)),
     hammer_head_length=kiwari.length(inches(5, 4), minimum=inches(1, 4)),
-    hammer_total_length=kiwari.length(inches(5, 2), minimum=inches(1, 2)),
+    hammer_total_length=kiwari.length(inches(5), minimum=inches(1)),
     hammer_depth=kiwari.length(inches(1), minimum=inches(1, 4), maximum=inches(4)),
     lateral_offset=kiwari.length(inches(0)),
 )
@@ -33,8 +33,8 @@ def dovetail_key(k: Optional[Kiwari] = None) -> Joint:
     k = DOVETAIL_KEY.resolve(k)
     return cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
         create_canonical_example_splice_joint_timbers(),
-        SingleDovetailKeySizeParameter(
-            angle=k.angle("angle"), small_width=k.length("small_width"), length=k.length("length"),
+        DovetailSpliceKeySizeParameter(
+            angle=k.angle("angle"), small_width=k.length("small_width"), total_length=k.length("total_length"),
             depth=k.length("depth")),
         lateral_offset=k.length("lateral_offset"))
 
@@ -45,8 +45,8 @@ def dovetail_key_pair(k: Optional[Kiwari] = None) -> Joint:
     return cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
         create_canonical_example_splice_joint_timbers(),
         distances=[k.length("first_distance"), k.length("spacing")],
-        dovetail_keys=[SingleDovetailKeySizeParameter(
-            angle=degrees(15), small_width=inches(1, 2), length=inches(2), depth=inches(1))] * 2)
+        dovetail_keys=[DovetailSpliceKeySizeParameter(
+            angle=degrees(15), small_width=inches(1, 2), total_length=inches(4), depth=inches(1))] * 2)
 
 
 @pattern("splice/hammerhead_keyed_butt_splice_joint/single",
@@ -55,7 +55,7 @@ def hammerhead_key(k: Optional[Kiwari] = None) -> Joint:
     k = HAMMERHEAD_KEY.resolve(k)
     return cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
         create_canonical_example_splice_joint_timbers(),
-        SingleHammerheadKeySizeParameter(
+        HammerheadSpliceKeySizeParameter(
             hammer_large_width=k.length("hammer_large_width"), hammer_small_width=k.length("hammer_small_width"),
             hammer_head_length=k.length("hammer_head_length"),
             hammer_total_length=k.length("hammer_total_length"), hammer_depth=k.length("hammer_depth")),
@@ -69,6 +69,6 @@ def hammerhead_key_pair(k: Optional[Kiwari] = None) -> Joint:
     return cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
         create_canonical_example_splice_joint_timbers(),
         distances=[k.length("first_distance"), k.length("spacing")],
-        hammerhead_keys=[SingleHammerheadKeySizeParameter(
+        hammerhead_keys=[HammerheadSpliceKeySizeParameter(
             hammer_large_width=inches(3, 2), hammer_small_width=inches(3, 4), hammer_head_length=inches(1),
-            hammer_total_length=inches(5, 2), hammer_depth=inches(1))] * 2)
+            hammer_total_length=inches(5), hammer_depth=inches(1))] * 2)

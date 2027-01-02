@@ -1700,17 +1700,17 @@ def cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_ali
     """Cut a butt splice with one centered dovetail key (千切り継ぎ / Chigiri Tsugi), sized from timber1.
 
     With W the width of the front face: the key is W/4 wide on the splice plane, flares at 15
-    degrees, and runs W/2 into each timber. It is let in a third of timber1's thickness.
+    degrees, and is W long, half in each timber. It is let in a third of timber1's thickness.
 
     [![Dovetail keyed butt splice](../../../assets/joint-drawings/chigiri-tsugi.svg)](../../../assets/joint-drawings/chigiri-tsugi.svg)
     """
     from .splice.profiled_keyed_splice_joints import (
         cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers,
-        SingleDovetailKeySizeParameter)
+        DovetailSpliceKeySizeParameter)
     width, depth = _keyed_butt_splice_width_and_depth(arrangement)
     return cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
-        arrangement, SingleDovetailKeySizeParameter(
-            angle=degrees(15), small_width=width / 4, length=width / 2, depth=depth))
+        arrangement, DovetailSpliceKeySizeParameter(
+            angle=degrees(15), small_width=width / 4, total_length=width, depth=depth))
 
 
 def cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
@@ -1719,18 +1719,18 @@ def cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_a
     """Cut a butt splice with one centered hammerhead key, sized from timber1.
 
     With W the width of the front face: each head is W/2 wide and W/4 long, the neck is W/4
-    wide, and the key runs W/2 into each timber. It is let in a third of timber1's thickness.
+    wide, and the key is W long, half in each timber. It is let in a third of timber1's thickness.
 
     [![Hammerhead keyed butt splice](../../../assets/joint-drawings/hammerhead-keyed-butt-splice.svg)](../../../assets/joint-drawings/hammerhead-keyed-butt-splice.svg)
     """
     from .splice.profiled_keyed_splice_joints import (
         cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers,
-        SingleHammerheadKeySizeParameter)
+        HammerheadSpliceKeySizeParameter)
     width, depth = _keyed_butt_splice_width_and_depth(arrangement)
     return cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
-        arrangement, SingleHammerheadKeySizeParameter(
+        arrangement, HammerheadSpliceKeySizeParameter(
             hammer_large_width=width / 2, hammer_small_width=width / 4, hammer_head_length=width / 4,
-            hammer_total_length=width / 2, hammer_depth=depth))
+            hammer_total_length=width, hammer_depth=depth))
 
 
 cut_basic_practice_千切り継ぎ_on_parallel_and_face_aligned_timbers = cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers

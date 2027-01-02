@@ -1093,8 +1093,8 @@ def keyed_lap(p):
 
 
 def keyed_butt_splice(p, *, name):
-    """Draw the assembly, timber 1's socket, timber 2's socket from above with the key's widths and lengths,
-    and the loose key with its depth."""
+    """Draw the assembly, timber 1's socket, timber 2's socket from above with the key's widths and head length,
+    and the loose key with its total length and depth."""
     first, second = p.cuts.values()
     (key,) = p.accessories.values()
     pieces = [corners_of(second, piece) for piece in csg_children(node(second, "key_sockets"))]
@@ -1109,8 +1109,7 @@ def keyed_butt_splice(p, *, name):
         waist, left, right, depth_edge = (tail[0], tail[1]), tail[3], tail[2], (tail[2], tail[6])
     surface = (waist[0] + waist[1]) / 2
     length = (right - surface) @ into
-    spans = [Span(f"{name}_key.{'hammer_' if hammer else ''}small_width", *waist),
-             Span(f"{name}_key.{'hammer_total_length' if hammer else 'length'}", right - into * length, right)]
+    spans = [Span(f"{name}_key.{'hammer_' if hammer else ''}small_width", *waist)]
     if hammer:
         head_length = (left - head[0]) @ into
         spans += [Span("hammerhead_key.hammer_large_width", left, right),
@@ -1119,6 +1118,7 @@ def keyed_butt_splice(p, *, name):
     p.view("Timber 1 socket", first, BACK_RIGHT, surface)
     p.view("Timber 2 socket · from above", second, PLAN, surface + into * length / 2, *spans)
     p.view("Loose key", key, FRONT_LEFT, surface,
+           Span(f"{name}_key.{'hammer_' if hammer else ''}total_length", left - into * 2 * length, left),
            Span(f"{name}_key.{'hammer_depth' if hammer else 'depth'}", *depth_edge))
 
 

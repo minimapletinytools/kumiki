@@ -26,7 +26,7 @@ related: [dovetail-keyed-butt-splice-joint]
 
 ### Example
 
-Canonical 4"×5" timbers end to end, with the basic joint's one centered key: heads half the front face wide, neck a quarter, half the face into each timber, let in a third of the timber's thickness.
+Canonical 4"×5" timbers end to end, with the basic joint's one centered key: heads half the front face wide, neck a quarter, as long as the face is wide, let in a third of the timber's thickness.
 
 ### View
 

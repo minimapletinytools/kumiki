@@ -1,11 +1,9 @@
 ---
 methods:
   - cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
+  - cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
   - cut_practice_千切り継ぎ_on_parallel_and_face_aligned_timbers
   - cut_practice_chigiri_tsugi_on_parallel_and_face_aligned_timbers
-  - cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
-  - cut_practice_single_千切り継ぎ_on_parallel_and_face_aligned_timbers
-  - cut_practice_single_chigiri_tsugi_on_parallel_and_face_aligned_timbers
   - cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
   - cut_basic_practice_千切り継ぎ_on_parallel_and_face_aligned_timbers
   - cut_basic_practice_chigiri_tsugi_on_parallel_and_face_aligned_timbers
@@ -37,7 +35,7 @@ JAANUS lists the joint as chigiritsugi (千切継): a small piece shaped like tw
 
 ### Example
 
-Canonical 4"×5" timbers end to end, with the basic joint's one centered key: a quarter of the front face wide on the splice plane, half the face into each timber, let in a third of the timber's thickness.
+Canonical 4"×5" timbers end to end, with the basic joint's one centered key: a quarter of the front face wide on the splice plane, as long as the face is wide, let in a third of the timber's thickness.
 
 ### View
 

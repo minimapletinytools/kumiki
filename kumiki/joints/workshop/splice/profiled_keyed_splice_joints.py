@@ -62,30 +62,24 @@ from ..shavings.relief import warn_if_arrangement_timbers_imperfect
 
 
 @dataclass(frozen=True)
-class SingleDovetailKeySizeParameter:
+class DovetailSpliceKeySizeParameter:
     """
     A dovetail key: two dovetails back to back, narrowest on the splice plane.
 
-          timber1 | timber2
-        ________  |  ________
-        \\       \\_|_/       /
-        /________/ \\________\\      small_width at the splice plane
-        |-length-|-|-length-|
-
     angle: flare of each dovetail's walls from the timbers' length axis, 0 is a straight key
     small_width: width on the splice plane, across the timbers' length
-    length: how far the key runs into each timber from the splice plane, along the timbers' length
+    total_length: length of the whole key along the timbers' length, half of it in each timber
     depth: how deep the key is let in from `front_face_on_timber1`, along that face's normal.
         None goes all the way through timber1.
     """
     angle: Numeric
     small_width: Numeric
-    length: Numeric
+    total_length: Numeric
     depth: Optional[Numeric] = None
 
 
 @dataclass(frozen=True)
-class SingleHammerheadKeySizeParameter:
+class HammerheadSpliceKeySizeParameter:
     """
     A hammerhead key: two hammerheads neck to neck, meeting on the splice plane.
 
@@ -93,8 +87,8 @@ class SingleHammerheadKeySizeParameter:
     hammer_small_width: width of the neck, across the timbers' length
     hammer_head_length: length of each head along the timbers' length, including the 45 degree
         taper from the neck out to `hammer_large_width`
-    hammer_total_length: how far the key runs into each timber from the splice plane, along the
-        timbers' length: half the neck and one head
+    hammer_total_length: length of the whole key along the timbers' length, half of it in each
+        timber: the neck and both heads
     hammer_depth: how deep the key is let in from `front_face_on_timber1`, along that face's
         normal. None goes all the way through timber1.
     """
@@ -105,29 +99,34 @@ class SingleHammerheadKeySizeParameter:
     hammer_depth: Optional[Numeric] = None
 
 
-def _check_length(name: str, index: int, field_name: str, length: Numeric, longest: Numeric) -> None:
-    """Assert key `index`'s `length` into each timber is positive and no more than `longest`."""
-    assert safe_compare(length, 0, Comparison.GT), (
-        f"{name} key {index} {field_name} must be greater than 0, got {length}"
+def _half_length(name: str, index: int, field_name: str, total_length: Numeric, longest: Numeric) -> Numeric:
+    """Return half of key `index`'s `total_length`, asserting it is positive and no more than `longest`."""
+    assert safe_compare(total_length, 0, Comparison.GT), (
+        f"{name} key {index} {field_name} must be greater than 0, got {total_length}"
     )
-    assert safe_compare(longest - length, 0, Comparison.GE), (
-        f"{name} key {index} {field_name} ({length}) must be <= the length of timber past the splice ({longest})"
+    assert safe_compare(longest - total_length / scalar(2), 0, Comparison.GE), (
+        f"{name} key {index} {field_name} ({total_length}) must be <= twice the length of timber past the splice ({longest})"
     )
+    return total_length / scalar(2)
 
 
-def _dovetail_key_profile(index: int, key: SingleDovetailKeySizeParameter, longest: Numeric) -> _Profile:
+def _dovetail_key_profile(index: int, key: DovetailSpliceKeySizeParameter, longest: Numeric) -> _Profile:
     """Return the half of dovetail key `index` in timber2; `_Profile.length` is the key's depth."""
-    _check_length("dovetail", index, "length", key.length, longest)
+    half_length = _half_length("dovetail", index, "total_length", key.total_length, longest)
     return _dovetail_profile(index, SingleDovetailSizeParameter(
-        angle=key.angle, small_width=key.small_width, depth=key.length, length=key.depth), longest)
+        angle=key.angle, small_width=key.small_width, depth=half_length, length=key.depth), longest)
 
 
-def _hammerhead_key_profile(index: int, key: SingleHammerheadKeySizeParameter, longest: Numeric) -> _Profile:
+def _hammerhead_key_profile(index: int, key: HammerheadSpliceKeySizeParameter, longest: Numeric) -> _Profile:
     """Return the half of hammerhead key `index` in timber2; `_Profile.length` is the key's depth."""
-    _check_length("hammerhead", index, "hammer_total_length", key.hammer_total_length, longest)
+    half_length = _half_length("hammerhead", index, "hammer_total_length", key.hammer_total_length, longest)
+    assert safe_compare(half_length - key.hammer_head_length, 0, Comparison.GE), (
+        f"hammerhead key {index} hammer_head_length ({key.hammer_head_length}) must be <= half of "
+        f"hammer_total_length ({key.hammer_total_length})"
+    )
     return _hammerhead_profile(index, SingleHammerheadSizeParameter(
         hammer_large_width=key.hammer_large_width, hammer_small_width=key.hammer_small_width,
-        hammer_head_length=key.hammer_head_length, hammer_total_length=key.hammer_total_length,
+        hammer_head_length=key.hammer_head_length, hammer_total_length=half_length,
         hammer_depth=key.hammer_depth), longest)
 
 
@@ -151,11 +150,11 @@ def _distance_of_single(arrangement: SpliceJointTimberArrangement, lateral_offse
 def cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     distances: List[Numeric],
-    dovetail_keys: List[SingleDovetailKeySizeParameter],
+    dovetail_keys: List[DovetailSpliceKeySizeParameter],
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
-    Creates a butt splice held by dovetail keys (千切り継ぎ / Chigiri Tsugi): loose double dovetails let into one face across the splice.
+    Creates a butt splice held by dovetail keys: loose double dovetails let into one face across the splice.
 
     Both timbers are cut square at the splice plane. Each key is two dovetails back to back,
     narrowest on the splice plane and flaring into each timber, which locks the timbers against
@@ -191,12 +190,12 @@ def cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_t
 
 def cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
-    dovetail_key: SingleDovetailKeySizeParameter,
+    dovetail_key: DovetailSpliceKeySizeParameter,
     lateral_offset: Numeric = scalar(0),
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
-    Creates a butt splice held by one dovetail key.
+    Creates a butt splice held by one dovetail key (千切り継ぎ / Chigiri Tsugi).
     See `cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers`.
 
     Args:
@@ -215,7 +214,7 @@ def cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_al
 def cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
     distances: List[Numeric],
-    hammerhead_keys: List[SingleHammerheadKeySizeParameter],
+    hammerhead_keys: List[HammerheadSpliceKeySizeParameter],
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
     """
@@ -252,7 +251,7 @@ def cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned
 
 def cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
     arrangement: SpliceJointTimberArrangement,
-    hammerhead_key: SingleHammerheadKeySizeParameter,
+    hammerhead_key: HammerheadSpliceKeySizeParameter,
     lateral_offset: Numeric = scalar(0),
     joint_center_relative_to_timber1_end: Numeric = scalar(0),
 ) -> Joint:
@@ -437,7 +436,5 @@ def _cut_profiled_keyed_butt_splice_joint(
 
 
 # Aliases for Japanese joint functions
-cut_practice_千切り継ぎ_on_parallel_and_face_aligned_timbers = cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
-cut_practice_chigiri_tsugi_on_parallel_and_face_aligned_timbers = cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
-cut_practice_single_千切り継ぎ_on_parallel_and_face_aligned_timbers = cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
-cut_practice_single_chigiri_tsugi_on_parallel_and_face_aligned_timbers = cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
+cut_practice_千切り継ぎ_on_parallel_and_face_aligned_timbers = cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
+cut_practice_chigiri_tsugi_on_parallel_and_face_aligned_timbers = cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers

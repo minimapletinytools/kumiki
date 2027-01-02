@@ -26,7 +26,6 @@ ALIASES = {
     "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers": ("箱栓継ぎ", "hakosen_tsugi"),
     "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers": ("台持ち継ぎ", "daimochi_tsugi"),
     "cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers": ("貝の口継ぎ", "kai_no_kuchi_tsugi"),
-    "cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers": ("千切り継ぎ", "chigiri_tsugi"),
 }
 
 # Names from before the convention, each kept as a deprecated wrapper of its replacement.
@@ -71,6 +70,15 @@ def test_nuki_end_joint_answers_to_its_english_name():
     name = "half_dovetailed_wedged_mortise_and_tenon_joint_on_face_aligned_timbers"
     assert getattr(kumiki, "cut_" + name) is kumiki.cut_nuki_end_joint_on_face_aligned_timbers
     assert getattr(kumiki, "cut_basic_" + name) is kumiki.cut_basic_nuki_end_joint_on_face_aligned_timbers
+
+
+def test_single_dovetail_keyed_butt_splice_answers_to_its_japanese_names():
+    postfix = "_on_parallel_and_face_aligned_timbers"
+    for name in ("千切り継ぎ", "chigiri_tsugi"):
+        assert getattr(kumiki, f"cut_practice_{name}{postfix}") is getattr(
+            kumiki, f"cut_practice_single_dovetail_keyed_butt_splice_joint{postfix}")
+        assert getattr(kumiki, f"cut_basic_practice_{name}{postfix}") is getattr(
+            kumiki, f"cut_basic_practice_dovetail_keyed_butt_splice_joint{postfix}")
 
 
 def test_diagonal_keyed_splice_answers_to_its_japanese_names():
