@@ -7,19 +7,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   description="What the Kumiki website, the Kigumi app and the Kigumi account collect, why, who processes it, and how long it's kept."
   canonicalPath="/privacy"
   heading="Privacy Policy"
-  updated="November 16, 2026"
+  updated="January 1, 2027"
 >
   <p>
     Kumiki and Kigumi are made by minimaple ("we", "us"). This policy covers the website at
     kumiki.build, the Kigumi app (the standalone app and the VS Code extension), and the optional
-    Kigumi account that the app's built-in agent can use. Questions:
+    Kigumi account that the app's built-in agent, and agents you connect to Kigumi in the browser,
+    can use. Questions:
     <a href="mailto:minimapletinytools@gmail.com">minimapletinytools@gmail.com</a>.
   </p>
 
   <h2>The short version</h2>
   <ul>
     <li>The website uses no cookies. It counts visits with Cloudflare Web Analytics, which doesn't identify you or follow you to other sites.</li>
-    <li>Your projects stay on your computer. The app doesn't send them to us, except a frame you choose to share publicly.</li>
+    <li>
+      Your projects stay on your computer. The app doesn't send them to us, except a frame you
+      choose to share publicly, and what an agent works with, as described below.
+    </li>
     <li>
       Only if you sign in to a Kigumi account do we hold anything about you: your email, name,
       credit balance and a record of what your requests cost.
@@ -27,6 +31,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <li>
       When the built-in agent works through your account, what it sends to the AI model passes
       through our server to the model provider. We don't keep the content of those requests.
+    </li>
+    <li>
+      If you connect your own agent to Kigumi in the browser, what it asks Kigumi and the answers
+      pass through our server to that agent. We don't keep them either.
     </li>
     <li>We don't sell your data, show ads, or train AI models on it.</li>
   </ul>
@@ -51,7 +59,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <h2>The Kigumi app</h2>
   <p>
     Kigumi runs on your computer. Your projects, files, designs and agent conversations are kept
-    there and are not sent to us, except a frame you share (see Sharing a frame, below). To set up a project, the app downloads Python packages, including
+    there and are not sent to us, except a frame you share (see Sharing a frame, below) and what an
+    agent works with through your account or our server (see Agent requests made through your
+    account, and Connecting your own agent in the browser, below). To set up a project, the app downloads Python packages, including
     Kumiki, from the Python Package Index (PyPI). It can also check PyPI for newer versions.
   </p>
   <p>
@@ -60,8 +70,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     provider's terms and privacy policy. We don't see them.
   </p>
   <p>
-    The app's MCP server, if you turn it on, listens only on your own computer, for agents you run
-    there.
+    The standalone app's MCP server, if you turn it on, listens only on your own computer, for
+    agents you run there. Kigumi in the browser works differently: see Connecting your own agent in
+    the browser, below.
   </p>
 
   <h2>Sharing a frame</h2>
@@ -85,7 +96,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <h2>The Kigumi account</h2>
   <p>
     The account is optional. It lets the built-in agent work without an API key of your own, using
-    credit on the account.
+    credit on the account. Connecting your own agent to Kigumi in the browser needs one too.
   </p>
 
   <h3>What we receive and store</h3>
@@ -124,6 +135,35 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     request, how long it took and what it cost) to run the service, charge credit and fix problems.
   </p>
 
+  <h3>Connecting your own agent in the browser</h3>
+  <p>
+    Kigumi in the browser can let an agent you use elsewhere, such as Claude or Codex, work in your
+    open tab. This is off until you turn on MCP in the agent panel, and an agent that signs in
+    reaches it only after you allow that agent.
+  </p>
+  <ul>
+    <li>
+      <strong>What passes through our server:</strong> what the agent asks Kigumi to do and Kigumi's
+      answers. These can include your projects' names and files, descriptions of your frames, what
+      you have selected, build logs and pictures of the view. We pass them on and don't store them.
+    </li>
+    <li>
+      <strong>What we store while a tab is connected:</strong> your account's identifier, the
+      keys for the tab's own address, the name of the project open in the tab, and when you last
+      used the tab, to send a request to the right one. We delete this when you turn MCP off, or about an hour after the tab closes or loses its
+      connection, and after 30 days at most.
+    </li>
+    <li>
+      <strong>What we store about agents you allow:</strong> the agent's name, when you allowed it,
+      and its access keys, in a form that can't be used to sign in. We delete these when you
+      disconnect the agent in the agent panel, or when it hasn't been used for 30 days.
+    </li>
+  </ul>
+  <p>
+    The company that runs your agent receives Kigumi's answers, and handles them under its own terms
+    and privacy policy. To stop sharing with an agent, disconnect it or turn MCP off.
+  </p>
+
   <h3>Why we use it</h3>
   <p>
     To sign you in, keep your credit balance and charge it for your requests, prevent abuse (such as
@@ -143,10 +183,10 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </p>
 
   <h2>Service providers</h2>
-  <p>These services run parts of the Kigumi account and sharing for us, and process data only for that:</p>
+  <p>These services run parts of the Kigumi account, agent connections and sharing for us, and process data only for that:</p>
   <ul>
     <li><strong>Supabase:</strong> sign-in, and the database holding accounts, balances and usage records.</li>
-    <li><strong>Cloudflare:</strong> the server that carries agent requests and stores shared frames, and its logs.</li>
+    <li><strong>Cloudflare:</strong> the server that carries agent requests, connects your own agents to Kigumi in the browser and stores shared frames, and its logs.</li>
     <li><strong>OpenRouter and the model providers it routes to:</strong> running the AI models.</li>
     <li><strong>Google and GitHub:</strong> signing in, if you choose them.</li>
   </ul>
