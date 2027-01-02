@@ -25,6 +25,12 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   that face lay under material the cut left standing, so a line ran across smooth surface. An arc, or a cut's straight
   line along a barrel, is now drawn only where the surface creases.
 
+### kigumi
+
+#### Changed
+- What Kigumi tells an agent over MCP describes its docs and tools, rather than giving orders, as Claude's connector
+  directory asks. Only the desktop app, which has the tool for it, mentions listening for prompts.
+
 ## [kigumi 0.9.27] - 2027-01-01
 
 ### kigumi

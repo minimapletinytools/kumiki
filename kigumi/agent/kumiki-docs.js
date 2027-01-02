@@ -11,7 +11,7 @@ const path = require('path');
 
 // What each doc is for, in the order to read them. Any other doc is listed by its first heading.
 const ABOUT = {
-    agent_usage_instructions: 'How to write kumiki frames: the rules to follow. Read it first.',
+    agent_usage_instructions: 'How to write kumiki frames: the guide, to start with.',
     api_cheat_sheet: 'The common functions\' signatures, which joint for the job, which way each face looks, and a small complete frame.',
     concepts: 'Coordinates, timbers, faces and joints, explained.',
     patternbook: 'How pattern files and @frame/@pattern work.',

@@ -67,3 +67,17 @@ test('over HTTP: a hung-up wait loses no prompt, and a waiting call does not hol
     await server.close();
     expect(await waiting).toBe('closed');
 });
+
+test('only a server with the tool tells agents how to listen', async () => {
+    const initialize = async (tools) => {
+        const server = await startMcpHttpServer({ tools, token: 'secret' });
+        const response = await fetch(server.url, { method: 'POST', headers: {
+            authorization: 'Bearer secret', 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } } }) });
+        const said = await response.text();
+        await server.close();
+        return said;
+    };
+    expect(await initialize([waitForPromptTool(createPromptQueue(), { enabled: () => true })])).toContain('call wait_for_prompt');
+    expect(await initialize([])).not.toContain('wait_for_prompt');
+});

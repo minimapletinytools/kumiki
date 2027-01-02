@@ -33,9 +33,8 @@ function createProjectTools(projects) {
             name: 'open_project',
             title: 'Open a project',
             description: 'Open an existing project folder in Kigumi, in place of the one open: its tabs and '
-                + 'views close. Only when the user asks to switch projects. But with no project open, when what the user '
-                + 'asked for needs one (such as fixing a shared frame), give default: true to open their default project, '
-                + 'made the first time, without asking them for one; tell them you did.',
+                + 'views close. For when the user asks to switch projects. With no project open, default: true opens their '
+                + 'default project, made the first time, for a request that needs one (such as fixing a shared frame).',
             shape: {
                 folder: folder('The project folder.').optional(),
                 default: z.boolean().optional().describe('Open the user\'s default project instead of a folder. Only with no project open.'),

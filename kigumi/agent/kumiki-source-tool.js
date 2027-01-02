@@ -120,12 +120,11 @@ function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, 
         name: 'kumiki_source',
         title: 'Read kumiki\'s docs and source',
         description: 'Read kumiki\'s docs, its library source and its example frames, as installed for this project (read-only). '
-            + 'With no arguments, lists them: docs/... (read docs/agent_usage_instructions.md and docs/api_cheat_sheet.md '
-            + 'before writing a frame), kumiki/... the library, examples/... the example frames, designs/... more example '
+            + 'With no arguments, lists them: docs/... (for writing a frame, docs/agent_usage_instructions.md is the guide and '
+            + 'docs/api_cheat_sheet.md the common functions), kumiki/... the library, examples/... the example frames, designs/... more example '
             + 'designs by kind (sheds, furniture, sawhorses; the kumiki-designs package, which the docs name as '
             + 'kumiki_designs/examples/...), and the skills '
-            + '(docs/skills/<name>/SKILL.md, kigumi-skills/<name>/SKILL.md): each is the steps for one kind of task, to read and '
-            + 'follow when its description fits. With a path (docs/concepts.md, '
+            + '(docs/skills/<name>/SKILL.md, kigumi-skills/<name>/SKILL.md), each a guide to one kind of task. With a path (docs/concepts.md, '
             + 'kumiki/construction.py, a module like kumiki.construction, examples/structures/..., or a folder), reads the file '
             + 'with line numbers, a page at a time, or lists the folder. With search, finds a regular expression in them. '
             + 'For one name\'s signature and docstring, kumiki_api is quicker.',

@@ -33,7 +33,7 @@ const run = async (args) => (await tool.run(args))[0].text;
 describe('kumiki_source', () => {
     test('with nothing asked, lists the docs first, then the library and the examples, each file once', async () => {
         const listed = (await run({})).split('\n');
-        expect(listed[0]).toBe('docs/agent_usage_instructions.md: How to write kumiki frames: the rules to follow. Read it first.');
+        expect(listed[0]).toBe('docs/agent_usage_instructions.md: How to write kumiki frames: the guide, to start with.');
         expect(listed.some((line) => line.startsWith('kumiki/docs'))).toBe(false);
         expect(listed).toEqual(expect.arrayContaining(['kumiki/rule.py (30 lines)', 'kumiki/csg/cutcsg.py (3 lines)',
             'examples/structures/shed.py (3 lines)']));
