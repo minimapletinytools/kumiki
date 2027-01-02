@@ -38,6 +38,8 @@ from kumiki.joints.workshop.basic_joints import (
     cut_basic_tongue_and_fork_corner_joint_on_plane_aligned_timbers,
     cut_basic_plain_butt_joint_on_face_aligned_timbers,
     cut_basic_plain_butt_splice_joint_on_aligned_timbers,
+    cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers,
+    cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers,
     cut_basic_plain_cross_lap_joint,
     cut_basic_plain_cross_lap_house_joint,
     cut_basic_cross_lap_joint,
@@ -211,6 +213,27 @@ def example_basic_butt_splice_joint(position=None) -> Joint:
     joint = cut_basic_plain_butt_splice_joint_on_aligned_timbers(arrangement)
 
     return joint
+
+
+@pattern("basic_joints/dovetail_keyed_butt_splice_joint", name={"en": "Dovetail keyed butt splice", "ja": "千切り継ぎ"})
+def example_basic_dovetail_keyed_butt_splice_joint(position=None) -> Joint:
+    """
+    Create a basic dovetail keyed butt splice (千切り継ぎ / Chigiri Tsugi) using canonical splice
+    joint timbers.
+    """
+    return cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
+        create_canonical_example_splice_joint_timbers(position)
+    )
+
+
+@pattern("basic_joints/hammerhead_keyed_butt_splice_joint", name={"en": "Hammerhead keyed butt splice", "ja": "ハンマーヘッド形の千切り継ぎ"})
+def example_basic_hammerhead_keyed_butt_splice_joint(position=None) -> Joint:
+    """
+    Create a basic hammerhead keyed butt splice using canonical splice joint timbers.
+    """
+    return cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
+        create_canonical_example_splice_joint_timbers(position)
+    )
 
 
 @pattern("basic_joints/cross_lap_joint", name={"en": "Cross lap joint", "ja": "相欠き（十字）"})

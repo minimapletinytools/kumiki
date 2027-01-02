@@ -1092,6 +1092,36 @@ def keyed_lap(p):
     p.view("Second timber", second, OFF_DIAGONAL, (0, 0, 0))
 
 
+def keyed_butt_splice(p, *, name):
+    """Draw the assembly, timber 1's socket, timber 2's socket from above with the key's widths and head length,
+    and the loose key with its total length and depth."""
+    first, second = p.cuts.values()
+    (key,) = p.accessories.values()
+    pieces = [corners_of(second, piece) for piece in csg_children(node(second, "key_sockets"))]
+    into = as_ndarray(second.timber.get_length_direction_global())
+    splice = as_ndarray(second.timber.get_bottom_position_global())
+    hammer = name == "hammerhead"
+    if hammer:
+        neck, head = pieces
+        waist, left, right, depth_edge = (neck[3], neck[0]), head[4], head[3], (head[3], head[9])
+    else:
+        (tail,) = pieces
+        waist, left, right, depth_edge = (tail[0], tail[1]), tail[3], tail[2], (tail[2], tail[6])
+    surface = (waist[0] + waist[1]) / 2
+    length = (right - surface) @ into
+    spans = [Span(f"{name}_key.{'hammer_' if hammer else ''}small_width", *waist)]
+    if hammer:
+        head_length = (left - head[0]) @ into
+        spans += [Span("hammerhead_key.hammer_large_width", left, right),
+                  Span("hammerhead_key.hammer_head_length", left - into * head_length, left)]
+    p.assembly(surface, width=OVERVIEW)
+    p.view("Timber 1 socket", first, BACK_RIGHT, surface)
+    p.view("Timber 2 socket · from above", second, PLAN, surface + into * length / 2, *spans)
+    p.view("Loose key", key, FRONT_LEFT, surface,
+           Span(f"{name}_key.{'hammer_' if hammer else ''}total_length", left - into * 2 * length, left),
+           Span(f"{name}_key.{'hammer_depth' if hammer else 'depth'}", *depth_edge))
+
+
 # Each entry names the basic pattern, the plate filename and the layout used for it.
 CATALOG = [
     (
@@ -1104,6 +1134,10 @@ CATALOG = [
     (basic.example_basic_miter_joint, "angled-miter", "Angled miter", partial(plain, miter=True, angle=True), 1),
     (basic.basic_plain_butt_angled, "angled-butt", "Angled butt joint", partial(plain, brace=True), 1),
     (basic.example_basic_butt_splice_joint, "butt-splice", "Butt splice", plain, 1),
+    (basic.example_basic_dovetail_keyed_butt_splice_joint, "chigiri-tsugi", "Dovetail keyed butt splice",
+     partial(keyed_butt_splice, name="dovetail"), 4),
+    (basic.example_basic_hammerhead_keyed_butt_splice_joint, "hammerhead-keyed-butt-splice",
+     "Hammerhead keyed butt splice", partial(keyed_butt_splice, name="hammerhead"), 4),
     (basic.basic_finger_corner, "finger-corner", "Box corner", fingers, 2),
     (basic.basic_finger_splice, "finger-splice", "Tapered finger splice", partial(fingers, splice=True), 2),
     (basic.example_basic_cross_lap_joint, "cross-lap", "Cross lap", cross_lap, 2),
@@ -1195,6 +1229,8 @@ FACES = {
     "angled-miter": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
     "angled-butt": lambda: (Face("brace_timber", TimberEnd.BOTTOM, "butt_timber_end"),),
     "butt-splice": _splice,
+    "chigiri-tsugi": _splice,
+    "hammerhead-keyed-butt-splice": _splice,
     "finger-corner": lambda: _corner(canonical.create_canonical_example_right_angle_corner_joint_timbers),
     "finger-splice": lambda: _splice(TimberLongFace.FRONT),
     "corner-lap": lambda: _corner(canonical.create_canonical_example_corner_joint_timbers),
