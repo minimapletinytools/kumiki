@@ -26,6 +26,7 @@ ALIASES = {
     "cut_practice_L_shaped_dadoed_and_rebated_scarf_joint_on_coaxial_matched_square_timbers": ("箱栓継ぎ", "hakosen_tsugi"),
     "cut_practice_stub_tenoned_scarf_joint_on_aligned_timbers": ("台持ち継ぎ", "daimochi_tsugi"),
     "cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers": ("貝の口継ぎ", "kai_no_kuchi_tsugi"),
+    "cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers": ("千切り継ぎ", "chigiri_tsugi"),
 }
 
 # Names from before the convention, each kept as a deprecated wrapper of its replacement.

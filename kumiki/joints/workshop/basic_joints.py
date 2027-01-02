@@ -1686,6 +1686,57 @@ cut_basic_practice_鎌枘組み_joint = cut_basic_practice_gooseneck_corner_join
 cut_basic_practice_kama_hozo_kumi_joint = cut_basic_practice_gooseneck_corner_joint
 
 
+def _keyed_butt_splice_width_and_depth(arrangement: SpliceJointTimberArrangement) -> Tuple[Numeric, Numeric]:
+    """Return (timber1's size across the key layout, a third of its thickness under the front face)."""
+    from .splice.profiled_keyed_splice_joints import _side_face_on_timber1
+    front_face = arrangement.front_face_on_timber1 or TimberLongFace.FRONT
+    return (arrangement.timber1.get_size_in_face_normal_axis(_side_face_on_timber1(arrangement)),
+            arrangement.timber1.get_size_in_face_normal_axis(front_face) / scalar(3))
+
+
+def cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """Cut a butt splice with one centered dovetail key (千切り継ぎ / Chigiri Tsugi), sized from timber1.
+
+    With W the width of the front face: the key is W/4 wide on the splice plane, flares at 15
+    degrees, and runs W/2 into each timber. It is let in a third of timber1's thickness.
+
+    [![Dovetail keyed butt splice](../../../assets/joint-drawings/chigiri-tsugi.svg)](../../../assets/joint-drawings/chigiri-tsugi.svg)
+    """
+    from .splice.profiled_keyed_splice_joints import (
+        cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers,
+        SingleDovetailKeySizeParameter)
+    width, depth = _keyed_butt_splice_width_and_depth(arrangement)
+    return cut_practice_single_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
+        arrangement, SingleDovetailKeySizeParameter(
+            angle=degrees(15), small_width=width / 4, length=width / 2, depth=depth))
+
+
+def cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
+    arrangement: SpliceJointTimberArrangement,
+) -> Joint:
+    """Cut a butt splice with one centered hammerhead key, sized from timber1.
+
+    With W the width of the front face: each head is W/2 wide and W/4 long, the neck is W/4
+    wide, and the key runs W/2 into each timber. It is let in a third of timber1's thickness.
+
+    [![Hammerhead keyed butt splice](../../../assets/joint-drawings/hammerhead-keyed-butt-splice.svg)](../../../assets/joint-drawings/hammerhead-keyed-butt-splice.svg)
+    """
+    from .splice.profiled_keyed_splice_joints import (
+        cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers,
+        SingleHammerheadKeySizeParameter)
+    width, depth = _keyed_butt_splice_width_and_depth(arrangement)
+    return cut_practice_single_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(
+        arrangement, SingleHammerheadKeySizeParameter(
+            hammer_large_width=width / 2, hammer_small_width=width / 4, hammer_head_length=width / 4,
+            hammer_total_length=width / 2, hammer_depth=depth))
+
+
+cut_basic_practice_千切り継ぎ_on_parallel_and_face_aligned_timbers = cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
+cut_basic_practice_chigiri_tsugi_on_parallel_and_face_aligned_timbers = cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers
+
+
 def cut_basic_practice_roundover_decoration(timber: BlockLike, edges: List[TimberEdge]) -> Joint:
     """Round selected edges with a radius one quarter of their smallest adjacent dimension.
 

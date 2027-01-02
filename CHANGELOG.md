@@ -12,6 +12,11 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
 ### kumiki
 
 #### Added
+- `profiled_keyed_splice_joints.py`: butt splices held by loose keys let into one face across the splice.
+  `cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers` (千切り継ぎ / Chigiri Tsugi) takes
+  dovetail keys and `cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers` hammerhead
+  keys, each laid out by `distances` like the profiled corner joints. Also the `cut_practice_single_*` variants, the
+  `cut_basic_practice_*` variants, the Japanese name aliases, and patterns.
 - Pattern `structural/gable_fascia/suitsuki_ogami`: gable fascia boards meeting at the peak with a mitred tongue and
   groove, held by a keyed sliding dovetail batten across their back.
 - `cut_practice_x_shaped_dadoed_scarf_joint_on_coaxial_matched_timbers` (貝の口継ぎ / Kai No Kuchi Tsugi): an X through the

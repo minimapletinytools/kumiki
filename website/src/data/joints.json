@@ -185,6 +185,35 @@
     "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/plain_butt_splice_joint.py#L16"
   },
   {
+    "id": "chigiri-tsugi",
+    "exploded": true,
+    "function": "cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers",
+    "signature": "cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(\n    arrangement: SpliceJointTimberArrangement,\n    distances: List[Numeric],\n    dovetail_keys: List[SingleDovetailKeySizeParameter],\n    joint_center_relative_to_timber1_end: Numeric = 0.0,\n) -> Joint",
+    "basic": "cut_basic_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers",
+    "family": "butt",
+    "kind": "variant",
+    "arrangement": "splice",
+    "japanese": {
+      "romaji": "Chigiri tsugi",
+      "kanji": "千切り継ぎ"
+    },
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_dovetail_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/profiled_keyed_splice_joints.py#L151"
+  },
+  {
+    "id": "hammerhead-keyed-butt-splice",
+    "exploded": true,
+    "function": "cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers",
+    "signature": "cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers(\n    arrangement: SpliceJointTimberArrangement,\n    distances: List[Numeric],\n    hammerhead_keys: List[SingleHammerheadKeySizeParameter],\n    joint_center_relative_to_timber1_end: Numeric = 0.0,\n) -> Joint",
+    "basic": "cut_basic_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers",
+    "family": "butt",
+    "kind": "variant",
+    "arrangement": "splice",
+    "japanese": null,
+    "api": "https://kumiki.build/docs/reference/joints/workshop/splice/#kumiki.joints.workshop.splice.cut_practice_hammerhead_keyed_butt_splice_joint_on_parallel_and_face_aligned_timbers",
+    "source": "https://github.com/minimapletinytools/kumiki/blob/main/kumiki/joints/workshop/splice/profiled_keyed_splice_joints.py#L215"
+  },
+  {
     "id": "lapped-gooseneck",
     "exploded": true,
     "function": "cut_lapped_gooseneck_joint_on_aligned_timbers",
