@@ -118,6 +118,7 @@ function kumikiSourceTool({ docs = () => null, source, looked = async () => {}, 
 
     return {
         name: 'kumiki_source',
+        title: 'Read kumiki\'s docs and source',
         description: 'Read kumiki\'s docs, its library source and its example frames, as installed for this project (read-only). '
             + 'With no arguments, lists them: docs/... (read docs/agent_usage_instructions.md and docs/api_cheat_sheet.md '
             + 'before writing a frame), kumiki/... the library, examples/... the example frames, designs/... more example '

@@ -70,6 +70,7 @@ function waitForPromptTool(queue, { enabled }) {
     const say = (words) => [{ type: 'text', text: words }];
     return {
         name: 'wait_for_prompt',
+        title: 'Wait for a prompt from Kigumi',
         description: 'Wait for the user to prompt you from Kigumi: they select something in a view and write what they want '
             + 'done with it. Use it when the user asks you to listen to Kigumi. Returns what they wrote with what they had '
             + 'selected; do that, then call this again, and keep on until the user tells you to stop. With nothing yet it '

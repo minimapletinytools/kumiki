@@ -2,7 +2,7 @@
  * Kigumi's view tools: the panels open, what they show, and each view's camera, log, picture and export.
  * agent/agent.js adds them to the agent's tools and the MCP server's.
  *
- * Each tool is { name, description, shape, effect, run }, where `shape` is a zod raw shape
+ * Each tool is { name, title, description, shape, effect, run }, where `title` is its name for people, `shape` is a zod raw shape
  * (both SDKs take one), `effect` is what running it does (agent/permissions.js), and `run(args)`
  * resolves to MCP content: [{ type: 'text', text }] or an image.
  */
@@ -38,6 +38,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
     return [
         ...(workspaceTool ? [{
             name: 'get_workspace_folder',
+            title: 'Get the project folder',
             description: 'The project folder open in Kigumi: where its frame files and patterns are, and '
                 + 'what the file paths the other tools give are relative to.',
             shape: {},
@@ -49,6 +50,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
         }] : []),
         {
             name: 'describe_panel',
+            title: 'List open panels',
             description: 'Every open Kigumi panel (3D views, code editors, the log) and the file each shows, '
                 + 'which is active, and what one panel shows and what is selected in it. For a view: the frame, '
                 + 'whether it is in 3D or a drawing, and the selected timbers (sizes, positions in metres, tags) '
@@ -68,6 +70,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
         },
         {
             name: 'get_selection_history',
+            title: 'Get recent selections',
             description: 'What the user selected in the views lately, newest first (the last 20 at most): '
                 + 'when, in which view and file, and the timbers or feature selected, as describe_panel gives '
                 + 'them. Use it when the user refers to something they selected earlier. Give file_path to '
@@ -83,6 +86,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
         },
         {
             name: 'read_view_log',
+            title: 'Read a view\'s log',
             description: "A view's log: what the Python runner printed building the frame, including errors "
                 + 'and tracebacks.',
             shape: {
@@ -97,6 +101,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
         },
         {
             name: 'camera',
+            title: 'Move the camera',
             description: "A view's camera: where it looks from and at. Give a state (as this returns it, changed "
                 + 'as wanted) to move the camera there.',
             shape: {
@@ -112,6 +117,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
         },
         {
             name: 'screenshot',
+            title: 'Take a picture of a view',
             description: 'A picture of a view as it is drawn now, to look at the model.',
             shape: { panel_id: panelId },
             effect: 'read',
@@ -125,6 +131,7 @@ function createKigumiTools({ panels, run, workspaceFolders = () => [], resolve =
         },
         {
             name: 'export',
+            title: 'Export a model',
             description: "Export a view's frame as 3D files, to print or to open in CAD: STL (the default), 3MF, OBJ "
                 + 'or STEP. The whole frame is one file; `individual` adds a file per timber, and `timber` exports '
                 + 'that timber alone (STL or STEP). In the desktop app the files are written under kigumi_exports/ '

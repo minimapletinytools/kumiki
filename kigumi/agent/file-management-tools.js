@@ -7,6 +7,7 @@ function createFileManagementTools({ files }) {
     return [
         {
             name: 'delete_file',
+            title: 'Delete a file',
             description: 'Delete one file from the open project. Refuses directories and missing files.',
             shape: { file_path: filePath },
             effect: 'edit',
@@ -14,6 +15,7 @@ function createFileManagementTools({ files }) {
         },
         {
             name: 'rename_file',
+            title: 'Rename or move a file',
             description: 'Rename or move one file within the open project, making parent folders as needed. Refuses to overwrite the destination.',
             shape: { file_path: filePath, new_path: filePath },
             effect: 'edit',

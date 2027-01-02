@@ -326,6 +326,7 @@ async function start() {
             log('[web] Project: (none)');
         }
         startKigumi();
+        mcp.setTab({ project: project ? project.name : null });
         if (project) sendProjectFiles({ full: true, files: readProjectFiles(project.dir) });
     } });
 
@@ -567,6 +568,8 @@ async function start() {
             if (!project && kigumiApp) await runCommand('kigumi.refreshSidebar');
         } else if (id === 'web:settings') {
             settings.replace((args[0] || {}).values);
+        } else if (id === 'web:tabFocus') {
+            mcp.setTab({ focused: Boolean((args[0] || {}).focused) });
         } else if (id === 'web:store') {
             Object.assign(stored, (args[0] || {}).values);
         } else if (id === 'web:tabStore') {

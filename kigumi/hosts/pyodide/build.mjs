@@ -2,6 +2,7 @@
 //
 //   dist/index.html            the app's shell page, with the page scripts (page/) before shell.js
 //   dist/auth.html             where signing in to the agent's account comes back to
+//   dist/mcp-tools.json      the MCP tools and instructions, for kigumi-backend's shared address
 //   dist/worker.js             Kigumi's core and its Node stand-ins (worker/), bundled
 //   dist/python-worker.js      a Python worker (worker/python-worker.js): kumiki in Pyodide
 //   dist/webview/              the shell, explorer, viewer and editor pages and their assets
@@ -15,6 +16,7 @@
 import * as esbuild from 'esbuild';
 import { execFileSync } from 'child_process';
 import { createHash } from 'crypto';
+import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -123,6 +125,15 @@ await esbuild.build({
     logLevel: 'warning',
     sourcemap: 'linked',
 });
+
+// The tools only describe themselves here, so their host needs no project.
+const require = createRequire(import.meta.url);
+const agent = (name) => require(path.join(KIGUMI, 'agent', name));
+const toolHost = agent('project-context').createProjectContext({ root: () => null, panels: () => null, run: () => {}, projects: () => ({}) })();
+fs.writeFileSync(path.join(DIST, 'mcp-tools.json'), JSON.stringify({
+    instructions: agent('mcp-instructions').MCP_INSTRUCTIONS,
+    tools: agent('agent').mcpTools(toolHost, { fileAccess: true }).map(agent('mcp-tool-list').listedTool),
+}));
 
 // The pages and their assets, and the page's own scripts.
 copyDir(path.join(KIGUMI, 'webview'), path.join(OUT, 'webview'));

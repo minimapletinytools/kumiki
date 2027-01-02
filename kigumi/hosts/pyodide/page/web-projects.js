@@ -383,6 +383,14 @@
             send = sendMessage;
             // First, before the shell asks for anything: this browser's settings are the ones in force.
             command('web:settings', { values: storedSettings() });
+            window.addEventListener('storage', (event) => {
+                if (event.key === SETTINGS_KEY) command('web:settings', { values: storedSettings() });
+            });
+            const reportFocus = () => command('web:tabFocus', { focused: document.hasFocus() });
+            window.addEventListener('focus', reportFocus);
+            // Focus moving into a frame of this page also blurs the window; document.hasFocus() stays true.
+            window.addEventListener('blur', () => setTimeout(reportFocus));
+            reportFocus();
             command('web:tabStore', { values: readJson(TAB_STORE_KEY, 'sessionStorage') });
             command('web:store', { values: readJson(STORE_KEY) });
             storedConversations().catch((error) => {

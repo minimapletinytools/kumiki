@@ -1,7 +1,7 @@
 <!-- 🤖🤖🤖🤖🤖🤖 -->
 # One hosted MCP address for Kigumi in the browser
 
-Status: designed, not started. A follow-up from listing Kigumi in MCP registries (`promotion` skill).
+Status: in progress. Steps 1 to 3 and part of 4 are in pull requests (kigumi-backend #13 and its kumiki counterpart). A follow-up from listing Kigumi in MCP registries (`promotion` skill).
 
 ## Why
 
@@ -44,6 +44,8 @@ which the MCP spec requires) and #2850 (no Client ID Metadata Documents).
 - **Price:** free, with rate limits.
 - **Per-tab addresses:** kept, for agents that can't use OAuth. They are routes to the same relay, not
   separate servers.
+- **Tool list:** Kigumi's web build publishes it as `mcp-tools.json`, which the backend reads, so the two
+  don't drift apart.
 - **No tab open:** tools are still listed; a call returns an error that says to open kumiki.build/try.
 
 ## Steps
@@ -52,10 +54,11 @@ which the MCP spec requires) and #2850 (no Client ID Metadata Documents).
    flag), the approval page, and the fixed address.
 2. `kigumi-backend`: find an account's connected tabs through its session registry, and pass calls on.
 3. Kigumi: a `title` on every tool, and a tool list the backend can serve with no tab open.
-4. Kigumi in the browser: turning MCP on or off reaches tabs already open; report the tab last used;
-   show connected agents, with a way to disconnect one.
+4. Kigumi in the browser: turning MCP on or off reaches tabs already open; report the tab last used.
+   Still to do: offer the shared address in the agent panel, and show connected agents with a way to
+   disconnect one (`GET` and `DELETE /mcp-agents`).
 5. Reword the MCP instructions: Claude's directory rejects tools that send the agent elsewhere for
    instructions.
-6. Privacy policy: what passes through the relay.
+6. Privacy policy: what passes through the relay, including the open project's name.
 7. Tests beside the existing `mcp-smoke.cjs`, and by hand in Claude and Codex.
 8. Add `remotes` to the registry's `server.json` and publish; submit to Claude's connector directory.

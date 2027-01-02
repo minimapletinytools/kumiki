@@ -53,5 +53,6 @@ agent/conversation-store.js
 agent/tools.js
 agent/mcp-http.js
 agent/mcp-setup.js
+agent/mcp-tool-list.js
 app-icon.png
 logo-source.png

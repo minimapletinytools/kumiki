@@ -53,6 +53,26 @@ app.whenReady().then(async () => {
         await js(`${agent}.getElementById('setting-mcp').click()`);
         await wait(`${agent}?.querySelector('.mcp-setup[data-client="url"]')`, 30000);
         await js(`${agent}.querySelector('.mcp-setup[data-client="url"]').click()`);
+        await wait('window.mcpSetup', 10000);
+        // A tab opened before MCP is turned off and on follows the change, with a session of its own.
+        const second = new BrowserWindow({ show: false, webPreferences: { backgroundThrottling: false } });
+        const inSecond = async (code) => {
+            for (let i = 0; i < 600; i++) {
+                if (await second.webContents.executeJavaScript(code).catch(() => false)) return;
+                await sleep(200);
+            }
+            throw new Error(`Timed out in the second tab: ${code}`);
+        };
+        const connected = `Boolean(JSON.parse(sessionStorage.getItem('kigumi.web.tabStore') || '{}')['kigumi.mcp.session'])`;
+        await second.loadURL('http://127.0.0.1:8127/');
+        await inSecond(connected);
+        await js(`${agent}.getElementById('setting-mcp').click()`);
+        await inSecond(`!${connected}`);
+        await js(`${agent}.getElementById('setting-mcp').click()`);
+        await inSecond(connected);
+        second.destroy();
+        await wait(`${agent}?.querySelector('.mcp-setup[data-client="url"]')`, 30000);
+        await js(`window.mcpSetup = null; ${agent}.querySelector('.mcp-setup[data-client="url"]').click()`);
         const setup = await wait('window.mcpSetup', 10000);
         const url = setup.match(/URL: (.+)/)[1];
         const token = setup.match(/Bearer (.+)/)[1];
@@ -121,7 +141,7 @@ app.whenReady().then(async () => {
             await sleep(100);
         }
         assert.equal(status, 410);
-        console.log('PASS: signed-in browser, agent panel enable/copy, public MCP initialize/list/call, project/file management, collision/path checks, reload, disable/revoke');
+        console.log('PASS: signed-in browser, agent panel enable/copy, public MCP initialize/list/call, project/file management, collision/path checks, reload, following the MCP switch in another tab, disable/revoke');
     } catch (error) {
         console.error(error);
         process.exitCode = 1;

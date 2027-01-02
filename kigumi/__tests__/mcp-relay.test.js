@@ -192,6 +192,21 @@ describe('keeping the session across reloads', () => {
         expect(relay.controls.state().running).toBe(true);
     });
 
+    test('the relay is told the open project and whether the user is in the tab, on connecting and on each change', async () => {
+        const page = tab();
+        const relay = page.load();
+        relay.setTab({ project: 'Table' });
+        await relay.sync();
+        const [socket] = page.sockets;
+        socket.send = jest.fn();
+        socket.onopen();
+        relay.setTab({ focused: true });
+        relay.setTab({ project: null });
+        expect(socket.send.mock.calls.map(([sent]) => JSON.parse(sent))).toEqual([
+            { focused: false, project: 'Table' }, { focused: true, project: 'Table' }, { focused: true, project: null },
+        ].map((params) => ({ v: 1, method: 'tab/state', params })));
+    });
+
     test('a failed reconnect is retried on the same session, waiting longer each time', async () => {
         const page = tab();
         await page.load().sync();

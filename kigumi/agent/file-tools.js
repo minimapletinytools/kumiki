@@ -46,6 +46,7 @@ function createFileTools({ files }) {
     return [
         {
             name: 'list_files',
+            title: 'List project files',
             description: 'List the files under a folder of the project (the whole project by default).',
             shape: { folder: z.string().optional().describe('A folder relative to the project folder.') },
             effect: 'read',
@@ -56,6 +57,7 @@ function createFileTools({ files }) {
         },
         {
             name: 'search_files',
+            title: 'Search project files',
             description: 'Search the project\'s files for a regular expression, giving each matching line with its '
                 + `file and line number (at most ${MAX_MATCHES}). Cheaper than reading whole files to find something.`,
             shape: {
@@ -74,6 +76,7 @@ function createFileTools({ files }) {
         },
         {
             name: 'read_file',
+            title: 'Read a file',
             description: `Read a text file of the project, with line numbers; at most ${MAX_READ_LINES} lines or ${MAX_READ_CHARS} characters at a time.`,
             shape: {
                 file_path: filePath,
@@ -89,6 +92,7 @@ function createFileTools({ files }) {
         },
         {
             name: 'write_file',
+            title: 'Write a file',
             description: 'Create a file in the project, or replace one whole. Prefer edit_file to change part of a file.',
             shape: { file_path: filePath, content: z.string() },
             effect: 'edit',
@@ -99,6 +103,7 @@ function createFileTools({ files }) {
         },
         {
             name: 'edit_file',
+            title: 'Edit a file',
             description: 'Replace text in a project file. old_string must appear exactly once, unless replace_all.',
             shape: {
                 file_path: filePath,

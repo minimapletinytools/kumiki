@@ -32,6 +32,7 @@ function createSharedTools({ run, root }) {
     return [
         {
             name: 'shared_frames',
+            title: 'Browse shared frames',
             description: 'Frames opened from share links: read-only copies of someone\'s frame, in the Shared '
                 + 'section of the explorer. With no id, lists them; with an id, reads that frame\'s code. To '
                 + 'change or fix one, copy it into the project with copy_shared_to_project.',
@@ -57,6 +58,7 @@ function createSharedTools({ run, root }) {
         },
         {
             name: 'open_shared',
+            title: 'Open a shared frame',
             description: 'Open a frame from a share link (https://kumiki.build/p/#…): download it, add it to '
                 + 'the Shared frames, and build it in a view. Only when the user gives a link to open.',
             shape: { link: z.string().describe('The share link, or the shared frame\'s id.') },
@@ -70,6 +72,7 @@ function createSharedTools({ run, root }) {
         },
         {
             name: 'copy_shared_to_project',
+            title: 'Copy a shared frame into the project',
             description: 'Copy a shared frame into the open project, as a new file that can be changed, and '
                 + 'open it in a view. With no project open, call open_project with default: true first.',
             shape: { id: sharedId },
