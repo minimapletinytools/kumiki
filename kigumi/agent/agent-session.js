@@ -104,8 +104,11 @@ const HANDLERS = {
         if (key === 'agent.conversationRetentionDays' && this.conversations) this._tryStore(() => this.conversations.prune());
         this.postState();
     },
-    'agent:copyMcpSetup'({ client }) {
-        if (this.mcp) this.mcp.copySetup(client);
+    'agent:copyMcpSetup'({ client, ownAddress }) {
+        if (this.mcp) this.mcp.copySetup(client, { ownAddress });
+    },
+    'agent:disconnectMcpAgent'({ id }) {
+        if (this.mcp?.disconnectAgent) void this.mcp.disconnectAgent(id);
     },
     'agent:clearConversations'() {
         if (!this.conversations) return;

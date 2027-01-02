@@ -1,7 +1,7 @@
 /** Connect browser tools to the Cloudflare MCP relay. */
 const { z } = require('zod');
 const { MCP_INSTRUCTIONS } = require('./mcp-instructions');
-const { MCP_CLIENTS, mcpSetupText } = require('./mcp-setup');
+const { MCP_CLIENTS, mcpSetupText, sharedSetupText } = require('./mcp-setup');
 const { listedTool } = require('./mcp-tool-list');
 
 const SESSION_KEY = 'kigumi.mcp.session';
@@ -30,23 +30,35 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
     const saveRevocations = () => storage?.setItem('kigumi.mcp.revocations', JSON.stringify([...pendingRevocations]));
     let calls = Promise.resolve();
     let tab = { focused: false, project: null };
+    // The address every tab of the account shares ({ url, agents: [{ id, name }] }), or null where the backend has none.
+    let shared = null;
     /** Tell the relay which project is open, and whether the user is in this tab now. */
     function reportTab() {
         if (socket?.readyState === 1) socket.send(JSON.stringify({ v: 1, method: 'tab/state', params: tab }));
     }
     const listeners = new Set();
     const state = () => ({ enabled: settings.get('mcp.enabled', false) === true, running: socket?.readyState === 1,
-        url: session?.url || null, error, clients: [], setups: MCP_CLIENTS });
+        url: session?.url || null, error, clients: [], setups: MCP_CLIENTS, shared });
     const notify = () => { for (const listener of listeners) listener(state()); };
-    async function request(path, signal, body) {
+    async function request(path, signal, body, method = 'POST') {
         const response = await account().fetchWithToken(`${backendUrl}${path}`, {
-            method: 'POST', ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+            method, ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
             signal: AbortSignal.any([AbortSignal.timeout(10000), ...(signal ? [signal] : [])]),
         });
         if (!response.ok) {
             throw Object.assign(new Error(`MCP relay: HTTP ${response.status}. Sign in to Kigumi to connect.`), { status: response.status });
         }
         return response.json();
+    }
+    /** Learn the shared address and the agents allowed to use it, keeping what is known when that fails. */
+    async function loadShared() {
+        const epoch = generation;
+        const answer = await request('/mcp-agents', controller?.signal, null, 'GET').catch(() => null);
+        if (!answer || epoch !== generation) return;
+        const next = answer.url ? { url: answer.url, agents: answer.agents.map(({ id, name }) => ({ id, name })) } : null;
+        if (JSON.stringify(next) === JSON.stringify(shared)) return;
+        shared = next;
+        if (state().running) notify();
     }
     /** Return the session kept from before a reload, with its owner, or null. */
     function savedSession() {
@@ -111,6 +123,7 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         controller?.abort();
         controller = null;
         connecting = null;
+        shared = null;
         clearTimeout(reconnect);
         retryMs = FIRST_RETRY_MS;
         // While MCP is on, a kept session waits for its account to finish signing in.
@@ -130,12 +143,13 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         return revokePending();
     }
     async function connect(epoch, signal) {
+        const learned = loadShared();
         if (!session && savedSession()) await restoreSession(epoch);
         if (epoch !== generation) return;
         let ticket = session && await requestTicket(signal);
         if (epoch !== generation) return;
         if (!ticket) {
-            if (session) setStatus('warning', 'The MCP session expired. Copy the MCP setup again for your agent.');
+            if (session) setStatus('warning', 'This tab has a new MCP address. Agents set up with its old one need the new setup.');
             forgetSession();
             const created = await request('/mcp-sessions', signal);
             if (epoch !== generation) {
@@ -150,6 +164,8 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
             if (epoch !== generation) return;
             if (!ticket) throw new Error('MCP relay: the new session was refused');
         }
+        await learned;
+        if (epoch !== generation) return;
         const url = new URL(`${session.url}/connect`);
         url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
         url.searchParams.set('ticket', ticket);
@@ -214,16 +230,29 @@ function createMcpRelay({ settings, account, backendUrl, tools, copyText, setSta
         sync,
         /** Note a change to `focused` (whether the user is in this tab) or `project` (the open project's name, or null). */
         setTab(change) {
+            // Back from another page, perhaps the one that allows an agent.
+            if (change.focused && !tab.focused && state().running) void loadShared();
             tab = { ...tab, ...change };
             reportTab();
         },
         controls: {
             state,
             onChange(listener) { listeners.add(listener); return { dispose: () => listeners.delete(listener) }; },
-            copySetup(clientId) {
+            /** Copy the setup for `clientId`: with the shared address, or this tab's own when `ownAddress` or there is no other. */
+            copySetup(clientId, { ownAddress = false } = {}) {
                 if (!session || !state().running) { setStatus('warning', 'Connect MCP first.'); return; }
-                const text = mcpSetupText(clientId, session.url, session.token);
+                const text = shared && !ownAddress ? sharedSetupText(clientId, shared.url) : mcpSetupText(clientId, session.url, session.token);
                 if (text) copyText(text);
+            },
+            /** End the access of the agent `id`, one of `shared.agents`. */
+            async disconnectAgent(id) {
+                try {
+                    await request(`/mcp-agents/${encodeURIComponent(id)}`, null, null, 'DELETE');
+                } catch (failure) {
+                    setStatus('warning', `The agent is still connected: ${failure.message}`);
+                    notify();
+                }
+                await loadShared();
             },
         },
     };

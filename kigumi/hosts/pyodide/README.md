@@ -110,7 +110,6 @@ and ask Pyodide's Python about kumiki.
 
 ## Not here yet
 
-- MCP: other agents connect to a server, and a web page can't be one. The standalone app has it.
 - Importing a .zip as a project.
 - Pyodide and Manifold come from jsDelivr, and trimesh from PyPI: vendor them for working offline.
 
@@ -143,8 +142,16 @@ Screenshots go to `test-artifacts/`.
 
 Sign in through the agent panel, enable MCP in the sidebar, and copy the setup for
 an external agent. The browser opens an outbound WebSocket to `kigumi-backend` on
-Cloudflare; the copied HTTPS URL and bearer token grant access to this tab's shared
-Kigumi tools. Keep the tab open and awake while using it. Project tools and the full text-file workflow are available through this connection:
+Cloudflare, and agents reach the tab through it at one of two addresses:
+
+- **The shared address** (`https://mcp.kumiki.build/mcp`), which the panel offers first. Agents sign
+  in to Kigumi with OAuth, and each call goes to the account's tab used last. The panel lists the
+  agents allowed and can disconnect one. It learns the address and the agents from the backend's
+  `GET /mcp-agents`, on connecting and on coming back to the tab; with a backend that has no shared
+  address, it shows only the tab's own.
+- **The tab's own address**, an HTTPS URL and bearer token that grant access to this tab only.
+
+Keep the tab open and awake while using it. Project tools and the full text-file workflow are available through this connection:
 `list_files`, `search_files`, `read_file`, `write_file`, `edit_file`, `delete_file`, and
 `rename_file`. Writes stay inside the open project and protect internal folders. `rename_file`
 refuses collisions; `write_file` makes a file or replaces one. Writing a file creates
@@ -157,7 +164,7 @@ tells the relay its open project's name and whether the user is in it, which the
 shares (`kigumi-backend`, "The shared address") uses to pick a tab. The build publishes the tools for that
 address as `dist/mcp-tools.json`.
 
-Each tab gets its own relay session, kept in `sessionStorage`: reloading the page reconnects
+Each tab gets its own relay session, which its own address belongs to, kept in `sessionStorage`: reloading the page reconnects
 to the same URL and token. Calls fail with HTTP 503 until the page is back, and the open
 project has to be opened again. A duplicated tab gets a session of its own.
 Sessions last while their tab stays connected, for at most 30 days, and end after an hour with no tab connected; Kigumi then makes a new one, and says to copy the new

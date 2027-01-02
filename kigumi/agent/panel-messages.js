@@ -21,7 +21,8 @@ const PANEL_MESSAGES = {
     'agent:listFiles': z.object({}),
     'agent:signIn': z.object({ provider: z.enum(['github', 'google']).catch('github') }),
     'agent:signOut': z.object({}),
-    'agent:copyMcpSetup': z.object({ client: z.string() }),
+    'agent:copyMcpSetup': z.object({ client: z.string(), ownAddress: z.boolean().optional() }),
+    'agent:disconnectMcpAgent': z.object({ id }),
     'agent:clearConversations': z.object({}),
 };
 

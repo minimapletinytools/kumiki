@@ -7,7 +7,7 @@ const { createKigumiTools } = require('../agent/tools');
 const { viewFrames, checkFrameTool, describeTool, describeFrameTool, drawingsTool, measureTool } = require('../agent/frames');
 const { sharedTools, agentTools, viewHost } = require('../agent/agent');
 const { startMcpHttpServer } = require('../agent/mcp-http');
-const { MCP_CLIENTS, mcpSetupText } = require('../agent/mcp-setup');
+const { MCP_CLIENTS, mcpSetupText, sharedSetupText } = require('../agent/mcp-setup');
 
 function view(filePath, { active = false, visible = true, description = {}, patternName = null } = {}) {
     return {
@@ -346,6 +346,12 @@ describe('the MCP server', () => {
             .toBe(`agy mcp add --header "Authorization: Bearer ${token}" kigumi ${server.url}`);
         expect(mcpSetupText('codex', server.url, token)).toContain(`http_headers = { Authorization = "Bearer ${token}" }`);
         expect(mcpSetupText('nobody', server.url, token)).toBeNull();
+        for (const id of ['all', ...MCP_CLIENTS.map((client) => client.id)]) {
+            const text = sharedSetupText(id, 'https://mcp.test/mcp');
+            expect(text).toContain('https://mcp.test/mcp');
+            expect(text).not.toMatch(/Bearer|Authorization/);
+        }
+        expect(sharedSetupText('nobody', 'https://mcp.test/mcp')).toBeNull();
         const prompt = mcpSetupText('all', server.url, token);
         expect(prompt).toContain(server.url);
         expect(prompt).toContain(`Authorization: Bearer ${token}`);
