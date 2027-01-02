@@ -35,7 +35,7 @@ describe('kumiki\'s docs, through kumiki_source', () => {
         const withSkills = kumikiSourceTool({ docs: () => docs, source: () => null, examples: () => null, skills: () => own });
 
         expect((await text(withSkills, {})).split('\n')).toEqual([
-            'docs/agent_usage_instructions.md: How to write kumiki frames: the rules to follow. Read it first.',
+            'docs/agent_usage_instructions.md: How to write kumiki frames: the guide, to start with.',
             'docs/skills/kumiki-cut-list/SKILL.md: skill. Make a cut list: use when asked for one.',
             'kigumi-skills/kigumi-share/SKILL.md: skill. Share a frame.',
         ]);

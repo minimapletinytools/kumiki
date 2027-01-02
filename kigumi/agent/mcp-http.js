@@ -9,7 +9,7 @@
 
 const http = require('http');
 const crypto = require('crypto');
-const { MCP_INSTRUCTIONS } = require('./mcp-instructions');
+const { MCP_INSTRUCTIONS, LISTENING_INSTRUCTIONS } = require('./mcp-instructions');
 const { skillPromptText } = require('./kumiki-docs');
 
 const PATH = '/mcp';
@@ -27,7 +27,9 @@ function sameToken(given, expected) {
 /** `signal` aborts when the client goes away before it is answered. Each of `skills` is served as a prompt. */
 function buildServer(tools, version, signal, skills = []) {
     const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
-    const server = new McpServer({ name: 'kigumi', version }, { instructions: MCP_INSTRUCTIONS });
+    const listens = tools.some((tool) => tool.name === 'wait_for_prompt');
+    const instructions = listens ? `${MCP_INSTRUCTIONS} ${LISTENING_INSTRUCTIONS}` : MCP_INSTRUCTIONS;
+    const server = new McpServer({ name: 'kigumi', version }, { instructions });
     for (const tool of tools) {
         server.registerTool(
             tool.name,
