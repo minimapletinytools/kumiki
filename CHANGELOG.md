@@ -25,6 +25,8 @@ each entry is split into `kumiki` / `kigumi` subsections where relevant.
   that face lay under material the cut left standing, so a line ran across smooth surface. An arc, or a cut's straight
   line along a barrel, is now drawn only where the surface creases.
 
+## [kigumi 0.9.26] - 2027-01-01
+
 ### kigumi
 
 #### Added
